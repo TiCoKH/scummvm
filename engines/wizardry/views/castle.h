@@ -19,21 +19,25 @@
  *
  */
 
-#include "common/system.h"
-#include "graphics/paletteman.h"
-#include "wizardry/views/view1.h"
+#ifndef WIZARDRY_VIEWS_CASTLE_H
+#define WIZARDRY_VIEWS_CASTLE_H
+
+#include "wizardry/views/view.h"
 
 namespace Wizardry {
 
-bool View1::msgKeypress(const KeypressMessage &msg) {
-	// Any keypress to close the view
-	close();
-	return true;
-}
+class Castle : public View {
+private:
+	void horzLine(Surface &surf, int line);
 
-void View1::draw() {
-	auto s = getSurface();
-	s.writeString("0123456789012345678 01234567890123456789");
-}
+public:
+	Castle() : View("Castle") {}
+	virtual ~Castle() {}
+
+	bool msgKeypress(const KeypressMessage &msg) override;
+	void draw() override;
+};
 
 } // namespace Wizardry
+
+#endif

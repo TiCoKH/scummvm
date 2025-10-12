@@ -1,3 +1,4 @@
+
 /* ScummVM - Graphic Adventure Engine
  *
  * ScummVM is the legal property of its developers, whose names
@@ -19,20 +20,26 @@
  *
  */
 
-#ifndef WIZARDRY_VIEWS_VIEW1_H
-#define WIZARDRY_VIEWS_VIEW1_H
+#ifndef WIZARDRY_GFX_WIZARDRY_FONT_H
+#define WIZARDRY_GFX_WIZARDRY_FONT_H
 
-#include "wizardry/views/view.h"
+#include "graphics/font.h"
+#include "graphics/surface.h"
 
 namespace Wizardry {
 
-class View1 : public View {
+class WizardryFont : public Graphics::Font {
 public:
-	View1() : View("View1") {}
-	virtual ~View1() {}
-
-	bool msgKeypress(const KeypressMessage &msg) override;
-	void draw() override;
+	int getFontHeight() const override {
+		return 8;
+	}
+	int getMaxCharWidth() const override {
+		return 8;
+	}
+	int getCharWidth(uint32 chr) const override {
+		return 8;
+	}
+	void drawChar(Graphics::Surface *dst, uint32 chr, int x, int y, uint32 color) const override;
 };
 
 } // namespace Wizardry
