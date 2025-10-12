@@ -33,4 +33,9 @@ Globals::~Globals() {
 	g_globals = nullptr;
 }
 
+void Globals::setup() {
+	if (!_dsk.open("wiz1.dsk"))
+		error("Could not open wiz1.dsk");
+}
+
 } // namespace Wizardry
