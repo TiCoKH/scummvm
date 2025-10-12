@@ -21,6 +21,7 @@
 
 #include "wizardry/data/globals.h"
 #include "wizardry/libs/files.h"
+#include "wizardry/gfx/palette.h"
 
 namespace Wizardry {
 
@@ -39,6 +40,8 @@ void Globals::setup() {
 		error("Could not open wiz1.dsk");
 
 	assert(FINDFILE(DRIVE1, "scenario.data") >= 0);
+
+	Gfx::setupPalette();
 }
 
 } // namespace Wizardry
