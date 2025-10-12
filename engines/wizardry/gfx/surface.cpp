@@ -24,10 +24,21 @@
 
 namespace Wizardry {
 
+constexpr int CHAR_SIZE = 8;
+
+void Surface::PRINTCHR(char c) {
+	Common::String str(c);
+	writeString(str);
+}
+
 void Surface::writeString(const Common::String &str) {
-	_G(font).drawString(this, str, _textPos.x * 8, _textPos.y * 8,
-		320 - (_textPos.x * 8), _textColor);
+	_G(font).drawString(this, str, _textPos.x * CHAR_SIZE, _textPos.y * CHAR_SIZE,
+		320 - (_textPos.x * CHAR_SIZE), _textColor);
 	_textPos.x += str.size();
+}
+
+void Surface::CLRRECT(int x1, int y1, int x2, int y2) {
+	fillRect(Common::Rect(x1 * CHAR_SIZE, y1 * CHAR_SIZE, x2 * CHAR_SIZE, y2 * CHAR_SIZE), 0);
 }
 
 } // namespace Wizardry
