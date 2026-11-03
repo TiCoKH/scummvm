@@ -44,7 +44,7 @@ is responsible for:
 
 ## Submitting Whole Engines
 
-We, as a project are mostly interested in game preservation and portability. Thus, an engine supporting 
+We, as a project are mostly interested in game preservation and portability. Thus, an engine supporting
 a particular game or games, is not adding value by itself.
 
 The expectation is that when you submit an engine:
