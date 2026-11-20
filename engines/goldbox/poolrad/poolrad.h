@@ -76,6 +76,8 @@ private:
 
 	bool _monsterPics = true;
 	bool _portraitsOn = true;
+	// Set once the game is won: training is free (not saved, as the original).
+	bool _trainingFree = false;
 	RestOperation _restOp;
 
 	Poolrad::Views::Views *_views = nullptr;
@@ -247,6 +249,9 @@ public:
 	void initGameDefaults();
 	bool getActiveMapPosition(uint16 &x, uint16 &y, uint8 &dir) const;
 	uint8 getGameSpeed() const;
+	// Class mask of the training hall the party is in (0 = no training).
+	uint8 trainingHallClasses() const;
+	bool isTrainingFree() const { return _trainingFree; }
 
 	// GDVars.monsterPics / portraitsOn (Camp Alter > Pics). Kept outside
 	// VM memory and copied into zone0 settings when saving.

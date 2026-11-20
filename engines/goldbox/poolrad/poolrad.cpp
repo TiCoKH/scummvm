@@ -528,6 +528,19 @@ uint8 PoolradEngine::getGameSpeed() const {
 	return (speed == 0) ? 1 : speed;
 }
 
+uint8 PoolradEngine::trainingHallClasses() const {
+	const ECL::AddressSpace *mem = getEclMemory();
+	if (!mem)
+		return 0;
+
+	const ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	const VmFieldLocation loc =
+		layout.vmGlobalField(kVmGlobalFieldTrainingClasses);
+	if (!VmLayout::isValid(loc))
+		return 0;
+	return mem->read8(loc.vmAddr);
+}
+
 void PoolradEngine::setLegacyMenuStatus(uint8 status) {
 	_legacySharedState.byteMenuStatus = status;
 
