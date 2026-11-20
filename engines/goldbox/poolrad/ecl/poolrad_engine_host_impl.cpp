@@ -364,6 +364,9 @@ static void applyX86MonsterIconDefaults(Goldbox::Poolrad::Data::PoolradCharacter
         static_cast<uint8>(weaponRoll + ((weaponRoll + 8) << 4)));
 }
 
+// Monster records use the platform's character, item and effect record
+// layouts (the Amiga's big-endian, aligned ones); monster ids are the same
+// in every area file and in the Amiga's single files.
 static bool loadMonsterTemplate(Goldbox::Engine *engine, uint8 monsterId,
         Goldbox::Poolrad::Data::PoolradCharacter &monster) {
     Goldbox::Data::DaxBlock *rawBlock =
@@ -496,6 +499,8 @@ PoolradEngineHostImpl::~PoolradEngineHostImpl() {
     _asyncDelayPending = false;
     _asyncShopPending = false;
     _asyncShopWasActivated = false;
+    _asyncPartyMenuPending = false;
+    _asyncWinGamePending = false;
     teardownInputAsync();
     teardownVertMenuAsync();
     teardownWhoAsync();
@@ -553,6 +558,28 @@ VmResult PoolradEngineHostImpl::startCombat() {
         }
     }
 
+    // Arena: the other members sit the fight out (and share nothing).
+    if (_arenaPending) {
+        Common::Array<Goldbox::Data::PlayerCharacter *> fighters;
+        int fighterCount = 0;
+        for (uint i = 0; i < combatRoster.size(); ++i) {
+            Goldbox::Data::PlayerCharacter *ch = combatRoster[i];
+            const bool partySide = static_cast<int>(i) < partyCount;
+            if (partySide && ch != _arenaDuelist) {
+                if (ch && ch->enabled) {
+                    ch->enabled = false;
+                    _arenaSatOut.push_back(ch);
+                }
+                continue;
+            }
+            fighters.push_back(ch);
+            if (partySide)
+                ++fighterCount;
+        }
+        combatRoster = fighters;
+        partyCount = fighterCount;
+    }
+
     // Keep a stable runtime "next character" anchor for legacy traversal
     // semantics (party head when available).
     if (_engine)
@@ -577,6 +604,7 @@ VmResult PoolradEngineHostImpl::startCombat() {
     Combat::CombatParams params;
     params.roster = combatRoster;
     params.partyCount = partyCount;
+    params.arena = _arenaPending;
     params.geo = &_engine->getRuntimeGeo();
     params.nextChar = _engine->_nextCharacter;
     params.eclMemory = _memory;
@@ -635,10 +663,6 @@ VmResult PoolradEngineHostImpl::loadMonster(uint8 monsterId, uint8 count,
         uint8 graphicId) {
     if (!_engine)
         return VmResult::VM_ERROR;
-    if (_engine->getPlatform() == Common::kPlatformAmiga) {
-        warning("PoolradEngineHostImpl::loadMonster: Amiga MONCHA/MONITM/MONSPC layout not implemented yet");
-        return VmResult::VM_ERROR;
-    }
 
     Goldbox::Gfx::IconManager *iconMgr = VmInterface::getIconManager();
     if (!iconMgr) {
@@ -794,6 +818,7 @@ void PoolradEngineHostImpl::settleCombatLoot(bool defeat) {
     HostPostCombatRng rng;
     Goldbox::Poolrad::PostCombatResult result =
         Goldbox::Poolrad::settlePostCombat(input, rng);
+    _lastCombatWon = result.combatWon;
 
     // Apply the pooled battle currency into the shared TreasurePool so the
     // loot UI (TreasureDialog / GS_AFTER_COMBAT) finds it. Widened pool, so
@@ -928,10 +953,6 @@ void PoolradEngineHostImpl::_syncPartyWindow(
 VmResult PoolradEngineHostImpl::addNpc(uint8 monsterId, uint8 morale) {
     if (!_engine)
         return VmResult::VM_ERROR;
-    if (_engine->getPlatform() == Common::kPlatformAmiga) {
-        warning("PoolradEngineHostImpl::addNpc: Amiga MONCHA/MONITM/MONSPC layout not implemented yet");
-        return VmResult::VM_ERROR;
-    }
 
     Common::List<Goldbox::Data::PlayerCharacter *> &party = _engine->getParty();
     // AddCreatureToParty / NPC_LoadMonsterAndAddToParty refuse to recruit once
@@ -1545,6 +1566,111 @@ VmResult PoolradEngineHostImpl::executeProgram(uint8 programID) {
     return poolEngine->runProgramService(programID);
 }
 
+void PoolradEngineHostImpl::armArena(bool mirror) {
+    if (!_engine || !_memory)
+        return;
+    Goldbox::Data::PlayerCharacter *duelist =
+        VmInterface::getSelectedCharacter();
+    Data::PoolradCharacter *duelistPc =
+        dynamic_cast<Data::PoolradCharacter *>(duelist);
+    if (!duelistPc) {
+        warning("PoolradEngineHostImpl::armArena: no selected character");
+        return;
+    }
+
+    _arenaPending = true;
+    _arenaMirror = mirror;
+    _arenaDuelist = duelist;
+    _arenaSatOut.clear();
+
+    const ECL::EclLayoutAccess layout = ECL::getOpcodeLayout();
+    const VmFieldLocation mirrorField =
+        layout.vmGlobalField(kVmGlobalFieldArenaMirror);
+    if (VmLayout::isValid(mirrorField))
+        _memory->write8(mirrorField.vmAddr, mirror ? 1 : 0);
+    if (!mirror)
+        return;
+
+    // The copy, "ROLF", is computer-run on the monsters' side with the
+    // duelist's items but none of its effects.
+    Data::PoolradCharacter *copy = new Data::PoolradCharacter(*duelistPc);
+    copy->combatState = nullptr;
+    copy->name = "ROLF";
+    copy->combatSide = Goldbox::Data::CS_ENEMY;
+    copy->enabled = true;
+    copy->ai_control = true;
+    copy->npc = static_cast<int8>(0xB2);
+    copy->effects.clear();
+    copy->xpForDefeating = 0;
+    copy->clearEquippedItems();
+    copy->resolveEquippedItems();
+
+    static const uint8 kArenaCopyIcon = 11;
+    const uint8 slotId = allocateMonsterIconSlot();
+    Goldbox::Gfx::IconManager *iconMgr = VmInterface::getIconManager();
+    if (iconMgr) {
+        bool loaded = _engine->getDaxCPic().hasBlock(kArenaCopyIcon) &&
+            iconMgr->loadIcon(slotId, Goldbox::Gfx::ICON_KIND_CPIC,
+                kArenaCopyIcon);
+        if (!loaded)
+            iconMgr->loadIcon(slotId, copy->iconData, false);
+    }
+    copy->iconData.iconSlotId = slotId;
+
+    _loadedMonsters.emplace_back(copy);
+    _engine->getParty().push_back(copy);
+    _monstersAppendedToParty = true;
+    _monsterIconSlots.push_back(slotId);
+    _nextMonsterIconSlot = (slotId < Goldbox::Gfx::SLOT_DYNAMIC_END)
+        ? static_cast<uint8>(slotId + 1)
+        : kMonsterSlotStart;
+}
+
+uint32 PoolradEngineHostImpl::settleArena() {
+    _arenaPending = false;
+    uint32 award = 0;
+
+    Data::PoolradCharacter *duelist =
+        dynamic_cast<Data::PoolradCharacter *>(_arenaDuelist);
+    const bool won = duelist && duelist->enabled &&
+        duelist->healthStatus == Goldbox::Data::S_OKAY;
+    // A won duel against the copy gives the duelist its hit dice x 100.
+    if (won && _arenaMirror) {
+        award = static_cast<uint32>(duelist->hitDice) * 100;
+        duelist->experiencePoints += award;
+    }
+
+    // Everyone okay or animated is back in the party's fights, and a dying
+    // member is only unconscious: a lost duel is not a lost party.
+    for (uint i = 0; i < _arenaSatOut.size(); ++i)
+        _arenaSatOut[i]->enabled = true;
+    _arenaSatOut.clear();
+    if (_engine) {
+        Common::List<Goldbox::Data::PlayerCharacter *> &party =
+            _engine->getParty();
+        for (Goldbox::Data::PlayerCharacter *ch : party) {
+            if (!ch || ch->combatSide != Goldbox::Data::CS_PARTY)
+                continue;
+            if (ch->healthStatus == Goldbox::Data::S_DYING)
+                ch->healthStatus = Goldbox::Data::S_UNCONSCIOUS;
+            if (ch->healthStatus == Goldbox::Data::S_OKAY ||
+                    ch->healthStatus == Goldbox::Data::S_ANIMATED)
+                ch->enabled = true;
+        }
+    }
+
+    // The arena leaves the combat result word 0.
+    if (_memory) {
+        const ECL::EclLayoutAccess layout = ECL::getOpcodeLayout();
+        _memory->write8(
+            layout.vmGlobalField(kVmGlobalFieldCombatResult).vmAddr, 0);
+    }
+
+    _arenaWon = won;
+    _arenaDuelist = nullptr;
+    return award;
+}
+
 VmResult PoolradEngineHostImpl::handleCallOpcode(uint16 callId) {
     // 0x2D CALL target dispatcher (x86/m68k compatible IDs).
     // Note: 0x2C90 is handled by the opcode handler directly via
@@ -1556,108 +1682,11 @@ VmResult PoolradEngineHostImpl::handleCallOpcode(uint16 callId) {
         return VM_OK;
 
     case 0x8000:
-    case 0x8001: {
-        // GB13-007 (Requirement 31.2/31.3): CharFightsAlone duel.
-        // 0x8000 = mirror (the fighting character vs. a copy/mirror of
-        // itself); 0x8001 = nonmirror (vs. the designated opponent).
-        //
-        // The duel runs on a TEMPORARY, isolated roster. The real party and
-        // the real selected character are snapshotted and restored; the duel
-        // outcome is routed through DUEL-SPECIFIC settlement (settleDuelOutcome)
-        // so a lost mirror duel is NOT ordinary total-party-defeat: the
-        // temporary combat data is discarded and the REAL PARTY SURVIVES.
-        //
-        // OPEN (trace-gated): CharFightsAlone's exact temporary-roster
-        // construction and the mirror stat-copy (which PoolradCharacter fields
-        // the mirror duplicates, and the opponent source for the nonmirror
-        // case) are not confirmed from the implementation package. The
-        // confirmable structure is implemented here: snapshot/restore the real
-        // party + selection, isolate the duel at the pending-generation
-        // boundary, and settle through the real-party-preserving decision.
-        if (!_engine)
-            return VM_ERROR;
-
-        const bool mirror = (callId == 0x8000);
-
-        // Snapshot the real party (members + order) and the real selection so
-        // nothing the duel does can mutate them. We copy the live pointers;
-        // the duel roster is a SEPARATE temporary allocation that never aliases
-        // a real-party member, so cleanup frees only temporary members.
-        Common::List<Goldbox::Data::PlayerCharacter *> &party =
-            _engine->getParty();
-        Common::Array<Goldbox::Data::PlayerCharacter *> savedParty;
-        for (Common::List<Goldbox::Data::PlayerCharacter *>::iterator it =
-                party.begin(); it != party.end(); ++it)
-            savedParty.push_back(*it);
-        Goldbox::Data::PlayerCharacter *savedSelection =
-            VmInterface::getSelectedCharacter();
-
-        // Isolate the duel context: bump the pending-operation request
-        // generation (as startCombat does) so any stale completion minted in
-        // the duel context cannot later touch the real party.
-        _pendingOps.bumpGeneration();
-
-        // Build the temporary duel roster. Ownership is local: every temporary
-        // member is freed on EVERY return path below and a real-party member is
-        // never freed here.
-        Common::Array<Poolrad::Data::PoolradCharacter *> duelRoster;
-        bool duelWon = false;
-        bool duelResourceOk = true;
-
-        Goldbox::Data::PlayerCharacter *fighter =
-            VmInterface::getSelectedCharacter();
-        Poolrad::Data::PoolradCharacter *fighterPc =
-            dynamic_cast<Poolrad::Data::PoolradCharacter *>(fighter);
-        if (!fighterPc) {
-            // No eligible fighting character: a missing duel resource. Fail
-            // truthfully; the real party is untouched (nothing was built).
-            duelResourceOk = false;
-        } else {
-            // Mirror case constructs the opponent as a duplicate of the
-            // fighting character; nonmirror uses the designated opponent. The
-            // exact stat-copy/opponent source is OPEN, so no real-party member
-            // is mutated and the temporary roster stays empty until the
-            // CharFightsAlone construction is confirmed. The outcome is decided
-            // by the confirmable settlement, not by toggling control flags.
-            (void)mirror;
-            // OPEN: populate duelRoster with the temporary fighter/opponent
-            // copies here once CharFightsAlone construction is confirmed.
-            // duelWon is left false (conservative) until the live duel runs;
-            // settlement below preserves the real party regardless of outcome.
-        }
-
-        // Settle the duel through the DUEL-SPECIFIC decision. A lost mirror
-        // duel is NOT total-party-defeat; the real party survives either way.
-        const Poolrad::DuelSettlementDecision settle =
-            Poolrad::settleDuelOutcome(duelWon, mirror);
-
-        // Discard the temporary roster (free every temporary member). This
-        // never frees a real-party member because duelRoster holds only the
-        // local temporary copies.
-        if (settle.discardTemporaryRoster) {
-            for (uint i = 0; i < duelRoster.size(); ++i)
-                delete duelRoster[i];
-            duelRoster.clear();
-        }
-
-        // Restore the real party order and selection. settleDuelOutcome keeps
-        // realPartySurvives/restoreRealSelection true for every duel outcome.
-        if (settle.realPartySurvives) {
-            party.clear();
-            for (uint i = 0; i < savedParty.size(); ++i)
-                party.push_back(savedParty[i]);
-        }
-        if (settle.restoreRealSelection)
-            VmInterface::setSelectedCharacter(savedSelection);
-
-        if (!duelResourceOk) {
-            // Missing duel data: truthful failure, real party intact.
-            warning("PoolradEngineHostImpl::handleCallOpcode: duel 0x%04X has "
-                "no eligible fighting character (CharFightsAlone construction "
-                "is OPEN); real party preserved", (unsigned)callId);
-        }
+    case 0x8001:
+        // The arena (CharFightsAlone): the next COMBAT is fought by the
+        // selected member alone, against a copy of itself for 0x8000.
+        armArena(callId == 0x8000);
         return VM_OK;
-    }
 
     case 0xBA03:
         // Original: sound selected by the script-written sndEffect.
@@ -2413,58 +2442,60 @@ VmResult PoolradEngineHostImpl::robParty(uint8 wholeParty, uint8 percentMoney,
     return VmResult::VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::checkParty(uint16 attributeAddr,
-        uint16 effectId, uint16 highAddr, uint16 lowAddr) {
+VmResult PoolradEngineHostImpl::checkParty(uint16 selector,
+        uint8 effectId, uint16 minAddr, uint16 maxAddr, uint16 averageAddr,
+        uint16 effectAddr) {
     Common::List<Goldbox::Data::PlayerCharacter *> *party =
         VmInterface::getParty();
     if (!party || !_memory)
         return VmResult::VM_ERROR;
 
-    // Decompile-aligned first pass:
-    // - attributeAddr == 0 and effectId != 0 -> count members having effect.
-    // - write count to lowAddr; highAddr is reserved for attribute mode.
-    if (attributeAddr == 0 && effectId != 0) {
-        uint16 count = 0;
-        for (Goldbox::Data::PlayerCharacter *character : *party) {
-            if (!character)
-                continue;
+    if (selector == 0) {
+        _writeVmValue(minAddr, 0);
+        _writeVmValue(maxAddr, 0);
+        _writeVmValue(averageAddr, 0);
+        _writeVmValue(effectAddr, hasEffectActive(effectId) ? 1 : 0);
+        return VmResult::VM_OK;
+    }
 
-            Goldbox::Data::Effects::CharacterEffects *effects =
-                character->getEffects();
-            if (!effects)
-                continue;
+    // Character field addresses as the scripts give them: 0x80A4-0x80AB the
+    // thief skills, 0x809E movement. Other fields are left untouched, as the
+    // original compares them signed and writes nothing.
+    static const uint16 kFieldBase = 0x7FFF;
+    static const uint16 kMovementField = 0x9F;
+    static const uint16 kFirstThiefSkillField = 0xA5;
+    const int16 field = static_cast<int16>(
+        static_cast<uint16>(selector - kFieldBase));
+    const bool thiefSkill = field >= kFirstThiefSkillField &&
+        field < kFirstThiefSkillField + Goldbox::Data::THIEF_SKILL_COUNT;
+    if (!thiefSkill && field != kMovementField)
+        return VmResult::VM_OK;
 
-            const Common::List<Goldbox::Data::Effects::Effect> &list =
-                effects->effects();
-            bool hasEffect = false;
-            for (const Goldbox::Data::Effects::Effect &effect : list) {
-                if (effect.id == static_cast<uint8>(effectId)) {
-                    hasEffect = true;
-                    break;
-                }
-            }
-
-            if (hasEffect)
-                ++count;
+    int lowest = 0xFF;
+    int highest = 0;
+    int total = 0;
+    int count = 0;
+    for (Goldbox::Data::PlayerCharacter *character : *party) {
+        if (!character)
+            continue;
+        int value = character->movement.current;
+        if (thiefSkill) {
+            Goldbox::Data::ADnDCharacter *adnd =
+                dynamic_cast<Goldbox::Data::ADnDCharacter *>(character);
+            value = adnd ? adnd->thiefSkills.get(
+                static_cast<Goldbox::Data::ThiefSkill>(
+                    field - kFirstThiefSkillField)) : 0;
         }
-
-        _writeVmValue(lowAddr, count);
-        if (highAddr != 0)
-            _writeVmValue(highAddr, 0);
-        return VmResult::VM_OK;
+        lowest = MIN(lowest, value);
+        highest = MAX(highest, value);
+        total += value;
+        ++count;
     }
 
-    // Attribute mode not fully mapped yet from decompile struct offsets.
-    // Keep deterministic behavior while preserving script flow.
-    if (attributeAddr != 0 && effectId == 0) {
-        _writeVmValue(highAddr, 0);
-        _writeVmValue(lowAddr, 0);
-        return VmResult::VM_OK;
-    }
-
-    // Unsupported mixed-operand mode.
-    _writeVmValue(highAddr, 0);
-    _writeVmValue(lowAddr, 0);
+    _writeVmValue(minAddr, static_cast<uint16>(lowest));
+    _writeVmValue(maxAddr, static_cast<uint16>(highest));
+    _writeVmValue(averageAddr, static_cast<uint16>(count ? total / count : 0));
+    _writeVmValue(effectAddr, 0);
     return VmResult::VM_OK;
 }
 
@@ -2609,7 +2640,8 @@ VmResult PoolradEngineHostImpl::beginPrintAsync(const Common::String &text,
 
 bool PoolradEngineHostImpl::hasPendingAsync() const {
     return _asyncMenuPending || _asyncPrintPending || _asyncDelayPending
-    || _asyncShopPending || _asyncCombatPending
+    || _asyncShopPending || _asyncPartyMenuPending || _asyncWinGamePending
+    || _asyncCombatPending
     || _asyncInputPending || _asyncVertMenuPending || _asyncWhoPending;
 }
 
@@ -2650,6 +2682,20 @@ bool PoolradEngineHostImpl::isPendingAsyncReady() const {
 
     if (_asyncDelayPending) {
         return g_system->getMillis() >= _asyncDelayEndTime;
+    }
+
+    if (_asyncPartyMenuPending) {
+        const RuntimeExchange *exchange = _engine
+            ? _engine->getRuntimeExchange() : nullptr;
+        return !exchange || exchange->hasAsync(
+            RuntimeExchange::kAsyncPartyMenuDone);
+    }
+
+    if (_asyncWinGamePending) {
+        const RuntimeExchange *exchange = _engine
+            ? _engine->getRuntimeExchange() : nullptr;
+        return !exchange || exchange->hasAsync(
+            RuntimeExchange::kAsyncWinGameDone);
     }
 
     if (_asyncShopPending) {
@@ -2929,6 +2975,28 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
         return VM_OK;
     }
 
+    if (_asyncPartyMenuPending) {
+        RuntimeExchange *exchange = _engine
+            ? _engine->getRuntimeExchange() : nullptr;
+        if (exchange) {
+            RuntimeExchange::AsyncCompletion completion;
+            exchange->pollAsync(completion);
+        }
+        _asyncPartyMenuPending = false;
+        return VM_OK;
+    }
+
+    if (_asyncWinGamePending) {
+        RuntimeExchange *exchange = _engine
+            ? _engine->getRuntimeExchange() : nullptr;
+        if (exchange) {
+            RuntimeExchange::AsyncCompletion completion;
+            exchange->pollAsync(completion);
+        }
+        _asyncWinGamePending = false;
+        return VM_OK;
+    }
+
     if (_asyncShopPending) {
         // Consume the async completion signal from RuntimeExchange.
         RuntimeExchange *exchange = _engine
@@ -2958,6 +3026,8 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
     if (_asyncCombatPending) {
         _asyncCombatPending = false;
         _asyncCombatWasActivated = false;
+        bool arenaFought = false;
+        uint32 arenaAward = 0;
 
         // GB13-011: run the explicit battle-teardown boundary BEFORE host
         // monster ownership is released. The session captures the settlement
@@ -2991,7 +3061,22 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
             // _combatSettled, so a duplicated finalize completion cannot award
             // rewards twice. TD_QUIT never reaches this seam (quit teardown
             // happens at shutdown and awards nothing).
-            settleCombatLoot(reason == Combat::CombatSession::TD_DEFEAT);
+            // A duel against the copy has no loot: the copy carries the
+            // duelist's own coins and items.
+            const bool arena = _arenaPending;
+            _lastCombatWon = false;
+            if (!arena || !_arenaMirror)
+                settleCombatLoot(reason == Combat::CombatSession::TD_DEFEAT);
+            // The party's landed thrown weapons are there to take back.
+            if (_lastCombatWon) {
+                const Common::Array<Goldbox::Data::Items::CharacterItem> &thrown =
+                    combatView->combatGlobals().thrownItems;
+                for (uint i = 0; i < thrown.size(); ++i)
+                    _engine->getTreasurePool().addItem(thrown[i]);
+            }
+            if (arena)
+                arenaAward = settleArena();
+            arenaFought = arena;
         }
 
         clearMonsters();
@@ -3010,6 +3095,18 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
 
         if (_engine && _engine->getGameState() == GS_END_GAME)
             return VM_HALTED;
+
+        if (arenaFought) {
+            const Common::String text = Common::String::format("%s %s%u %s",
+                VmInterface::getString(_arenaWon ? "combat.duelwon"
+                    : "combat.duellost").c_str(),
+                VmInterface::getString("combat.duelistreceives").c_str(),
+                (unsigned)arenaAward,
+                VmInterface::getString("combat.duelexp").c_str());
+            const VmResult printed = beginPrintAsync(text, true);
+            if (printed == VM_YIELD)
+                return VM_YIELD;
+        }
         return VM_OK;
     }
 
@@ -3260,6 +3357,20 @@ VmResult PoolradEngineHostImpl::enterTemple() {
     g_events->postEclStateMessage(EclVmMessage::ST_ENTER_SHOP,
         static_cast<uint16>(Views::Dialogs::SHOP_TEMPLE),
         EclVmMessage::VT_UINT8);
+    return VM_YIELD;
+}
+
+VmResult PoolradEngineHostImpl::beginPartyMenuAsync() {
+    if (hasPendingAsync())
+        return VM_ERROR;
+    _asyncPartyMenuPending = true;
+    return VM_YIELD;
+}
+
+VmResult PoolradEngineHostImpl::beginWinGameAsync() {
+    if (hasPendingAsync())
+        return VM_ERROR;
+    _asyncWinGamePending = true;
     return VM_YIELD;
 }
 

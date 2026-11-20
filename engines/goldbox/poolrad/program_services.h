@@ -101,34 +101,6 @@ ProgramDispatchPlan planProgramDispatch(uint8 programID,
 		const void *realSelection, const void *currentSelection);
 
 /**
- * Duel settlement decision (CALL 0x8000 mirror / 0x8001 nonmirror).
- *
- * A duel is NOT ordinary combat: a lost mirror duel must never become
- * total-party-defeat. Win or lose, the temporary duel roster is discarded and
- * the REAL party survives. This decision is deliberately independent of
- * settleCombatLoot's defeat path (which drives GS_END_GAME) — the host routes
- * a duel outcome through here instead.
- */
-struct DuelSettlementDecision {
-	bool realPartySurvives;     // always true for a duel
-	bool totalPartyDefeat;      // always false for a duel (even a lost mirror)
-	bool discardTemporaryRoster; // always true: temp combat data is gone
-	bool restoreRealSelection;  // real selection is restored after the duel
-
-	DuelSettlementDecision()
-		: realPartySurvives(true), totalPartyDefeat(false),
-		  discardTemporaryRoster(true), restoreRealSelection(true) {}
-};
-
-/**
- * Decide the settlement of a finished duel.
- *
- * @param won     true when the fighting character won the duel
- * @param mirror  true for 0x8000 (mirror self-duel), false for 0x8001
- */
-DuelSettlementDecision settleDuelOutcome(bool won, bool mirror);
-
-/**
  * Lifecycle guard for a service wait (camp / ending / duel).
  *
  * At every wait/return seam the host must decide, from the live lifecycle

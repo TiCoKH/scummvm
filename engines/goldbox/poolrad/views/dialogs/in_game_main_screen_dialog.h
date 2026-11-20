@@ -22,8 +22,10 @@
 #ifndef GOLDBOX_POOLRAD_VIEWS_DIALOGS_IN_GAME_MAIN_SCREEN_DIALOG_H
 #define GOLDBOX_POOLRAD_VIEWS_DIALOGS_IN_GAME_MAIN_SCREEN_DIALOG_H
 
+#include "common/array.h"
+#include "common/ptr.h"
 #include "goldbox/poolrad/views/dialogs/dialog.h"
-#include "goldbox/gfx/combat_tile_cache.h"
+#include "goldbox/gfx/pic.h"
 
 namespace Goldbox {
 namespace Poolrad {
@@ -46,10 +48,9 @@ private:
 	DrawMode _mode = kModeNone;
 	uint8 _wildernessAnimFrame = 0;
 
-	// GB13-024: WILDCOM terrain-tile cache for the 5x5/24x24 map window.
-	// Loaded lazily (WILDCOM 0-33 + RANDCOM 0-5) the first time the
-	// wilderness map is drawn; shared across redraws.
-	::Goldbox::Gfx::CombatTileCache _wildernessTiles;
+	// The overworld icons (SQRPACI blocks 1 and 2, 128 frames each), loaded
+	// the first time the wilderness map is drawn.
+	Common::Array<Common::SharedPtr<::Goldbox::Gfx::Pic> > _overlandIcons;
 
 	uint8 effectiveMapTypeFromRuntime() const;
 	void drawMap3dIfNeeded(Surface &s);

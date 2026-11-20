@@ -55,6 +55,7 @@ private:
     DaxBlockContainer _containerCHead;
     DaxBlockContainer _containerComSpr;
     DaxBlockContainer _containerEcl;
+    DaxBlockContainer _containerFinal;
     DaxBlockContainer _containerGeo;
     DaxBlockContainer _containerHead;
     DaxBlockContainer _containerMonCha;
@@ -106,6 +107,7 @@ public:
     DaxBlockContainer &getCHead() { return _containerCHead; }
     DaxBlockContainer &getComSpr() { return _containerComSpr; }
     DaxBlockContainer &getEcl() { return _containerEcl; }
+    DaxBlockContainer &getFinal() { return _containerFinal; }
     DaxBlockContainer &getGeo() { return _containerGeo; }
     DaxBlockContainer &getHead() { return _containerHead; }
     DaxBlockContainer &getMonCha() { return _containerMonCha; }

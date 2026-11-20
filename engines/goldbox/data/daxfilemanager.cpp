@@ -40,6 +40,7 @@ DaxFileManager::DaxFileManager(Common::Platform platform) :
     _containerCHead(ContentType::CTILE),
     _containerComSpr(ContentType::CTILE),
     _containerEcl(ContentType::ECL),
+    _containerFinal(ContentType::EGAPIC),
     _containerGeo(ContentType::GEO),
     _containerHead(ContentType::PIC),
     _containerMonCha(ContentType::CHARACTER),
@@ -115,6 +116,9 @@ void DaxFileManager::loadFile(const Common::Path &path) {
     } else if (filename.contains("CPIC")) {
         debug(1, "  - Detected CPIC container");
         container = &_containerCPic;
+    } else if (filename.contains("FINAL")) {
+        debug(1, "  - Detected FINAL container");
+        container = &_containerFinal;
     } else if (filename.contains("ECL")) {
         debug(1, "  - Detected ECL container");
         container = &_containerEcl;
@@ -174,6 +178,7 @@ void DaxFileManager::clear() {
     _containerCHead.clear();
     _containerComSpr.clear();
     _containerEcl.clear();
+    _containerFinal.clear();
     _containerGeo.clear();
     _containerHead.clear();
     _containerMonCha.clear();

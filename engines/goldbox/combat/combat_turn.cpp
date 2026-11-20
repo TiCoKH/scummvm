@@ -376,14 +376,20 @@ void resolveAttack(Data::PlayerCharacter *attacker,
                 --item->stackSize;
 
             if (item->stackSize == 0) {
-                if (adnd && adnd->isEquippedRangedWeapon() && item->effect3 != 0x89) {
-                    // Mirrors original: copy item to PTR_USED_ITEM list before removal
-                    // so it can be recovered after combat. Engine-level used-item list
-                    // not yet implemented; fall through to plain removal for now.
-                    adnd->removeItem(item);
-                } else {
-                    adnd->removeItem(item);
+                // A thrown weapon that also strikes (missile flags 0x04 and
+                // 0x10: a spear, a hand axe) lands on the field; darts,
+                // javelins and flasks are gone, as is one with effect 0x89.
+                CombatGlobals &globals = ctx->globals;
+                const bool lands = attacker->combatSide == Data::CS_PARTY &&
+                    (item->prop().missileType & 0x14) == 0x14 &&
+                    item->effect3 != 0x89;
+                if (lands &&
+                        globals.thrownItems.size() < CombatGlobals::kMaxThrownItems) {
+                    Data::Items::CharacterItem landed = *item;
+                    landed.readied = 0;
+                    globals.thrownItems.push_back(landed);
                 }
+                adnd->removeItem(item);
             }
         }
 

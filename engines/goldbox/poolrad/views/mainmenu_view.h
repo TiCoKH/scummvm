@@ -50,6 +50,9 @@ public:
     void draw() override;
     void timeout() override;
 
+    // Opened by a script (PROGRAM 0): BEGIN returns to the waiting script.
+    void setScriptService(bool on) { _scriptService = on; }
+
 private:
     enum MainmenuState {
         MM_STATE_NORMAL,
@@ -67,6 +70,7 @@ private:
     Dialogs::HorizontalYesNo *_trainConfirmDialog = nullptr;
     Dialogs::SpellsMenu *_learnSpellMenu = nullptr;
     TrainingRules _training;
+    bool _scriptService = false;
     // One-shot note shown on the prompt line until the next key.
     Common::String _message;
     Dialogs::Dialog *_activeSubView = nullptr;

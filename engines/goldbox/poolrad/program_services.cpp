@@ -49,21 +49,6 @@ ProgramDispatchPlan planProgramDispatch(uint8 programID,
 	return plan;
 }
 
-DuelSettlementDecision settleDuelOutcome(bool won, bool mirror) {
-	(void)won;
-	(void)mirror;
-	// A duel never routes through ordinary combat defeat. Regardless of win,
-	// loss, mirror or nonmirror, the temporary roster is discarded and the
-	// real party survives. A lost mirror duel is explicitly NOT a
-	// total-party-defeat (no GS_END_GAME / settleCombatLoot-defeat path).
-	DuelSettlementDecision d;
-	d.realPartySurvives = true;
-	d.totalPartyDefeat = false;
-	d.discardTemporaryRoster = true;
-	d.restoreRealSelection = true;
-	return d;
-}
-
 ServiceWaitDecision decideServiceWait(const ServiceWaitSignals &signals) {
 	ServiceWaitDecision d;
 	if (signals.quitting) {
