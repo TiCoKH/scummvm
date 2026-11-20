@@ -86,6 +86,7 @@ struct CombatParams {
     bool isAmbush;           // D_CombatIsAmbush (cleared each round)
     bool monsterLoadReady;   // BOOL_MONST_LOAD_READY (pre-checked by caller)
     bool combatTrigger;      // BOOL_COMBAT_TRIGGER (caller clears after combat)
+    bool arena;              // arena fight: a lost fight is not a lost game
     Data::PlayerCharacter *nextChar;  // PTR_NEXT_CHAR (first character to act)
     const TilePropertyProvider *tilePropertyProvider; // game-specific tile props
     Data::Effects::EffectRuntime *effectRuntime;       // optional: for per-turn effect sets
@@ -104,7 +105,7 @@ struct CombatParams {
           terrainOverride(0), moraleThreshold(100),
           eclMemory(nullptr), vmGlobalLayout(nullptr),
           magicEnabled(false), slowMode(false), isAmbush(false),
-          monsterLoadReady(false), combatTrigger(false),
+          monsterLoadReady(false), combatTrigger(false), arena(false),
           nextChar(nullptr), tilePropertyProvider(nullptr),
           effectRuntime(nullptr), effectBridge(nullptr),
           advanceClockFn(nullptr), advanceClockCtx(nullptr) {}

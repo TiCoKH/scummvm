@@ -90,6 +90,9 @@ public:
      * the resulting stale-callback invalidation) happen while the monsters are
      * still live. Safe to call on a reused view between encounters.
      */
+    const Combat::CombatGlobals &combatGlobals() const {
+        return _session.getGlobals();
+    }
     void teardownBattle(Combat::CombatSession::TeardownReason reason) {
         _session.teardownBattle(reason);
     }

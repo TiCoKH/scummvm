@@ -213,9 +213,9 @@ Common::Error validate(const LoadedState &in, const PoolradEngine &engine);
  * @p engine. ONLY call after readInto() and validate() both succeed. Frees the
  * old party, moves the parsed characters in (transferring ownership, so @p in
  * no longer frees them), applies the selection by index, writes the validated
- * VM image, sets the LocationContext and RNG seed, then transitions the game
- * state to the resolved map state so the engine rebuilds derived/view/cache
- * state (ECL/GEO/viewport), mirroring loadGameSlotX86's final setGameState.
+ * VM image, sets the LocationContext and RNG seed, then restores the map
+ * resources and calls PoolradEngine::rebuildAfterLoad() so derived/view/cache
+ * state (ECL/GEO/viewport) is rebuilt even when the game state is unchanged.
  */
 void commit(LoadedState &in, PoolradEngine &engine);
 

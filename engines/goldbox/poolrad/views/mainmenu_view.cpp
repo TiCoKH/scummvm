@@ -273,7 +273,10 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
             }
             break;
         case Common::KEYCODE_b:
-            if (_menuItemList.isActive(BEGIN)) {
+            if (_menuItemList.isActive(BEGIN) && _scriptService) {
+                _scriptService = false;
+                Poolrad::g_engine->closePartyMenuService();
+            } else if (_menuItemList.isActive(BEGIN)) {
                 // Original: SetView3DColors before GB_EngineMain; DOS
                 // (sky 0xB, skyline 0, horizon 7, floor 6), Amiga (11, 4, 14, 5).
                 const uint8 *start = Poolrad::g_engine->getGfx().artColors()

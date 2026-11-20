@@ -80,57 +80,54 @@ uint8 InGameMainScreenDialog::effectiveMapTypeFromRuntime() const {
 	return mapType;
 }
 
-// GB13-024: host quest predicate for the nine-case site resolver. The exact
-// per-site quest flags have no confirmed VM field (OPEN), so every condition
-// reports NOT met: no override substitutes and every matched site stays
-// baseline until the flags are traced. The resolver is read-only regardless.
 namespace {
-class HostSiteQuestPredicate : public WildernessMap::QuestPredicate {
+// The area words the special squares' conditions read.
+class VmAreaReader : public WildernessMap::AreaReader {
 public:
-	bool questConditionMet(int siteIndex) override {
-		(void)siteIndex;
-		return false;
+	uint8 read8(uint16 vmAddr) override {
+		const ECL::AddressSpace *mem =
+			::Goldbox::Poolrad::g_engine->getEclMemory();
+		return mem ? mem->read8(vmAddr) : 0;
 	}
 };
+
+const int kOverlandFramesPerBlock = 128;
 } // namespace
 
 void InGameMainScreenDialog::ensureWildernessTilesLoaded() {
-	if (_wildernessTiles.isLoaded())
+	if (!_overlandIcons.empty() || !::Goldbox::Poolrad::g_engine)
 		return;
-	if (!::Goldbox::Poolrad::g_engine)
-		return;
-	// WILDCOM 0-33 -> slots 0..33, RANDCOM 0-5 -> slots 34..39, mirroring
-	// CombatTileCache::loadWilderness used by the combat viewport.
-	_wildernessTiles.loadWilderness(
-		::Goldbox::Poolrad::g_engine->getDaxWildcom(),
-		::Goldbox::Poolrad::g_engine->getDaxRandcom());
+	::Goldbox::Data::DaxBlockContainer &sqrpaci =
+		::Goldbox::Poolrad::g_engine->getDaxSqrpaci();
+	_overlandIcons.resize(2 * kOverlandFramesPerBlock);
+	for (int block = 1; block <= 2; ++block) {
+		::Goldbox::Data::DaxBlockPic *pic =
+			dynamic_cast<::Goldbox::Data::DaxBlockPic *>(
+				sqrpaci.getBlockById(static_cast<uint8>(block)));
+		for (int frame = 0; pic && frame < kOverlandFramesPerBlock; ++frame) {
+			::Goldbox::Gfx::Pic *icon = ::Goldbox::Gfx::Pic::readFrame(pic, frame);
+			if (!icon)
+				break;
+			_overlandIcons[(block - 1) * kOverlandFramesPerBlock + frame] =
+				Common::SharedPtr<::Goldbox::Gfx::Pic>(icon);
+		}
+	}
 }
 
 void InGameMainScreenDialog::drawWildernessAreaBlock(Surface &s,
 		int originAtlasX, int originAtlasY) {
-	// GB13-024 (Req 39.1): the real MAP_DrawAreaMapBlock geometry. A 5x5
-	// canonical window of 24x24 terrain tiles, each spaced by three 8-pixel
-	// character cells, from the (3,3) char-cell origin. Cell terrain ids come
-	// from the shared atlas grid seam; the subtract-one-once id->tile-slot rule
-	// lives in WildernessMap::idToTileSlot (we do NOT subtract again here). The
-	// window origin is clamped to x 0..39 / y 0..31 inside buildWindow.
-	//
-	// NOTE: the 44x36 terrain grid DATA is OPEN (WildernessAtlas returns 0 for
-	// every cell until it lands), so today every cell resolves to id 0 ==
-	// baseline/empty and draws the empty-cell fill. The geometry, the atlas
-	// read seam and the subtract-one path are all live; only the data is
-	// pending.
+	// MAP_DrawAreaMapBlock: a 5x5 window of 24x24 overworld icons inside the
+	// view box, special squares shown as the area words say.
 	ensureWildernessTilesLoaded();
 
-	WildernessMap::AtlasGridReader grid;
-	HostSiteQuestPredicate quest;
+	WildernessMap::AtlasGridReader grid(
+		::Goldbox::Poolrad::g_engine->getWildernessAtlas());
+	VmAreaReader area;
 	const WildernessMap::Window window =
-		WildernessMap::buildWindow(originAtlasX, originAtlasY, grid, quest);
+		WildernessMap::buildWindow(originAtlasX, originAtlasY, grid, area);
 
-	const int originPxX = WildernessMap::kCharCellsPerTile
-		* WildernessMap::kCharCell; // 3 char cells -> 24 px
-	const int originPxY = WildernessMap::kCharCellsPerTile
-		* WildernessMap::kCharCell;
+	const int originPxX = WildernessMap::kCharCell;
+	const int originPxY = WildernessMap::kCharCell;
 	const int step = WildernessMap::kCellPixels; // 24 px per cell
 
 	for (int row = 0; row < WildernessMap::kWindowCells; ++row) {
@@ -139,17 +136,12 @@ void InGameMainScreenDialog::drawWildernessAreaBlock(Surface &s,
 			const int px = originPxX + col * step;
 			const int py = originPxY + row * step;
 
-			const ::Goldbox::Gfx::Pic *tile = (cell.tileSlot >= 0)
-				? _wildernessTiles.getTile(static_cast<uint8>(cell.tileSlot))
-				: nullptr;
-
-			if (tile) {
-				// tileSlot is ALREADY the subtract-one result; draw it as-is.
-				tile->draw(&s, px, py);
-			} else {
-				// Baseline/empty cell (id 0, out of range, or tile missing).
-				s.fillRect(Common::Rect(px, py, px + step, py + step), 0);
-			}
+			// The icons are opaque: black first, then the frame.
+			s.fillRect(Common::Rect(px, py, px + step, py + step), 0);
+			if (cell.tileSlot >= 0 &&
+					cell.tileSlot < static_cast<int>(_overlandIcons.size()) &&
+					_overlandIcons[cell.tileSlot])
+				_overlandIcons[cell.tileSlot]->draw(&s, px, py);
 		}
 	}
 }
@@ -173,10 +165,8 @@ void InGameMainScreenDialog::drawWildernessPositionMarker(Surface &s,
 	if (!marker.visible)
 		return;
 
-	const int originPxX = WildernessMap::kCharCellsPerTile
-		* WildernessMap::kCharCell;
-	const int originPxY = WildernessMap::kCharCellsPerTile
-		* WildernessMap::kCharCell;
+	const int originPxX = WildernessMap::kCharCell;
+	const int originPxY = WildernessMap::kCharCell;
 	const int step = WildernessMap::kCellPixels;
 	const int px = originPxX + marker.col * step;
 	const int py = originPxY + marker.row * step;

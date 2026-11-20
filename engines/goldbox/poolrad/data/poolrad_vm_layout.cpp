@@ -172,8 +172,10 @@ Goldbox::VmFieldLocation PoolradVmLayout::field(Goldbox::VmFieldId fieldId) cons
 	case kVmFieldSkyColor:                     return {kVmBankWorld, 0x49FD}; // @ +0x1FA
 	case kVmFieldCeilingColor:                 return {kVmBankWorld, 0x49FE}; // @ +0x1FC
 	case kVmFieldOptionBits:                   return {kVmBankWorld, 0x49FF}; // @ +0x1FE
-	case kVmFieldScriptFlagAA2:                return {kVmBankWorld, 0x4AA2}; // @ +0x344
-	case kVmFieldScriptFlagAB3:                return {kVmBankWorld, 0x4AB3}; // @ +0x366
+	// The land is healed: the stinking river is passable.
+	case kVmFieldLandHealed:                   return {kVmBankWorld, 0x4AA2}; // @ +0x344
+	// Mission progress; above 0xFD once Yarash is beaten.
+	case kVmFieldYarashMission:                return {kVmBankWorld, 0x4AB3}; // @ +0x366
 	default:
 		return Goldbox::VmLayout::invalidLocation();
 	}
@@ -210,6 +212,8 @@ Goldbox::VmFieldLocation PoolradGlobalVmLayout::field(
 	case kVmGlobalFieldTriedToLeaveMap:        return {kVmBankDat, 0x6DD5}; // @ +0x5AA
 	case kVmGlobalFieldPictureHeadId:          return {kVmBankDat, 0x6DE1}; // @ +0x5C2
 	case kVmGlobalFieldEnterTempleFlag:        return {kVmBankDat, 0x6DE2}; // @ +0x5C4
+	// 1 while the arena fight is against the duelist's copy.
+	case kVmGlobalFieldArenaMirror:            return {kVmBankDat, 0x6DE6}; // @ +0x5CC
 	case kVmGlobalFieldNoItemCombatFlag:       return {kVmBankDat, 0x6DE3}; // @ +0x5C6
 	case kVmGlobalFieldPartyCount:             return {kVmBankDat, 0x6E3E}; // @ +0x67C
 	case kVmGlobalFieldDivisionModulo:         return {kVmBankDat, 0x6E3F}; // @ +0x67E

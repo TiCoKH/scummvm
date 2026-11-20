@@ -151,6 +151,7 @@ MODULE_OBJS = \
 	poolrad/views/in_game_view.o \
 	poolrad/views/combat_view.o \
 	poolrad/views/game_over_view.o \
+	poolrad/views/win_game_view.o \
 	poolrad/views/dialogs/dialog.o \
 	poolrad/views/dialogs/combat_menu_dialog.o \
 	poolrad/views/dialogs/combat_move_dialog.o \

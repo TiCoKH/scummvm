@@ -24,26 +24,15 @@
 #define GOLDBOX_POOLRAD_WILDERNESS_MAP_H
 
 #include "common/scummsys.h"
+#include "goldbox/poolrad/wilderness_atlas.h"
 
 namespace Goldbox {
 namespace Poolrad {
 
 /**
- * GB13-024 - pure wilderness drawing geometry, site-override resolver and the
- * one-time YarashComplete world-state operation (Requirement 39).
- *
- * This module owns the CONFIRMABLE STRUCTURE only; the uncertain DOS-reference
- * DATA stays documented OPEN and is NOT fabricated:
- *   - the 44x36 terrain grid (behind WildernessAtlas, returns 0 until filled);
- *   - the nine site override ids and their exact quest conditions;
- *   - the mission==254 / yarashPyramidLeft VM fields and the river-open bit.
- *
- * Everything here is pure (no g_engine, no ManagedSurface, no RNG, no VM
- * writes): the view/engine feed grid reads, quest predicates and the
- * persistent Yarash flag through small seams so the geometry, the
- * subtract-one-once id->tile-slot rule, the clamp, the nine-case resolver, the
- * idempotent YarashComplete and the viewport/marker independence are all unit
- * testable deterministically.
+ * Wilderness drawing geometry, the special squares and the one-time
+ * YarashComplete world-state operation. Pure: the view and engine feed the
+ * atlas, the area words and the persistent world state through small seams.
  */
 class WildernessMap {
 public:
@@ -88,7 +77,7 @@ public:
 	 * used as a real index); id N>=1 -> slot N-1. The platform blitter MUST NOT
 	 * subtract again.
 	 */
-	static int idToTileSlot(uint8 oneBasedId);
+	static int idToTileSlot(uint16 oneBasedId);
 
 	/**
 	 * Read-only grid-read seam, so the geometry can be tested against a fake
@@ -99,12 +88,23 @@ public:
 	public:
 		virtual ~GridReader() {}
 		virtual uint8 idAt(int atlasX, int atlasY) = 0;
+		/**
+		 * Index of the special square at a cell, or -1; @p icon receives its
+		 * other one-based icon id.
+		 */
+		virtual int specialAt(int atlasX, int atlasY, uint16 &icon) = 0;
 	};
 
-	/** Default GridReader backed by WildernessAtlas (the shared seam). */
+	/** GridReader backed by the loaded WildernessAtlas. */
 	class AtlasGridReader : public GridReader {
 	public:
+		explicit AtlasGridReader(const WildernessAtlas &atlas)
+			: _atlas(atlas) {}
 		uint8 idAt(int atlasX, int atlasY) override;
+		int specialAt(int atlasX, int atlasY, uint16 &icon) override;
+
+	private:
+		const WildernessAtlas &_atlas;
 	};
 
 	/**
@@ -114,8 +114,8 @@ public:
 	struct WindowCell {
 		int atlasX;
 		int atlasY;
-		uint8 baseId;   // grid id before override
-		uint8 finalId;  // id after the site resolver (one-based)
+		uint8 baseId;   // grid id before a special square's icon
+		uint16 finalId; // id drawn (one-based, up to 256)
 		int tileSlot;   // finalId - 1, or kNoTileSlot when finalId == 0
 		bool inRange;   // atlas cell is within 0..43 / 0..35
 
@@ -136,85 +136,34 @@ public:
 	};
 
 	// --------------------------------------------------------------------
-	// Site-override resolver (Req 39.2)
+	// Special squares
 	// --------------------------------------------------------------------
 
-	/**
-	 * Quest-predicate seam for the nine indexed site cases. Each case reads one
-	 * world-state condition; the resolver substitutes the override tile ONLY
-	 * when the condition holds. The exact quest flags are OPEN, so the resolver
-	 * gates through this predicate rather than a guessed VM address.
-	 */
-	class QuestPredicate {
+	/** Area-word reader for the special squares' conditions. */
+	class AreaReader {
 	public:
-		virtual ~QuestPredicate() {}
-
-		/**
-		 * True when the quest condition for the indexed site @p siteIndex
-		 * holds. siteIndex is 0..kSiteCount-1. Cases 1 and 2 (indices that map
-		 * to them) never substitute, so the resolver never calls this for
-		 * them.
-		 */
-		virtual bool questConditionMet(int siteIndex) = 0;
-	};
-
-	/** Number of indexed site cases in Wilds.BuildWildernessMap. */
-	static const int kSiteCount = 9;
-
-	/**
-	 * One entry of the read-only nine-case site decision table. Keyed by the
-	 * atlas base id that triggers the case; when hasReplacement is false (the
-	 * cases 1 and 2 shape: an indexed site with NO explicit replacement
-	 * branch) the resolver leaves the baseline tile unchanged. When
-	 * hasReplacement is true the override id is substituted ONLY if the quest
-	 * condition for siteIndex holds.
-	 *
-	 * OPEN (trace-gated): triggerId / overrideId are DOS-reference data that is
-	 * NOT confirmed, so all entries ship with triggerId 0 and hasReplacement
-	 * false (a resolver that changes nothing). The table SHAPE - nine indexed
-	 * cases, each checked before and after its condition, cases 1/2 with no
-	 * replacement - is the confirmable structure; the ids/conditions drop in
-	 * once traced.
-	 */
-	//
-	// NOTE: SiteCase is an AGGREGATE on purpose (no user-declared constructor)
-	// so the static const nine-case table can be brace-initialized with no
-	// runtime global constructor. All four fields are always provided by the
-	// table, so there is no uninitialized-field risk.
-	struct SiteCase {
-		int siteIndex;        // 0..8
-		uint8 triggerId;      // one-based atlas id this case matches (0 = none)
-		uint8 overrideId;     // one-based override tile id (0 = none)
-		bool hasReplacement;  // false for the cases-1-and-2 shape
+		virtual ~AreaReader() {}
+		virtual uint8 read8(uint16 vmAddr) = 0;
 	};
 
 	/**
-	 * READ-ONLY site-override resolver. Given a one-based atlas base id and a
-	 * quest predicate, returns the id to draw: the override id when the id
-	 * matches an indexed case WITH a replacement branch AND its quest condition
-	 * holds; otherwise the unchanged base id. An atlas id with no case stays
-	 * baseline; cases 1 and 2 (no replacement) never substitute. Mutates
-	 * nothing (no movement/quests/RNG).
+	 * True when special square @p index shows its other icon: any of its
+	 * area-word tests holds (a town's gate, the tents, the pyramid, ...).
 	 */
-	static uint8 resolveSiteOverride(uint8 baseId, QuestPredicate &quest);
-
-	/** Access the read-only nine-case table (for tests / diagnostics). */
-	static const SiteCase *siteTable();
+	static bool specialShown(int index, AreaReader &area);
 
 	// --------------------------------------------------------------------
-	// Window builder (Req 39.1 + 39.2 combined)
+	// Window builder
 	// --------------------------------------------------------------------
 
 	/**
-	 * Build the resolved 5x5 window for a given (already region-offset) atlas
-	 * origin. The window origin is clamped to x 0..39 / y 0..31 FIRST, then
-	 * each of the 25 cells is read from @p grid, run through the site resolver
-	 * (@p quest) and the subtract-one-once tile-slot rule. Out-of-range atlas
-	 * cells become baseline/empty (id 0, kNoTileSlot). Pure: no draw, no
-	 * mutation.
+	 * Build the resolved 5x5 window for a given atlas origin. The origin is
+	 * clamped to x 0..39 / y 0..31 first; each cell is read from @p grid, a
+	 * special square shown by @p area takes its other icon, then the
+	 * subtract-one-once tile-slot rule applies.
 	 */
 	static Window buildWindow(int originAtlasX, int originAtlasY,
-			GridReader &grid, QuestPredicate &quest);
+			GridReader &grid, AreaReader &area);
 
 	// --------------------------------------------------------------------
 	// Marker (Req 39.4)
@@ -245,32 +194,21 @@ public:
 	// --------------------------------------------------------------------
 
 	/**
-	 * Persistent world-state seam for the Yarash gate. These accessors read and
-	 * write the PERSISTENT world-state (save/load survivable), NOT a transient
-	 * view flag, so the op stays idempotent across redraw and service/battle
-	 * return.
-	 *
-	 * OPEN (trace-gated): the mission byte, the yarashPyramidLeft byte and the
-	 * river-open bit have no confirmed VM addresses. The host binds these to
-	 * the confirmable persistent world-state source; tests bind an in-memory
-	 * fake. The ONCE-ONLY structure is driven entirely through these
-	 * well-named predicates, never a guessed address.
+	 * Persistent world state for the Yarash gate: the mission area word and
+	 * the "land healed" area word that opens the river. Both are saved with
+	 * the game, so the op stays idempotent across redraw and save/load.
 	 */
 	class WorldState {
 	public:
 		virtual ~WorldState() {}
 
-		/** The mission byte (central-region gate wants 254). OPEN address. */
+		/** The mission area word (the central-region gate wants 254). */
 		virtual uint8 mission() = 0;
 
-		/**
-		 * The persistent "pyramid left" / river-open flag. false == closed
-		 * (rivers blocked); true == open. This is the SAME flag GB13-023 gates
-		 * rivers on, so YarashComplete OPENING it opens the river. OPEN address.
-		 */
+		/** The land is healed: the stinking river is passable. */
 		virtual bool yarashPyramidLeft() = 0;
 
-		/** Flip the persistent pyramid-left/river-open flag. */
+		/** Set or clear the "land healed" area word. */
 		virtual void setYarashPyramidLeft(bool open) = 0;
 	};
 

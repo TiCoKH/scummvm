@@ -449,17 +449,17 @@ void commit(LoadedState &in, PoolradEngine &engine) {
 	engine.setLocationContext(in.location);
 	engine.getRandomSource().setSeed(in.rngSeed);
 
-	// --- Trigger the derived rebuild via a state transition, mirroring
-	// loadGameSlotX86's final setGameState: onGameStateEnter ->
-	// initializeMapRuntimeForState reloads the ECL/GEO blocks, runs ECL ONINIT,
-	// refreshes the viewport and rebuilds caches. A transient saved state
-	// resolves to the map state its location implies. ---
+	// --- Rebuild derived state explicitly: a state transition alone is a
+	// no-op when the saved state equals the current one. A transient saved
+	// state resolves to the map state its location implies. ---
 	GameState resolvedState =
 		static_cast<GameState>(in.profileGameState);
 	if (resolvedState != GS_DUNGEON_MAP && resolvedState != GS_WILDERNESS_MAP) {
 		resolvedState = PoolradEngine::mapStateForLocation(in.location);
 	}
-	engine.setGameState(resolvedState);
+	engine.restoreLoadedMapResources(in.location.activeEclId,
+		in.location.toLegacyMapType());
+	engine.rebuildAfterLoad(resolvedState, true);
 }
 
 Common::Error sync(Common::Serializer &s, PoolradEngine &engine) {

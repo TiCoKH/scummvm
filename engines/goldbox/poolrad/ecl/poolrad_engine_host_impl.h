@@ -134,8 +134,9 @@ public:
     VmResult advanceClock(uint8 amount) override;
     VmResult robParty(uint8 wholeParty, uint8 percentMoney,
         uint8 itemChance) override;
-    VmResult checkParty(uint16 attributeAddr, uint16 effectId,
-        uint16 highAddr, uint16 lowAddr) override;
+    VmResult checkParty(uint16 selector, uint8 effectId,
+        uint16 minAddr, uint16 maxAddr, uint16 averageAddr,
+        uint16 effectAddr) override;
     VmResult hasEffect(uint8 effectId, uint16 resultAddr) override;
     bool hasEffectActive(uint8 effectId) const override;
     bool findItemInParty(uint8 itemId) const override;
@@ -157,6 +158,10 @@ public:
     VmResult onMapDataReady() override;
     VmResult enterShop() override;
     VmResult enterTemple() override;
+    // PROGRAM 0: yield until the party menu is left with BEGIN.
+    VmResult beginPartyMenuAsync();
+    // PROGRAM 8: yield until the ending has played.
+    VmResult beginWinGameAsync();
     VmResult setupTreasure(uint8 copper, uint8 silver, uint8 electrum,
         uint8 gold, uint8 platinum, uint8 gems, uint8 jewelry,
         uint8 itemSetId) override;
@@ -321,6 +326,22 @@ private:
     bool _asyncShopPending = false;
     mutable bool _asyncShopWasActivated = false;
 
+    // Async VM_YIELD state for the PROGRAM 0 party menu.
+    bool _asyncPartyMenuPending = false;
+
+    // Async VM_YIELD state for the PROGRAM 8 ending.
+    bool _asyncWinGamePending = false;
+    // Arena fight armed by CALL 0x8000 (against a copy) / 0x8001 for the
+    // next COMBAT: only the duelist fights.
+    bool _arenaPending = false;
+    bool _arenaMirror = false;
+    bool _arenaWon = false;
+    Goldbox::Data::PlayerCharacter *_arenaDuelist = nullptr;
+    Common::Array<Goldbox::Data::PlayerCharacter *> _arenaSatOut;
+    void armArena(bool mirror);
+    // Arena end of combat; returns the experience each duelist received.
+    uint32 settleArena();
+
     // Async VM_YIELD state for tactical combat view.
     bool _asyncCombatPending = false;
 
@@ -329,6 +350,8 @@ private:
     // consecutive fights each settle once. A duplicated finalize completion
     // sees this true and skips re-awarding rewards.
     bool _combatSettled = false;
+    // The last settled fight was won.
+    bool _lastCombatWon = false;
     mutable bool _asyncCombatWasActivated = false;
 
     // Async VM_YIELD state for DELAY opcode.

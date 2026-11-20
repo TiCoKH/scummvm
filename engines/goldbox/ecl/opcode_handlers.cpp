@@ -893,31 +893,22 @@ static int handle_0x1D_PARTYSTRENGTH(EclVM &vm, AddressSpace &mem,
     return VM_OK;
 }
 
-// 0x1E: CHECKPARTY <attributeAddress> <effectID> <unknown> <address1> <unknown> <address2>
+// 0x1E: CHECKPARTY <selector> <effectID> <min> <max> <average> <effect>
 static int handle_0x1E_CHECKPARTY(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)nextPc; (void)callStack;
+    (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(6);
-    const uint16 attributeAddr = vm.readVar(1);
-    const uint16 effectID      = vm.readVar(2);
-    const uint16 addr1         = vm.getOpWord(4);
-    const uint16 addr2         = vm.getOpWord(6);
+    // A character field is given by its address, not its value.
+    const uint8 selectorType = vm.getOpType(1);
+    const uint16 selector = (selectorType == 0x01 || selectorType == 0x03)
+        ? vm.getOpWord(1) : vm.readVar(1);
+    const uint8 effectID = static_cast<uint8>(vm.readVar(2) & 0xFF);
 
-    if (EclEngineHost *host = getEngineHost(syscalls)) {
-        const VmResult result = host->checkParty(attributeAddr, effectID,
-            addr1, addr2);
-        if (result != VM_OK)
-            return result;
+    EclEngineHost *host = getEngineHost(syscalls);
+    if (!host)
         return VM_OK;
-    }
-
-    if (attributeAddr != 0 && effectID == 0) {
-        vm.writeVmMemory(addr1, 18, syscalls); // Placeholder highest
-        vm.writeVmMemory(addr2, 3, syscalls);  // Placeholder lowest
-    } else if (attributeAddr == 0 && effectID != 0) {
-        vm.writeVmMemory(addr2, 0, syscalls); // Placeholder: no effect
-    }
-    return VM_OK;
+    return host->checkParty(selector, effectID, vm.getOpWord(3),
+        vm.getOpWord(4), vm.getOpWord(5), vm.getOpWord(6));
 }
 
 // 0x1F: UNDEFINED (no-op)

@@ -25,57 +25,72 @@
 
 #include "common/scummsys.h"
 
+namespace Common {
+class SeekableReadStream;
+}
+
 namespace Goldbox {
 namespace Poolrad {
 
 /**
- * GB13-024 shared wilderness-atlas grid seam (Requirement 39).
+ * The Pool of Radiance overworld: one 44x36 map of one-based icon ids, of
+ * which the three wilderness areas are 16-column windows starting at the
+ * region columns (0/13/26), plus nine special squares that show another icon
+ * while their quest condition holds.
  *
- * The DOS overworld terrain map is a 44x36 grid of one-based atlas tile ids
- * (the per-cell MAP_DrawAreaMapBlock terrain grid). The GRAPHICS for the 34
- * terrain tiles ship in WILDCOM.DAX, but the per-cell LAYOUT grid is NOT in
- * the codebase: BattlefieldMap::kWildernessTilemap is an empty {{0}}
- * placeholder and WILDCOM ships only the tile art.
- *
- * ----------------------------------------------------------------------------
- * OPEN (trace-gated DOS-reference DATA - deliberately NOT fabricated):
- *   the 44x36 one-based terrain-id grid itself. AI-GUIDELINES forbids inventing
- *   this. terrainIdAt() returns 0 (baseline/empty cell) for every cell until
- *   the confirmed grid is dropped into kGrid below.
- * ----------------------------------------------------------------------------
- *
- * This is the SINGLE grid-read seam both the wilderness DRAWING module
- * (WildernessMap, GB13-024) and the wilderness TRAVEL rules
- * (HostWildernessEnvironment::readAtlasTerrain, GB13-023) read through, so once
- * the grid data lands both share one source. It lives in poolrad/ with no
- * dependency on gfx/ or combat/ to avoid a layering cycle.
- *
- * Coordinate convention mirrors WildernessTravel::atlasCell: atlasX in
- * 0..kCols-1 already includes the region offset (0/13/26); atlasY in
- * 0..kRows-1. Out-of-range cells return 0 so no lookup ever indexes out of
- * range. The returned id is ONE-BASED (the drawn tile slot is id - 1; see
- * WildernessMap::idToTileSlot).
+ * The tables live in the game program (START.EXE, the Amiga "program"). Their
+ * offsets differ between releases, so load() finds them by their layout: the
+ * map is directly followed by the three region columns, and the special
+ * squares are nine (x, y, icon) words on the map that differ from the map's
+ * own icon.
  */
 class WildernessAtlas {
 public:
-	/** 44x36 overworld atlas dimensions (mirror the combat constants). */
 	static const int kCols = 44;
 	static const int kRows = 36;
+	static const int kRegions = 3;
+	static const int kSpecialCount = 9;
+
+	WildernessAtlas();
 
 	/**
-	 * One-based terrain id at a bounds-validated atlas cell, or 0 when the
-	 * cell is out of range OR when the grid data has not been populated yet
-	 * (the current state: the whole grid is empty, so this returns 0 for
-	 * every cell - a clean baseline/empty fallback).
+	 * Read the tables from the game program. @p bigEndian selects the word
+	 * order of the special squares (Amiga). Returns false, and stays empty,
+	 * when the map is not found.
 	 */
-	static uint8 terrainIdAt(int atlasX, int atlasY);
+	bool load(Common::SeekableReadStream &program, bool bigEndian);
+	void clear();
+
+	bool isLoaded() const { return _loaded; }
+	bool hasSpecials() const { return _hasSpecials; }
+
+	/** One-based icon id at a cell, 0 when out of range or not loaded. */
+	uint8 terrainIdAt(int atlasX, int atlasY) const;
+
+	/** First map column of a wilderness region (0..2). */
+	uint8 regionColumn(int region) const;
 
 	/**
-	 * True once the 44x36 grid DATA has been populated (currently false: the
-	 * grid is the empty OPEN placeholder). Callers may use this to diagnose
-	 * the baseline/empty fallback path; drawing falls back cleanly regardless.
+	 * Index (0..8) of the special square at a cell, or -1. @p icon receives
+	 * its other one-based icon id (up to 256).
 	 */
-	static bool isGridPopulated();
+	int specialAt(int atlasX, int atlasY, uint16 &icon) const;
+
+private:
+	struct Special {
+		uint8 col;
+		uint8 row;
+		uint16 icon;
+	};
+
+	bool findMap(const byte *data, uint32 size);
+	bool findSpecials(const byte *data, uint32 size, bool bigEndian);
+
+	bool _loaded;
+	bool _hasSpecials;
+	uint8 _grid[kRows * kCols];
+	uint8 _columns[kRegions];
+	Special _specials[kSpecialCount];
 };
 
 } // namespace Poolrad

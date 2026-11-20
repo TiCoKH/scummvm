@@ -21,40 +21,74 @@
  */
 
 #include "goldbox/poolrad/wilderness_map.h"
-#include "goldbox/poolrad/wilderness_atlas.h"
 
 namespace Goldbox {
 namespace Poolrad {
 
-// The read-only nine-case site decision table (Req 39.2). No runtime global
-// constructor: a static const array of POD SiteCase.
-//
-// OPEN (trace-gated DOS-reference DATA): the triggerId and overrideId of each
-// case, and which cases carry a replacement branch, are NOT confirmed and are
-// deliberately NOT fabricated. The table SHAPE is the confirmable structure:
-// nine indexed cases (indices 0..8), each checked before and after its exact
-// quest condition; cases 1 and 2 (indices 1 and 2) have NO explicit
-// replacement branch so they NEVER substitute (hasReplacement = false). Until
-// the ids/conditions are traced every entry ships inert (triggerId 0,
-// hasReplacement false), so the resolver changes nothing and all cells stay
-// baseline. We do NOT invent extra sites for cases 1 and 2.
-static const WildernessMap::SiteCase kSiteCases[WildernessMap::kSiteCount] = {
-	// siteIndex, triggerId, overrideId, hasReplacement
-	{ 0, 0, 0, false }, // OPEN: id/condition
-	{ 1, 0, 0, false }, // case 1: no replacement branch (confirmed shape)
-	{ 2, 0, 0, false }, // case 2: no replacement branch (confirmed shape)
-	{ 3, 0, 0, false }, // OPEN: id/condition
-	{ 4, 0, 0, false }, // OPEN: id/condition
-	{ 5, 0, 0, false }, // OPEN: id/condition
-	{ 6, 0, 0, false }, // OPEN: id/condition
-	{ 7, 0, 0, false }, // OPEN: id/condition
-	{ 8, 0, 0, false }  // OPEN: id/condition
+// The special squares' conditions (area words, ScummVM VM addresses), in
+// the order of the program's special square table. A square shows its other
+// icon while any of its tests holds.
+enum SpecialTestOp {
+	kTestNever,
+	kTestAlways,
+	kTestNotEqual,
+	kTestBitSet,
+	kTestBitClear,
+	kTestAbove,
+	kTestEqual
 };
+
+struct SpecialTest {
+	uint16 vmAddr;
+	uint8 op;
+	uint8 value;
+};
+
+static const int kSpecialTests = 3;
+
+static const SpecialTest kSpecialSquareTests[WildernessAtlas::kSpecialCount][kSpecialTests] = {
+	{ { 0, kTestNever, 0 }, { 0, kTestNever, 0 }, { 0, kTestNever, 0 } },
+	{ { 0, kTestNever, 0 }, { 0, kTestNever, 0 }, { 0, kTestNever, 0 } },
+	{ { 0x4A8C, kTestNotEqual, 0xFF }, { 0, kTestNever, 0 }, { 0, kTestNever, 0 } },
+	{ { 0x4AD2, kTestNotEqual, 0 }, { 0x4A7C, kTestBitSet, 8 }, { 0x4A9F, kTestEqual, 0 } },
+	{ { 0x4AA0, kTestBitClear, 2 }, { 0, kTestNever, 0 }, { 0, kTestNever, 0 } },
+	{ { 0, kTestAlways, 0 }, { 0, kTestNever, 0 }, { 0, kTestNever, 0 } },
+	{ { 0x4AA0, kTestBitClear, 1 }, { 0, kTestNever, 0 }, { 0, kTestNever, 0 } },
+	{ { 0x4AB3, kTestAbove, 0xFD }, { 0, kTestNever, 0 }, { 0, kTestNever, 0 } },
+	{ { 0x4AB3, kTestAbove, 0xFD }, { 0, kTestNever, 0 }, { 0, kTestNever, 0 } }
+};
+
+static bool testHolds(const SpecialTest &test, WildernessMap::AreaReader &area) {
+	if (test.op == kTestNever)
+		return false;
+	if (test.op == kTestAlways)
+		return true;
+	const uint8 v = area.read8(test.vmAddr);
+	switch (test.op) {
+	case kTestNotEqual:
+		return v != test.value;
+	case kTestBitSet:
+		return (v & test.value) != 0;
+	case kTestBitClear:
+		return (v & test.value) == 0;
+	case kTestAbove:
+		return v > test.value;
+	case kTestEqual:
+		return v == test.value;
+	default:
+		return false;
+	}
+}
 
 // --- Grid-read seam -------------------------------------------------------
 
 uint8 WildernessMap::AtlasGridReader::idAt(int atlasX, int atlasY) {
-	return WildernessAtlas::terrainIdAt(atlasX, atlasY);
+	return _atlas.terrainIdAt(atlasX, atlasY);
+}
+
+int WildernessMap::AtlasGridReader::specialAt(int atlasX, int atlasY,
+		uint16 &icon) {
+	return _atlas.specialAt(atlasX, atlasY, icon);
 }
 
 // --- Draw geometry (Req 39.1) ---------------------------------------------
@@ -68,7 +102,7 @@ bool WildernessMap::clampViewportOrigin(int &originX, int &originY) {
 	return clamped;
 }
 
-int WildernessMap::idToTileSlot(uint8 oneBasedId) {
+int WildernessMap::idToTileSlot(uint16 oneBasedId) {
 	// SUBTRACT ONE exactly ONCE here. id 0 == baseline/empty (NOT slot -1 used
 	// as an index); id N>=1 == slot N-1. The blitter must NOT subtract again.
 	if (oneBasedId == 0)
@@ -76,38 +110,22 @@ int WildernessMap::idToTileSlot(uint8 oneBasedId) {
 	return (int)oneBasedId - 1;
 }
 
-// --- Site-override resolver (Req 39.2) -------------------------------------
+// --- Special squares -----------------------------------------------------
 
-const WildernessMap::SiteCase *WildernessMap::siteTable() {
-	return kSiteCases;
-}
-
-uint8 WildernessMap::resolveSiteOverride(uint8 baseId, QuestPredicate &quest) {
-	// Read-only: find the indexed case whose trigger id matches the baseline
-	// cell. An atlas id with no case stays baseline. A case with no replacement
-	// branch (cases 1 and 2) never substitutes. A case WITH a replacement
-	// substitutes its override ONLY when its quest condition holds (checked
-	// before and after, as the original does). Mutates nothing.
-	if (baseId == 0)
-		return 0;
-
-	for (int i = 0; i < kSiteCount; ++i) {
-		const SiteCase &c = kSiteCases[i];
-		if (c.triggerId == 0 || c.triggerId != baseId)
-			continue;
-		if (!c.hasReplacement)
-			return baseId; // cases 1/2 shape: baseline, no substitution
-		if (quest.questConditionMet(c.siteIndex))
-			return c.overrideId;
-		return baseId; // condition not met: baseline tile
+bool WildernessMap::specialShown(int index, AreaReader &area) {
+	if (index < 0 || index >= WildernessAtlas::kSpecialCount)
+		return false;
+	for (int i = 0; i < kSpecialTests; ++i) {
+		if (testHolds(kSpecialSquareTests[index][i], area))
+			return true;
 	}
-	return baseId; // no case for this id: baseline tile
+	return false;
 }
 
-// --- Window builder (Req 39.1 + 39.2) --------------------------------------
+// --- Window builder ------------------------------------------------------
 
 WildernessMap::Window WildernessMap::buildWindow(int originAtlasX,
-		int originAtlasY, GridReader &grid, QuestPredicate &quest) {
+		int originAtlasY, GridReader &grid, AreaReader &area) {
 	Window window;
 
 	// Clamp the window origin to x 0..39 / y 0..31 FIRST.
@@ -127,7 +145,11 @@ WildernessMap::Window WildernessMap::buildWindow(int originAtlasX,
 
 			const uint8 baseId = cell.inRange ? grid.idAt(ax, ay) : kEmptyId;
 			cell.baseId = baseId;
-			cell.finalId = resolveSiteOverride(baseId, quest);
+			cell.finalId = baseId;
+			uint16 icon = 0;
+			const int special = cell.inRange ? grid.specialAt(ax, ay, icon) : -1;
+			if (special >= 0 && specialShown(special, area))
+				cell.finalId = icon;
 			cell.tileSlot = idToTileSlot(cell.finalId);
 		}
 	}

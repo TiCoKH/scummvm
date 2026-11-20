@@ -243,9 +243,9 @@ Common::Path Engine::resolveSavePath() const {
 	return ConfMan.getPath("savepath");
 }
 
-void Engine::setGameState(GameState state) {
+void Engine::setGameState(GameState state, bool reenter) {
 	GameState prev = _gameState;
-	if (prev == state)
+	if (prev == state && !reenter)
 		return;
 
 	debug(2, "Engine::setGameState prev=%d next=%d", (int)prev, (int)state);

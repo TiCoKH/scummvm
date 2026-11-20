@@ -51,8 +51,8 @@ enum VmFieldId {
 	kVmFieldSkyColor,
 	kVmFieldCeilingColor,
 	kVmFieldOptionBits,
-	kVmFieldScriptFlagAA2,
-	kVmFieldScriptFlagAB3,
+	kVmFieldLandHealed,
+	kVmFieldYarashMission,
 	kVmFieldCount
 };
 
@@ -89,6 +89,7 @@ enum VmGlobalFieldId {
 	kVmGlobalFieldMonsterDistance,
 	kVmGlobalFieldShopFlag,
 	kVmGlobalFieldTrainingClasses,
+	kVmGlobalFieldArenaMirror,
 	kVmGlobalFieldCount
 };
 

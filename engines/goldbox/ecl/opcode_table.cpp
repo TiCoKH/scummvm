@@ -76,7 +76,7 @@ static OpcodeInfo opcodeTable[] = {
     { 0x1B, "IF >=", noOps, "Skip next if not greater or equal" },
     { 0x1C, "CLEARMONSTERS", noOps, "Remove all monsters from encounter list" },
     { 0x1D, "PARTYSTRENGTH", addrOps, "Calculate party strength" },
-    { 0x1E, "CHECKPARTY", varArgsOps, "Check party for attribute or effect" },
+    { 0x1E, "CHECKPARTY", sixVal8Ops, "Check party for attribute or effect" },
     { 0x1F, "UNDEFINED", noOps, "Undefined opcode" },
     { 0x20, "NEWECL", val8Ops, "Load new ECL script" },
     { 0x21, "LOAD_AREA_GEO", varArgsOps, "Load map and resources" },

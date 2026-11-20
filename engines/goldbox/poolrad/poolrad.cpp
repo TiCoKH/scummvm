@@ -68,47 +68,28 @@ static char toUpperAscii(char c) {
 	return c;
 }
 
-// GB13-024: host binding for the YarashComplete one-time world-state op. The
-// persistent pyramid-left/river-open flag is the engine-side mirror
-// (LegacySharedRuntimeState::boolYarashPyramidLeft) passed by reference so the
-// once-only guard and the river gate share ONE source. The mission byte comes
-// from VM memory.
-//
-// OPEN (trace-gated): the mission VM address and the pyramid-left VM bit are
-// unknown and NOT guessed. mission() reports the kMissionYarashComplete
-// sentinel from the persistent mirror until the mission field is traced, so
-// the confirmable once-only STRUCTURE is exercised end to end without an
-// invented address; bind mission()/the flag to the real VM world-state once
-// confirmed.
+// Yarash world state: the mission and "land healed" area words, saved with
+// the game.
 class HostYarashWorldState : public WildernessMap::WorldState {
 public:
-	HostYarashWorldState(ECL::AddressSpace &mem, ECL::EclLayoutAccess layout,
-			bool &persistentPyramidLeft)
-		: _mem(mem), _layout(layout),
-		  _pyramidLeft(persistentPyramidLeft) {
-		(void)_mem;
-		(void)_layout;
-	}
+	HostYarashWorldState(ECL::AddressSpace &mem, ECL::EclLayoutAccess layout)
+		: _mem(mem), _layout(layout) {}
 
 	uint8 mission() override {
-		// OPEN: no confirmed mission VM field. Report the central-region
-		// YarashComplete sentinel so the gate STRUCTURE runs; replace with the
-		// confirmed mission read once traced.
-		return WildernessMap::kMissionYarashComplete;
+		return _mem.read8(_layout.vmField(kVmFieldYarashMission).vmAddr);
 	}
 
 	bool yarashPyramidLeft() override {
-		return _pyramidLeft;
+		return _mem.read8(_layout.vmField(kVmFieldLandHealed).vmAddr) != 0;
 	}
 
 	void setYarashPyramidLeft(bool open) override {
-		_pyramidLeft = open;
+		_mem.write8(_layout.vmField(kVmFieldLandHealed).vmAddr, open ? 1 : 0);
 	}
 
 private:
 	ECL::AddressSpace &_mem;
 	ECL::EclLayoutAccess _layout;
-	bool &_pyramidLeft;
 };
 
 static const Goldbox::TimeFieldAddresses kPoolradClockAddrs = {{
@@ -255,7 +236,23 @@ bool PoolradEngine::loadGameAssets() {
 	// slot 4 <- symbols block 202, slot 0 <- block 203.
 	initFixedTileCacheSlots(202, 203);
 
+	loadWildernessAtlas();
+
 	return true;
+}
+
+void PoolradEngine::loadWildernessAtlas() {
+	// The overworld tables live in the game program.
+	static const char *const kPrograms[] = { "START.EXE", "data/program" };
+	for (uint i = 0; i < ARRAYSIZE(kPrograms); ++i) {
+		Common::File program;
+		if (!program.open(Common::Path(kPrograms[i])))
+			continue;
+		if (_wildernessAtlas.load(program,
+				Data::legacyRecordLayout().bigEndian))
+			return;
+	}
+	warning("PoolradEngine: no overworld map, the wilderness stays empty");
 }
 
 void PoolradEngine::loadDaxFiles() {
@@ -282,6 +279,7 @@ void PoolradEngine::loadDaxFiles() {
 		{ "sprit%d", kAllAreas },
 		{ "walldef%d", kAllAreas },
 		{ "ecl%d", kAllAreas },
+		{ "final%d", 0x20 }, // area 5
 		{ "body%d", kAllAreas },
 		{ "head%d", kAllAreas },
 		{ "title", 0 },
@@ -518,6 +516,20 @@ bool PoolradEngine::getActiveMapPosition(uint16 &x, uint16 &y,
 	return true;
 }
 
+void PoolradEngine::closeWinGame() {
+	RuntimeExchange *exchange = getRuntimeExchange();
+	if (exchange)
+		exchange->signalAsync(RuntimeExchange::kAsyncWinGameDone);
+	restoreCallerLocation();
+
+	replaceView("InGame");
+	Views::View *view = dynamic_cast<Views::View *>(findView("InGame"));
+	if (view)
+		view->onEnter(getGameState());
+	if (_eclHost)
+		_eclHost->refreshViewport();
+}
+
 uint8 PoolradEngine::getGameSpeed() const {
 	const ECL::AddressSpace *mem = getEclMemory();
 	if (!mem)
@@ -526,6 +538,20 @@ uint8 PoolradEngine::getGameSpeed() const {
 	const ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
 	const uint8 speed = mem->read8(layout.vmField(kVmFieldGameSpeed).vmAddr);
 	return (speed == 0) ? 1 : speed;
+}
+
+void PoolradEngine::closePartyMenuService() {
+	RuntimeExchange *exchange = getRuntimeExchange();
+	if (exchange)
+		exchange->signalAsync(RuntimeExchange::kAsyncPartyMenuDone);
+	restoreCallerLocation();
+
+	replaceView("InGame");
+	Views::View *view = dynamic_cast<Views::View *>(findView("InGame"));
+	if (view)
+		view->onEnter(getGameState());
+	if (_eclHost)
+		_eclHost->refreshViewport();
 }
 
 uint8 PoolradEngine::trainingHallClasses() const {
@@ -791,43 +817,41 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		return false;
 	}
 
+	// Parse the whole DAT file and every character into temporaries first, so
+	// a bad save leaves the running game untouched.
+	struct LegacyBank {
+		uint16 vmAddr;
+		uint16 count;
+		bool words;
+	};
+	// VMBANK0-2 are word-addressed in the original: each logical VM address
+	// is a word in the file, of which flat memory keeps the low byte (matching
+	// VM_ReadVar / VM_ReadMemory). VMBANK3 (ECL script) is byte-addressed.
+	static const LegacyBank kLegacyBanks[] = {
+		{ 0x4900, 0x0400, true },  // VMBANK0_WORLD_STATE
+		{ 0x6B00, 0x0400, true },  // VMBANK1_PARTY_STATE
+		{ 0x9700, 0x0200, true },  // VMBANK2_COMBAT_STATE
+		{ 0x9900, 0x1E00, false }  // VMBANK3_ECL_SCRIPT
+	};
+	static const uint kLegacyBankCount = ARRAYSIZE(kLegacyBanks);
+	Common::Array<uint8> bankData[kLegacyBankCount];
+
 	// Skip the leading BYTE_FAVAIL disk set byte (DOS only).
 	if (files.diskByte)
 		in->readByte();
 
-	// Load the 4 VM banks directly into ECL flat memory.
-	// VMBANK0-2 are word-addressed in the original: each logical VM address
-	// occupies 2 bytes (LE word) in the save file. We unpack them so that
-	// vm.read8(addr) returns the low byte of the stored word, matching
-	// original VM_ReadVar / VM_ReadMemory behavior.
-	auto readVmBlockWord = [&](uint16 firstVmAddr, uint16 wordCount) {
-		for (uint16 i = 0; i < wordCount; ++i) {
-			// Only the low byte is kept in flat byte-addressed memory.
-			const uint16 word = records.bigEndian ? in->readUint16BE()
-				: in->readUint16LE();
-			const uint16 addr = static_cast<uint16>(firstVmAddr + i);
-			mem->write8(addr, static_cast<uint8>(word & 0xFF));
+	for (uint b = 0; b < kLegacyBankCount; ++b) {
+		const LegacyBank &bank = kLegacyBanks[b];
+		bankData[b].resize(bank.count);
+		if (bank.words) {
+			for (uint16 i = 0; i < bank.count; ++i) {
+				const uint16 word = records.bigEndian ? in->readUint16BE()
+					: in->readUint16LE();
+				bankData[b][i] = static_cast<uint8>(word & 0xFF);
+			}
+		} else {
+			in->read(bankData[b].data(), bank.count);
 		}
-	};
-
-	// VMBANK3 (ECL script) is byte-addressed: 1 byte per address.
-	auto readVmBlockByte = [&](uint16 startAddr, uint32 size) {
-		byte *buf = new byte[size];
-		in->read(buf, size);
-		mem->loadBytes(startAddr, Common::Span<const uint8>(buf, size));
-		delete[] buf;
-	};
-
-	readVmBlockWord(0x4900, 0x0400); // VMBANK0_WORLD_STATE (0x0400 words = 0x0800 bytes)
-	readVmBlockWord(0x6B00, 0x0400); // VMBANK1_PARTY_STATE (0x0400 words = 0x0800 bytes)
-	readVmBlockWord(0x9700, 0x0200); // VMBANK2_COMBAT_STATE (0x0200 words = 0x0400 bytes)
-	readVmBlockByte(0x9900, 0x1E00); // VMBANK3_ECL_SCRIPT  (byte-addressed)
-
-	// SaveLoad: monsterPics := settings div 2, portraitsOn := settings and 1.
-	{
-		const uint8 settings = mem->read8(0x49FF);
-		_monsterPics = (settings >> 1) != 0;
-		_portraitsOn = (settings & 1) != 0;
 	}
 
 	// Legacy save tail struct (8 bytes):
@@ -848,6 +872,15 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	byte characterTable[0x148];
 	in->read(characterTable, sizeof(characterTable));
 
+	const bool truncated = in->eos() || in->err();
+	delete in;
+	in = nullptr;
+	if (truncated) {
+		errorMessage = Common::String::format("%s is truncated or unreadable",
+			gameSavePath.toString().c_str());
+		return false;
+	}
+
 	// Convert 8-way direction to 4-way for VM memory storage.
 	const uint8 posDir = static_cast<uint8>((dir8way / 2) & 0x03);
 
@@ -857,32 +890,16 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		(unsigned)vmMapType, (unsigned)byteGameState,
 		(unsigned)characterCount);
 
-	delete in;
-	in = nullptr;
+	if (characterCount > 8) {
+		errorMessage = Common::String::format(
+			"%s lists %u characters (max 8)",
+			gameSavePath.toString().c_str(), (unsigned)characterCount);
+		return false;
+	}
 
-	// -------------------------------------------------------------------------
-	// Post-load: restore system bank position (not included in VM bank dumps).
-	// -------------------------------------------------------------------------
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
-
-	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr, dungeonX);
-	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonY).vmAddr, dungeonY);
-	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr, posDir);
-	mem->write8(layout.vmGlobalField(kVmGlobalFieldMapWallType).vmAddr, wallNibble);
-	mem->write8(layout.vmGlobalField(kVmGlobalFieldMapSquareInfo).vmAddr, eventId);
-
-	// Reset party count in VM memory before rebuilding the party list.
-	mem->write8(layout.vmGlobalField(kVmGlobalFieldPartyCount).vmAddr, 0);
-
-	// -------------------------------------------------------------------------
-	// Clear existing party and reload characters from individual save files.
-	// -------------------------------------------------------------------------
-	for (auto it = _party.begin(); it != _party.end(); ++it)
-		delete *it;
-	_party.clear();
-
-	const uint8 count = MIN<uint8>(characterCount, 8);
-	for (uint8 i = 0; i < count; ++i) {
+	Common::Array<Data::PoolradCharacter *> loadedChars;
+	Common::String missingFiles;
+	for (uint8 i = 0; i < characterCount; ++i) {
 		const byte *entry = &characterTable[i * 0x29];
 		const uint8 entryLen = entry[0];
 		Common::String base;
@@ -910,13 +927,24 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		if (!charStream) {
 			debug(2, "PoolradEngine::loadGameSlotX86 missing .SAV for base=%s",
 				base.c_str());
+			if (!missingFiles.empty())
+				missingFiles += ", ";
+			missingFiles += base + files.characterExt;
 			continue;
 		}
 
 		// Character files use the platform's record layout.
 		Data::PoolradCharacter *pc = new Data::PoolradCharacter();
 		pc->load(*charStream, records);
+		const bool charFailed = charStream->err();
 		delete charStream;
+		if (charFailed) {
+			delete pc;
+			if (!missingFiles.empty())
+				missingFiles += ", ";
+			missingFiles += base + files.characterExt;
+			continue;
+		}
 
 		Common::Path itmResolvedPath;
 		Common::SeekableReadStream *itmStream = nullptr;
@@ -951,13 +979,52 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		if (spcLoaded)
 			debug(2, "PoolradEngine::loadGameSlotX86 SPC path=%s",
 				spcResolvedPath.toString().c_str());
-		debug(2, "PoolradEngine::loadGameSlotX86 loaded base=%s (.SAV required, .ITM/.SPC optional)",
-			base.c_str());
 
-		_party.push_back(pc);
+		loadedChars.push_back(pc);
 	}
 
-	// Update VM party count to match how many characters were successfully loaded.
+	if (!missingFiles.empty()) {
+		for (uint i = 0; i < loadedChars.size(); ++i)
+			delete loadedChars[i];
+		errorMessage = Common::String::format(
+			"Incomplete save: cannot read %s", missingFiles.c_str());
+		return false;
+	}
+
+	// -------------------------------------------------------------------------
+	// Everything parsed: commit to VM memory and the party.
+	// -------------------------------------------------------------------------
+	for (uint b = 0; b < kLegacyBankCount; ++b) {
+		mem->loadBytes(kLegacyBanks[b].vmAddr, Common::Span<const uint8>(
+			bankData[b].data(), bankData[b].size()));
+	}
+
+	// SaveLoad: monsterPics := settings div 2, portraitsOn := settings and 1.
+	{
+		const uint8 settings = mem->read8(0x49FF);
+		_monsterPics = (settings >> 1) != 0;
+		_portraitsOn = (settings & 1) != 0;
+	}
+
+	// Restore system bank position (not included in VM bank dumps).
+	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+
+	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr, dungeonX);
+	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonY).vmAddr, dungeonY);
+	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr, posDir);
+	mem->write8(layout.vmGlobalField(kVmGlobalFieldMapWallType).vmAddr, wallNibble);
+	mem->write8(layout.vmGlobalField(kVmGlobalFieldMapSquareInfo).vmAddr, eventId);
+
+	setSelectedCharacter(nullptr);
+	setTargetCharacter(nullptr);
+	for (auto it = _party.begin(); it != _party.end(); ++it)
+		delete *it;
+	_party.clear();
+	for (uint i = 0; i < loadedChars.size(); ++i)
+		_party.push_back(loadedChars[i]);
+	if (!_party.empty())
+		setSelectedCharacter(_party.front());
+
 	mem->write8(layout.vmGlobalField(kVmGlobalFieldPartyCount).vmAddr,
 		static_cast<uint8>(_party.size()));
 	debug(2, "PoolradEngine::loadGameSlotX86 rebuilt party size=%u",
@@ -1008,29 +1075,7 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 
 	if (loadIntoRuntime) {
 		// Non-GS_START_MENU: BOOL_GAME_LOADED=true path.
-		// Original GB_EngineMain skips ECL_LoadBlock (bytes already in VMBANK3
-		// from save) but still calls ECL_LoadHeader to parse entry points.
-		if (_eclVm) {
-			_eclVm->loadProgramFromMemory(savedMapId);
-		}
-
-		// Preload geo/walldefs from saved state.
-		if (vmMapType < 2 && _eclHost) {
-			_eclHost->loadGeoBlock(geoBlockId);
-
-			static const uint16 kGeoSavedWallBlockBase = 0x4AF9;
-			static const uint16 kGeoSavedWallSlotBase  = 0x4AFC;
-			for (uint8 wallSlot = 1; wallSlot <= 3; ++wallSlot) {
-				const int16 blockId = static_cast<int16>(static_cast<int8>(mem->read8(
-					static_cast<uint16>(kGeoSavedWallBlockBase + wallSlot))));
-				const uint8 setSlot = mem->read8(
-					static_cast<uint16>(kGeoSavedWallSlotBase + wallSlot));
-				if (blockId >= 0)
-					_eclHost->loadWallSet(static_cast<uint8>(blockId & 0xFF), setSlot);
-			}
-		} else if (_eclHost) {
-			_eclHost->loadIconBlock();
-		}
+		restoreLoadedMapResources(savedMapId, vmMapType);
 	} else {
 		// GS_START_MENU: BOOL_GAME_LOADED=false path.
 		// Original stays at title screen; player presses 'B' (Begin) which
@@ -1066,7 +1111,6 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 
 	// -------------------------------------------------------------------------
 	// If 3D terrain mode was active, signal that 3D rendering needs to restart.
-	// G_TerrainFlags (field387_0x344 = kVmFieldScriptFlagAA2): non-zero â†’ 3D dungeon.
 	// The _mapRuntimeNeedsInit flag (set by setGameState below) already covers
 	// this via initializeMapRuntimeForState; note it here for Amiga diff tracing.
 	// m68k-only: would call GFX_3DRender(false) explicitly here if != 0.
@@ -1077,27 +1121,6 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	// -------------------------------------------------------------------------
 	_legacySharedState.byteMapId =
 		mem->read8(layout.vmField(kVmFieldGeoBlockId).vmAddr);
-	const bool loadedIntoRuntime = loadIntoRuntime;
-	_legacySharedState.boolStateLoaded = loadedIntoRuntime;
-	if (_eclVm)
-		_eclVm->stateLoaded = loadedIntoRuntime;
-
-	// Mirror original: GFX_SetDefaultColors(6,7,0,0xb) before GB_EngineMain.
-	// Initialize full default skybox, then signal redraw so the renderer
-	// picks up sky/ceiling colors from the restored World bank state.
-	if (loadIntoRuntime) {
-		if (_eclHost)
-			_eclHost->setDefaultSkyboxColors();
-
-		const uint16 skyboxFlag = layout.runtimeField(
-			ECL::kEclRuntimeSkyboxRedrawFlag);
-		if (ECL::EclRuntimeLayout::isValidVmAddr(skyboxFlag))
-			mem->write8(skyboxFlag, 1);
-		if (g_events) {
-			g_events->postEclStateMessage(EclVmMessage::ST_SKYBOX_DIRTY, 1,
-				EclVmMessage::VT_UINT8);
-		}
-	}
 
 	debug(2, "PoolradEngine::loadGameSlotX86 applying setGameState(%u)",
 		(unsigned)byteGameState);
@@ -1128,7 +1151,6 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		mem->read8(layout.vmField(kVmFieldWildernessX).vmAddr),
 		mem->read8(layout.vmField(kVmFieldWildernessY).vmAddr));
 	_location.indoorRender = (loadedIndoorFlag != 0);
-	_hasSavedCallerLocation = false;
 
 	GameState resolvedState = static_cast<GameState>(byteGameState);
 	if (resolvedState != GS_DUNGEON_MAP && resolvedState != GS_WILDERNESS_MAP
@@ -1137,22 +1159,76 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		debug(2, "PoolradEngine::loadGameSlotX86 resolved transient state %u -> %u",
 			(unsigned)byteGameState, (unsigned)resolvedState);
 	}
-	_legacySharedState.byteGameState = resolvedState;
-
-	// GB13-009 (8.2): a new-game load replaces the whole VM/party context.
-	// Bump the pending-operation request generation on the LOAD branch (not in
-	// Engine::syncGame, which also runs mid-session on save) so any completion
-	// minted before the load is discarded as out-of-generation instead of
-	// mutating the freshly loaded state. _pendingOps is host-private, so we go
-	// through the engine-reachable host hook.
-	if (_eclHost)
-		_eclHost->bumpPendingGeneration();
-
-	setGameState(resolvedState);
+	rebuildAfterLoad(resolvedState, loadIntoRuntime);
 	debug(2, "PoolradEngine::loadGameSlotX86 complete: engine gameState now=%d",
 		(int)getGameState());
 
 	return true;
+}
+
+void PoolradEngine::restoreLoadedMapResources(uint8 eclId,
+		uint8 legacyMapType) {
+	ECL::AddressSpace *mem = getEclMemory();
+	if (!mem)
+		return;
+	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+
+	// Original GB_EngineMain skips ECL_LoadBlock (bytes already in VMBANK3
+	// from save) but still calls ECL_LoadHeader to parse entry points.
+	if (_eclVm)
+		_eclVm->loadProgramFromMemory(eclId);
+
+	if (_eclHost) {
+		if (legacyMapType < 2) {
+			_eclHost->loadGeoBlock(
+				mem->read8(layout.vmField(kVmFieldGeoBlockId).vmAddr));
+
+			static const uint16 kGeoSavedWallBlockBase = 0x4AF9;
+			static const uint16 kGeoSavedWallSlotBase  = 0x4AFC;
+			for (uint8 wallSlot = 1; wallSlot <= 3; ++wallSlot) {
+				const int16 blockId = static_cast<int16>(static_cast<int8>(mem->read8(
+					static_cast<uint16>(kGeoSavedWallBlockBase + wallSlot))));
+				const uint8 setSlot = mem->read8(
+					static_cast<uint16>(kGeoSavedWallSlotBase + wallSlot));
+				if (blockId >= 0)
+					_eclHost->loadWallSet(static_cast<uint8>(blockId & 0xFF), setSlot);
+			}
+		} else {
+			_eclHost->loadIconBlock();
+		}
+
+		// GFX_SetDefaultColors(6,7,0,0xb) before GB_EngineMain.
+		_eclHost->setDefaultSkyboxColors();
+	}
+
+	const uint16 skyboxFlag = layout.runtimeField(
+		ECL::kEclRuntimeSkyboxRedrawFlag);
+	if (ECL::EclRuntimeLayout::isValidVmAddr(skyboxFlag))
+		mem->write8(skyboxFlag, 1);
+	if (g_events) {
+		g_events->postEclStateMessage(EclVmMessage::ST_SKYBOX_DIRTY, 1,
+			EclVmMessage::VT_UINT8);
+	}
+}
+
+void PoolradEngine::rebuildAfterLoad(GameState state, bool intoRuntime) {
+	// Completions minted before the load must not touch the loaded state.
+	if (_eclHost)
+		_eclHost->bumpPendingGeneration();
+
+	_eclFlags.suspended = false;
+	_hasSavedCallerLocation = false;
+	_legacySharedState.byteGameState = state;
+	_legacySharedState.boolStateLoaded = intoRuntime;
+	if (_eclVm)
+		_eclVm->stateLoaded = intoRuntime;
+
+	// A runtime load re-enters even when the state is unchanged, and rebuilds
+	// the map also when loading from camp, which onGameStateEnter treats as a
+	// plain redraw. A transfer load keeps the current menu.
+	setGameState(state, intoRuntime);
+	if (intoRuntime && isMapRuntimeState(state))
+		_mapRuntimeNeedsInit = true;
 }
 
 bool PoolradEngine::getDebugWallSetState(int slot,
@@ -1343,8 +1419,7 @@ void PoolradEngine::applyLocationContext(
 	// and river-open bit are OPEN; the once-only STRUCTURE is driven through
 	// the HostYarashWorldState predicates, never a guessed address.
 	if (_location.kind == LocationKind::WildernessCentral) {
-		HostYarashWorldState yarashWorld(mem, layout,
-			_legacySharedState.boolYarashPyramidLeft);
+		HostYarashWorldState yarashWorld(mem, layout);
 		WildernessMap::runYarashComplete(yarashWorld);
 	}
 
@@ -1633,70 +1708,41 @@ VmResult PoolradEngine::runProgramService(uint8 programID) {
 	}
 
 	case kServiceWinGame: {
-		// PROGRAM 8 = Ending.WinGame. The original composes the FINAL ending
-		// assets with timed waits and then restores the saved interface state;
-		// it is NOT VM_HALTED and NOT the generic GS_END_GAME game-over view.
-		//
-		// OPEN (trace-gated): the exact FINAL asset ids, the image composition
-		// order and the wait timing in Ending.WinGame are not confirmed from
-		// the implementation package, and no dedicated WinGame/ending view is
-		// registered yet (only "Title"/"GameOver" exist). A new
-		// epilogue/credits/achievement flow is explicitly OUT OF SCOPE (source
-		// note), so none is invented here.
-		//
-		// Confirmable structure implemented: guard the ending against quit and
-		// a missing ending resource (fail truthfully, do NOT delete the party
-		// and do NOT fabricate a view), then present the victory sequence via
-		// the real ending path and restore the saved interface afterward.
-		// Until the dedicated WinGame view/asset path is wired, this drives the
-		// structural flow and returns a non-halting result so the ECL resumes
-		// to restore the saved interface (never a bare VM_HALTED).
-		ServiceWaitSignals sig;
-		sig.quitting = shouldQuit();
-		// The ending asset path is not yet confirmed/available; treat it as a
-		// missing resource so the flow fails truthfully rather than pretending
-		// to have shown the FINAL composition.
-		sig.resourceMissing = true;
-		ServiceWaitDecision dec = decideServiceWait(sig);
-		if (dec.exitCleanly)
+		// PROGRAM 8 = Ending.WinGame: the ending plays out, then the script
+		// goes on with the interface as it was.
+		Views::WinGameView *ending =
+			dynamic_cast<Views::WinGameView *>(findView("WinGame"));
+		if (!_eclHost || !ending)
 			return VM_OK;
-		if (dec.failTruthfully) {
-			// Missing ending resource: report truthfully. The real party is
-			// retained (no GS_END_GAME, no party deletion). This is the
-			// documented OPEN seam where the FINAL WinGame assets/composition
-			// are wired once confirmed.
-			warning("PoolradEngine::runProgramService: PROGRAM 8 (WinGame) "
-				"ending FINAL assets/composition are OPEN (trace-gated); "
-				"party retained, interface preserved, not halting");
-			return VM_OK;
-		}
-		// When the dedicated ending view is wired, present it here with waits
-		// and restore the saved interface on completion. Never VM_HALTED.
-		return VM_OK;
+		const VmResult r = _eclHost->beginWinGameAsync();
+		if (r != VM_YIELD)
+			return r;
+
+		saveCallerLocation();
+		ending->start();
+		replaceView(ending);
+		_eclFlags.suspended = true;
+		return VM_YIELD;
 	}
 
 	case kServiceTraining: {
-		// PROGRAM 0 = roster/training workflow. Preserve the caller location so
-		// the service EXIT returns to the caller's interface instead of
-		// unconditionally choosing a map state; the TrainingRules operation and
-		// the main-menu roster actions (GB13-020) own the actual workflow.
-		//
-		// OPEN (trace-gated): the exact main-menu/training entry that
-		// PROGRAM 0 should present (and the confirmation / mage-spell dialog
-		// wiring) is documented OPEN in training_rules.cpp / mainmenu_view.cpp.
-		// The selection is NOT reset to the party front here (GB13-022).
-		saveCallerLocation();
-
-		ServiceWaitSignals sig;
-		sig.quitting = shouldQuit();
-		ServiceWaitDecision dec = decideServiceWait(sig);
-		if (dec.exitCleanly)
+		// PROGRAM 0 = the party menu (training halls). The script waits until
+		// BEGIN, then goes on where it was; the selection is kept.
+		if (!_eclHost)
 			return VM_OK;
+		Views::MainmenuView *menu =
+			dynamic_cast<Views::MainmenuView *>(findView("Mainmenu"));
+		if (!menu)
+			return VM_OK;
+		const VmResult r = _eclHost->beginPartyMenuAsync();
+		if (r != VM_YIELD)
+			return r;
 
-		// Return to the caller's interface (the roster/training view path is
-		// the OPEN seam; the caller location/interface is restored here).
-		restoreCallerLocation();
-		return VM_OK;
+		saveCallerLocation();
+		menu->setScriptService(true);
+		replaceView(menu);
+		_eclFlags.suspended = true;
+		return VM_YIELD;
 	}
 
 	default:
@@ -1741,24 +1787,8 @@ void PoolradEngine::restoreSelectionIfPresent(
 
 namespace {
 
-// GB13-023: host implementation of the wilderness-travel side effects. The
-// pure rules (clamp 0..15/0..35, region 0/13/26 atlas offset, block/river id
-// sets, 12h-on-permitted-including-clamped-noop, no-time-on-blocked) live in
-// WildernessTravel; this seam forwards them onto the engine. The two formerly
-// stubbed seams now read the SHARED sources GB13-024 introduced:
-//   * readAtlasTerrain: reads WildernessAtlas::terrainIdAt - the SAME 44x36
-//     grid seam the wilderness DRAWING module (WildernessMap) reads, so both
-//     share one source. The grid DATA itself is still OPEN (the seam returns 0
-//     for every cell until the confirmed 44x36 grid lands), which keeps the
-//     bounds-validated travel path passable end to end as before.
-//   * yarashPyramidLeft: reads the SAME persistent pyramid-left/river-open
-//     world-state flag the YarashComplete op sets
-//     (LegacySharedRuntimeState::boolYarashPyramidLeft), so completing Yarash
-//     opens the river for this travel gate too. The exact VM address remains
-//     OPEN; this is the engine-side mirror, not a guessed address.
-//   * runScriptTransitions: the exact wilderness ONMOVE/clock/ONSEARCH order
-//     is documented OPEN; the permitted-move commit + 12h advance happen
-//     first, then the transition hook runs.
+// Host side of a wilderness step: the overworld atlas, the "land healed"
+// area word for the river, the 12-hour clock and the position commit.
 class HostWildernessEnvironment : public WildernessTravel::Environment {
 public:
 	HostWildernessEnvironment(ECL::AddressSpace &mem,
@@ -1768,10 +1798,13 @@ public:
 			Goldbox::Data::Effects::EffectHandlerBase *handler,
 			Goldbox::GameState gameState,
 			LocationContext &location,
-			bool yarashPyramidLeft)
+			const WildernessAtlas &atlas)
 		: _mem(mem), _layout(layout), _clockAddrs(clockAddrs), _party(party),
 		  _handler(handler), _gameState(gameState), _location(location),
-		  _yarashPyramidLeft(yarashPyramidLeft) {}
+		  _atlas(atlas), _transitionsDue(false) {}
+
+	// The step was taken: the square's script runs next.
+	bool transitionsDue() const { return _transitionsDue; }
 
 	void currentLocal(int &localX, int &localY) override {
 		localX = (int)_mem.read8(_layout.vmField(kVmFieldWildernessX).vmAddr);
@@ -1786,20 +1819,11 @@ public:
 	}
 
 	bool yarashPyramidLeft() override {
-		// Reads the SAME persistent pyramid-left/river-open flag the
-		// YarashComplete op sets (passed in from
-		// LegacySharedRuntimeState::boolYarashPyramidLeft). OPEN: the confirmed
-		// VM address of the bit is unknown; this is the engine-side mirror, not
-		// a guessed address. Completing Yarash opens the river for this gate.
-		return _yarashPyramidLeft;
+		return _mem.read8(_layout.vmField(kVmFieldLandHealed).vmAddr) != 0;
 	}
 
 	uint8 readAtlasTerrain(int atlasX, int atlasY) override {
-		// Reads the SHARED 44x36 grid seam (WildernessAtlas) the drawing module
-		// reads too. OPEN: the grid DATA is not yet populated, so this returns
-		// 0 (baseline/empty => passable) for every in-range cell until the
-		// confirmed grid lands; the bounds-validated (atlasX,atlasY) is honored.
-		return WildernessAtlas::terrainIdAt(atlasX, atlasY);
+		return _atlas.terrainIdAt(atlasX, atlasY);
 	}
 
 	void commitLocal(int localX, int localY) override {
@@ -1825,10 +1849,8 @@ public:
 	}
 
 	void runScriptTransitions() override {
-		// OPEN (trace-gated): the exact wilderness ONMOVE/clock/ONSEARCH order
-		// is not byte-confirmed. The commit + 12h advance already ran; the
-		// confirmable transition hook is left as a no-op seam until the
-		// original overworld sequence is traced.
+		// The engine runs the square's script once the step is committed.
+		_transitionsDue = true;
 	}
 
 private:
@@ -1839,7 +1861,8 @@ private:
 	Goldbox::Data::Effects::EffectHandlerBase *_handler;
 	Goldbox::GameState _gameState;
 	LocationContext &_location;
-	bool _yarashPyramidLeft;
+	const WildernessAtlas &_atlas;
+	bool _transitionsDue;
 };
 
 } // namespace
@@ -1879,15 +1902,10 @@ void PoolradEngine::dispatchPlayerCommand() {
 	// NEWECL handler and initializeMapRuntimeForState. Don't overwrite
 	// it here — byteMapId tracks GEO block ID which can differ from ECL ID.
 
-	// GB13-023 (Req 33): wilderness DIRECTIONAL-TRAVEL path, selected by the
-	// LocationContext (overworld regions). It is distinct from the dungeon
-	// move/turn path below: the view converts the arrow to a compass direction
-	// at one boundary and queues kCmdWildernessMove; the pure WildernessTravel
-	// rules clamp (0..15 / 0..35), apply the region 0/13/26 atlas offset with
-	// signed pre-clamp math + bounds validation, test the blocked-terrain set
-	// and the river gate, and decide the 12h-vs-0 time outcome. A permitted
-	// move (including a clamped no-op) advances 12 hours; a blocked move does
-	// not move and advances no time.
+	// Wilderness step (MovePartyWilderness): the step script, then the move
+	// unless the script blocked it (blocked terrain or the closed river cost
+	// no time; a permitted step, even a clamped one, costs 12 hours), then
+	// the square's script.
 	if (cmd == Views::InGameView::kCmdWildernessMove) {
 		if (!_location.isWilderness()) {
 			// Defensive: a wilderness command outside a wilderness context is
@@ -1896,22 +1914,46 @@ void PoolradEngine::dispatchPlayerCommand() {
 			return;
 		}
 
+		// The step script runs first; it may stop the step (movement block
+		// 0xFF) or leave the area.
+		const VmResult onMove = runEclEntryPoint(ECL::kEclRuntimeOnMoveEntry);
+		if (onMove == VM_YIELD) {
+			_eclFlags.suspended = true;
+			return;
+		}
+		if (_eclVm->eclReady) {
+			if (runNewEclDone())
+				restoreSelectionIfPresent(savedSelection);
+			return;
+		}
+
 		HostWildernessEnvironment wildEnv(mem, layout, kPoolradClockAddrs,
 			_party, effectsRuntime(), getGameState(), _location,
-			_legacySharedState.boolYarashPyramidLeft);
-		WildernessTravel travel;
-		const WildernessTravel::Compass dir = inGameView->getTravelDir();
-		const uint16 wxAddr = layout.vmField(kVmFieldWildernessX).vmAddr;
-		const uint16 wyAddr = layout.vmField(kVmFieldWildernessY).vmAddr;
-		travel.step(wildEnv, dir);
+			_wildernessAtlas);
+		const uint16 blockAddr =
+			layout.vmGlobalField(kVmGlobalFieldMovementBlock).vmAddr;
+		if (mem.read8(blockAddr) < 0xFF) {
+			WildernessTravel travel;
+			travel.step(wildEnv, inGameView->getTravelDir());
+		}
+		mem.write8(blockAddr, 0);
 
 		// Sync the committed wilderness position back to the view. No step
-		// sound: MovePartyWilderness plays none, and the EclVm loop's step
-		// only follows gMapX/gMapY, which wilderness travel leaves alone.
-		const uint16 wx = mem.read8(wxAddr);
-		const uint16 wy = mem.read8(wyAddr);
+		// sound: MovePartyWilderness plays none.
+		const uint16 wx = mem.read8(layout.vmField(kVmFieldWildernessX).vmAddr);
+		const uint16 wy = mem.read8(layout.vmField(kVmFieldWildernessY).vmAddr);
 		inGameView->setMapPosition(wx, wy, inGameView->getMapDir());
 
+		if (wildEnv.transitionsDue()) {
+			const VmResult onSearch =
+				runEclEntryPoint(ECL::kEclRuntimeOnSearchEntry);
+			if (onSearch == VM_YIELD) {
+				_eclFlags.suspended = true;
+				return;
+			}
+			if (!runNewEclDone())
+				return;
+		}
 		restoreSelectionIfPresent(savedSelection);
 		return;
 	}

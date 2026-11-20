@@ -77,7 +77,9 @@ public:
 		kAsyncNone = 0,
 		kAsyncTextBoxDone,
 		kAsyncMenuResult,
-		kAsyncShopDone
+		kAsyncShopDone,
+		kAsyncPartyMenuDone,
+		kAsyncWinGameDone
 	};
 
 	struct Intent {
