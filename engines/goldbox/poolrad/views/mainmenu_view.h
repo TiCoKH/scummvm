@@ -31,6 +31,8 @@
 #include "goldbox/poolrad/views/dialogs/party_list.h"
 #include "goldbox/poolrad/views/dialogs/load_save_dialog.h"
 #include "goldbox/poolrad/views/dialogs/horizontal_yesno.h"
+#include "goldbox/poolrad/views/dialogs/spells_menu.h"
+#include "goldbox/poolrad/training_rules.h"
 
 namespace Goldbox {
 namespace Poolrad {
@@ -52,7 +54,9 @@ private:
     enum MainmenuState {
         MM_STATE_NORMAL,
         MM_STATE_EXIT_CONFIRM,
-        MM_STATE_EXIT_SAVE
+        MM_STATE_EXIT_SAVE,
+        MM_STATE_TRAIN_CONFIRM,
+        MM_STATE_TRAIN_LEARN
     };
 
     Goldbox::MenuItemList _menuItemList;
@@ -60,6 +64,11 @@ private:
     Dialogs::PartyList *_partyList = nullptr;
     Dialogs::LoadSaveDialog *_loadSaveDialog = nullptr;
     Dialogs::HorizontalYesNo *_exitConfirmDialog = nullptr;
+    Dialogs::HorizontalYesNo *_trainConfirmDialog = nullptr;
+    Dialogs::SpellsMenu *_learnSpellMenu = nullptr;
+    TrainingRules _training;
+    // One-shot note shown on the prompt line until the next key.
+    Common::String _message;
     Dialogs::Dialog *_activeSubView = nullptr;
     MainmenuState _state = MM_STATE_NORMAL;
 
@@ -69,6 +78,11 @@ private:
     void drawMenu();
     void drawPrompt();
     void requestQuit();
+
+    void startTraining();
+    void handleTrainingResult(const MenuResultMessage &result);
+    void endTraining(const Common::String &messageKey);
+    void drawTrainingPage();
 };
 
 } // namespace Views

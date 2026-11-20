@@ -53,6 +53,13 @@ static bool hasPartyMembers() {
     return party && party->size() > 0;
 }
 
+class EngineDice : public TrainingRules::RngSource {
+public:
+    int rollDice(int number, int sides) override {
+        return VmInterface::rollDice(number, sides);
+    }
+};
+
 } // anonymous namespace
 
 MainmenuView::MainmenuView() : View("Mainmenu") {
@@ -80,6 +87,17 @@ MainmenuView::MainmenuView() : View("Mainmenu") {
     _exitConfirmDialog = new Dialogs::HorizontalYesNo("MainmenuExitConfirm", exitCfg);
     _exitConfirmDialog->deactivate();
     _exitConfirmDialog->setParent(nullptr);
+
+    Dialogs::HorizontalYesNoConfig trainCfg = { VmInterface::getString("training.confirm"), 13, 10, 15, 0 };
+    _trainConfirmDialog = new Dialogs::HorizontalYesNo("MainmenuTrainConfirm", trainCfg);
+    _trainConfirmDialog->deactivate();
+    _trainConfirmDialog->setParent(nullptr);
+
+    _learnSpellMenu = new Dialogs::SpellsMenu("MainmenuLearnSpell");
+    _learnSpellMenu->configure(Dialogs::SpellsMenu::SL_TO_CHOOSE_FROM,
+        Dialogs::SpellsMenu::SA_LEARN);
+    _learnSpellMenu->deactivate();
+    _learnSpellMenu->setParent(nullptr);
 }
 
 MainmenuView::~MainmenuView() {
@@ -100,6 +118,10 @@ MainmenuView::~MainmenuView() {
         delete _exitConfirmDialog;
         _exitConfirmDialog = nullptr;
     }
+    delete _trainConfirmDialog;
+    _trainConfirmDialog = nullptr;
+    delete _learnSpellMenu;
+    _learnSpellMenu = nullptr;
 }
 
 bool MainmenuView::msgFocus(const FocusMessage &msg) {
@@ -128,7 +150,9 @@ void MainmenuView::draw() {
     Surface s = getSurface();
 
     drawWindow(1, 1, 38, 22);
-    if (_partyList && _partyList->isActive()) {
+    if (_state == MM_STATE_TRAIN_CONFIRM) {
+        drawTrainingPage();
+    } else if (_partyList && _partyList->isActive()) {
         _partyList->draw();
     }
     drawMenu();
@@ -138,6 +162,11 @@ void MainmenuView::draw() {
 }
 
 bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
+    if (!_message.empty()) {
+        _message.clear();
+        redraw();
+    }
+
     // Keep active dialog pointer in sync.
     if (_activeSubView && !_activeSubView->isActive()) {
         if (_state == MM_STATE_EXIT_CONFIRM)
@@ -202,44 +231,8 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
                 addView("ModifyCharacter");
             break;
         case Common::KEYCODE_t:
-            if (_menuItemList.isActive(TRAIN)) {
-                // TRAIN: separate workflow built on the pure TrainingRules
-                // operation. The eligibility checks (consciousness, funds, XP
-                // threshold, class, wrong-hall) and the early XP clamp run
-                // here against the selected character; the confirmation and
-                // mage-spell-choice continuation phases are driven by the
-                // training dialog once the player confirms.
-                //
-                // OPEN: the confirmation/mage-spell dialog view and the real
-                // hall-id -> base-class keying are not yet wired (hall keying
-                // is itself OPEN in training_rules.cpp). Until that dialog
-                // exists we run begin() to apply the eligibility + documented
-                // early XP clamp on the selected character; a blocked result
-                // leaves the roster untouched.
-                Goldbox::Data::PlayerCharacter *sel =
-                    VmInterface::getSelectedCharacter();
-                Goldbox::Poolrad::Data::PoolradCharacter *pc =
-                    dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(sel);
-                if (pc) {
-                    // Train the character's highest-level base class as a safe
-                    // default; the hall opt-out (hall == trained class) avoids
-                    // the OPEN wrong-hall path until real hall keying lands.
-                    uint8 trainBase = 0;
-                    uint8 bestLevel = 0;
-                    for (uint8 b = 0; b < BASE_CLASS_NUM &&
-                            b < pc->levels.levels.size(); ++b) {
-                        if (pc->levels.levels[b] > bestLevel) {
-                            bestLevel = pc->levels.levels[b];
-                            trainBase = b;
-                        }
-                    }
-                    TrainingRules training;
-                    training.begin(pc, trainBase, trainBase,
-                        pc->haveMemorizedSpell());
-                }
-                refreshPartyState();
-                redraw();
-            }
+            if (_menuItemList.isActive(TRAIN))
+                startTraining();
             break;
         case Common::KEYCODE_v:
             if (_menuItemList.isActive(VIEW))
@@ -305,6 +298,11 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
 }
 
 void MainmenuView::handleMenuResult(const MenuResultMessage &result) {
+    if (_state == MM_STATE_TRAIN_CONFIRM || _state == MM_STATE_TRAIN_LEARN) {
+        handleTrainingResult(result);
+        return;
+    }
+
     // Exit confirm path
     if (_activeSubView == _exitConfirmDialog || (_exitConfirmDialog &&
             _exitConfirmDialog->isActive()) || _state == MM_STATE_EXIT_CONFIRM) {
@@ -435,7 +433,11 @@ void MainmenuView::updateMenuState() {
     if (partySize > 0) {
         _menuItemList.activate(DROP);
         _menuItemList.activate(MODIFY);
-        _menuItemList.activate(TRAIN);
+        // Only where a hall script offers training.
+        if (Poolrad::g_engine && Poolrad::g_engine->trainingHallClasses() != 0)
+            _menuItemList.activate(TRAIN);
+        else
+            _menuItemList.deactivate(TRAIN);
         _menuItemList.activate(VIEW);
         _menuItemList.activate(REMOVE);
         _menuItemList.deactivate(LOAD);
@@ -462,7 +464,115 @@ void MainmenuView::updateMenuState() {
 void MainmenuView::drawPrompt() {
     Surface s = getSurface();
     s.clearBox(0, 24, 39, 24, 0);
-    s.writeStringC(0, 24, 13, VmInterface::getString("prompts.choosefunction"));
+    if (!_message.empty())
+        s.writeStringC(0, 24, 13, _message);
+    else
+        s.writeStringC(0, 24, 13, VmInterface::getString("prompts.choosefunction"));
+}
+
+void MainmenuView::startTraining() {
+    Goldbox::Poolrad::Data::PoolradCharacter *pc =
+        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(
+            VmInterface::getSelectedCharacter());
+    Poolrad::PoolradEngine *engine = Poolrad::g_engine;
+    if (!pc || !engine)
+        return;
+
+    switch (_training.begin(pc, engine->trainingHallClasses(),
+            engine->isTrainingFree())) {
+    case TrainingRules::RESULT_OK:
+        break;
+    case TrainingRules::RESULT_BLOCKED_STATUS:
+        endTraining("training.conscious");
+        return;
+    case TrainingRules::RESULT_BLOCKED_FUNDS:
+        endTraining("training.cost");
+        return;
+    case TrainingRules::RESULT_BLOCKED_WRONG_HALL:
+        endTraining("training.wrongclass");
+        return;
+    default:
+        endTraining("training.noexp");
+        return;
+    }
+
+    _state = MM_STATE_TRAIN_CONFIRM;
+    setActiveSubView(_trainConfirmDialog);
+    redraw();
+}
+
+void MainmenuView::handleTrainingResult(const MenuResultMessage &result) {
+    if (_state == MM_STATE_TRAIN_CONFIRM) {
+        const bool yes = result._success && result._hasIntValue &&
+            result._intValue == 1;
+        setActiveSubView(nullptr);
+        if (!yes) {
+            _training.decline();
+            endTraining(String());
+            return;
+        }
+
+        EngineDice dice;
+        _training.confirm(dice);
+        if (_training.phase() == TrainingRules::PHASE_MAGE_SPELL &&
+                _learnSpellMenu) {
+            _state = MM_STATE_TRAIN_LEARN;
+            _learnSpellMenu->resetSelection();
+            setActiveSubView(_learnSpellMenu);
+            if (_learnSpellMenu->hasAvailableSpells()) {
+                redraw();
+                return;
+            }
+            setActiveSubView(nullptr);
+            _training.finish();
+        }
+        endTraining("training.congrats");
+        return;
+    }
+
+    // The new spell must be chosen; the list has no way out.
+    if (!result._success || _learnSpellMenu->getSelectedSpell() ==
+            Goldbox::Data::Spells::SP_NONE) {
+        setActiveSubView(_learnSpellMenu);
+        redraw();
+        return;
+    }
+    _training.learnMageSpell(_learnSpellMenu->getSelectedSpell());
+    setActiveSubView(nullptr);
+    endTraining("training.congrats");
+}
+
+void MainmenuView::endTraining(const String &messageKey) {
+    _state = MM_STATE_NORMAL;
+    _message = messageKey.empty() ? String() : VmInterface::getString(messageKey);
+    refreshPartyState();
+    redraw();
+}
+
+void MainmenuView::drawTrainingPage() {
+    Goldbox::Poolrad::Data::PoolradCharacter *pc = _training.member();
+    if (!pc)
+        return;
+
+    Surface s = getSurface();
+    s.clearBox(1, 1, 38, 22, 0);
+    s.writeStringC(4, 4, 11, pc->name);
+    s.writeStringC(4 + pc->name.size(), 4, 10,
+        VmInterface::getString("training.willbecome"));
+
+    int row = 5;
+    const Common::Array<uint8> &lvls = pc->levels.levels;
+    for (uint8 k = 0; k < BASE_CLASS_NUM && k < lvls.size(); ++k) {
+        if (lvls[k] == 0 ||
+                (_training.trainedClasses() & TrainingRules::classMask(k)) == 0)
+            continue;
+        const String format = VmInterface::getString(
+            row == 5 ? "training.alevel" : "training.andalevel");
+        const String className = VmInterface::getString(
+            String::format("stats.classes.%u", (unsigned)k));
+        s.writeStringC(6, row++, 10, String::format(format.c_str(),
+            (unsigned)(lvls[k] + 1), className.c_str()));
+    }
 }
 
 } // namespace Views

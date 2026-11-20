@@ -25,6 +25,7 @@
 
 #include "common/array.h"
 #include "common/scummsys.h"
+#include "goldbox/data/spells/spell.h"
 
 namespace Goldbox {
 namespace Data {
@@ -36,37 +37,20 @@ class PoolradCharacter;
 }
 
 /**
- * Shared training rule core (GB13-020, Requirement 27).
+ * Pool of Radiance training hall operation.
  *
- * Owns the Pool of Radiance TRAIN workflow outside any rendering dialog: the
- * eligibility checks in their original order, the early XP clamp (and its
- * quirk), the 1000 gp charge gated behind confirmation, the level/drain
- * application, skill recalculation and the final mage-spell selection, plus
- * the multiclass HP gain math. The mainmenu view drives it as two explicit
- * continuation phases (confirmation, then mage-spell choice), mirroring
- * RestOperation. The single engine-coupled side effect (the per-level HP dice
- * roll) is injected through RngSource so the whole operation is unit-testable
- * without g_engine; the host forwards to VmInterface::rollDice and tests
- * supply deterministic rolls.
+ * A hall script stores the classes it trains as a class mask (see
+ * kVmGlobalFieldTrainingClasses) and opens the party menu. Training then runs
+ * in the original order: consciousness, 1000 gp, early XP clamp, hall class,
+ * experience, confirmation, payment, a level in every ready class the hall
+ * trains, hit points, and a new magic-user spell when that level went up.
  *
- * DROP / REMOVE are distinct roster actions, not part of this operation. Their
- * routing lives in RosterActions below; the active-party removal is the shared
- * ownership op (PoolradEngineHostImpl::removeLoadedCharacter, GB13-006), wired
- * from the view. See the OPEN notes in training_rules.cpp.
- *
- * Three items are deliberately left OPEN / trace-gated (documented at their
- * sites): the wrong-hall keying, the Drop-vs-Remove disk-character semantics,
- * and the no-offered-mage-spell anomaly (spellsKnown[0] possibly aliasing
- * hpMax). None of them is guessed; each takes the most faithful bounded path
- * and never indexes outside the C++ spell table.
+ * The operation is owned by the view for the whole workflow; only the HP dice
+ * roll is injected (RngSource) so the rules stay independent of the engine.
  */
 class TrainingRules {
 public:
-	/**
-	 * Injected RNG for the per-level HP dice roll. Kept minimal so the
-	 * operation stays pure and testable. The host forwards to
-	 * VmInterface::rollDice(number, sides); tests return scripted values.
-	 */
+	/** Dice source for the hit point roll. */
 	class RngSource {
 	public:
 		virtual ~RngSource() {}
@@ -74,120 +58,93 @@ public:
 		virtual int rollDice(int number, int sides) = 0;
 	};
 
-	// Continuation phases the view drives, in original order.
 	enum Phase {
-		PHASE_IDLE = 0,          // nothing started / finished
-		PHASE_CONFIRM = 1,       // waiting for player to confirm the 1000 gp charge
-		PHASE_MAGE_SPELL = 2,    // confirmed; waiting for the new mage spell choice
-		PHASE_DONE = 3           // training applied and complete
+		PHASE_IDLE = 0,       // nothing started / declined
+		PHASE_CONFIRM = 1,    // waiting for "Do you wish to train?"
+		PHASE_MAGE_SPELL = 2, // trained; a new magic-user spell must be learned
+		PHASE_DONE = 3        // training complete
 	};
 
-	// Why begin() refused to start (no state was mutated except, when
-	// RESULT_OK_* is returned, the documented early XP clamp).
 	enum BeginResult {
-		RESULT_OK = 0,           // eligible; now in PHASE_CONFIRM
-		RESULT_BLOCKED_STATUS,   // unconscious / dying / dead
-		RESULT_BLOCKED_FUNDS,    // fewer than 1000 gp available
-		RESULT_BLOCKED_XP,       // XP below the next-level threshold for the trained class
-		RESULT_BLOCKED_WRONG_HALL, // hall does not match the class being trained (OPEN keying)
-		RESULT_BLOCKED_NO_CLASS  // trained base class not held by the character
+		RESULT_OK = 0,             // eligible; now in PHASE_CONFIRM
+		RESULT_BLOCKED_STATUS,     // not conscious
+		RESULT_BLOCKED_FUNDS,      // fewer than 1000 gp
+		RESULT_BLOCKED_WRONG_HALL, // the hall trains none of the held classes
+		RESULT_BLOCKED_XP          // no class the hall trains is ready
 	};
 
-	// Cost of one training session, charged once on confirmation.
 	static const uint32 kTrainingCostGold = 1000;
+	static const uint8 kAllClasses = 0xFF;
 
 	TrainingRules();
 
-	/**
-	 * Run the eligibility checks in the original order and, if eligible,
-	 * apply the early XP clamp and enter PHASE_CONFIRM. `hallBaseClass` is
-	 * the base class (0..7) this training hall trains; `trainBaseClass` is
-	 * the base class the character advances. On any blocked result no money
-	 * is charged; the early XP clamp is applied only on an OK result and is
-	 * never rolled back (the documented quirk).
-	 *
-	 * @param member         the character to train (not owned).
-	 * @param trainBaseClass base class index (0..7) being advanced.
-	 * @param hallBaseClass  base class index (0..7) the hall serves.
-	 * @param haveMageSpellOffered whether a new mage spell is on offer this
-	 *                       level-up (false triggers the OPEN no-spell path).
-	 */
-	BeginResult begin(Goldbox::Poolrad::Data::PoolradCharacter *member,
-			uint8 trainBaseClass, uint8 hallBaseClass,
-			bool haveMageSpellOffered);
+	/** Hall training mask bit of a base class (0..7). */
+	static uint8 classMask(uint8 baseClass) {
+		return baseClass < 8 ? static_cast<uint8>(1 << baseClass) : 0;
+	}
 
 	/**
-	 * Player declined at the confirmation prompt. Charges no money. The early
-	 * XP clamp, if begin() applied it, stays in place (no rollback). Returns
-	 * the operation to PHASE_IDLE.
+	 * Run the eligibility checks against the hall's class mask. On an OK
+	 * result (and also on the hall/experience refusals, as the original) the
+	 * XP above one point short of the level after the next is dropped; it is
+	 * never rolled back. @p freeTraining skips the funds check and payment.
 	 */
+	BeginResult begin(Goldbox::Poolrad::Data::PoolradCharacter *member,
+			uint8 hallClasses, bool freeTraining);
+
+	/** "No" at the confirmation: nothing charged, back to PHASE_IDLE. */
 	void decline();
 
 	/**
-	 * Player confirmed. Deducts 1000 gp exactly once, then applies the
-	 * level/drain changes, recalculates skills, and rolls HP. If a mage spell
-	 * is on offer, advances to PHASE_MAGE_SPELL; otherwise takes the OPEN
-	 * no-spell path and finishes in PHASE_DONE. `rng` supplies the HP roll.
+	 * "Yes" at the confirmation: pay, raise every trained class a level, roll
+	 * hit points and recalculate. Enters PHASE_MAGE_SPELL when the magic-user
+	 * level went up, else PHASE_DONE.
 	 */
 	void confirm(RngSource &rng);
 
-	/**
-	 * Select the new mage spell by its 0-based offer index, applied in the
-	 * original order (after the level/skill/HP changes). Bounds-checked
-	 * against `offeredCount`; an out-of-range index is a safe no-op. Finishes
-	 * in PHASE_DONE.
-	 */
-	void selectMageSpell(uint8 offerIndex);
+	/** Learn the chosen magic-user spell and finish. */
+	void learnMageSpell(Goldbox::Data::Spells::Spells spell);
 
-	// Introspection for the wiring / tests.
+	/** Skip the spell choice (nothing to choose from) and finish. */
+	void finish();
+
 	Phase phase() const { return _phase; }
 	bool isFinished() const { return _phase == PHASE_DONE; }
-	// HP gained by the last confirm() (max-HP delta, before damage preserved).
+	Goldbox::Poolrad::Data::PoolradCharacter *member() const { return _member; }
+	// Class mask that advances (valid from PHASE_CONFIRM on).
+	uint8 trainedClasses() const { return _trainMask; }
+	// HP gained by the last confirm().
 	uint8 lastHpGain() const { return _lastHpGain; }
-	// True once the early XP clamp has been applied to the member this run.
-	bool xpClamped() const { return _xpClamped; }
-	// True when begin() found no mage spell on offer (the OPEN anomaly path).
-	bool noMageSpellOffered() const { return _noMageSpellOffered; }
-
-	// --------------------------------------------------------------------
-	// Static helpers (pure; no member state) exposed for the view and tests.
 
 	/**
-	 * HP gained for a single level in the trained class, matching the source:
-	 * roll getHPRoll(trainBaseClass), apply the minimum-gain floor, add the
-	 * Constitution contribution (conHPModifier), then divide by the number of
-	 * active base classes for multiclass characters (integer division, source
-	 * behaviour). Never returns less than the multiclass-divided minimum.
+	 * Classes (as a mask) with the experience for their next level, and the
+	 * experience the character keeps: one under the level after the next for
+	 * a class that already has that much, else the current experience.
 	 */
-	static uint8 computeHpGain(RngSource &rng, uint8 trainBaseClass,
+	static uint8 readyClasses(
+			const Goldbox::Poolrad::Data::PoolradCharacter *member,
+			uint32 &keptXp);
+
+	/** Mask of every class the character holds. */
+	static uint8 heldClasses(
+			const Goldbox::Poolrad::Data::PoolradCharacter *member);
+
+	/**
+	 * HP gained by a level in each class of @p trainMask: the hit dice rolls
+	 * (at least one per die) plus the Constitution adjustment, divided between
+	 * the character's classes, at least 1.
+	 */
+	static uint8 computeHpGain(RngSource &rng, uint8 trainMask,
 			uint8 constitution, uint8 activeClassCount);
 
-	/**
-	 * XP threshold eligibility across all eight class-level entries: for the
-	 * trained class, is experiencePoints >= xpForClassAtLevel(base, level)?
-	 * Returns false when the threshold table ends (-1) or the class is not
-	 * held. Pure wrapper over the rules table; invents no racial rule.
-	 */
-	static bool meetsXpThreshold(
-			const Goldbox::Poolrad::Data::PoolradCharacter *member,
-			uint8 trainBaseClass);
-
 private:
-	// Apply the early XP clamp exactly where the source performs it (before
-	// the hall check and confirmation). Idempotent per run.
-	void applyEarlyXpClamp();
-
-	// Confirmed-path application: level/drain, skill recalc, HP roll.
 	void applyLevelUp(RngSource &rng);
 
 	Goldbox::Poolrad::Data::PoolradCharacter *_member; // not owned
 	Phase _phase;
-	uint8 _trainBaseClass;
-	uint8 _hallBaseClass;
-	bool _haveMageSpellOffered;
-	bool _noMageSpellOffered;
-	bool _xpClamped;
-	bool _charged;
+	uint8 _trainMask;
+	bool _free;
+	uint8 _mageLevelBefore;
 	uint8 _lastHpGain;
 };
 

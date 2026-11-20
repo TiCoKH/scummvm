@@ -35,227 +35,177 @@ namespace Poolrad {
 using Goldbox::Poolrad::Data::PoolradCharacter;
 namespace Rules = Goldbox::Data::Rules;
 
+// Base class index of the magic-user (stats.classes).
+static const uint8 kMagicUserBaseClass = 5;
+
 TrainingRules::TrainingRules()
-	: _member(nullptr), _phase(PHASE_IDLE), _trainBaseClass(0),
-	  _hallBaseClass(0), _haveMageSpellOffered(false),
-	  _noMageSpellOffered(false), _xpClamped(false), _charged(false),
-	  _lastHpGain(0) {
+	: _member(nullptr), _phase(PHASE_IDLE), _trainMask(0), _free(false),
+	  _mageLevelBefore(0), _lastHpGain(0) {
 }
 
-bool TrainingRules::meetsXpThreshold(const PoolradCharacter *member,
-		uint8 trainBaseClass) {
-	if (!member || trainBaseClass >= BASE_CLASS_NUM)
-		return false;
+uint8 TrainingRules::heldClasses(const PoolradCharacter *member) {
+	if (!member)
+		return 0;
 	const Common::Array<uint8> &lvls = member->levels.levels;
-	if (trainBaseClass >= lvls.size() || lvls[trainBaseClass] == 0)
-		return false; // class not held: not eligible (no invented rule)
+	uint8 mask = 0;
+	for (uint8 k = 0; k < BASE_CLASS_NUM && k < lvls.size(); ++k) {
+		if (lvls[k] > 0)
+			mask |= classMask(k);
+	}
+	return mask;
+}
 
-	const uint8 curLevel = lvls[trainBaseClass];
-	const int32 needed = Rules::xpForClassAtLevel(trainBaseClass, curLevel);
-	if (needed < 0)
-		return false; // end of progression / out of range
-	return member->experiencePoints >= (uint32)needed;
+uint8 TrainingRules::readyClasses(const PoolradCharacter *member,
+		uint32 &keptXp) {
+	keptXp = member ? member->experiencePoints : 0;
+	if (!member)
+		return 0;
+
+	const uint32 xp = member->experiencePoints;
+	const Common::Array<uint8> &lvls = member->levels.levels;
+	uint8 ready = 0;
+	int32 keep = 0;
+	for (uint8 k = 0; k < BASE_CLASS_NUM && k < lvls.size(); ++k) {
+		const uint8 lv = lvls[k];
+		if (lv == 0)
+			continue;
+		// The rules table ends a class's progression at its race limit.
+		const int32 need = Rules::xpForClassAtLevel(k, lv);
+		if (need <= 0 || static_cast<uint32>(need) > xp)
+			continue;
+		ready |= classMask(k);
+		const int32 after = Rules::xpForClassAtLevel(k, lv + 1);
+		if (after > 0 && xp >= static_cast<uint32>(after) && after > keep)
+			keep = after - 1;
+	}
+	if (keep > 0)
+		keptXp = static_cast<uint32>(keep);
+	return ready;
 }
 
 TrainingRules::BeginResult TrainingRules::begin(PoolradCharacter *member,
-		uint8 trainBaseClass, uint8 hallBaseClass, bool haveMageSpellOffered) {
+		uint8 hallClasses, bool freeTraining) {
 	_member = member;
 	_phase = PHASE_IDLE;
-	_trainBaseClass = trainBaseClass;
-	_hallBaseClass = hallBaseClass;
-	_haveMageSpellOffered = haveMageSpellOffered;
-	_noMageSpellOffered = false;
-	_xpClamped = false;
-	_charged = false;
+	_trainMask = 0;
+	_free = freeTraining;
+	_mageLevelBefore = 0;
 	_lastHpGain = 0;
 
-	if (!member)
-		return RESULT_BLOCKED_NO_CLASS;
-
-	// Original order/timing:
-	// 1. consciousness check. S_OKAY is the only trainable status; an
-	//    unconscious/dying/dead/stoned/gone member cannot train.
-	if (member->healthStatus != Goldbox::Data::S_OKAY)
+	if (!member || member->healthStatus != Goldbox::Data::S_OKAY)
 		return RESULT_BLOCKED_STATUS;
 
-	// 2. funds check - needs 1000 gp but NOTHING is deducted yet.
-	if (member->valuableItems.getGoldValue() < kTrainingCostGold)
+	if (!freeTraining &&
+			member->valuableItems.getGoldValue() < kTrainingCostGold)
 		return RESULT_BLOCKED_FUNDS;
 
-	// 3. class eligibility / XP threshold across the eight class-level entries.
-	//    Race/stat caps are already folded into the rules tables
-	//    (xpForClassAtLevel returns -1 at the class's capped end); we invent no
-	//    additional tabletop racial restriction here.
-	if (trainBaseClass >= BASE_CLASS_NUM)
-		return RESULT_BLOCKED_NO_CLASS;
-	const Common::Array<uint8> &lvls = member->levels.levels;
-	if (trainBaseClass >= lvls.size() || lvls[trainBaseClass] == 0)
-		return RESULT_BLOCKED_NO_CLASS;
-	if (!meetsXpThreshold(member, trainBaseClass))
-		return RESULT_BLOCKED_XP;
+	// The original drops the surplus XP here, before the hall check and the
+	// confirmation, and never restores it.
+	uint32 keptXp = 0;
+	const uint8 ready = readyClasses(member, keptXp);
+	member->experiencePoints = keptXp;
 
-	// XP CLAMP TIMING: the source clamps XP here, BEFORE the hall check and
-	// confirmation. A later abort/decline leaves this clamp in place - there is
-	// NO general rollback. Apply it now and never undo it.
-	applyEarlyXpClamp();
-
-	// 4. wrong-hall check. OPEN: the exact way the original keys a training
-	//    hall to a class could not be confirmed from the reconstruction. The
-	//    bounded, faithful interpretation is "the hall must serve the base
-	//    class being trained"; callers that cannot supply a real hall id pass
-	//    hallBaseClass == trainBaseClass to opt out. Never guess beyond this.
-	if (hallBaseClass != trainBaseClass)
+	if ((heldClasses(member) & hallClasses) == 0)
 		return RESULT_BLOCKED_WRONG_HALL;
 
-	// Determine the no-offered-mage-spell anomaly up front (Req 27.4, OPEN).
-	_noMageSpellOffered = !haveMageSpellOffered;
+	_trainMask = ready & hallClasses;
+	if (_trainMask == 0)
+		return RESULT_BLOCKED_XP;
 
+	const Common::Array<uint8> &lvls = member->levels.levels;
+	_mageLevelBefore = kMagicUserBaseClass < lvls.size()
+		? lvls[kMagicUserBaseClass] : 0;
 	_phase = PHASE_CONFIRM;
 	return RESULT_OK;
 }
 
-void TrainingRules::applyEarlyXpClamp() {
-	// Clamp the character's XP down to exactly the threshold for the level
-	// just reached in the trained class. This is the early clamp the source
-	// performs before confirmation; it persists even if the player declines.
-	if (!_member || _xpClamped)
-		return;
-	if (_trainBaseClass >= _member->levels.levels.size())
-		return;
-	const uint8 curLevel = _member->levels.levels[_trainBaseClass];
-	const int32 threshold = Rules::xpForClassAtLevel(_trainBaseClass, curLevel);
-	if (threshold < 0)
-		return;
-	if (_member->experiencePoints > (uint32)threshold)
-		_member->experiencePoints = (uint32)threshold;
-	_xpClamped = true;
-}
-
 void TrainingRules::decline() {
-	// Charge NO money. The early XP clamp (if begin() applied it) stays in
-	// place - that is the documented quirk, not a bug to "fix" with a rollback.
 	_phase = PHASE_IDLE;
-	_charged = false;
+	_trainMask = 0;
 }
 
 void TrainingRules::confirm(RngSource &rng) {
 	if (_phase != PHASE_CONFIRM || !_member)
 		return;
 
-	// Deduct 1000 gp ONCE, only after confirmation.
-	if (!_charged) {
+	if (!_free) {
 		const uint32 gold = _member->valuableItems.getGoldValue();
-		const uint32 remaining =
-			(gold >= kTrainingCostGold) ? (gold - kTrainingCostGold) : 0;
-		_member->valuableItems.setFromGoldValue(remaining);
-		_charged = true;
+		_member->valuableItems.setFromGoldValue(
+			gold >= kTrainingCostGold ? gold - kTrainingCostGold : 0);
 	}
 
-	// Apply order after confirmation: level/drain -> recalc skills -> HP.
 	applyLevelUp(rng);
 
-	// THEN select the new mage spell in the original order. When a spell is on
-	// offer the view drives PHASE_MAGE_SPELL; otherwise take the OPEN no-spell
-	// no-op path and finish.
-	if (_haveMageSpellOffered) {
-		_phase = PHASE_MAGE_SPELL;
-	} else {
-		// OPEN (Req 27.4): no mage spell offered. The reconstruction notes
-		// spellsKnown[0] may ALIAS hpMax; emulating that aliasing blindly
-		// risks indexing outside the C++ spell table. Until the real case is
-		// traced we take a bounded, safe no-op: no spell is learned and no
-		// index is dereferenced. Left labelled OPEN on purpose.
-		_phase = PHASE_DONE;
-	}
+	const Common::Array<uint8> &lvls = _member->levels.levels;
+	const uint8 mageLevel = kMagicUserBaseClass < lvls.size()
+		? lvls[kMagicUserBaseClass] : 0;
+	_phase = (mageLevel > _mageLevelBefore) ? PHASE_MAGE_SPELL : PHASE_DONE;
 }
 
 void TrainingRules::applyLevelUp(TrainingRules::RngSource &rng) {
-	if (!_member)
-		return;
-
-	// Level/drain changes. If the character has drained levels, the regained
-	// level restores a drained level first (undoing the drain) before adding a
-	// genuinely new class level - matching the source interaction.
-	if (_member->drainedLevels > 0) {
-		--_member->drainedLevels;
-	} else if (_trainBaseClass < _member->levels.levels.size()) {
-		uint8 &lvl = _member->levels.levels[_trainBaseClass];
-		if (lvl < MAX_LEVEL)
-			++lvl;
+	Common::Array<uint8> &lvls = _member->levels.levels;
+	for (uint8 k = 0; k < BASE_CLASS_NUM && k < lvls.size(); ++k) {
+		if (lvls[k] == 0 || (_trainMask & classMask(k)) == 0)
+			continue;
+		if (lvls[k] < MAX_LEVEL)
+			++lvls[k];
+		// A trained level makes up for a drained one and its share of the
+		// drained hit points.
+		if (_member->drainedLevels > 0) {
+			_member->drainedHPs = static_cast<uint8>(_member->drainedHPs -
+				_member->drainedHPs / _member->drainedLevels);
+			--_member->drainedLevels;
+		}
 	}
 
-	// HP gain for the new level: roll + minimum gain + Con contribution,
-	// divided by the active class count (multiclass), preserving prior damage.
-	const uint8 activeClasses = _member->countActiveBaseClasses();
-	const uint8 gain = computeHpGain(rng, _trainBaseClass,
-			_member->abilities.constitution.current,
-			activeClasses == 0 ? 1 : activeClasses);
-	_lastHpGain = gain;
+	const uint8 held = _member->countActiveBaseClasses();
+	_lastHpGain = computeHpGain(rng, _trainMask,
+		_member->abilities.constitution.current, held);
 
-	// Preserve existing damage: the amount of current-HP damage before the
-	// gain is re-applied after the max increases, so a wounded character stays
-	// wounded by the same amount (source behaviour).
+	// Existing damage stays: current HP rises with the maximum.
 	const uint8 prevMax = _member->hitPoints.max;
 	const uint8 prevCur = _member->hitPoints.current;
-	const uint8 priorDamage = (prevMax >= prevCur) ? (uint8)(prevMax - prevCur) : 0;
+	const int damage = (prevMax >= prevCur) ? prevMax - prevCur : 0;
+	const int newMax = MIN<int>(prevMax + _lastHpGain, 0xFF);
+	_member->hitPoints.max = static_cast<uint8>(newMax);
+	_member->hitPoints.current = static_cast<uint8>(
+		CLIP<int>(newMax - damage, 0, 0xFF));
 
-	uint16 newMax = (uint16)prevMax + (uint16)gain;
-	if (newMax > 0xFF)
-		newMax = 0xFF;
-	_member->hitPoints.max = (uint8)newMax;
-	const int newCur = (int)_member->hitPoints.max - (int)priorDamage;
-	_member->hitPoints.current = (uint8)CLIP<int>(newCur, 0, 0xFF);
-
-	// Recalculate skills AFTER level/drain and BEFORE spell selection:
-	// recalcCombatStats refreshes THAC0, saving throws, thief skills and
-	// spell slots from the updated level progression (see PoolradCharacter).
 	_member->recalcCombatStats();
 }
 
 uint8 TrainingRules::computeHpGain(TrainingRules::RngSource &rng,
-		uint8 trainBaseClass, uint8 constitution, uint8 activeClassCount) {
-	if (trainBaseClass >= BASE_CLASS_NUM)
-		return 0;
+		uint8 trainMask, uint8 constitution, uint8 activeClassCount) {
 	if (activeClassCount == 0)
 		activeClassCount = 1;
 
-	const Goldbox::Data::DiceRoll &hpDice = Rules::getHPRoll(trainBaseClass);
-
 	int rolled = 0;
-	if (hpDice.diceNum > 0 && hpDice.diceSides > 0)
-		rolled = rng.rollDice(hpDice.diceNum, hpDice.diceSides);
+	for (uint8 k = 0; k < BASE_CLASS_NUM; ++k) {
+		if ((trainMask & classMask(k)) == 0)
+			continue;
+		const Goldbox::Data::DiceRoll &hpDice = Rules::getHPRoll(k);
+		if (hpDice.diceNum == 0 || hpDice.diceSides == 0)
+			continue;
+		rolled += MAX<int>(rng.rollDice(hpDice.diceNum, hpDice.diceSides),
+			hpDice.diceNum);
+	}
 
-	// Minimum gain: never fewer than the number of dice (a floor of 1 per die),
-	// matching the source min-gain rule for a single level.
-	const int minGain = (hpDice.diceNum > 0) ? (int)hpDice.diceNum : 1;
-	if (rolled < minGain)
-		rolled = minGain;
-
-	// Constitution contribution per the rules table.
-	rolled += (int)Rules::conHPModifier(constitution);
-	if (rolled < 1)
-		rolled = 1;
-
-	// Class-count division for multiclass characters (integer division).
-	rolled /= (int)activeClassCount;
-	if (rolled < 1)
-		rolled = 1;
-
-	if (rolled > 0xFF)
-		rolled = 0xFF;
-	return (uint8)rolled;
+	int gain = (rolled + Rules::conHPModifier(constitution)) /
+		activeClassCount;
+	return static_cast<uint8>(CLIP<int>(gain, 1, 0xFF));
 }
 
-void TrainingRules::selectMageSpell(uint8 offerIndex) {
-	if (_phase != PHASE_MAGE_SPELL)
+void TrainingRules::learnMageSpell(Goldbox::Data::Spells::Spells spell) {
+	if (_phase != PHASE_MAGE_SPELL || !_member)
 		return;
-
-	// Bounds safety (Req 27.4): the view supplies the real offered list and
-	// drives the actual learn via the spell-book path; this operation only
-	// records that selection happened and guards the index. We never index the
-	// C++ spell table here, so an out-of-range offerIndex is a safe no-op.
-	(void)offerIndex;
+	if (spell != Goldbox::Data::Spells::SP_NONE)
+		_member->setSpellKnown(spell);
 	_phase = PHASE_DONE;
+}
+
+void TrainingRules::finish() {
+	if (_phase == PHASE_MAGE_SPELL)
+		_phase = PHASE_DONE;
 }
 
 // ---------------------------------------------------------------------------
