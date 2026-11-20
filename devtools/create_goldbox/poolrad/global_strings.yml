@@ -67,6 +67,16 @@ mainmenu:
 	S: "Save Current Game"
 	B: "BEGIN Adventuring"
 	E: "Exit to DOS"
+training:
+	conscious: "we only train conscious people"
+	cost: "Training costs 1000 gp."
+	wrongclass: "We don't train that class here"
+	noexp: "Not Enough Experience"
+	willbecome: " will become:"
+	alevel: "a level %u %s"
+	andalevel: "and a level %u %s"
+	confirm: "Do you wish to train? "
+	congrats: "Congratulations..."
 iconmenu:
 	1: "Parts color-1 color-2 Size Exit"
 	2: "Head Weapon Exit"

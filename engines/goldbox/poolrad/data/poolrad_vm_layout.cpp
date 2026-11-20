@@ -193,6 +193,8 @@ Goldbox::VmFieldLocation PoolradGlobalVmLayout::field(
 	Goldbox::VmGlobalFieldId fieldId) const {
 	switch (fieldId) {
 	// DAT bank, ordered by VM address / offset
+	// Class mask of the training hall the party is in (0 = no hall).
+	case kVmGlobalFieldTrainingClasses:        return {kVmBankDat, 0x6DA8}; // @ +0x550
 	case kVmGlobalFieldSelectedPcIndex:        return {kVmBankDat, 0x6DB1}; // @ +0x562
 	case kVmGlobalFieldMonsterDistanceReq:     return {kVmBankDat, 0x6DC0}; // @ +0x580
 	case kVmGlobalFieldMonsterDistance:        return {kVmBankDat, 0x6DC1}; // @ +0x582

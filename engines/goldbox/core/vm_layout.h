@@ -88,6 +88,7 @@ enum VmGlobalFieldId {
 	kVmGlobalFieldMonsterDistanceReq,
 	kVmGlobalFieldMonsterDistance,
 	kVmGlobalFieldShopFlag,
+	kVmGlobalFieldTrainingClasses,
 	kVmGlobalFieldCount
 };
 
