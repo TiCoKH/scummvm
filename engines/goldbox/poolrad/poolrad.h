@@ -36,6 +36,7 @@
 #include "goldbox/ecl/runtime_layout.h"
 #include "goldbox/poolrad/location_context.h"
 #include "goldbox/poolrad/rest_operation.h"
+#include "goldbox/poolrad/wilderness_atlas.h"
 #include "goldbox/data/daxblock.h"
 #include "common/ptr.h"
 //#include "goldbox/poolrad/data/character.h"
@@ -79,6 +80,8 @@ private:
 	// Set once the game is won: training is free (not saved, as the original).
 	bool _trainingFree = false;
 	RestOperation _restOp;
+	WildernessAtlas _wildernessAtlas;
+	void loadWildernessAtlas();
 
 	Poolrad::Views::Views *_views = nullptr;
 	Gfx::IconManager *_iconManager = nullptr;
@@ -136,19 +139,6 @@ private:
 		bool bool3dRedraw = true;
 		bool boolPictureReady = false;
 
-		// GB13-024: PERSISTENT Yarash "pyramid left" / river-open world-state
-		// flag (NOT a transient view flag). false == river closed; true ==
-		// river open after YarashComplete. This is the SAME gate GB13-023's
-		// river check reads, and the once-only guard the YarashComplete op
-		// checks, so completing Yarash OPENS the river and a redraw / re-entry
-		// is idempotent.
-		//
-		// OPEN (trace-gated): the confirmed VM address of the pyramid-left bit
-		// is unknown. This engine-side mirror drives the confirmable once-only
-		// STRUCTURE; once the VM world-state byte/bit is traced, bind this to
-		// it (and the legacy save path, which serializes VM memory, carries it
-		// across save/load). Do NOT guess the address here.
-		bool boolYarashPyramidLeft = false;
 	};
 
 	LegacySharedRuntimeState _legacySharedState;
@@ -248,10 +238,15 @@ public:
 	Data::DaxBlockGeo *getActiveGeoBlock();
 	void initGameDefaults();
 	bool getActiveMapPosition(uint16 &x, uint16 &y, uint8 &dir) const;
+	// End of the PROGRAM 8 ending: back to the game, the script resumes.
+	void closeWinGame();
 	uint8 getGameSpeed() const;
+	// Leave the PROGRAM 0 party menu and resume the waiting script.
+	void closePartyMenuService();
 	// Class mask of the training hall the party is in (0 = no training).
 	uint8 trainingHallClasses() const;
 	bool isTrainingFree() const { return _trainingFree; }
+	const WildernessAtlas &getWildernessAtlas() const { return _wildernessAtlas; }
 
 	// GDVars.monsterPics / portraitsOn (Camp Alter > Pics). Kept outside
 	// VM memory and copied into zone0 settings when saving.
@@ -272,6 +267,20 @@ public:
 	bool saveGameSlotAs(char slotLetter, Common::Platform platform,
 		Common::Path &savePath, Common::String &errorMessage);
 	bool loadGameSlotX86(char slotLetter, Common::String &errorMessage);
+
+	/**
+	 * Restore the map resources of freshly loaded VM memory: ECL header from
+	 * VMBANK3, GEO block and saved wall sets (dungeon) or the icon block
+	 * (wilderness), and the default skybox colours.
+	 */
+	void restoreLoadedMapResources(uint8 eclId, uint8 legacyMapType);
+
+	/**
+	 * Rebuild runtime and views after a load swapped in new state. Unlike
+	 * setGameState() this also runs when the loaded state equals the current
+	 * one, and always re-runs map initialization for map states.
+	 */
+	void rebuildAfterLoad(GameState state, bool intoRuntime);
 
 	/**
 	 * GB13-033 24.2: native (ScummVM) save/load serializer override. Drives the

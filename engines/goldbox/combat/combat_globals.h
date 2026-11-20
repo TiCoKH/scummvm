@@ -27,6 +27,7 @@
 #include "goldbox/combat/cloud_effect_manager.h"
 #include "goldbox/core/direction.h"
 #include "goldbox/core/coords.h"
+#include "goldbox/data/items/character_item.h"
 #include "goldbox/data/spells/spell.h"
 
 namespace Goldbox {
@@ -151,6 +152,10 @@ struct CombatGlobals {
     uint8 aiDirection;        // BYTE_AI_DIRECTION — last chosen AI movement direction (0-7)
     uint8 aiFailureCount;     // BYTE_AI_FAILURE_COUNT — consecutive AI movement failures
     CloudEffectManager clouds; // PTR_CLOUD_EFF_HANDLER
+    // The party's thrown weapons that landed on the field: in the treasure
+    // after a won fight.
+    static const uint kMaxThrownItems = 6;
+    Common::Array<Data::Items::CharacterItem> thrownItems;
 
     CombatGlobals() { reset(); }
 
@@ -193,6 +198,7 @@ struct CombatGlobals {
         aiDirection = 0;
         aiFailureCount = 0;
         clouds.reset();
+        thrownItems.clear();
     }
 
     void updateSideCount(const Common::Array<Data::PlayerCharacter *> &roster);

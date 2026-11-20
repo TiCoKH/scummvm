@@ -452,15 +452,19 @@ public:
     virtual VmResult calculatePartyStrength(uint16 resultAddr) { return VM_OK; }
 
     /**
-     * Check party for an attribute or effect (0x1E CHECKPARTY).
-     * @param attributeAddr Address of attribute to check (0 = check effect instead)
-     * @param effectId      Effect ID to check (0 = check attribute instead)
-     * @param highAddr      Address to store highest value found
-     * @param lowAddr       Address to store count or lowest value found
+     * Check the party (0x1E CHECKPARTY).
+     * @param selector     0: does anyone have @p effectId; a character field
+     *                     address: its lowest, highest and average value
+     * @param effectId     Effect checked when @p selector is 0
+     * @param minAddr      Receives the lowest value (0 for an effect check)
+     * @param maxAddr      Receives the highest value (0 for an effect check)
+     * @param averageAddr  Receives the average value (0 for an effect check)
+     * @param effectAddr   Receives 1 when someone has the effect, else 0
      * @return VmResult
      */
-    virtual VmResult checkParty(uint16 attributeAddr, uint16 effectId,
-            uint16 highAddr, uint16 lowAddr) { return VM_OK; }
+    virtual VmResult checkParty(uint16 selector, uint8 effectId,
+            uint16 minAddr, uint16 maxAddr, uint16 averageAddr,
+            uint16 effectAddr) { return VM_OK; }
 
     /**
      * Check whether a party-wide effect is active (0x3F HAS EFFECT).

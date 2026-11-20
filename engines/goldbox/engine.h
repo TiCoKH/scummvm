@@ -227,8 +227,9 @@ public:
 
 	/**
 	 * Sets the current game state and triggers state-enter hook.
+	 * With @p reenter the hook also runs when the state is unchanged.
 	 */
-	void setGameState(GameState state);
+	void setGameState(GameState state, bool reenter = false);
 
 	/**
 	 * Hook called on every game state transition.

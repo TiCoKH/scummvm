@@ -847,6 +847,10 @@ void CombatView::finishCombat() {
     _info->closeContent();
     _messageBox->setActor(nullptr);
     const Combat::CombatParams &params = _session.getParams();
+    if (params.arena) {
+        close();
+        return;
+    }
     for (int i = 0; i < params.partyCount; ++i) {
         const ::Goldbox::Data::PlayerCharacter *ch = params.roster[i];
         if (!ch || ch->combatSide != ::Goldbox::Data::CS_PARTY)
