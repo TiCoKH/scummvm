@@ -32,6 +32,15 @@ struct MenuItem {
     Common::String text;
     bool active = true;
     bool shortcutFirst = true;
+    /**
+     * PC-98: the function key of the option as the letter of its menu
+     * marker ("A>"): A-I = f.1-f.9, J = f.10, K-T = SHIFT+f.1-f.10,
+     * U = ROLL UP, V = ROLL DOWN. Set by MenuItemList::assignPc98Keys().
+     */
+    char pc98Key = 0;
+
+    /** The option's whole word, upper case (hotkey and text). */
+    Common::String word() const;
 };
 
 struct MenuItemList {
@@ -52,6 +61,17 @@ struct MenuItemList {
     bool isActive(uint index);
     int findByShortcut(char shortcut) const;
     bool isActiveShortcut(char shortcut) const;
+
+    /**
+     * PC-98: give each option its function key. The PC-98 menus use the
+     * same key for a word in every menu (View f.2, Speed f.3, Exit f.10 ...);
+     * other words take the next free key.
+     */
+    void assignPc98Keys();
+    /** The active option with a PC-98 key letter, or -1. */
+    int findByPc98Key(char key) const;
+    /** The key label of a PC-98 key letter: "F1".."F20", "UP", "DOWN". */
+    static Common::String pc98KeyLabel(char key);
     void next();
     void prev();
     void nextActive();
