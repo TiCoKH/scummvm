@@ -24,16 +24,28 @@
 
 #include "goldbox/gfx/backend/gfx_backend.h"
 
+namespace Graphics {
+class FontSJIS;
+}
+
 namespace Goldbox {
 namespace Gfx {
 
 /**
  * PC-98: 640x400 with three bitplanes (8 digital colors), drawn at double
- * the DOS resolution. The game font is the DOS font redrawn at 16x16;
- * Japanese (Shift-JIS) text is not implemented yet.
+ * the DOS resolution. The game font is the DOS font redrawn at 16x16. The
+ * Japanese text (Shift-JIS) of the game data is drawn with the PC-98 kanji
+ * and ANK font, which the original took from the machine's font ROM:
+ * ScummVM's FontSJIS reads FONT.ROM or FONT.BMP of a PC-98, or its own
+ * SJIS.FNT.
  */
 class Pc98GfxBackend : public GfxBackend {
 public:
+	~Pc98GfxBackend() override;
+	bool hasSjisText() const override { return _sjisFont != nullptr; }
+	Common::String toFullWidth(const Common::String &str) const override;
+	int drawSjisChar(Graphics::ManagedSurface &dst, uint16 code, int x, int y,
+		uint32 color) const override;
 	void initScreen() override;
 	void setupPalette() override;
 	Graphics::Font *createFont(Data::DaxFileManager &dax) override;
@@ -41,6 +53,9 @@ public:
 	Pic *loadTitlePicture(Data::DaxFileManager &dax, int index) const override;
 	int cellSize() const override { return 16; }
 	const ArtColors &artColors() const override;
+
+private:
+	Graphics::FontSJIS *_sjisFont = nullptr;
 };
 
 } // namespace Gfx
