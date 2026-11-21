@@ -1,0 +1,127 @@
+# Japanese strings of the PC-98 version (UTF-8).
+#
+# Loaded after global_strings.yml when the PC-98 Japanese game runs: every key
+# here replaces the English one, converted to Shift-JIS. Keys not listed stay
+# English. The wording is from the PC-98 GAME.EXE / GAME.OVR where it has the
+# text; the rest is marked "# new".
+#
+# Strings the engine builds menus or hotkeys from (mainmenu, temple.menu1,
+# menus, *.prompt ...) stay English. Their words are shown through the
+# japanese.menu dictionary (the PC-98 "X>" menu line) and japanese.mainmenu.
+japanese:
+	# The PC-98 menu line: the word of each DOS option (upper case) to the
+	# PC-98 label.
+	menu:
+		AREA: "マップ"
+		VIEW: "キャラクター"
+		CAST: "魔法をかける"
+		ENCAMP: "キャンプ"
+		SEARCH: "捜索移動"
+		LOOK: "調査"
+		SAVE: "セーブ"
+		MAGIC: "魔法"
+		REST: "休息"
+		ALTER: "変更"
+		EXIT: "抜ける"
+		SCRIBE: "書き込む"
+		MEMORIZE: "記憶する"
+		DISPLAY: "影響"
+		ORDER: "順序"
+		DROP: "離れる"
+		SPEED: "速度"
+		ICON: "アイコン"
+		PICS: "描画"
+		SELECT: "選択"
+		KEEP: "決定"
+		NEXT: "次"
+		PREV: "前"
+		WEAPON: "武器"
+		SHIELD: "楯"
+		HAIR: "頭髪"
+		FACE: "顔"
+		HEAD: "頭部"
+		BODY: "胴体"
+		ARM: "腕"
+		LEG: "足"
+		COLOR: "色彩"
+		SIZE: "大小"
+		LARGE: "大"
+		SMALL: "小"
+		COMBAT: "戦う"
+		WAIT: "待つ"
+		FLEE: "逃げる"
+		PARLAY: "交渉する"
+		ADVANCE: "近づく"
+		HAUGHTY: "見下す"
+		SLY: "いつわる"
+		NICE: "親しくする"
+		MEEK: "おだてる"
+		ABUSIVE: "脅す"
+		HEAL: "治療"
+		TAKE: "取る"
+		POOL: "金を集める"
+		SHARE: "金を分ける"
+		APPRAISE: "見積る"
+		BUY: "買う"
+		EXCHANGE: "両替"
+		MONEY: "お金"
+		ITEMS: "アイテム"
+		DETECT: "ディテクト"
+		YES: "はい"
+		NO: "いいえ"
+	# The main menu (GAME.EXE 0xa047..): the DOS key letter stays the key.
+	mainmenu:
+		C: "新しいキャラクターの作成"
+		D: "不要なキャラクターの消去"
+		M: "キャラクターの数値調整"
+		T: "キャラクターの訓練"
+		V: "キャラクターの詳細"
+		A: "パーティーへのキャラクター参加"
+		R: "パーティーからのキャラクター離脱"
+		L: "保存してあるゲーム情報の読み込み"
+		S: "現在のゲーム情報の保存"
+		B: "冒険の開始"
+		E: "ゲームを終了"
+temple:
+	# new
+	ask: "%s、何のご用でしょうか？"
+	services:
+		0: "キュア・ブラインドネス(盲目の治療)"
+		1: "キュア・ディジーズ(病の治療)"
+		2: "キュア・ライト・ウーンズ(軽傷の治療)"
+		3: "キュア・シリアス・ウーンズ(重傷の治療)"
+		4: "キュア・クリティカル・ウーンズ(致命傷の治療)"
+		5: "ニュートラライズ・ポイズン(毒の中和)"
+		6: "レイズ・デッド(死者の蘇生)"
+		7: "リムーブ・カース(呪いの除去)"
+		8: "ストーン・トゥ・フレッシュ(石化の回復)"
+		9: "抜ける"
+	exit1: "君達が立ち去ろうとすると、僧侶がよびとめた「失礼ですが　お金を置き忘れてますよ」"
+	exit2: "引き返してお金を取り戻しますか？"
+	cureaw: "それでも治療してもらいますか？ "
+	# new
+	cost: "%sの料金は%u金貨です。"
+	# new
+	curepa: "治療代を払いますか？ "
+	curene: "お金が足りません"
+	# new
+	cured: "%sは治った"
+	# new
+	curedanon: "治った"
+	curen0: "は盲目ではありません"
+	# new
+	curen1: "は病気ではありません"
+	curen5: "は毒に冒されてはいません"
+	# new
+	curen6: "は死んではいません"
+	# new
+	curen7: "は呪われてはいません"
+	curen8: "は石化していません"
+prompts:
+	continue: "リターンキーを押してください"
+	anykey: "何かキーを押してください"
+	loading: "読みこみ中です　しばらくお待ちください"
+store:
+	exit1: "きみたちが店を出ようとすると、店主が言った。「失礼ですが、お金を置き忘れてますよ」"
+	exit2: "戻ってお金を取り戻しますか？"
+	nomoney: "お金が足りません"

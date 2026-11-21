@@ -185,6 +185,8 @@ protected:
 	bool initializeGameData() override;
 	bool loadGameAssets() override;
 	void loadDaxFiles();
+	/** PC-98 Japanese: japanese_global_strings.yml over the English strings. */
+	void loadJapaneseStrings();
 	bool initializeRuntimeSystems() override;
 	GUI::Debugger *getConsole() override;
 	void onGameStateEnter(GameState prev, GameState next) override;

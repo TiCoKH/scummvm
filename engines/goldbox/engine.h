@@ -314,6 +314,7 @@ public:
 	 * Returns the platform
 	 */
 	Common::Platform getPlatform() const;
+	Common::Language getLanguage() const { return _gameDescription->desc.language; }
 	/** Platform graphics backend (screen, palette, font, artwork). */
 	Gfx::GfxBackend &getGfx() const { return *_gfx; }
 
