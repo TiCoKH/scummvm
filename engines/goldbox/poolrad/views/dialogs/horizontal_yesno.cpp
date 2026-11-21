@@ -22,6 +22,7 @@
 #include "goldbox/poolrad/views/dialogs/horizontal_yesno.h"
 #include "goldbox/events.h"
 #include "goldbox/vm_interface.h"
+#include "goldbox/poolrad/views/dialogs/horizontal_menu.h"
 
 namespace Goldbox {
 namespace Poolrad {
@@ -65,6 +66,18 @@ bool HorizontalYesNo::msgKeypress(const KeypressMessage &msg) {
     // Normalize a-z to A-Z for comparison
     if (asciiValue >= 'a' && asciiValue <= 'z')
         asciiValue -= 32;
+
+    if (HorizontalMenu::isPc98()) {
+        // YesNoMenu: only f.1 (yes) and f.10 (no) answer.
+        const char pc98Key = HorizontalMenu::pc98MenuKey(msg);
+        if (pc98Key == 'A')
+            asciiValue = 'Y';
+        else if (pc98Key == 'J')
+            asciiValue = 'N';
+        else
+            return true;
+        keyCode = Common::KEYCODE_INVALID;
+    }
 
     if (keyCode == Common::KEYCODE_LEFT || keyCode == Common::KEYCODE_COMMA) {
         _menuItems.prevActive();
@@ -123,6 +136,13 @@ void HorizontalYesNo::drawText() {
     if (!_redraw)
         return;
     clear();
+    if (HorizontalMenu::isPc98()) {
+        _menuItems.assignPc98Keys();
+        HorizontalMenu::drawPc98Line(s, _promptTxt, _promptColor, _menuItems,
+            _selectColor, _textColor);
+        _redraw = false;
+        return;
+    }
     // Show the prompt text; caller should include any punctuation like '?' if desired
 	s.writeStringC(0, 0, _promptColor, _promptTxt);
     s.setTextPos(_promptTxt.size(), 0);

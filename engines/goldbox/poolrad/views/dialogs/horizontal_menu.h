@@ -70,6 +70,21 @@ public:
     void setPostUnmatchedKeys(bool post) { _postUnmatchedKeys = post; }
 
     HorizontalMenu(const Common::String &name, const HorizontalMenuConfig &config);
+
+    /** The PC-98 version: menus answer function keys (DIALOG_HorizontalMenu). */
+    static bool isPc98();
+    /**
+     * The PC-98 menu key of a key press: F1-F10 = A-J, SHIFT+F1-F10 = K-T,
+     * Page Down (ROLL UP) = U, Page Up (ROLL DOWN) = V; 0 for other keys.
+     */
+    static char pc98MenuKey(const KeypressMessage &msg);
+    /**
+     * Draw a PC-98 bottom line in half-width characters (the 80-column text
+     * of the original): the prompt, then each option as its key label in
+     * keyColor and its word in textColor.
+     */
+    static void drawPc98Line(Surface &s, const Common::String &prompt, int promptColor,
+        const Goldbox::MenuItemList &items, int keyColor, int textColor);
     bool msgKeypress(const KeypressMessage &msg) override;
     void setRedraw() { _redraw = true; }
     void setBackgroundColor(int color) { _backgroundColor = color; }
