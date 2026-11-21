@@ -20,6 +20,8 @@
  */
 
 #include "goldbox/ecl/ecl_decoder.h"
+#include "goldbox/ecl/ecl_memory.h"
+#include "common/array.h"
 
 namespace Goldbox {
 namespace ECL {
@@ -83,6 +85,45 @@ Common::String decompress6BitString(const uint8 *compressedData,
     }
 
     return result;
+}
+
+static bool g_plainInlineStrings = false;
+
+void setPlainInlineStrings(bool plain) {
+    g_plainInlineStrings = plain;
+}
+
+bool plainInlineStrings() {
+    return g_plainInlineStrings;
+}
+
+uint16 inlineStringEnd(const AddressSpace &memory, uint16 pos, uint8 lo) {
+    if (!g_plainInlineStrings)
+        return static_cast<uint16>(pos + lo);
+    // lo was the first character; an empty string is the terminator alone.
+    if (lo == 0)
+        return pos;
+    while (memory.read8(pos++) != 0) {
+    }
+    return pos;
+}
+
+Common::String readInlineString(const AddressSpace &memory, uint16 pos, uint8 lo) {
+    if (g_plainInlineStrings) {
+        Common::String text;
+        uint8 ch = lo;
+        while (ch != 0) {
+            text += static_cast<char>(ch);
+            ch = memory.read8(pos++);
+        }
+        return text;
+    }
+    const uint8 maxChars = static_cast<uint8>((static_cast<uint32>(lo) * 4) / 3);
+    Common::Array<uint8> packed;
+    packed.resize(lo);
+    for (uint32 b = 0; b < lo; ++b)
+        packed[b] = memory.read8(pos++);
+    return decompress6BitString(packed.data(), lo, maxChars);
 }
 
 } // namespace ECL

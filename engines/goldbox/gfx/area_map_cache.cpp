@@ -32,13 +32,21 @@ namespace Goldbox {
 namespace Gfx {
 
 AreaMapCache::AreaMapCache() : _built(false) {
+    ensureSurface();
+}
+
+void AreaMapCache::ensureSurface() {
+    if (_surface.w == kGridSize * FONT_W && _surface.h == kGridSize * FONT_H)
+        return;
     _surface.create(kGridSize * FONT_W, kGridSize * FONT_H,
             Graphics::PixelFormat::createFormatCLUT8());
     _surface.fillRect(Common::Rect(0, 0, _surface.w, _surface.h), 0);
+    _built = false;
 }
 
 void AreaMapCache::rebuild(const RuntimeGeoBlock &geo,
         const Tile8x8Cache &tileCache) {
+    ensureSurface();
     _surface.fillRect(Common::Rect(0, 0, _surface.w, _surface.h), 0);
 
     for (int y = 0; y < kGridSize; ++y) {
@@ -61,6 +69,7 @@ void AreaMapCache::rebuildCell(int x, int y, const RuntimeGeoBlock &geo,
         const Tile8x8Cache &tileCache) {
     if (x < 0 || x >= kGridSize || y < 0 || y >= kGridSize)
         return;
+    ensureSurface();
 
     MapPos p(static_cast<int8>(x), static_cast<int8>(y));
     uint8 mask = 0;
@@ -81,11 +90,15 @@ void AreaMapCache::blitTileToCache(int cellX, int cellY,
     const int cell = FONT_W;
     const int dstX = cellX * cell;
     const int dstY = cellY * cell;
+    const int w = MIN<int>(cell, tile->w);
+    const int h = MIN<int>(cell, tile->h);
+    if (dstX + w > _surface.w || dstY + h > _surface.h)
+        return;
 
-    for (int py = 0; py < cell; ++py) {
+    for (int py = 0; py < h; ++py) {
         const byte *srcRow = (const byte *)tile->getBasePtr(0, py);
         byte *dstRow = (byte *)_surface.getBasePtr(dstX, dstY + py);
-        for (int px = 0; px < cell; ++px)
+        for (int px = 0; px < w; ++px)
             dstRow[px] = srcRow[px];
     }
 }

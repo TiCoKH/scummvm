@@ -22,6 +22,7 @@
 #include "goldbox/ecl/opcode_handlers.h"
 #include "goldbox/ecl/ecl_engine_host.h"
 #include "goldbox/ecl/ecl_vm.h"
+#include "goldbox/ecl/ecl_decoder.h"
 #include "common/hashmap.h"
 #include "common/list.h"
 #include "common/random.h"
@@ -1210,7 +1211,7 @@ static int handle_0x25_ON_GOTO(EclVM &vm, AddressSpace &mem,
             break;
         }
         case 0x80:
-            pos = static_cast<uint16>(pos + lo);
+            pos = inlineStringEnd(mem, pos, lo);
             break;
         default:
             break;
@@ -1271,7 +1272,7 @@ static int handle_0x26_ON_GOSUB(EclVM &vm, AddressSpace &mem,
             break;
         }
         case 0x80:
-            pos = static_cast<uint16>(pos + lo);
+            pos = inlineStringEnd(mem, pos, lo);
             break;
         default:
             break;

@@ -83,6 +83,9 @@ private:
 	void rebuild();
 
 	Graphics::ManagedSurface _surface;
+
+	/** Size the surface for the current cell size (set after construction). */
+	void ensureSurface();
 	uint8 _colorSky;
 	uint8 _colorSkyline;
 	uint8 _colorHorizon;

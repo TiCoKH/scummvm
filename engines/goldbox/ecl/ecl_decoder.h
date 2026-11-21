@@ -52,6 +52,27 @@ enum DecodeStatus {
 Common::String decompress6BitString(const uint8 *compressedData,
         uint8 packedSize, uint8 maxChars);
 
+class AddressSpace;
+
+/**
+ * The inline string (operand tag 0x80) format of the running game.
+ * DOS and Amiga: <0x80> <packedSize> <6-bit packed text>.
+ * PC-98: <0x80> <Shift-JIS / half-width kana text> <0>,
+ * plain bytes for the Japanese text.
+ */
+void setPlainInlineStrings(bool plain);
+bool plainInlineStrings();
+
+/**
+ * The address after an inline string operand.
+ * @param pos The address after the tag and the byte after it (lo)
+ * @param lo The byte after the tag (packed size, or the first character)
+ */
+uint16 inlineStringEnd(const AddressSpace &memory, uint16 pos, uint8 lo);
+
+/** The text of an inline string operand (pos and lo as for inlineStringEnd). */
+Common::String readInlineString(const AddressSpace &memory, uint16 pos, uint8 lo);
+
 } // namespace ECL
 } // namespace Goldbox
 
