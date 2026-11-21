@@ -269,6 +269,8 @@ public:
 	bool saveGameSlotAs(char slotLetter, Common::Platform platform,
 		Common::Path &savePath, Common::String &errorMessage);
 	bool loadGameSlotX86(char slotLetter, Common::String &errorMessage);
+	/** The ECL block of the running script (the map the party is on). */
+	uint8 currentEclId();
 
 	/**
 	 * Restore the map resources of freshly loaded VM memory: ECL header from

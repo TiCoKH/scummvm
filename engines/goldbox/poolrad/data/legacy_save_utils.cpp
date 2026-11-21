@@ -29,6 +29,8 @@
 #include "goldbox/data/format/amiga_dax_format.h"
 #include "goldbox/data/format/dax_format.h"
 #include "goldbox/data/format/dos_dax_format.h"
+#include "goldbox/data/format/pc98_dax_format.h"
+#include "common/tokenizer.h"
 
 namespace Goldbox {
 namespace Poolrad {
@@ -76,10 +78,38 @@ const ::Goldbox::Data::RecordLayout &legacyRecordLayout() {
 
 const ::Goldbox::Data::DaxFormat &legacySaveFormat(Common::Platform platform) {
 	static const ::Goldbox::Data::AmigaDaxFormat kAmiga;
+	static const ::Goldbox::Data::Pc98DaxFormat kPc98;
 	static const ::Goldbox::Data::DosDaxFormat kDos;
 	if (platform == Common::kPlatformAmiga)
 		return kAmiga;
+	if (platform == Common::kPlatformPC98)
+		return kPc98;
 	return kDos;
+}
+
+Common::Path legacyDir(const Common::Path &savePath, const char *dir) {
+	return dir ? savePath.join(dir) : savePath;
+}
+
+bool makeLegacyDir(const Common::Path &savePath, const char *dir, Common::Path &out) {
+	out = savePath;
+	if (!dir)
+		return true;
+	Common::StringTokenizer parts(dir, "/");
+	while (!parts.empty()) {
+		out.joinInPlace(parts.nextToken());
+		Common::FSNode node(out);
+		if (!node.isDirectory() && !node.createDirectory()) {
+			warning("Failed to create save directory: %s", out.toString().c_str());
+			return false;
+		}
+	}
+	return true;
+}
+
+Common::String legacyBaseFromName(const Common::String &name) {
+	const size_t pos = name.findLastOf("\\/:");
+	return pos == Common::String::npos ? name : name.substr(pos + 1);
 }
 
 Common::String legacyGameFileName(char slotLetter) {
@@ -156,7 +186,8 @@ Common::String makeLegacyCharacterBaseName(
 	(void)pc;
 
 	// Match original legacy companion naming convention used by x86 saves:
-	// CHRDAT<slot><n> (example: SAVGAMF.DAT -> CHRDATF1..CHRDATF8).
+	// CHRDAT<slot><n> (example: SAVGAMF.DAT -> CHRDATF1..CHRDATF8); the
+	// PC-98 too, in its own folders.
 	Common::String base = Common::String::format("CHRDAT%c%u",
 		slotLetter, (unsigned)ordinal);
 	if (!containsBaseName(usedBases, base))
@@ -282,9 +313,14 @@ bool saveNewCharacter(PoolradCharacter *pc, const Common::Path &savePath) {
 	const ::Goldbox::Data::SaveFileLayout &files = legacySaveLayout();
 	const ::Goldbox::Data::RecordLayout &records = legacyRecordLayout();
 	const Common::String base = formatLegacyBaseFilename(pc->name);
-	const Common::Path chrFile = savePath / (base + files.rosterExt);
-	const Common::Path itmFile = savePath / (base + files.itemExt);
-	const Common::Path spcFile = savePath / (base + files.effectExt);
+	Common::Path chrDir, itmDir, spcDir;
+	if (!makeLegacyDir(savePath, files.rosterCharDir, chrDir)
+			|| !makeLegacyDir(savePath, files.rosterItemDir, itmDir)
+			|| !makeLegacyDir(savePath, files.rosterEffectDir, spcDir))
+		return false;
+	const Common::Path chrFile = chrDir / (base + files.rosterExt);
+	const Common::Path itmFile = itmDir / (base + files.itemExt);
+	const Common::Path spcFile = spcDir / (base + files.effectExt);
 
 	debug(4, "saveNewCharacter: opening '%s' for write", chrFile.toString().c_str());
 	Common::DumpFile out;

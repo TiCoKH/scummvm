@@ -42,6 +42,7 @@ private:
 	bool cmdDumpBattlefield(int argc, const char **argv);
 	bool cmdSaveAsAmiga(int argc, const char **argv);
 	bool cmdSaveAsPC(int argc, const char **argv);
+	bool cmdSaveAsPC98(int argc, const char **argv);
 	bool saveAs(int argc, const char **argv, Common::Platform platform);
 public:
 	Console();

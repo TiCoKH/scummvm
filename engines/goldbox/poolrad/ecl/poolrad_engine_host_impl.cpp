@@ -2777,11 +2777,12 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
                     _writeVmValue(resultAddr, delivered.number);
             } else if (kind == kInputString) {
                 // Bank-aware VM string writer: cell width from the destination
-                // bank. The Poolrad ECL script bank (0x9900-0xB6FF) is byte-
-                // addressed; world/dat/heap word banks use 2-byte cells.
+                // bank. The Poolrad ECL script bank (0x9900 on, 0x1E00 bytes,
+                // PC-98 0x2668) is byte-addressed; world/dat/heap word banks
+                // use 2-byte cells.
                 // Empty input -> single space; $6B00 name capped at 15 chars.
                 const bool eclBank = (resultAddr >= 0x9900
-                    && resultAddr <= 0xB6FF);
+                    && resultAddr < 0x9900 + PoolradMemoryLayout::eclScriptSize());
                 const uint8 width = eclBank ? 1 : 2;
                 const uint8 cap = (resultAddr == ECL::kCharacterNameVmAddr)
                     ? ECL::kCharacterNameMaxLength : ECL::kInputStringMaxLength;
@@ -3130,13 +3131,18 @@ VmResult PoolradEngineHostImpl::loadScript(uint8 scriptID) {
     // discarded as out-of-generation rather than applied to the new script.
     _pendingOps.bumpGeneration();
 
-    // Zero VMBANK3 (0x1E00 bytes at 0x9900) before loading new script.
-    for (uint16 i = 0; i < 0x1E00; ++i)
+    // Zero VMBANK3 (0x1E00 bytes at 0x9900, PC-98 0x2668) before loading
+    // new script.
+    const uint16 bufferSize = PoolradMemoryLayout::eclScriptSize();
+    for (uint16 i = 0; i < bufferSize; ++i)
         _memory->write8(static_cast<uint16>(0x9900 + i), 0);
 
     // ECL_LoadBlock skips first 2 bytes (size header) then copies into VMBANK3.
     const uint32 dataSize = eclBlock->_data.size() - 2;
-    const uint32 copySize = (dataSize > 0x1E00) ? 0x1E00 : dataSize;
+    if (dataSize > bufferSize)
+        warning("ECL block %u is %u bytes, longer than the %u byte script buffer",
+            (unsigned)scriptID, (unsigned)dataSize, (unsigned)bufferSize);
+    const uint32 copySize = MIN<uint32>(dataSize, bufferSize);
     _memory->loadBytes(0x9900,
         Common::Span<const uint8>(eclBlock->_data.data() + 2, copySize));
 
