@@ -31,9 +31,13 @@ Sound effects: the driver in hunk 33 (SOUND_Play/PAULA_*, loaded at
 0x2893D4) has a period table, 15 effects of 8 bytes and the info of 13
 samples; the samples are hunk 29 (loaded at 0x274450).
 
-Everything is kept, including what v1.3 never plays: effects 0, 1, 2, 7
-and 14 (and samples 0, 1, 2 and 7, used only by them) and any pattern or
-instrument of the music hunk that songs 1-6 do not reach. The driver's
+The game does not pass its sound ids to SOUND_Play: each call reads the
+effect number from a word table in hunk 31 (0x2847DC, the words named
+SOUND_ID_0x03..0x0F), indexed by sound id - 3. The table is stored too.
+
+Everything is kept, including what v1.3 never plays: effects 1, 3, 13 and
+14 (and samples 1 and 3, used only by them) and any pattern or instrument
+of the music hunk that songs 1-6 do not reach. The driver's
 sample pointers 13 and 14 have no info entry and point past the samples
 (to the mouse pointer sprites of hunk 30), so they are not sounds. No other
 code of the program uses the audio hardware.
@@ -42,7 +46,7 @@ Usage: create_amiga_sound.py <path to data/program> <output .dat>
 
 File format (all integers little-endian unless noted):
   uint32 BE  magic 'GBAM'
-  uint16     version (2)
+  uint16     version (3)
   uint16     song count
   uint32     load address of the music hunk in the original (0x2611A8)
   uint32     music data size
@@ -57,6 +61,9 @@ File format (all integers little-endian unless noted):
               offset, repeat length (bytes), byte loop flag, byte 0
   uint32     sample data size
   byte       sample data[size]  hunk 29, 8-bit signed PCM
+  uint16     first sound id of the id table (3)
+  uint16     id count
+  byte       effect[id count]   effect number of each sound id
 """
 
 import hashlib
@@ -73,6 +80,11 @@ SONG_COUNT = 6
 
 SFX_SAMPLE_HUNK = 29
 SFX_SAMPLE_SIZE = 0xE3AC
+SFX_ID_HUNK = 31
+SFX_ID_HUNK_ADDRESS = 0x282F34
+SFX_ID_TABLE = 0x2847DC      # words: effect of sound id 3, 4, ... 15
+SFX_FIRST_ID = 3
+SFX_ID_COUNT = 13
 SFX_DRIVER_HUNK = 33
 SFX_DRIVER_ADDRESS = 0x2893D4
 SFX_PERIODS = 0x289948       # 60 words
@@ -152,7 +164,7 @@ def main():
 		return driver[offset:offset + size]
 
 	out = bytearray(b"GBAM")
-	out += struct.pack("<HHII", 2, SONG_COUNT, MUSIC_ADDRESS, len(music))
+	out += struct.pack("<HHII", 3, SONG_COUNT, MUSIC_ADDRESS, len(music))
 	out += music
 
 	out += struct.pack("<HHH", PERIOD_COUNT, EFFECT_COUNT, SAMPLE_COUNT)
@@ -170,6 +182,16 @@ def main():
 		out += struct.pack("<IHHHBB", offset, length, rep_offset, rep_length, loop & 0xFF, 0)
 	out += struct.pack("<I", len(samples))
 	out += samples
+
+	ids = hunks[SFX_ID_HUNK]
+	out += struct.pack("<HH", SFX_FIRST_ID, SFX_ID_COUNT)
+	for i in range(SFX_ID_COUNT):
+		offset = SFX_ID_TABLE - SFX_ID_HUNK_ADDRESS + i * 2
+		effect = struct.unpack(">H", ids[offset:offset + 2])[0]
+		if effect >= EFFECT_COUNT:
+			print("Sound id %d has no effect" % (SFX_FIRST_ID + i))
+			return 1
+		out.append(effect)
 
 	with open(sys.argv[2], "wb") as f:
 		f.write(out)

@@ -101,6 +101,18 @@ bool AmigaSfx::load(const Common::Path &datPath) {
 		warning("AmigaSfx: %s is truncated", datPath.toString().c_str());
 		return false;
 	}
+	// Version 3: the effect of each sound id (0x2847DC).
+	if (version >= 3) {
+		_firstSoundId = file.readUint16LE();
+		const uint16 idCount = file.readUint16LE();
+		_soundEffects.resize(idCount);
+		if (file.read(_soundEffects.data(), idCount) != idCount) {
+			warning("AmigaSfx: %s is truncated", datPath.toString().c_str());
+			return false;
+		}
+	} else {
+		warning("AmigaSfx: %s has no sound id table; regenerate it", datPath.toString().c_str());
+	}
 	for (uint i = 0; i < sampleCount; ++i) {
 		if (_samples[i].offset + _samples[i].length > dataSize) {
 			warning("AmigaSfx: sample %u is outside the sample data", i);
@@ -110,6 +122,14 @@ bool AmigaSfx::load(const Common::Path &datPath) {
 	_loaded = true;
 	startPaula();
 	return true;
+}
+
+void AmigaSfx::playSound(int soundId) {
+	const int index = soundId - _firstSoundId;
+	if (index >= 0 && index < (int)_soundEffects.size())
+		playEffect(_soundEffects[index]);
+	else if (_soundEffects.empty())
+		playEffect(soundId);
 }
 
 void AmigaSfx::playEffect(int effect) {

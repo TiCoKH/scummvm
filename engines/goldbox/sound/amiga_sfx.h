@@ -43,6 +43,11 @@ public:
 	/** Load the effects of poolradamigasound.dat; false if missing. */
 	bool load(const Common::Path &datPath);
 
+	/**
+	 * SoundCommand: start the effect of a game sound id (kSfx*). The Amiga
+	 * reads the effect number from its id table.
+	 */
+	void playSound(int soundId);
 	/** SOUND_Play: start an effect on channel 0. */
 	void playEffect(int effect);
 	/** Silence all effects (the original stops them for music). */
@@ -86,6 +91,8 @@ private:
 	Common::Array<Effect> _effects;
 	Common::Array<Sample> _samples;
 	Common::Array<int8> _sampleData;
+	uint16 _firstSoundId = 0;
+	Common::Array<uint8> _soundEffects;   // effect of each sound id
 	Voice _voices[4];
 	uint8 _dmaOff = 0x0F;      // 0x289a18: channels whose DMA stays off
 	bool _dmaOn[4] = {};
