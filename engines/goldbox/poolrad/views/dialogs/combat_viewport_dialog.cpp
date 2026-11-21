@@ -546,6 +546,14 @@ void CombatViewportDialog::animateRangedAttack(
     }
 
     SoundSustain sustain;
+    if (g_engine->getPlatform() == Common::kPlatformAmiga) {
+        // The Amiga RangedAttackAnim plays only RANGED_END, before the
+        // missile flies; its RANGED_START entry is a looped tone it never
+        // plays.
+        g_engine->playSfx(kSfxRangedEnd);
+        animateMovingIcon(attackerTile, targetTile, frames, pace);
+        return;
+    }
     g_engine->playSfx(kSfxRangedStart);
     animateMovingIcon(attackerTile, targetTile, frames, pace);
     g_engine->playSfx(kSfxRangedEnd);

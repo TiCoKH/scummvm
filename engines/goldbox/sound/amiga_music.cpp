@@ -94,7 +94,7 @@ bool AmigaMusic::load(const Common::Path &datPath) {
 	const uint16 songs = file.readUint16LE();
 	const uint32 address = file.readUint32LE();
 	const uint32 size = file.readUint32LE();
-	if (magic != MKTAG('G', 'B', 'A', 'M') || version < 1 || version > 2 || address != kBase
+	if (magic != MKTAG('G', 'B', 'A', 'M') || version < 1 || version > 3 || address != kBase
 			|| size != kMusicHunkSize || songs == 0) {
 		warning("AmigaMusic: %s is not a known music file", datPath.toString().c_str());
 		return false;

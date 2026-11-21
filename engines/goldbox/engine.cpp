@@ -303,15 +303,15 @@ void Engine::playMusic(int song) {
 
 void Engine::soundPlay(uint8 soundIndex) {
 	if (_amigaSfx) {
-		// SOUND_Play: the effect number is the sound id, and starting an
-		// effect stops the music. 0 is silence.
+		// SoundCommand: the effect comes from the Amiga's sound id table,
+		// and starting an effect stops the music. 0 is silence.
 		if (soundIndex == 0 || !_soundEnabled) {
 			_amigaSfx->stopEffects();
 			return;
 		}
 		if (_amigaMusic)
 			_amigaMusic->playSong(0);
-		_amigaSfx->playEffect(soundIndex);
+		_amigaSfx->playSound(soundIndex);
 		return;
 	}
 	if (_soundMode == kSoundOff || !_soundDriver || !_soundEnabled)
