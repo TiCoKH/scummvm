@@ -27,6 +27,107 @@ MenuItem MenuItemList::getCurrentSelection() const {
     return items[currentSelection];
 }
 
+Common::String MenuItem::word() const {
+    Common::String w = shortcutFirst ? Common::String(shortcut) + text
+        : text + Common::String(shortcut);
+    w.toUppercase();
+    w.trim();
+    return w;
+}
+
+namespace {
+
+// The keys of the PC-98 menus (GAME.EXE/GAME.OVR "X>" markers), by the
+// word of the DOS option: Area/Save/Buy... f.1, View f.2, Cast/Magic f.3,
+// Encamp/Rest f.4, Alter/Display f.5, Search/Appraise f.6, Look/Done f.7,
+// Quick f.8, Exit/No f.10.
+struct Pc98WordKey {
+    const char *word;
+    char key;
+};
+
+const Pc98WordKey kPc98WordKeys[] = {
+    // f.1: the main action
+    { "AREA", 'A' }, { "SAVE", 'A' }, { "SCRIBE", 'A' }, { "ORDER", 'A' },
+    { "BUY", 'A' }, { "HEAL", 'A' }, { "MOVE", 'A' }, { "QUIT", 'A' },
+    { "KEEP", 'A' }, { "YES", 'A' }, { "COMBAT", 'A' }, { "HAUGHTY", 'A' },
+    { "MONEY", 'A' }, { "DAYS", 'A' },
+    // f.2
+    { "VIEW", 'B' }, { "MEMORIZE", 'B' }, { "DROP", 'B' }, { "NEXT", 'B' },
+    { "WAIT", 'B' }, { "SLY", 'B' }, { "ITEMS", 'B' }, { "BANDAGE", 'B' },
+    { "HEAD", 'B' }, { "HOURS", 'B' },
+    // f.3
+    { "CAST", 'C' }, { "MAGIC", 'C' }, { "SPEED", 'C' }, { "TAKE", 'C' },
+    { "PREV", 'C' }, { "FLEE", 'C' }, { "NICE", 'C' }, { "BODY", 'C' },
+    { "MINS", 'C' }, { "MINUTES", 'C' },
+    // f.4
+    { "ENCAMP", 'D' }, { "REST", 'D' }, { "ICON", 'D' }, { "USE", 'D' },
+    { "POOL", 'D' }, { "DELAY", 'D' }, { "PARLAY", 'D' }, { "ADVANCE", 'D' },
+    { "MEEK", 'D' },
+    // f.5
+    { "ALTER", 'E' }, { "DISPLAY", 'E' }, { "PICS", 'E' }, { "SHARE", 'E' },
+    { "TURN", 'E' }, { "GUARD", 'E' }, { "ABUSIVE", 'E' },
+    // f.6, f.7, f.8
+    { "SEARCH", 'F' }, { "APPRAISE", 'F' }, { "AIM", 'F' }, { "ADD", 'F' },
+    { "LOOK", 'G' }, { "DONE", 'G' }, { "EXCHANGE", 'G' }, { "SUBTRACT", 'G' },
+    { "QUICK", 'H' },
+    // f.10: leave
+    { "EXIT", 'J' }, { "NO", 'J' }
+};
+
+char pc98KeyForWord(const Common::String &word) {
+    for (const Pc98WordKey &wk : kPc98WordKeys) {
+        if (word == wk.word)
+            return wk.key;
+    }
+    return 0;
+}
+
+} // namespace
+
+void MenuItemList::assignPc98Keys() {
+    bool used[26] = {};
+    for (MenuItem &item : items) {
+        item.pc98Key = pc98KeyForWord(item.word());
+        // A word whose key another option already has takes a free one.
+        if (item.pc98Key && used[item.pc98Key - 'A'])
+            item.pc98Key = 0;
+        if (item.pc98Key)
+            used[item.pc98Key - 'A'] = true;
+    }
+    // f.10 stays for leaving; ROLL UP/DOWN are not given out.
+    used['J' - 'A'] = true;
+    for (MenuItem &item : items) {
+        if (item.pc98Key)
+            continue;
+        for (char k = 'A'; k <= 'T'; ++k) {
+            if (!used[k - 'A']) {
+                item.pc98Key = k;
+                used[k - 'A'] = true;
+                break;
+            }
+        }
+    }
+}
+
+int MenuItemList::findByPc98Key(char key) const {
+    for (uint i = 0; i < items.size(); i++) {
+        if (items[i].pc98Key == key && items[i].active)
+            return i;
+    }
+    return -1;
+}
+
+Common::String MenuItemList::pc98KeyLabel(char key) {
+    if (key == 'U')
+        return "UP";
+    if (key == 'V')
+        return "DOWN";
+    if (key >= 'A' && key <= 'T')
+        return Common::String::format("F%d", key - 'A' + 1);
+    return Common::String();
+}
+
 void MenuItemList::generateMenuItems(const Common::Array<Common::String> &menuStrings, bool generateShortcuts) {
     for (uint8 i = 0; i < menuStrings.size(); i++) {
         MenuItem item;

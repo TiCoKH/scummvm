@@ -21,6 +21,9 @@
 
 #include "goldbox/poolrad/views/dialogs/horizontal_menu.h"
 #include "goldbox/events.h"
+#include "goldbox/engine.h"
+#include "goldbox/gfx/backend/gfx_backend.h"
+#include "graphics/font.h"
 
 namespace Goldbox {
 namespace Poolrad {
@@ -61,6 +64,64 @@ Common::KeyCode HorizontalMenu::keypadToNavigation(Common::KeyCode keyCode) {
     }
 }
 
+bool HorizontalMenu::isPc98() {
+    return g_engine && g_engine->getPlatform() == Common::kPlatformPC98;
+}
+
+char HorizontalMenu::pc98MenuKey(const KeypressMessage &msg) {
+    if (msg.keycode >= Common::KEYCODE_F1 && msg.keycode <= Common::KEYCODE_F10) {
+        const int n = msg.keycode - Common::KEYCODE_F1;
+        return (msg.flags & Common::KBD_SHIFT) ? 'K' + n : 'A' + n;
+    }
+    if (msg.keycode == Common::KEYCODE_PAGEDOWN)
+        return 'U';     // ROLL UP: the next page
+    if (msg.keycode == Common::KEYCODE_PAGEUP)
+        return 'V';     // ROLL DOWN: the previous page
+    return 0;
+}
+
+void HorizontalMenu::drawPc98Line(Surface &s, const String &prompt, int promptColor,
+        const Goldbox::MenuItemList &items, int keyColor, int textColor) {
+    Graphics::Font *font = g_engine->_font;
+    if (!font)
+        return;
+    Gfx::GfxBackend &gfx = g_engine->getGfx();
+    const int cell = FONT_W;
+    const int half = cell / 2;
+    Graphics::ManagedSurface glyph(cell, FONT_H, Graphics::PixelFormat::createFormatCLUT8());
+    int px = 0;
+
+    // A full-width glyph squeezed to half width: a pixel is set when
+    // either of its two source columns is.
+    auto drawString = [&](const String &str, int color) {
+        for (uint i = 0; i < str.size() && px + half <= s.w; ++i) {
+            const uint8 index = gfx.mapChar((uint8)str[i]);
+            if (index != 0xFF) {
+                glyph.clear(0);
+                font->drawChar(&glyph, index, 0, 0, 1);
+                for (int y = 0; y < glyph.h && y < s.h; ++y) {
+                    for (int x = 0; x < half; ++x) {
+                        if (glyph.getPixel(x * 2, y) || glyph.getPixel(x * 2 + 1, y))
+                            s.setPixel(px + x, y, color);
+                    }
+                }
+            }
+            px += half;
+        }
+    };
+
+    drawString(prompt, promptColor);
+    for (const MenuItem &item : items.items) {
+        if (!item.active)
+            continue;
+        drawString(" ", textColor);
+        drawString(MenuItemList::pc98KeyLabel(item.pc98Key), keyColor);
+        String text = item.word();
+        drawString(text, textColor);
+    }
+    s.addDirtyRect(Common::Rect(0, 0, s.w, s.h));
+}
+
 void HorizontalMenu::draw() {
     drawText();
 }
@@ -71,6 +132,12 @@ void HorizontalMenu::drawText() {
 
 	Surface s = getSurface();
     s.clearBox(0, 0, 39, 0, _backgroundColor);
+    if (isPc98()) {
+        _menuItems->assignPc98Keys();
+        drawPc98Line(s, _promptTxt, _promptColor, *_menuItems, _selectColor, _textColor);
+        _redraw = false;
+        return;
+    }
     s.writeStringC(0, 0, _promptColor, _promptTxt);
 
 	s.setTextPos(_promptTxt.size(), 0);
@@ -114,6 +181,38 @@ bool HorizontalMenu::msgKeypress(const KeypressMessage &msg) {
             g_events->postMenuResult(_parent->getName(), true, keyCode,
                 0, Common::String(), true, false);
         return true;
+    }
+
+    if (isPc98()) {
+        // DIALOG_HorizontalMenu: options answer their function keys; the
+        // option cursor (',' '.' Space) and letter hotkeys do not exist.
+        const char pc98Key = pc98MenuKey(msg);
+        if (pc98Key) {
+            _menuItems->assignPc98Keys();
+            const int index = _menuItems->findByPc98Key(pc98Key);
+            if (index != -1) {
+                // Answer as the option's DOS hotkey would.
+                const char hotkey = _menuItems->items[index].shortcut;
+                KeyCode answer = keyCode;
+                if (hotkey >= 'A' && hotkey <= 'Z')
+                    answer = (KeyCode)(Common::KEYCODE_a + (hotkey - 'A'));
+                else if (hotkey >= '0' && hotkey <= '9')
+                    answer = (KeyCode)(Common::KEYCODE_0 + (hotkey - '0'));
+                _menuItems->currentSelection = index;
+                deactivate();
+                if (_parent)
+                    g_events->postMenuResult(_parent->getName(), true, answer,
+                        index, Common::String(), true, false);
+                return true;
+            }
+            // Page keys without a page option go on to the list menu.
+            if (pc98Key != 'U' && pc98Key != 'V')
+                return true;
+        }
+        if (keyCode == Common::KEYCODE_COMMA || keyCode == Common::KEYCODE_PERIOD
+                || keyCode == Common::KEYCODE_SPACE
+                || (asciiValue >= 'A' && asciiValue <= 'Z'))
+            return true;
     }
 
     switch (keyCode) {
