@@ -59,13 +59,40 @@ uint GameText::wordEnd(const Common::String &text, uint start, uint limit) {
 }
 
 uint GameText::nextWordEnd(uint start, uint limit) const {
+	if (_half) {
+		// English words as usual; a Japanese character on its own.
+		const uint8 c = (uint8)_text[start];
+		if (Surface::isSjisLead(c))
+			return MIN(start + 2, limit);
+		if (c >= 0x80)
+			return start + 1;
+		uint end = start;
+		while (end < limit && _text[end] != '\n' && (uint8)_text[end] < 0x80
+				&& !isWordBreak(_text[end]))
+			++end;
+		if (end < limit && _text[end] != '\n' && (uint8)_text[end] < 0x80)
+			++end;
+		return MAX(end, start + 1);
+	}
 	if (!_wide)
 		return wordEnd(_text, start, limit);
 
-	// Japanese: each full-width character on its own.
-	if (Surface::isSjisLead((uint8)_text[start]))
-		return MIN(start + 2, limit);
-	return start + 1;
+	// Japanese: each full-width character on its own, but a run of
+	// full-width letters and digits (English words, numbers) is one word.
+	auto isLatin = [&](uint pos) {
+		if (pos + 1 >= _text.size() || (uint8)_text[pos] != 0x82)
+			return false;
+		const uint8 trail = (uint8)_text[pos + 1];
+		return trail >= 0x4F && trail <= 0x9A;
+	};
+	if (!Surface::isSjisLead((uint8)_text[start]))
+		return start + 1;
+	uint end = MIN(start + 2, limit);
+	if (isLatin(start)) {
+		while (end + 1 < limit && isLatin(end))
+			end += 2;
+	}
+	return end;
 }
 
 bool GameText::hangs(uint start) const {
@@ -110,13 +137,38 @@ void GameText::drawRange(Surface &surface) const {
 		}
 		if (cursorY > _endY)
 			break;
+		if (_half) {
+			// Half width: a byte a half cell (a double-byte character two).
+			for (uint i = wordStart; i < pos; ++i) {
+				const uint8 c = (uint8)_text[i];
+				if (c == ' ' && cursorX >= lineEnd()) {
+					++cursorX;
+					continue;
+				}
+				if (Surface::isSjisLead(c) && i + 1 < pos) {
+					surface.writeHalfChar(cursorX, cursorY, _textColor,
+						(uint16)((c << 8) | (uint8)_text[i + 1]));
+					++i;
+					cursorX += 2;
+				} else {
+					if (c != ' ')
+						surface.writeHalfChar(cursorX, cursorY, _textColor, c);
+					++cursorX;
+				}
+			}
+			continue;
+		}
 		if (_wide) {
 			// One full-width character a cell.
-			const uint8 c = (uint8)_text[wordStart];
-			if (Surface::isSjisLead(c) && wordStart + 1 < pos)
-				surface.writeSjisChar(cursorX, cursorY, _textColor,
-					(uint16)((c << 8) | (uint8)_text[wordStart + 1]));
-			++cursorX;
+			for (uint i = wordStart; i < pos; ++i) {
+				const uint8 c = (uint8)_text[i];
+				if (Surface::isSjisLead(c) && i + 1 < pos) {
+					surface.writeSjisChar(cursorX, cursorY, _textColor,
+						(uint16)((c << 8) | (uint8)_text[i + 1]));
+					++i;
+				}
+				++cursorX;
+			}
 			continue;
 		}
 		for (uint i = wordStart; i < pos; ++i) {
@@ -176,7 +228,8 @@ void GameText::showMessage(Data::PlayerCharacter *character,
 		else if (character->combatSide == Data::CS_ENEMY)
 			_characterNameColor = kEnemyNameColor;
 	}
-	_wide = Surface::isSjisText(message);
+	_half = _engine && _engine->getGfx().halfWidthText();
+	_wide = !_half && Surface::isSjisText(message);
 	_text = displayText(message);
 	_pageStart = 0;
 	_renderPos = 0;
@@ -205,7 +258,8 @@ void GameText::setText(const Common::String &text, bool clearBox) {
 	if (clearBox || !_active) {
 		_characterName.clear();
 		_characterNameColor = kPartyNameColor;
-		_wide = Surface::isSjisText(text);
+		_half = _engine && _engine->getGfx().halfWidthText();
+		_wide = !_half && Surface::isSjisText(text);
 		_text = displayText(text);
 		_pageStart = 0;
 		_renderPos = 0;
@@ -231,7 +285,7 @@ void GameText::setText(const Common::String &text, bool clearBox) {
 		_cursorY = _startY;
 		_waitingForKey = false;
 	}
-	if (!_wide && Surface::isSjisText(text)) {
+	if (!_wide && !_half && Surface::isSjisText(text)) {
 		// What is shown so far becomes full width too.
 		_wide = true;
 		_text = displayText(_text);

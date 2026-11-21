@@ -24,6 +24,7 @@
 #include "goldbox/engine.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "graphics/font.h"
+#include "common/algorithm.h"
 
 namespace Goldbox {
 namespace Poolrad {
@@ -91,9 +92,32 @@ void HorizontalMenu::drawPc98Line(Surface &s, const String &prompt, int promptCo
     Graphics::ManagedSurface glyph(cell, FONT_H, Graphics::PixelFormat::createFormatCLUT8());
     int px = 0;
 
+    // With the kanji ROM: the words full width, the key labels with its
+    // half-width (ANK) characters, as the original draws its menu line.
+    auto drawKanji = [&](const String &str, int color, bool halfWidth) {
+        if (halfWidth) {
+            for (uint i = 0; i < str.size() && px + half <= s.w; ++i) {
+                const int w = gfx.drawSjisChar(s, (uint8)str[i], px, 0, color);
+                px += w > 0 ? w : half;
+            }
+            return;
+        }
+        const String wide = gfx.toFullWidth(str);
+        for (uint j = 0; j + 1 < wide.size() && px + cell <= s.w; j += 2) {
+            gfx.drawSjisChar(s, (uint16)(((uint8)wide[j] << 8) | (uint8)wide[j + 1]),
+                px, 0, color);
+            px += cell;
+        }
+    };
+
     // A full-width glyph squeezed to half width: a pixel is set when
     // either of its two source columns is.
     auto drawString = [&](const String &str, int color) {
+        if (gfx.kanjiForAll() || gfx.halfWidthText()) {
+            // English translation: half width, as the credits screen.
+            drawKanji(str, color, gfx.halfWidthText());
+            return;
+        }
         for (uint i = 0; i < str.size() && px + half <= s.w; ++i) {
             const uint8 c = (uint8)str[i];
             // Japanese words (ECL menus): full width from the kanji font.
@@ -122,11 +146,26 @@ void HorizontalMenu::drawPc98Line(Surface &s, const String &prompt, int promptCo
     };
 
     drawString(prompt, promptColor);
+    // The options in key order (f.1, f.2, ...), as the original lists them.
+    Common::Array<const MenuItem *> ordered;
     for (const MenuItem &item : items.items) {
-        if (!item.active)
-            continue;
-        drawString(" ", textColor);
-        drawString(MenuItemList::pc98KeyLabel(item.pc98Key), keyColor);
+        if (item.active)
+            ordered.push_back(&item);
+    }
+    Common::sort(ordered.begin(), ordered.end(), [](const MenuItem *a, const MenuItem *b) {
+        const int ka = a->pc98Key ? a->pc98Key : 0x7F;
+        const int kb = b->pc98Key ? b->pc98Key : 0x7F;
+        return ka < kb;
+    });
+    for (const MenuItem *itemPtr : ordered) {
+        const MenuItem &item = *itemPtr;
+        if (gfx.kanjiForAll() || gfx.halfWidthText()) {
+            px += half;
+            drawKanji(MenuItemList::pc98KeyLabel(item.pc98Key), keyColor, true);
+        } else {
+            drawString(" ", textColor);
+            drawString(MenuItemList::pc98KeyLabel(item.pc98Key), keyColor);
+        }
         String text = item.word();
         // The PC-98 Japanese label of the word (japanese_global_strings.yml).
         const String key = "japanese.menu." + text;

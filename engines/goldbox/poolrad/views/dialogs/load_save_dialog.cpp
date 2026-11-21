@@ -114,6 +114,8 @@ static Common::String pc98Number(int slotIndex) {
  */
 static int pc98DrawText(Surface &s, int col, int row, int color, const Common::String &str) {
 	Gfx::GfxBackend &gfx = g_engine->getGfx();
+	if (gfx.halfWidthText())
+		return col + s.writeHalfString(col, row, color, str);
 	if (!Surface::isSjisText(str)) {
 		s.writeStringC(col / 2, row, color, str);
 		return col + (int)str.size() * 2;
@@ -181,6 +183,15 @@ void LoadSaveDialog::setStatusText(const Common::String &text) {
 }
 
 void LoadSaveDialog::rebuildSlotMenu() {
+	// The PC-98 screen draws its own slots and key line: no DOS slot menu.
+	if (_pc98) {
+		if (_slotMenu) {
+			_slotMenu->setParent(nullptr);
+			delete _slotMenu;
+			_slotMenu = nullptr;
+		}
+		return;
+	}
 	_slotItems.items.clear();
 	_slotItems.currentSelection = 0;
 	_slotSelectionToIndex.clear();
