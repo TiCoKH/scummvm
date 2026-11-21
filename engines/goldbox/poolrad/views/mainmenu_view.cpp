@@ -423,8 +423,12 @@ void MainmenuView::drawMenu() {
     int line_off = 0;
     for (int i = 0; i < 11; i++) {
         if (_menuItemList.items[i].active) {
-            s.writeCharC(2, 12 + line_off, 15, _menuItemList.items[i].shortcut);
-            s.writeStringC(3, 12 + line_off, 10, _menuItemList.items[i].text);
+            const MenuItem &item = _menuItemList.items[i];
+            s.writeCharC(2, 12 + line_off, 15, item.shortcut);
+            // PC-98 Japanese: the option's text from japanese_global_strings.yml.
+            const String key = String("japanese.mainmenu.") + item.shortcut;
+            s.writeStringC(3, 12 + line_off, 10, Poolrad::g_engine->_strings.contains(key)
+                ? Poolrad::g_engine->_strings.getVal(key) : item.text);
             line_off++;
         }
     }

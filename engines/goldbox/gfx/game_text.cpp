@@ -22,6 +22,7 @@
 
 #include "goldbox/data/player_character.h"
 #include "goldbox/engine.h"
+#include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/surface.h"
 
 namespace Goldbox {
@@ -57,6 +58,29 @@ uint GameText::wordEnd(const Common::String &text, uint start, uint limit) {
 	return end;
 }
 
+uint GameText::nextWordEnd(uint start, uint limit) const {
+	if (!_wide)
+		return wordEnd(_text, start, limit);
+
+	// Japanese: each full-width character on its own.
+	if (Surface::isSjisLead((uint8)_text[start]))
+		return MIN(start + 2, limit);
+	return start + 1;
+}
+
+bool GameText::hangs(uint start) const {
+	// FUN_1394_05eb: 、。，．」』） stay at the end of the line.
+	if (!_wide || start + 1 >= _text.size())
+		return false;
+	const uint16 code = (uint16)(((uint8)_text[start] << 8) | (uint8)_text[start + 1]);
+	return code == 0x8141 || code == 0x8142 || code == 0x8143 || code == 0x8144
+		|| code == 0x8176 || code == 0x8178 || code == 0x816A;
+}
+
+Common::String GameText::displayText(const Common::String &text) const {
+	return _wide && _engine ? _engine->getGfx().toFullWidth(text) : text;
+}
+
 void GameText::drawCharacterName(Surface &surface) const {
 	if (_characterName.empty())
 		return;
@@ -66,25 +90,35 @@ void GameText::drawCharacterName(Surface &surface) const {
 }
 
 void GameText::drawRange(Surface &surface) const {
-	uint cursorX = _startX;
+	uint cursorX = lineStart();
 	uint cursorY = _startY;
 	uint pos = _pageStart;
 	while (pos < _renderPos && cursorY <= _endY) {
 		if (_text[pos] == '\n') {
 			++pos;
 			++cursorY;
-			cursorX = _startX;
+			cursorX = lineStart();
 			continue;
 		}
 		const uint wordStart = pos;
-		pos = wordEnd(_text, wordStart, _renderPos);
-		const uint wordLength = pos - wordStart;
-		if (cursorX != _startX && cursorX + wordLength > _endX + 1) {
+		pos = nextWordEnd(wordStart, _renderPos);
+		const uint wordLength = wordCells(wordStart, pos);
+		if (cursorX != lineStart() && cursorX + wordLength > lineEnd()
+				&& !hangs(wordStart)) {
 			++cursorY;
-			cursorX = _startX;
+			cursorX = lineStart();
 		}
 		if (cursorY > _endY)
 			break;
+		if (_wide) {
+			// One full-width character a cell.
+			const uint8 c = (uint8)_text[wordStart];
+			if (Surface::isSjisLead(c) && wordStart + 1 < pos)
+				surface.writeSjisChar(cursorX, cursorY, _textColor,
+					(uint16)((c << 8) | (uint8)_text[wordStart + 1]));
+			++cursorX;
+			continue;
+		}
 		for (uint i = wordStart; i < pos; ++i) {
 			if (_text[i] == ' ' && cursorX > _endX)
 				continue;
@@ -101,16 +135,17 @@ bool GameText::advanceWord() {
 	if (_text[_renderPos] == '\n') {
 		++_renderPos;
 		++_cursorY;
-		_cursorX = _startX;
+		_cursorX = lineStart();
 		return true;
 	}
 
 	const uint wordStart = _renderPos;
-	const uint wordEndPos = wordEnd(_text, wordStart, _text.size());
-	const uint wordLength = wordEndPos - wordStart;
-	if (_cursorX != _startX && _cursorX + wordLength > _endX + 1) {
+	const uint wordEndPos = nextWordEnd(wordStart, _text.size());
+	const uint wordLength = wordCells(wordStart, wordEndPos);
+	if (_cursorX != lineStart() && _cursorX + wordLength > lineEnd()
+			&& !hangs(wordStart)) {
 		++_cursorY;
-		_cursorX = _startX;
+		_cursorX = lineStart();
 	}
 	if (_cursorY > _endY) {
 		_waitingForKey = true;
@@ -141,7 +176,8 @@ void GameText::showMessage(Data::PlayerCharacter *character,
 		else if (character->combatSide == Data::CS_ENEMY)
 			_characterNameColor = kEnemyNameColor;
 	}
-	_text = message;
+	_wide = Surface::isSjisText(message);
+	_text = displayText(message);
 	_pageStart = 0;
 	_renderPos = 0;
 	_combat = area == COMBAT_MESSAGE;
@@ -152,7 +188,7 @@ void GameText::showMessage(Data::PlayerCharacter *character,
 	_nameY = line;
 	_endX = 38;
 	_endY = _combat ? 21 : 22;
-	_cursorX = _startX;
+	_cursorX = lineStart();
 	_cursorY = _startY;
 	_textColor = _combat ? 28 : kTextColor;
 	_backgroundColor = _combat ? 8 : 0;
@@ -169,7 +205,8 @@ void GameText::setText(const Common::String &text, bool clearBox) {
 	if (clearBox || !_active) {
 		_characterName.clear();
 		_characterNameColor = kPartyNameColor;
-		_text = text;
+		_wide = Surface::isSjisText(text);
+		_text = displayText(text);
 		_pageStart = 0;
 		_renderPos = 0;
 		_startX = 1;
@@ -178,7 +215,7 @@ void GameText::setText(const Common::String &text, bool clearBox) {
 		_endY = 22;
 		_nameX = 1;
 		_nameY = 17;
-		_cursorX = _startX;
+		_cursorX = lineStart();
 		_cursorY = _startY;
 		_textColor = kTextColor;
 		_backgroundColor = 0;
@@ -190,11 +227,16 @@ void GameText::setText(const Common::String &text, bool clearBox) {
 
 	if (_waitingForKey) {
 		_pageStart = _renderPos;
-		_cursorX = _startX;
+		_cursorX = lineStart();
 		_cursorY = _startY;
 		_waitingForKey = false;
 	}
-	_text += text;
+	if (!_wide && Surface::isSjisText(text)) {
+		// What is shown so far becomes full width too.
+		_wide = true;
+		_text = displayText(_text);
+	}
+	_text += displayText(text);
 }
 
 bool GameText::advance() {
@@ -205,7 +247,7 @@ bool GameText::nextPage() {
 	if (!_waitingForKey)
 		return false;
 	_pageStart = _renderPos;
-	_cursorX = _startX;
+	_cursorX = lineStart();
 	_cursorY = _startY;
 	_waitingForKey = false;
 	return true;

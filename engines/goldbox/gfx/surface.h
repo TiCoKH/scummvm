@@ -126,6 +126,20 @@ public:
 	void writeTile(ScreenPos pos, uint16 globalTileId,
 			uint32 bgColor = 0, uint32 tpColorIndex = 0) { writeTile(pos.col, pos.row, globalTileId, bgColor, tpColorIndex); }
 
+	/** A Shift-JIS lead byte (0x81-0x9F, 0xE0-0xEF). */
+	static bool isSjisLead(uint8 c) {
+		return (c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xEF);
+	}
+	/** Whether str is Japanese text the backend draws (PC-98). */
+	static bool isSjisText(const Common::String &str);
+	/**
+	 * Draw Japanese text from a cell, full width, one character a cell;
+	 * returns the cells it took.
+	 */
+	int writeSjisString(int x, int y, int color, const Common::String &str);
+	/** Draw one Shift-JIS character (code: lead byte high) at a cell. */
+	void writeSjisChar(int x, int y, int color, uint16 code);
+
 	void writeCharC(unsigned char c, int color);
 	void writeCharC(int x, int y, int color, unsigned char c);
 	void writeGlyphC(int x, int y, int color, unsigned char g_id);

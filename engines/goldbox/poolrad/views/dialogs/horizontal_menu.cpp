@@ -95,7 +95,18 @@ void HorizontalMenu::drawPc98Line(Surface &s, const String &prompt, int promptCo
     // either of its two source columns is.
     auto drawString = [&](const String &str, int color) {
         for (uint i = 0; i < str.size() && px + half <= s.w; ++i) {
-            const uint8 index = gfx.mapChar((uint8)str[i]);
+            const uint8 c = (uint8)str[i];
+            // Japanese words (ECL menus): full width from the kanji font.
+            if (c >= 0x80 && gfx.hasSjisText()) {
+                const String wide = gfx.toFullWidth(str.substr(i));
+                for (uint j = 0; j + 1 < wide.size() && px + cell <= s.w; j += 2) {
+                    gfx.drawSjisChar(s, (uint16)(((uint8)wide[j] << 8) | (uint8)wide[j + 1]),
+                        px, 0, color);
+                    px += cell;
+                }
+                break;
+            }
+            const uint8 index = gfx.mapChar(c);
             if (index != 0xFF) {
                 glyph.clear(0);
                 font->drawChar(&glyph, index, 0, 0, 1);
@@ -117,6 +128,10 @@ void HorizontalMenu::drawPc98Line(Surface &s, const String &prompt, int promptCo
         drawString(" ", textColor);
         drawString(MenuItemList::pc98KeyLabel(item.pc98Key), keyColor);
         String text = item.word();
+        // The PC-98 Japanese label of the word (japanese_global_strings.yml).
+        const String key = "japanese.menu." + text;
+        if (g_engine->_strings.contains(key))
+            text = g_engine->_strings.getVal(key);
         drawString(text, textColor);
     }
     s.addDirtyRect(Common::Rect(0, 0, s.w, s.h));

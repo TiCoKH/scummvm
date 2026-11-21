@@ -183,6 +183,29 @@ public:
 		return nullptr;
 	}
 
+	/**
+	 * Whether this backend draws Shift-JIS text (the PC-98 with a kanji
+	 * font). Then strings with bytes from 0x80 are Japanese text, shown
+	 * full width (see toFullWidth()), one character a cell.
+	 */
+	virtual bool hasSjisText() const { return false; }
+
+	/**
+	 * Japanese text as the original shows it: every character a full-width
+	 * Shift-JIS character (two bytes). Other backends return it unchanged.
+	 */
+	virtual Common::String toFullWidth(const Common::String &str) const { return str; }
+
+	/**
+	 * Draw one Shift-JIS character at a pixel position: a double-byte code
+	 * (lead byte high) full width, a single byte (ASCII, half-width kana)
+	 * half width. Returns the width drawn in pixels, 0 if there is none.
+	 */
+	virtual int drawSjisChar(Graphics::ManagedSurface &dst, uint16 code, int x, int y,
+		uint32 color) const {
+		return 0;
+	}
+
 	/** Pixel size of a text cell; the PC-98 draws at double resolution. */
 	virtual int cellSize() const { return 8; }
 

@@ -63,6 +63,24 @@ private:
 	bool _combat;
 	bool _waitingForKey;
 	bool _active;
+	/**
+	 * Japanese text (PC-98): converted to full width, one character (two
+	 * bytes) a cell; lines may break after any character but not before
+	 * closing punctuation.
+	 */
+	bool _wide = false;
+
+	/** The first and one past the last cursor column of a line. */
+	uint lineStart() const { return _startX; }
+	uint lineEnd() const { return _endX + 1; }
+	/** The end of the next word of the text, in this text's mode. */
+	uint nextWordEnd(uint start, uint limit) const;
+	/** The cells a word of the text takes. */
+	uint wordCells(uint start, uint end) const { return _wide ? (end - start + 1) / 2 : end - start; }
+	/** Whether a word may hang past the line end (closing punctuation). */
+	bool hangs(uint start) const;
+	/** The text as shown: Japanese full width. */
+	Common::String displayText(const Common::String &text) const;
 
 	void drawCharacterName(Surface &surface) const;
 	void drawRange(Surface &surface) const;

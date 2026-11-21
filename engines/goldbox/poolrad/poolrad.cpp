@@ -23,6 +23,7 @@
 #include "common/fs.h"
 #include "common/file.h"
 #include "common/str.h"
+#include "common/ustr.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/surface.h"
 #include "goldbox/gfx/dax_font.h"
@@ -217,6 +218,8 @@ bool PoolradEngine::initializeGameData() {
 	if (!_strings.load("global_strings.yml")) {
 		error("Failed to open global_strings.yml");
 	}
+	if (getPlatform() == Common::kPlatformPC98 && getLanguage() == Common::JA_JPN)
+		loadJapaneseStrings();
 
 	return true;
 }
@@ -253,6 +256,33 @@ void PoolradEngine::loadWildernessAtlas() {
 			return;
 	}
 	warning("PoolradEngine: no overworld map, the wilderness stays empty");
+}
+
+void PoolradEngine::loadJapaneseStrings() {
+	Goldbox::Data::StringsData japanese;
+	if (!japanese.load("japanese_global_strings.yml")) {
+		warning("japanese_global_strings.yml not found, the text stays English");
+		return;
+	}
+	// The file is UTF-8; the game draws Shift-JIS (encoding.dat has the table).
+	int failed = 0;
+	for (Goldbox::Data::StringsData::iterator it = japanese.begin(); it != japanese.end(); ++it) {
+		const Common::U32String text(it->_value, Common::kUtf8);
+		const Common::String sjis = text.encode(Common::kWindows932);
+		uint marks = 0, sourceMarks = 0;
+		for (uint i = 0; i < sjis.size(); ++i)
+			marks += sjis[i] == '?';
+		for (uint i = 0; i < text.size(); ++i)
+			sourceMarks += text[i] == '?';
+		if (marks != sourceMarks) {
+			++failed;
+			continue;
+		}
+		_strings[it->_key] = sjis;
+	}
+	if (failed)
+		warning("japanese_global_strings.yml: %d strings could not be converted to Shift-JIS "
+			"(is encoding.dat missing?), they stay English", failed);
 }
 
 void PoolradEngine::loadDaxFiles() {

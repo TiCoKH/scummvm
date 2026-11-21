@@ -58,7 +58,41 @@ void Surface::setToText() {
 	_currentFont = g_engine->_font;
 }
 
+bool Surface::isSjisText(const Common::String &str) {
+	if (!g_engine->getGfx().hasSjisText())
+		return false;
+	for (uint i = 0; i < str.size(); ++i) {
+		if ((uint8)str[i] >= 0x80)
+			return true;
+	}
+	return false;
+}
+
+int Surface::writeSjisString(int x, int y, int color, const Common::String &str) {
+	const Common::String text = g_engine->getGfx().toFullWidth(str);
+	int cells = 0;
+	for (uint i = 0; i < text.size(); ++i) {
+		const uint8 c = (uint8)text[i];
+		if (isSjisLead(c) && i + 1 < text.size()) {
+			writeSjisChar(x + cells, y, color, (uint16)((c << 8) | (uint8)text[i + 1]));
+			++i;
+		}
+		++cells;
+	}
+	return cells;
+}
+
+void Surface::writeSjisChar(int x, int y, int color, uint16 code) {
+	g_engine->getGfx().drawSjisChar(*this, code, x * FONT_W, y * FONT_H, color);
+}
+
 void Surface::writeString(const Common::String &str) {
+	// Japanese text (PC-98): full width, one character a cell.
+	if (isSjisText(str)) {
+		_textX += writeSjisString(_textX, _textY, _textColor, str);
+		return;
+	}
+
 	// TODO: Handle multiple lines
 	Common::String idString;
 
