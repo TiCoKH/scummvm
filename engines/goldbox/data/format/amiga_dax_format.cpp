@@ -123,11 +123,94 @@ bool AmigaDaxFormat::normalize(const Common::Path &file, ContentType type,
 	}
 	case ContentType::CTILE:
 		return planarToDos(blockId, false, 0, data);
+	case ContentType::EGAPIC:
+	case ContentType::SPRIT:
+		return animToDos(blockId, data);
 	default:
-		// ECL, GEO and WALLDEF are identical to DOS. Animated pictures
-		// (EGAPIC, SPRIT) still use the Amiga layout.
+		// ECL, GEO and WALLDEF are identical to DOS.
 		return true;
 	}
+}
+
+bool AmigaDaxFormat::animToDos(uint8 blockId, Common::Array<uint8> &data) {
+	static const uint kMaxFrames = 8;
+	static const uint kDosFrameHeaderSize = 21;
+
+	if (data.size() < 4) {
+		warning("AmigaDaxFormat: animation block %d is too short", blockId);
+		return false;
+	}
+	const uint frameCount = READ_BE_UINT32(&data[0]);
+	if (frameCount == 0 || frameCount > kMaxFrames) {
+		warning("AmigaDaxFormat: animation block %d has %u frames", blockId, frameCount);
+		return false;
+	}
+
+	struct Frame {
+		uint32 delay;
+		uint height, charWidth, rowBytes, planeSize;
+		int16 x, y;
+		uint offset;
+	};
+	Common::Array<Frame> frames;
+	uint pos = 4;
+	uint outSize = 1;
+	for (uint f = 0; f < frameCount; ++f) {
+		if (pos + 4 + kAmigaPicHeaderSize > data.size())
+			break;
+		Frame fr;
+		fr.delay = READ_BE_UINT32(&data[pos]);
+		const uint8 *h = &data[pos + 4];
+		fr.height = READ_BE_UINT16(h);
+		fr.charWidth = READ_BE_UINT16(h + 2);
+		fr.x = (int16)READ_BE_UINT16(h + 4);
+		fr.y = (int16)READ_BE_UINT16(h + 6);
+		const uint items = READ_BE_UINT16(h + 8);
+		fr.planeSize = READ_BE_UINT16(h + 10);
+		fr.rowBytes = ((fr.charWidth + 1) / 2) * 2;
+		fr.offset = pos + 4 + kAmigaPicHeaderSize;
+		pos = fr.offset + 4 * items * fr.planeSize;
+		if (items != 1 || fr.charWidth == 0 || fr.height == 0
+				|| fr.planeSize < fr.rowBytes * fr.height || pos > data.size()) {
+			warning("AmigaDaxFormat: animation block %d has an unexpected frame", blockId);
+			return false;
+		}
+		frames.push_back(fr);
+		outSize += kDosFrameHeaderSize + fr.height * fr.charWidth * 4;
+	}
+	if (frames.size() != frameCount || pos != data.size()) {
+		warning("AmigaDaxFormat: animation block %d has an unexpected layout", blockId);
+		return false;
+	}
+
+	Common::Array<uint8> out(outSize, 0);
+	out[0] = frameCount;
+	uint dst = 1;
+	for (const Frame &fr : frames) {
+		WRITE_LE_UINT32(&out[dst], fr.delay);
+		WRITE_LE_UINT16(&out[dst + 4], fr.height);
+		WRITE_LE_UINT16(&out[dst + 6], fr.charWidth);
+		WRITE_LE_UINT16(&out[dst + 8], (uint16)fr.x);
+		WRITE_LE_UINT16(&out[dst + 10], (uint16)fr.y);
+		dst += kDosFrameHeaderSize;
+		const uint8 *planes = &data[fr.offset];
+		const uint width = fr.charWidth * 8;
+		for (uint y = 0; y < fr.height; ++y) {
+			for (uint x = 0; x < width; ++x) {
+				const uint bit = 7 - (x & 7);
+				uint8 color = 0;
+				for (uint plane = 0; plane < 4; ++plane)
+					color |= ((planes[plane * fr.planeSize + y * fr.rowBytes + x / 8]
+						>> bit) & 1) << plane;
+				if (x & 1)
+					out[dst++] |= color;
+				else
+					out[dst] = color << 4;
+			}
+		}
+	}
+	data = out;
+	return true;
 }
 
 void AmigaDaxFormat::familyFiles(const char *pattern, uint16 dosIndices,

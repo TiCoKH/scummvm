@@ -54,6 +54,15 @@ private:
 	 */
 	static bool planarToDos(uint8 blockId, bool tilePairs, uint padWidth,
 		Common::Array<uint8> &data);
+
+	/**
+	 * Rewrite an animation (PIC, SPRIT) as DOS frames. Amiga: a BE long
+	 * frame count, then per frame a long delay and a planar picture whose
+	 * two spare header words are the frame position in cells. PIC frames
+	 * after the first are XOR deltas per plane, which is the same as the
+	 * DOS XOR of 4-bit colors, so they convert as they are.
+	 */
+	static bool animToDos(uint8 blockId, Common::Array<uint8> &data);
 };
 
 } // namespace Data
