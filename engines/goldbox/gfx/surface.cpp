@@ -59,8 +59,12 @@ void Surface::setToText() {
 }
 
 bool Surface::isSjisText(const Common::String &str) {
-	if (!g_engine->getGfx().hasSjisText())
+	const ::Goldbox::Gfx::GfxBackend &gfx = g_engine->getGfx();
+	if (gfx.kanjiForAll())
+		return true;
+	if (!gfx.hasSjisText())
 		return false;
+	// English translation: only text still in Japanese.
 	for (uint i = 0; i < str.size(); ++i) {
 		if ((uint8)str[i] >= 0x80)
 			return true;
@@ -76,10 +80,37 @@ int Surface::writeSjisString(int x, int y, int color, const Common::String &str)
 		if (isSjisLead(c) && i + 1 < text.size()) {
 			writeSjisChar(x + cells, y, color, (uint16)((c << 8) | (uint8)text[i + 1]));
 			++i;
+		} else if (c != ' ' && _currentFont) {
+			// A code with no full-width form: the game font's glyph.
+			const uint8 index = mapCharToIndex(c);
+			if (index != 0xFF)
+				g_engine->getGfx().drawGlyph(*this, *_currentFont, index,
+					(x + cells) * FONT_W, y * FONT_H, color);
 		}
 		++cells;
 	}
 	return cells;
+}
+
+int Surface::writeHalfString(int halfX, int y, int color, const Common::String &str) {
+	int half = 0;
+	for (uint i = 0; i < str.size(); ++i) {
+		const uint8 c = (uint8)str[i];
+		if (isSjisLead(c) && i + 1 < str.size()) {
+			writeHalfChar(halfX + half, y, color, (uint16)((c << 8) | (uint8)str[i + 1]));
+			++i;
+			half += 2;
+		} else {
+			if (c != ' ')
+				writeHalfChar(halfX + half, y, color, c);
+			++half;
+		}
+	}
+	return half;
+}
+
+void Surface::writeHalfChar(int halfX, int y, int color, uint16 code) {
+	g_engine->getGfx().drawSjisChar(*this, code, halfX * (FONT_W / 2), y * FONT_H, color);
 }
 
 void Surface::writeSjisChar(int x, int y, int color, uint16 code) {
@@ -87,6 +118,12 @@ void Surface::writeSjisChar(int x, int y, int color, uint16 code) {
 }
 
 void Surface::writeString(const Common::String &str) {
+	// PC-98 English: half width, two characters a cell.
+	if (g_engine->getGfx().halfWidthText()) {
+		const int half = writeHalfString(_textX * 2, _textY, _textColor, str);
+		_textX += (half + 1) / 2;
+		return;
+	}
 	// Japanese text (PC-98): full width, one character a cell.
 	if (isSjisText(str)) {
 		_textX += writeSjisString(_textX, _textY, _textColor, str);
@@ -164,6 +201,17 @@ void Surface::writeCenteredString(const Common::String &str, int y) {
 }
 
 void Surface::writeChar(unsigned char c) {
+	if (g_engine->getGfx().halfWidthText() && c >= 0x20 && c != 0x7F) {
+		if (c != ' ')
+			writeHalfChar(_textX * 2, _textY, _textColor, c);
+		++_textX;
+		return;
+	}
+	if (g_engine->getGfx().kanjiForAll() && c >= 0x20 && c != 0x7F) {
+		writeSjisString(_textX, _textY, _textColor, Common::String((char)c));
+		++_textX;
+		return;
+	}
 	unsigned char f_id = mapCharToIndex(c);
 	setToText();
 	g_engine->getGfx().drawGlyph(*this, *_currentFont, f_id, _textX * FONT_W,

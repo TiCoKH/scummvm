@@ -130,7 +130,10 @@ public:
 	static bool isSjisLead(uint8 c) {
 		return (c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xEF);
 	}
-	/** Whether str is Japanese text the backend draws (PC-98). */
+	/**
+	 * Whether str is drawn as Japanese text: on the PC-98 every string is,
+	 * full width from the kanji ROM, as the original draws all its text.
+	 */
 	static bool isSjisText(const Common::String &str);
 	/**
 	 * Draw Japanese text from a cell, full width, one character a cell;
@@ -139,6 +142,14 @@ public:
 	int writeSjisString(int x, int y, int color, const Common::String &str);
 	/** Draw one Shift-JIS character (code: lead byte high) at a cell. */
 	void writeSjisChar(int x, int y, int color, uint16 code);
+	/**
+	 * Draw text half width from a position in half cells (PC-98 English):
+	 * ASCII and half-width kana one half cell, a double-byte character two.
+	 * Returns the half cells it took.
+	 */
+	int writeHalfString(int halfX, int y, int color, const Common::String &str);
+	/** Draw one character (code: lead byte high for double-byte) at a half cell. */
+	void writeHalfChar(int halfX, int y, int color, uint16 code);
 
 	void writeCharC(unsigned char c, int color);
 	void writeCharC(int x, int y, int color, unsigned char c);

@@ -22,7 +22,7 @@
 namespace Goldbox {
 
 const PlainGameDescriptor goldboxGames[] = {
-	{ "poolrad", "Pool of Radiance (v1.0/v1.3)" },
+	{ "poolrad", "Pool of Radiance" },
 	{ "curse", "Curse of the Azure Bonds" },
 	{ 0, 0 }
 };
@@ -31,7 +31,7 @@ const GoldboxGameDescription gameDescriptions[] = {
 	{
 		{
 			"poolrad",
-			nullptr,
+			"v1.0/v1.3",
 			AD_ENTRY1s("title.dax", "2c065919198899a59bc3a16786b0212e", 33898),
 			Common::EN_ANY,
 			Common::kPlatformDOS,
@@ -44,7 +44,7 @@ const GoldboxGameDescription gameDescriptions[] = {
 	{
 		{
 			"poolrad",
-			nullptr,
+			"v1.0",
 			AD_ENTRY1s("data/8x8d.dax", "d4133c59ac11056f33b42cdec6a83178", 30720),
 			Common::EN_ANY,
 			Common::kPlatformAmiga,
@@ -56,15 +56,17 @@ const GoldboxGameDescription gameDescriptions[] = {
 	},
 
 	{
-		// PC-98 (Pony Canyon): Japanese text, 640x400 art in 8 colors.
+		// PC-98 (Pony Canyon): Japanese text, 640x400 art in 8 colors. Its
+		// credits give SSI's version 1.1, converted by Pony Canyon as 1.2.
 		{
 			"poolrad",
-			nullptr,
+			"v1.2",
 			AD_ENTRY1s("title1b.dax", "5705070b44df72e2d42459925480761f", 5734),
 			Common::JA_JPN,
 			Common::kPlatformPC98,
 			ADGF_UNSTABLE,
-			GUIO2(GAMEOPTION_ORIGINAL_SAVELOAD, GAMEOPTION_SKIP_CODEWHEEL)
+			GUIO3(GAMEOPTION_ORIGINAL_SAVELOAD, GAMEOPTION_SKIP_CODEWHEEL,
+				GAMEOPTION_PC98_ENGLISH)
 		},
 		GAMETYPE_POOLRAD
 	},

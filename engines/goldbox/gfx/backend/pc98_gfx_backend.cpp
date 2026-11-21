@@ -107,6 +107,13 @@ static const uint16 kFullWidth[157] = {
 
 Common::String Pc98GfxBackend::toFullWidth(const Common::String &str) const {
 	Common::String out;
+	// Text with no byte from 0x80 is the engine's English (names, numbers,
+	// untranslated strings): its small letters are letters, drawn as
+	// capitals like the game font, not the game's voiced kana.
+	bool english = true;
+	for (uint i = 0; i < str.size() && english; ++i)
+		english = (uint8)str[i] < 0x80;
+
 	// Whether the last kana takes a voicing mark: 1 dakuten, 2 dakuten and
 	// handakuten (ha..ho), 3 u (makes vu).
 	int voicing = 0;
@@ -126,6 +133,18 @@ Common::String Pc98GfxBackend::toFullWidth(const Common::String &str) const {
 				out.setChar((char)0x94, last);          // ウ -> ヴ
 			else if (voicing != 3 && (c == 0xDE || voicing == 2))
 				out.setChar((char)(trail + (c == 0xDE ? 1 : 2)), last);
+			voicing = 0;
+			continue;
+		}
+		if (english && c >= 'a' && c <= 'z') {
+			out += (char)0x82;
+			out += (char)(0x60 + (c - 'a'));     // Ａ..Ｚ
+			voicing = 0;
+			continue;
+		}
+		if (english && (c == '>' || c == '_')) {
+			out += (char)0x81;
+			out += (char)(c == '>' ? 0x84 : 0x51); // ＞ ＿
 			voicing = 0;
 			continue;
 		}

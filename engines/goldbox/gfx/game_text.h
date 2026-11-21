@@ -69,10 +69,15 @@ private:
 	 * closing punctuation.
 	 */
 	bool _wide = false;
+	/**
+	 * PC-98 English: the cursor counts half cells, one a character (two for
+	 * a double-byte one), so a line holds twice the text.
+	 */
+	bool _half = false;
 
 	/** The first and one past the last cursor column of a line. */
-	uint lineStart() const { return _startX; }
-	uint lineEnd() const { return _endX + 1; }
+	uint lineStart() const { return _half ? _startX * 2 : _startX; }
+	uint lineEnd() const { return _half ? (_endX + 1) * 2 : _endX + 1; }
 	/** The end of the next word of the text, in this text's mode. */
 	uint nextWordEnd(uint start, uint limit) const;
 	/** The cells a word of the text takes. */

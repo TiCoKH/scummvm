@@ -43,6 +43,9 @@ class Pc98GfxBackend : public GfxBackend {
 public:
 	~Pc98GfxBackend() override;
 	bool hasSjisText() const override { return _sjisFont != nullptr; }
+	bool kanjiForAll() const override { return _sjisFont != nullptr && !_english; }
+	bool halfWidthText() const override { return _sjisFont != nullptr && _english; }
+	void setEnglish(bool english) override { _english = english; }
 	Common::String toFullWidth(const Common::String &str) const override;
 	int drawSjisChar(Graphics::ManagedSurface &dst, uint16 code, int x, int y,
 		uint32 color) const override;
@@ -56,6 +59,7 @@ public:
 
 private:
 	Graphics::FontSJIS *_sjisFont = nullptr;
+	bool _english = false;
 };
 
 } // namespace Gfx
