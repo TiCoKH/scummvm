@@ -41,6 +41,21 @@ namespace Poolrad {
 namespace PoolradMemoryLayout {
     constexpr uint16 ECL_START_POOLRAD = 0x9900;
     constexpr uint16 MEM_BASE_POOLRAD = 0x10000 - ECL_START_POOLRAD; // = 0x6700
+
+    /** The ECL script buffer (VMBANK3) of DOS and Amiga. */
+    constexpr uint16 ECL_SIZE_DOS = 0x1E00;
+    /**
+     * The PC-98 buffer its ECL.DAX has scripts up to 8876 bytes,
+     * longer for the Shift-JIS text.
+     */
+    constexpr uint16 ECL_SIZE_PC98 = 0x2668;
+
+    /** The ECL script buffer size of the running version. */
+    inline uint16 eclScriptSize() {
+        return (::Goldbox::g_engine
+                && ::Goldbox::g_engine->getPlatform() == Common::kPlatformPC98)
+            ? ECL_SIZE_PC98 : ECL_SIZE_DOS;
+    }
 }
 
 namespace {
@@ -83,7 +98,8 @@ public:
             return true;
         case Goldbox::kVmBankEcl:
             firstAddr = kPoolradScriptVmStart;
-            lastAddr = 0xB6FF;
+            lastAddr = static_cast<uint16>(kPoolradScriptVmStart
+                + PoolradMemoryLayout::eclScriptSize() - 1);
             return true;
         default:
             return false;

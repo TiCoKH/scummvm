@@ -163,7 +163,8 @@ void AddCharacterView::loadCharacter(int selectedIndex) {
     // Load the roster character
     Common::String chrFilename = baseFilename + files.rosterExt;
     Common::File characterFile;
-    const Common::Path chrPath = savePath / chrFilename;
+    const Common::Path chrPath = Goldbox::Poolrad::Data::legacyDir(savePath,
+        files.rosterCharDir) / chrFilename;
     Common::FSNode chrNode(chrPath);
     if (!characterFile.open(chrNode)) {
         warning("Failed to open character file: %s",
@@ -176,7 +177,8 @@ void AddCharacterView::loadCharacter(int selectedIndex) {
     characterFile.close();
 
     Common::String itmFilename = baseFilename + files.itemExt;
-    const Common::Path itmPath = savePath / itmFilename;
+    const Common::Path itmPath = Goldbox::Poolrad::Data::legacyDir(savePath,
+        files.rosterItemDir) / itmFilename;
     if (character->inventory.load(itmPath.toString(), records)) {
         debug(4, "Loaded items file: %s", itmFilename.c_str());
         for (const auto &item : character->inventory.items()) {
@@ -188,7 +190,8 @@ void AddCharacterView::loadCharacter(int selectedIndex) {
     }
 
     Common::String spcFilename = baseFilename + files.effectExt;
-    const Common::Path spcPath = savePath / spcFilename;
+    const Common::Path spcPath = Goldbox::Poolrad::Data::legacyDir(savePath,
+        files.rosterEffectDir) / spcFilename;
     if (character->effects.load(spcPath.toString(), records)) {
         debug(4, "Loaded spells file: %s", spcFilename.c_str());
     } else {

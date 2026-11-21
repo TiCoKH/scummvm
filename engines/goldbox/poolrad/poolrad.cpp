@@ -667,6 +667,23 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 	const ::Goldbox::Data::RecordLayout &records = format.recordLayout();
 	const Common::Path gameSavePath = savePath / Data::legacyGameFileName(slot, files);
 
+	// The PC-98 keeps the game file and each kind of party record in folders.
+	Common::Path gameDir, charDir, itemDir, effectDir;
+	{
+		Common::String gameFolder = Data::legacyGameFileName(slot, files);
+		const size_t slash = gameFolder.findLastOf('/');
+		gameFolder = slash == Common::String::npos ? Common::String()
+			: gameFolder.substr(0, slash);
+		if (!Data::makeLegacyDir(savePath, gameFolder.empty() ? nullptr
+					: gameFolder.c_str(), gameDir)
+				|| !Data::makeLegacyDir(savePath, files.partyCharDir, charDir)
+				|| !Data::makeLegacyDir(savePath, files.partyItemDir, itemDir)
+				|| !Data::makeLegacyDir(savePath, files.partyEffectDir, effectDir)) {
+			errorMessage = "Failed to create save directory";
+			return false;
+		}
+	}
+
 	Common::DumpFile out;
 	if (!out.open(gameSavePath)) {
 		errorMessage = Common::String::format("Failed to create %s",
@@ -702,7 +719,8 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 	writeVmBlockWord(0x4900, 0x0400); // VMBANK0_WORLD_STATE (0x0400 words = 0x0800 bytes)
 	writeVmBlockWord(0x6B00, 0x0400); // VMBANK1_PARTY_STATE (0x0400 words = 0x0800 bytes)
 	writeVmBlockWord(0x9700, 0x0200); // VMBANK2_COMBAT_STATE (0x0200 words = 0x0400 bytes)
-	writeVmBlockByte(0x9900, 0x1E00); // VMBANK3_ECL_SCRIPT  (byte-addressed)
+	// VMBANK3_ECL_SCRIPT (byte-addressed): 0x1E00 bytes, PC-98 0x2668.
+	writeVmBlockByte(0x9900, files.eclSize);
 
 	::Goldbox::RuntimeMapSnapshot snapshot;
 	if (!captureRuntimeMapSnapshot(snapshot)) {
@@ -716,9 +734,10 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 	const uint8 posDir = static_cast<uint8>(snapshot.dungeonDir & 0x03);
 	const uint8 vmMapType = snapshot.mapType;
 
+	// The party file names: 8 x string[nameLength] (DOS 40, PC-98 80).
 	uint8 characterCount = 0;
-	byte characterTable[0x148];
-	memset(characterTable, 0, sizeof(characterTable));
+	const uint nameStride = files.nameLength + 1u;
+	Common::Array<byte> characterTable(8 * nameStride, 0);
 	Common::Array<Common::String> usedBases;
 
 	for (auto it = _party.begin(); it != _party.end(); ++it) {
@@ -735,16 +754,16 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 			slot, characterCount, usedBases);
 		usedBases.push_back(base);
 
-		const uint32 tableOffset = (characterCount - 1) * 0x29;
+		const uint baseLength = MIN<uint>(base.size(), files.nameLength);
+		byte *entry = &characterTable[(characterCount - 1) * nameStride];
 		if (records.cStringNames) {
-			memcpy(&characterTable[tableOffset], base.c_str(),
-				MIN<uint>(base.size(), 0x28));
+			memcpy(entry, base.c_str(), baseLength);
 		} else {
-			Goldbox::Data::PascalStringBuffer<0x28>::writeToBuffer(
-				&characterTable[tableOffset], base, 0x29);
+			entry[0] = static_cast<byte>(baseLength);
+			memcpy(entry + 1, base.c_str(), baseLength);
 		}
 
-		const Common::Path savPath = savePath / (base + files.characterExt);
+		const Common::Path savPath = charDir / (base + files.characterExt);
 		Common::DumpFile charOut;
 		if (!charOut.open(savPath)) {
 			errorMessage = Common::String::format("Failed to save %s",
@@ -755,8 +774,8 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 		pc->save(charOut, records);
 		charOut.close();
 
-		const Common::Path itmPath = savePath / (base + files.itemExt);
-		const Common::Path spcPath = savePath / (base + files.effectExt);
+		const Common::Path itmPath = itemDir / (base + files.itemExt);
+		const Common::Path spcPath = effectDir / (base + files.effectExt);
 
 		if (!pc->inventory.items().empty()) {
 			if (!pc->inventory.save(itmPath.toString(), records)) {
@@ -783,7 +802,7 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 
 	// Save tail: party position (gbPosition: x, y, 8-way direction, wall
 	// nibble, event id; the Amiga writes 10 bytes from it), map type, game
-	// state, character count and the 8 x 0x29 character file names.
+	// state, character count and the 8 character file names.
 	out.writeByte(static_cast<byte>(posX & 0xFF));
 	out.writeByte(static_cast<byte>(posY & 0xFF));
 	out.writeByte(static_cast<byte>(posDir * 2));  // 4-way to 8-way
@@ -794,7 +813,7 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 	out.writeByte(vmMapType);
 	out.writeByte(static_cast<byte>(getGameState()));
 	out.writeByte(characterCount);
-	out.write(characterTable, sizeof(characterTable));
+	out.write(characterTable.data(), characterTable.size());
 	out.flush();
 	out.close();
 
@@ -804,6 +823,14 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 	}
 
 	return true;
+}
+
+uint8 PoolradEngine::currentEclId() {
+	ECL::AddressSpace *mem = getEclMemory();
+	if (!mem)
+		return 0;
+	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	return mem->read8(layout.vmField(kVmFieldSavedEclId).vmAddr);
 }
 
 static Common::String lowerExt(const char *ext) {
@@ -857,11 +884,11 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	// VMBANK0-2 are word-addressed in the original: each logical VM address
 	// is a word in the file, of which flat memory keeps the low byte (matching
 	// VM_ReadVar / VM_ReadMemory). VMBANK3 (ECL script) is byte-addressed.
-	static const LegacyBank kLegacyBanks[] = {
+	const LegacyBank kLegacyBanks[] = {
 		{ 0x4900, 0x0400, true },  // VMBANK0_WORLD_STATE
 		{ 0x6B00, 0x0400, true },  // VMBANK1_PARTY_STATE
 		{ 0x9700, 0x0200, true },  // VMBANK2_COMBAT_STATE
-		{ 0x9900, 0x1E00, false }  // VMBANK3_ECL_SCRIPT
+		{ 0x9900, files.eclSize, false }  // VMBANK3_ECL_SCRIPT (PC-98 0x2668)
 	};
 	static const uint kLegacyBankCount = ARRAYSIZE(kLegacyBanks);
 	Common::Array<uint8> bankData[kLegacyBankCount];
@@ -897,10 +924,11 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	const uint8 vmMapType      = in->readByte();
 	const uint8 byteGameState  = in->readByte();
 
-	// Character table: 8 x 0x29-byte Pascal-style base filenames.
+	// Character table: 8 x string[nameLength] file names (DOS 40, PC-98 80).
 	const uint8 characterCount = in->readByte();
-	byte characterTable[0x148];
-	in->read(characterTable, sizeof(characterTable));
+	const uint nameStride = files.nameLength + 1u;
+	Common::Array<byte> characterTable(8 * nameStride, 0);
+	in->read(characterTable.data(), characterTable.size());
 
 	const bool truncated = in->eos() || in->err();
 	delete in;
@@ -930,28 +958,30 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	Common::Array<Data::PoolradCharacter *> loadedChars;
 	Common::String missingFiles;
 	for (uint8 i = 0; i < characterCount; ++i) {
-		const byte *entry = &characterTable[i * 0x29];
+		const byte *entry = &characterTable[i * nameStride];
 		const uint8 entryLen = entry[0];
 		Common::String base;
 		if (records.cStringNames) {
-			for (uint j = 0; j < 0x28 && entry[j] != '\0'; ++j)
+			for (uint j = 0; j < files.nameLength && entry[j] != '\0'; ++j)
 				base += static_cast<char>(entry[j]);
-		} else if (entryLen <= 0x28) {
-			base = Goldbox::Data::PascalStringBuffer<0x28>::readFromBuffer(
-				entry, 0x29);
+		} else if (entryLen <= files.nameLength) {
+			base = Common::String(reinterpret_cast<const char *>(entry + 1), entryLen);
 		} else {
 			// Compatibility fallback: older ScummVM builds wrote
 			// null-terminated entries without a Pascal length prefix.
-			for (uint j = 0; j < 0x29 && entry[j] != '\0'; ++j)
+			for (uint j = 0; j < nameStride && entry[j] != '\0'; ++j)
 				base += static_cast<char>(entry[j]);
 		}
+		// Keep only the file base should a name carry a folder.
+		base = Data::legacyBaseFromName(base);
 		if (base.empty())
 			continue;
 
 		debug(2, "PoolradEngine::loadGameSlotX86 char[%u] base=%s",
 			(unsigned)(i + 1), base.c_str());
 
-		const Common::Path charSavPath = savePath / (base + files.characterExt);
+		const Common::Path charSavPath = Data::legacyDir(savePath, files.partyCharDir)
+			/ (base + files.characterExt);
 		Common::FSNode charNode(charSavPath);
 		Common::SeekableReadStream *charStream = charNode.createReadStream();
 		if (!charStream) {
@@ -978,7 +1008,8 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 
 		Common::Path itmResolvedPath;
 		Common::SeekableReadStream *itmStream = nullptr;
-		const bool itmLoaded = Data::openLegacyCompanionStream(savePath, base, slot,
+		const bool itmLoaded = Data::openLegacyCompanionStream(
+			Data::legacyDir(savePath, files.partyItemDir), base, slot,
 			files.itemExt, lowerExt(files.itemExt), itmResolvedPath, itmStream);
 		if (itmLoaded && itmStream) {
 			pc->inventory.loadFromStream(*itmStream, records);
@@ -989,7 +1020,8 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 
 		Common::Path spcResolvedPath;
 		Common::SeekableReadStream *spcStream = nullptr;
-		const bool spcLoaded = Data::openLegacyCompanionStream(savePath, base, slot,
+		const bool spcLoaded = Data::openLegacyCompanionStream(
+			Data::legacyDir(savePath, files.partyEffectDir), base, slot,
 			files.effectExt, lowerExt(files.effectExt), spcResolvedPath, spcStream);
 		if (spcLoaded && spcStream) {
 			pc->effects.loadFromStream(*spcStream, records);
@@ -1024,6 +1056,9 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	// -------------------------------------------------------------------------
 	// Everything parsed: commit to VM memory and the party.
 	// -------------------------------------------------------------------------
+	// A DOS or Amiga save fills only 0x1E00 bytes of the PC-98 buffer.
+	for (uint16 i = 0; i < PoolradMemoryLayout::eclScriptSize(); ++i)
+		mem->write8(static_cast<uint16>(0x9900 + i), 0);
 	for (uint b = 0; b < kLegacyBankCount; ++b) {
 		mem->loadBytes(kLegacyBanks[b].vmAddr, Common::Span<const uint8>(
 			bankData[b].data(), bankData[b].size()));
@@ -1119,8 +1154,8 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		Goldbox::Data::DaxBlock *eclBlock =
 			getDaxManager().getEcl().getBlockById(mapId);
 		if (eclBlock && eclBlock->_data.size() > 2 && _eclVm) {
-			// Original zeroes VMBANK3 (0x1E00 bytes) before loading.
-			for (uint16 i = 0; i < 0x1E00; ++i)
+			// Original zeroes VMBANK3 (0x1E00 bytes, PC-98 0x2668) before loading.
+			for (uint16 i = 0; i < PoolradMemoryLayout::eclScriptSize(); ++i)
 				mem->write8(static_cast<uint16>(0x9900 + i), 0);
 			// ECL_LoadBlock skips first 2 bytes (size header) then copies
 			// into VMBANK3. loadProgram handles the full sequence.
