@@ -23,6 +23,7 @@
 #include "common/fs.h"
 #include "common/file.h"
 #include "common/str.h"
+#include "common/config-manager.h"
 #include "common/ustr.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/surface.h"
@@ -219,8 +220,15 @@ bool PoolradEngine::initializeGameData() {
 	if (!_strings.load("global_strings.yml")) {
 		error("Failed to open global_strings.yml");
 	}
-	if (getPlatform() == Common::kPlatformPC98 && getLanguage() == Common::JA_JPN)
-		loadJapaneseStrings();
+	if (getPlatform() == Common::kPlatformPC98) {
+		ECL::setInlineStringTranslator(nullptr);
+		_pc98English = ConfMan.hasKey("pc98_english") && ConfMan.getBool("pc98_english");
+		getGfx().setEnglish(_pc98English);
+		if (_pc98English)
+			loadEnglishScripts();
+		else if (getLanguage() == Common::JA_JPN)
+			loadJapaneseStrings();
+	}
 
 	return true;
 }
@@ -257,6 +265,37 @@ void PoolradEngine::loadWildernessAtlas() {
 			return;
 	}
 	warning("PoolradEngine: no overworld map, the wilderness stays empty");
+}
+
+void PoolradEngine::loadEnglishScripts() {
+	_englishScripts.clear();
+	Common::File f;
+	if (!f.open("poolrad98english.dat") || f.readUint32BE() != MKTAG('G', 'B', '9', 'E')
+			|| f.readUint16LE() != 1) {
+		warning("poolrad98english.dat not found or invalid: the scripts stay Japanese");
+		return;
+	}
+	const uint count = f.readUint16LE();
+	for (uint i = 0; i < count && !f.eos(); ++i) {
+		const uint8 block = f.readByte();
+		const uint16 offset = f.readUint16LE();
+		const uint16 length = f.readUint16LE();
+		Common::String text = f.readString(0, length);
+		_englishScripts[((uint32)block << 16) | offset] = text;
+	}
+	ECL::setInlineStringTranslator(&PoolradEngine::translateScriptString);
+	debug(1, "poolrad98english.dat: %u script strings", (uint)_englishScripts.size());
+}
+
+bool PoolradEngine::translateScriptString(uint16 tagAddr, Common::String &text) {
+	PoolradEngine *engine = Poolrad::g_engine;
+	if (!engine || !engine->_eclVm || tagAddr < 0x9900)
+		return false;
+	const uint32 key = ((uint32)engine->_eclVm->getScriptId() << 16) | (uint16)(tagAddr - 0x9900);
+	if (!engine->_englishScripts.contains(key))
+		return false;
+	text = engine->_englishScripts.getVal(key);
+	return true;
 }
 
 void PoolradEngine::loadJapaneseStrings() {

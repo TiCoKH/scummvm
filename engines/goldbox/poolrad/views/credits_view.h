@@ -53,6 +53,10 @@ public:
 	bool msgUnfocus(const UnfocusMessage &msg) override;
 	void draw() override;
 	void timeout() override;
+
+private:
+	/** The PC-98 credits: SSI's staff and Pony Canyon's conversion team. */
+	void drawPc98();
 };
 
 } // namespace Views

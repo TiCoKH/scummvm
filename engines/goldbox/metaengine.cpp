@@ -83,6 +83,17 @@ static const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	{
+		GAMEOPTION_PC98_ENGLISH,
+		{
+			_s("English translation"),
+			_s("Show the PC-98 version in English: the game texts from the DOS version, the scripts' through poolrad98english.dat"),
+			"pc98_english",
+			false,
+			0,
+			0
+		}
+	},
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 

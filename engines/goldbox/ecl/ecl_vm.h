@@ -57,6 +57,9 @@ public:
      */
     DecodeStatus loadProgram(Common::Span<const uint8> program, uint8 scriptId);
 
+    /** The ECL block of the loaded script. */
+    uint8 getScriptId() const { return _scriptId; }
+
     /**
      * Re-parse ECL header from bytecode already present in VM memory.
      * Mirrors the BOOL_GAME_LOADED=true path in GB_EngineMain: skips

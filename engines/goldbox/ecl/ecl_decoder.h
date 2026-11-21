@@ -73,6 +73,14 @@ uint16 inlineStringEnd(const AddressSpace &memory, uint16 pos, uint8 lo);
 /** The text of an inline string operand (pos and lo as for inlineStringEnd). */
 Common::String readInlineString(const AddressSpace &memory, uint16 pos, uint8 lo);
 
+/**
+ * A replacement for plain inline strings (the PC-98's English translation):
+ * given the address of the string's 0x80 tag, sets text and returns true
+ * when it has one.
+ */
+typedef bool (*InlineStringTranslator)(uint16 tagAddr, Common::String &text);
+void setInlineStringTranslator(InlineStringTranslator translator);
+
 } // namespace ECL
 } // namespace Goldbox
 

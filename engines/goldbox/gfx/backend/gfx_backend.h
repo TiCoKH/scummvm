@@ -191,6 +191,21 @@ public:
 	virtual bool hasSjisText() const { return false; }
 
 	/**
+	 * Whether every string is drawn from the kanji font (the PC-98 in
+	 * Japanese). In the PC-98's English translation only Japanese text is;
+	 * the rest uses the game font.
+	 */
+	virtual bool kanjiForAll() const { return false; }
+	/**
+	 * Whether text is drawn half width from the kanji ROM's ANK characters,
+	 * two characters a cell (the PC-98's English translation, as its
+	 * credits screen).
+	 */
+	virtual bool halfWidthText() const { return false; }
+	/** Show the PC-98 version in English (the "English translation" option). */
+	virtual void setEnglish(bool english) { (void)english; }
+
+	/**
 	 * Japanese text as the original shows it: every character a full-width
 	 * Shift-JIS character (two bytes). Other backends return it unchanged.
 	 */

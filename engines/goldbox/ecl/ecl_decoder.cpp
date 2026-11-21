@@ -88,6 +88,11 @@ Common::String decompress6BitString(const uint8 *compressedData,
 }
 
 static bool g_plainInlineStrings = false;
+static InlineStringTranslator g_inlineStringTranslator = nullptr;
+
+void setInlineStringTranslator(InlineStringTranslator translator) {
+    g_inlineStringTranslator = translator;
+}
 
 void setPlainInlineStrings(bool plain) {
     g_plainInlineStrings = plain;
@@ -111,6 +116,10 @@ uint16 inlineStringEnd(const AddressSpace &memory, uint16 pos, uint8 lo) {
 Common::String readInlineString(const AddressSpace &memory, uint16 pos, uint8 lo) {
     if (g_plainInlineStrings) {
         Common::String text;
+        // pos is past the tag and the first character.
+        if (g_inlineStringTranslator && lo != 0
+                && g_inlineStringTranslator(static_cast<uint16>(pos - 2), text))
+            return text;
         uint8 ch = lo;
         while (ch != 0) {
             text += static_cast<char>(ch);

@@ -22,6 +22,7 @@
 #ifndef GOLDBOX_POOLRAD_POOLRAD_H
 #define GOLDBOX_POOLRAD_POOLRAD_H
 
+#include "common/hashmap.h"
 #include "goldbox/engine.h"
 #include "goldbox/data/format/dax_format.h"
 #include "goldbox/poolrad/views/views.h"
@@ -187,6 +188,12 @@ protected:
 	void loadDaxFiles();
 	/** PC-98 Japanese: japanese_global_strings.yml over the English strings. */
 	void loadJapaneseStrings();
+	/** PC-98 English translation: poolrad98english.dat, the scripts' English. */
+	void loadEnglishScripts();
+	/** The English of a PC-98 script string by its 0x80 tag address. */
+	static bool translateScriptString(uint16 tagAddr, Common::String &text);
+	Common::HashMap<uint32, Common::String> _englishScripts;
+	bool _pc98English = false;
 	bool initializeRuntimeSystems() override;
 	GUI::Debugger *getConsole() override;
 	void onGameStateEnter(GameState prev, GameState next) override;
