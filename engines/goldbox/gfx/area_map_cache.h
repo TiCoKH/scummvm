@@ -94,6 +94,12 @@ private:
             const Tile8x8Cache &tileCache);
 
     Graphics::ManagedSurface _surface;
+
+    /**
+     * Size the cache for the current cell size. The engine owns the cache as
+     * a member, made before the backend sets the cell size (16 on the PC-98).
+     */
+    void ensureSurface();
     bool _built;
 };
 

@@ -38,6 +38,7 @@
 #include "goldbox/poolrad/data/poolrad_rules_provider.h"
 #include "goldbox/poolrad/data/poolrad_vm_layout.h"
 #include "goldbox/poolrad/poolrad.h"
+#include "goldbox/ecl/ecl_decoder.h"
 #include "goldbox/poolrad/ecl/poolrad_engine_host_impl.h"
 #include "goldbox/poolrad/native_save.h"
 #include "goldbox/poolrad/poolrad_runtime_exchange.h"
@@ -337,6 +338,8 @@ bool PoolradEngine::initializeRuntimeSystems() {
 	// Phase 1: initialise ECL VM runtime
 	// 1. Construct VM (memory is owned by VM; no syscall handler yet).
 	_eclVm.reset(new ECL::EclVM(&_eclConfig));
+	// The PC-98 ECL keeps its (Japanese) inline strings as plain text.
+	ECL::setPlainInlineStrings(getPlatform() == Common::kPlatformPC98);
 	// 2. Construct game host (needs a pointer into VM memory).
 	_eclHost.reset(new PoolradEngineHostImpl(this, &_eclVm->getMemory()));
 	// 3. Wire host as the VM's syscall dispatch target.
