@@ -48,6 +48,7 @@ public:
 		uint8 blockId, Common::Array<uint8> &data) const override;
 	void familyFiles(const char *pattern, uint16 dosIndices,
 		Common::Array<Common::Path> &files) const override;
+	const SaveFileLayout &saveFileLayout() const override;
 
 	/**
 	 * The EGA color the engine uses for a digital color (bit 0 blue, bit 1

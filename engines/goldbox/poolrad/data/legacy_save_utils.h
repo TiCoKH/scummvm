@@ -61,6 +61,13 @@ bool markLegacySlotUsed(const Common::Path &savePath, char slotLetter);
 bool markLegacySlotUsed(const Common::Path &savePath, char slotLetter,
 		const ::Goldbox::Data::SaveFileLayout &files);
 
+/** A folder of the save layout below the save folder (nullptr: the save folder). */
+Common::Path legacyDir(const Common::Path &savePath, const char *dir);
+/** legacyDir, creating it and its parents when missing. */
+bool makeLegacyDir(const Common::Path &savePath, const char *dir, Common::Path &out);
+/** The file base of a party file name in a game file (any folder dropped). */
+Common::String legacyBaseFromName(const Common::String &name);
+
 Common::String makeLegacyCharacterBaseName(
 		const PoolradCharacter *pc, char slotLetter, uint8 ordinal,
 		const Common::Array<Common::String> &usedBases);

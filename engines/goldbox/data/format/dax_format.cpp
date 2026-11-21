@@ -43,7 +43,8 @@ const SaveFileLayout &DaxFormat::saveFileLayout() const {
 	// numbered DAX files come from); the slots are found by their files.
 	static const SaveFileLayout kDos = {
 		"save", "SAVGAM%c.DAT", ".SAV", ".ITM", ".SPC", ".CHA", "CHARLIST.TXT",
-		true, 5, nullptr
+		true, 5, nullptr, 0x1E00, 0x28,
+		nullptr, nullptr, nullptr, nullptr, nullptr, nullptr
 	};
 	return kDos;
 }

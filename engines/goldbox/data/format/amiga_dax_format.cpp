@@ -232,7 +232,8 @@ const SaveFileLayout &AmigaDaxFormat::saveFileLayout() const {
 	// from the 5-byte gbPosition, and lists used slots in the "save" file.
 	static const SaveFileLayout kAmiga = {
 		"data/save", "savgam%c.dat", ".sav", ".itm", ".spc", ".cha", "charlist.txt",
-		false, 10, "save"
+		false, 10, "save", 0x1E00, 0x28,
+		nullptr, nullptr, nullptr, nullptr, nullptr, nullptr
 	};
 	return kAmiga;
 }

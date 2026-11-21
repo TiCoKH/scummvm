@@ -286,6 +286,7 @@ Console::Console() : Goldbox::Console() {
 	registerCmd("dumpBattlefield", WRAP_METHOD(Console, cmdDumpBattlefield));
 	registerCmd("saveasAmiga", WRAP_METHOD(Console, cmdSaveAsAmiga));
 	registerCmd("saveasPC", WRAP_METHOD(Console, cmdSaveAsPC));
+	registerCmd("saveasPC98", WRAP_METHOD(Console, cmdSaveAsPC98));
 }
 
 bool Console::cmdSaveAsAmiga(int argc, const char **argv) {
@@ -296,8 +297,13 @@ bool Console::cmdSaveAsPC(int argc, const char **argv) {
 	return saveAs(argc, argv, Common::kPlatformDOS);
 }
 
+bool Console::cmdSaveAsPC98(int argc, const char **argv) {
+	return saveAs(argc, argv, Common::kPlatformPC98);
+}
+
 bool Console::saveAs(int argc, const char **argv, Common::Platform platform) {
-	const char *version = platform == Common::kPlatformAmiga ? "Amiga" : "PC";
+	const char *version = platform == Common::kPlatformAmiga ? "Amiga"
+		: platform == Common::kPlatformPC98 ? "PC-98" : "PC";
 	if (argc != 2 || strlen(argv[1]) != 1) {
 		debugPrintf("Usage: %s <slot A-J>\n", argv[0]);
 		debugPrintf("Saves the current game as an original %s save, whichever "

@@ -48,6 +48,16 @@ struct SaveFileLayout {
 	bool diskByte;              ///< Game file starts with the disk set byte
 	uint8 positionSize;         ///< Bytes written for the party position
 	const char *slotIndexFile;  ///< File listing used slots, or nullptr
+	uint16 eclSize;             ///< Bytes of the ECL script buffer in the game file
+	uint8 nameLength;           ///< Longest party file name in the game file
+	// Folders below the save folder, nullptr for the save folder itself: a
+	// party member's character, items and effects, then a roster character's.
+	const char *partyCharDir;
+	const char *partyItemDir;
+	const char *partyEffectDir;
+	const char *rosterCharDir;
+	const char *rosterItemDir;
+	const char *rosterEffectDir;
 };
 
 /**

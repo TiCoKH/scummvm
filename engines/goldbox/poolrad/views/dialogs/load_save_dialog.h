@@ -48,6 +48,30 @@ private:
 	Common::Array<uint8> _slotSelectionToIndex;
 	HorizontalMenu *_slotMenu;
 
+	// The PC-98 screen ten numbered slots in two columns with the place each game
+	// was saved at, chosen with f.1-f.10 and confirmed.
+	enum Pc98State {
+		kPc98Choose,    ///< Which number?
+		kPc98Confirm,   ///< Yes (f.1) or no (f.10)
+		kPc98Notice     ///< A message; Return goes back
+	};
+	bool _pc98 = false;
+	Pc98State _pc98State = kPc98Choose;
+	int _pc98Slot = -1;
+	bool _pc98Used[10] = {};
+	uint8 _eclList[10] = {};
+	Common::String _pc98Line1;
+	Common::String _pc98Line2;
+	int _pc98Line2Col = 0;
+
+	void pc98ReadSlots();
+	bool pc98WriteEclList();
+	void pc98Choose(int slotIndex);
+	bool pc98Keypress(const KeypressMessage &msg);
+	void pc98Close(bool success, Common::KeyCode key, int slotIndex);
+	void drawPc98();
+	void runSlot(int slotIndex, Common::KeyCode key);
+
 	void rebuildSlotMenu();
 	bool slotExists(char slotLetter) const;
 	static char toUpperAscii(char c);

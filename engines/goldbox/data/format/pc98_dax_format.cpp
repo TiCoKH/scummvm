@@ -313,5 +313,20 @@ void Pc98DaxFormat::familyFiles(const char *pattern, uint16 dosIndices,
 	files.push_back(Common::Path(singleFileName(pattern)));
 }
 
+const SaveFileLayout &Pc98DaxFormat::saveFileLayout() const {
+	// The save disk (B:) as the save folder, as found on a real save disk.
+	// writes GAME/SAVGAM<slot>.DAT with a 0x2668
+	// byte ECL buffer and the party file names as string[80] (CHRDAT<slot><n>,
+	// as on DOS); each member's records go to GAME/CHAR, GAME/ITEM and
+	// GAME/SPCL. Roster characters are in MAKE/CHAR, MAKE/ITEM and MAKE/SPCL,
+	// listed in CHARLIST.TXT on the disk's root.
+	static const SaveFileLayout kPc98 = {
+		"save", "GAME/SAVGAM%c.DAT", ".SAV", ".ITM", ".SPC", ".CHA", "CHARLIST.TXT",
+		true, 5, nullptr, 0x2668, 0x50,
+		"GAME/CHAR", "GAME/ITEM", "GAME/SPCL", "MAKE/CHAR", "MAKE/ITEM", "MAKE/SPCL"
+	};
+	return kPc98;
+}
+
 } // namespace Data
 } // namespace Goldbox
