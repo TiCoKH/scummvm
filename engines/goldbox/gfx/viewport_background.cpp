@@ -29,6 +29,12 @@ namespace Gfx {
 
 ViewportBackground::ViewportBackground()
 		: _colorSky(0), _colorSkyline(0), _colorHorizon(0), _colorFloor(0) {
+	ensureSurface();
+}
+
+void ViewportBackground::ensureSurface() {
+	if (_surface.w == TEXT_W * FONT_W && _surface.h == TEXT_H * FONT_H)
+		return;
 	_surface.create(TEXT_W * FONT_W, TEXT_H * FONT_H,
 		Graphics::PixelFormat::createFormatCLUT8());
 	_surface.fillRect(Common::Rect(0, 0, _surface.w, _surface.h), 0);
@@ -54,6 +60,7 @@ void ViewportBackground::set3DViewportColors(uint8 sky, uint8 skyline,
 }
 
 void ViewportBackground::rebuild() {
+	ensureSurface();
 	const Common::Rect vp = viewportRect();
 	const int x0 = vp.left;
 	const int x1 = vp.right;
