@@ -23,6 +23,8 @@
 #include "goldbox/gfx/pic.h"
 #include "goldbox/gfx/surface.h"
 #include "goldbox/data/daxblock.h"
+#include "goldbox/engine.h"
+#include "goldbox/gfx/backend/gfx_backend.h"
 
 namespace Goldbox {
 namespace Gfx {
@@ -102,9 +104,10 @@ Pic *Pic::readSpriteFrame(Data::DaxBlockSprit *spritBlock, int frameIdx) {
 	const int height = info->height;
 
 	Pic *pic = new Pic(widthPx, height);
-	// Sprite palette: index 0 = transparent, index 13 = black.
-	// Use 255 as transparent sentinel so black (remapped from 13 to 0) is drawable.
+	// Index 0 is transparent; the platform's masked black (DOS 13) is black.
+	// 255 is the transparent sentinel so black stays drawable.
 	pic->setTransparentIndex(255);
+	const int maskedBlack = g_engine->getGfx().artColors().maskedBlack;
 
 	const uint8 *src = raw.data() + info->dataOffset;
 	for (int y = 0; y < height; y++) {
@@ -112,9 +115,8 @@ Pic *Pic::readSpriteFrame(Data::DaxBlockSprit *spritBlock, int frameIdx) {
 			uint8 byte = *src++;
 			uint8 hi = (byte & 0xF0) >> 4;
 			uint8 lo = byte & 0x0F;
-			// 0 -> 255 (transparent), 13 -> 0 (black), rest unchanged
-			pic->setPixel(x, y, hi == 0 ? 255 : (hi == 13 ? 0 : hi));
-			pic->setPixel(x + 1, y, lo == 0 ? 255 : (lo == 13 ? 0 : lo));
+			pic->setPixel(x, y, hi == 0 ? 255 : (hi == maskedBlack ? 0 : hi));
+			pic->setPixel(x + 1, y, lo == 0 ? 255 : (lo == maskedBlack ? 0 : lo));
 		}
 	}
 

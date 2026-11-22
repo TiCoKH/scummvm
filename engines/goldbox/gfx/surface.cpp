@@ -186,6 +186,13 @@ void Surface::writeStringC(int x, int y, int color, const unsigned char *str) {
 }
 
 void Surface::writeSelectedName(int x, int y, const Common::String &str) {
+	// PC-98: the name in white in the same kanji/ANK font as the others.
+	const ::Goldbox::Gfx::GfxBackend &gfx = g_engine->getGfx();
+	if (gfx.halfWidthText() || isSjisText(str)) {
+		writeStringC(x, y, 15, str);
+		return;
+	}
+
 	Common::String idString;
 	for (size_t i = 0; i < str.size(); ++i)
 		idString += mapCharToIndex(str[i]);

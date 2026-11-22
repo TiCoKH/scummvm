@@ -73,6 +73,7 @@ public:
 		 */
 		uint8 iconColorKeys[6];
 		View3DColors view3D;
+		int maskedBlack;        ///< Masked art (sprites) color shown as black, -1 for none
 	};
 
 	/** What the screen shows, for platforms that change palette by screen. */
@@ -146,6 +147,12 @@ public:
 		// LightRed, Yellow, LightCyan; AC LightGreen; HP LightGreen/Yellow
 		static const PartyColors kColors = { 0x0C, 0x0E, 0x0B, 10, 10, 14 };
 		return kColors;
+	}
+
+	/** Fill a rectangle in an art color (Blit.FillPicRect). */
+	virtual void fillPicRect(Graphics::ManagedSurface &dst,
+		const Common::Rect &rect, uint8 color) const {
+		dst.fillRect(rect, color);
 	}
 
 	/** Draw one glyph in a game text color, see drawText(). */
