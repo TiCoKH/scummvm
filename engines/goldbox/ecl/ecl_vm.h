@@ -113,7 +113,7 @@ public:
     /**
      * Classify a VM address into its memory region (index into the config's
      * region table): region 3 is the ECL script bank (byte-addressed cells);
-     * other regions are word-addressed banks. Used by GB13-003 to pick the
+     * other regions are word-addressed banks. Used by the input handlers to pick the
      * INPUT STRING cell width.
      */
     uint8 getMemoryRegion(uint16 vmAddr) const;
@@ -153,7 +153,7 @@ public:
      * Return the resume PC recorded for the most recent VM_OK / VM_YIELD
      * instruction (the resolved next-instruction PC the VM fetches next).
      *
-     * GB13-009 (8.1): a PendingOperation stores this recorded PC at yield time
+     * A PendingOperation stores this recorded PC at yield time
      * and the VM resumes there only AFTER the operation's tail has run. See
      * executeInstruction() for the advance-on-yield invariant.
      */
@@ -307,7 +307,7 @@ private:
     uint16 _opStartPc;
     uint16 _nextInsnPc; // PC past last operand = next instruction start
     bool _decodeError = false; // an operand ran past the script end
-    uint16 _resumePc;   // GB13-009: recorded resume PC for VM_OK/VM_YIELD
+    uint16 _resumePc;   // Recorded resume PC for VM_OK/VM_YIELD
 
     // Instruction trace buffer. Built by getOperand(), flushed by step().
     Common::String _traceBuf;

@@ -17,7 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
  */
 
 #ifndef GOLDBOX_POOLRAD_WILDERNESS_TRAVEL_H
@@ -30,7 +29,7 @@ namespace Goldbox {
 namespace Poolrad {
 
 /**
- * Pure wilderness-travel rules (GB13-023, Requirement 33).
+ * Pure wilderness-travel rules.
  *
  * The overworld move path is a DIRECTIONAL-TRAVEL path distinct from the
  * dungeon turn convention: an arrow key is a compass MOVE (UP=north,

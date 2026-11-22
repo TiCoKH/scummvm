@@ -113,7 +113,7 @@ void ItemsMenu::activate() {
 	debug(7, "ItemsMenu::activate() called");
 	Dialog::activate();
 
-	// GB13-013: default outcome until a command maps it. A plain
+	// Default outcome until a command maps it. A plain
 	// activate()/exit with no action is a cancel.
 	_actionResult = IAR_CANCELLED;
 
@@ -275,7 +275,7 @@ void ItemsMenu::handleMenuResult(const MenuResultMessage &result) {
 		selectedItem = _itemList[_itemsMenuList.currentSelection];
 	}
 
-	// GB13-013: any command below that is not Use (and not Exit) returns
+	// Any command below that is not Use (and not Exit) returns
 	// without acting — the combat turn continues and the menu reopens. Use
 	// overrides this to IAR_ACTION_CONSUMED only on a confirmed, turn-ending
 	// cast (see executeItemUse). Ready/unready/view/trade/drop/etc. keep
@@ -340,7 +340,7 @@ void ItemsMenu::buildActionMenu() {
 
 	const int gameStatus = Goldbox::VmInterface::getGameStatus();
 
-	// GB13-013: no-combat-items (zone1[NO_COMBAT_ITEMS]) gates whether item use
+	// No-combat-items (zone1[NO_COMBAT_ITEMS]) gates whether item use
 	// is offered at all in combat; no-magic (G_NoMagicFlag) independently gates
 	// spell-origin use (enforced per-item in handleUseItem/executeItemUse). The
 	// two restrictions stay separate so each disables the correct actions.
@@ -483,7 +483,7 @@ void ItemsMenu::handleUseItem(Goldbox::Data::Items::CharacterItem *item) {
 	if (!item->isMissileOrScroll() && (item->effect2 == 0 || item->effect3 >= 0x80))
 		return;
 
-	// GB13-013: every usable combat item (wand/scroll/potion) casts a spell, so
+	// Every usable combat item (wand/scroll/potion) casts a spell, so
 	// Use is spell-origin. Block it when magic is suppressed, independently of
 	// the no-combat-items gate that hides the Use command entirely.
 	if (isCharacterInCombat() &&
@@ -748,7 +748,7 @@ void ItemsMenu::executeItemUse(Goldbox::Data::Items::CharacterItem *item,
 		static_cast<Goldbox::Data::Spells::Spells>(spellId);
 	const bool inCombat = isCharacterInCombat();
 
-	// GB13-013: the cast is the source-defined success point. Nothing is
+	// The cast is the source-defined success point. Nothing is
 	// committed (charge/payload/action cost) until it reports success, so a
 	// cancelled target selection preserves the resource.
 	bool castSucceeded = false;

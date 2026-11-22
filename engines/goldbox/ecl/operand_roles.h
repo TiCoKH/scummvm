@@ -28,7 +28,7 @@ namespace Goldbox {
 namespace ECL {
 
 /**
- * Semantic role of an opcode operand (GB13-001 / GB13-008).
+ * Semantic role of an opcode operand.
  *
  * The role disambiguates how the handler must treat the operand: a VALUE is
  * evaluated through GetEclVar semantics (readVar), an ADDRESS is a literal VM
@@ -45,7 +45,7 @@ enum class OperandRole : uint8 {
 };
 
 /**
- * Semantic role of a specific 1-based operand of an opcode (GB13-008).
+ * Semantic role of a specific 1-based operand of an opcode.
  *
  * The role records how the handler must treat that operand so decode is
  * unambiguous and auditable: ROLE_VALUE is evaluated through GetEclVar
@@ -54,8 +54,8 @@ enum class OperandRole : uint8 {
  * target and ROLE_STRING is decoded text (EclVM::readString). ROLE_VARARGS
  * marks the start of a trailing variable-length group.
  *
- * Only the opcodes whose operand classification was audited under GB13-001 and
- * GB13-008 are described; everything else returns ROLE_NONE. The table is data,
+ * Only the opcodes whose operand classification was audited and
+ * Are described; everything else returns ROLE_NONE. The table is data,
  * consumed by both the handlers and the debugger, and is intentionally NOT
  * regenerated from the execution or skip counts.
  *
@@ -79,7 +79,7 @@ OperandRole getOperandRole(uint8 opcode, uint8 index);
 int getExecutionOperandCount(uint8 opcode);
 
 /**
- * Conditional-skip operand count for an opcode (GB13-001.5).
+ * Conditional-skip operand count for an opcode.
  *
  * This is a SEPARATE, documented compatibility table mirroring the original
  * SkipEclCmd / ECL_SkipNextInstruction routine. It is intentionally NOT derived

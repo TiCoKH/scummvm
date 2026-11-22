@@ -31,14 +31,14 @@ namespace Goldbox {
 namespace Poolrad {
 
 /**
- * GB13-002 — engine-owned encounter request for ENCOUNTER MENU (0x29).
+ * Engine-owned encounter request for ENCOUNTER MENU (0x29).
  *
  * Holds everything the decision loop needs, copied BY VALUE from the decoder
  * scratch at decode time: evaluated monster id / picture id, requested
  * distance, the destination VM address, the five response values, the three
  * message strings and the two flee thresholds. It never retains pointers into
  * the mutable decoder operand/string scratch arrays, so it is safe to keep
- * across a WAIT/ADVANCE yield (same scratch-aliasing rule as GB13-009/004).
+ * across a WAIT/ADVANCE yield (same scratch-aliasing rule as the other yielding operations).
  *
  * The loop itself is the pure EncounterConfig transition in ecl/encounter_rules
  * (which has no engine/RNG dependency); this operation wires the owned request

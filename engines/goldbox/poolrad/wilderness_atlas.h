@@ -17,7 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
  */
 
 #ifndef GOLDBOX_POOLRAD_WILDERNESS_ATLAS_H

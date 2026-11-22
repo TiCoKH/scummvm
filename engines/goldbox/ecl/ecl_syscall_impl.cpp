@@ -44,7 +44,7 @@ void EclSyscallImpl::printText(const Common::String &text, bool clearBox) {
 
 int16 EclSyscallImpl::inputNumber(uint8 maxDigits) {
     (void)maxDigits;
-    // GB13-003: generic (non-Poolrad) fallback only. PoolradEngineHostImpl
+    // Generic (non-Poolrad) fallback only. PoolradEngineHostImpl
     // overrides this and drives the real HorizontalInput dialog through the
     // async path, so the live game never reaches this stub. Kept as a
     // deterministic default for hosts with no input UI.
@@ -53,7 +53,7 @@ int16 EclSyscallImpl::inputNumber(uint8 maxDigits) {
 
 Common::String EclSyscallImpl::inputString(uint8 maxLength) {
     (void)maxLength;
-    // GB13-003: generic (non-Poolrad) fallback only; see inputNumber().
+    // Generic (non-Poolrad) fallback only; see inputNumber().
     return Common::String();
 }
 
@@ -65,8 +65,7 @@ VmResult EclSyscallImpl::displayPicture(uint8 picID) {
         return VmResult::VM_OK;
     }
 
-    // TODO: Load and display picture from PIC?.DAX; block until display is
-    // ready (or is immediate for still pictures).
+    // Generic fallback: game hosts override this to show the picture.
     return VmResult::VM_OK;
 }
 
@@ -74,7 +73,7 @@ int16 EclSyscallImpl::verticalMenu(const Common::String &message,
         const Common::Array<Common::String> &options) {
     (void)message;
     (void)options;
-    // GB13-003: generic (non-Poolrad) fallback only. PoolradEngineHostImpl
+    // Generic (non-Poolrad) fallback only. PoolradEngineHostImpl
     // overrides this and drives the real VerticalMenu dialog through the async
     // path. -1 is an explicit "no selection" for hosts with no menu UI.
     return -1;
@@ -83,31 +82,28 @@ int16 EclSyscallImpl::verticalMenu(const Common::String &message,
 int16 EclSyscallImpl::horizontalMenu(const Common::Array<Common::String> &options) {
     if (!_engine) return -1;
 
-    // TODO: Show horizontal menu on bottom bar; block until player selects.
-    // Return 0-based index, or -1 on cancel.
+    // Generic fallback: game hosts override this with the menu bar.
     return 0;
 }
 
 VmResult EclSyscallImpl::startCombat() {
     if (!_engine) return VmResult::VM_ERROR;
 
-    // TODO: Initiate combat with monsters from ECL memory; block until
-    // combat is resolved.
+    // Generic fallback: game hosts override this to run the battle.
     return VmResult::VM_OK;
 }
 
 VmResult EclSyscallImpl::executeProgram(uint8 programID) {
     if (!_engine) return VmResult::VM_ERROR;
 
+    // Generic fallback: game hosts override this with the training hall (0),
+    // the victory sequence (8) and camp (9).
     switch (programID) {
         case 0:
-            // TODO: Show training hall dialog; block until complete.
             break;
         case 8:
-            // TODO: Show win game / victory sequence; block until complete.
             return VmResult::VM_HALTED;
         case 9:
-            // TODO: Show camp / rest menu; block until complete.
             break;
         default:
             warning("EclSyscallImpl::executeProgram: unknown programID %d",
@@ -143,7 +139,7 @@ void EclSyscallImpl::setTextDelayEnabled(bool enabled) {
 VmResult EclSyscallImpl::loadScript(uint8 scriptID) {
     if (!_engine) return VmResult::VM_ERROR;
 
-    // TODO: Load new ECL script via engine; the current script chain ends here.
+    // Generic fallback: game hosts override this to load the script.
     return VmResult::VM_HALTED;
 }
 
@@ -157,8 +153,7 @@ VmResult EclSyscallImpl::loadWallSet(uint8 blockId, uint8 setSlot) {
 
 VmResult EclSyscallImpl::loadGeoBlock(uint8 blockId) {
     if (!_engine) return VmResult::VM_ERROR;
-    // TODO: Load DaxBlockGeo from _engine->getDaxManager().getGeo()
-    //       and store as current active map.
+    // Generic fallback: game hosts override this to load the map.
     return VmResult::VM_OK;
 }
 
@@ -171,17 +166,13 @@ void EclSyscallImpl::_showMessageBox(const Common::String &text, bool clear) {
 View *EclSyscallImpl::_getCurrentView() const {
     if (!_engine) return nullptr;
 
-    // TODO: Return current active View from engine
-    // Used for menu routing and display coordination
-
     return nullptr;
 }
 
 void EclSyscallImpl::_updateViewState() {
     if (!_engine) return;
 
-    // After picture/menu/input completion, refresh view state
-    // TODO: Call engine to redraw current view
+    // Generic fallback: nothing to refresh.
 }
 
 } // namespace ECL

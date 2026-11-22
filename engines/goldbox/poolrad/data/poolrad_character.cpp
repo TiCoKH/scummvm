@@ -397,7 +397,7 @@ void PoolradCharacter::load(Common::SeekableReadStream &stream,
 
 	armorClass.base = in.readByte();          // 0x0A9
 	strengthBonusAllowed = in.readByte();     // 0x0AA
-	combatIcon = in.readByte();               // 0x0AB (confirmed combatIcon, GB13-034 B)
+	combatIcon = in.readByte();               // 0x0AB
 
 	experiencePoints = in.readUint32();     // 0x0AC-0x0AF
 
@@ -752,15 +752,11 @@ uint8 PoolradCharacter::getRolledHP(Goldbox::Data::ClassFlag flags) {
 			const int minFirstLevel = (2 * dr.diceSides) / 3;
 			if (used < minFirstLevel)
 				used = minFirstLevel;
-			// debug("getRolledHP: base=%u lvl=1 roll=%d min=%d used=%d", (unsigned)base, roll, minFirstLevel, used);
-		} else {
-			// debug("getRolledHP: base=%u lvl=%u roll=%d used=%d", (unsigned)base, (unsigned)lvl, roll, used);
 		}
 		sum += used;
 	}
 	if (sum < 0) sum = 0;
 	if (sum > 255) sum = 255;
-	// debug("getRolledHP: final sum=%d", sum);
 	return (uint8)sum;
 }
 
@@ -894,7 +890,7 @@ void PoolradCharacter::save(Common::WriteStream &stream,
 
 	out.writeByte(armorClass.base);
 	out.writeByte(strengthBonusAllowed);
-	// combatIcon @0x0AB. GB13-034 B: confirmed by byte reads across genuine
+	// combatIcon @0x0AB: confirmed by byte reads across genuine
 	// DOS 1.3 fixtures (ALDIA/AVAS-DST/BAKSHI/BERGOS/CIRIK/DARKSTAR/SIRHECTO/
 	// TALLUS/CHRDATA1-3/CHRDATJ1). 0x0A9 (armorClass.base=50) and 0x0AA
 	// (strengthBonusAllowed=1) are constant across all PCs, while 0x0AB takes a
@@ -1112,12 +1108,6 @@ void PoolradCharacter::computeSavingThrows() {
 	}
 
 	savingThrows = best;
-	// debug("PoolradCharacter::computeSavingThrows -> P=%u Pe=%u R=%u B=%u S=%u",
-	// 	  (unsigned)savingThrows.vsParalysis,
-	// 	  (unsigned)savingThrows.vsPetrification,
-	// 	  (unsigned)savingThrows.vsRodStaffWand,
-	// 	  (unsigned)savingThrows.vsBreathWeapon,
-	// 	  (unsigned)savingThrows.vsSpell);
 }
 
 void PoolradCharacter::computeThac0() {
@@ -1147,7 +1137,6 @@ void PoolradCharacter::rollInitialAge() {
 		const Goldbox::Data::Rules::AgeDefEntry &adef = Goldbox::Data::Rules::getAgeDef(raceId, forcedBase);
 		const uint16 maxExtra = (uint16)(adef.dices * adef.sides);
 		age = adef.base + maxExtra;
-		// debug("PoolradCharacter::rollInitialAge forced base=%u -> age=%u", (unsigned)forcedBase, (unsigned)age);
 		return;
 	}
 
@@ -1156,7 +1145,6 @@ void PoolradCharacter::rollInitialAge() {
 		const Goldbox::Data::Rules::AgeDefEntry &adef = Goldbox::Data::Rules::getAgeDef(raceId, baseIdx);
 		uint16 extra = (uint16)VmInterface::rollDice(adef.dices, adef.sides);
 		age = adef.base + extra;
-		// debug("PoolradCharacter::rollInitialAge single base=%u -> age=%u", (unsigned)baseIdx, (unsigned)age);
 		return;
 	}
 

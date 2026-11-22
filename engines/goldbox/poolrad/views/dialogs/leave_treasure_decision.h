@@ -30,7 +30,7 @@ namespace Views {
 namespace Dialogs {
 
 /**
- * GB13-026 — semantic answer to the leave-treasure confirmation.
+ * Semantic answer to the leave-treasure confirmation.
  *
  * The exit-confirm prompt asks whether to GO BACK AND RETRIEVE the treasure
  * ("you left some things here. Do you want to go back?"). The legacy menu is

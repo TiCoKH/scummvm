@@ -84,7 +84,7 @@ public:
     void setup(const Combat::CombatParams &params);
 
     /**
-     * GB13-011: run the session's explicit per-battle teardown boundary for a
+     * Run the session's explicit per-battle teardown boundary for a
      * completion reason. The host calls this BEFORE releasing (freeing) its
      * monster roster, so the settlement snapshot and presentation detach (and
      * the resulting stale-callback invalidation) happen while the monsters are
@@ -251,7 +251,7 @@ private:
     Dialogs::CombatSpellDialog  *_combatSpell;
     Dialogs::CombatSubmenuDialog *_combatSubmenu;
 
-    // GB13-013: the shared inventory dialog for the combat Use action. Opened
+    // The shared inventory dialog for the combat Use action. Opened
     // with IUO_COMBAT and this view as the cast delegate so an item cast uses
     // the interactive combat targeter; its typed result decides turn advance.
     Dialogs::ItemsMenu          *_combatItems;
@@ -318,7 +318,7 @@ private:
     /**
      * Focus the actor, refresh its info panel and (re)show the combat menu.
      *
-     * GB13-014: the session is the authority on whether this display is a
+     * The session is the authority on whether this display is a
      * logical menu entry (re-dispatch effect set 15 and rebuild the menu) or a
      * pure redraw (no dispatch, no rebuild). The caller names the event;
      * showCombatMenu consults CombatSession::reportMenuEntry() instead of the

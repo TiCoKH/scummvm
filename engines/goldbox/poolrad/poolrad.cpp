@@ -214,7 +214,6 @@ bool PoolradEngine::initializeGameData() {
 	}
 	Common::SeekableReadStream &in = items;
 	Engine::gItemProps.load(in);
-//	Engine::gItemProps.debugStorage(); //TODO: Remove this line later
 	items.close();
 
 	if (!_strings.load("global_strings.yml")) {
@@ -500,11 +499,9 @@ const ECL::AddressSpace *PoolradEngine::getEclMemory() const {
 }
 
 bool PoolradEngine::isSaveBoundaryStable() const {
-	// Feed the live engine state into the pure, headless-testable predicate
-	// (GB13-033 24.2, Requirement 30.3). hasPendingTransaction is reserved for
-	// 24.3's transaction tracking; there is no half-applied-transaction signal
-	// to query yet, so it is left false (conservative: the other gates already
-	// exclude mid-operation states).
+	// Feed the live engine state into the pure predicate. There is no
+	// half-applied-transaction signal yet, so hasPendingTransaction stays false;
+	// the other gates already exclude mid-operation states.
 	NativeSave::SaveBoundaryState st;
 	st.gameState = getGameState();
 	st.vmSuspended = _eclFlags.suspended;
@@ -515,15 +512,15 @@ bool PoolradEngine::isSaveBoundaryStable() const {
 }
 
 Common::Error PoolradEngine::syncGameState(Common::Serializer &s) {
-	// GB13-033: SAVE drives the native versioned schema here. LOAD is handled
-	// transactionally in loadGameStream() over the raw stream (24.3), so this
+	// SAVE drives the native versioned schema here. LOAD is handled
+	// transactionally in loadGameStream() over the raw stream, so this
 	// seam is save-only in practice; NativeSave::sync() guards against a stray
 	// Serializer-only load.
 	return NativeSave::sync(s, *this);
 }
 
 Common::Error PoolradEngine::loadGameStream(Common::SeekableReadStream *stream) {
-	// GB13-033 24.3: transactional native load. Parse into a temporary,
+	// Transactional native load. Parse into a temporary,
 	// validate against this engine, then swap in. A malformed/truncated/
 	// wrong-profile/missing-resource load returns the first error with the
 	// previous game intact.
@@ -535,10 +532,8 @@ Common::Error PoolradEngine::loadGameStream(Common::SeekableReadStream *stream) 
 }
 
 bool PoolradEngine::canSaveGameStateCurrently(Common::U32String *msg) {
-	// GB13-033 24.2 (Requirement 30.3): AND the engine-family sentinel with the
-	// live save-boundary predicate. While kNativeSaveImplemented is false this
-	// is always false (native save is not advertised); once 24.3 flips it on,
-	// saving is still DISABLED in combat/rest/modal/suspended contexts.
+	// The engine-family sentinel and the live save-boundary predicate: no
+	// saving in combat/rest/modal/suspended contexts.
 	if (!nativeSaveAllowed(isSaveBoundaryStable())) {
 		if (msg) {
 			if (!kNativeSaveImplemented)
@@ -1251,7 +1246,7 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	// Original GB_EngineMain only enters with GS_DUNGEON_MAP or GS_WILDERNESS_MAP.
 	// Other states (CAMPING, SHOP, COMBAT) are transient sub-loops that always
 	// resume into a map state. Resolve to the correct map state on load.
-	// GB13-021: reconstruct the authoritative location TYPE from the persisted
+	// Reconstruct the authoritative location TYPE from the persisted
 	// active script id + indoor/3D-view flag (the location type and coords,
 	// not re-derived from the indoor flag alone). A transient sub-loop state
 	// (CAMPING/SHOP/COMBAT) always resumes into the map state its location
@@ -1481,7 +1476,7 @@ VmResult PoolradEngine::executeEclAtScriptAddress(uint16 scriptPc,
 }
 
 GameState PoolradEngine::mapStateForLocation(const LocationContext &ctx) {
-	// GB13-021: the map state a location implies, used for service return
+	// The map state a location implies, used for service return
 	// instead of unconditionally choosing GS_DUNGEON_MAP. Wilderness kinds
 	// (west/central/east) resume GS_WILDERNESS_MAP; dungeon resumes
 	// GS_DUNGEON_MAP.
@@ -1490,7 +1485,7 @@ GameState PoolradEngine::mapStateForLocation(const LocationContext &ctx) {
 
 void PoolradEngine::saveCallerLocation() {
 	// Capture the caller location before a camp/shop/temple/battle sub-loop so
-	// its EXIT can resume the map state it came from (GB13-021 AC 3).
+	// its EXIT can resume the map state it came from.
 	_savedCallerLocation = _location;
 	_hasSavedCallerLocation = true;
 }
@@ -1525,7 +1520,7 @@ void PoolradEngine::applyLocationContext(
 	ECL::AddressSpace &mem = _eclVm->getMemory();
 	const uint16 rtGameStateAddr = layout.runtimeField(ECL::kEclRuntimeGameState);
 
-	// GB13-021 NewEclDone: start every on-load entry as Dungeon, then assign a
+	// NewEclDone: start every on-load entry as Dungeon, then assign a
 	// wilderness kind ONLY when the 3D-view flag is zero (indoor flag clear)
 	// AND the active script id is one of the three wilderness scripts
 	// (25/26/27 = 0x19/0x1A/0x1B). classify() is the single boundary; it
@@ -1543,12 +1538,12 @@ void PoolradEngine::applyLocationContext(
 	_location.wildernessPos = snapshot.wildernessPos;
 	_location.indoorRender = snapshot.indoorMode;
 
-	// GB13-024 (Req 39.4): YarashComplete one-time world change at the
+	// YarashComplete one-time world change at the
 	// NewEclDone CENTRAL-REGION gate. Runs ONCE when (mission == 254 AND
 	// pyramid-left == 0), opening the river by flipping the persistent
 	// pyramid-left flag. Guarded by that same persistent flag so it is
 	// idempotent across redraw and survives service/battle return and
-	// save/load. This does NOT change the GB13-021 location classification
+	// save/load. This does not change the location classification
 	// above - it only consults the already-classified kind and the persistent
 	// world-state, then mutates the one-time flag. The exact mission=254 field
 	// and river-open bit are OPEN; the once-only STRUCTURE is driven through
@@ -1904,9 +1899,9 @@ void PoolradEngine::syncViewDirection(uint8 cardinal) {
 
 void PoolradEngine::restoreSelectionIfPresent(
 		::Goldbox::Data::PlayerCharacter *savedSelection) {
-	// GB13-022 (Req 28.4): re-select the saved character only if it is still a
+	// Re-select the saved character only if it is still a
 	// live party member. Party membership is the stable identity here: a
-	// character removed mid-command (GB13-006 removeLoadedCharacter) is no
+	// character removed mid-command (removeLoadedCharacter) is no
 	// longer found, so no stale pointer is restored.
 	if (!savedSelection)
 		return;
@@ -2023,7 +2018,7 @@ void PoolradEngine::dispatchPlayerCommand() {
 	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
 	ECL::AddressSpace &mem = _eclVm->getMemory();
 
-	// GB13-022 (Req 28.4): PRESERVE the selected character across the command
+	// PRESERVE the selected character across the command
 	// instead of resetting to the party front. The original reset
 	// PTR_SELECTED_CHAR to PTR_PARTY_ARRAY (party.front()) on every command;
 	// that reset is removed. We save the real selection at the loop boundary
@@ -2109,7 +2104,7 @@ void PoolradEngine::dispatchPlayerCommand() {
 		if (g_events)
 			g_events->postEclVmMessage(searchAddr, lookFlags);
 
-		// GB13-022 (Req 28.3, DEFECT B): Look advances ONE TURN, charged once.
+		// Look advances one turn, charged once.
 		// The original charged two minutes here (field=1, amount=2); that is
 		// wrong - Look is a one-shot search, so it uses the same one-turn form
 		// (field=2, amount=1) as the search-move path in this same dispatcher.
@@ -2132,7 +2127,7 @@ void PoolradEngine::dispatchPlayerCommand() {
 			g_events->postEclVmMessage(searchAddr, savedSearchFlag);
 		if (onSearch == VM_YIELD) {
 			// Yield: leave the selection untouched so it survives the resume
-			// (GB13-022 Req 28.4). Flags were already restored above.
+			// Flags were already restored above.
 			_eclFlags.suspended = true;
 			return;
 		}
@@ -2146,7 +2141,7 @@ void PoolradEngine::dispatchPlayerCommand() {
 	if (cmd != Views::InGameView::kCmdMove)
 		return;
 
-	// GB13-022 (Req 28.1/28.2, DEFECT C): reordered exploration phases. The
+	// Exploration phases in the original order. The
 	// original committed the destination coordinates AND charged time BEFORE
 	// running ONMOVE. The corrected order is PREPARE_INTENT -> EXEC_ONMOVE ->
 	// RESOLVE: prepare a prospective destination + leave flag WITHOUT writing
@@ -2327,7 +2322,7 @@ void PoolradEngine::dispatchPlayerCommand() {
 			_eclFlags.suspended = true;
 		else if (!runNewEclDone())
 			return;
-		// GB13-022 (Req 28.4): restore the saved selection (stable-id checked)
+		// Restore the saved selection (stable-id checked)
 		// only after the yielded scripts/transitions completed on this path.
 		restoreSelectionIfPresent(savedSelection);
 		return;
@@ -2337,7 +2332,7 @@ void PoolradEngine::dispatchPlayerCommand() {
 	if (!runNewEclDone())
 		return;
 
-	// GB13-022 (Req 28.4): NEW-ECL transition drained - restore the saved
+	// NEW-ECL transition drained - restore the saved
 	// selection (stable-id checked) at the loop boundary before awaiting input.
 	restoreSelectionIfPresent(savedSelection);
 }

@@ -32,7 +32,7 @@ namespace Views {
 namespace Dialogs {
 
 /**
- * GB13-025 — explicit shop/temple input and session ownership (Requirement 29).
+ * Explicit shop/temple input and session ownership.
  *
  * This is the PURE, view-independent session-ownership model shared by
  * Store/Temple/Treasure. It does not touch g_engine, the treasure pool or any
@@ -192,7 +192,7 @@ public:
 	uint32 dispatchCount() const { return _dispatchCount; }
 	MenuAction lastAction() const { return _lastAction; }
 
-	// --- Stable-id child / transaction tracking (Req 29.4, GB13-009) ---
+	// --- Stable-id child / transaction tracking ---
 
 	void setOwningStage(OwningStage stage) { _owningStage = stage; }
 	OwningStage owningStage() const { return _owningStage; }

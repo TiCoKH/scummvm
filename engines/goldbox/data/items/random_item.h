@@ -26,7 +26,7 @@
 #include "goldbox/data/items/base_items.h"
 #include "goldbox/data/items/character_item.h"
 
-// GB13-032: pure, testable port of the random treasure item generator
+// Pure, testable port of the random treasure item generator
 // (GenerateRandomItem / ITEM_createRandomMagicItem + RandomBonus,
 // poolrad_engine_host_impl.cpp:1970). None of these functions touch g_engine
 // or the global RNG directly: the category roll and the bonus/charge rolls are

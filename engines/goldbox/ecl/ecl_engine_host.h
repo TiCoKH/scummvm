@@ -120,7 +120,7 @@ public:
         }
 
         /**
-         * GB13-003: start INPUT NUMBER asynchronously for the VM_YIELD flow.
+         * Start INPUT NUMBER asynchronously for the VM_YIELD flow.
          *
          * The result address and the digit cap are owned by the pending
          * request. The full unsigned 0..65535 value is carried separately from
@@ -140,7 +140,7 @@ public:
         }
 
         /**
-         * GB13-003: start INPUT STRING asynchronously for the VM_YIELD flow.
+         * Start INPUT STRING asynchronously for the VM_YIELD flow.
          *
          * The result address and the length cap are owned by the pending
          * request; the completed string is written through the bank-aware VM
@@ -154,7 +154,7 @@ public:
         }
 
         /**
-         * GB13-003: start VERTICAL MENU asynchronously for the VM_YIELD flow.
+         * Start VERTICAL MENU asynchronously for the VM_YIELD flow.
          *
          * The result address, prompt and option list are owned by the pending
          * request. Success writes the selected index; cancel/quit write
@@ -170,7 +170,7 @@ public:
         }
 
         /**
-         * GB13-003: start WHO (party-member selection) asynchronously for the
+         * Start WHO (party-member selection) asynchronously for the
          * VM_YIELD flow. WHO selects the current character by stable id; there
          * is no numeric VM destination. Cancel leaves the selection unchanged.
          */
@@ -370,7 +370,7 @@ public:
     virtual VmResult removeNpc() { return VM_OK; }
 
     /**
-     * Remove a specific party member (GB13-006 LOAD CHARACTER bit-7 removal,
+     * Remove a specific party member (LOAD CHARACTER bit-7 removal,
      * 0x0A). The host unlinks @p member from the party using a stable
      * capture-next-before-erase strategy, frees its icon, updates selection +
      * the VM character window and invalidates pending references for the
@@ -552,7 +552,7 @@ public:
      * to the first result address (slotAddr, operand 2) and the party member
      * index to the second (memberAddr, operand 3).
      *
-     * TRACE-GATED (GB13-005): the original routine starts from an uninitialized
+     * TRACE-GATED: the original routine starts from an uninitialized
      * found flag, scans past the 21 memorized slots, and truncates both
      * destination addresses to a byte. Those anomalies are NOT reproduced here;
      * the safe implementation runs a bounded memorized-spell scan via the real

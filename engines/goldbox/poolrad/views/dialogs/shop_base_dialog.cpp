@@ -53,7 +53,7 @@ void debugShopCoins(const Common::String &shopName, const char *phase,
         (unsigned)coins.getTotalWeight());
 }
 
-// Pool overload: the pool balance is 32-bit per denomination (GB13-027), so
+// Pool overload: the pool balance is 32-bit per denomination, so
 // log the wide values directly rather than narrowing through ValuableItems.
 void debugShopCoins(const Common::String &shopName, const char *phase,
         const char *owner, const Goldbox::Runtime::TreasurePool &pool) {
@@ -114,7 +114,7 @@ void ShopBaseDialog::activate() {
     debugShopMoney("activate");
 }
 
-// --- GB13-025 explicit session lifecycle ---
+// --- Explicit session lifecycle ---
 
 void ShopBaseDialog::beginSession(const LocationContext &caller,
         uint16 selectedCharId) {
@@ -585,7 +585,7 @@ void ShopBaseDialog::handleMenuResult(const MenuResultMessage &result) {
         handleKeepSellResult(result);
         return;
     case STAGE_EXIT_CONFIRM: {
-        // GB13-026: duplicate-confirmation guard. A stale result that arrives
+        // Duplicate-confirmation guard. A stale result that arrives
         // after the confirm was already torn down (stage left, menu deleted)
         // must not re-trigger commitExit on a fresh session's pool.
         if (!_exitConfirmMenu)
@@ -963,7 +963,7 @@ void ShopBaseDialog::buildKeepSellModel() {
 }
 
 void ShopBaseDialog::handleKeepSellResult(const MenuResultMessage &result) {
-    // GB13-028: duplicate/reopen guard (mirrors the GB13-026 exit-confirm
+    // Duplicate/reopen guard (mirrors the exit-confirm
     // guard). The valuation was rolled and the gem/jewelry decremented exactly
     // once in appraiseItem; _appraiseValue/_appraiseType hold the captured
     // transaction state. A stale result that arrives after the keep/sell menu

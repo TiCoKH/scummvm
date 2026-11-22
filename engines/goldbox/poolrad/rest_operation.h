@@ -17,7 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4-20250514
  */
 
 #ifndef GOLDBOX_POOLRAD_REST_OPERATION_H
@@ -33,7 +32,7 @@ class PoolradCharacter;
 }
 
 /**
- * Shared camp/spell-book rest operation (GB13-018).
+ * Shared camp/spell-book rest operation.
  *
  * Owns the full resting simulation outside any rendering dialog: requested
  * duration, elapsed counters, per-character preparation timers, the base
