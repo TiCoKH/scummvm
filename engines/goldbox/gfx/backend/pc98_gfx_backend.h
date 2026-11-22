@@ -56,6 +56,8 @@ public:
 	Pic *loadTitlePicture(Data::DaxFileManager &dax, int index) const override;
 	int cellSize() const override { return 16; }
 	const ArtColors &artColors() const override;
+	void fillPicRect(Graphics::ManagedSurface &dst, const Common::Rect &rect,
+		uint8 color) const override;
 
 private:
 	Graphics::FontSJIS *_sjisFont = nullptr;
