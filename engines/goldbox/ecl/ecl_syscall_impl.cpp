@@ -21,7 +21,6 @@
 
 #include "goldbox/ecl/ecl_syscall_impl.h"
 #include "goldbox/engine.h"
-#include "goldbox/poolrad/views/dialogs/dialog.h"
 #include "goldbox/vm_interface.h"
 #include "common/str.h"
 

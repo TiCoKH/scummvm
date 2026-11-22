@@ -105,6 +105,26 @@ public:
     // Effects removed when a creature drops to 0 HP or is put out of play.
     virtual const uint8 *getHpZeroEffects(uint &count) const;
 
+    // Game rules the shared combat and spell code reaches through the handler.
+
+    // UTIL_CheckCloudEffect: the stinking-cloud check for ch's square.
+    virtual void checkCloudEffect(Goldbox::Data::PlayerCharacter &ch,
+            EffectHostBridge *bridge) const = 0;
+    // UTIL_CheckUnaffected: add effectId unless an immunity blocks it; posts
+    // message. Returns true when the effect was applied.
+    virtual bool checkUnaffectedEffect(Goldbox::Data::PlayerCharacter &ch,
+            EffectHostBridge *bridge, Combat::CombatGlobals *combat,
+            uint8 effectId, uint16 duration, uint8 power, bool immediate,
+            bool checkSave, bool saved, const char *message) const = 0;
+    // FxEngine.InflictNonWeaponDamage for spell damage (saveReduction: 1
+    // negates, 2 halves).
+    virtual void inflictSpellDamage(Goldbox::Data::PlayerCharacter &target,
+            uint8 amount, uint8 element, uint8 saveReduction, bool saved,
+            EffectHostBridge *bridge, Combat::CombatGlobals *combat) const = 0;
+    // FxEngine.ReviveDeadCreature. Returns false when it does not fit back.
+    virtual bool reviveCreature(Goldbox::Data::PlayerCharacter &ch, uint8 hp,
+            EffectHostBridge *bridge) const = 0;
+
 protected:
     EffectHandlerBase();
 

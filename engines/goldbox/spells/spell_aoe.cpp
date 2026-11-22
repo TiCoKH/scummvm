@@ -31,7 +31,6 @@
 #include "goldbox/data/effects/effect_handler_base.h"
 #include "goldbox/data/rules/saving_throw.h"
 #include "goldbox/data/spells/spell.h"
-#include "goldbox/poolrad/effect_handler.h"
 
 namespace Goldbox {
 namespace Spells {
@@ -98,8 +97,9 @@ AoEHitResult resolveAoEHitAtTile(Combat::CombatContext &ctx,
         saved = Data::Rules::checkSavingThrow(*adnd, &ctx.globals,
             Data::Effects::g_effectHandler, ctx.params.effectBridge,
             saveCategory, 0);
-    Goldbox::Poolrad::inflictSpellDamage(*target, baseDamage, 12, 2, saved,
-        Data::Effects::g_effectHandler, ctx.params.effectBridge, &ctx.globals);
+    if (Data::Effects::g_effectHandler)
+        Data::Effects::g_effectHandler->inflictSpellDamage(*target, baseDamage,
+            12, 2, saved, ctx.params.effectBridge, &ctx.globals);
 
     if (presenter)
         presenter->renderEffectTile(pos, effectTileId);

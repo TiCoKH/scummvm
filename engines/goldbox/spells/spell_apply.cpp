@@ -27,10 +27,10 @@
 #include "goldbox/combat/combat_turn.h"
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/data/effects/character_effects.h"
+#include "goldbox/data/effects/effect_handler_base.h"
 #include "goldbox/data/effects/effect_runtime.h"
 #include "goldbox/data/effects/effect_system.h"
 #include "goldbox/data/rules/saving_throw.h"
-#include "goldbox/poolrad/effect_handler.h"
 #include "goldbox/spells/spell_duration.h"
 #include "goldbox/vm_interface.h"
 
@@ -116,10 +116,10 @@ SpellCastResult applyOnTargets(const SpellContext &context,
         }
 
         // savingEffect is the original's save reduction: 1 negates, 2 halves.
-        if (baseDamage != 0)
-            Goldbox::Poolrad::inflictSpellDamage(*target, baseDamage,
+        if (baseDamage != 0 && handler)
+            handler->inflictSpellDamage(*target, baseDamage,
                 params.behaviorFlags, static_cast<uint8>(entry.savingEffect),
-                saved, handler, bridge, context.combat);
+                saved, bridge, context.combat);
         if (spellId == static_cast<uint8>(
                     Goldbox::Data::Spells::SP_MI9))
             debug(0, "[SPELL EFFECT] spell=%u target='%s' side=%u damage=%u "
@@ -129,10 +129,10 @@ SpellCastResult applyOnTargets(const SpellContext &context,
                 (int)saved, (unsigned)hpBefore,
                 (unsigned)target->hitPoints.current);
 
-        if (entry.effectId != 0) {
+        if (entry.effectId != 0 && handler) {
             const uint16 duration = computeSpellDuration(spellId,
                 context.casterLevel, context.inCombat);
-            Goldbox::Poolrad::checkUnaffectedEffect(*target, handler, bridge,
+            handler->checkUnaffectedEffect(*target, bridge,
                 context.combat, entry.effectId, duration, effectPower,
                 params.effectImmediate,
                 entry.savingEffect != Goldbox::Data::Spells::DMG_NO_SAVE,

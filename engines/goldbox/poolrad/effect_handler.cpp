@@ -2043,7 +2043,7 @@ static const uint8 kHpZeroEffects[] = {
 // --- FxEngine.ConsiderStinkingCloud ---
 
 void checkCloudEffect(Goldbox::Data::PlayerCharacter &ch,
-                      Goldbox::Data::Effects::EffectHandlerBase *handler,
+                      const Goldbox::Data::Effects::EffectHandlerBase *handler,
                       Goldbox::Data::Effects::EffectHostBridge *bridge) {
     if (!ch.enabled)
         return;
@@ -2321,6 +2321,33 @@ bool EffectHandler::isGroupRadiatingEffect(uint8 rawId, uint8 &range) const {
 const uint8 *EffectHandler::getHpZeroEffects(uint &count) const {
     count = ARRAYSIZE(kHpZeroEffects);
     return kHpZeroEffects;
+}
+
+void EffectHandler::checkCloudEffect(Goldbox::Data::PlayerCharacter &ch,
+        Goldbox::Data::Effects::EffectHostBridge *bridge) const {
+    Poolrad::checkCloudEffect(ch, this, bridge);
+}
+
+bool EffectHandler::checkUnaffectedEffect(Goldbox::Data::PlayerCharacter &ch,
+        Goldbox::Data::Effects::EffectHostBridge *bridge,
+        Goldbox::Combat::CombatGlobals *combat, uint8 effectId,
+        uint16 duration, uint8 power, bool immediate, bool checkSave,
+        bool saved, const char *message) const {
+    return Poolrad::checkUnaffectedEffect(ch, this, bridge, combat, effectId,
+        duration, power, immediate, checkSave, saved, message);
+}
+
+void EffectHandler::inflictSpellDamage(Goldbox::Data::PlayerCharacter &target,
+        uint8 amount, uint8 element, uint8 saveReduction, bool saved,
+        Goldbox::Data::Effects::EffectHostBridge *bridge,
+        Goldbox::Combat::CombatGlobals *combat) const {
+    Poolrad::inflictSpellDamage(target, amount, element, saveReduction, saved,
+        this, bridge, combat);
+}
+
+bool EffectHandler::reviveCreature(Goldbox::Data::PlayerCharacter &ch,
+        uint8 hp, Goldbox::Data::Effects::EffectHostBridge *bridge) const {
+    return Poolrad::reviveCreature(ch, hp, bridge);
 }
 
 void EffectHandler::handleNoop(const Goldbox::Data::Effects::EffectCall &) {
