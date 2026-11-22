@@ -70,9 +70,8 @@ class BattlefieldTilemap {
 public:
     static const int kPlayfieldCols = 50;
     static const int kPlayfieldRows = 25;
-    static const int kIconSize = 24;
-    static const int kSurfaceWidth = kPlayfieldCols * kIconSize;
-    static const int kSurfaceHeight = kPlayfieldRows * kIconSize;
+    /** Terrain icon size: 24 DOS pixels, scaled by the cell size. */
+    static int iconSize();
     static const int kHeaderSize = 7;
     static const int kBufferSize = kHeaderSize + kPlayfieldCols * kPlayfieldRows;
 
@@ -123,6 +122,7 @@ public:
     bool isBuilt() const { return _built; }
 
 private:
+    void ensureSurface();
     Graphics::ManagedSurface _surface;
     bool _built;
 };

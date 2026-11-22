@@ -27,6 +27,7 @@
 #include "goldbox/gfx/battlefield_tilemap.h"
 #include "goldbox/gfx/combat_tile_cache.h"
 #include "goldbox/gfx/combat_renderer.h"
+#include "goldbox/gfx/surface.h"
 #include "common/array.h"
 
 namespace Graphics {
@@ -58,9 +59,10 @@ namespace Dialogs {
  */
 class CombatViewportDialog : public Dialog {
 public:
-    static const int kViewportX = 8;
-    static const int kViewportY = 8;
-    static const int kTileSize  = 24;
+    // Viewport origin and tile size, scaled by the cell size.
+    static int viewportX() { return 8 * ::Goldbox::Shared::Gfx::cellScale(); }
+    static int viewportY() { return 8 * ::Goldbox::Shared::Gfx::cellScale(); }
+    static int tileSize() { return ::Goldbox::Gfx::BattlefieldTilemap::iconSize(); }
 
     CombatViewportDialog();
     ~CombatViewportDialog() override {}
@@ -173,8 +175,8 @@ private:
         TilePos start, TilePos end, bool everyStep = false);
 
     Common::Point fineToPixel(ScreenPos fine) const {
-        return Common::Point(kViewportX + fine.col * (kTileSize / kFinePerTile),
-                             kViewportY + fine.row * (kTileSize / kFinePerTile));
+        return Common::Point(viewportX() + fine.col * (tileSize() / kFinePerTile),
+                             viewportY() + fine.row * (tileSize() / kFinePerTile));
     }
 };
 

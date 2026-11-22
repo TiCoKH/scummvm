@@ -141,8 +141,8 @@ void CombatViewportDialog::drawAimCursor() {
             if (!pos.isVisible(::Goldbox::Combat::CombatViewport::VIEW_COLS,
                                ::Goldbox::Combat::CombatViewport::VIEW_ROWS))
                 continue;
-            cursor->trDraw(&s, kViewportX + pos.column * kTileSize,
-                kViewportY + pos.row * kTileSize,
+            cursor->trDraw(&s, viewportX() + pos.column * tileSize(),
+                viewportY() + pos.row * tileSize(),
                 ::Goldbox::Gfx::Icon::TRANSPARENT_COLOR_INDEX);
         }
     }
@@ -165,9 +165,9 @@ void CombatViewportDialog::drawTerrain() {
         return;
 
     const ::Goldbox::Combat::CombatViewport &vp = _session->getViewport();
-    Common::Rect srcRect = vp.getSourceRect(kTileSize);
+    Common::Rect srcRect = vp.getSourceRect(tileSize());
     Surface s = getSurface();
-    _tilemap.blitTo(&s, Common::Point(kViewportX, kViewportY), srcRect);
+    _tilemap.blitTo(&s, Common::Point(viewportX(), viewportY()), srcRect);
 }
 
 bool CombatViewportDialog::isAttacking(
@@ -230,8 +230,8 @@ void CombatViewportDialog::drawCombatants(
         }
 
         const uint8 slotId = ch->iconData.iconSlotId;
-        int pixX = kViewportX + localCol * kTileSize;
-        int pixY = kViewportY + localRow * kTileSize;
+        int pixX = viewportX() + localCol * tileSize();
+        int pixY = viewportY() + localRow * tileSize();
         ::Goldbox::Gfx::IconManager *iconMgr = VmInterface::getIconManager();
 
         // Draw the frame first so it does not obscure the character sprite.
@@ -467,7 +467,7 @@ void CombatViewportDialog::animateMovingIcon(TilePos start, TilePos end,
         if (pace > 0)
             g_system->delayMillis(pace);
 
-        const Common::Rect cell(px.x, px.y, px.x + kTileSize, px.y + kTileSize);
+        const Common::Rect cell(px.x, px.y, px.x + tileSize(), px.y + tileSize());
         Common::Rect clipped = cell;
         clipped.clip(Common::Rect(0, 0, backup.w, backup.h));
         if (!clipped.isEmpty())
@@ -589,13 +589,13 @@ void CombatViewportDialog::animateDamage(
     const uint8 gameDelay = VmInterface::getGameSpeed();
     const int repeatCount = isMagic ? (int)gameDelay : 0;
 
-    int pixX = kViewportX;
-    int pixY = kViewportY;
+    int pixX = viewportX();
+    int pixY = viewportY();
     if (idx >= 0) {
         const ::Goldbox::Combat::ViewportPos vpos =
             _session->getViewport().getCharacterViewportPosition(table, idx);
-        pixX = kViewportX + vpos.column * kTileSize;
-        pixY = kViewportY + vpos.row    * kTileSize;
+        pixX = viewportX() + vpos.column * tileSize();
+        pixY = viewportY() + vpos.row    * tileSize();
     }
 
     Surface screenSurface = getSurface();
@@ -603,7 +603,7 @@ void CombatViewportDialog::animateDamage(
         static_cast<Graphics::ManagedSurface *>(&screenSurface);
     Graphics::ManagedSurface backup;
     backup.copyFrom(*screen);
-    Common::Rect cell(pixX, pixY, pixX + kTileSize, pixY + kTileSize);
+    Common::Rect cell(pixX, pixY, pixX + tileSize(), pixY + tileSize());
     cell.clip(Common::Rect(0, 0, backup.w, backup.h));
 
     for (int rep = 0; rep <= repeatCount; ++rep) {
@@ -662,8 +662,8 @@ void CombatViewportDialog::showDying(::Goldbox::Data::PlayerCharacter *ch) {
                 col >= ::Goldbox::Combat::CombatViewport::VIEW_COLS ||
                 row >= ::Goldbox::Combat::CombatViewport::VIEW_ROWS)
             continue;
-        pic->trDraw(&s, kViewportX + col * kTileSize,
-                    kViewportY + row * kTileSize,
+        pic->trDraw(&s, viewportX() + col * tileSize(),
+                    viewportY() + row * tileSize(),
                     pic->getTransparentIndex());
     }
 }
