@@ -116,6 +116,9 @@ public:
         // Poolrad-specific behavior is injected via EclEngineHost callbacks
         // (loadGeoBlock/loadWallSet/loadMonster/etc.) in PoolradEngineHostImpl.
         ECL::registerBaselineOpcodeHandlers();
+        if (::Goldbox::g_engine
+                && ::Goldbox::g_engine->getPlatform() == Common::kPlatformAmiga)
+            ECL::registerM68kOpcodeHandlers();
     }
 
     /**

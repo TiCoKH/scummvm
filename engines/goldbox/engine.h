@@ -58,7 +58,8 @@ namespace Runtime { class TreasurePool; }
 namespace Data { namespace Effects { class EffectHandlerBase; } }
 namespace Spells { class SpellCastingService; }
 namespace Combat { struct CombatContext; }
-namespace Gfx { class GfxBackend; }
+namespace Gfx { class GfxBackend; class IconManager; }
+struct RuntimeMapSnapshot;
 class AmigaMusic;
 class AmigaSfx;
 
@@ -541,6 +542,15 @@ public:
 
 	virtual const RuntimeExchange *getRuntimeExchange() const {
 		return nullptr;
+	}
+
+	// Runtime state VmInterface reads; game engines override these.
+	virtual Gfx::IconManager *getIconManager() const { return nullptr; }
+	virtual uint8 getGameSpeed() const { return 1; }
+	virtual void syncViewDirection(uint8 cardinal) {}
+	virtual bool isRuntimeSuspended() const { return false; }
+	virtual bool captureRuntimeMapSnapshot(RuntimeMapSnapshot &snapshot) const {
+		return false;
 	}
 };
 

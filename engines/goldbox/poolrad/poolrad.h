@@ -218,7 +218,7 @@ public:
 	 * Get the global icon manager.
 	 * @return Pointer to the icon manager
 	 */
-	Gfx::IconManager *getIconManager() const { return _iconManager; }
+	Gfx::IconManager *getIconManager() const override { return _iconManager; }
 	Gfx::BattlefieldTilemap &getBattlefield() { return _battlefield; }
 	const Gfx::BattlefieldTilemap &getBattlefield() const { return _battlefield; }
 	EffectHandler *effectsRuntime() { return static_cast<EffectHandler *>(_effectHandler); }
@@ -231,7 +231,7 @@ public:
 	 * (removeLoadedCharacter). Returns nullptr before the runtime is set up.
 	 */
 	PoolradEngineHostImpl *getEclHost() { return _eclHost.get(); }
-	bool captureRuntimeMapSnapshot(::Goldbox::RuntimeMapSnapshot &snapshot) const;
+	bool captureRuntimeMapSnapshot(::Goldbox::RuntimeMapSnapshot &snapshot) const override;
 	ECL::EclVM *getEclVm() { return _eclVm.get(); }
 
 	/** Authoritative location context (TYPE owner). */
@@ -259,7 +259,7 @@ public:
 	bool getActiveMapPosition(uint16 &x, uint16 &y, uint8 &dir) const;
 	// End of the PROGRAM 8 ending: back to the game, the script resumes.
 	void closeWinGame();
-	uint8 getGameSpeed() const;
+	uint8 getGameSpeed() const override;
 	// Leave the PROGRAM 0 party menu and resume the waiting script.
 	void closePartyMenuService();
 	// Class mask of the training hall the party is in (0 = no training).
@@ -342,7 +342,7 @@ public:
 	 * Write cardinal direction to VM memory and trigger viewport redraw.
 	 * Called by InGameView on turn keys (4/6/2) without dispatching ONMOVE.
 	 */
-	void syncViewDirection(uint8 cardinal);
+	void syncViewDirection(uint8 cardinal) override;
 
 	/**
 	 * Execute ECL bytecode from an absolute script VM address.
@@ -412,6 +412,9 @@ public:
 	const RuntimeExchange *getRuntimeExchange() const override;
 	const LegacySharedRuntimeState &getLegacySharedRuntimeState() const {
 		return _legacySharedState;
+	}
+	bool isRuntimeSuspended() const override {
+		return _legacySharedState.boolSuspendFlag;
 	}
 };
 

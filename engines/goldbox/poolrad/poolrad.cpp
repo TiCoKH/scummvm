@@ -376,8 +376,7 @@ bool PoolradEngine::initializeRuntimeSystems() {
 	// Phase 1: initialise ECL VM runtime
 	// 1. Construct VM (memory is owned by VM; no syscall handler yet).
 	_eclVm.reset(new ECL::EclVM(&_eclConfig));
-	// The PC-98 ECL keeps its (Japanese) inline strings as plain text.
-	ECL::setPlainInlineStrings(getPlatform() == Common::kPlatformPC98);
+	ECL::setPlainInlineStrings(getDaxManager().getFormat().plainInlineStrings());
 	// 2. Construct game host (needs a pointer into VM memory).
 	_eclHost.reset(new PoolradEngineHostImpl(this, &_eclVm->getMemory()));
 	// 3. Wire host as the VM's syscall dispatch target.

@@ -40,7 +40,7 @@ class PoolradCharacter;
  * bridge may be nullptr (no message output).
  */
 void checkCloudEffect(Goldbox::Data::PlayerCharacter &ch,
-                      Goldbox::Data::Effects::EffectHandlerBase *handler,
+                      const Goldbox::Data::Effects::EffectHandlerBase *handler,
                       Goldbox::Data::Effects::EffectHostBridge *bridge);
 
 /**
@@ -129,6 +129,20 @@ public:
     const uint8 *getTriggerSet(uint8 setId, uint &count) const override;
     bool isGroupRadiatingEffect(uint8 rawId, uint8 &range) const override;
     const uint8 *getHpZeroEffects(uint &count) const override;
+
+    void checkCloudEffect(Goldbox::Data::PlayerCharacter &ch,
+            Goldbox::Data::Effects::EffectHostBridge *bridge) const override;
+    bool checkUnaffectedEffect(Goldbox::Data::PlayerCharacter &ch,
+            Goldbox::Data::Effects::EffectHostBridge *bridge,
+            Goldbox::Combat::CombatGlobals *combat, uint8 effectId,
+            uint16 duration, uint8 power, bool immediate, bool checkSave,
+            bool saved, const char *message) const override;
+    void inflictSpellDamage(Goldbox::Data::PlayerCharacter &target,
+            uint8 amount, uint8 element, uint8 saveReduction, bool saved,
+            Goldbox::Data::Effects::EffectHostBridge *bridge,
+            Goldbox::Combat::CombatGlobals *combat) const override;
+    bool reviveCreature(Goldbox::Data::PlayerCharacter &ch, uint8 hp,
+            Goldbox::Data::Effects::EffectHostBridge *bridge) const override;
 
 private:
     static void handleNoop(const Goldbox::Data::Effects::EffectCall &call);

@@ -155,8 +155,7 @@ Common::String LoadSaveDialog::slotName(char slotLetter) {
 LoadSaveDialog::LoadSaveDialog(const Common::String &name)
 	: Dialog(name), _mode(kModeLoad), _statusText(), _titleText(VmInterface::getString("loadsave.loadtitle")),
 	  _slotMenu(nullptr) {
-	_pc98 = Poolrad::g_engine && Poolrad::g_engine->getPlatform() == Common::kPlatformPC98
-		&& Poolrad::g_engine->getGfx().hasSjisText();
+	_pc98 = Poolrad::g_engine && Poolrad::g_engine->getGfx().hasSjisText();
 	setBounds(_pc98 ? Window(0, 0, 39, 24) : Window(0, 24, 39, 24));
 	setStatusText(VmInterface::getString("loadsave.loadwhich"));
 	rebuildSlotMenu();

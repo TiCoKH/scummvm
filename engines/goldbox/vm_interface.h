@@ -38,10 +38,6 @@ namespace Gfx {
     class IconManager;
 }
 
-namespace Poolrad {
-	class PoolradEngine;
-}
-
 namespace Combat {
     struct CombatContext;
 }

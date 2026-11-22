@@ -104,6 +104,9 @@ public:
 	/** Names and layout of the original save files. */
 	virtual const SaveFileLayout &saveFileLayout() const;
 
+	/** ECL inline strings are plain text (PC-98) instead of 6-bit packed. */
+	virtual bool plainInlineStrings() const { return false; }
+
 	/**
 	 * Add block ids a DOS file has but this platform shares with another
 	 * block, after a file was loaded into the container.
