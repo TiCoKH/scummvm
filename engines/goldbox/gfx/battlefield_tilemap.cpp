@@ -27,6 +27,7 @@
 #include "goldbox/gfx/combat_tile_cache.h"
 #include "goldbox/gfx/icon_manager.h"
 #include "goldbox/gfx/pic.h"
+#include "goldbox/gfx/surface.h"
 #include "goldbox/core/coords.h"
 
 #include <string.h>
@@ -36,8 +37,17 @@ namespace Gfx {
 
 BattlefieldTilemap::BattlefieldTilemap()
         : _built(false) {
-    _surface.create(kSurfaceWidth, kSurfaceHeight);
-    _surface.clear(::Goldbox::Gfx::combatBackgroundColor());
+}
+
+int BattlefieldTilemap::iconSize() {
+    return 24 * ::Goldbox::Shared::Gfx::cellScale();
+}
+
+void BattlefieldTilemap::ensureSurface() {
+    const int w = kPlayfieldCols * iconSize();
+    const int h = kPlayfieldRows * iconSize();
+    if (_surface.w != w || _surface.h != h)
+        _surface.create(w, h);
 }
 
 BattlefieldTilemap::~BattlefieldTilemap() {
@@ -45,13 +55,14 @@ BattlefieldTilemap::~BattlefieldTilemap() {
 }
 
 void BattlefieldTilemap::clear() {
+    ensureSurface();
     _surface.clear(::Goldbox::Gfx::combatBackgroundColor());
     _built = false;
 }
 
 Common::Rect BattlefieldTilemap::tileToPixelRect(TilePos pos, int w, int h) const {
-    return Common::Rect(pos.col * kIconSize, pos.row * kIconSize,
-                        (pos.col + w) * kIconSize, (pos.row + h) * kIconSize);
+    return Common::Rect(pos.col * iconSize(), pos.row * iconSize(),
+                        (pos.col + w) * iconSize(), (pos.row + h) * iconSize());
 }
 
 Common::Rect BattlefieldTilemap::getActiveAreaRect(
@@ -65,6 +76,7 @@ Common::Rect BattlefieldTilemap::getActiveAreaRect(
 void BattlefieldTilemap::render(const Combat::BattlefieldMap &map,
                                 const CombatTileCache &tileCache,
                                 const Combat::TilePropertyProvider *tileProps) {
+    ensureSurface();
     _surface.clear(::Goldbox::Gfx::combatBackgroundColor());
 
     for (int row = 0; row < kPlayfieldRows; row++) {
@@ -84,8 +96,8 @@ void BattlefieldTilemap::render(const Combat::BattlefieldMap &map,
             if (!pic)
                 continue;
 
-            int pixX = col * kIconSize;
-            int pixY = row * kIconSize;
+            int pixX = col * iconSize();
+            int pixY = row * iconSize();
             pic->trDraw(&_surface, pixX, pixY, 255);
         }
     }
@@ -106,11 +118,11 @@ int BattlefieldTilemap::renderDirtyTiles(Combat::BattlefieldMap &map,
             if (!map.isTileDirty(TilePos((uint8)col, (uint8)row)))
                 continue;
 
-            int pixX = col * kIconSize;
-            int pixY = row * kIconSize;
+            int pixX = col * iconSize();
+            int pixY = row * iconSize();
 
             Common::Rect tileRect(pixX, pixY,
-                                  pixX + kIconSize, pixY + kIconSize);
+                                  pixX + iconSize(), pixY + iconSize());
             _surface.fillRect(tileRect, ::Goldbox::Gfx::combatBackgroundColor());
 
             uint8 raw = map.getRawTile(TilePos((uint8)col, (uint8)row));
@@ -136,6 +148,7 @@ int BattlefieldTilemap::renderDirtyTiles(Combat::BattlefieldMap &map,
 
 void BattlefieldTilemap::render(const Combat::BattlefieldMap &map,
                                 const IconManager &iconMgr) {
+    ensureSurface();
     _surface.clear(::Goldbox::Gfx::combatBackgroundColor());
 
     for (int row = 0; row < kPlayfieldRows; row++) {
@@ -149,8 +162,8 @@ void BattlefieldTilemap::render(const Combat::BattlefieldMap &map,
             if (!pic)
                 continue;
 
-            int pixX = col * kIconSize;
-            int pixY = row * kIconSize;
+            int pixX = col * iconSize();
+            int pixY = row * iconSize();
             pic->trDraw(&_surface, pixX, pixY, 255);
         }
     }
@@ -170,11 +183,11 @@ int BattlefieldTilemap::renderDirtyTiles(Combat::BattlefieldMap &map,
             if (!map.isTileDirty(TilePos((uint8)col, (uint8)row)))
                 continue;
 
-            int pixX = col * kIconSize;
-            int pixY = row * kIconSize;
+            int pixX = col * iconSize();
+            int pixY = row * iconSize();
 
             Common::Rect tileRect(pixX, pixY,
-                                  pixX + kIconSize, pixY + kIconSize);
+                                  pixX + iconSize(), pixY + iconSize());
             _surface.fillRect(tileRect, ::Goldbox::Gfx::combatBackgroundColor());
 
             uint8 raw = map.getRawTile(TilePos((uint8)col, (uint8)row));
