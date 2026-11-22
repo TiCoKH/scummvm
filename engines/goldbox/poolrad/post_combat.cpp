@@ -354,7 +354,7 @@ static void postCombatCreatureCleanup(const PostCombatInput &input,
 // Removes the NPC cut from the pooled money AFTER cleanup. `npcShares` and
 // `total` are BYTE accumulators in the original; the per-denomination cut is a
 // BYTE computed as treasureMoney[i] div total. This byte narrowing is kept
-// explicit (uint8) even though the pool itself is widened (GB13-027), because
+// explicit (uint8) even though the pool itself is widened, because
 // the original truncates the cut to a byte before multiplying by npcShares.
 static void npcTreasureShare(const PostCombatInput &input,
 		PostCombatResult &result) {

@@ -30,7 +30,7 @@ namespace Views {
 namespace Dialogs {
 
 /**
- * GB13-013 — typed item-dialog outcome (Requirement 24).
+ * Typed item-dialog outcome.
  *
  * The original DIALOG_Items returned a single bool (the b_ptr / resultFlag the
  * combat caller looped on). That conflates "dialog closed" with "turn used",
@@ -82,7 +82,7 @@ inline ItemActionResult itemUseResult(bool castSucceeded, bool turnEnded) {
 }
 
 /**
- * Independent restriction gates (Requirement 24.3). The two flags are read from
+ * Independent restriction gates. The two flags are read from
  * authoritative PoR state and never collapsed into one:
  *   - @p noMagic  (G_NoMagicFlag / kVmFieldNoMagicFlag) forbids spell-origin
  *     item use (wands/scrolls/potions cast a spell).

@@ -28,7 +28,7 @@ namespace Goldbox {
 namespace Poolrad {
 
 /**
- * GB13-007 — PROGRAM services, duels and victory flow (Requirement 31).
+ * PROGRAM services, duels and victory flow.
  *
  * This header holds the PURE, headless decision/lifecycle logic that the
  * host-owned PROGRAM dispatch and the CharFightsAlone duel path depend on.
@@ -74,7 +74,7 @@ ProgramService resolveProgramService(uint8 programID);
  *
  * OPEN: the exact SOURCE of the temporary LOAD CHARACTER selection (which VM
  * field / host slot holds the pre-program "real" selection) is trace-gated
- * (GB13-006/GB13-003); the host passes the real pointer it captured, so this
+ * The host passes the real pointer it captured, so this
  * decision is independent of that source.
  */
 struct ProgramDispatchPlan {

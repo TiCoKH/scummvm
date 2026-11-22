@@ -91,7 +91,7 @@ EclLayoutAccess getOpcodeLayout();
 Common::RandomSource &getOpcodeRandom();
 
 /**
- * Run the opcode 0x24 ENCOUNTER post-encounter cleanup tail (GB13-009).
+ * Run the opcode 0x24 ENCOUNTER post-encounter cleanup tail.
  *
  * The three cleanup steps that originally ran at the bottom of the ENCOUNTER
  * handler after the service/combat/shop/temple call returned:

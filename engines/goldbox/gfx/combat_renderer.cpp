@@ -36,15 +36,6 @@ CombatRenderer::~CombatRenderer() {
     delete _cicon;
 }
 
-void CombatRenderer::drawCombatIcon(const IconRenderParams &params,
-                                    Graphics::ManagedSurface *dst) {
-    if (!dst)
-        return;
-
-    // Integration placeholder: indexed icon lookup path is still not wired.
-    (void)params;
-}
-
 void CombatRenderer::drawIcon(const Goldbox::Data::CombatIconData &iconData,
                               IconState state,
                               IconDirection direction,

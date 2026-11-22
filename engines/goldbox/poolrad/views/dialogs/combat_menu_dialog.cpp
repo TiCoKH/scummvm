@@ -58,7 +58,7 @@ void CombatMenuDialog::beginMenu(Goldbox::Data::PlayerCharacter *actor,
     if (!actor || !session)
         return;
 
-    // GB13-014: Effect Set 15 (ES_POISON_CYCLE) is no longer dispatched here.
+    // Effect Set 15 (ES_POISON_CYCLE) is no longer dispatched here.
     // The session is now the single authority for the manual CombatMenu set-15
     // boundary and runs it via reportMenuEntry() BEFORE this menu is built, so
     // the availability flags below already reflect any set-15 state change

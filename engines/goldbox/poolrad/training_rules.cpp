@@ -17,7 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
  */
 
 #include "goldbox/poolrad/training_rules.h"
@@ -263,7 +262,7 @@ bool RosterActions::removeSelectedFromParty(
 	if (!host)
 		return false;
 
-	// Active-party removal via the shared ownership op (GB13-006): stable
+	// Active-party removal via the shared ownership op: stable
 	// capture-next-before-erase, frees the icon slot, updates selection + VM
 	// window, invalidates pending refs - all atomic inside the host.
 	//

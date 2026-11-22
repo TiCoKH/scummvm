@@ -24,7 +24,7 @@
 namespace Goldbox {
 namespace ECL {
 
-// Per-opcode operand roles for the handlers audited under GB13-001 / GB13-008.
+// Per-opcode operand roles for the audited handlers.
 // VALUE operands are evaluated through readVar (GetEclVar semantics); ADDRESS
 // operands stay literal VM addresses via getOpWord; STRING operands are decoded
 // text; VARARGS marks a trailing variable-length group. The classification is
@@ -74,7 +74,7 @@ OperandRole getOperandRole(uint8 opcode, uint8 index) {
 }
 
 // Execution operand counts for the opcodes whose framing was corrected in
-// GB13-001. These mirror the VM_GetOprand(N) count in the original
+// These mirror the VM_GetOprand(N) count in the original
 // EclRob (3), EclEncounter (14) and EclClock (1) routines.
 int getExecutionOperandCount(uint8 opcode) {
     switch (opcode) {

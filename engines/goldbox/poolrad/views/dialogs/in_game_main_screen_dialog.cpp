@@ -149,7 +149,7 @@ void InGameMainScreenDialog::drawWildernessAreaBlock(Surface &s,
 void InGameMainScreenDialog::drawWildernessPositionMarker(Surface &s,
 		int prospectiveOriginX, int prospectiveOriginY, int partyAtlasX,
 		int partyAtlasY) {
-	// GB13-024 (Req 39.4): the marker cell is computed INDEPENDENTLY of the
+	// The marker cell is computed INDEPENDENTLY of the
 	// viewport-origin clamp (WildernessMap::markerCell clamps the origin but
 	// not the party cell), so it drifts toward the window edge at map borders
 	// instead of staying pinned to the centre. Render only; no movement/quest/
@@ -362,7 +362,7 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 
 		// Prospective 5x5 window origin centres the party (col/row 2). The
 		// origin is clamped to x 0..39 / y 0..31 inside buildWindow /
-		// markerCell; the two are computed INDEPENDENTLY (GB13-024 Req 39.1 /
+		// markerCell; the two are computed independently (
 		// 39.4) so the clamp shifts the terrain window without pinning the
 		// marker to the centre at map borders.
 		const int prospectiveOriginX = partyAtlasX - 2;

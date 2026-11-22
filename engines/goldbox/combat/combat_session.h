@@ -44,7 +44,7 @@ struct CombatViewDelegate;
 struct CastSpellViewDelegate;
 
 /**
- * GB13-011 teardown-boundary observer (recording seam).
+ * Teardown-boundary observer (recording seam).
  *
  * The host wires one of these so the battle boundary can unbind presentation
  * and release host monster ownership in the original CombatDoneCleanup /
@@ -120,7 +120,7 @@ public:
     };
 
     /**
-     * GB13-014 — named activation/menu events (Requirement 25).
+     * Named activation/menu events.
      *
      * Each existing effect-dispatch site maps to exactly one event so the
      * session, not the view's widget-content heuristic, is the authority on
@@ -180,7 +180,7 @@ public:
     bool reportMenuEntry(Data::PlayerCharacter *actor, MenuEntryEvent event);
 
     /**
-     * Effect-set dispatch trace counters (GB13-014). Incremented at every
+     * Effect-set dispatch trace counters. Incremented at every
      * session-driven set-7 / set-15 dispatch boundary (turn-start and logical
      * menu entry) regardless of whether an effect runtime is wired, so an
      * event trace can count dispatches against the reference frequency.
@@ -304,7 +304,7 @@ public:
      * Restore character to the saved MoveMenu-entry position/facing on cancel.
      *
      * Movement budget and facing are always restored. Placement at origPos is
-     * attempted THROUGH occupancy rules (GB13-014): if the origin is now
+     * attempted THROUGH occupancy rules: if the origin is now
      * occupied by another combatant the original failure path is followed and
      * the character is NOT teleported onto the occupant. The origin is the one
      * captured once at beginMove and is NOT reset after a bump attack.
@@ -318,7 +318,7 @@ public:
                     TilePos origPos);
 
     /**
-     * Occupancy decision for the move-cancel origin (GB13-014, pure seam).
+     * Occupancy decision for the move-cancel origin (pure).
      *
      * occupant is the 1-based occupancy slot at the saved origin (0 = empty);
      * selfIdx is the cancelling character's 0-based table index. The origin is
@@ -386,7 +386,7 @@ public:
      * True when the VM no-combat-items flag is set
      * (zone1[NO_COMBAT_ITEMS] / kVmGlobalFieldNoItemCombatFlag). Independent of
      * isMagicSuppressed(): this forbids item use entirely, while no-magic only
-     * forbids spell-origin item use. GB13-013 (Requirement 24.3).
+     * forbids spell-origin item use.
      */
     bool areCombatItemsSuppressed() const;
 
@@ -418,7 +418,7 @@ public:
     void acknowledgeRoundEnd(bool continueEncounter);
 
     // -----------------------------------------------------------------------
-    // GB13-011 — explicit per-battle teardown boundary.
+    // Explicit per-battle teardown boundary.
     //
     // These phases are ADDITIVE to the setup()/executeTurn()/
     // acknowledgeRoundEnd() loop above. They port the original battle-cleanup
@@ -437,9 +437,8 @@ public:
     /**
      * Snapshot of the settlement input taken BEFORE anything is torn down.
      *
-     * captureOutcome() fills this; the actual reward/XP settlement pipeline is
-     * GB13-010 (task 17) and consumes this snapshot. GB13-011 only provides the
-     * capture boundary so loot/outcome is read while the roster is still live.
+     * captureOutcome() fills this while the roster is still live; the
+     * reward/XP settlement reads it after teardown.
      */
     struct BattleOutcomeSnapshot {
         bool                                   captured;
@@ -485,8 +484,8 @@ public:
 
     /**
      * Snapshot the settlement input before teardown. Skipped for TD_QUIT (quit
-     * awards nothing). Fills and returns the outcome snapshot; GB13-010 settles
-     * rewards from it. Keeps persistent character state intact — only reads it.
+     * awards nothing). Fills and returns the outcome snapshot the reward
+     * settlement reads. Keeps persistent character state intact — only reads it.
      */
     const BattleOutcomeSnapshot &captureOutcome(TeardownReason reason);
 
@@ -646,14 +645,14 @@ private:
     CombatViewDelegate  *_attackDelegate = nullptr;
     CastSpellViewDelegate *_spellDelegate = nullptr;
 
-    // GB13-011: monotonic battle-generation counter, bumped at beginBattle()
+    // Monotonic battle-generation counter, bumped at beginBattle()
     // and again at detachPresentation(). Stale cross-battle callbacks are the
     // ones whose recorded generation != this value.
     uint32 _battleGeneration = 0;
     BattleTeardownObserver *_teardownObserver = nullptr;
     BattleOutcomeSnapshot   _outcomeSnapshot;
 
-    // GB13-014: effect-set dispatch trace counters (set 7 / set 15), bumped at
+    // Effect-set dispatch trace counters (set 7 / set 15), bumped at
     // every session-driven dispatch boundary so an event trace can verify the
     // reference frequency. Observable via set7DispatchCount/set15DispatchCount.
     uint32 _set7DispatchCount = 0;

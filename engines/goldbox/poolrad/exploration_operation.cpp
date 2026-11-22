@@ -17,7 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
  */
 
 #include "goldbox/poolrad/exploration_operation.h"
@@ -54,7 +53,7 @@ void ExplorationOperation::startMove(Environment &env) {
 	_restoredSelection = false;
 	_lookBegun = false;
 
-	// Save the real selection at the loop boundary (Req 28.4): we restore THIS
+	// Save the real selection at the loop boundary: we restore THIS
 	// character afterwards instead of resetting to the party front. Keyed by a
 	// stable id so a character removed mid-yield is not stale-restored.
 	_savedSelectedId = env.captureSelectedId();
@@ -185,7 +184,7 @@ bool ExplorationOperation::runPrepareIntent(Environment &env) {
 
 // --- EXEC_ONMOVE ------------------------------------------------------------
 //
-// Run ONMOVE BEFORE resolving/committing (Req 28.1). A yield suspends with no
+// Run ONMOVE BEFORE resolving/committing. A yield suspends with no
 // commit. If ONMOVE cancels / opens a menu / starts combat / fires NEW ECL,
 // take the NEW-ECL transition path and do NOT commit the normal move.
 bool ExplorationOperation::runExecOnMove(Environment &env) {
@@ -198,7 +197,7 @@ bool ExplorationOperation::runExecOnMove(Environment &env) {
 	}
 
 	if (r == SCRIPT_NEW_ECL) {
-		// NEW ECL replaces the normal move path (Req 28.2). No premature
+		// NEW ECL replaces the normal move path. No premature
 		// coordinate/time commit; drive the ENGINE_Run transition loop.
 		_tookNewEcl = true;
 		const ScriptResult t = env.runNewEclTransition();
@@ -284,7 +283,7 @@ bool ExplorationOperation::runExecOnSearch(Environment &env) {
 //
 // Restore the saved selected character ONLY after yielded scripts/transitions
 // complete, keyed by stable id so a removed character is not stale-restored
-// (Req 28.4). Temporary search bits survive yields / NEW ECL because the
+// Temporary search bits survive yields / NEW ECL because the
 // restore is keyed by the stable id rather than a raw pointer captured earlier.
 bool ExplorationOperation::runRestore(Environment &env) {
 	if (_savedSelectedId != 0)

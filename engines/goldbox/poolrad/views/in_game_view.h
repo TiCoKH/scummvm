@@ -53,7 +53,7 @@ class SpellBookDialog;
  * Replaces per-state top-level view churn with a single long-lived View
  * whose internal mode switches when GameState changes.  This matches the
  * original engine's single continuous runtime surface with state-dependent
- * drawing (see VM_MAIN_TODO_PICKUP_GUIDE.md § "single InGameView aggregator").
+ * drawing.
  *
  * Architecture guardrails:
  *  - EclVM is owned by PoolradEngine/orchestrator, NOT by this view.
@@ -81,7 +81,7 @@ public:
 		kCmdSearch,
 		kCmdLook,
 		kCmdEncamp,
-		// GB13-023: wilderness directional travel (distinct from the dungeon
+		// Wilderness directional travel (distinct from the dungeon
 		// kCmdMove turn-then-step convention). The compass direction is held
 		// in _travelDir.
 		kCmdWildernessMove,
@@ -142,7 +142,7 @@ private:
 	/** Next command for engine-side map-loop. */
 	InGameCommand _pendingCommand = kCmdNone;
 	/**
-	 * GB13-023: compass travel direction for a queued kCmdWildernessMove. Set
+	 * Compass travel direction for a queued kCmdWildernessMove. Set
 	 * at the single arrow->compass conversion boundary; read by the engine
 	 * wilderness-travel path.
 	 */
@@ -241,7 +241,7 @@ public:
 	uint16 getMapY() const { return _mapY; }
 	/** Get current facing direction (wire format: 0=N,2=E,4=S,6=W). */
 	uint8 getMapDir() const { return _mapDir; }
-	/** GB13-023: compass direction for a queued wilderness travel command. */
+	/** Compass direction for a queued wilderness travel command. */
 	WildernessTravel::Compass getTravelDir() const { return _travelDir; }
 	/** Set map position and direction from VM memory. */
 	void setMapPosition(uint16 x, uint16 y, uint8 wireDir) {

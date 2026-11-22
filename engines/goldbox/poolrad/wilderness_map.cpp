@@ -17,7 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
  */
 
 #include "goldbox/poolrad/wilderness_map.h"
@@ -91,7 +90,7 @@ int WildernessMap::AtlasGridReader::specialAt(int atlasX, int atlasY,
 	return _atlas.specialAt(atlasX, atlasY, icon);
 }
 
-// --- Draw geometry (Req 39.1) ---------------------------------------------
+// --- Draw geometry ---------------------------------------------
 
 bool WildernessMap::clampViewportOrigin(int &originX, int &originY) {
 	bool clamped = false;
@@ -156,7 +155,7 @@ WildernessMap::Window WildernessMap::buildWindow(int originAtlasX,
 	return window;
 }
 
-// --- Marker (Req 39.4) -----------------------------------------------------
+// --- Marker -----------------------------------------------------
 
 WildernessMap::MarkerCell WildernessMap::markerCell(int prospectiveOriginX,
 		int prospectiveOriginY, int partyAtlasX, int partyAtlasY) {
@@ -176,7 +175,7 @@ WildernessMap::MarkerCell WildernessMap::markerCell(int prospectiveOriginX,
 	return marker;
 }
 
-// --- YarashComplete one-time world-state op (Req 39.4) ---------------------
+// --- YarashComplete one-time world-state op ---------------------
 
 bool WildernessMap::shouldRunYarashComplete(WorldState &world) {
 	// Gate: mission == 254 AND the pyramid-left flag is still 0 (closed).

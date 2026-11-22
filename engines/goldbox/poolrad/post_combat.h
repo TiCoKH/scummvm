@@ -30,7 +30,7 @@ namespace Goldbox {
 namespace Poolrad {
 
 /**
- * GB13-010 — post-combat settlement core (pure).
+ * Post-combat settlement core (pure).
  *
  * This module is a deterministic reconstruction of the DOS post-combat
  * pipeline (postcbt.pas): DetermineCombatResults (postcbt.pas:127) →

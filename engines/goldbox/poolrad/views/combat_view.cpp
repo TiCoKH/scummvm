@@ -768,7 +768,7 @@ void CombatView::showCombatMenu(::Goldbox::Data::PlayerCharacter *actor,
     _messageBox->setActor(actor);
     _needsFullRedraw = true;
 
-    // GB13-014: the session reports the logical-entry transition explicitly.
+    // The session reports the logical-entry transition explicitly.
     // A logical entry re-dispatches effect set 15 (before the menu is built,
     // so availability reflects any set-15 change) and rebuilds the menu; a
     // pure redraw does neither. The decision no longer depends on whether the

@@ -92,7 +92,7 @@ public:
 		int16 result = 0;
 		bool success = false;
 
-		// GB13-009 (8.2): the owning operation's RequestKey (id + generation)
+		// The owning operation's RequestKey (id + generation)
 		// so a View->VM/Host completion can be attributed to its owner and a
 		// stale/out-of-generation result discarded. Legacy no-key callers
 		// leave this a zero/"legacy" key (id == 0), which the single-owner
@@ -117,7 +117,7 @@ public:
 	void signalAsync(AsyncTag tag, int16 result = 0, bool success = true);
 	/**
 	 * Signal async completion carrying the owning operation's RequestKey
-	 * (GB13-009, 8.2) so the host can route it to its owner via
+	 * so the host can route it to its owner via
 	 * PendingOperationStack::deliver().
 	 */
 	void signalAsync(AsyncTag tag, const ECL::RequestKey &key, int16 result,

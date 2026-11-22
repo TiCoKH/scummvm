@@ -33,7 +33,7 @@ struct RuntimeMapSnapshot;
 namespace Poolrad {
 
 /**
- * GB13-021 — authoritative location TYPE owner.
+ * Authoritative location TYPE owner.
  *
  * The original conflated the location TYPE (dungeon vs. the three wilderness
  * regions) with the indoor render flag: both were read from the single indoor
@@ -113,7 +113,7 @@ struct LocationContext {
 
 	/**
 	 * Classify the location TYPE from the active script id and the 3D-view
-	 * flag, per NewEclDone (GB13-021 AC 2). The caller starts every on-load
+	 * flag, per NewEclDone. The caller starts every on-load
 	 * entry as Dungeon; only when @p view3dFlag is zero AND @p activeScriptId
 	 * is one of the three wilderness scripts does it become a wilderness kind.
 	 *

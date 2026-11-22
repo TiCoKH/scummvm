@@ -129,7 +129,7 @@ void TreasurePool::addCoinWide(Data::ValuableType type, uint32 amount) {
     // Non-saturating add in the 32-bit domain. A pool balance exceeding the
     // 32-bit range is not reachable from the game's money values; diagnose it
     // rather than silently wrapping (overflow/narrowing edge cases stay OPEN
-    // and trace-gated per GB13-027).
+    // and trace-gated).
     const uint32 before = _coins[type];
     _coins[type] = before + amount;
     if (_coins[type] < before)
@@ -185,7 +185,7 @@ bool TreasurePool::isEmpty() const {
 
 void TreasurePool::syncPool(Common::Serializer &s) {
     // 32-bit per denomination: the widened pool balance round-trips with no
-    // narrowing. See the header TODO(GB13-033) about wiring this into the
+    // narrowing. See the header about wiring this into the
     // native-save schema.
     for (int i = 0; i < Data::VALUABLE_COUNT; ++i)
         s.syncAsUint32LE(_coins[i]);

@@ -30,7 +30,7 @@ namespace Poolrad {
 namespace Data {
 
 /**
- * Round-trip byte-diff classifier for the DOS legacy formats (GB13-034 C).
+ * Round-trip byte-diff classifier for the DOS legacy formats.
  *
  * Classifies each differing byte between an original DOS record and the record
  * ScummVM re-serialized after loading it:
@@ -41,7 +41,7 @@ namespace Data {
  *
  * The classifier is pure (no I/O, no globals) so it is fully headless-testable.
  * REBUILT fields (derived values recomputed on load) that happen to change are
- * caller-specific; the canonical per-character round-trip in GB13-034 loads and
+ * caller-specific; the per-character round-trip loads and
  * immediately re-saves without recalculation, so no data field should be
  * rebuilt - any such change is therefore surfaced as ERRONEOUS and recorded as
  * an OPEN issue rather than silently accepted.

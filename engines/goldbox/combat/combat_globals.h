@@ -138,7 +138,7 @@ struct CombatGlobals {
 
     uint8 attacksLeft;        // COMBAT_ATTACKS_LEFT — attacker's remaining attacks this turn
     /**
-     * GB13-016 — per-activation successful-hit count, indexed by attack slot
+     * Per-activation successful-hit count, indexed by attack slot
      * ([1..2]; [0] unused). Distinct from attacksLeft (remaining attacks) and
      * from attackRollSlots[] (which resolveAttackSequence zeroes on EVERY
      * attack resolution): hitsMade accumulates landed hits across the WHOLE
@@ -204,7 +204,7 @@ struct CombatGlobals {
     void updateSideCount(const Common::Array<Data::PlayerCharacter *> &roster);
 
     /**
-     * GB13-016 — pure rear-claw rake eligibility (Requirement 32.1).
+     * Pure rear-claw rake eligibility.
      *
      * The rake fires only after exactly two SUCCESSFUL initial hits landed
      * this activation (slot-1 hit count), NOT when two attacks merely remain

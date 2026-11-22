@@ -47,7 +47,7 @@ namespace Runtime {
  * Acts as the engine equivalent of PTR_ITEM_LIST + MONEY_POOL_SLOTS globals
  * from the original binary.
  *
- * Width policy (GB13-027):
+ * Width policy:
  *   The original (money.pas / TMoney) stores each pooled denomination as a
  *   signed 32-bit LongInt, while character coin fields are 16-bit Word. We
  *   mirror that: the pool balance is kept in a `uint32` per denomination so
@@ -184,13 +184,7 @@ public:
     /**
      * (De)serialize the pooled money balances. Each denomination is written
      * as a full 32-bit value so the widened pool state round-trips without
-     * truncation (the whole point of GB13-027). Items are NOT handled here;
-     * they are owned/serialized elsewhere.
-     *
-     * TODO(GB13-033): the native-save schema does not yet call this seam
-     * (Engine::syncGame currently writes only a placeholder). When GB13-033
-     * defines the native save schema it must sync the pool through this
-     * 32-bit-wide path and version the schema; do not narrow to Word.
+     * truncation. Items are serialized elsewhere. Do not narrow to Word.
      */
     void syncPool(Common::Serializer &s);
 

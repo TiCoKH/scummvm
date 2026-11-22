@@ -43,7 +43,7 @@ namespace Dialogs {
 
 using PoolradCharacter = Goldbox::Poolrad::Data::PoolradCharacter;
 
-// GB13-029 (Req 36.1): RAW PoR effect ids used at the game layer. These are
+// RAW PoR effect ids used at the game layer. These are
 // the original single-byte .SPC effect ids (see poolrad_effects.h), NOT the
 // generic Effects enum ordinals in effect.h -- the same raw value means a
 // different thing per game, so the temple MUST key off the raw ids directly.
@@ -72,8 +72,7 @@ static const uint8 kTemplePoisonRemoveIds[] = { 55, 22, 15 };
 
 // Raise Dead / Remove Curse / Stone to Flesh keep their existing presence
 // predicates (status / inventory curse flags), which are not raw-effect-id
-// sets; their rule operations are owned by GB13-030 (task 34) and GB13-031
-// (task 35). Their metadata rows below carry only price + the no-raw-id
+// sets. Their metadata rows below carry only price + the no-raw-id
 // predicate marker; apply logic still routes through applyHealEffect.
 
 // Costs match the original DOS binary values. The presence/removal raw-id
@@ -245,7 +244,7 @@ void TempleDialog::handleHealSelectorResult(const MenuResultMessage &result) {
 void TempleDialog::beginHealService(int index) {
     _healSelectedIndex = index;
 
-    // GB13-029 (Req 36.2): open a fresh staged payment plan for this service.
+    // Open a fresh staged payment plan for this service.
     _payment = PaymentPlan();
     _payment.serviceIndex = index;
     _payment.cost = kHealServices[index].cost;
@@ -257,7 +256,7 @@ void TempleDialog::beginHealService(int index) {
         return;
     }
 
-    // GB13-030 (Req 40.1): capture eligibility NOW, before any prompt, and
+    // Capture eligibility NOW, before any prompt, and
     // retain it on the plan. For Raise Dead (6) and Stone to Flesh (8) this
     // pre-prompt eligibility is what applyHealEffect gates the mutation on, so
     // a cast-anyway on a LIVING / NON-STONED target pays and reports cured but
@@ -350,7 +349,7 @@ void TempleDialog::handleNotAffectedResult(const MenuResultMessage &result) {
     }
 }
 
-// GB13-029 (Req 36.2): funding-choice / denomination-normalization stage.
+// Funding-choice / denomination-normalization stage.
 // Pure decision: current-character funds if sufficient, ELSE pooled funds if
 // sufficient, ELSE FUND_NONE. Two insufficient balances are NEVER combined.
 TempleDialog::PaymentPlan::FundingSource TempleDialog::resolveFunding(
@@ -442,7 +441,7 @@ bool TempleDialog::hasCondition(PoolradCharacter *ch, int index) {
     case 0: // Cure Blindness  -- raw-id presence (33)
     case 1: // Cure Disease    -- raw-id presence (any of 31,34,43,44,50,57)
     case 5: { // Neutralize Poison -- raw-id presence (checks 55 only)
-        // GB13-029 (Req 36.1): metadata-driven presence via RAW ids. Present
+        // Metadata-driven presence via RAW ids. Present
         // iff ANY of the service's condition ids is on the character.
         const HealService &svc = kHealServices[index];
         for (uint8 i = 0; i < svc.conditionCount; ++i) {
@@ -457,12 +456,12 @@ bool TempleDialog::hasCondition(PoolradCharacter *ch, int index) {
     case 4: // Cure Critical Wounds
         return ch->hitPoints.current < ch->hitPoints.max;
 
-    case 6: // Raise Dead (presence owned here; apply logic is GB13-030/task 34)
+    case 6: // Raise Dead
         return (ch->healthStatus == Goldbox::Data::S_DEAD) ||
                (ch->healthStatus == Goldbox::Data::S_ANIMATED);
 
-    case 7: // Remove Curse (apply logic is GB13-031/task 35)
-        // GB13-031 (Req 41.1): present iff a raw curse effect 36
+    case 7: // Remove Curse
+        // Present iff a raw curse effect 36
         // (E_POOLRAD_BESTOW_CURSE == 0x24) OR any cursed inventory item is set.
         // The former predicate keyed off E_BESTOW_CURSE (37), the wrong id;
         // the shared RemoveCurseHandler clears raw 36, so presence must match.
@@ -473,7 +472,7 @@ bool TempleDialog::hasCondition(PoolradCharacter *ch, int index) {
         return ch->effects.hasEffect(
             (uint8)Goldbox::Data::Effects::E_POOLRAD_BESTOW_CURSE);
 
-    case 8: // Stone to Flesh (apply logic is GB13-030/task 34)
+    case 8: // Stone to Flesh
         return ch->healthStatus == Goldbox::Data::S_STONED;
 
     default:
@@ -490,7 +489,7 @@ void TempleDialog::applyHealEffect(PoolradCharacter *ch, int index) {
     case 0: // Cure Blindness      -- remove raw 33
     case 1: // Cure Disease        -- remove each PRESENT of 31,34,43,44,50,57
     case 5: // Neutralize Poison   -- remove 55,22,15 IN ORDER
-        // GB13-029 (Req 36.3): metadata-driven removal of RAW ids, in list
+        // Metadata-driven removal of RAW ids, in list
         // order, through the EffectSystem so the original on-remove behavior
         // runs. One instance per present id (removeRawEffectInstance removes
         // the first match). For the disease group a non-present id is simply
@@ -518,16 +517,16 @@ void TempleDialog::applyHealEffect(PoolradCharacter *ch, int index) {
         break;
     }
 
-    case 6: // Raise Dead (GB13-030 / task 34 owns this body)
+    case 6: // Raise Dead
         applyRaiseDead(ch);
         break;
 
-    case 7: // Remove Curse (GB13-031 / task 35 owns this body)
+    case 7: // Remove Curse
         applyRemoveCurse(ch);
         break;
 
     case 8:
-        // Stone to Flesh (GB13-030 / task 34). Req 40.3: change status / HP
+        // Stone to Flesh: change status / HP
         // ONLY if the target was Stoned at request time (captured pre-prompt).
         // A cast-anyway on a non-stoned target pays + reports cured but leaves
         // status, enabled and HP untouched.
@@ -540,7 +539,7 @@ void TempleDialog::applyHealEffect(PoolradCharacter *ch, int index) {
     }
 }
 
-// GB13-030 (Req 40.2): pure Constitution-loss HP arithmetic, mirroring the
+// Pure Constitution-loss HP arithmetic, mirroring the
 // DOS byte math. `newCon` is the ALREADY-lowered current Constitution; the
 // caller has done the -1. The gate con > 13 means only CON 14..18 reduces HP.
 //
@@ -600,13 +599,13 @@ TempleDialog::RaiseDeadResult TempleDialog::computeRaiseDeadResult(
 }
 
 void TempleDialog::applyRaiseDead(PoolradCharacter *ch) {
-    // GB13-030 (Req 40.1): a LIVING target reaching here via cast-anyway must
+    // A LIVING target reaching here via cast-anyway must
     // NOT change any revival stats (no Con/HP/status mutation). Gate on the
     // eligibility captured BEFORE the prompt. Payment + "is cured" still ran.
     if (!_payment.eligibleAtRequest)
         return;
 
-    // Req 40.1/40.2: remove animation (RAW 32 == E_POOLRAD_ANIMATE_DEAD)
+    // Remove animation (RAW 32 == E_POOLRAD_ANIMATE_DEAD)
     // and poison (RAW 55) through the shared EffectSystem removal path so the
     // on-remove behavior runs. These are the ORIGINAL PoR raw .SPC ids, not
     // the generic Effects enum ordinals (E_ANIMATE_DEAD==71 was the wrong id
@@ -626,12 +625,12 @@ void TempleDialog::applyRaiseDead(PoolradCharacter *ch) {
     ch->healthStatus = Goldbox::Data::S_OKAY;
     ch->enabled = true;
 
-    // Req 40.1: reduce CURRENT Constitution ONLY by 1. The base score is NOT
+    // Reduce current Constitution only by 1. The base score is NOT
     // touched (the former base -= 1 was the bug).
     if (ch->abilities.constitution.current > 0)
         ch->abilities.constitution.current -= 1;
 
-    // Req 40.2: HP reduction from the lowered current Constitution. Delegated
+    // HP reduction from the lowered current Constitution. Delegated
     // to the pure helper so the odd DOS byte arithmetic stays unit-testable.
     RaiseDeadResult r = computeRaiseDeadResult(
         ch->abilities.constitution.current, ch->hitPoints.max,
@@ -640,7 +639,7 @@ void TempleDialog::applyRaiseDead(PoolradCharacter *ch) {
 }
 
 void TempleDialog::applyRemoveCurse(PoolradCharacter *ch) {
-    // GB13-031 (Req 41.1/41.2/41.4): run the SHARED one-target Remove Curse
+    // Run the SHARED one-target Remove Curse
     // RULE on the current target, reusing the existing RemoveCurseHandler
     // sequence rather than "remove all curses". The handler removes raw curse
     // effect 36 (E_POOLRAD_BESTOW_CURSE) FIRST and ONLY IF ABSENT clears the FIRST
@@ -651,7 +650,7 @@ void TempleDialog::applyRemoveCurse(PoolradCharacter *ch) {
     // This is a SERVICE-ORIGIN invocation: we build a SpellContext/
     // TargetSelection and call the rule handler directly. We do NOT route
     // through g_spellCasting->castSpell or any SpellsMenu, so NO memorized
-    // spell slot is spent (Req 41.4 -- temple Remove Curse consumes no
+    // spell slot is spent (temple Remove Curse consumes no
     // memorized spell; only the player cast path spends a resource, and that
     // path is untouched). RemoveCurseHandler::execute itself never touches
     // memorized spells.
@@ -686,7 +685,7 @@ void TempleDialog::applyRemoveCurse(PoolradCharacter *ch) {
     Goldbox::Spells::RemoveCurseHandler().execute(ctx, definition, targets);
 }
 
-// GB13-029 (Req 36.3): remove ONE instance of a raw effect id through the
+// Remove ONE instance of a raw effect id through the
 // EffectSystem, replacing the former direct vector erase in
 // removeAllEffectsOfType. removeEffectById fires EFF_REMOVE for immediate
 // effects, calls onEffectsChanged() (recalc of derived stats) and notifies

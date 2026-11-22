@@ -96,7 +96,7 @@ public:
 	// Callers that need this behavior should set the pointer before activating.
 	void setResultFlag(bool *flag) { _resultFlag = flag; }
 
-	// GB13-013: configure the combat Use origin before activate(). The cast
+	// Configure the combat Use origin before activate(). The cast
 	// delegate is the CombatView's CastSpellViewDelegate so a combat item cast
 	// uses the interactive combat targeter (COMBAT_spellTargetSelection). Pass
 	// IUO_EXPLORATION with a null delegate (the default) outside combat.
@@ -106,7 +106,7 @@ public:
 		_castDelegate = castDelegate;
 	}
 
-	// GB13-013: the typed outcome of the session, valid after deactivate().
+	// The typed outcome of the session, valid after deactivate().
 	// Maps per-command semantics so the caller never treats "dialog closed" as
 	// "turn used": IAR_ACTION_CONSUMED only when a Use cast consumed the action.
 	ItemActionResult actionResult() const { return _actionResult; }
@@ -159,14 +159,14 @@ private:
 	bool isCharacterAnimated() const;
 	bool isItemReadied(const Goldbox::Data::Items::CharacterItem *item) const;
 
-	// GB13-013 authoritative restriction reads (kept independent).
+	// Authoritative restriction reads (kept independent).
 	// noMagic: G_NoMagicFlag (kVmFieldNoMagicFlag); noCombatItems:
 	// zone1[NO_COMBAT_ITEMS] (kVmGlobalFieldNoItemCombatFlag). Both default to
 	// allowed (false) outside combat where no combat context exists.
 	bool readNoMagicFlag() const;
 	bool readNoCombatItemsFlag() const;
 
-	// GB13-013 Identify-effect display state read point. The original
+	// Identify-effect display state read point. The original
 	// identifyActive argument reflects a party-wide temporary Identify spell
 	// effect. That effect is not modeled in the data layer yet, so this is the
 	// single documented read site (returns false) rather than a scattered bare

@@ -456,7 +456,7 @@ public:
     }
 };
 
-// GB13-003: sink for the HorizontalInput dialog (INPUT NUMBER / INPUT STRING).
+// Sink for the HorizontalInput dialog (INPUT NUMBER / INPUT STRING).
 // HorizontalInput posts a MenuResult carrying the typed string and the closing
 // keycode (RETURN or ESCAPE). We capture the raw text and keycode; numeric
 // validation and the bank-aware write happen on finalize so an invalid or
@@ -522,7 +522,7 @@ VmResult PoolradEngineHostImpl::startCombat() {
     if (_loadedMonsters.empty())
         return VmResult::VM_OK;
 
-    // GB13-010: arm the exactly-once settlement for THIS battle, so two
+    // Arm the exactly-once settlement for THIS battle, so two
     // consecutive fights each settle once.
     _combatSettled = false;
 
@@ -644,7 +644,7 @@ VmResult PoolradEngineHostImpl::startCombat() {
     params.combatTrigger = (_memory->read8(
         menuCombatStateAddr) != 0);
 
-    // GB13-009 (8.2): new battle setup starts a fresh context. Bump the
+    // New battle setup starts a fresh context. Bump the
     // request generation so a late completion from a prior battle (or the
     // exploration context being suspended) cannot mutate this battle's owner.
     _pendingOps.bumpGeneration();
@@ -735,7 +735,7 @@ VmResult PoolradEngineHostImpl::loadMonster(uint8 monsterId, uint8 count,
     return VmResult::VM_OK;
 }
 
-// GB13-010 — adapter: an engine dice source for the pure settlement core.
+// Adapter: an engine dice source for the pure settlement core.
 // Forwards to the real VM RNG so the live loot-item inclusion uses the same
 // sequence as the rest of combat. Tests drive the core with their own RNG.
 namespace {
@@ -862,11 +862,11 @@ VmResult PoolradEngineHostImpl::clearMonsters() {
         Common::List<Goldbox::Data::PlayerCharacter *> &party =
             _engine->getParty();
 
-        // GB13-011 (Requirement 4.4 / 18.3): the departed combatants ACTUALLY
+        // The departed combatants ACTUALLY
         // leave here, so invalidate any pending target/selection reference for
         // each one BEFORE its pointer dies, so a stale targeting/selection
         // callback cannot act on it. The combatant stable-id source is the
-        // same one GB13-006 uses for party removal: the member's 0-based index
+        // same one party removal uses: the member's 0-based index
         // in the live party list (PartyRemovalResult::departedIndex). Capture
         // each monster's index while it is still linked, then remove.
         for (Data::PoolradCharacter *monster : _loadedMonsters) {
@@ -913,10 +913,10 @@ VmResult PoolradEngineHostImpl::clearMonsters() {
     return VmResult::VM_OK;
 }
 
-// GB13-006: synchronize the VM character window after party membership or
+// Synchronize the VM character window after party membership or
 // selection changed. Keeps kVmGlobalFieldPartyCount and the selected-pc index
 // coherent with the engine party list + engine selection in ONE place, so the
-// bookkeeping is not scattered across dialogs (Requirement 5.3).
+// bookkeeping is not scattered across dialogs.
 void PoolradEngineHostImpl::_syncPartyWindow(
         Goldbox::Data::PlayerCharacter *selection) {
     if (!_engine || !_memory)
@@ -970,8 +970,7 @@ VmResult PoolradEngineHostImpl::addNpc(uint8 monsterId, uint8 morale) {
     // loadMonster: owned inventory (MONITM) and effects (MONSPC) plus the
     // composite icon defaults (MONCHA). resolveEquippedItems() reconstructs the
     // already-equipped item links/derived state WITHOUT replaying equip events,
-    // so GB13-017 ready bonuses are NOT applied twice (same load vs replay
-    // distinction GB13-017 established).
+    // so ready bonuses are not applied twice (load vs replay).
     Data::PoolradCharacter *recruit = new Data::PoolradCharacter();
     if (!loadMonsterTemplate(_engine, monsterId, *recruit)) {
         delete recruit;
@@ -1048,7 +1047,7 @@ bool PoolradEngineHostImpl::removeLoadedCharacter(
         }
     }
 
-    // Requirement 4.4: the member ACTUALLY LEFT, so invalidate any pending
+    // The member actually left, so invalidate any pending
     // target/selection reference for its stable id before the pointer dies.
     invalidatePendingForCharacter(removal.departedIndex);
 
@@ -1232,7 +1231,7 @@ int16 PoolradEngineHostImpl::horizontalMenu(
 }
 
 // ---------------------------------------------------------------------------
-// GB13-003: INPUT NUMBER / INPUT STRING / VERTICAL MENU / WHO
+// INPUT NUMBER / INPUT STRING / VERTICAL MENU / WHO
 // ---------------------------------------------------------------------------
 
 namespace {
@@ -1530,7 +1529,7 @@ VmResult PoolradEngineHostImpl::refreshViewport() {
 }
 
 VmResult PoolradEngineHostImpl::executeProgram(uint8 programID) {
-    // GB13-007 (Requirement 31.1): host-owned PROGRAM dispatch. The ecl/ layer
+    // Host-owned PROGRAM dispatch. The ecl/ layer
     // (handle_0x38_PROGRAM) already evaluated the program id and routes it
     // here through the EclEngineHost contract, so ecl/ stays poolrad-free.
     Poolrad::PoolradEngine *poolEngine =
@@ -1545,7 +1544,7 @@ VmResult PoolradEngineHostImpl::executeProgram(uint8 programID) {
     //
     // OPEN (trace-gated): the SOURCE that holds the pre-program "real"
     // selection separate from a transient LOAD CHARACTER selection
-    // (GB13-006/GB13-003) is not confirmed from the implementation package.
+    // is not confirmed from the implementation package.
     // Here the engine selection IS the real selection, so the plan is a no-op
     // restore in the common case; once the temporary-selection source is
     // wired, pass it as currentSelection and the real pointer as realSelection.
@@ -1903,7 +1902,7 @@ VmResult PoolradEngineHostImpl::spriteOff() {
     return VM_OK;
 }
 
-// GB13-002: present one horizontal hotkey menu synchronously and return the
+// Present one horizontal hotkey menu synchronously and return the
 // selected index (or -1 on break). Shared by the PARLAY menu and each
 // encounter decision-loop iteration. Mirrors the synchronous horizontalMenu()
 // pump; it never writes VM memory itself so a reopened prompt costs no write.
@@ -2357,7 +2356,7 @@ VmResult PoolradEngineHostImpl::advanceClock(uint8 amount) {
 // Scale one character's currency by the retained fraction (100 - percent)%,
 // in the original denomination order (copper..jewelry). Mirrors RobMoney.
 //
-// OPEN (trace-gated, GB13-001): the original uses Turbo Pascal Trunc() on a
+// OPEN (trace-gated): the original uses Turbo Pascal Trunc() on a
 // Real. We compute the retained amount in a wide integer intermediate and
 // truncate toward zero, which matches Trunc for the non-negative Word coin
 // fields, but exact binary real-number rounding is unresolved and not claimed.
@@ -2564,7 +2563,7 @@ VmResult PoolradEngineHostImpl::findSpell(uint8 spellId, uint16 memberAddr,
     // Pascal EclSpell outputs: slot/index value to address1 (slotAddr) and the
     // member index to address2 (memberAddr).
     //
-    // TRACE-GATED (GB13-005): the original begins with an uninitialized found
+    // TRACE-GATED: the original begins with an uninitialized found
     // flag, scans past the 21 memorized slots (slot up to 81) and truncates
     // both destinations to a byte. Those anomalies are OPEN until an executable
     // /caller trace exists; they are NOT reproduced. The implementation below is
@@ -2728,7 +2727,7 @@ bool PoolradEngineHostImpl::isPendingAsyncReady() const {
 }
 
 VmResult PoolradEngineHostImpl::finalizePendingAsync() {
-    // GB13-003: INPUT NUMBER / INPUT STRING.
+    // INPUT NUMBER / INPUT STRING.
     if (_asyncInputPending) {
         AsyncInputResultSink *sink =
             dynamic_cast<AsyncInputResultSink *>(_asyncInputSink);
@@ -2813,7 +2812,7 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
         return VM_OK;
     }
 
-    // GB13-003: VERTICAL MENU.
+    // VERTICAL MENU.
     if (_asyncVertMenuPending) {
         AsyncMenuResultSink *sink =
             dynamic_cast<AsyncMenuResultSink *>(_asyncVertMenuSink);
@@ -2857,7 +2856,7 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
         return VM_OK;
     }
 
-    // GB13-003: WHO (party-member selection by stable identity).
+    // WHO (party-member selection by stable identity).
     if (_asyncWhoPending) {
         AsyncMenuResultSink *sink =
             dynamic_cast<AsyncMenuResultSink *>(_asyncWhoSink);
@@ -3009,7 +3008,7 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
         _asyncShopPending = false;
         _asyncShopWasActivated = false;
 
-        // GB13-009 (8.3): the shop/temple branch of opcode 0x24 returned
+        // The shop/temple branch of opcode 0x24 returned
         // VM_YIELD, so the handler skipped its post-encounter cleanup tail.
         // Run it now, exactly once, before the VM resumes at the recorded PC.
         // The diagnostic uses postEclSyscallMessage (a trace), NOT
@@ -3030,9 +3029,9 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
         bool arenaFought = false;
         uint32 arenaAward = 0;
 
-        // GB13-011: run the explicit battle-teardown boundary BEFORE host
+        // Run the explicit battle-teardown boundary BEFORE host
         // monster ownership is released. The session captures the settlement
-        // input (GB13-010 input) and detaches the spell presenter/targeter and
+        // input and detaches the spell presenter/targeter and
         // delayed callbacks first; clearMonsters() then invalidates each
         // departed combatant's pending references and frees the monsters. This
         // capture -> detach -> invalidate -> free order is the no-use-after-
@@ -3055,7 +3054,7 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
                     : Combat::CombatSession::TD_NORMAL;
             combatView->teardownBattle(reason);
 
-            // GB13-010: run post-combat settlement HERE, after the GB13-011
+            // Run post-combat settlement HERE, after the
             // outcome capture / presentation detach and BEFORE clearMonsters
             // frees the host monster roster, so the settlement reads coins/XP
             // from the still-live monster records. Exactly-once is enforced by
@@ -3082,7 +3081,7 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
 
         clearMonsters();
 
-        // GB13-009 (8.3): the combat branch of opcode 0x24 returned VM_YIELD,
+        // The combat branch of opcode 0x24 returned VM_YIELD,
         // so the handler skipped its post-encounter cleanup tail. Run it now,
         // exactly once, before the VM resumes at the recorded PC. Even on an
         // END_GAME halt the state is reset consistently first.
@@ -3126,7 +3125,7 @@ VmResult PoolradEngineHostImpl::loadScript(uint8 scriptID) {
         return VmResult::VM_ERROR;
     }
 
-    // GB13-009 (8.2): NEW ECL replaces the script context. Bump the request
+    // NEW ECL replaces the script context. Bump the request
     // generation so any completion still in flight for the OLD script is
     // discarded as out-of-generation rather than applied to the new script.
     _pendingOps.bumpGeneration();
@@ -3494,7 +3493,7 @@ void PoolradEngineHostImpl::setDefaultSkyboxColors() {
 // 0x27 TREASURE — Populate global treasure pool with coins and items.
 // ----------------------------------------------------------------------------
 
-// GB13-032: the category roll and bonus/payload fill now live in the pure
+// The category roll and bonus/payload fill now live in the pure
 // item/rules TU (data/items/random_item). The host only provides the RNG by
 // forwarding the generator's injected source to VmInterface::rollDice.
 namespace {
