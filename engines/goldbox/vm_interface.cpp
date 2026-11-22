@@ -19,41 +19,30 @@
  *
  */
 
-#include "goldbox/engine.h"  // for accessing engine methods
+#include "goldbox/engine.h"
 #include "goldbox/vm_interface.h"
-#include "goldbox/gfx/icon_manager.h"
-#include "goldbox/poolrad/poolrad.h"
 
 namespace Goldbox {
 
 Gfx::IconManager *VmInterface::getIconManager() {
-	Poolrad::PoolradEngine *engine = dynamic_cast<Poolrad::PoolradEngine *>(g_engine);
-	return engine ? engine->getIconManager() : nullptr;
+	return g_engine ? g_engine->getIconManager() : nullptr;
 }
 
 uint8 VmInterface::getGameSpeed() {
-	Poolrad::PoolradEngine *engine =
-		dynamic_cast<Poolrad::PoolradEngine *>(g_engine);
-	return engine ? engine->getGameSpeed() : 1;
+	return g_engine ? g_engine->getGameSpeed() : 1;
 }
 
 void VmInterface::syncViewDirection(uint8 cardinal) {
-	Poolrad::PoolradEngine *engine =
-		dynamic_cast<Poolrad::PoolradEngine *>(g_engine);
-	if (engine)
-		engine->syncViewDirection(cardinal);
+	if (g_engine)
+		g_engine->syncViewDirection(cardinal);
 }
 
 bool VmInterface::isRuntimeSuspended() {
-	Poolrad::PoolradEngine *engine =
-		dynamic_cast<Poolrad::PoolradEngine *>(g_engine);
-	return engine ? engine->getLegacySharedRuntimeState().boolSuspendFlag : false;
+	return g_engine ? g_engine->isRuntimeSuspended() : false;
 }
 
 bool VmInterface::captureRuntimeMapSnapshot(RuntimeMapSnapshot &snapshot) {
-	Poolrad::PoolradEngine *engine =
-		dynamic_cast<Poolrad::PoolradEngine *>(g_engine);
-	return engine ? engine->captureRuntimeMapSnapshot(snapshot) : false;
+	return g_engine ? g_engine->captureRuntimeMapSnapshot(snapshot) : false;
 }
 
 } // namespace Goldbox

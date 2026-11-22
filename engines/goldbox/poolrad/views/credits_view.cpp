@@ -155,7 +155,7 @@ void CreditsView::drawPc98() {
 }
 
 void CreditsView::draw() {
-	if (g_engine->getPlatform() == Common::kPlatformPC98 && g_engine->getGfx().hasSjisText()) {
+	if (g_engine->getGfx().hasSjisText()) {
 		drawPc98();
 		delaySeconds(10);
 		return;

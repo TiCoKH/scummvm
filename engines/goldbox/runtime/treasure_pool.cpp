@@ -24,7 +24,6 @@
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/data/items/character_item.h"
 #include "goldbox/data/player_character.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
 
 namespace Goldbox {
 namespace Runtime {

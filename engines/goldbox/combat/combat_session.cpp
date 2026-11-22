@@ -44,7 +44,6 @@ uint8 getOpposingSideMaxReach(const Data::PlayerCharacter *ch,
 #include "goldbox/data/effects/effect_handler_base.h"
 #include "goldbox/data/effects/character_effects.h"
 #include "goldbox/data/effects/effect_system.h"
-#include "goldbox/poolrad/effect_handler.h"
 #include "goldbox/spells/spell_casting.h"
 #include "goldbox/vm_interface.h"
 #include "common/debug.h"
@@ -572,8 +571,9 @@ void CombatSession::processRoundEnd() {
                 Data::Effects::ES_SPELL_POST_PROCESS,
                 *ch->getEffects(), *ch, &_globals);
 
-        Goldbox::Poolrad::checkCloudEffect(*ch,
-            Data::Effects::g_effectHandler, _params.effectBridge);
+        if (Data::Effects::g_effectHandler)
+            Data::Effects::g_effectHandler->checkCloudEffect(*ch,
+                _params.effectBridge);
 
         // Dying characters bleed one step per round and die after 9.
         if (ch->healthStatus == Data::S_DYING && ch->combatState) {
@@ -1011,8 +1011,9 @@ bool CombatSession::applyMoveStep(Data::PlayerCharacter *ch, uint8 direction,
         uint8 dstTile = 0;
         _context->getGroundInfo(ch, 0xFF, &dummyOccupant, &dstTile);
         if (dstTile == Combat::CloudEffectManager::kTileCloud)
-            Goldbox::Poolrad::checkCloudEffect(*ch,
-                Data::Effects::g_effectHandler, _params.effectBridge);
+            if (Data::Effects::g_effectHandler)
+                Data::Effects::g_effectHandler->checkCloudEffect(*ch,
+                    _params.effectBridge);
     }
 
     // Preserve remaining movement unless the character became disabled

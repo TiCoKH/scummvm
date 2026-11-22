@@ -107,12 +107,6 @@ static uint8 getLegacyRandomByte(uint16 maxRaw) {
     return static_cast<uint8>(getOpcodeRandom().getRandomNumber(inclusiveUpper));
 }
 
-static bool useM68kWriteMemSemantics() {
-    if (!Goldbox::g_engine)
-        return false;
-    return Goldbox::g_engine->getPlatform() == Common::kPlatformAmiga;
-}
-
 static bool hasEffectInParty(uint8 effectId) {
     Common::List<Data::PlayerCharacter *> *party = VmInterface::getParty();
     if (!party)
@@ -314,12 +308,6 @@ static int handle_0x09_SAVE(EclVM &vm, AddressSpace &mem,
     vm.getOperand(2);
     const uint16 addr = vm.getOpWord(2);
 
-    if (useM68kWriteMemSemantics()) {
-        // m68k INSTR_WriteMem: always numeric, no string branch.
-        vm.writeVmMemory(addr, vm.readVar(1), syscalls);
-        return VM_OK;
-    }
-
     // x86 Inst_WRITE_MEM:
     // - type < 0x80: numeric write using low byte of operand value
     // - type >= 0x80: write decoded string operand to destination
@@ -329,6 +317,15 @@ static int handle_0x09_SAVE(EclVM &vm, AddressSpace &mem,
     } else {
         writeLegacyStringVar(mem, addr, vm.readString(1));
     }
+    return VM_OK;
+}
+
+// m68k INSTR_WriteMem: always numeric, no string branch.
+static int handle_0x09_SAVE_M68K(EclVM &vm, AddressSpace &mem,
+        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
+    (void)mem; (void)nextPc; (void)callStack;
+    vm.getOperand(2);
+    vm.writeVmMemory(vm.getOpWord(2), vm.readVar(1), syscalls);
     return VM_OK;
 }
 
@@ -2181,6 +2178,10 @@ void registerBaselineOpcodeHandlers() {
     registerOpcodeHandler(0x4A, handle_0x4A_UNKNOWN);
     registerOpcodeHandler(0x4B, handle_0x4B_UNKNOWN);
     registerOpcodeHandler(0x4C, handle_0x4C_PICTURE2);
+}
+
+void registerM68kOpcodeHandlers() {
+    registerOpcodeHandler(0x09, handle_0x09_SAVE_M68K);
 }
 
 OpcodeHandler getOpcodeHandler(uint8 opcode) {

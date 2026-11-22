@@ -75,6 +75,12 @@ void setOpcodeLayout(const Goldbox::VmLayout &vmLayout,
 void registerBaselineOpcodeHandlers();
 
 /**
+ * Override the baseline handlers that the m68k (Amiga) interpreter runs
+ * differently. Call after registerBaselineOpcodeHandlers().
+ */
+void registerM68kOpcodeHandlers();
+
+/**
  * Get handler for an opcode.
  */
 OpcodeHandler getOpcodeHandler(uint8 opcode);
