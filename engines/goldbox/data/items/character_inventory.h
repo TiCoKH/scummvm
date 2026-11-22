@@ -52,8 +52,9 @@ public:
             const RecordLayout &layout = RecordLayout::dos());
 
     /// Loads inventory items from a stream (e.g., DAX block data).
-    /// Parses consecutive 63-byte records until stream end.
-    void loadFromStream(Common::SeekableReadStream &stream,
+    /// Parses consecutive 63-byte records until stream end. Returns false
+    /// when the size is not a whole number of records or a read failed.
+    bool loadFromStream(Common::SeekableReadStream &stream,
             const RecordLayout &layout = RecordLayout::dos());
 
     /// Writes back in the same layout (optional).

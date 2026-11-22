@@ -100,7 +100,14 @@ AddressSpace::AddressSpace(const GameConfig *config) {
         }
 
         _memory.setDebugRange(bankId, firstAddr, lastAddr);
+        if (bankId == kVmBankEcl)
+            _scriptBankEnd = static_cast<uint32>(lastAddr) + 1;
     }
+    _scriptEnd = _scriptBankEnd;
+}
+
+void AddressSpace::setScriptEnd(uint32 end) {
+    _scriptEnd = MIN<uint32>(end, _scriptBankEnd);
 }
 
 uint8 AddressSpace::read8(uint16 addr) const {

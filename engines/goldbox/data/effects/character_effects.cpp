@@ -28,16 +28,17 @@ namespace Goldbox {
 namespace Data {
 namespace Effects {
 
-void CharacterEffects::loadFromStream(Common::SeekableReadStream &f,
+bool CharacterEffects::loadFromStream(Common::SeekableReadStream &f,
         const RecordLayout &layout) {
     _effects.clear();
 
     const int32 fileSize = f.size();
     if (fileSize <= 0)
-        return;
+        return fileSize == 0;
 
     const int nodeSize = Effect::recordSize(layout);
-    if (fileSize % nodeSize != 0) {
+    const bool complete = fileSize % nodeSize == 0;
+    if (!complete) {
         warning("CharacterEffects::loadFromStream: size %d not multiple of %d",
             fileSize, nodeSize);
     }
@@ -46,8 +47,11 @@ void CharacterEffects::loadFromStream(Common::SeekableReadStream &f,
     for (int i = 0; i < count; ++i) {
         Effect e;
         e.load(f, layout);
+        if (f.err() || f.eos())
+            return false;
         _effects.push_back(e);
     }
+    return complete;
 }
 
 bool CharacterEffects::load(const Common::String &filename,

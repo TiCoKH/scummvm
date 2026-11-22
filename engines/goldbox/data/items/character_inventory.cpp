@@ -28,7 +28,7 @@ namespace Goldbox {
 namespace Data {
 namespace Items {
 
-void CharacterInventory::loadFromStream(Common::SeekableReadStream &s,
+bool CharacterInventory::loadFromStream(Common::SeekableReadStream &s,
         const RecordLayout &layout) {
     clear();
 
@@ -36,7 +36,8 @@ void CharacterInventory::loadFromStream(Common::SeekableReadStream &s,
     const int recSize = layout.alignWords ? 65 : 63;
     const int total = s.size();
 
-    if ((total % recSize) != 0) {
+    bool complete = (total % recSize) == 0;
+    if (!complete) {
         debug(4, "CharacterInventory::loadFromStream: size=%d not multiple of recSize=%d",
               total, recSize);
     }
@@ -71,6 +72,7 @@ void CharacterInventory::loadFromStream(Common::SeekableReadStream &s,
 
     debug(4, "CharacterInventory::loadFromStream: loaded %u items",
           (unsigned)_items.size());
+    return complete && !s.err();
 }
 
 bool CharacterInventory::load(const Common::String &filename,

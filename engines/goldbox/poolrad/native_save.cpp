@@ -443,6 +443,7 @@ void commit(LoadedState &in, PoolradEngine &engine) {
 	ECL::AddressSpace *mem = engine.getEclMemory();
 	if (mem && in.vmImage && in.vmImageLength == ECL::AddressSpace::MEMORY_SIZE) {
 		mem->loadBytes(0, Common::Span<const uint8>(in.vmImage, in.vmImageLength));
+		mem->resetScriptEnd();
 	}
 
 	// --- Apply location + RNG. ---

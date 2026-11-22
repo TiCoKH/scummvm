@@ -38,6 +38,43 @@ namespace Rules = Goldbox::Data::Rules;
 // Base class index of the magic-user (stats.classes).
 static const uint8 kMagicUserBaseClass = 5;
 
+// Race and Strength training limits (ovr17 +2A75). Pool has none for
+// magic-users; only the exact limit levels stop training.
+static bool raceLimited(const PoolradCharacter *member, uint8 baseClass,
+		uint8 level) {
+	const uint8 str = member->abilities.strength.current;
+	const bool fighter = baseClass == Goldbox::Data::C_FIGHTER;
+	switch (member->race) {
+	case Goldbox::Data::R_DWARF:
+		return fighter && ((level == 8 && str == 17) || (level == 7 && str < 17));
+	case Goldbox::Data::R_ELF:
+		return fighter && (level == 7 || (level == 6 && str == 17) ||
+			(level == 5 && str < 17));
+	case Goldbox::Data::R_GNOME:
+		return fighter && (level == 6 || (level == 5 && str < 18));
+	case Goldbox::Data::R_HALF_ELF:
+		if (baseClass == Goldbox::Data::C_CLERIC)
+			return level == 5;
+		return fighter && (level == 8 || (level == 7 && str == 17) ||
+			(level == 6 && str < 17));
+	case Goldbox::Data::R_HALFLING:
+		return fighter && (level == 6 || (level == 5 && str == 17) ||
+			(level == 4 && str < 17));
+	default:
+		return false;
+	}
+}
+
+// Constitution adjustment: the table figure per class held, plus +1 over 16
+// and +1 more over 17 for a single-class fighter.
+static int conHpAdjustment(const PoolradCharacter *member, uint8 heldCount) {
+	const uint8 con = member->abilities.constitution.current;
+	int adj = Rules::conHPModifier(con) * heldCount;
+	if (member->classType == Goldbox::Data::C_FIGHTER)
+		adj += (con > 16 ? 1 : 0) + (con > 17 ? 1 : 0);
+	return adj;
+}
+
 TrainingRules::TrainingRules()
 	: _member(nullptr), _phase(PHASE_IDLE), _trainMask(0), _free(false),
 	  _mageLevelBefore(0), _lastHpGain(0) {
@@ -69,7 +106,8 @@ uint8 TrainingRules::readyClasses(const PoolradCharacter *member,
 		const uint8 lv = lvls[k];
 		if (lv == 0)
 			continue;
-		// The rules table ends a class's progression at its race limit.
+		if (raceLimited(member, k, lv))
+			continue;
 		const int32 need = Rules::xpForClassAtLevel(k, lv);
 		if (need <= 0 || static_cast<uint32>(need) > xp)
 			continue;
@@ -158,9 +196,10 @@ void TrainingRules::applyLevelUp(TrainingRules::RngSource &rng) {
 		}
 	}
 
-	const uint8 held = _member->countActiveBaseClasses();
-	_lastHpGain = computeHpGain(rng, _trainMask,
-		_member->abilities.constitution.current, held);
+	uint8 rolledGain = 0;
+	_lastHpGain = computeHpGain(rng, _member, _trainMask, rolledGain);
+	_member->hitPointsRolled = static_cast<uint8>(
+		MIN<int>(_member->hitPointsRolled + rolledGain, 0xFF));
 
 	// Existing damage stays: current HP rises with the maximum.
 	const uint8 prevMax = _member->hitPoints.max;
@@ -175,9 +214,13 @@ void TrainingRules::applyLevelUp(TrainingRules::RngSource &rng) {
 }
 
 uint8 TrainingRules::computeHpGain(TrainingRules::RngSource &rng,
-		uint8 trainMask, uint8 constitution, uint8 activeClassCount) {
-	if (activeClassCount == 0)
-		activeClassCount = 1;
+		const PoolradCharacter *member, uint8 trainMask, uint8 &rolledGain) {
+	rolledGain = 0;
+	if (!member)
+		return 0;
+	uint8 held = member->countActiveBaseClasses();
+	if (held == 0)
+		held = 1;
 
 	int rolled = 0;
 	for (uint8 k = 0; k < BASE_CLASS_NUM; ++k) {
@@ -186,12 +229,11 @@ uint8 TrainingRules::computeHpGain(TrainingRules::RngSource &rng,
 		const Goldbox::Data::DiceRoll &hpDice = Rules::getHPRoll(k);
 		if (hpDice.diceNum == 0 || hpDice.diceSides == 0)
 			continue;
-		rolled += MAX<int>(rng.rollDice(hpDice.diceNum, hpDice.diceSides),
-			hpDice.diceNum);
+		rolled += rng.rollDice(hpDice.diceNum, hpDice.diceSides);
 	}
 
-	int gain = (rolled + Rules::conHPModifier(constitution)) /
-		activeClassCount;
+	rolledGain = static_cast<uint8>(CLIP<int>(rolled / held, 1, 0xFF));
+	const int gain = (rolled + conHpAdjustment(member, held)) / held;
 	return static_cast<uint8>(CLIP<int>(gain, 1, 0xFF));
 }
 

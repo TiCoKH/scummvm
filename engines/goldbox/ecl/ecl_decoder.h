@@ -67,8 +67,10 @@ bool plainInlineStrings();
  * The address after an inline string operand.
  * @param pos The address after the tag and the byte after it (lo)
  * @param lo The byte after the tag (packed size, or the first character)
+ * @param overrun Set when the string runs past the loaded script's end
  */
-uint16 inlineStringEnd(const AddressSpace &memory, uint16 pos, uint8 lo);
+uint16 inlineStringEnd(const AddressSpace &memory, uint16 pos, uint8 lo,
+        bool *overrun = nullptr);
 
 /** The text of an inline string operand (pos and lo as for inlineStringEnd). */
 Common::String readInlineString(const AddressSpace &memory, uint16 pos, uint8 lo);

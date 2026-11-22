@@ -1038,7 +1038,8 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		// Character files use the platform's record layout.
 		Data::PoolradCharacter *pc = new Data::PoolradCharacter();
 		pc->load(*charStream, records);
-		const bool charFailed = charStream->err();
+		// A short file reads past its end without an I/O error.
+		const bool charFailed = charStream->err() || charStream->eos();
 		delete charStream;
 		if (charFailed) {
 			delete pc;
@@ -1053,8 +1054,15 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		const bool itmLoaded = Data::openLegacyCompanionStream(
 			Data::legacyDir(savePath, files.partyItemDir), base, slot,
 			files.itemExt, lowerExt(files.itemExt), itmResolvedPath, itmStream);
+		// .ITM/.SPC are optional, but one that exists must parse whole.
+		bool companionFailed = false;
 		if (itmLoaded && itmStream) {
-			pc->inventory.loadFromStream(*itmStream, records);
+			if (!pc->inventory.loadFromStream(*itmStream, records)) {
+				companionFailed = true;
+				if (!missingFiles.empty())
+					missingFiles += ", ";
+				missingFiles += itmResolvedPath.baseName();
+			}
 			delete itmStream;
 			itmStream = nullptr;
 			pc->resolveEquippedItems();
@@ -1066,9 +1074,18 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 			Data::legacyDir(savePath, files.partyEffectDir), base, slot,
 			files.effectExt, lowerExt(files.effectExt), spcResolvedPath, spcStream);
 		if (spcLoaded && spcStream) {
-			pc->effects.loadFromStream(*spcStream, records);
+			if (!pc->effects.loadFromStream(*spcStream, records)) {
+				companionFailed = true;
+				if (!missingFiles.empty())
+					missingFiles += ", ";
+				missingFiles += spcResolvedPath.baseName();
+			}
 			delete spcStream;
 			spcStream = nullptr;
+		}
+		if (companionFailed) {
+			delete pc;
+			continue;
 		}
 
 		debug(2, "PoolradEngine::loadGameSlotX86 companion files for %s: ITM=%s (%u items) SPC=%s (%u effects)",
@@ -1387,6 +1404,12 @@ bool PoolradEngine::tick() {
 					if (finalizeResult == VM_HALTED)
 						enterCampAfterOnRest();
 				}
+				if (_wildernessMove.pending) {
+					if (finalizeResult == VM_HALTED)
+						continueWildernessMove();
+					else
+						_wildernessMove = WildernessMoveState();
+				}
 			}
 		}
 		if (readyToResume) {
@@ -1398,6 +1421,11 @@ bool PoolradEngine::tick() {
 			} else if (_campEntryPending) {
 				_campEntryPending = false;
 				enterCampAfterOnRest();
+			} else if (_wildernessMove.pending) {
+				if (resume == VM_ERROR)
+					_wildernessMove = WildernessMoveState();
+				else
+					continueWildernessMove();
 			} else if (_mapRuntimeReady
 					&& (_eclVm->eclReady || _newEclPhase != kNewEclIdle))
 				runNewEclDone();
@@ -1552,6 +1580,7 @@ void PoolradEngine::initializeMapRuntimeForState(GameState state) {
 	_mapRuntimeReady = false;
 	_newEclPhase = kNewEclIdle;
 	_campEntryPending = false;
+	_wildernessMove = WildernessMoveState();
 
 	// Clear menu row 24 immediately (visible before message dispatch).
 	Graphics::Screen *screen = getScreen();
@@ -2022,46 +2051,16 @@ void PoolradEngine::dispatchPlayerCommand() {
 		}
 
 		// The step script runs first; it may stop the step (movement block
-		// 0xFF) or leave the area.
-		const VmResult onMove = runEclEntryPoint(ECL::kEclRuntimeOnMoveEntry);
-		if (onMove == VM_YIELD) {
+		// 0xFF) or leave the area. A yielded script finishes the step from
+		// tick() once it completes.
+		_wildernessMove.pending = true;
+		_wildernessMove.dir = inGameView->getTravelDir();
+		_wildernessMove.selection = savedSelection;
+		if (runEclEntryPoint(ECL::kEclRuntimeOnMoveEntry) == VM_YIELD) {
 			_eclFlags.suspended = true;
 			return;
 		}
-		if (_eclVm->eclReady) {
-			if (runNewEclDone())
-				restoreSelectionIfPresent(savedSelection);
-			return;
-		}
-
-		HostWildernessEnvironment wildEnv(mem, layout, kPoolradClockAddrs,
-			_party, effectsRuntime(), getGameState(), _location,
-			_wildernessAtlas);
-		const uint16 blockAddr =
-			layout.vmGlobalField(kVmGlobalFieldMovementBlock).vmAddr;
-		if (mem.read8(blockAddr) < 0xFF) {
-			WildernessTravel travel;
-			travel.step(wildEnv, inGameView->getTravelDir());
-		}
-		mem.write8(blockAddr, 0);
-
-		// Sync the committed wilderness position back to the view. No step
-		// sound: MovePartyWilderness plays none.
-		const uint16 wx = mem.read8(layout.vmField(kVmFieldWildernessX).vmAddr);
-		const uint16 wy = mem.read8(layout.vmField(kVmFieldWildernessY).vmAddr);
-		inGameView->setMapPosition(wx, wy, inGameView->getMapDir());
-
-		if (wildEnv.transitionsDue()) {
-			const VmResult onSearch =
-				runEclEntryPoint(ECL::kEclRuntimeOnSearchEntry);
-			if (onSearch == VM_YIELD) {
-				_eclFlags.suspended = true;
-				return;
-			}
-			if (!runNewEclDone())
-				return;
-		}
-		restoreSelectionIfPresent(savedSelection);
+		continueWildernessMove();
 		return;
 	}
 
@@ -2340,6 +2339,58 @@ void PoolradEngine::dispatchPlayerCommand() {
 
 	// GB13-022 (Req 28.4): NEW-ECL transition drained - restore the saved
 	// selection (stable-id checked) at the loop boundary before awaiting input.
+	restoreSelectionIfPresent(savedSelection);
+}
+
+void PoolradEngine::continueWildernessMove() {
+	if (!_wildernessMove.pending || !_eclVm)
+		return;
+	_wildernessMove.pending = false;
+	::Goldbox::Data::PlayerCharacter *const savedSelection =
+		_wildernessMove.selection;
+	_wildernessMove.selection = nullptr;
+
+	if (_eclVm->eclReady) {
+		if (runNewEclDone())
+			restoreSelectionIfPresent(savedSelection);
+		return;
+	}
+
+	Views::InGameView *inGameView = getInGameView();
+	if (!inGameView || !_location.isWilderness()) {
+		restoreSelectionIfPresent(savedSelection);
+		return;
+	}
+
+	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::AddressSpace &mem = _eclVm->getMemory();
+	HostWildernessEnvironment wildEnv(mem, layout, kPoolradClockAddrs,
+		_party, effectsRuntime(), getGameState(), _location,
+		_wildernessAtlas);
+	const uint16 blockAddr =
+		layout.vmGlobalField(kVmGlobalFieldMovementBlock).vmAddr;
+	if (mem.read8(blockAddr) < 0xFF) {
+		WildernessTravel travel;
+		travel.step(wildEnv, _wildernessMove.dir);
+	}
+	mem.write8(blockAddr, 0);
+
+	// Sync the committed wilderness position back to the view. No step
+	// sound: MovePartyWilderness plays none.
+	const uint16 wx = mem.read8(layout.vmField(kVmFieldWildernessX).vmAddr);
+	const uint16 wy = mem.read8(layout.vmField(kVmFieldWildernessY).vmAddr);
+	inGameView->setMapPosition(wx, wy, inGameView->getMapDir());
+
+	if (wildEnv.transitionsDue()) {
+		const VmResult onSearch =
+			runEclEntryPoint(ECL::kEclRuntimeOnSearchEntry);
+		if (onSearch == VM_YIELD) {
+			_eclFlags.suspended = true;
+			return;
+		}
+		if (!runNewEclDone())
+			return;
+	}
 	restoreSelectionIfPresent(savedSelection);
 }
 

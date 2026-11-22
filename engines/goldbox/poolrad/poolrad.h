@@ -38,6 +38,7 @@
 #include "goldbox/poolrad/location_context.h"
 #include "goldbox/poolrad/rest_operation.h"
 #include "goldbox/poolrad/wilderness_atlas.h"
+#include "goldbox/poolrad/wilderness_travel.h"
 #include "goldbox/data/daxblock.h"
 #include "common/ptr.h"
 //#include "goldbox/poolrad/data/character.h"
@@ -121,6 +122,13 @@ private:
 	NewEclPhase                                _newEclPhase = kNewEclIdle;
 	// ONREST yielded on Encamp; open camp once it completes.
 	bool                                       _campEntryPending = false;
+	// Wilderness step whose ONMOVE yielded; finished once it completes.
+	struct WildernessMoveState {
+		bool pending = false;
+		WildernessTravel::Compass dir = WildernessTravel::Compass();
+		::Goldbox::Data::PlayerCharacter *selection = nullptr;
+	};
+	WildernessMoveState                        _wildernessMove;
 
 	/**
 	 * Shared engine/VM runtime state (legacy globals mirror).
@@ -169,6 +177,8 @@ private:
 	VmResult runEclEntryPoint(ECL::EclRuntimeFieldId entryField,
 			uint32 maxSteps = 1000000);
 	void dispatchPlayerCommand();
+	// MovePartyWilderness tail after ONMOVE: the step, then ONSEARCH.
+	void continueWildernessMove();
 	// EclVm.EnterCamp tail after ONREST: open CampMainMenu.
 	void enterCampAfterOnRest();
 	// EclVm.EnterCamp tail after CampMainMenu: map view, ONRESTINTR if the

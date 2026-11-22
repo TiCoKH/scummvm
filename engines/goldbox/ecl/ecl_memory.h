@@ -107,8 +107,17 @@ public:
      */
     Common::String dumpRegion(uint16 startAddr, uint16 length) const;
 
+    /** Exclusive end of the loaded script; inline operands must not cross it. */
+    uint32 scriptEnd() const { return _scriptEnd; }
+    /** Set the loaded script's end, clamped to the script bank. */
+    void setScriptEnd(uint32 end);
+    /** Bound scripts by the whole script bank (script size unknown). */
+    void resetScriptEnd() { _scriptEnd = _scriptBankEnd; }
+
 private:
     VmFlatMemory _memory;
+    uint32 _scriptBankEnd = MEMORY_SIZE;
+    uint32 _scriptEnd = MEMORY_SIZE;
 };
 
 } // namespace ECL

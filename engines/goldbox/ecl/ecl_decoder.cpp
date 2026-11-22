@@ -22,6 +22,7 @@
 #include "goldbox/ecl/ecl_decoder.h"
 #include "goldbox/ecl/ecl_memory.h"
 #include "common/array.h"
+#include "common/util.h"
 
 namespace Goldbox {
 namespace ECL {
@@ -102,18 +103,31 @@ bool plainInlineStrings() {
     return g_plainInlineStrings;
 }
 
-uint16 inlineStringEnd(const AddressSpace &memory, uint16 pos, uint8 lo) {
-    if (!g_plainInlineStrings)
+uint16 inlineStringEnd(const AddressSpace &memory, uint16 pos, uint8 lo,
+        bool *overrun) {
+    const uint32 end = memory.scriptEnd();
+    if (overrun)
+        *overrun = false;
+    if (!g_plainInlineStrings) {
+        if (static_cast<uint32>(pos) + lo > end && overrun)
+            *overrun = true;
         return static_cast<uint16>(pos + lo);
+    }
     // lo was the first character; an empty string is the terminator alone.
     if (lo == 0)
         return pos;
-    while (memory.read8(pos++) != 0) {
+    uint32 p = pos;
+    while (p < end) {
+        if (memory.read8(static_cast<uint16>(p++)) == 0)
+            return static_cast<uint16>(p);
     }
-    return pos;
+    if (overrun)
+        *overrun = true;
+    return static_cast<uint16>(p);
 }
 
 Common::String readInlineString(const AddressSpace &memory, uint16 pos, uint8 lo) {
+    const uint32 end = memory.scriptEnd();
     if (g_plainInlineStrings) {
         Common::String text;
         // pos is past the tag and the first character.
@@ -121,18 +135,23 @@ Common::String readInlineString(const AddressSpace &memory, uint16 pos, uint8 lo
                 && g_inlineStringTranslator(static_cast<uint16>(pos - 2), text))
             return text;
         uint8 ch = lo;
+        uint32 p = pos;
         while (ch != 0) {
             text += static_cast<char>(ch);
-            ch = memory.read8(pos++);
+            if (p >= end)
+                break;
+            ch = memory.read8(static_cast<uint16>(p++));
         }
         return text;
     }
     const uint8 maxChars = static_cast<uint8>((static_cast<uint32>(lo) * 4) / 3);
+    const uint32 avail = pos < end ? end - pos : 0;
+    const uint8 size = static_cast<uint8>(MIN<uint32>(lo, avail));
     Common::Array<uint8> packed;
-    packed.resize(lo);
-    for (uint32 b = 0; b < lo; ++b)
-        packed[b] = memory.read8(pos++);
-    return decompress6BitString(packed.data(), lo, maxChars);
+    packed.resize(size);
+    for (uint32 b = 0; b < size; ++b)
+        packed[b] = memory.read8(static_cast<uint16>(pos + b));
+    return decompress6BitString(packed.data(), size, maxChars);
 }
 
 } // namespace ECL
