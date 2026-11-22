@@ -117,7 +117,8 @@ public:
 	uint8 lastHpGain() const { return _lastHpGain; }
 
 	/**
-	 * Classes (as a mask) with the experience for their next level, and the
+	 * Classes (as a mask) with the experience for their next level and no
+	 * race/Strength limit at their current level, and the
 	 * experience the character keeps: one under the level after the next for
 	 * a class that already has that much, else the current experience.
 	 */
@@ -131,11 +132,12 @@ public:
 
 	/**
 	 * HP gained by a level in each class of @p trainMask: the hit dice rolls
-	 * (at least one per die) plus the Constitution adjustment, divided between
-	 * the character's classes, at least 1.
+	 * plus the Constitution adjustment, divided between the classes held, at
+	 * least 1. @p rolledGain gets the dice share added to hitPointsRolled.
 	 */
-	static uint8 computeHpGain(RngSource &rng, uint8 trainMask,
-			uint8 constitution, uint8 activeClassCount);
+	static uint8 computeHpGain(RngSource &rng,
+			const Goldbox::Poolrad::Data::PoolradCharacter *member,
+			uint8 trainMask, uint8 &rolledGain);
 
 private:
 	void applyLevelUp(RngSource &rng);

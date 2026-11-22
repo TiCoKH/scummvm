@@ -35,7 +35,8 @@ class CharacterEffects {
 public:
     bool load(const Common::String &filename,
             const RecordLayout &layout = RecordLayout::dos());
-    void loadFromStream(Common::SeekableReadStream &stream,
+    // False when the size is not a whole number of records or a read failed.
+    bool loadFromStream(Common::SeekableReadStream &stream,
             const RecordLayout &layout = RecordLayout::dos());
     bool save(const Common::String &filename,
             const RecordLayout &layout = RecordLayout::dos()) const;

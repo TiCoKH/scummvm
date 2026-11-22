@@ -147,6 +147,7 @@ DecodeStatus EclVM::loadProgram(Common::Span<const uint8> program, uint8 scriptI
     // This is required so that VM-space string and data pointers embedded in
     // operands (type 0x03 / 0x81) resolve to real bytes at runtime.
     _memory.loadBytes(scriptVmStart, program);
+    _memory.setScriptEnd(static_cast<uint32>(scriptVmStart) + program.size());
 
     // Parse entry points from header.
     if (!parseECLHeader(program)) {
@@ -182,6 +183,7 @@ DecodeStatus EclVM::loadProgramFromMemory(uint8 scriptId) {
     characterInload = false;
 
     syncRuntimePc(scriptVmStart);
+    _memory.resetScriptEnd();
 
     // Parse entry points from bytecode already in VM memory.
     // Determine script bank size from config bank range.
@@ -451,8 +453,14 @@ VmResult EclVM::executeInstruction(uint8 opcode, uint16 currentPc) {
     // _nextInsnPc is set by the handler's getOperand() call.
     // For zero-operand opcodes that don't call getOperand(), default to pc+1.
     _nextInsnPc = static_cast<uint16>(currentPc + 1);
+    _decodeError = false;
     uint16 nextPc = _nextInsnPc;
     VmResult result = static_cast<VmResult>(handler(*this, _memory, nextPc, _callStack, _syscalls));
+    if (_decodeError) {
+        warning("EclVM: operand of opcode 0x%02X at PC 0x%04X runs past the script end",
+                opcode, currentPc);
+        result = VM_ERROR;
+    }
 
     if (g_events && isUiRelevantOpcode(opcode)) {
         g_events->postEclOpcodeMessage(currentPc, opcode,
@@ -515,7 +523,10 @@ void EclVM::getOperand(uint8 opCount) {
         }
         case 0x80: {
             const uint16 start = pos;
-            pos = inlineStringEnd(_memory, pos, lo);
+            bool overrun = false;
+            pos = inlineStringEnd(_memory, pos, lo, &overrun);
+            if (overrun)
+                _decodeError = true;
             // DOS: the packed size; PC-98: the text length.
             _opValues[i] = plainInlineStrings()
                 ? static_cast<uint16>(lo ? pos - start : 0)

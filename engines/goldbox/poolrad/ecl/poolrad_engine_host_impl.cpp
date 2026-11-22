@@ -3145,6 +3145,7 @@ VmResult PoolradEngineHostImpl::loadScript(uint8 scriptID) {
     const uint32 copySize = MIN<uint32>(dataSize, bufferSize);
     _memory->loadBytes(0x9900,
         Common::Span<const uint8>(eclBlock->_data.data() + 2, copySize));
+    _memory->setScriptEnd(0x9900 + copySize);
 
     debug(2, "PoolradEngineHostImpl::loadScript: loaded ECL block %u (%u bytes)",
         (unsigned)scriptID, (unsigned)copySize);
