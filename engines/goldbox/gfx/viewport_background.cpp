@@ -23,6 +23,8 @@
 #include "goldbox/gfx/surface.h"
 
 #include "common/rect.h"
+#include "goldbox/engine.h"
+#include "goldbox/gfx/backend/gfx_backend.h"
 
 namespace Goldbox {
 namespace Gfx {
@@ -66,15 +68,16 @@ void ViewportBackground::rebuild() {
 	const int x1 = vp.right;
 	const int y0 = vp.top;
 	const int s = Shared::Gfx::cellScale();
+	const GfxBackend &gfx = g_engine->getGfx();
 
 	// Sky: 43 rows
-	_surface.fillRect(Common::Rect(x0, y0, x1, y0 + 43 * s), _colorSky);
+	gfx.fillPicRect(_surface, Common::Rect(x0, y0, x1, y0 + 43 * s), _colorSky);
 	// Skyline: 1 row
-	_surface.fillRect(Common::Rect(x0, y0 + 43 * s, x1, y0 + 44 * s), _colorSkyline);
+	gfx.fillPicRect(_surface, Common::Rect(x0, y0 + 43 * s, x1, y0 + 44 * s), _colorSkyline);
 	// Horizon: 2 rows
-	_surface.fillRect(Common::Rect(x0, y0 + 44 * s, x1, y0 + 46 * s), _colorHorizon);
+	gfx.fillPicRect(_surface, Common::Rect(x0, y0 + 44 * s, x1, y0 + 46 * s), _colorHorizon);
 	// Floor: 42 rows
-	_surface.fillRect(Common::Rect(x0, y0 + 46 * s, x1, y0 + 88 * s), _colorFloor);
+	gfx.fillPicRect(_surface, Common::Rect(x0, y0 + 46 * s, x1, y0 + 88 * s), _colorFloor);
 }
 
 } // namespace Gfx

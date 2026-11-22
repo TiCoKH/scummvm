@@ -22,6 +22,8 @@
 #include "goldbox/gfx/surface.h"
 
 #include "goldbox/data/daxblock.h"
+#include "goldbox/engine.h"
+#include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/pic.h"
 
 namespace {
@@ -38,8 +40,8 @@ uint8 decodePixelWithMask(uint8 pixel, bool masked) {
     if (pixel == 0)
         return 0xFF;
 
-    // animRemapTo: only LightMagenta becomes Black.
-    if (pixel == 13)
+    // animRemapTo: the platform's masked black (DOS LightMagenta).
+    if (pixel == ::Goldbox::g_engine->getGfx().artColors().maskedBlack)
         return 0;
 
     return pixel;

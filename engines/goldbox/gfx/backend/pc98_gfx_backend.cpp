@@ -62,18 +62,40 @@ void Pc98GfxBackend::setupPalette() {
 
 const GfxBackend::ArtColors &Pc98GfxBackend::artColors() const {
 	// The PC-98 port is built from the same Pascal tables as DOS; these are
-	// unverified against its redrawn art.
+	// unverified against its redrawn art, except the wall tiles: their mask
+	// plane becomes color 0 (Pc98DaxFormat), and LightMagenta is a real color.
 	static const ArtColors kColors = {
-		13, 8, 8, 13, 8,
+		0, 8, 8, 13, 8,
 		{ 0x91, 0xA2, 0xB3, 0xC4, 0xE6, 0xF7 },
 		{
 			{ 0x00, 0x0F, 0x0C, 0x0B, 0x0D, 0x0A, 0x09, 0x0E,
 			  0x00, 0x0F, 0x0C, 0x0B, 0x0D, 0x0A, 0x09, 0x0E },
 			0x00, 0x0F, 0x08, 0x07, 0x08, 0x06, 0x01,
 			{ 0x0B, 0x00, 0x07, 0x06 }
-		}
+		},
+		-1
 	};
 	return kColors;
+}
+
+void Pc98GfxBackend::fillPicRect(Graphics::ManagedSurface &dst,
+		const Common::Rect &rect, uint8 color) const {
+	// Blit.FillPicRect: an EGA color is a checkerboard of two digital colors
+	// (tables at 1919:5378 and 1919:5388), the first where x + y is even.
+	static const uint8 kEven[16] = { 0, 1, 4, 5, 2, 3, 0, 7, 7, 1, 4, 5, 2, 3, 6, 7 };
+	static const uint8 kOdd[16] = { 0, 1, 4, 5, 2, 3, 2, 0, 7, 1, 4, 5, 2, 3, 6, 7 };
+	const uint8 even = Data::Pc98DaxFormat::digitalToEga(kEven[color & 15]);
+	const uint8 odd = Data::Pc98DaxFormat::digitalToEga(kOdd[color & 15]);
+	Common::Rect r = rect;
+	r.clip(Common::Rect(dst.w, dst.h));
+	if (r.isEmpty())
+		return;
+	for (int y = r.top; y < r.bottom; ++y) {
+		uint8 *row = (uint8 *)dst.getBasePtr(r.left, y);
+		for (int x = r.left; x < r.right; ++x)
+			*row++ = ((x + y) & 1) ? odd : even;
+	}
+	dst.addDirtyRect(r);
 }
 
 static const uint8 kPc98FontBlock = 201;
