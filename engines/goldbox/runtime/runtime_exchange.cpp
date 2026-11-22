@@ -61,8 +61,8 @@ void RuntimeExchange::signalAsync(AsyncTag tag, int16 result, bool success) {
 
 void RuntimeExchange::signalAsync(AsyncTag tag, const ECL::RequestKey &key,
 		int16 result, bool success) {
-	// 8.2 keeps the single-slot design (one pending completion at a time) but
-	// now carries the owning RequestKey so the host can attribute the result
+	// One pending completion at a time, carrying the owning RequestKey so the
+	// host can attribute the result
 	// to its owner and discard stale/out-of-generation results on consume. A
 	// single slot is sufficient here because only the active owner is awaiting
 	// a result; owner + generation matching is enforced downstream in

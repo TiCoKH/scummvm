@@ -212,7 +212,7 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
         case Common::KEYCODE_d:
             if (_menuItemList.isActive(DROP)) {
                 // DROP: distinct roster workflow. Routes through the shared
-                // active-party removal ownership op (GB13-006), which updates
+                // active-party removal ownership op, which updates
                 // selection + counts atomically. The disk-character
                 // distinction between DROP and REMOVE is OPEN (see
                 // training_rules.cpp); both use the confirmable active-party

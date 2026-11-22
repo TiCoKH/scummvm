@@ -603,11 +603,9 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			resetState();
 			replaceView("Mainmenu");
 		} else if (key == Common::KEYCODE_RETURN) {
-			//debug("Selected race menuID: %d", value);
 			if (!_newCharacter) _newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->race = (uint8)_indexMap[value];
-				//debug("Selected race ID: %d", _newCharacter->race);
 				if (_newCharacter) {
 					switch (_newCharacter->race) {
 					case Goldbox::Data::R_DWARF:
@@ -651,11 +649,9 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			resetState();
 			replaceView("Mainmenu");
 		} else if (key == Common::KEYCODE_RETURN) {
-			//debug("Selected gender menuID: %d", value);
 			if (!_newCharacter) _newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->gender = (Goldbox::Data::Gender)_indexMap[value];
-				//debug("Selected gender ID: %d", _newCharacter->gender);
 				nextStage();
 			}
 		}
@@ -665,11 +661,9 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			resetState();
 			replaceView("Mainmenu");
 		} else if (key == Common::KEYCODE_RETURN) {
-			//debug("Selected class menuID: %d", value);
 			if (!_newCharacter) _newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->classType = (uint8)_indexMap[value];
-				//debug("Selected class ID: %d", _newCharacter->classType);
 				_newCharacter->highestLevel = 1;
 				// Initialize base-class levels from selected class
 				initLevelsForClassType();
@@ -687,11 +681,9 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			resetState();
 			replaceView("Mainmenu");
 		} else if (key == Common::KEYCODE_RETURN) {
-			//debug("Selected alignment menuID: %d", value);
 			if (!_newCharacter) _newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->alignment = (uint8)_indexMap[value];
-				//debug("Selected alignment ID: %d", _newCharacter->alignment);
 				_hasRolled = false;
 			}
 			setAge();

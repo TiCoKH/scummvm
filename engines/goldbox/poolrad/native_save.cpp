@@ -17,8 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
- *
  */
 
 #include "goldbox/poolrad/native_save.h"
@@ -40,12 +38,12 @@ namespace Poolrad {
 namespace NativeSave {
 
 // "GBXNSV00": Goldbox native save, format generation 00. A native save always
-// starts with these 8 bytes; the old GB13-033 dummy payload (a bare uint32)
+// starts with these 8 bytes; the old dummy payload (a bare uint32)
 // never does, so a stale/placeholder stream is rejected at the magic check.
 const char kNativeSaveMagic[8] = { 'G', 'B', 'X', 'N', 'S', 'V', '0', '0' };
 
 bool isSaveBoundaryStable(const SaveBoundaryState &state) {
-	// Requirement 30.3: only the plain, stable map states support a clean
+	// Only the plain, stable map states support a clean
 	// native save. Everything else (combat, camping/rest, shop, start/menu,
 	// after-combat, end-game) is excluded conservatively. This choice keeps
 	// the VM call stack irrelevant to the save: a stable map boundary is never
@@ -79,9 +77,7 @@ void LoadedState::reset() {
 }
 
 // ---------------------------------------------------------------------------
-// SAVE side. Writes the live engine state in the versioned section order. This
-// is unchanged from 24.2 in encoding; the LOAD side is what became
-// transactional in 24.3 (readInto/validate/commit below).
+// SAVE side. Writes the live engine state in the versioned section order.
 // ---------------------------------------------------------------------------
 
 namespace {
@@ -104,7 +100,7 @@ void saveProfile(Common::Serializer &s, PoolradEngine &engine) {
 // Section 2: party. Count + selection index + per-character length-prefixed
 // PoolradCharacter payload. Only the ACTIVE selection is persisted, as an INDEX
 // (never a pointer). _targetCharacter / _nextCharacter are transient and are
-// intentionally NOT round-tripped (OPEN, carried from 24.2); a stable map
+// intentionally not round-tripped; a stable map
 // boundary never has one pending.
 Common::Error saveParty(Common::Serializer &s, PoolradEngine &engine) {
 	Common::List<::Goldbox::Data::PlayerCharacter *> &party = engine.getParty();
@@ -217,8 +213,8 @@ Common::Error saveAll(Common::Serializer &s, PoolradEngine &engine) {
 
 	if (s.err()) {
 		// Read-only / full / failed game-data write surfaces here truthfully
-		// (Requirement 30.2 read-only = save-side): the stream's err() is set
-		// when a write could not complete.
+		// The stream's err() is set when a write could not complete (disk
+		// full or read-only).
 		return Common::Error(Common::kWritingFailed,
 			"Goldbox: write failed during native save (disk full / read-only?)");
 	}
@@ -229,7 +225,7 @@ Common::Error saveAll(Common::Serializer &s, PoolradEngine &engine) {
 } // end anonymous namespace (save)
 
 // ---------------------------------------------------------------------------
-// LOAD side (24.3). Transactional: readInto a temporary -> validate -> commit.
+// LOAD side. Transactional: readInto a temporary -> validate -> commit.
 // Nothing touches the live engine until commit().
 // ---------------------------------------------------------------------------
 
@@ -353,7 +349,7 @@ Common::Error readInto(Common::SeekableReadStream &stream, LoadedState &out) {
 }
 
 Common::Error validate(const LoadedState &in, const PoolradEngine &engine) {
-	// Profile (Requirement 30.2 wrong-profile). gameId must match exactly; a
+	// Profile. gameId must match exactly; a
 	// save from another Goldbox game or a mismatched build is rejected.
 	if (in.profileGameId != engine.getGameId()) {
 		return Common::Error(Common::kReadingFailed,
@@ -364,7 +360,7 @@ Common::Error validate(const LoadedState &in, const PoolradEngine &engine) {
 			"Goldbox: save is for a different platform (wrong profile)");
 	}
 
-	// Counts / selection (Requirement 30.2 bad counts). The party cannot exceed
+	// Counts / selection. The party cannot exceed
 	// the engine's MAX_CHARACTERS bound.
 	if (in.party.size() > (uint)MAX_CHARACTERS) {
 		return Common::Error(Common::kReadingFailed,
@@ -376,14 +372,14 @@ Common::Error validate(const LoadedState &in, const PoolradEngine &engine) {
 			"Goldbox: save selection index out of range");
 	}
 
-	// VM image size (Requirement 30.2 size mismatch).
+	// VM image size.
 	if (in.vmImage == nullptr ||
 	    in.vmImageLength != ECL::AddressSpace::MEMORY_SIZE) {
 		return Common::Error(Common::kReadingFailed,
 			"Goldbox: save VM memory image size mismatch");
 	}
 
-	// Resource references (Requirement 30.2 missing-resource). The saved ECL
+	// Resource references. The saved ECL
 	// and GEO ids must resolve to real DAX blocks before we swap, otherwise the
 	// derived rebuild (initializeMapRuntimeForState) would fault on a map that
 	// no longer exists in the installed game data.

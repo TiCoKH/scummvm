@@ -28,7 +28,7 @@
 namespace Goldbox {
 namespace ECL {
 
-// GB13-002: pure, testable core of the encounter decision loop (EclEncounter,
+// Pure, testable core of the encounter decision loop (EclEncounter,
 // eclvm.pas:1057), the two surprise rolls (EclPartySurprise eclvm.pas:784 /
 // EclSurprise eclvm.pas:814) and the party movement extremes (MoveExtremes,
 // eclmenu.pas:992).
@@ -92,7 +92,7 @@ enum EncounterOutcomeCode : uint8 {
  *
  * When @c terminal is true the loop ends: @c outcome is the code to write to
  * the destination address, and the host clears the encounter/message flags and
- * resumes exactly once (GB13-009 seam). When @c terminal is false the loop
+ * resumes exactly once. When @c terminal is false the loop
  * reopens the prompt without any VM write (WAIT/ADVANCE): @c monsterDist and
  * @c redisplay reflect the state the host should re-present.
  */

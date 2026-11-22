@@ -62,7 +62,7 @@ protected:
     void actionPrimary() override;
 
     /**
-     * GB13-025: tear down every temple-specific child (heal selector, Y/N
+     * Tear down every temple-specific child (heal selector, Y/N
      * prompts, heal message) in addition to the base transaction stages on
      * exit/cancel/quit, then reset the heal stage.
      */
@@ -78,7 +78,7 @@ private:
     HealStage _healStage;
     int _healSelectedIndex;
 
-    // GB13-029 (Req 36.1): explicit PoR service metadata. Each temple service
+    // Explicit PoR service metadata. Each temple service
     // carries its original DOS price PLUS a presence predicate (the set of RAW
     // PoR effect ids whose presence means the character "has the condition")
     // and a rule operation (the RAW effect-id removal list run in order, and
@@ -99,10 +99,10 @@ private:
     static const HealService kHealServices[];
     static const int kHealServiceCount = 9;
 
-    // GB13-029 (Req 36.2): staged payment contract shared with GB13-030/031.
+    // Staged payment contract shared by the temple services.
     // Captures the service index, its cost, the cast-anyway decision and the
-    // resolved funding source so Raise Dead (task 34) and Remove Curse (task
-    // 35) can reuse the exact ConfirmCureAnyway -> ConfirmCureCost -> funding
+    // resolved funding source so Raise Dead and Remove Curse can reuse the
+    // exact ConfirmCureAnyway -> ConfirmCureCost -> funding
     // -> operation flow without duplicating the char-else-pool rule.
     struct PaymentPlan {
         enum FundingSource {
@@ -114,7 +114,7 @@ private:
         uint16 cost;
         bool castAnyway;       // player chose to pay despite "not affected"
         FundingSource funding;
-        // GB13-030 (Req 40.1): eligibility captured BEFORE prompting so a
+        // Eligibility captured BEFORE prompting so a
         // cast-anyway on an ineligible target (a LIVING Raise Dead / a
         // NON-STONED Stone to Flesh) pays + reports "is cured" but performs
         // NO revival/status mutation. Captured in beginHealService, read in
@@ -128,7 +128,7 @@ private:
     };
     PaymentPlan _payment;
 
-    // GB13-030 (Req 40.2): the Raise Dead Constitution-loss / HP-reduction
+    // The Raise Dead Constitution-loss / HP-reduction
     // arithmetic, factored out as a PURE function so the odd DOS byte math is
     // unit-provable without a live dialog. Input is the ALREADY-lowered
     // current Constitution (i.e. new current CON after the -1), the current
@@ -173,7 +173,7 @@ private:
     void applyRaiseDead(Goldbox::Poolrad::Data::PoolradCharacter *ch);
     void applyRemoveCurse(Goldbox::Poolrad::Data::PoolradCharacter *ch);
 
-    // GB13-029 (Req 36.3): remove ONE instance of a raw effect id through the
+    // Remove ONE instance of a raw effect id through the
     // EffectSystem so the original on-remove behavior runs (EFF_REMOVE handler
     // for immediate effects, recalc via onEffectsChanged, bridge notify),
     // replacing the former direct vector erase. Returns true if an instance

@@ -30,7 +30,7 @@ namespace Goldbox {
 namespace ECL {
 
 /**
- * GB13-009 continuation / yield contract (sub-task 8.1 scaffolding).
+ * Continuation / yield contract.
  *
  * This header introduces the typed, keyed pending-operation model that
  * generalizes the per-kind async booleans currently kept on
@@ -38,10 +38,8 @@ namespace ECL {
  * _asyncCombatPending, _asyncDelayPending, _asyncPrintPending) and the
  * hasPendingAsync()/isPendingAsyncReady()/finalizePendingAsync() hooks.
  *
- * 8.1 only introduces the data structures and the stack API and wires the
- * stack ALONGSIDE the existing booleans without changing current behavior.
- * Single-owner completion matching (8.2), the full 0x24 tail / outer-loop
- * phases (8.3) and equivalence/staleness tests (8.4) come later.
+ * The stack runs alongside the existing booleans; the async flows have not
+ * been moved onto it yet.
  */
 
 /** Category of host-side work an operation represents. */
@@ -69,7 +67,7 @@ enum class CompletionKind : uint8 {
  * Identity for exactly-once + staleness checks.
  *
  * @c id is monotonic per host; @c generation is bumped on NEW ECL, new game
- * load and new battle setup (8.2) so a late/duplicate/out-of-generation
+ * load and new battle setup so a late/duplicate/out-of-generation
  * completion can be discarded deliberately.
  */
 struct RequestKey {
@@ -89,16 +87,11 @@ struct RequestKey {
 };
 
 /**
- * Forward/optional return-context placeholder (TODO(GB13-021)).
- *
- * LocationContext is introduced by GB13-021 (task 15), which is not yet
- * implemented. To avoid a hard build dependency on a type that does not exist
- * yet, PendingOperation carries a small opaque scalar return-context field.
- * GB13-021 replaces this with the real LocationContext owner; the scalars here
- * are only enough to remember "which caller location to restore" until then.
+ * Opaque return context: which caller location to restore. The ecl layer
+ * does not depend on the game's LocationContext, so it keeps plain scalars.
  */
 struct ReturnContextRef {
-    uint8  kind;      // opaque location-kind tag; interpreted by GB13-021
+    uint8  kind;      // opaque location-kind tag; interpreted by the game
     uint8  region;    // opaque region/atlas-offset tag
     uint16 activeId;  // opaque active ECL/GEO id
 
@@ -118,10 +111,10 @@ struct PendingOperation {
     uint16           phase;        // which sub-step this operation is on
     uint16           nextPc;       // decoder-produced resume PC (getNextInsnPc)
     uint16           savedCharId;  // stable selected-character ID, restored on finish
-    ReturnContextRef returnCtx;    // TODO(GB13-021): becomes LocationContext
+    ReturnContextRef returnCtx;
 
     // A frame neutralized by invalidateForCharacter() because the character or
-    // combatant it referenced actually left (Requirement 4.4). A neutralized
+    // combatant it referenced actually left. A neutralized
     // frame still occupies its stack slot (so parent/child nesting stays
     // intact) but can no longer consume a completion, so a stale callback for
     // a departed id cannot act on it.
@@ -146,8 +139,7 @@ struct PendingOperation {
  *
  * RuntimeExchange::AsyncCompletion carries a single int16 that cannot
  * represent an unsigned number input (full 0..65535) unambiguously, so the
- * contract keeps a tagged value instead of reusing int16. 8.2 wires the
- * single-owner matching through RequestKey; 8.1 only defines the shape.
+ * contract keeps a tagged value instead of reusing int16.
  */
 struct Completion {
     enum PayloadTag : uint8 {
@@ -181,10 +173,8 @@ struct Completion {
  * constructor. A nested dialog pushes a child frame and may yield while the
  * parent stays at its phase.
  *
- * 8.1 provides push/top/pop/advance and resumePcWhenFinished(). Owner- and
- * generation-checked completion delivery (deliver()), the finish-tail-before-
- * fetch driver (runTailAndAdvance) and generation bumping are finished in
- * 8.2/8.3; the API hooks are present and documented here.
+ * Provides push/top/pop/advance, resumePcWhenFinished() and owner- and
+ * generation-checked completion delivery (deliver()).
  */
 class PendingOperationStack {
 public:
@@ -235,14 +225,14 @@ public:
     uint16 resumePcWhenFinished() const;
 
     /**
-     * Owner- and generation-checked completion delivery (GB13-009, 8.2).
+     * Owner- and generation-checked completion delivery.
      *
      * Single-owner matching: ONLY the matching active owner consumes a
      * completion. A frame is the matching active owner when it is the top
      * frame, it is not invalidated, its RequestKey::id equals @p key.id AND
      * its RequestKey::generation equals the stack's current generation. When a
      * frame matches, @p completion is copied into @p out and true is returned;
-     * the caller (the owning operation, 8.3) applies the typed payload to VM
+     * the caller (the owning operation) applies the typed payload to VM
      * memory. The match is consumed exactly once per owner: the frame records
      * that a completion was delivered so a duplicate for the same key is
      * discarded.
@@ -269,27 +259,22 @@ public:
 
     /**
      * Invalidate any frame referencing a departed character/combatant id so a
-     * stale callback cannot act on it (Requirement 4.4).
+     * stale callback cannot act on it.
      *
      * A frame whose savedCharId equals @p charId is marked invalidated and can
      * no longer consume a completion. Returns the number of frames neutralized.
-     * This is the stack-level API; the character/combatant removal seams that
-     * CALL it live in not-yet-done findings (GB13-006 ADD NPC / LOAD CHARACTER
-     * removal is task 11; GB13-011 combat teardown is task 12), so 8.2 provides
-     * and unit-tests the mechanism and leaves documented TODO hooks there.
+     * Called by the character and combatant removal paths.
      */
     uint32 invalidateForCharacter(uint16 charId);
 
     /**
      * Run the top frame's tail, advance its phase and pop when finished.
      *
-     * TODO(8.3): models the 0x24 cleanup/finalization tail and outer-loop
-     * phases. 8.1 leaves the driver unimplemented so existing async flows keep
-     * using the legacy booleans.
+     * Not driven yet: the async flows still use the host's booleans.
      */
     void runTailAndAdvance();
 
-    /** Bump the generation. TODO(8.2): call on NEW ECL / new game / new battle. */
+    /** Bump the generation (NEW ECL, new game, new battle). */
     void bumpGeneration() { ++_generation; }
 
 private:

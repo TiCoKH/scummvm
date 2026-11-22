@@ -32,7 +32,7 @@ class AddressSpace;
 
 /**
  * Cursor / box / redraw state carried by the PROTECTION (PRINT RUNES) family of
- * opcodes (GB13-008).
+ * opcodes.
  *
  * The original engine keeps rune text cursor, newline and cleared-box state in
  * its global variables (GDVars.curRow/curCol/protNewLine/dsEcl3dClearFlag/

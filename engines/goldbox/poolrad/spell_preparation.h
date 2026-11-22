@@ -38,7 +38,7 @@ class PoolradCharacter;
 }
 
 /**
- * Engine-light core for the camp spell-preparation flow (GB13-019).
+ * Engine-light core for the camp spell-preparation flow.
  *
  * Owns the eligibility rules (CanDoSpellActivity / GenerateSpellList), the
  * 21-slot memorized model with bit-7 pending marks, and the scroll scribe
@@ -46,7 +46,7 @@ class PoolradCharacter;
  * routes through g_spellCasting and is not modelled here.
  *
  * Pending (bit 7) memorize slots and scribe payloads become usable only after
- * rest completes them (GB13-018). This core exposes the completion helpers
+ * rest completes them. This core exposes the completion helpers
  * rest calls, but never starts rest timers itself.
  */
 class SpellPreparation {
@@ -173,7 +173,7 @@ public:
     // slots are left untouched.
     void cancelPendingMemorize();
 
-    // Rest completion (GB13-018 driver): clear bit 7 on one pending slot,
+    // Rest completion: clear bit 7 on one pending slot,
     // making it usable. Returns false when no pending work remains.
     bool completeOnePendingMemorize();
 

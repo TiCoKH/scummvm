@@ -17,7 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
  */
 
 #ifndef GOLDBOX_POOLRAD_TRAINING_RULES_H
@@ -151,7 +150,7 @@ private:
 };
 
 /**
- * Roster action routing for DROP / REMOVE (GB13-020). These are distinct from
+ * Roster action routing for DROP / REMOVE. These are distinct from
  * TRAIN and from each other; both touch the ACTIVE PARTY through the shared
  * ownership op. The disk-character distinction is documented OPEN in the .cpp:
  * the confirmable behaviour is the active-party removal (removeLoadedCharacter);

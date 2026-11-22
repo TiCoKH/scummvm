@@ -58,7 +58,7 @@ bool PoolradRuntimeExchange::captureMapSnapshot(
 	out.mapId = mem->read8(vmLayout.field(kVmFieldSavedEclId).vmAddr);
 	out.indoorMode =
 		(mem->read8(vmLayout.field(kVmFieldIndoorModeFlag).vmAddr) != 0);
-	// GB13-021: mapType is the location TYPE, DISTINCT from the indoor-render
+	// MapType is the location TYPE, DISTINCT from the indoor-render
 	// flag (previously both read the same kVmFieldIndoorModeFlag byte, which
 	// made wilderness types 2/3/4 unreachable). Derive it from the location
 	// kind: classify by the active ECL/map id and the 3D-view flag (indoor

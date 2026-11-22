@@ -17,8 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
- *
  */
 
 #ifndef GOLDBOX_ENGINE_H
@@ -364,28 +362,19 @@ public:
 	 */
 	Common::Path resolveSavePath() const;
 
-	// GB13-033 native-save capability sentinel.
-	//
-	// 24.1 contained native save (false) while syncGame() was a placeholder;
-	// 24.2 added the versioned schema + serializer; 24.3 made native LOAD
-	// transactional (validate-into-temporary -> check -> swap, so a failed load
-	// leaves the previous game intact) and bounded SAVE to stable map states.
-	// With both sides safe, native save/load is now advertised again. Saving is
-	// still DISABLED in combat/rest/modal/suspended contexts by the live
-	// boundary predicate (see canSaveGameStateCurrently), NOT by this constant.
+	// Native save/load is available. Saving is still refused in combat, rest,
+	// modal and suspended contexts by canSaveGameStateCurrently().
 	static const bool kNativeSaveImplemented = true;
 
 	// Pure, headless-testable capability decision. Native save/load is only
-	// allowed when the real serializer exists AND (in 24.3) the current
-	// context permits it. The contextAllows seam is reserved for the
-	// modal/combat/rest gating required by Requirement 30.3; for now the
-	// sentinel short-circuits it to false.
+	// allowed when the real serializer exists and the current context
+	// (no modal, combat or rest) permits it.
 	static bool nativeSaveAllowed(bool contextAllows = true) {
 		return kNativeSaveImplemented && contextAllows;
 	}
 
 	bool hasFeature(EngineFeature f) const override {
-		// Runtime save/load track kNativeSaveImplemented (GB13-033 24.3: true).
+		// Runtime save/load track kNativeSaveImplemented.
 		// kSupportsReturnToLauncher is always honest.
 		if (f == kSupportsReturnToLauncher)
 			return true;
@@ -395,7 +384,7 @@ public:
 	};
 
 	bool canLoadGameStateCurrently(Common::U32String *msg = nullptr) override {
-		// GB13-033 24.3: loading is honest whenever native save is implemented.
+		// Loading is honest whenever native save is implemented.
 		// Unlike saving, loading has no stable-boundary requirement: the load is
 		// transactional (parse -> validate -> swap) so it is safe at startup and
 		// at any point; a bad/truncated/wrong-profile/missing-resource save
@@ -412,7 +401,7 @@ public:
 		// Base default: no live context predicate. Game engines that support
 		// native save (Poolrad) OVERRIDE this to AND in a stable-boundary
 		// predicate so saving is disabled in modal/combat/rest contexts
-		// (Requirement 30.3) instead of being advertised.
+		// instead of being advertised.
 		if (!nativeSaveAllowed()) {
 			if (msg)
 				*msg = _("Saving is not yet supported in this engine.");
@@ -521,7 +510,7 @@ public:
 	Common::Error syncGame(Common::Serializer &s);
 
 	/**
-	 * GB13-033 24.2 game-specific native serializer seam.
+	 * Game-specific native serializer seam.
 	 *
 	 * syncGame() routes here so a game engine can drive its own versioned
 	 * native schema (load+save in one pass via Serializer::isLoading()/

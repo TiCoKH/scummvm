@@ -153,7 +153,7 @@ private:
 	LegacySharedRuntimeState _legacySharedState;
 
 	/**
-	 * GB13-021 — authoritative location TYPE owner.
+	 * Authoritative location TYPE owner.
 	 *
 	 * _location holds the live location kind/region/coords independent of the
 	 * indoor render flag. NewEclDone (initializeMapRuntimeForState) assigns it;
@@ -185,7 +185,7 @@ private:
 	// rest was interrupted, then back to MapMainMenu.
 	void leaveCamp(bool interrupted);
 
-	// GB13-022 (Req 28.4): restore the selection saved at the command loop
+	// Restore the selection saved at the command loop
 	// boundary, but ONLY when that character is still in the party (stable-id
 	// style check) so a member removed mid-command is not stale-restored.
 	void restoreSelectionIfPresent(
@@ -226,7 +226,7 @@ public:
 	const ECL::AddressSpace *getEclMemory() const;
 
 	/**
-	 * GB13-020: the ECL host implementation, needed by roster actions (DROP /
+	 * The ECL host implementation, needed by roster actions (DROP /
 	 * REMOVE) to invoke the shared active-party removal ownership op
 	 * (removeLoadedCharacter). Returns nullptr before the runtime is set up.
 	 */
@@ -234,7 +234,7 @@ public:
 	bool captureRuntimeMapSnapshot(::Goldbox::RuntimeMapSnapshot &snapshot) const;
 	ECL::EclVM *getEclVm() { return _eclVm.get(); }
 
-	/** GB13-021 authoritative location context (TYPE owner). */
+	/** Authoritative location context (TYPE owner). */
 	const LocationContext &getLocationContext() const { return _location; }
 	void setLocationContext(const LocationContext &ctx) { _location = ctx; }
 
@@ -275,9 +275,8 @@ public:
 	void setPortraitsOn(bool on) { _portraitsOn = on; }
 	// Legacy DOS import/export path: reads/writes the original-format
 	// SAVGAM%c.DAT plus per-character .SAV/.ITM/.SPC companions. This is a
-	// separate, working path and is NOT the native ScummVM save (that native
-	// path is disabled for GB13-033 containment while Engine::syncGame is a
-	// placeholder - see Engine::kNativeSaveImplemented).
+	// separate path from the native ScummVM save (see
+	// Engine::kNativeSaveImplemented).
 	bool saveGameSlotX86(char slotLetter, Common::String &errorMessage);
 	/**
 	 * Write the current game as an original save of another version (DOS or
@@ -304,14 +303,14 @@ public:
 	void rebuildAfterLoad(GameState state, bool intoRuntime);
 
 	/**
-	 * GB13-033 24.2: native (ScummVM) save/load serializer override. Drives the
+	 * Native (ScummVM) save/load serializer override. Drives the
 	 * versioned NativeSave schema against this engine's authoritative state.
 	 * Distinct from the legacy DOS path above.
 	 */
 	Common::Error syncGameState(Common::Serializer &s) override;
 
 	/**
-	 * GB13-033 24.3: native LOAD is transactional. We override loadGameStream
+	 * Native LOAD is transactional. We override loadGameStream
 	 * so the load runs over the RAW stream (readInto -> validate -> commit)
 	 * instead of through the Serializer seam used for saving: a Serializer
 	 * hides the stream, and a short read on a MemoryReadStream sets only eos()
@@ -322,15 +321,13 @@ public:
 	Common::Error loadGameStream(Common::SeekableReadStream *stream) override;
 
 	/**
-	 * GB13-033 24.2 (Requirement 30.3): native save is only offered at a stable
-	 * save boundary. Routes through Engine::nativeSaveAllowed(context) so that
-	 * once kNativeSaveImplemented flips on (24.3), saving stays DISABLED in
-	 * unsupported combat/rest/modal contexts instead of being advertised.
+	 * Native save is only offered at a stable save boundary, through
+	 * Engine::nativeSaveAllowed(context): never in combat/rest/modal contexts.
 	 */
 	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override;
 
 	/**
-	 * GB13-033 24.2 (Requirement 30.3): true only when the current context
+	 * True only when the current context
 	 * supports a clean native save (stable dungeon/wilderness map state, VM not
 	 * suspended mid-script, no unresolved host request / pending transaction).
 	 * Feeds canSaveGameStateCurrently so saving is DISABLED, not advertised, in
@@ -354,7 +351,7 @@ public:
 	VmResult executeEclAtScriptAddress(uint16 scriptPc,
 			uint32 maxSteps = 1000000);
 	/**
-	 * GB13-018: run the shared camp/spell-book rest operation to completion.
+	 * Run the shared camp/spell-book rest operation to completion.
 	 *
 	 * Computes the max regain time from the party (ACTION_Rest), reads the
 	 * area REST_SAFE_TIME / REST_INTERRUPT_PCT fields, then drives the shared
@@ -387,7 +384,7 @@ public:
 	bool restInterrupted() const { return _restOp.shouldRunInterruptionEcl(); }
 
 	/**
-	 * GB13-007 (Requirement 31.1): host-owned PROGRAM service entry.
+	 * Host-owned PROGRAM service entry.
 	 *
 	 * The PROGRAM opcode (0x38) evaluates its id and the host
 	 * (PoolradEngineHostImpl::executeProgram) restores any temporary LOAD

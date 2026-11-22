@@ -43,7 +43,7 @@ namespace Goldbox {
 namespace ECL {
 
 // Engine-owned rune presentation state shared by PROTECTION (PRINT RUNES),
-// CLEAR BOX, PRINT RETURN and EXIT (GB13-008). Lifetime matches the handler
+// CLEAR BOX, PRINT RETURN and EXIT. Lifetime matches the handler
 // table; no runtime global constructor beyond the trivially-constructible POD
 // state it holds.
 static RunePresentationContext &getRunePresentation() {
@@ -197,16 +197,16 @@ static int handle_0x00_EXIT(EclVM &vm, AddressSpace &mem,
     (void)vm; (void)mem; (void)nextPc; (void)syscalls;
     // EclExit frees the whole GOSUB return stack.
     callStack.clear();
-    // GB13-008: EXIT ends the script; drop the transient rune presentation
+    // EXIT ends the script; drop the transient rune presentation
     // cursor/box/redraw state so a later script starts from a clean box.
     getRunePresentation().reset();
-    // GB13-006: Inst_EXIT restores the SAVED selection when a temporary
+    // Inst_EXIT restores the SAVED selection when a temporary
     // LOAD CHARACTER selection is active (BOOL_CHARACTER_INLOAD -> curChar :=
     // savedChar). The engine has no saved-selection pointer modeled yet, and
     // the current selection is already kept coherent (never dangling) by the
     // LOAD CHARACTER removal path. Wiring the savedChar/restoreChar restore
-    // belongs with the WHO temporary-selection owner (GB13-003) and PROGRAM
-    // selection restore (GB13-007, task 25); do not guess a saved pointer here.
+    // belongs with the WHO temporary-selection owner and PROGRAM
+    // selection restore; do not guess a saved pointer here.
     return VM_HALTED;
 }
 
@@ -392,7 +392,7 @@ static int handle_0x08_RANDOM(EclVM &vm, AddressSpace &mem,
 
 // Bank cell width for a VM destination address: region 3 (ECL script bank,
 // 0x9900+) is byte-addressed; all other word banks store one char per word
-// cell. GB13-003 INPUT STRING / WriteGbvmString routing depends on this.
+// cell. INPUT STRING / WriteGbvmString routing depends on this.
 static uint8 vmCellWidthForAddr(EclVM &vm, uint16 addr) {
     return (vm.getMemoryRegion(addr) == 3) ? 1 : 2;
 }
@@ -406,7 +406,7 @@ static int handle_0x0F_INPUT_NUMBER(EclVM &vm, AddressSpace &mem,
     const uint8  maxDigits = static_cast<uint8>(vm.getOpWord(1));
     const uint16 addr      = vm.getOpWord(2);
 
-    // GB13-003: prefer the async path so the real input dialog yields the VM.
+    // Prefer the async path so the real input dialog yields the VM.
     // The host owns the result address and writes the unsigned 16-bit value on
     // finalize; invalid/cancelled input writes nothing.
     if (EclEngineHost *host = getEngineHost(syscalls)) {
@@ -434,7 +434,7 @@ static int handle_0x10_INPUT_STRING(EclVM &vm, AddressSpace &mem,
     const uint8  maxLength = static_cast<uint8>(vm.getOpWord(1));
     const uint16 addr      = vm.getOpWord(2);
 
-    // GB13-003: prefer the async path; the host writes the string through the
+    // Prefer the async path; the host writes the string through the
     // bank-aware VM string writer on finalize.
     if (EclEngineHost *host = getEngineHost(syscalls)) {
         const VmResult asyncStart = host->beginInputStringAsync(addr, maxLength);
@@ -498,13 +498,13 @@ static int handle_0x0A_LOAD_CHARACTER(EclVM &vm, AddressSpace &mem,
         }
     }
 
-    // GB13-006: Inst_LOAD_CHAR's bit-7 branch is a REMOVAL control, not merely
+    // Inst_LOAD_CHAR's bit-7 branch is a REMOVAL control, not merely
     // a redraw request. When bit 7 is set and both redraw flags are true, the
     // original runs PARTY_removeMember(true,false) (free the icon slot,
     // decrement PARTY_SIZE), DIALOG_ShowParty, then clears both redraw flags.
     // The removal is the party-member action only; the host performs the
     // stable capture-next-before-erase removal, invalidates pending references
-    // for the departed id (Requirement 4.4) and resynchronizes the VM window.
+    // for the departed id and resynchronizes the VM window.
     // It is deliberately distinct from temporary monster teardown
     // (clearMonsters) and disk-character deletion.
     const uint16 statusRedrawAddr = getOpcodeLayout().runtimeField(
@@ -564,7 +564,7 @@ static int handle_0x0C_SPRITE_START(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(3);
-    // GB13-008: EclSetupMon reads its three arguments through GetEclVar, so a
+    // EclSetupMon reads its three arguments through GetEclVar, so a
     // variable operand is dereferenced to its value rather than treated as a
     // literal address. All three are VALUE operands (see getOperandRole).
     const uint8 resourceId = static_cast<uint8>(vm.readVar(1));
@@ -602,7 +602,7 @@ static int handle_0x0E_PICTURE(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(1);
-    // GB13-008: EclPicture reads picId through GetEclVar (value), so a variable
+    // EclPicture reads picId through GetEclVar (value), so a variable
     // containing the id behaves identically to a literal id.
     const uint8 picId = static_cast<uint8>(vm.readVar(1));
 
@@ -657,7 +657,7 @@ static int handle_0x33_PRINT_RETURN(EclVM &vm, AddressSpace &mem,
     (void)vm; (void)mem; (void)nextPc; (void)callStack;
     if (!syscalls)
         return VM_ERROR;
-    // GB13-008: carriage return + line feed in the rune presentation context
+    // Carriage return + line feed in the rune presentation context
     // (EclPrintRet) so the next PROTECTION run starts on a fresh line.
     getRunePresentation().onPrintReturn();
     syscalls->printText(Common::String(), false);
@@ -686,7 +686,7 @@ static int handle_0x38_PROGRAM(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(1);
-    // GB13-008: EclProgram reads the program id through GetEclVar (value), so a
+    // EclProgram reads the program id through GetEclVar (value), so a
     // variable containing the id behaves identically to a literal id.
     const VmResult result =
         syscalls->executeProgram(static_cast<uint8>(vm.readVar(1)));
@@ -704,7 +704,7 @@ static int handle_0x3C_PROTECTION(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(1);
-    // GB13-008: operand 1 is the literal glyph source address (not evaluated),
+    // Operand 1 is the literal glyph source address (not evaluated),
     // matching EclProtection's CombineBytesToWord of the raw operand bytes.
     const uint16 addr = vm.getOpWord(1);
     // Each encoded cell is advanced by one (modulo the byte width) and the run
@@ -724,7 +724,7 @@ static int handle_0x3D_CLEAR_BOX(EclVM &vm, AddressSpace &mem,
     (void)mem; (void)nextPc; (void)callStack;
     if (!syscalls)
         return VM_ERROR;
-    // GB13-008: arm the box-clear flag so a following PROTECTION run reflows the
+    // Arm the box-clear flag so a following PROTECTION run reflows the
     // cursor if it overflowed the box bottom (EclClearBox).
     getRunePresentation().onClearBox();
     syscalls->clearTextBox();
@@ -769,7 +769,7 @@ static int handle_0x15_VERTICAL_MENU(EclVM &vm, AddressSpace &mem,
     for (uint8 i = 0; i < count; ++i)
         options.push_back(vm.readString(static_cast<uint8>(4 + i)));
 
-    // GB13-003: prefer the async path so the real VerticalMenu yields the VM.
+    // Prefer the async path so the real VerticalMenu yields the VM.
     // The host owns resultAddr and writes the selected index on finalize;
     // cancel/quit write nothing (explicit outcomes, not a blanket -1 write).
     if (EclEngineHost *host = getEngineHost(syscalls)) {
@@ -1006,7 +1006,7 @@ static int handle_0x21_LOAD_AREA_GEO(EclVM &vm, AddressSpace &mem,
 }
 
 // 0x22: PARTY SURPRISE <address1> <address2>
-// GB13-002: port EclPartySurprise (eclvm.pas:784). Scans the party for a ranger
+// Port EclPartySurprise (eclvm.pas:784). Scans the party for a ranger
 // or cleric-ranger with NO status filter (the original has no status check, so
 // an incapacitated/dead ranger still counts). Writes mod1 (1 when a ranger is
 // present, else 0) to operand 1 and mod2 (always 0) to operand 2 — the 1/0 or
@@ -1034,7 +1034,7 @@ static int handle_0x22_PARTY_SURPRISE(EclVM &vm, AddressSpace &mem,
     return VM_OK;
 }
 
-// GB13-002: live two-d6 source for the surprise roll. Both rolls go through the
+// Live two-d6 source for the surprise roll. Both rolls go through the
 // engine RNG (FxEngine.RollDice(1, 6) parity); the deterministic draw order and
 // the both-success overwrite live entirely in resolveSurprise(), which the
 // tests drive with a recorded source.
@@ -1047,7 +1047,7 @@ public:
 };
 
 // 0x23: SURPRISE <var1> <var2> <var3> <var4>
-// GB13-002: port EclSurprise (eclvm.pas:814). All four operands are value
+// Port EclSurprise (eclvm.pas:814). All four operands are value
 // operands (GetEclVar). The signed threshold arithmetic, the exact r1-then-r2
 // draw order and the ORIGINAL both-success overwrite (a double success of 3 is
 // overwritten with 2) live in the pure encounter_rules core so they are
@@ -1071,7 +1071,7 @@ static int handle_0x23_SURPRISE(EclVM &vm, AddressSpace &mem,
     return VM_OK;
 }
 
-// Shared post-encounter cleanup tail for opcode 0x24 (GB13-009). Runs inline on
+// Shared post-encounter cleanup tail for opcode 0x24. Runs inline on
 // the non-yield path and once on the resume path (host finalize) so both paths
 // perform byte-identical mutations. Post-encounter: reset game state from the
 // indoor-mode flag, clear search flags (keep bit 0), clear the skybox redraw.
@@ -1158,7 +1158,7 @@ static int handle_0x24_ENCOUNTER(EclVM &vm, AddressSpace &mem,
         }
     }
 
-    // GB13-009: the post-encounter cleanup tail. This runs here ONLY on the
+    // The post-encounter cleanup tail. This runs here ONLY on the
     // non-yield (VM_OK) path — the empty/no-monster encounter and the
     // shop/temple branches whose host call returned VM_OK. When the call
     // yields (combat view, or an async shop/temple dialog) the handler returns
@@ -1341,14 +1341,13 @@ static int handle_0x28_ROB(EclVM &vm, AddressSpace &mem,
 //   1 monster id, 2 requested distance, 3 monster picture id,
 //   4 result destination address, 5..9 response table entries,
 //   10..12 three message strings, 13 party-flee threshold, 14 monster-flee
-//   threshold. GB13-001 frames all fourteen so the VM resumes at the correct
-//   PC; the encounter decision loop itself is implemented under GB13-002.
+//   threshold. All fourteen are decoded so the VM resumes at the correct PC.
 static int handle_0x29_ENCOUNTER_MENU(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(14);
 
-    // Decode all fourteen operand roles (GB13-001 framing / GB13-008 roles):
+    // Operand roles:
     //   1  monster id        (value)
     //   2  requested distance (value)
     //   3  monster picture id (value)
@@ -1469,7 +1468,7 @@ static int handle_0x2B_HORIZONTAL_MENU(EclVM &vm, AddressSpace &mem,
 }
 
 // 0x2C: PARLAY <haughty> <sly> <nice> <meek> <abusive> <address>
-// GB13-002: port EclParlay (eclvm.pas:1250). Operands 1..5 are value operands
+// Port EclParlay (eclvm.pas:1250). Operands 1..5 are value operands
 // carrying the attitude result value for each menu entry (HAUGHTY, SLY, NICE,
 // MEEK, ABUSIVE order); operand 6 is the destination address. The player picks
 // an attitude from the five-entry horizontal menu and the chosen operand value
@@ -1550,7 +1549,7 @@ static int handle_0x2D_CALL(EclVM &vm, AddressSpace &mem,
     return host->handleCallOpcode(callId);
 }
 
-// GB13-004: live-engine roll/save source for the scripted-damage core. Dice
+// Live-engine roll/save source for the scripted-damage core. Dice
 // and target-index draws go through the engine RNG (FxEngine.RollDice parity);
 // saves go through the shared saving-throw rules and the attack roll ports
 // AttackRollNoAttacker (fxengine.pas:404). Keeping this adapter thin means the
@@ -1597,7 +1596,7 @@ public:
     }
 };
 
-// GB13-004: live damage sink. Routes every connecting hit through the real
+// Live damage sink. Routes every connecting hit through the real
 // DamageSystem (EclInflictDamage behavior: enabled/status/effect changes and
 // the down/death message), never subtracting HP directly in the handler. The
 // original skips already-dead creatures (eclmenu.pas:1022); DamageSystem's
@@ -1629,15 +1628,15 @@ private:
 };
 
 // 0x2E: DAMAGE <attack> <dice> <sides> <bonus> <value>
-// GB13-004: port EclDamage (eclvm.pas:1311). All five operands are value
-// operands read via readVar (GB13-008). The deterministic target-selection and
+// Port EclDamage (eclvm.pas:1311). All five operands are value
+// operands read via readVar. The deterministic target-selection and
 // roll sequence lives in resolveScriptedDamage() so the exact draw order/count
 // (including the final unused reroll in attack mode) is unit-provable; the live
 // path wires it to the engine RNG, the real DamageSystem and the selection
 // accessors. The mutation (damage + defeat scan + selection restore) completes
 // synchronously BEFORE the acknowledgment presentation, so a yielding "press
 // <enter>" / "entire party killed" message cannot re-apply damage on resume
-// (GB13-009 exactly-once).
+// (exactly once).
 static int handle_0x2E_DAMAGE(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
@@ -1667,9 +1666,9 @@ static int handle_0x2E_DAMAGE(EclVM &vm, AddressSpace &mem,
     const ScriptedDamageOutcome outcome =
         resolveScriptedDamage(ops, party, savedSelection, source, sink);
 
-    // Empty-party / malformed-operand diagnostic (Req 2.3 defensive). The core
+    // Empty-party / malformed-operand diagnostic. The core
     // applied no damage; surface the degenerate condition using the shared
-    // diagnostic tag (GB13-001) so it is visible, without claiming an original
+    // diagnostic tag so it is visible, without claiming an original
     // DOS result for the empty-party edge.
     if (outcome.degenerate && g_events) {
         g_events->postEclSyscallMessage(vm.getPC(), 0x2E,
@@ -1738,7 +1737,7 @@ static int handle_0x31_SPRITE_OFF(EclVM &vm, AddressSpace &mem,
 // 0x32: FIND ITEM <itemID>
 // Pascal EclFindItem walks every party inventory in list order and sets the
 // equality/not-equality compare flag by item type, with no status filters.
-// The item ID is a value operand (GB13-008): read it via readVar. The compare
+// The item ID is a value operand: read it via readVar. The compare
 // polarity matches HAS EFFECT and the IF opcodes (handleIF): 0 => found so a
 // following IF EQUAL branches, 1 => absent so IF NOT EQUAL branches.
 static int handle_0x32_FIND_ITEM(EclVM &vm, AddressSpace &mem,
@@ -1760,7 +1759,7 @@ static int handle_0x32_FIND_ITEM(EclVM &vm, AddressSpace &mem,
 // Original EclClock (eclvm.pas:1411) loads exactly ONE operand (v1.3). The
 // older DOS decompile reads VM_GetOprand(1) in Inst_CLOCK as well.
 //
-// OPEN (trace-gated, GB13-001.3/.6): which decoded operand supplies the amount
+// OPEN (trace-gated.3/.6): which decoded operand supplies the amount
 // is unresolved. The reconstructed Pascal reads GetEclVar(v) with v uninitialized,
 // so the index cannot be proven without a binary trace of real CLOCK callers.
 // We frame one operand and advance using operand 1, and emit a diagnostic so
@@ -1805,8 +1804,8 @@ static int handle_0x35_SAVE_TABLE(EclVM &vm, AddressSpace &mem,
 static int handle_0x36_ADD_NPC(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
-    // GB13-006: Inst_NPC_ADD decodes two value operands via ReadOperandValue
-    // (GB13-008): operand 1 = monster id, operand 2 = morale. The host loads
+    // Inst_NPC_ADD decodes two value operands via ReadOperandValue
+    // Operand 1 = monster id, operand 2 = morale. The host loads
     // the creature + owned inventory/effects, appends it through the one party
     // ownership API, sets npc=(morale div 2)|0x80 and hostility (id 24 hostile,
     // else friendly), then recalculates derived stats.
@@ -1890,7 +1889,7 @@ static int handle_0x37_LOAD_AREA_WALLDEF(EclVM &vm, AddressSpace &mem,
 
 // 0x39: WHO <message>
 //
-// GB13-003: EclWho (eclvm.pas:1443) prompts the player to pick a party member
+// EclWho (eclvm.pas:1443) prompts the player to pick a party member
 // and makes that member the current selection. It does NOT write a numeric VM
 // result cell -- the selection itself is the output. We route through the
 // host's PartySelector (async when available) and update the current selection
@@ -1923,11 +1922,11 @@ static int handle_0x39_WHO(EclVM &vm, AddressSpace &mem,
 // Pascal EclSpell (eclvm.pas:1479) reads a spell id value and two destination
 // addresses, scans every party member's memorized spells, and writes a
 // slot/index value to address1 and the member index to address2
-// (WriteGbvm(addr1, slot); WriteGbvm(addr2, idx)). Operand roles (GB13-008):
+// (WriteGbvm(addr1, slot); WriteGbvm(addr2, idx)). Operand roles:
 // operand 1 is a value (readVar); operands 2 and 3 are literal VM destination
 // addresses (getOpWord).
 //
-// TRACE-GATED (GB13-005): the original starts from an uninitialized found flag,
+// TRACE-GATED: the original starts from an uninitialized found flag,
 // scans past the 21 memorized slots (slot up to 81), and truncates both
 // destinations to a byte. Those exact anomalies are NOT reproduced here and
 // remain OPEN until executable/caller data exists; a diagnostic is emitted so

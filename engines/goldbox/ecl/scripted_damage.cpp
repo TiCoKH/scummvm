@@ -66,7 +66,7 @@ ScriptedDamageOutcome resolveScriptedDamage(
 	ScriptedDamageOutcome outcome;
 
 	// Empty party: no target exists. The original would walk a nil creature
-	// list; we treat it as degenerate and apply nothing (Req 2.3 defensive).
+	// list; we treat it as degenerate and apply nothing.
 	if (party.empty()) {
 		outcome.degenerate = true;
 		// partyDefeated mirrors the original scan over an empty list: it would

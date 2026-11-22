@@ -30,7 +30,7 @@ namespace Goldbox {
 namespace ECL {
 
 /**
- * GB13-003: numeric and string result helpers for INPUT NUMBER / INPUT STRING.
+ * Numeric and string result helpers for INPUT NUMBER / INPUT STRING.
  *
  * These are pure, engine-independent helpers so the bank-aware string writer
  * and the InputUint16 validation can be unit-tested without a live dialog or
@@ -54,7 +54,7 @@ static const uint16 kCharacterNameVmAddr = 0x6B00;
  *
  * The full 0..65535 domain is carried in @c value and is only meaningful when
  * @c valid is true. Cancellation / empty / overflow leave @c valid false so no
- * VM write happens (Requirement 15.2: invalid input must not mutate memory).
+ * VM write happens (invalid input must not change memory).
  */
 struct NumberInputResult {
     bool   valid;
@@ -80,7 +80,7 @@ NumberInputResult validateNumberInput(const Common::String &typed,
  * Write an INPUT STRING result into VM memory the way WriteGbvmString /
  * VM_WriteStringVar does, honoring bank cell width and the zero terminator.
  *
- * Rules (Requirement 15.3/15.4):
+ * Rules:
  *  - Empty input is replaced by a single space before writing.
  *  - The text is capped at @p maxChars (40 for a general INPUT STRING; the
  *    caller passes 15 when the destination is the $6B00 character name).

@@ -30,10 +30,10 @@ namespace Data {
 
 /**
  * Dedicated codec boundary for the Pool of Radiance (DOS x86, v1.3) on-disk
- * "wire" formats (GB13-034 / Requirement 38).
+ * "wire" formats.
  *
  * This namespace is the single authority for the DOS legacy byte layout. The
- * GB13-033 native versioned save schema (NativeSave::sync) MUST NOT reference
+ * Native versioned save schema (NativeSave::sync) MUST NOT reference
  * these constants and this header MUST NOT depend on the native schema, so
  * that evolving the native save cannot shift the DOS wire format. The constants
  * are mirror/assert values describing the layout implemented by:
@@ -87,7 +87,7 @@ static const uint32 kCharBaseAttacks     = 0x0A1; // 2 bytes (primary, secondary
 static const uint32 kCharBaseUnarmed     = 0x0A3; // 6 bytes dice/mod
 static const uint32 kCharArmorClassBase  = 0x0A9;
 static const uint32 kCharStrBonusAllowed = 0x0AA;
-static const uint32 kCharCombatIcon      = 0x0AB; // CONFIRMED combatIcon (see poolrad_legacy_layout.cpp notes / GB13-034 B)
+static const uint32 kCharCombatIcon      = 0x0AB; // combatIcon
 static const uint32 kCharExperience      = 0x0AC; // u32 LE
 static const uint32 kCharItemsLimit      = 0x0B0;
 static const uint32 kCharHitPointsRolled = 0x0B1;
@@ -160,7 +160,7 @@ static const uint32 kEffectNextPtrLen = 4;
 static const uint32 kCharListSize     = 69;
 
 // --- SAVGAM?.DAT game-state container (PoolradEngine::saveGameSlotX86) -------
-// NOTE: no genuine SAVGAM?.DAT fixture is available (GB13-034 OPEN item); the
+// NOTE: no genuine SAVGAM?.DAT fixture is available; the
 // following describes the writer. Banks are WORD-EXPANDED on write: each VM
 // byte is stored as [lo=value][hi=0], so on-disk width = 2 * word count.
 static const uint32 kGameFavailByte       = 0;       // NORMALIZED: leading BYTE_FAVAIL, saver writes 3

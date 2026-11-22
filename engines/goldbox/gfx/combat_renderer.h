@@ -53,15 +53,6 @@ public:
 	~CombatRenderer();
 
 	/**
-	 * Draw a combat icon using IconRenderParams.
-	 * Coordinates are computed via params.screenPixelX/Y().
-	 * @param params Render parameters (icon data, state, position, effects)
-	 * @param dst Destination surface
-	 */
-	void drawCombatIcon(const IconRenderParams &params,
-	                    Graphics::ManagedSurface *dst);
-
-	/**
 	 * Draw an icon at pixel coordinates with optional color/grey effects.
 	 * @param iconData Character icon data
 	 * @param state Action state (ready/attack)

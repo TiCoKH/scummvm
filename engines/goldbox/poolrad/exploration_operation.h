@@ -17,7 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
  */
 
 #ifndef GOLDBOX_POOLRAD_EXPLORATION_OPERATION_H
@@ -29,7 +28,7 @@ namespace Goldbox {
 namespace Poolrad {
 
 /**
- * Resumable exploration command operation (GB13-022, Requirement 28).
+ * Resumable exploration command operation.
  *
  * Replaces the monolithic movement mutation inside dispatchPlayerCommand
  * (poolrad.cpp :1380/:1434/:1488) with an EXPLICIT, resumable phase machine

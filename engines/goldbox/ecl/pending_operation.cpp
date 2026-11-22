@@ -69,7 +69,7 @@ uint16 PendingOperationStack::resumePcWhenFinished() const {
 
 bool PendingOperationStack::deliver(const RequestKey &key,
         const Completion &completion, Completion &out) {
-    // GB13-009 (8.2): single-owner + generation-checked matching. Only the
+    // Single-owner + generation-checked matching. Only the
     // matching active owner (the top frame) consumes a completion; every other
     // case is discarded deliberately and logged via debug() (no PC is
     // available here; the host/exchange layer logs through
@@ -127,15 +127,10 @@ uint32 PendingOperationStack::invalidateForCharacter(uint16 charId) {
 }
 
 void PendingOperationStack::runTailAndAdvance() {
-    // The 0x24 ENCOUNTER cleanup tail (GB13-009, 8.3) is run during the host's
-    // finalizePendingAsync() resume seam via ECL::runEncounterCleanupTail(),
-    // ALONGSIDE the existing _async*Pending booleans, rather than being driven
-    // through this stack. That keeps the live combat/shop/temple resume path
-    // behavior-preserving and avoids re-sequencing the whole event loop in
-    // this task. This generic phase-advancing driver stays available for the
-    // later findings (GB13-004 scripted damage, GB13-010, GB13-022 exploration
-    // state machine) that push real frames onto the stack; it is intentionally
-    // a no-op until a frame-driven operation needs it.
+    // The 0x24 ENCOUNTER cleanup tail runs in the host's finalizePendingAsync()
+    // via ECL::runEncounterCleanupTail(), alongside the _async*Pending flags,
+    // not through this stack. No operation pushes frames yet, so this is a
+    // no-op.
 }
 
 } // namespace ECL

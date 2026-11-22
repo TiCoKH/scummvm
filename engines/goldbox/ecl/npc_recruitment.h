@@ -33,7 +33,7 @@ class PlayerCharacter;
 
 namespace ECL {
 
-// GB13-006: testable core of NPC recruitment (ADD NPC, 0x36) and scripted
+// Testable core of NPC recruitment (ADD NPC, 0x36) and scripted
 // party-member removal (LOAD CHARACTER bit 7, 0x0A).
 //
 // Ports the field arithmetic of Inst_NPC_ADD (eclvm.pas:1455 EclAddNpc) and the

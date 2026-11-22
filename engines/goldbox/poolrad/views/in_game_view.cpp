@@ -360,7 +360,7 @@ bool InGameView::msgFocus(const FocusMessage &msg) {
 	_wasMenuActiveBeforeUnfocus = false;
 	applyScreenByState(_state);
 
-	// GB13-025: returning from a pushed child (ViewCharacter / nested
+	// Returning from a pushed child (ViewCharacter / nested
 	// selection) is a REFOCUS, not a genuine entry. resumeChild() rebuilds the
 	// menu and resumes the owning stage WITHOUT re-running the once-on-entry
 	// reset, so pooled money survives a View round-trip.
@@ -1185,7 +1185,7 @@ void InGameView::enterShop(uint8 shopType) {
 		break;
 	}
 
-	// GB13-025: this is a GENUINE session entry. beginSession() captures the
+	// This is a GENUINE session entry. beginSession() captures the
 	// caller LocationContext + selected character, sets the service interface
 	// mode and performs the once-on-entry pool reset EXACTLY ONCE. A refocus
 	// (msgFocus) calls resumeChild() instead so the reset never re-runs.
@@ -1219,7 +1219,7 @@ void InGameView::enterShop(uint8 shopType) {
 }
 
 void InGameView::exitShop() {
-	// GB13-025: endSession() resets every child/transaction stage and marks
+	// EndSession() resets every child/transaction stage and marks
 	// the host request completed exactly once. The kAsyncShopDone signal and
 	// the caller-location restore below run here (once per exit).
 	if (_activeShopDialog)
@@ -1232,7 +1232,7 @@ void InGameView::exitShop() {
 	if (exchange)
 		exchange->signalAsync(RuntimeExchange::kAsyncShopDone);
 
-	// GB13-021: a shop/temple EXIT returns to the CALLER's location, not
+	// A shop/temple EXIT returns to the CALLER's location, not
 	// unconditionally GS_DUNGEON_MAP. The service sub-loop did not change the
 	// location context, so the map state follows the location kind.
 	if (g_engine) {

@@ -17,7 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
  */
 
 #ifndef GOLDBOX_POOLRAD_WILDERNESS_MAP_H
@@ -61,7 +60,7 @@ public:
 	static const int kNoTileSlot = -1;
 
 	// --------------------------------------------------------------------
-	// Draw geometry (Req 39.1)
+	// Draw geometry
 	// --------------------------------------------------------------------
 
 	/**
@@ -166,7 +165,7 @@ public:
 			GridReader &grid, AreaReader &area);
 
 	// --------------------------------------------------------------------
-	// Marker (Req 39.4)
+	// Marker
 	// --------------------------------------------------------------------
 
 	/** Marker cell within the 5x5 window (col,row) plus validity. */
@@ -190,7 +189,7 @@ public:
 			int partyAtlasX, int partyAtlasY);
 
 	// --------------------------------------------------------------------
-	// YarashComplete one-time world-state op (Req 39.4)
+	// YarashComplete one-time world-state op
 	// --------------------------------------------------------------------
 
 	/**

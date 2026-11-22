@@ -97,7 +97,7 @@ public:
     bool msgKeypress(const KeypressMessage &msg) override;
     void handleMenuResult(const MenuResultMessage &result) override;
 
-    // --- GB13-025 explicit session lifecycle ---
+    // --- Explicit session lifecycle ---
 
     /**
      * GENUINE session entry (ST_ENTER_SHOP). Captures the caller location and
@@ -173,7 +173,7 @@ protected:
      */
     virtual void resetServiceChildren();
 
-    /** Session-ownership model (GB13-025). Shared by Store/Temple/Treasure. */
+    /** Session-ownership model. Shared by Store/Temple/Treasure. */
     ShopSession _session;
 
     /**

@@ -17,8 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
- *
  */
 
 #include "goldbox/engine.h"
@@ -273,7 +271,7 @@ Common::List<Data::PlayerCharacter *> &Engine::getParty() {
 }
 
 Common::Error Engine::syncGame(Common::Serializer &s) {
-	// GB13-033 24.2: route to the game-specific native serializer via the
+	// Route to the game-specific native serializer via the
 	// virtual seam. Game engines (PoolradEngine) override syncGameState() to
 	// drive their real versioned schema; the base default returns a clear
 	// error so games without a native serializer (e.g. Curse) fail honestly
@@ -290,7 +288,7 @@ Common::Error Engine::syncGameState(Common::Serializer &s) {
 	// is the single kNativeSaveImplemented switch (engine.h); the per-game
 	// serializer is wired through this override.
 	return Common::Error(Common::kWritingFailed,
-		"Goldbox: native save is not implemented for this game (GB13-033)");
+		"Goldbox: native save is not implemented for this game");
 }
 
 void Engine::playMusic(int song) {

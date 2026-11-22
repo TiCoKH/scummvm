@@ -17,7 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
  */
 
 #include "goldbox/poolrad/wilderness_travel.h"
@@ -29,7 +28,7 @@ namespace Poolrad {
 //
 // Blocked overworld terrain ids. These are the fixed impassable classes of the
 // 44x36 wilderness atlas (mountains / ruins walls / sea / etc.), taken from the
-// GB13-023 design terrain table. They are encoded as a static const array (no
+// Design terrain table. They are encoded as a static const array (no
 // runtime global constructor) rather than folded into inline magic tests.
 // Ranges per the design: 78; 126..128; 130..132; 168..172; 174..179; 188;
 // 221..222; 225..233; 245.

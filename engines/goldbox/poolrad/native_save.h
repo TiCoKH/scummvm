@@ -17,8 +17,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Assisted-by: Claude:claude-opus-4.6
- *
  */
 
 #ifndef GOLDBOX_POOLRAD_NATIVE_SAVE_H
@@ -44,18 +42,15 @@ class PoolradCharacter;
 }
 
 /**
- * GB13-033 subtasks 24.2 + 24.3 — versioned native save schema, serializer and
- * transactional load.
+ * Versioned native save schema, serializer and transactional load.
  *
- * 24.2 replaced the GB13-033 placeholder (a single dummy uint32) with a real,
- * versioned schema that round-trips the authoritative campaign state through
- * ScummVM stream/Serializer facilities only. 24.3 made the LOAD side
- * transactional (readInto -> validate -> commit) so a malformed/truncated/
- * wrong-profile/missing-resource load leaves the previous game fully usable,
- * and enabled native save (Engine::kNativeSaveImplemented) now that load is
- * safe and save is bounded to stable map states. It serializes NO raw pointers,
- * GUI/view/dialog objects, DAX/tile/picture/sprite caches, mixer handles or
- * surfaces: those are derived state rebuilt from the schema (24.3).
+ * The schema round-trips the campaign state through ScummVM's
+ * stream/Serializer facilities only. Loading is transactional (readInto ->
+ * validate -> commit), so a malformed, truncated, wrong-profile or
+ * missing-resource load leaves the previous game usable. Saving is limited to
+ * stable map states. No raw pointers, GUI objects, DAX/tile/picture/sprite
+ * caches, mixer handles or surfaces are serialized: they are rebuilt from the
+ * schema.
  *
  * Section order (single Serializer pass, load and save share one path):
  *   1. header/profile   magic + version + gameId + platform + features + state
@@ -72,13 +67,13 @@ class PoolradCharacter;
  * The clock fields (Poolrad 0x49C5..0x49CC) live INSIDE the VM memory image,
  * so they are covered by section 4 and are deliberately NOT double-encoded.
  *
- * OPEN items carried from 24.2 into 24.3, each documented at its use site:
+ * Known limits, each documented at its use site:
  *   - RNG live state: Common::RandomSource exposes only getSeed()/setSeed()
  *     (the INITIAL seed, not the live internal MT state). We serialize the
- *     seed; exact post-reload determinism parity is an OPEN caveat.
+ *     seed, so random results after a reload can differ.
  *   - _targetCharacter / _nextCharacter are NOT round-tripped (only the active
  *     selection is). They are transient command/combat targets; a stable map
- *     boundary never has one pending. Documented OPEN.
+ *     boundary never has one pending.
  *   - VM call-stack / PC resume: we TIGHTEN the save boundary to stable map
  *     states instead of serializing the VM call stack (see isSaveBoundaryStable).
  */
@@ -90,7 +85,7 @@ const byte kNativeSaveMagicSize = 8;
 
 /**
  * Schema version. Bump when the layout changes; every optional field is read
- * behind a minVersion so 24.3 (and later) can reject or migrate old saves.
+ * behind a minVersion so later versions can reject or migrate old saves.
  */
 const Common::Serializer::Version kNativeSaveVersion = 1;
 
@@ -98,7 +93,7 @@ const Common::Serializer::Version kNativeSaveVersion = 1;
 const uint16 kNoSelectionIndex = 0xFFFF;
 
 /**
- * Pure, headless-testable save-boundary inputs (Requirement 30.3).
+ * Pure, headless-testable save-boundary inputs.
  *
  * A save is only allowed at a stable boundary: a plain dungeon/wilderness map
  * state, the VM not suspended mid-script, and no unresolved host request /
@@ -130,7 +125,7 @@ struct SaveBoundaryState {
 bool isSaveBoundaryStable(const SaveBoundaryState &state);
 
 /**
- * GB13-033 24.3 — parsed, owning temporary for a transactional native load.
+ * Parsed, owning temporary for a transactional native load.
  *
  * readInto() fills a LoadedState from the stream WITHOUT touching the live
  * engine. validate() then checks it against the running engine, and only on
@@ -145,7 +140,7 @@ bool isSaveBoundaryStable(const SaveBoundaryState &state);
  */
 struct LoadedState {
 	// Section 1: profile. Captured verbatim; validate() compares these against
-	// the running engine (wrong-profile rejection, Requirement 30.2).
+	// the running engine (wrong-profile rejection).
 	Common::String profileGameId;
 	uint32         profilePlatform;
 	uint32         profileFeatures;
@@ -201,7 +196,7 @@ Common::Error readInto(Common::SeekableReadStream &stream, LoadedState &out);
 /**
  * Transactional load, step 2 — validate a parsed LoadedState against the
  * running @p engine. Returns a distinct, truthful Common::Error per failure
- * class (Requirement 30.2): wrong gameId/profile, bad party count, out-of-range
+ * class: wrong gameId/profile, bad party count, out-of-range
  * selection, VM image size mismatch, and unresolved resource references
  * (mapId/ECL/GEO ids that do not map to real DAX blocks). Does not mutate
  * anything.
@@ -225,7 +220,7 @@ void commit(LoadedState &in, PoolradEngine &engine);
  * TRANSACTIONAL: it reads the whole stream into a temporary LoadedState
  * (readInto), validates it (validate) and only then swaps it in (commit), so a
  * malformed/truncated/wrong-profile/missing-resource load returns the first
- * error with the previous game fully intact (Requirement 30.2, GB13-033 24.3).
+ * error with the previous game fully intact.
  *
  * The magic/version check and the old-dummy-payload rejection happen inside
  * readInto on load and inline here on save.
@@ -233,7 +228,7 @@ void commit(LoadedState &in, PoolradEngine &engine);
 Common::Error sync(Common::Serializer &s, PoolradEngine &engine);
 
 /**
- * Transactional native LOAD entry (GB13-033 24.3). Drives readInto -> validate
+ * Transactional native LOAD entry. Drives readInto -> validate
  * -> commit over the raw stream so end-of-stream truncation is detectable (a
  * Serializer hides the stream). Returns the first error with the previous game
  * fully intact on failure; on success the engine holds the loaded campaign.

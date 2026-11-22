@@ -77,8 +77,8 @@ bool reviveCreature(Goldbox::Data::PlayerCharacter &ch, uint8 hp,
                     Goldbox::Data::Effects::EffectHostBridge *bridge);
 
 /**
- * GB13-016 — pure decision helpers for monster special attacks that route
- * through the real attack resolver (Requirement 32). These carry no engine
+ * Pure decision helpers for monster special attacks that route
+ * through the real attack resolver. These carry no engine
  * state so the eligibility / validation / cleanup decisions are unit-testable
  * without a live CombatSession.
  */

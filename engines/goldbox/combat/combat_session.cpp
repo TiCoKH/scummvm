@@ -85,7 +85,7 @@ void CombatSession::unbindSpellTargeter() {
 }
 
 void CombatSession::setup(const CombatParams &params) {
-    // GB13-011: a reused CombatView re-enters setup() for each encounter, so
+    // A reused CombatView re-enters setup() for each encounter, so
     // start from a clean transient state (fresh battle generation, no leftover
     // actor/target/cloud/roster handle) before building the new battle.
     beginBattle();
@@ -448,7 +448,7 @@ void CombatSession::acknowledgeRoundEnd(bool continueEncounter) {
 }
 
 // -----------------------------------------------------------------------
-// GB13-011 — per-battle teardown boundary.
+// Per-battle teardown boundary.
 
 void CombatSession::beginBattle() {
     // Fresh battle generation: any callback/targeting request still carrying a
@@ -466,7 +466,7 @@ void CombatSession::beginBattle() {
     _outcomeSnapshot = BattleOutcomeSnapshot();
     _phase = PHASE_NONE;
 
-    // GB13-014: a fresh battle starts with a clean effect-set dispatch trace.
+    // A fresh battle starts with a clean effect-set dispatch trace.
     _set7DispatchCount = 0;
     _set15DispatchCount = 0;
 
@@ -485,7 +485,7 @@ const CombatSession::BattleOutcomeSnapshot &CombatSession::captureOutcome(
     _outcomeSnapshot.partySideCount = _globals.sideCount[0];
     _outcomeSnapshot.enemySideCount = _globals.sideCount[1];
 
-    // Snapshot surviving party members for GB13-010 share settlement. Keep the
+    // Snapshot surviving party members for the share settlement. Keep the
     // characters themselves intact — this is a reference snapshot, not a move.
     for (int i = 0; i < _params.partyCount &&
             i < (int)_params.roster.size(); ++i) {
@@ -608,7 +608,7 @@ bool CombatSession::applyTurnStartEffects(Data::PlayerCharacter *ch) {
     cs.directionChange = 0;
     cs.guarding        = false;
 
-    // GB13-016: reset the per-activation landed-hit counter here, at the same
+    // Reset the per-activation landed-hit counter here, at the same
     // boundary the original resets attackCount/directionChange/guarding. This
     // keeps rake eligibility (hitsMade[1]==2) scoped to a single activation and
     // independent of attacksLeft.

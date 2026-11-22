@@ -34,7 +34,7 @@ class PlayerCharacter;
 
 namespace ECL {
 
-// GB13-004: testable core of the DAMAGE (0x2E) opcode.
+// Testable core of the DAMAGE (0x2E) opcode.
 //
 // Ports EclDamage (eclvm.pas:1311), EclInflictDamage (eclmenu.pas:1015) and
 // AttackRollNoAttacker (fxengine.pas:404) at the rule level. The deterministic
@@ -44,7 +44,7 @@ namespace ECL {
 // once through the real DamageSystem path" contract can be unit-asserted with a
 // fake damage sink. The live opcode handler wires this to the engine RNG, the
 // real DamageSystem and the selection accessors, and runs the acknowledgment /
-// total-party-defeat presentation through the GB13-009 continuation seam.
+// total-party-defeat presentation through the pending-operation continuation.
 
 /**
  * Injectable randomness + saving-throw source for the scripted-damage core.
@@ -111,10 +111,10 @@ struct ScriptedDamageOperands {
 /** Outcome of the deterministic core (drives the presentation tail). */
 struct ScriptedDamageOutcome {
 	// True when no enabled member remains after all damage was applied. The
-	// host runs the "entire party killed" presentation when set (Req 16.7).
+	// host runs the "entire party killed" presentation when set.
 	bool partyDefeated;
 	// True when the operand set was malformed or the party was empty, so the
-	// core applied no damage. The host emits a diagnostic (Req 2.3 / 16).
+	// core applied no damage. The host emits a diagnostic.
 	bool degenerate;
 
 	ScriptedDamageOutcome() : partyDefeated(false), degenerate(false) {}

@@ -168,7 +168,7 @@ public:
     const WallSetRuntimeState &wallSetState(int slot) const;
 
     /**
-     * GB13-009 (8.2): bump the pending-operation request generation so any
+     * Bump the pending-operation request generation so any
      * still-pending completion minted in the OLD context is discarded as
      * stale. Call at context-replacement seams: NEW ECL (loadScript), new
      * battle setup (startCombat) and new-game/load. The bump happens exactly
@@ -180,18 +180,16 @@ public:
     void bumpPendingGeneration();
 
     /**
-     * GB13-006 (Requirement 4.4): invalidate any pending target/selection
+     * Invalidate any pending target/selection
      * reference that belongs to a character who ACTUALLY LEFT the party, so a
      * stale targeting/selection callback cannot act on the departed id.
-     * Forwards to the host-private PendingOperationStack (the 8.2 hook). The
-     * id is the departed member's stable party index. This is the removal-path
-     * wiring the clearMonsters TODO deferred to this task; the combat-roster
-     * removal id source stays owned by GB13-011 (task 12).
+     * Forwards to the host-private PendingOperationStack. The id is the
+     * departed member's stable party index.
      */
     void invalidatePendingForCharacter(uint16 charId);
 
     /**
-     * GB13-006 LOAD CHARACTER bit-7 removal (Inst_LOAD_CHAR /
+     * LOAD CHARACTER bit-7 removal (Inst_LOAD_CHAR /
      * PARTY_removeMember / RemoveCreature). Removes @p member from the engine
      * party using the stable capture-next-before-erase strategy, frees its
      * icon slot, updates selection + the VM character window and invalidates
@@ -242,8 +240,8 @@ private:
     uint8 allocateMonsterIconSlot() const;
 
     /**
-     * GB13-010 — run post-combat settlement once, in the finalize seam BETWEEN
-     * the GB13-011 outcome capture (teardownBattle) and the host monster free
+     * Run post-combat settlement once, in the finalize seam BETWEEN
+     * the outcome capture (teardownBattle) and the host monster free
      * (clearMonsters). Builds the immutable PostCombatInput from the still-live
      * roster (party/NPC entries first, host monsters last), runs the pure
      * settlement core (settlePostCombat), then applies the deterministic result
@@ -257,11 +255,11 @@ private:
      */
     void settleCombatLoot(bool defeat);
 
-    // GB13-006: keep the VM character window (party count + selected-pc index)
+    // Keep the VM character window (party count + selected-pc index)
     // coherent with the engine party list and selection in one place.
     void _syncPartyWindow(Goldbox::Data::PlayerCharacter *selection);
 
-    // GB13-002: present one synchronous encounter/parley hotkey menu and return
+    // Present one synchronous encounter/parley hotkey menu and return
     // the selected index (-1 on break). Writes no VM memory, so a reopened
     // encounter prompt costs no premature write.
     int16 _runEncounterHotkeyMenu(const Common::Array<Common::String> &options);
@@ -292,19 +290,16 @@ private:
     Common::Array<uint8> _monsterIconSlots;
     uint8 _nextMonsterIconSlot = 26;
 
-    // GB13-006: dynamic icon slots owned by recruited NPCs (ADD NPC). These are
+    // Dynamic icon slots owned by recruited NPCs (ADD NPC). These are
     // PERSISTENT party-member icons, tracked separately from _monsterIconSlots
     // so temporary monster teardown (clearMonsters) never releases a recruited
     // NPC's icon. Each slot is released when the owning member leaves via
     // removeLoadedCharacter (LOAD CHARACTER bit 7).
     Common::Array<uint8> _recruitIconSlots;
 
-    // GB13-009 (8.1): host-owned typed pending-operation stack. Introduced
-    // ALONGSIDE the per-kind async booleans below; it generalizes them and the
-    // hasPendingAsync()/isPendingAsyncReady()/finalizePendingAsync() hooks.
-    // 8.1 wires the stack in without removing the booleans so current async
-    // menu/shop/combat/delay/print flows keep working unchanged. The booleans
-    // are migrated/retired in 8.2/8.3.
+    // Host-owned typed pending-operation stack. It runs alongside the per-kind
+    // async booleans below, which the menu/shop/combat/delay/print flows
+    // still use.
     ECL::PendingOperationStack _pendingOps;
 
     // Async VM_YIELD state for horizontal menu.
@@ -345,7 +340,7 @@ private:
     // Async VM_YIELD state for tactical combat view.
     bool _asyncCombatPending = false;
 
-    // GB13-010: exactly-once settlement guard. Set when settleCombatLoot runs
+    // Exactly-once settlement guard. Set when settleCombatLoot runs
     // for the active battle; cleared at the next startCombat so two
     // consecutive fights each settle once. A duplicated finalize completion
     // sees this true and skips re-awarding rewards.
@@ -367,7 +362,7 @@ private:
     bool _asyncPrintPending = false;
     uint32 _asyncPrintEndTime = 0;
 
-    // GB13-003: async VM_YIELD state for INPUT NUMBER / INPUT STRING. The
+    // Async VM_YIELD state for INPUT NUMBER / INPUT STRING. The
     // typed input kind and result address are owned here, mirroring the
     // _asyncMenu* booleans. A typed unsigned value carries the full 0..65535
     // domain separate from cancellation so an invalid/cancelled entry never
@@ -385,7 +380,7 @@ private:
     Views::Dialogs::HorizontalInput *_asyncInputDialog = nullptr;
     ECL::RequestKey _asyncInputKey;
 
-    // GB13-003: async VM_YIELD state for VERTICAL MENU. Result address and the
+    // Async VM_YIELD state for VERTICAL MENU. Result address and the
     // decoded option list are owned here; success writes the index, cancel/
     // quit write nothing.
     bool _asyncVertMenuPending = false;
@@ -396,7 +391,7 @@ private:
     Common::ScopedPtr<Goldbox::MenuItemList> _asyncVertMenuModel;
     ECL::RequestKey _asyncVertMenuKey;
 
-    // GB13-003: async VM_YIELD state for WHO (party-member selection). WHO
+    // Async VM_YIELD state for WHO (party-member selection). WHO
     // selects the current character by stable identity -- the saved party
     // index resolves back to the owning PlayerCharacter* at finalize time. No
     // numeric VM destination is written.
@@ -405,7 +400,7 @@ private:
     Views::Dialogs::PartySelector *_asyncWhoDialog = nullptr;
     ECL::RequestKey _asyncWhoKey;
 
-    // Shared teardown for the GB13-003 input/menu/WHO async sinks.
+    // Shared teardown for the input/menu/WHO async sinks.
     void teardownInputAsync();
     void teardownVertMenuAsync();
     void teardownWhoAsync();
