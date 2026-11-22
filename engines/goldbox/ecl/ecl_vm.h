@@ -306,6 +306,7 @@ private:
     uint8  _opTypes[kMaxOperands + 1];
     uint16 _opStartPc;
     uint16 _nextInsnPc; // PC past last operand = next instruction start
+    bool _decodeError = false; // an operand ran past the script end
     uint16 _resumePc;   // GB13-009: recorded resume PC for VM_OK/VM_YIELD
 
     // Instruction trace buffer. Built by getOperand(), flushed by step().
