@@ -50,6 +50,9 @@ Common::String legacyGameFileName(char slotLetter);
 Common::String legacyGameFileName(char slotLetter,
 		const ::Goldbox::Data::SaveFileLayout &files);
 
+/** Bytes of a game state file. */
+uint32 legacyGameFileSize(const ::Goldbox::Data::SaveFileLayout &files);
+
 /**
  * Whether a slot holds a saved game: its game file exists and, on
  * platforms with a slot index file, the index lists it.
@@ -72,10 +75,21 @@ Common::String makeLegacyCharacterBaseName(
 		const PoolradCharacter *pc, char slotLetter, uint8 ordinal,
 		const Common::Array<Common::String> &usedBases);
 
-bool openLegacyCompanionStream(const Common::Path &savePath,
-		const Common::String &base, char slotLetter,
-		const Common::String &extUpper, const Common::String &extLower,
+/**
+ * Open a character's item or effect file, which has the name of its character
+ * file; the extension may be in lower case. Returns whether it exists; stream
+ * is nullptr when it cannot be read.
+ */
+bool openLegacyCompanionStream(const Common::Path &dir,
+		const Common::String &base, const Common::String &ext,
 		Common::Path &resolvedPath, Common::SeekableReadStream *&stream);
+
+/**
+ * Load a roster character with its items and effects. Returns nullptr and
+ * sets errorMessage when a file is missing or damaged.
+ */
+PoolradCharacter *loadRosterCharacter(const Common::Path &savePath,
+		const Common::String &base, Common::String &errorMessage);
 
 // Formats a character name into an 8.3-safe legacy base filename
 // (spaces stripped, truncated to 8 characters).

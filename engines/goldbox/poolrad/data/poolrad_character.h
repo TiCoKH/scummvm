@@ -142,6 +142,18 @@ public:
     void save(Common::WriteStream &stream,
             const Goldbox::Data::RecordLayout &layout);
 
+    /** Bytes of a character file in a platform's layout. */
+    static uint32 recordSize(const Goldbox::Data::RecordLayout &layout) {
+        return layout.alignWords ? 288 : 285;
+    }
+
+    /**
+     * Load a character file, which holds exactly one record. Returns false,
+     * reading nothing, when its size is another layout's or it is damaged.
+     */
+    bool loadFile(Common::SeekableReadStream &stream,
+            const Goldbox::Data::RecordLayout &layout);
+
     void initialize();
 
     bool meetsClassRequirements() const;

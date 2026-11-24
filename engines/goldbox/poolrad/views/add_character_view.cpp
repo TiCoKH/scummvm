@@ -157,45 +157,14 @@ void AddCharacterView::loadCharacter(int selectedIndex) {
     if (savePath.empty())
         savePath = getCharacterSavePath();
 
-    const Goldbox::Data::SaveFileLayout &files = Goldbox::Poolrad::Data::legacySaveLayout();
-    const Goldbox::Data::RecordLayout &records = Goldbox::Poolrad::Data::legacyRecordLayout();
-
-    // Load the roster character
-    Common::String chrFilename = baseFilename + files.rosterExt;
-    Common::File characterFile;
-    const Common::Path chrPath = Goldbox::Poolrad::Data::legacyDir(savePath,
-        files.rosterCharDir) / chrFilename;
-    Common::FSNode chrNode(chrPath);
-    if (!characterFile.open(chrNode)) {
-        warning("Failed to open character file: %s",
-            chrPath.toString().c_str());
+    Common::String errorMessage;
+    Goldbox::Poolrad::Data::PoolradCharacter *character =
+        Goldbox::Poolrad::Data::loadRosterCharacter(savePath, baseFilename,
+            errorMessage);
+    if (!character) {
+        warning("Cannot add %s: %s", characterName.c_str(), errorMessage.c_str());
+        g_system->displayMessageOnOSD(Common::U32String(errorMessage));
         return;
-    }
-
-    Goldbox::Poolrad::Data::PoolradCharacter *character = new Goldbox::Poolrad::Data::PoolradCharacter();
-    character->load(characterFile, records);
-    characterFile.close();
-
-    Common::String itmFilename = baseFilename + files.itemExt;
-    const Common::Path itmPath = Goldbox::Poolrad::Data::legacyDir(savePath,
-        files.rosterItemDir) / itmFilename;
-    if (character->inventory.load(itmPath.toString(), records)) {
-        debug(4, "Loaded items file: %s", itmFilename.c_str());
-        for (const auto &item : character->inventory.items()) {
-            debug(4, "Item: %s", item.name.c_str());
-        }
-        character->resolveEquippedItems();
-    } else {
-        debug(4, "Items file not found or failed to load: %s", itmFilename.c_str());
-    }
-
-    Common::String spcFilename = baseFilename + files.effectExt;
-    const Common::Path spcPath = Goldbox::Poolrad::Data::legacyDir(savePath,
-        files.rosterEffectDir) / spcFilename;
-    if (character->effects.load(spcPath.toString(), records)) {
-        debug(4, "Loaded spells file: %s", spcFilename.c_str());
-    } else {
-        debug(4, "Spells file not found or failed to load: %s", spcFilename.c_str());
     }
 
     Goldbox::VmInterface::getParty()->push_back(character);

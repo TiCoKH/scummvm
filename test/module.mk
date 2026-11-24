@@ -57,6 +57,13 @@ ifeq ($(ENABLE_TWINE), STATIC_PLUGIN)
 	TEST_LIBS += engines/twine/libtwine.a
 endif
 
+ifeq ($(ENABLE_GOLDBOX), STATIC_PLUGIN)
+	TESTS += $(srcdir)/test/engines/goldbox/*.h
+	# The records need most of the engine, whose libraries need each other.
+	GOLDBOX_TEST_LIBS := engines/goldbox/libgoldbox.a engines/libengines.a gui/libgui.a backends/libbackends.a video/libvideo.a graphics/libgraphics.a image/libimage.a audio/libaudio.a math/libmath.a common/formats/libformats.a common/compression/libcompression.a common/libcommon.a
+	TEST_LIBS += test/system/null_plugins.o base/version.o $(GOLDBOX_TEST_LIBS) $(GOLDBOX_TEST_LIBS)
+endif
+
 #
 TEST_FLAGS   := --runner=StdioPrinter --no-std --no-eh
 TEST_CFLAGS  := $(CFLAGS) -I$(srcdir)/test/cxxtest
@@ -93,7 +100,7 @@ test/runner.cpp: $(TESTS) $(srcdir)/test/module.mk
 
 clean: clean-test
 clean-test:
-	-$(RM) test/runner.cpp test/runner test/engine-data/encoding.dat test/system/null_osystem.o
+	-$(RM) test/runner.cpp test/runner test/engine-data/encoding.dat test/system/null_osystem.o test/system/null_plugins.o
 	-rmdir test/engine-data
 
 test/engine-data/encoding.dat: $(srcdir)/dists/engine-data/encoding.dat

@@ -47,10 +47,6 @@ public:
             capacityModifier(0), maxItems(kDefaultMaxItems) {}
     };
 
-    /// Reads every 63‐byte record from `filename`; leaves `_items` empty if the file is missing.
-    bool load(const Common::String &filename,
-            const RecordLayout &layout = RecordLayout::dos());
-
     /// Loads inventory items from a stream (e.g., DAX block data).
     /// Parses consecutive 63-byte records until stream end. Returns false
     /// when the size is not a whole number of records or a read failed.

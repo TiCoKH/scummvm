@@ -54,18 +54,6 @@ bool CharacterEffects::loadFromStream(Common::SeekableReadStream &f,
     return complete;
 }
 
-bool CharacterEffects::load(const Common::String &filename,
-        const RecordLayout &layout) {
-    Common::File f;
-    if (!f.open(filename.c_str()))
-        return false;
-
-    loadFromStream(f, layout);
-
-    f.close();
-    return true;
-}
-
 bool CharacterEffects::save(const Common::String &filename,
         const RecordLayout &layout) const {
     Common::DumpFile f;

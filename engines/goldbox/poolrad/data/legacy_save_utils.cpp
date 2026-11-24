@@ -22,6 +22,8 @@
 #include "common/fs.h"
 #include "common/file.h"
 #include "common/debug.h"
+#include "common/ptr.h"
+#include "common/util.h"
 
 #include "goldbox/poolrad/data/legacy_save_utils.h"
 #include "goldbox/poolrad/data/poolrad_character.h"
@@ -53,19 +55,6 @@ static bool containsBaseName(const Common::Array<Common::String> &usedBases,
 	return false;
 }
 
-static bool hasPrefixNoCase(const Common::String &s,
-		const Common::String &prefix) {
-	if (s.size() < prefix.size())
-		return false;
-
-	for (uint i = 0; i < prefix.size(); ++i) {
-		if (toUpperAscii(s[i]) != toUpperAscii(prefix[i]))
-			return false;
-	}
-
-	return true;
-}
-
 } // namespace
 
 const ::Goldbox::Data::SaveFileLayout &legacySaveLayout() {
@@ -85,6 +74,13 @@ const ::Goldbox::Data::DaxFormat &legacySaveFormat(Common::Platform platform) {
 	if (platform == Common::kPlatformPC98)
 		return kPc98;
 	return kDos;
+}
+
+uint32 legacyGameFileSize(const ::Goldbox::Data::SaveFileLayout &files) {
+	// Disk byte, three word banks, the script, the position, map type, game
+	// state and member count, then 8 member file names.
+	return (files.diskByte ? 1 : 0) + 0x800 + 0x800 + 0x400 + files.eclSize
+		+ files.positionSize + 3 + 8 * (files.nameLength + 1);
 }
 
 Common::Path legacyDir(const Common::Path &savePath, const char *dir) {
@@ -207,49 +203,24 @@ Common::String makeLegacyCharacterBaseName(
 	return base;
 }
 
-bool openLegacyCompanionStream(const Common::Path &savePath,
-		const Common::String &base, char slotLetter,
-		const Common::String &extUpper, const Common::String &extLower,
+bool openLegacyCompanionStream(const Common::Path &dir,
+		const Common::String &base, const Common::String &ext,
 		Common::Path &resolvedPath, Common::SeekableReadStream *&stream) {
 	stream = nullptr;
 	resolvedPath = Common::Path();
 
-	Common::Array<Common::String> candidateBases;
-	candidateBases.push_back(base);
-
-	if (hasPrefixNoCase(base, "CHRDATA") && base.size() > 7) {
-		const Common::String suffix = base.substr(7);
-		candidateBases.push_back(Common::String::format("CHRDAT%c%s",
-			slotLetter, suffix.c_str()));
-	} else if (hasPrefixNoCase(base, "CHRDAT") && base.size() > 7) {
-		const Common::String suffix = base.substr(7);
-		candidateBases.push_back(Common::String::format("CHRDATA%s",
-			suffix.c_str()));
+	Common::String lowerExt(ext);
+	lowerExt.toLowercase();
+	const Common::String names[] = { base + ext, base + lowerExt };
+	for (uint i = 0; i < ARRAYSIZE(names); ++i) {
+		const Common::Path path = dir / names[i];
+		Common::FSNode node(path);
+		if (!node.exists() || node.isDirectory())
+			continue;
+		stream = node.createReadStream();
+		resolvedPath = path;
+		return true;
 	}
-
-	for (uint i = 0; i < candidateBases.size(); ++i) {
-		const Common::String &candidateBase = candidateBases[i];
-		const Common::Path pUpper = savePath / (candidateBase + extUpper);
-		Common::FSNode nUpper(pUpper);
-		if (nUpper.exists() && !nUpper.isDirectory()) {
-			stream = nUpper.createReadStream();
-			if (stream) {
-				resolvedPath = pUpper;
-				return true;
-			}
-		}
-
-		const Common::Path pLower = savePath / (candidateBase + extLower);
-		Common::FSNode nLower(pLower);
-		if (nLower.exists() && !nLower.isDirectory()) {
-			stream = nLower.createReadStream();
-			if (stream) {
-				resolvedPath = pLower;
-				return true;
-			}
-		}
-	}
-
 	return false;
 }
 
@@ -340,6 +311,56 @@ bool saveNewCharacter(PoolradCharacter *pc, const Common::Path &savePath) {
 	const bool listOk = appendLegacyTextFileLine(savePath, files.rosterList, pc->name);
 	debug(4, "saveNewCharacter: completed save for character '%s'", pc->name.c_str());
 	return listOk;
+}
+
+/** Load a roster companion file. Absent is fine, damaged is not. */
+template<class T>
+static bool loadRosterCompanion(T &records, const Common::Path &dir,
+		const Common::String &base, const char *ext,
+		const ::Goldbox::Data::RecordLayout &layout, Common::String &errorMessage) {
+	Common::Path path;
+	Common::SeekableReadStream *stream = nullptr;
+	if (!openLegacyCompanionStream(dir, base, ext, path, stream))
+		return true;
+	const bool loaded = stream && records.loadFromStream(*stream, layout);
+	delete stream;
+	if (!loaded)
+		errorMessage = Common::String::format("%s is damaged",
+			path.baseName().c_str());
+	return loaded;
+}
+
+PoolradCharacter *loadRosterCharacter(const Common::Path &savePath,
+		const Common::String &base, Common::String &errorMessage) {
+	const ::Goldbox::Data::SaveFileLayout &files = legacySaveLayout();
+	const Common::String fileName = base + files.rosterExt;
+
+	Common::FSNode node(legacyDir(savePath, files.rosterCharDir) / fileName);
+	Common::ScopedPtr<Common::SeekableReadStream> stream(
+		node.exists() ? node.createReadStream() : nullptr);
+	if (!stream) {
+		errorMessage = Common::String::format("Cannot open %s", fileName.c_str());
+		return nullptr;
+	}
+
+	// Earlier versions of this engine wrote DOS records on every platform.
+	const ::Goldbox::Data::RecordLayout &dos = ::Goldbox::Data::RecordLayout::dos();
+	const bool isDos = stream->size() == (int64)PoolradCharacter::recordSize(dos);
+	const ::Goldbox::Data::RecordLayout &layout = isDos ? dos : legacyRecordLayout();
+
+	Common::ScopedPtr<PoolradCharacter> pc(new PoolradCharacter());
+	if (!pc->loadFile(*stream, layout)) {
+		errorMessage = Common::String::format(
+			"%s is damaged or from another platform", fileName.c_str());
+		return nullptr;
+	}
+	if (!loadRosterCompanion(pc->inventory, legacyDir(savePath, files.rosterItemDir),
+				base, files.itemExt, layout, errorMessage)
+			|| !loadRosterCompanion(pc->effects, legacyDir(savePath, files.rosterEffectDir),
+				base, files.effectExt, layout, errorMessage))
+		return nullptr;
+	pc->resolveEquippedItems();
+	return pc.release();
 }
 
 } // namespace Data
