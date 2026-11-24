@@ -300,6 +300,14 @@ void PoolradCharacter::initializeNewCharacter() {
 	combatIcon = static_cast<uint8>(Goldbox::g_engine ? Goldbox::g_engine->getRandomNumber(256) : 0);
 }
 
+bool PoolradCharacter::loadFile(Common::SeekableReadStream &stream,
+		const Goldbox::Data::RecordLayout &layout) {
+	if (stream.size() != static_cast<int64>(recordSize(layout)))
+		return false;
+	load(stream, layout);
+	return !stream.err() && !stream.eos();
+}
+
 void PoolradCharacter::load(Common::SeekableReadStream &stream) {
 	load(stream, Goldbox::Data::RecordLayout::dos());
 }

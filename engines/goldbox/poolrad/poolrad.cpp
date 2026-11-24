@@ -869,12 +869,6 @@ uint8 PoolradEngine::currentEclId() {
 	return mem->read8(layout.vmField(kVmFieldSavedEclId).vmAddr);
 }
 
-static Common::String lowerExt(const char *ext) {
-	Common::String lower(ext);
-	lower.toLowercase();
-	return lower;
-}
-
 bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		Common::String &errorMessage) {
 	errorMessage.clear();
@@ -907,6 +901,17 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 			gameSavePath.toString().c_str());
 		debug(2, "PoolradEngine::loadGameSlotX86 open failed: %s",
 			errorMessage.c_str());
+		return false;
+	}
+
+	// Another platform's save has another size.
+	const uint32 expectedSize = Data::legacyGameFileSize(files);
+	if (in->size() != static_cast<int64>(expectedSize)) {
+		errorMessage = Common::String::format(
+			"%s has %d bytes instead of %u: damaged, or another platform's save",
+			gameSavePath.baseName().c_str(), (int)in->size(),
+			(unsigned)expectedSize);
+		delete in;
 		return false;
 	}
 
@@ -1031,9 +1036,7 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 
 		// Character files use the platform's record layout.
 		Data::PoolradCharacter *pc = new Data::PoolradCharacter();
-		pc->load(*charStream, records);
-		// A short file reads past its end without an I/O error.
-		const bool charFailed = charStream->err() || charStream->eos();
+		const bool charFailed = !pc->loadFile(*charStream, records);
 		delete charStream;
 		if (charFailed) {
 			delete pc;
@@ -1046,12 +1049,12 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		Common::Path itmResolvedPath;
 		Common::SeekableReadStream *itmStream = nullptr;
 		const bool itmLoaded = Data::openLegacyCompanionStream(
-			Data::legacyDir(savePath, files.partyItemDir), base, slot,
-			files.itemExt, lowerExt(files.itemExt), itmResolvedPath, itmStream);
+			Data::legacyDir(savePath, files.partyItemDir), base,
+			files.itemExt, itmResolvedPath, itmStream);
 		// .ITM/.SPC are optional, but one that exists must parse whole.
 		bool companionFailed = false;
-		if (itmLoaded && itmStream) {
-			if (!pc->inventory.loadFromStream(*itmStream, records)) {
+		if (itmLoaded) {
+			if (!itmStream || !pc->inventory.loadFromStream(*itmStream, records)) {
 				companionFailed = true;
 				if (!missingFiles.empty())
 					missingFiles += ", ";
@@ -1065,10 +1068,10 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		Common::Path spcResolvedPath;
 		Common::SeekableReadStream *spcStream = nullptr;
 		const bool spcLoaded = Data::openLegacyCompanionStream(
-			Data::legacyDir(savePath, files.partyEffectDir), base, slot,
-			files.effectExt, lowerExt(files.effectExt), spcResolvedPath, spcStream);
-		if (spcLoaded && spcStream) {
-			if (!pc->effects.loadFromStream(*spcStream, records)) {
+			Data::legacyDir(savePath, files.partyEffectDir), base,
+			files.effectExt, spcResolvedPath, spcStream);
+		if (spcLoaded) {
+			if (!spcStream || !pc->effects.loadFromStream(*spcStream, records)) {
 				companionFailed = true;
 				if (!missingFiles.empty())
 					missingFiles += ", ";
