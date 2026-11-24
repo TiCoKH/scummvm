@@ -75,24 +75,6 @@ bool CharacterInventory::loadFromStream(Common::SeekableReadStream &s,
     return complete && !s.err();
 }
 
-bool CharacterInventory::load(const Common::String &filename,
-        const RecordLayout &layout) {
-    clear();
-
-    Common::File file;
-    if (!file.open(filename.c_str())) {
-        debug(4, "CharacterInventory::load: missing .ITM file '%s'", filename.c_str());
-        return false;  // no .ITM -> empty inventory
-    }
-
-    debug(4, "CharacterInventory::load: file '%s' size=%d",
-          filename.c_str(), (int)file.size());
-
-    loadFromStream(file, layout);
-    file.close();
-    return true;
-}
-
 bool CharacterInventory::save(const Common::String &filename,
         const RecordLayout &layout) const {
     Common::DumpFile file;

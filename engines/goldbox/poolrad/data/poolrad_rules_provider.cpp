@@ -468,8 +468,7 @@ const DiceRoll &PoolradRulesProvider::getHPRoll(uint8 baseClassIndex) const {
 int8 PoolradRulesProvider::conHPModifier(uint8 constitution) const {
 	int idx = (int)constitution - 3;
 	if (idx < 0) idx = 0;
-	// Derive length from known AD&D range to avoid exposing symbol size
-	const int maxIdx = 21 - 3; // 18
+	const int maxIdx = ARRAYSIZE(kConHPModifier) - 1;
 	if (idx > maxIdx) idx = maxIdx;
 	return kConHPModifier[idx];
 }
