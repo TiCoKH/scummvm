@@ -224,7 +224,7 @@ public:
 	// Apply a strength change (buff or debuff) to this character.
 	// Encodes new_str/new_ext_str into *outEncoded (bit 7 = active marker).
 	// Returns true if a buff was applied, false if a debuff.
-	virtual bool applyStrengthChange(uint8 newStr, uint8 newExtStr, uint8 &outEncoded);
+	virtual bool applyStrengthChange(uint8 newStr, uint8 newExtStr, uint8 &outEncoded) = 0;
 
 	//-----------------------------------------------------------
 	// Common logic

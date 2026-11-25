@@ -28,7 +28,7 @@
 #include "goldbox/engine.h"
 #include "goldbox/gfx/game_text.h"
 #include "goldbox/gfx/surface.h"
-#include "goldbox/poolrad/data/poolrad_effects.h"
+#include "goldbox/data/effects/effect_ids.h"
 #include "goldbox/vm_interface.h"
 #include "common/system.h"
 
@@ -156,8 +156,8 @@ int CombatMessageBoxDialog::drawWrapped(Surface &s, int topRow, int bottomRow,
 bool CombatMessageBoxDialog::isHelpless(::Goldbox::Data::PlayerCharacter *ch) {
     using namespace ::Goldbox::Data::Effects;
     static const uint8 kHelplessEffects[] = {
-        E_POOLRAD_SNAKE_CHARM, E_POOLRAD_PARALYSIS, E_POOLRAD_SLEEP,
-        E_POOLRAD_HELPLESS
+        E_SNAKE_CHARM, E_PARALYSIS, E_SLEEP,
+        E_HELPLESS
     };
     const CharacterEffects *fx = ch->getEffects();
     if (!fx)

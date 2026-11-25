@@ -2133,8 +2133,8 @@ VmResult PoolradEngineHostImpl::encounterMenu(
             mem.movementCur = ch->movement.current;
             if (const Goldbox::Data::Effects::CharacterEffects *fx =
                     ch->getEffects()) {
-                mem.hasted = fx->hasEffect(Goldbox::Data::Effects::E_HASTE);
-                mem.slowed = fx->hasEffect(Goldbox::Data::Effects::E_SLOW);
+                mem.hasted = fx->hasEffect(Goldbox::Data::Effects::E_HASTED);
+                mem.slowed = fx->hasEffect(Goldbox::Data::Effects::E_SLOWED);
             }
             members.push_back(mem);
         }

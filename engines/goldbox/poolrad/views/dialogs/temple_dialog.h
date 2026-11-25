@@ -83,9 +83,7 @@ private:
     // carries its original DOS price PLUS a presence predicate (the set of RAW
     // PoR effect ids whose presence means the character "has the condition")
     // and a rule operation (the RAW effect-id removal list run in order, and
-    // the cure-wounds dice). Using RAW ids at the game layer is deliberate:
-    // the generic Effects enum ordinals do NOT equal the PoR raw save ids, so
-    // a metadata table of raw ids (not enum names) is what matches the binary.
+    // the cure-wounds dice).
     struct HealService {
         const char *name;
         uint16 cost;

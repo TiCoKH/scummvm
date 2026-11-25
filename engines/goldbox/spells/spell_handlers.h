@@ -108,7 +108,7 @@ public:
                             const TargetSelection &targets) const override;
 };
 
-// ID12 Enlarge: strength buff scaled by caster level; adds E_ENLARGE effect.
+// ID12 Enlarge: strength buff scaled by caster level; adds E_ENLARGE.
 class EnlargeHandler : public ISpellHandler {
 public:
     SpellCastResult execute(const SpellContext &context,
@@ -116,7 +116,7 @@ public:
                             const TargetSelection &targets) const override;
 };
 
-// ID13 Reduce: saving throw vs spell; removes E_POOLRAD_ENLARGE.
+// ID13 Reduce: saving throw vs spell; removes E_ENLARGE.
 class ReduceHandler : public ISpellHandler {
 public:
     SpellCastResult execute(const SpellContext &context,
@@ -190,7 +190,7 @@ public:
 };
 
 // ID26 Slow Poison: status/effect gate; HP floor; applies effect then transitions
-// raw effect 0x4E (EFF_REMOVE) and adds E_POOLRAD_SLOW_POISON_HIT (0x0F, dur=10, power=0xFF).
+// raw effect 0x4E (EFF_REMOVE) and adds E_SLOW_POISON_HIT (0x0F, dur=10, power=0xFF).
 class SlowPoisonHandler : public ISpellHandler {
 public:
     SpellCastResult execute(const SpellContext &context,
@@ -207,7 +207,7 @@ public:
                             const TargetSelection &targets) const override;
 };
 
-// ID28 Spiritual Hammer: generic effect path then EFF_ADD on E_POOLRAD_SPIRIT_HAMMER
+// ID28 Spiritual Hammer: generic effect path then EFF_ADD on E_SPIRIT_HAMMER
 // (0x17) fired on the caster.
 class SpiritualHammerHandler : public ISpellHandler {
 public:
@@ -225,7 +225,7 @@ public:
 };
 
 // ID34 Stinking Cloud: allocates a CloudEffect record, paints the battlefield,
-// adds E_STINKING_CLOUD_EXPAIR (raw 40) to the caster, then applies initial
+// adds E_CAST_STINK (raw 40) to the caster, then applies initial
 // nausea status to all combatants occupying the four cloud cells.
 // power byte = castingLevel | (cloudIndex << 4).
 class StinkingCloudHandler : public ISpellHandler {
@@ -237,7 +237,7 @@ public:
 
 // ID35 Strength: bonus dice by class (mage=1d4, cleric/thief=1d6, fighter=1d8);
 // excess over 18 converts to exceptional strength for fighters (capped at 100);
-// adds E_POOLRAD_ENLARGE (0x0C) with duration from computeSpellDuration.
+// adds E_ENLARGE (0x0C) with duration from computeSpellDuration.
 class StrengthHandler : public ISpellHandler {
 public:
     SpellCastResult execute(const SpellContext &context,
@@ -248,7 +248,7 @@ public:
 // ID36 Animate Dead: iterates allies filtered by S_DEAD + classType==0;
 // re-places on combat map; converts to undead (combatSide, ai_control,
 // levelUndead=2, npc=0xB2/0xB3, classType=4); revives at max HP;
-// adds E_POOLRAD_ANIMATE_DEAD (0x20) with power = originalSide*16 + casterLevel.
+// adds E_ANIMATE_DEAD (0x20) with power = originalSide*16 + casterLevel.
 class AnimateDeadHandler : public ISpellHandler {
 public:
     SpellCastResult execute(const SpellContext &context,
@@ -256,7 +256,7 @@ public:
                             const TargetSelection &targets) const override;
 };
 
-// ID37 Cure Blindness: removes E_POOLRAD_BLIND (0x21) from target;
+// ID37 Cure Blindness: removes E_BLIND (0x21) from target;
 // posts "can see" only when the effect was actually present and removed.
 class CureBlindnessHandler : public ISpellHandler {
 public:
@@ -281,7 +281,7 @@ public:
                             const TargetSelection &targets) const override;
 };
 
-// ID43 Remove Curse: removes E_POOLRAD_BESTOW_CURSE (0x24) from target; if absent,
+// ID43 Remove Curse: removes E_BESTOW_CURSE (0x24) from target; if absent,
 // clears the cursed flag on the first cursed inventory item found.
 class RemoveCurseHandler : public ISpellHandler {
 public:
@@ -312,7 +312,7 @@ public:
 // casterLevel targets on the given side, removes a prerequisite effect from
 // each, applies the spell to those that succeeded, then fires
 // ES_SAVING_THROW_MODS on each retained target.
-// Haste (ID48): removes E_POOLRAD_SLOWED (0x2A) from allies.
+// Haste (ID48): removes E_SLOWED (0x2A) from allies.
 // Slow  (ID55): removes raw haste effect (0x27) from enemies.
 class HasteSlowHandler : public ISpellHandler {
 public:
@@ -378,7 +378,7 @@ public:
                             const TargetSelection &targets) const override;
 };
 
-// ID57 (SP_MI1): removes E_POOLRAD_SLOWED (0x2A); if removed, applies "is Speedy" via generic path.
+// ID57 (SP_MI1): removes E_SLOWED (0x2A); if removed, applies "is Speedy" via generic path.
 class SpellID57Handler : public ISpellHandler {
 public:
     SpellCastResult execute(const SpellContext &context,
@@ -386,7 +386,7 @@ public:
                             const TargetSelection &targets) const override;
 };
 
-// ID59 (SP_MI3): applyStrengthChange(21, 0); posts "is stronger"; adds E_POOLRAD_STRENGTH
+// ID59 (SP_MI3): applyStrengthChange(21, 0); posts "is stronger"; adds E_STRENGTH
 // with duration from computeSpellDuration.
 class SpellID59Handler : public ISpellHandler {
 public:

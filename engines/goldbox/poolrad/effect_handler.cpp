@@ -655,7 +655,7 @@ static void handleExtraStr(const EffectCall &c) {
     Effect *best = nullptr;
     uint8 bestBase = 0, bestExc = 0;
     for (Effect &e : fx->effects()) {
-        if ((e.id != E_POOLRAD_ENLARGE && e.id != E_POOLRAD_STRENGTH) ||
+        if ((e.id != E_ENLARGE && e.id != E_STRENGTH) ||
                 &e == &c.effect)
             continue;
         strengthDecode(e.power, base, exc);
@@ -680,7 +680,7 @@ static void handleFriends(const EffectCall &c) {
 
 // Effect 15: Slow Poison, 1 damage every 10 minutes while above 1 HP.
 static void handleSlowPoisonHit(const EffectCall &c) {
-    if (!addEffectIfNoLock(c.character, E_POOLRAD_SLOW_POISON_HIT,
+    if (!addEffectIfNoLock(c.character, E_SLOW_POISON_HIT,
             c.effect.power, 10))
         return;
     if (c.character.hitPoints.current > 1) {
@@ -735,11 +735,11 @@ static void handleSilence(const EffectCall &c) {
 
 // Effect 22: Slow Poison ran out; a creature still poisoned dies.
 static void handleSlowPoisonEnd(const EffectCall &c) {
-    if (hasEffect(c.character, E_POOLRAD_POISONED))
+    if (hasEffect(c.character, E_POISONED))
         inflictStatusMsg(c, c.character, Goldbox::Data::S_DEAD,
             VmInterface::getString("effects.poisondeath"));
     setEffectLock(true);
-    removeEffect(c, c.character, E_POOLRAD_SLOW_POISON_HIT);
+    removeEffect(c, c.character, E_SLOW_POISON_HIT);
     setEffectLock(false);
 }
 
@@ -764,7 +764,7 @@ static void handleSpiritHammer(const EffectCall &c) {
         item.nameCode2 = 20;
         item.nameCode3 = kNameSpiritualHammer;
         item.bonus = 1;
-        item.effect2 = E_POOLRAD_SPIRIT_HAMMER;
+        item.effect2 = E_SPIRIT_HAMMER;
         item.effect3 = E_POOLRAD_SPIRIT_HAMMER_GONE;
         if (ch.addItem(item))
             say(c, &ch, VmInterface::getString("effects.gainsitem2"));
@@ -777,7 +777,7 @@ static void handleInvisible(const EffectCall &c) {
     if (!c.combat)
         return;
     PlayerCharacter *attacker = actingCreature(c);
-    if (!attacker || !hasEffect(*attacker, E_POOLRAD_SEE_INVISIBLE))
+    if (!attacker || !hasEffect(*attacker, E_SEE_INVISIBLE))
         c.combat->targetUnavailable = true;
     c.combat->attackRoll -= 4;
 }
@@ -805,7 +805,7 @@ static void handleMirrorImage(const EffectCall &c) {
     say(c, &c.character, VmInterface::getString("effects.lostimage"));
     --c.effect.power;
     if (c.effect.power == 0)
-        removeEffect(c, c.character, E_POOLRAD_MIRROR_IMAGE);
+        removeEffect(c, c.character, E_MIRROR_IMAGE);
 }
 
 // Effect 29: Ray of Enfeeblement.
@@ -862,8 +862,8 @@ static void handleBlind(const EffectCall &c) {
 // Effect 34: chains the disease handlers 43 and 44 on this node.
 static void handleDiseased(const EffectCall &c) {
     const bool removed = c.op == EFF_REMOVE;
-    callEffectHandler(c, E_POOLRAD_DISEASE_STR, c.character, &c.effect, removed);
-    callEffectHandler(c, E_POOLRAD_DISEASE_HP, c.character, &c.effect, removed);
+    callEffectHandler(c, E_DISEASE_STR, c.character, &c.effect, removed);
+    callEffectHandler(c, E_DISEASE_HP, c.character, &c.effect, removed);
 }
 
 // Effect 35: Prayer's bonus for the caster's side.
@@ -924,13 +924,13 @@ static void handleSlowed(const EffectCall &c) {
 }
 
 static void addHelplessOnce(PlayerCharacter &ch) {
-    if (!hasEffect(ch, E_POOLRAD_HELPLESS))
-        ch.addEffect(E_POOLRAD_HELPLESS, 0, 0xFF, false);
+    if (!hasEffect(ch, E_HELPLESS))
+        ch.addEffect(E_HELPLESS, 0, 0xFF, false);
 }
 
 // Effect 43: disease, -1 Strength an hour; helpless at Strength 3.
 static void handleDiseaseStr(const EffectCall &c) {
-    if (!addEffectIfNoLock(c.character, E_POOLRAD_DISEASE_STR,
+    if (!addEffectIfNoLock(c.character, E_DISEASE_STR,
             c.effect.power, 60))
         return;
     if (c.character.abilities.strength.current > 3) {
@@ -943,7 +943,7 @@ static void handleDiseaseStr(const EffectCall &c) {
 
 // Effect 44: disease, 1 damage every 10 minutes; helpless at 1 HP.
 static void handleDiseaseHp(const EffectCall &c) {
-    if (!addEffectIfNoLock(c.character, E_POOLRAD_DISEASE_HP,
+    if (!addEffectIfNoLock(c.character, E_DISEASE_HP,
             c.effect.power, 10))
         return;
     if (c.character.hitPoints.current > 1) {
@@ -1005,7 +1005,7 @@ static void handleHelpless(const EffectCall &c) {
 
 // Effect 56: Ring of Invisibility.
 static void handleRingInvis(const EffectCall &c) {
-    c.character.addEffect(E_POOLRAD_INVISIBLE, 1, 12, false);
+    c.character.addEffect(E_INVISIBLE, 1, 12, false);
 }
 
 // Effect 57: mummy rot, -2 Charisma a month for 1d6 months, then death.
@@ -1073,7 +1073,7 @@ static void poisonTouch(const EffectCall &c, int8 saveModifier) {
             saveModifier))
         return;
     say(c, target, VmInterface::getString("effects.poisoned"), false);
-    target->addEffect(E_POOLRAD_POISONED, 0, 0xFF, false);
+    target->addEffect(E_POISONED, 0, 0xFF, false);
     inflictStatusMsg(c, *target, Goldbox::Data::S_DEAD, VmInterface::getString("effects.killed"));
 }
 
@@ -1086,7 +1086,7 @@ static void paralysisTouch(const EffectCall &c, uint16 minutes) {
     if (rollSavingThrow(c, *target, Goldbox::Data::Spells::SVS_POISON, 0))
         return;
     say(c, target, VmInterface::getString("effects.paralyzed"));
-    target->addEffect(E_POOLRAD_PARALYSIS, minutes, 12, false);
+    target->addEffect(E_PARALYSIS, minutes, 12, false);
 }
 
 // Effects 64, 65, 66, 70
@@ -1134,7 +1134,7 @@ static void handleDustDisappear(const EffectCall &c) {
 // Effect 72: camouflage / Cloak of Elvenkind.
 static void handleCamouflage(const EffectCall &c) {
     if (rollDice(1, 100) <= 95)
-        c.character.addEffect(E_POOLRAD_INVISIBLE, 1, 12, false);
+        c.character.addEffect(E_INVISIBLE, 1, 12, false);
 }
 
 // CbtActs attack helper: run a temporary attack profile through the real
@@ -1182,7 +1182,7 @@ static void handleBiteHold(const EffectCall &c) {
     const bool removed = c.op == EFF_REMOVE;
     if (removed || !c.character.enabled || !victim || !victim->enabled) {
         if (victim)
-            removeEffect(c, *victim, E_POOLRAD_IMMOBILE);
+            removeEffect(c, *victim, E_IMMOBILE);
         if (!removed) {
             c.effect.immediate = 0;
             removeEffect(c, c.character, E_POOLRAD_BITE_HOLD, &c.effect);
@@ -1203,7 +1203,7 @@ static void handleBloodDrain(const EffectCall &c) {
     const bool removed = c.op == EFF_REMOVE;
     if (removed || !c.character.enabled || !victim || !victim->enabled) {
         if (victim)
-            removeEffect(c, *victim, E_POOLRAD_IMMOBILE);
+            removeEffect(c, *victim, E_IMMOBILE);
         if (!removed) {
             c.effect.immediate = 0;
             removeEffect(c, c.character, E_POOLRAD_BLOOD_DRAIN, &c.effect);
@@ -1231,8 +1231,8 @@ static void handleBloodAttach(const EffectCall &c) {
         return;
     c.character.addEffect(E_POOLRAD_BLOOD_DRAIN, 12 * 16 + 15,
         combatSlot(target), true);
-    target->addEffect(E_POOLRAD_IMMOBILE, 0, 0xFF, false);
-    callEffectHandler(c, E_POOLRAD_IMMOBILE, *target, nullptr, false);
+    target->addEffect(E_IMMOBILE, 0, 0xFF, false);
+    callEffectHandler(c, E_IMMOBILE, *target, nullptr, false);
 }
 
 // Effect 77: bite and hold, no effect on Strength 19+.
@@ -1241,8 +1241,8 @@ static void handleBiteAttach(const EffectCall &c) {
     if (!target || target->abilities.strength.current >= 19)
         return;
     c.character.addEffect(E_POOLRAD_BITE_HOLD, 0, combatSlot(target), true);
-    target->addEffect(E_POOLRAD_IMMOBILE, 0, 0xFF, false);
-    callEffectHandler(c, E_POOLRAD_IMMOBILE, *target, nullptr, false);
+    target->addEffect(E_IMMOBILE, 0, 0xFF, false);
+    callEffectHandler(c, E_IMMOBILE, *target, nullptr, false);
     say(c, target, VmInterface::getString("effects.heldfast"));
 }
 
@@ -1311,10 +1311,10 @@ static void handleDragonFear(const EffectCall &c) {
             Goldbox::Data::Spells::SVS_SPELL, 0);
         const uint8 level = asPoolrad(*ch).highestLevel;
         if (level <= 3)
-            addEffectWithMessage(c, *ch, E_POOLRAD_PARALYSIS, 0, 12, false,
+            addEffectWithMessage(c, *ch, E_PARALYSIS, 0, 12, false,
                 true, saved, VmInterface::getString("effects.fearparalyzed"));
         else if (level <= 5)
-            addEffectWithMessage(c, *ch, E_POOLRAD_CURSE, 0, 12, false,
+            addEffectWithMessage(c, *ch, E_CURSE, 0, 12, false,
                 true, saved, VmInterface::getString("effects.fearweakened"));
     }
 }
@@ -1338,7 +1338,7 @@ static void handleMummyFear(const EffectCall &c) {
             bonus += 2;
         const bool saved = rollSavingThrow(c, *ch,
             Goldbox::Data::Spells::SVS_POISON, bonus);
-        addEffectWithMessage(c, *ch, E_POOLRAD_PARALYSIS, rollDice(1, 4), 12,
+        addEffectWithMessage(c, *ch, E_PARALYSIS, rollDice(1, 4), 12,
             false, true, saved, VmInterface::getString("effects.fearparalyzed"));
     }
 }
@@ -1382,12 +1382,12 @@ static void handleCharmGaze(const EffectCall &c) {
         static_cast<uint8>(c.character.combatSide) * 0x80 + 12);
     const bool saved = rollSavingThrow(c, *target,
         Goldbox::Data::Spells::SVS_SPELL, -2);
-    addEffectWithMessage(c, *target, E_POOLRAD_CHARM, 0, strength, true, true,
+    addEffectWithMessage(c, *target, E_CHARM, 0, strength, true, true,
         saved, VmInterface::getString("effects.charmed"));
     CharacterEffects *fx = target->getEffects();
-    Effect *charm = fx ? fx->findEffectById(E_POOLRAD_CHARM) : nullptr;
+    Effect *charm = fx ? fx->findEffectById(E_CHARM) : nullptr;
     if (charm)
-        callEffectHandler(c, E_POOLRAD_CHARM, *target, charm, false);
+        callEffectHandler(c, E_CHARM, *target, charm, false);
 }
 
 // DrainLevels.ClassToDrain: later classes win ties; xp is the XP floor of
@@ -1492,8 +1492,8 @@ static void handleDragonBreath(const EffectCall &c) {
     say(c, &c.character, VmInterface::getString("effects.breathes"));
 
     // FxEngine.RemoveInvisibility
-    while (hasEffect(c.character, E_POOLRAD_INVISIBLE))
-        removeEffect(c, c.character, E_POOLRAD_INVISIBLE);
+    while (hasEffect(c.character, E_INVISIBLE))
+        removeEffect(c, c.character, E_INVISIBLE);
 
     Combat::CombatContext *ctx = combatContext();
     if (ctx) {
@@ -1662,20 +1662,20 @@ static void handleMagicRes85(const EffectCall &c) {
 // Effect 107: elves resist sleep and charm 90%.
 static void handleElfResist(const EffectCall &c) {
     if (rollDice(1, 100) <= 90) {
-        nullifyAttack(c, E_POOLRAD_SLEEP);
-        nullifyAttack(c, E_POOLRAD_CHARM);
+        nullifyAttack(c, E_SLEEP);
+        nullifyAttack(c, E_CHARM);
     }
 }
 
 // Effect 108
 static void handleNoSleepCharm(const EffectCall &c) {
-    nullifyAttack(c, E_POOLRAD_CHARM);
-    nullifyAttack(c, E_POOLRAD_SLEEP);
+    nullifyAttack(c, E_CHARM);
+    nullifyAttack(c, E_SLEEP);
 }
 
 // Effect 109
 static void handleNoParalysis(const EffectCall &c) {
-    nullifyAttack(c, E_POOLRAD_PARALYSIS);
+    nullifyAttack(c, E_PARALYSIS);
 }
 
 // Effect 110
@@ -1686,8 +1686,8 @@ static void handleNoCold(const EffectCall &c) {
 
 // Effect 111: paralysis/poison immunity; those saves always succeed.
 static void handleNoParaPoison(const EffectCall &c) {
-    nullifyAttack(c, E_POOLRAD_POISONED);
-    nullifyAttack(c, E_POOLRAD_PARALYSIS);
+    nullifyAttack(c, E_POISONED);
+    nullifyAttack(c, E_PARALYSIS);
     if (c.combat &&
             c.combat->savingThrowType == Goldbox::Data::Spells::SVS_POISON)
         c.combat->savingThrow = 100;
@@ -1819,17 +1819,17 @@ static void handleSilverMagic(const EffectCall &c) {
 // Effect 124: half-elves resist sleep and charm 30%.
 static void handleHalfElfResist(const EffectCall &c) {
     if (rollDice(1, 100) <= 30) {
-        nullifyAttack(c, E_POOLRAD_CHARM);
-        nullifyAttack(c, E_POOLRAD_SLEEP);
+        nullifyAttack(c, E_CHARM);
+        nullifyAttack(c, E_SLEEP);
     }
 }
 
 // Effect 125: sleep/charm/paralysis/poison immunity.
 static void handleNoCharmPoison(const EffectCall &c) {
-    nullifyAttack(c, E_POOLRAD_CHARM);
-    nullifyAttack(c, E_POOLRAD_SLEEP);
-    nullifyAttack(c, E_POOLRAD_PARALYSIS);
-    nullifyAttack(c, E_POOLRAD_POISONED);
+    nullifyAttack(c, E_CHARM);
+    nullifyAttack(c, E_SLEEP);
+    nullifyAttack(c, E_PARALYSIS);
+    nullifyAttack(c, E_POISONED);
     if (c.combat &&
             c.combat->savingThrowType == Goldbox::Data::Spells::SVS_POISON)
         c.combat->savingThrow = 100;
@@ -1879,12 +1879,12 @@ static void handleGauntlets(const EffectCall &c) {
         const bool isOgre = ch.abilities.strength.current == 18 &&
             ch.abilities.strException.current == 100;
         for (Effect &e : fx->effects()) {
-            if (e.id != E_POOLRAD_STRENGTH)
+            if (e.id != E_STRENGTH)
                 continue;
             uint8 base = 0, exc = 0;
             strengthDecode(e.power, base, exc);
             if (isOgre || (base == 18 && exc == 100)) {
-                removeEffect(c, ch, E_POOLRAD_STRENGTH, &e);
+                removeEffect(c, ch, E_STRENGTH, &e);
                 return;
             }
         }
@@ -1896,7 +1896,7 @@ static void handleGauntlets(const EffectCall &c) {
         say(c, &ch, VmInterface::getString("effects.stronger"));
     if (c.bridge)
         c.bridge->requestRefresh(EffectHostBridge::RF_CHARACTER_PANEL);
-    ch.addEffect(E_POOLRAD_STRENGTH, 0, encoded, true);
+    ch.addEffect(E_STRENGTH, 0, encoded, true);
 }
 
 // Effect 132: the item's effect byte holds the required alignment (low
@@ -1926,7 +1926,7 @@ static void handleBoulder(const EffectCall &c) {
 // Effect 137: the Spiritual Hammer was unreadied.
 static void handleHammerGone(const EffectCall &c) {
     if (c.op == EFF_REMOVE)
-        removeEffect(c, c.character, E_POOLRAD_SPIRIT_HAMMER);
+        removeEffect(c, c.character, E_SPIRIT_HAMMER);
 }
 
 // --- Tables (FxEngine.TriggerEffectsWithCondition, GDConsts) ---
@@ -1940,8 +1940,8 @@ struct TriggerSet {
     static const uint8 name[] = { __VA_ARGS__ }
 
 TRIGGER_SET(kAttackerVeto, E_POOLRAD_GAZE_BLOCK);
-TRIGGER_SET(kTargetVeto, E_POOLRAD_UNUSED_63, E_POOLRAD_BLINKING,
-    E_POOLRAD_INVISIBLE, E_POOLRAD_DUST_DISAPPEAR);
+TRIGGER_SET(kTargetVeto, E_POOLRAD_UNUSED_63, E_BLINKING,
+    E_INVISIBLE, E_DUST_DISAPPEAR);
 TRIGGER_SET(kHitPhase1, E_POOLRAD_DRAIN_ONE, E_POOLRAD_DRAIN_TWO,
     E_POOLRAD_ROT_TOUCH, E_POOLRAD_GHOUL_PARA, E_POOLRAD_FIRE_TOUCH,
     E_POOLRAD_ACID_SQUIRT, E_POOLRAD_BLOOD_ATTACH, E_POOLRAD_REAR_CLAW_RAKE,
@@ -1950,54 +1950,54 @@ TRIGGER_SET(kHitPhase2, E_POOLRAD_POISON_HIT0, E_POOLRAD_POISON_HIT4,
     E_POOLRAD_POISON_HIT2, E_POOLRAD_KREEN_PARA, E_POOLRAD_GHOUL_PARA,
     E_POOLRAD_DRIDER_PARA, E_POOLRAD_POISON_HIT_M2, E_POOLRAD_FIRE_TOUCH,
     E_POOLRAD_DRAIN_ONE, E_POOLRAD_DRAIN_TWO, E_POOLRAD_ROT_TOUCH);
-TRIGGER_SET(kWeaponDamageAtt, E_POOLRAD_ENFEEBLE, E_POOLRAD_UNDEAD_SLAYER,
+TRIGGER_SET(kWeaponDamageAtt, E_ENFEEBLE, E_POOLRAD_UNDEAD_SLAYER,
     E_POOLRAD_FLAME_TONGUE);
-TRIGGER_SET(kWeaponDamageDef, E_POOLRAD_MIRROR_IMAGE, E_POOLRAD_PROT_MISSILES,
+TRIGGER_SET(kWeaponDamageDef, E_MIRROR_IMAGE, E_PROT_MISSILES,
     E_POOLRAD_KREEN_DODGE, E_POOLRAD_BOULDER_DODGE, E_POOLRAD_TROLL_HEAL,
     E_POOLRAD_HALF_PIERCE, E_POOLRAD_HALF_MAGICAL, E_POOLRAD_NEED_MAGIC,
     E_POOLRAD_SILVER_MAGIC, E_POOLRAD_NEED_SILVER, E_POOLRAD_HALF_BASH,
     E_POOLRAD_UNUSED_60, E_POOLRAD_MUMMY_FIRE, E_POOLRAD_HOLY_WATER);
 TRIGGER_SET(kNonweaponDamage, E_POOLRAD_EFREETI_FIRE, E_POOLRAD_RING_FIRE_RES,
     E_POOLRAD_MUMMY_FIRE, E_POOLRAD_UNUSED_60, E_POOLRAD_IMMUNE_MM,
-    E_POOLRAD_RESIST_COLD, E_POOLRAD_RESIST_FIRE, E_POOLRAD_MAGIC_RES50,
+    E_RESIST_COLD, E_RESIST_FIRE, E_POOLRAD_MAGIC_RES50,
     E_POOLRAD_MAGIC_RES85, E_POOLRAD_NO_FIRE, E_POOLRAD_HALF_ELEC,
-    E_POOLRAD_HALF_COLD, E_POOLRAD_SHIELD, E_POOLRAD_HALF_FIRE,
-    E_POOLRAD_TROLL_HEAL, E_POOLRAD_MIRROR_IMAGE);
-TRIGGER_SET(kTurnStart, E_POOLRAD_SNAKE_CHARM, E_POOLRAD_PARALYSIS,
-    E_POOLRAD_SLEEP, E_POOLRAD_HELPLESS);
+    E_POOLRAD_HALF_COLD, E_SHIELD, E_POOLRAD_HALF_FIRE,
+    E_POOLRAD_TROLL_HEAL, E_MIRROR_IMAGE);
+TRIGGER_SET(kTurnStart, E_SNAKE_CHARM, E_PARALYSIS,
+    E_SLEEP, E_HELPLESS);
 TRIGGER_SET(kCombatStart, E_POOLRAD_CAN_FIGHT_ON, E_POOLRAD_DRAGON_FEAR,
     E_POOLRAD_MUMMY_FEAR, E_POOLRAD_DISPLACED, E_POOLRAD_CAMOUFLAGE,
     E_POOLRAD_RING_INVIS);
 TRIGGER_SET(kEffectImmunity, E_POOLRAD_MAGIC_RES50, E_POOLRAD_MAGIC_RES85,
-    E_POOLRAD_ELF_RESIST, E_POOLRAD_NO_SLEEP_CHARM, E_POOLRAD_NO_PARALYSIS,
+    E_ELF_RESIST, E_POOLRAD_NO_SLEEP_CHARM, E_POOLRAD_NO_PARALYSIS,
     E_POOLRAD_NO_COLD, E_POOLRAD_NO_PARA_POISON, E_POOLRAD_NO_FIRE,
-    E_POOLRAD_HALF_ELF_RESIST, E_POOLRAD_NO_CHARM_POISON);
-TRIGGER_SET(kAttackRollAtt, E_POOLRAD_BLESS, E_POOLRAD_CURSE, E_POOLRAD_BLIND,
-    E_POOLRAD_BESTOW_CURSE, E_POOLRAD_PRAYER, E_POOLRAD_UNDEAD_SLAYER,
-    E_POOLRAD_FLAME_TONGUE, E_POOLRAD_GNOME_THAC0, E_POOLRAD_DWARF_THAC0);
-TRIGGER_SET(kDefenderAc, E_POOLRAD_BLIND, E_POOLRAD_SHIELD, E_POOLRAD_PROT_EVIL,
-    E_POOLRAD_PROT_GOOD, E_POOLRAD_PROT_EVIL_10FT, E_POOLRAD_PROT_GOOD_10FT,
-    E_POOLRAD_STINK_COUGH);
-TRIGGER_SET(kSavingThrow, E_POOLRAD_PROT_EVIL, E_POOLRAD_PROT_GOOD,
-    E_POOLRAD_RESIST_COLD, E_POOLRAD_SHIELD, E_POOLRAD_RESIST_FIRE,
-    E_POOLRAD_BLIND, E_POOLRAD_BESTOW_CURSE, E_POOLRAD_PROT_EVIL_10FT,
-    E_POOLRAD_PROT_GOOD_10FT, E_POOLRAD_PRAYER, E_POOLRAD_RING_FIRE_RES,
+    E_HALF_ELF_RESIST, E_POOLRAD_NO_CHARM_POISON);
+TRIGGER_SET(kAttackRollAtt, E_BLESS, E_CURSE, E_BLIND,
+    E_BESTOW_CURSE, E_PRAYER, E_POOLRAD_UNDEAD_SLAYER,
+    E_POOLRAD_FLAME_TONGUE, E_GNOME_THAC0, E_DWARF_THAC0);
+TRIGGER_SET(kDefenderAc, E_BLIND, E_SHIELD, E_PROT_EVIL,
+    E_PROT_GOOD, E_PROT_EVIL_10FT, E_PROT_GOOD_10FT,
+    E_STINK_COUGH);
+TRIGGER_SET(kSavingThrow, E_PROT_EVIL, E_PROT_GOOD,
+    E_RESIST_COLD, E_SHIELD, E_RESIST_FIRE,
+    E_BLIND, E_BESTOW_CURSE, E_PROT_EVIL_10FT,
+    E_PROT_GOOD_10FT, E_PRAYER, E_POOLRAD_RING_FIRE_RES,
     E_POOLRAD_NO_PARA_POISON, E_POOLRAD_NO_CHARM_POISON,
-    E_POOLRAD_CON_PSN_SAVE, E_POOLRAD_CON_SPELL_SAVE);
+    E_POOLRAD_CON_PSN_SAVE, E_CON_SPELL_SAVE);
 TRIGGER_SET(kHpZero, E_POOLRAD_CAN_FIGHT_ON, E_POOLRAD_TROLL_BURN,
     E_POOLRAD_GASEOUS, E_POOLRAD_BLOOD_DRAIN, E_POOLRAD_BITE_HOLD);
 TRIGGER_SET(kMonsterSpecial, E_POOLRAD_PETRIFY_GAZE, E_POOLRAD_CHARM_GAZE,
     E_POOLRAD_DRAGON_BREATH, E_POOLRAD_ANHKHEG_ACID);
-TRIGGER_SET(kActionStart, E_POOLRAD_SILENCE, E_POOLRAD_STINK_COUGH,
-    E_POOLRAD_BITE_HOLD, E_POOLRAD_BLOOD_DRAIN, E_POOLRAD_CHARM);
-TRIGGER_SET(kAttackRollDef, E_POOLRAD_INVISIBLE, E_POOLRAD_DUST_DISAPPEAR,
-    E_POOLRAD_BLINKING, E_POOLRAD_DWARF_AC_GIANT, E_POOLRAD_GNOME_AC_BUG,
+TRIGGER_SET(kActionStart, E_SILENCE, E_STINK_COUGH,
+    E_POOLRAD_BITE_HOLD, E_POOLRAD_BLOOD_DRAIN, E_CHARM);
+TRIGGER_SET(kAttackRollDef, E_INVISIBLE, E_DUST_DISAPPEAR,
+    E_BLINKING, E_DWARF_AC_GIANT, E_GNOME_AC_BUG,
     E_POOLRAD_DISPLACED);
-TRIGGER_SET(kMoraleCheck, E_POOLRAD_BLESS, E_POOLRAD_CURSE, E_POOLRAD_CHARM);
-TRIGGER_SET(kMoveAttackRate, E_POOLRAD_HASTED, E_POOLRAD_SLOWED,
-    E_POOLRAD_IMMOBILE);
-TRIGGER_SET(kRoundEnd, E_POOLRAD_REGEN3, E_POOLRAD_SPIRIT_HAMMER,
-    E_POOLRAD_CAMOUFLAGE, E_POOLRAD_RING_INVIS, E_POOLRAD_CHARM);
+TRIGGER_SET(kMoraleCheck, E_BLESS, E_CURSE, E_CHARM);
+TRIGGER_SET(kMoveAttackRate, E_HASTED, E_SLOWED,
+    E_IMMOBILE);
+TRIGGER_SET(kRoundEnd, E_POOLRAD_REGEN3, E_SPIRIT_HAMMER,
+    E_POOLRAD_CAMOUFLAGE, E_POOLRAD_RING_INVIS, E_CHARM);
 
 #undef TRIGGER_SET
 
@@ -2030,10 +2030,10 @@ static_assert(ARRAYSIZE(kTriggerSets) == ES_SPELL_POST_PROCESS + 1,
 
 // GDConsts.hpZeroEffects
 static const uint8 kHpZeroEffects[] = {
-    E_POOLRAD_TRAIN_MANUAL, E_POOLRAD_CHARM, E_POOLRAD_STINK_COUGH,
-    E_POOLRAD_HELPLESS, E_POOLRAD_ANIMATE_DEAD, E_POOLRAD_SNAKE_CHARM,
-    E_POOLRAD_PARALYSIS, E_POOLRAD_SLEEP, E_POOLRAD_DRAGON_AURA,
-    E_POOLRAD_IMMOBILE, E_POOLRAD_TROLL_REGEN, E_POOLRAD_FIGHT_ON,
+    E_POOLRAD_TRAIN_MANUAL, E_CHARM, E_STINK_COUGH,
+    E_HELPLESS, E_ANIMATE_DEAD, E_SNAKE_CHARM,
+    E_PARALYSIS, E_SLEEP, E_POOLRAD_DRAGON_AURA,
+    E_IMMOBILE, E_POOLRAD_TROLL_REGEN, E_POOLRAD_FIGHT_ON,
     E_POOLRAD_REGEN3, E_POOLRAD_SPIRIT_HAMMER_GONE, E_POOLRAD_BITE_HOLD,
     E_POOLRAD_BLOOD_DRAIN
 };
@@ -2058,9 +2058,9 @@ void checkCloudEffect(Goldbox::Data::PlayerCharacter &ch,
     if (groundTile != Combat::CloudEffectManager::kTileCloud)
         return;
 
-    if (hasEffect(ch, E_POOLRAD_STINK_COUGH) ||
-            hasEffect(ch, E_POOLRAD_HELPLESS) ||
-            hasEffect(ch, E_POOLRAD_ANIMATE_DEAD) ||
+    if (hasEffect(ch, E_STINK_COUGH) ||
+            hasEffect(ch, E_HELPLESS) ||
+            hasEffect(ch, E_ANIMATE_DEAD) ||
             hasEffect(ch, E_POOLRAD_NO_PARA_POISON) ||
             hasEffect(ch, E_POOLRAD_NO_CHARM_POISON))
         return;
@@ -2077,15 +2077,15 @@ void checkCloudEffect(Goldbox::Data::PlayerCharacter &ch,
     const bool saved = rollSavingThrow(c, ch, Goldbox::Data::Spells::SVS_POISON, 0);
     CharacterEffects *fx = ch.getEffects();
     if (saved) {
-        addEffectWithMessage(c, ch, E_POOLRAD_STINK_COUGH, 1, 0xFF, false,
+        addEffectWithMessage(c, ch, E_STINK_COUGH, 1, 0xFF, false,
             false, saved, VmInterface::getString("effects.cough"));
-        callEffectHandler(c, E_POOLRAD_STINK_COUGH, ch,
-            fx ? fx->findEffectById(E_POOLRAD_STINK_COUGH) : nullptr, false);
+        callEffectHandler(c, E_STINK_COUGH, ch,
+            fx ? fx->findEffectById(E_STINK_COUGH) : nullptr, false);
     } else {
-        addEffectWithMessage(c, ch, E_POOLRAD_HELPLESS, rollDice(1, 4) + 1,
+        addEffectWithMessage(c, ch, E_HELPLESS, rollDice(1, 4) + 1,
             0xFF, false, false, saved, VmInterface::getString("effects.nausea"));
-        callEffectHandler(c, E_POOLRAD_HELPLESS, ch,
-            fx ? fx->findEffectById(E_POOLRAD_HELPLESS) : nullptr, false);
+        callEffectHandler(c, E_HELPLESS, ch,
+            fx ? fx->findEffectById(E_HELPLESS) : nullptr, false);
     }
 }
 
@@ -2140,64 +2140,64 @@ void EffectHandler::setupHandlers() {
         uint8 id;
         Handler handler;
     } kHandlers[] = {
-        { E_POOLRAD_BLESS, handleBless },
-        { E_POOLRAD_CURSE, handleCurse },
+        { E_BLESS, handleBless },
+        { E_CURSE, handleCurse },
         { E_POOLRAD_UNDEAD_SLAYER, handleUndeadSlayer },
         { E_POOLRAD_TRAIN_START, handleTrainStart },
-        { E_POOLRAD_DETECT_MAGIC, handleNull },
+        { E_DETECT_MAGIC, handleNull },
         { E_POOLRAD_FLAME_TONGUE, handleFlameTongue },
         { E_POOLRAD_TRAIN_MANUAL, handleTrainManual },
-        { E_POOLRAD_PROT_EVIL, handleProtEvil },
-        { E_POOLRAD_PROT_GOOD, handleProtGood },
-        { E_POOLRAD_RESIST_COLD, handleResistCold },
-        { E_POOLRAD_CHARM, handleCharm },
-        { E_POOLRAD_ENLARGE, handleExtraStr },
-        { E_POOLRAD_REDUCE, handleNull },
-        { E_POOLRAD_FRIENDS, handleFriends },
-        { E_POOLRAD_SLOW_POISON_HIT, handleSlowPoisonHit },
-        { E_POOLRAD_READ_MAGIC, handleNull },
-        { E_POOLRAD_SHIELD, handleShield },
-        { E_POOLRAD_GNOME_THAC0, handleGnomeThac0 },
-        { E_POOLRAD_FIND_TRAPS, handleNull },
-        { E_POOLRAD_RESIST_FIRE, handleResistFire },
-        { E_POOLRAD_SILENCE, handleSilence },
-        { E_POOLRAD_SLOW_POISON_END, handleSlowPoisonEnd },
-        { E_POOLRAD_SPIRIT_HAMMER, handleSpiritHammer },
-        { E_POOLRAD_SEE_INVISIBLE, handleNull },
-        { E_POOLRAD_INVISIBLE, handleInvisible },
-        { E_POOLRAD_DWARF_THAC0, handleDwarfThac0 },
+        { E_PROT_EVIL, handleProtEvil },
+        { E_PROT_GOOD, handleProtGood },
+        { E_RESIST_COLD, handleResistCold },
+        { E_CHARM, handleCharm },
+        { E_ENLARGE, handleExtraStr },
+        { E_REDUCE, handleNull },
+        { E_FRIENDS, handleFriends },
+        { E_SLOW_POISON_HIT, handleSlowPoisonHit },
+        { E_READ_MAGIC, handleNull },
+        { E_SHIELD, handleShield },
+        { E_GNOME_THAC0, handleGnomeThac0 },
+        { E_FIND_TRAPS, handleNull },
+        { E_RESIST_FIRE, handleResistFire },
+        { E_SILENCE, handleSilence },
+        { E_SLOW_POISON_END, handleSlowPoisonEnd },
+        { E_SPIRIT_HAMMER, handleSpiritHammer },
+        { E_SEE_INVISIBLE, handleNull },
+        { E_INVISIBLE, handleInvisible },
+        { E_DWARF_THAC0, handleDwarfThac0 },
         { E_POOLRAD_FEATHER_FALL, handleNull },
-        { E_POOLRAD_MIRROR_IMAGE, handleMirrorImage },
-        { E_POOLRAD_ENFEEBLE, handleEnfeeble },
-        { E_POOLRAD_STINK_COUGH, handleStinkCough },
-        { E_POOLRAD_HELPLESS, handleHelpless },
-        { E_POOLRAD_ANIMATE_DEAD, handleAnimateDead },
-        { E_POOLRAD_BLIND, handleBlind },
-        { E_POOLRAD_DISEASED, handleDiseased },
+        { E_MIRROR_IMAGE, handleMirrorImage },
+        { E_ENFEEBLE, handleEnfeeble },
+        { E_STINK_COUGH, handleStinkCough },
+        { E_HELPLESS, handleHelpless },
+        { E_ANIMATE_DEAD, handleAnimateDead },
+        { E_BLIND, handleBlind },
+        { E_DISEASED, handleDiseased },
         { E_POOLRAD_ALLIED_PRAYER, handleAlliedPrayer },
-        { E_POOLRAD_BESTOW_CURSE, handleBestowCurse },
-        { E_POOLRAD_BLINKING, handleBlinking },
-        { E_POOLRAD_STRENGTH, handleExtraStr },
-        { E_POOLRAD_HASTED, handleHasted },
-        { E_POOLRAD_CAST_STINK, handleCastStink },
-        { E_POOLRAD_PROT_MISSILES, handleProtMissiles },
-        { E_POOLRAD_SLOWED, handleSlowed },
-        { E_POOLRAD_DISEASE_STR, handleDiseaseStr },
-        { E_POOLRAD_DISEASE_HP, handleDiseaseHp },
-        { E_POOLRAD_PROT_EVIL_10FT, handleProtEvil },
-        { E_POOLRAD_PROT_GOOD_10FT, handleProtGood },
-        { E_POOLRAD_DWARF_AC_GIANT, handleDwarfAcGiant },
-        { E_POOLRAD_GNOME_AC_BUG, handleGnomeAcBug },
-        { E_POOLRAD_PRAYER, handlePrayer },
+        { E_BESTOW_CURSE, handleBestowCurse },
+        { E_BLINKING, handleBlinking },
+        { E_STRENGTH, handleExtraStr },
+        { E_HASTED, handleHasted },
+        { E_CAST_STINK, handleCastStink },
+        { E_PROT_MISSILES, handleProtMissiles },
+        { E_SLOWED, handleSlowed },
+        { E_DISEASE_STR, handleDiseaseStr },
+        { E_DISEASE_HP, handleDiseaseHp },
+        { E_PROT_EVIL_10FT, handleProtEvil },
+        { E_PROT_GOOD_10FT, handleProtGood },
+        { E_DWARF_AC_GIANT, handleDwarfAcGiant },
+        { E_GNOME_AC_BUG, handleGnomeAcBug },
+        { E_PRAYER, handlePrayer },
         { E_POOLRAD_ROT_NO_HEAL, handleRotNoHeal },
-        { E_POOLRAD_SNAKE_CHARM, handleHelpless },
-        { E_POOLRAD_PARALYSIS, handleHelpless },
-        { E_POOLRAD_SLEEP, handleHelpless },
+        { E_SNAKE_CHARM, handleHelpless },
+        { E_PARALYSIS, handleHelpless },
+        { E_SLEEP, handleHelpless },
         { E_POOLRAD_DRAGON_AURA, handleNull },
-        { E_POOLRAD_POISONED, handleNull },
+        { E_POISONED, handleNull },
         { E_POOLRAD_RING_INVIS, handleRingInvis },
         { E_POOLRAD_MUMMY_ROT, handleMummyRot },
-        { E_POOLRAD_IMMOBILE, handleImmobile },
+        { E_IMMOBILE, handleImmobile },
         { E_POOLRAD_TROLL_REGEN, handleTrollRegen },
         { E_POOLRAD_UNUSED_60, handleNull },
         { E_POOLRAD_RING_FIRE_RES, handleRingFireRes },
@@ -2210,7 +2210,7 @@ void EffectHandler::setupHandlers() {
         { E_POOLRAD_GHOUL_PARA, handleGhoulPara },
         { E_POOLRAD_DRIDER_PARA, handleDriderPara },
         { E_POOLRAD_POISON_HIT_M2, handlePoisonHitM2 },
-        { E_POOLRAD_DUST_DISAPPEAR, handleDustDisappear },
+        { E_DUST_DISAPPEAR, handleDustDisappear },
         { E_POOLRAD_CAMOUFLAGE, handleCamouflage },
         { E_POOLRAD_REAR_CLAW_RAKE, handleRearClawRake },
         { E_POOLRAD_BITE_HOLD, handleBiteHold },
@@ -2236,7 +2236,7 @@ void EffectHandler::setupHandlers() {
         { E_POOLRAD_HALF_BASH, handleHalfBash },
         { E_POOLRAD_FIGHT_ON, handleFightOn },
         { E_POOLRAD_NEED_SILVER, handleNeedSilver },
-        { E_POOLRAD_CON_SPELL_SAVE, handleConSpellSave },
+        { E_CON_SPELL_SAVE, handleConSpellSave },
         { E_POOLRAD_REGEN3, handleRegen3 },
         { E_POOLRAD_CAN_FIGHT_ON, handleCanFightOn },
         { E_POOLRAD_TROLL_BURN, handleTrollBurn },
@@ -2246,7 +2246,7 @@ void EffectHandler::setupHandlers() {
         { E_POOLRAD_KREEN_DODGE, handleKreenDodge },
         { E_POOLRAD_MAGIC_RES50, handleMagicRes50 },
         { E_POOLRAD_MAGIC_RES85, handleMagicRes85 },
-        { E_POOLRAD_ELF_RESIST, handleElfResist },
+        { E_ELF_RESIST, handleElfResist },
         { E_POOLRAD_NO_SLEEP_CHARM, handleNoSleepCharm },
         { E_POOLRAD_NO_PARALYSIS, handleNoParalysis },
         { E_POOLRAD_NO_COLD, handleNoCold },
@@ -2263,7 +2263,7 @@ void EffectHandler::setupHandlers() {
         { E_POOLRAD_ANHKHEG_ACID, handleAnhkhegAcid },
         { E_POOLRAD_MUMMY_FIRE, handleMummyFire },
         { E_POOLRAD_SILVER_MAGIC, handleSilverMagic },
-        { E_POOLRAD_HALF_ELF_RESIST, handleHalfElfResist },
+        { E_HALF_ELF_RESIST, handleHalfElfResist },
         { E_POOLRAD_NO_CHARM_POISON, handleNoCharmPoison },
         { E_POOLRAD_GAZE_BLOCK, handleGazeBlock },
         { E_POOLRAD_GAZE_REFLECTABLE, handleNull },
@@ -2288,12 +2288,6 @@ void EffectHandler::setupHandlers() {
         setSpecHandler(kHandlers[i].id, kHandlers[i].handler);
 }
 
-Goldbox::Data::Effects::Effects EffectHandler::mapRawEffectId(uint8 rawId) const {
-    // Every raw id has its own handler; anything else is unknown.
-    (void)rawId;
-    return Goldbox::Data::Effects::E_MISC;
-}
-
 const uint8 *EffectHandler::getTriggerSet(uint8 setId, uint &count) const {
     if (setId >= ARRAYSIZE(kTriggerSets)) {
         count = 0;
@@ -2306,11 +2300,11 @@ const uint8 *EffectHandler::getTriggerSet(uint8 setId, uint &count) const {
 bool EffectHandler::isGroupRadiatingEffect(uint8 rawId, uint8 &range) const {
     range = 1;
     switch (rawId) {
-    case E_POOLRAD_SILENCE:
-    case E_POOLRAD_PROT_EVIL_10FT:
-    case E_POOLRAD_PROT_GOOD_10FT:
+    case E_SILENCE:
+    case E_PROT_EVIL_10FT:
+    case E_PROT_GOOD_10FT:
         return true;
-    case E_POOLRAD_PRAYER:
+    case E_PRAYER:
         range = 6;
         return true;
     default:
@@ -2348,6 +2342,27 @@ void EffectHandler::inflictSpellDamage(Goldbox::Data::PlayerCharacter &target,
 bool EffectHandler::reviveCreature(Goldbox::Data::PlayerCharacter &ch,
         uint8 hp, Goldbox::Data::Effects::EffectHostBridge *bridge) const {
     return Poolrad::reviveCreature(ch, hp, bridge);
+}
+
+void EffectHandler::wakeUnconscious(Goldbox::Data::PlayerCharacter &ch,
+        Goldbox::Combat::CombatGlobals *combat,
+        Goldbox::Data::Effects::EffectHostBridge *bridge) const {
+    // FxEngine.CallEffectHandler(HEAL_WAKE, ch, nil, True).
+    Effect wake;
+    wake.id = E_POOLRAD_HEAL_WAKE;
+    wake.durationMin = 0;
+    wake.power = 0xFF;
+    wake.immediate = 0;
+    apply(EFF_REMOVE, wake, ch, combat, bridge);
+}
+
+bool EffectHandler::removeGameDiseases(Goldbox::Data::PlayerCharacter &ch,
+        Goldbox::Data::Effects::EffectSystem &effects) const {
+    Goldbox::Data::Effects::CharacterEffects *fx = ch.getEffects();
+    if (!fx || !effects.removeEffectById(ch, *fx, E_POOLRAD_ROT_NO_HEAL))
+        return false;
+    fx->eraseEffectById(E_POOLRAD_MUMMY_ROT);
+    return true;
 }
 
 void EffectHandler::handleNoop(const Goldbox::Data::Effects::EffectCall &) {

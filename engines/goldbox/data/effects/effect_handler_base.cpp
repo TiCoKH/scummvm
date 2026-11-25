@@ -59,10 +59,6 @@ void EffectHandlerBase::apply(const EffectCall &call) const {
 
 void EffectHandlerBase::dispatch(uint8 effectId, const EffectCall &call) const {
     Handler handler = getRawHandler(effectId);
-    if (!handler) {
-        Effects internalId = mapRawEffectId(effectId);
-        handler = getHandler((uint8)internalId);
-    }
     if (handler)
         handler(call);
     else if (_defaultHandler)
@@ -70,31 +66,7 @@ void EffectHandlerBase::dispatch(uint8 effectId, const EffectCall &call) const {
 }
 
 bool EffectHandlerBase::hasHandler(uint8 effectType) const {
-    if (_rawHandlers.contains(effectType))
-        return true;
-
-    return _handlers.contains((uint8)mapRawEffectId(effectType));
-}
-
-const uint8 *EffectHandlerBase::getTriggerSet(uint8 setId, uint &count) const {
-    (void)setId;
-    count = 0;
-    return nullptr;
-}
-
-bool EffectHandlerBase::isGroupRadiatingEffect(uint8 rawId, uint8 &range) const {
-    range = 1;
-    switch (rawId) {
-    case E_SILENCE_15_RADIUS:
-    case E_PROT_FROM_EVIL_10_RADIUS:
-    case E_PROT_FROM_GOOD_10_RADIUS:
-        return true;
-    case E_PRAYER:
-        range = 6;
-        return true;
-    default:
-        return false;
-    }
+    return _rawHandlers.contains(effectType);
 }
 
 const uint8 *EffectHandlerBase::getHpZeroEffects(uint &count) const {
@@ -103,12 +75,7 @@ const uint8 *EffectHandlerBase::getHpZeroEffects(uint &count) const {
 }
 
 void EffectHandlerBase::clearHandlers() {
-    _handlers.clear();
     _rawHandlers.clear();
-}
-
-void EffectHandlerBase::setHandler(Effects effectId, Handler handler) {
-    _handlers.setVal((uint8)effectId, handler);
 }
 
 void EffectHandlerBase::setSpecHandler(uint8 rawId, Handler handler) {
@@ -117,12 +84,6 @@ void EffectHandlerBase::setSpecHandler(uint8 rawId, Handler handler) {
 
 void EffectHandlerBase::setDefaultHandler(Handler handler) {
     _defaultHandler = handler;
-}
-
-EffectHandlerBase::Handler EffectHandlerBase::getHandler(uint8 effectType) const {
-    if (_handlers.contains(effectType))
-        return _handlers.getVal(effectType);
-    return nullptr;
 }
 
 EffectHandlerBase::Handler EffectHandlerBase::getRawHandler(uint8 rawId) const {

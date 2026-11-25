@@ -30,8 +30,6 @@ namespace Goldbox {
 namespace Data {
 namespace Effects {
 
-bool isStatusPanelEffect(Effects effectType);
-
 void notifyBridge(EffectHostBridge *bridge,
         EffectOp op, PlayerCharacter &character,
         uint8 oldStatus, uint32 oldFlags,
