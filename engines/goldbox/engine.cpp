@@ -35,6 +35,8 @@
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/dax_tile.h"
 #include "goldbox/data/daxblock.h"
+#include "goldbox/data/rules/rules.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/sound/sound_driver.h"
 #include "goldbox/sound/amiga_music.h"
 #include "goldbox/sound/amiga_sfx.h"
@@ -71,6 +73,11 @@ Engine::~Engine() {
 	for (Common::List<Data::PlayerCharacter *>::iterator it = _party.begin(); it != _party.end(); ++it)
 		delete *it;
 	_party.clear();
+}
+
+void Engine::setProfile(GameProfile *profile) {
+	_profile = profile;
+	Data::Rules::setRulesProvider(&profile->rules());
 }
 
 Combat::CombatContext *Engine::getCombatContext() {

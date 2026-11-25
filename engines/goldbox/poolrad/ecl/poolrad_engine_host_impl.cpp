@@ -2325,16 +2325,7 @@ VmResult PoolradEngineHostImpl::advanceClock(uint8 amount) {
     if (!party)
         return VmResult::VM_ERROR;
 
-    const ECL::EclLayoutAccess layout = ECL::getOpcodeLayout();
-    TimeFieldAddresses clockAddrs = {{
-        layout.vmField(kVmFieldClockUnits).vmAddr,
-        layout.vmField(kVmFieldClockMinuteOnes).vmAddr,
-        layout.vmField(kVmFieldClockMinuteTens).vmAddr,
-        layout.vmField(kVmFieldClockHour).vmAddr,
-        layout.vmField(kVmFieldClockDay).vmAddr,
-        layout.vmField(kVmFieldClockMonth).vmAddr,
-        layout.vmField(kVmFieldClockYearLo).vmAddr
-    }};
+    const TimeFieldAddresses clockAddrs = clockAddresses(ECL::getOpcodeLayout());
 
     // Periodic effects (poison, disease, regeneration) act when their
     // timer runs out and re-arm themselves from the expiry handler.

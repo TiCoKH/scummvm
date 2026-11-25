@@ -36,7 +36,6 @@
 #include "goldbox/poolrad/data/poolrad_character.h"
 #include "common/tokenizer.h"
 #include "goldbox/poolrad/data/legacy_save_utils.h"
-#include "goldbox/poolrad/data/poolrad_rules_provider.h"
 #include "goldbox/poolrad/data/poolrad_vm_layout.h"
 #include "goldbox/poolrad/poolrad.h"
 #include "goldbox/ecl/ecl_decoder.h"
@@ -95,16 +94,6 @@ private:
 	ECL::EclLayoutAccess _layout;
 };
 
-static const Goldbox::TimeFieldAddresses kPoolradClockAddrs = {{
-	0x49C5, // units
-	0x49C7, // minuteOnes
-	0x49C8, // minuteTens
-	0x49C9, // hour
-	0x49CA, // day
-	0x49CB, // month
-	0x49CC  // yearLo
-}};
-
 static const uint8 kCampfirePicId = 29;
 
 } // namespace
@@ -122,7 +111,7 @@ GameFactory::Registrar<PoolradEngine> sPoolradRegistrar(GAMETYPE_POOLRAD);
 PoolradEngine::PoolradEngine(OSystem *syst, const GoldboxGameDescription *gameDesc) :
 		Goldbox::Engine(syst, gameDesc) {
 	g_engine = this;
-	Goldbox::Data::Rules::setRulesProvider(&PoolradRulesProvider::instance());
+	setProfile(&_poolradProfile);
 }
 
 PoolradEngine::~PoolradEngine() {
@@ -147,7 +136,7 @@ void PoolradEngine::initGameDefaults() {
         return;
 
     ECL::AddressSpace &mem = _eclVm->getMemory();
-    ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+    ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 
     // Mirror GAME_Init: zero all 4 VM banks.
     // VM constructor already zeroes flat memory, but be explicit for clarity.
@@ -216,8 +205,8 @@ bool PoolradEngine::initializeGameData() {
 	Engine::gItemProps.load(in);
 	items.close();
 
-	if (!_strings.load("global_strings.yml")) {
-		error("Failed to open global_strings.yml");
+	if (!_strings.load(profile().stringsFile())) {
+		error("Failed to open %s", profile().stringsFile());
 	}
 	if (getPlatform() == Common::kPlatformPC98) {
 		ECL::setInlineStringTranslator(nullptr);
@@ -363,9 +352,7 @@ void PoolradEngine::loadDaxFiles() {
 
 bool PoolradEngine::initializeRuntimeSystems() {
 	// Wire subsystem pointers on base Engine
-	EffectHandler *eh = new EffectHandler();
-	eh->setupHandlers();
-	_effectHandler = eh;
+	_effectHandler = profile().createEffectHandler();
 
 	_spellCasting = new Spells::SpellCastingService();
 
@@ -375,7 +362,7 @@ bool PoolradEngine::initializeRuntimeSystems() {
 
 	// Phase 1: initialise ECL VM runtime
 	// 1. Construct VM (memory is owned by VM; no syscall handler yet).
-	_eclVm.reset(new ECL::EclVM(&_eclConfig));
+	_eclVm.reset(new ECL::EclVM(&profile().gameConfig()));
 	ECL::setPlainInlineStrings(getDaxManager().getFormat().plainInlineStrings());
 	// 2. Construct game host (needs a pointer into VM memory).
 	_eclHost.reset(new PoolradEngineHostImpl(this, &_eclVm->getMemory()));
@@ -601,7 +588,7 @@ uint8 PoolradEngine::getGameSpeed() const {
 	if (!mem)
 		return 1;
 
-	const ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	const ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 	const uint8 speed = mem->read8(layout.vmField(kVmFieldGameSpeed).vmAddr);
 	return (speed == 0) ? 1 : speed;
 }
@@ -625,7 +612,7 @@ uint8 PoolradEngine::trainingHallClasses() const {
 	if (!mem)
 		return 0;
 
-	const ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	const ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 	const VmFieldLocation loc =
 		layout.vmGlobalField(kVmGlobalFieldTrainingClasses);
 	if (!VmLayout::isValid(loc))
@@ -639,7 +626,7 @@ void PoolradEngine::setLegacyMenuStatus(uint8 status) {
 	if (!_eclVm)
 		return;
 
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 	ECL::AddressSpace &mem = _eclVm->getMemory();
 	const uint16 menuStatusAddr = layout.runtimeField(ECL::kEclRuntimeMenuStatus);
 	if (ECL::EclRuntimeLayout::isValidVmAddr(menuStatusAddr))
@@ -865,7 +852,7 @@ uint8 PoolradEngine::currentEclId() {
 	ECL::AddressSpace *mem = getEclMemory();
 	if (!mem)
 		return 0;
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 	return mem->read8(layout.vmField(kVmFieldSavedEclId).vmAddr);
 }
 
@@ -1128,7 +1115,7 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	}
 
 	// Restore system bank position (not included in VM bank dumps).
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 
 	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr, dungeonX);
 	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonY).vmAddr, dungeonY);
@@ -1292,7 +1279,7 @@ void PoolradEngine::restoreLoadedMapResources(uint8 eclId,
 	ECL::AddressSpace *mem = getEclMemory();
 	if (!mem)
 		return;
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 
 	// Original GB_EngineMain skips ECL_LoadBlock (bytes already in VMBANK3
 	// from save) but still calls ECL_LoadHeader to parse entry points.
@@ -1443,7 +1430,7 @@ bool PoolradEngine::tick() {
 				Views::InGameView *syncIgv = getInGameView();
 				if (syncIgv && _eclVm) {
 					ECL::AddressSpace &m = _eclVm->getMemory();
-					ECL::EclLayoutAccess l = _eclConfig.getLayoutAccess();
+					ECL::EclLayoutAccess l = profile().gameConfig().getLayoutAccess();
 					const uint16 x = m.read8(l.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr);
 					const uint16 y = m.read8(l.vmGlobalField(kVmGlobalFieldDungeonY).vmAddr);
 					const uint8 d = static_cast<uint8>(m.read8(l.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr) & 0x03);
@@ -1518,7 +1505,7 @@ Views::InGameView *PoolradEngine::getInGameView() {
 
 void PoolradEngine::applyLocationContext(
 		const ::Goldbox::RuntimeMapSnapshot &snapshot, GameState dungeonState) {
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 	ECL::AddressSpace &mem = _eclVm->getMemory();
 	const uint16 rtGameStateAddr = layout.runtimeField(ECL::kEclRuntimeGameState);
 
@@ -1608,7 +1595,7 @@ void PoolradEngine::initializeMapRuntimeForState(GameState state) {
 	_eclVm->eclReady = false;
 	_eclVm->screenRefresh = true;
 
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 	ECL::AddressSpace &mem = _eclVm->getMemory();
 	::Goldbox::RuntimeMapSnapshot snapshot;
 	if (!captureRuntimeMapSnapshot(snapshot))
@@ -1667,7 +1654,7 @@ void PoolradEngine::initializeMapRuntimeForState(GameState state) {
 		Views::InGameView *syncIgv = getInGameView();
 		if (syncIgv) {
 			ECL::AddressSpace &syncMem = _eclVm->getMemory();
-			ECL::EclLayoutAccess syncLayout = _eclConfig.getLayoutAccess();
+			ECL::EclLayoutAccess syncLayout = profile().gameConfig().getLayoutAccess();
 			const uint16 x = syncMem.read8(
 				syncLayout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr);
 			const uint16 y = syncMem.read8(
@@ -1701,7 +1688,7 @@ void PoolradEngine::refreshLegacySharedRuntimeState() {
 	if (!_eclVm)
 		return;
 
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 	ECL::AddressSpace &mem = _eclVm->getMemory();
 
 	_legacySharedState.boolStateLoaded = _eclVm->stateLoaded;
@@ -1886,7 +1873,7 @@ VmResult PoolradEngine::runProgramService(uint8 programID) {
 void PoolradEngine::syncViewDirection(uint8 cardinal) {
 	if (!_eclVm)
 		return;
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 	ECL::AddressSpace &mem = _eclVm->getMemory();
 	const uint16 dirAddr = layout.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr;
 	mem.write8(dirAddr, cardinal & 0x03);
@@ -1989,7 +1976,7 @@ public:
 private:
 	ECL::AddressSpace &_mem;
 	ECL::EclLayoutAccess _layout;
-	const Goldbox::TimeFieldAddresses &_clockAddrs;
+	const Goldbox::TimeFieldAddresses _clockAddrs;
 	Common::List<Goldbox::Data::PlayerCharacter *> &_party;
 	Goldbox::Data::Effects::EffectHandlerBase *_handler;
 	Goldbox::GameState _gameState;
@@ -2017,7 +2004,7 @@ void PoolradEngine::dispatchPlayerCommand() {
 	if (cmd == Views::InGameView::kCmdNone)
 		return;
 
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 	ECL::AddressSpace &mem = _eclVm->getMemory();
 
 	// PRESERVE the selected character across the command
@@ -2111,7 +2098,7 @@ void PoolradEngine::dispatchPlayerCommand() {
 		// wrong - Look is a one-shot search, so it uses the same one-turn form
 		// (field=2, amount=1) as the search-move path in this same dispatcher.
 		if (_eclVm) {
-			timeAddUnits(_eclVm->getMemory(), kPoolradClockAddrs,
+			timeAddUnits(_eclVm->getMemory(), clockAddresses(layout),
 				_party, effectsRuntime(), getGameState(), 2, 1,
 				getEffectHostBridge());
 		}
@@ -2280,11 +2267,11 @@ void PoolradEngine::dispatchPlayerCommand() {
 			layout.vmGlobalField(kVmGlobalFieldSearchFlags).vmAddr;
 		const uint8 searchFlags = mem.read8(searchAddr);
 		if ((searchFlags & 1) == 0)
-			timeAddUnits(mem, kPoolradClockAddrs, _party,
+			timeAddUnits(mem, clockAddresses(layout), _party,
 				effectsRuntime(), getGameState(), 1, 1,
 				getEffectHostBridge());
 		else
-			timeAddUnits(mem, kPoolradClockAddrs, _party,
+			timeAddUnits(mem, clockAddresses(layout), _party,
 				effectsRuntime(), getGameState(), 2, 1,
 				getEffectHostBridge());
 	}
@@ -2359,9 +2346,9 @@ void PoolradEngine::continueWildernessMove() {
 		return;
 	}
 
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 	ECL::AddressSpace &mem = _eclVm->getMemory();
-	HostWildernessEnvironment wildEnv(mem, layout, kPoolradClockAddrs,
+	HostWildernessEnvironment wildEnv(mem, layout, clockAddresses(layout),
 		_party, effectsRuntime(), getGameState(), _location,
 		_wildernessAtlas);
 	const uint16 blockAddr =
@@ -2435,7 +2422,7 @@ bool PoolradEngine::runNewEclDone() {
 	if (!_eclVm)
 		return true;
 
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 	ECL::AddressSpace &mem = _eclVm->getMemory();
 
 	// NewEclDone (eclvm.pas): on-load entry, map redraw, on-move entry, then
@@ -2548,7 +2535,7 @@ public:
 
 private:
 	ECL::AddressSpace &_mem;
-	const Goldbox::TimeFieldAddresses &_clockAddrs;
+	const Goldbox::TimeFieldAddresses _clockAddrs;
 	Common::List<Goldbox::Data::PlayerCharacter *> &_party;
 	Goldbox::Data::Effects::EffectHandlerBase *_handler;
 	Goldbox::GameState _gameState;
@@ -2584,7 +2571,7 @@ bool PoolradEngine::beginRest(uint32 minutes) {
 		return false;
 
 	ECL::AddressSpace &mem = _eclVm->getMemory();
-	ECL::EclLayoutAccess layout = _eclConfig.getLayoutAccess();
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 
 	// Gather the party as PoolradCharacters in list order.
 	Common::Array<Data::PoolradCharacter *> party;
@@ -2607,7 +2594,8 @@ bool PoolradEngine::stepRest(int maxTicks) {
 	if (!_eclVm || !_restOp.isResting())
 		return false;
 
-	HostRestEnvironment env(_eclVm->getMemory(), kPoolradClockAddrs, _party,
+	HostRestEnvironment env(_eclVm->getMemory(),
+		clockAddresses(profile().gameConfig().getLayoutAccess()), _party,
 		effectsRuntime(), getGameState());
 	for (int i = 0; i < maxTicks && _restOp.isResting(); ++i)
 		_restOp.advanceTick(env);
