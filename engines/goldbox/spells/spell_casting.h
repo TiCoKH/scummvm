@@ -88,10 +88,10 @@ private:
     BestowCurseHandler _bestowCurseHandler;
     BlinkHandler _blinkHandler;
     FireballHandler _fireballHandler;
-    // Haste removes E_POOLRAD_SLOWED (0x2A) from allies; Slow removes raw
+    // Haste removes E_SLOWED (0x2A) from allies; Slow removes raw
     // haste effect (0x27) from enemies.
-    HasteSlowHandler _hasteHandler{0x2A, false};
-    HasteSlowHandler _slowHandler{0x27, true};
+    HasteSlowHandler _hasteHandler{Goldbox::Data::Effects::E_SLOWED, false};
+    HasteSlowHandler _slowHandler{Goldbox::Data::Effects::E_HASTED, true};
     LightningBoltHandler _lightningBoltHandler;
     SpellID60Handler _spellID60Handler;
     SpellID57Handler _spellID57Handler;

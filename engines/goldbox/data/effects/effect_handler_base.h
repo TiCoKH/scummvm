@@ -75,6 +75,8 @@ struct EffectCall {
     }
 };
 
+class EffectSystem;
+
 class EffectHandlerBase {
 public:
     using Handler = void (*)(const EffectCall &call);
@@ -95,12 +97,11 @@ public:
     bool hasHandler(uint8 effectType) const;
 
     // Raw effect ids checked by trigger set setId, in dispatch order.
-    // Returns nullptr when the game uses the runtime's built-in table.
-    virtual const uint8 *getTriggerSet(uint8 setId, uint &count) const;
+    virtual const uint8 *getTriggerSet(uint8 setId, uint &count) const = 0;
 
     // Aura effects that also apply to creatures near the carrier. range is
     // the combat radius in tiles.
-    virtual bool isGroupRadiatingEffect(uint8 rawId, uint8 &range) const;
+    virtual bool isGroupRadiatingEffect(uint8 rawId, uint8 &range) const = 0;
 
     // Effects removed when a creature drops to 0 HP or is put out of play.
     virtual const uint8 *getHpZeroEffects(uint &count) const;
@@ -124,25 +125,30 @@ public:
     // FxEngine.ReviveDeadCreature. Returns false when it does not fit back.
     virtual bool reviveCreature(Goldbox::Data::PlayerCharacter &ch, uint8 hp,
             EffectHostBridge *bridge) const = 0;
+    // Wake ch from unconsciousness; it need not carry an effect.
+    virtual void wakeUnconscious(Goldbox::Data::PlayerCharacter &ch,
+            Combat::CombatGlobals *combat, EffectHostBridge *bridge) const = 0;
+    // Cure Disease: remove the diseases only this game has. Returns true when
+    // ch had one.
+    virtual bool removeGameDiseases(Goldbox::Data::PlayerCharacter &ch,
+            EffectSystem &effects) const {
+        (void)ch;
+        (void)effects;
+        return false;
+    }
 
 protected:
     EffectHandlerBase();
 
     void clearHandlers();
-    void setHandler(Effects effectId, Handler handler);
     void setSpecHandler(uint8 rawId, Handler handler);
     void setDefaultHandler(Handler handler);
 
     virtual void setupHandlers() = 0;
-    virtual Effects mapRawEffectId(uint8 rawId) const = 0;
-
-    friend void setupCommonHandlers(EffectHandlerBase &base);
 
 private:
-    Handler getHandler(uint8 effectType) const;
     Handler getRawHandler(uint8 rawId) const;
 
-    Common::HashMap<uint8, Handler> _handlers;
     Common::HashMap<uint8, Handler> _rawHandlers;
     Handler _defaultHandler;
 };

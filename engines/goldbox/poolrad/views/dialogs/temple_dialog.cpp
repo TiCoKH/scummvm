@@ -27,7 +27,7 @@
 #include "goldbox/data/effects/effect.h"
 #include "goldbox/data/effects/effect_system.h"
 #include "goldbox/data/effects/effect_handler_base.h"
-#include "goldbox/poolrad/data/poolrad_effects.h"
+#include "goldbox/data/effects/effect_ids.h"
 #include "goldbox/spells/spell_context.h"
 #include "goldbox/spells/spell_definition.h"
 #include "goldbox/spells/spell_handlers.h"
@@ -43,17 +43,12 @@ namespace Dialogs {
 
 using ADnDCharacter = Goldbox::Data::ADnDCharacter;
 
-// RAW PoR effect ids used at the game layer. These are
-// the original single-byte .SPC effect ids (see poolrad_effects.h), NOT the
-// generic Effects enum ordinals in effect.h -- the same raw value means a
-// different thing per game, so the temple MUST key off the raw ids directly.
-//
-// Decimal / hex cross-reference against PoolradEffects:
-//   blindness = 33 (0x21)  == E_POOLRAD_BLIND
+// Effect ids as stored in the effect files:
+//   blindness = 33 (0x21)  == E_BLIND
 //   poison check = 55 (0x37); poison remove = 55,22,15 IN ORDER
-//                            (0x37, 0x16 E_POOLRAD_SLOW_POISON_END, 0x0F poison dmg)
+//                            (0x37, 0x16 E_SLOW_POISON_END, 0x0F poison dmg)
 //   disease group = 31,34,43,44,50,57
-//                            (0x1F,0x22 E_POOLRAD_DISEASED,0x2B,0x2C,0x32,0x39)
+//                            (0x1F,0x22 E_DISEASED,0x2B,0x2C,0x32,0x39)
 // The disease grouping is the temple's own conditional set and is kept DISTINCT
 // from Magic.RemoveDiseaseEffects (which groups differently); both reuse the
 // same low-level EffectSystem removal, but the temple owns this id list.
@@ -462,15 +457,13 @@ bool TempleDialog::hasCondition(ADnDCharacter *ch, int index) {
 
     case 7: // Remove Curse
         // Present iff a raw curse effect 36
-        // (E_POOLRAD_BESTOW_CURSE == 0x24) OR any cursed inventory item is set.
-        // The former predicate keyed off E_BESTOW_CURSE (37), the wrong id;
-        // the shared RemoveCurseHandler clears raw 36, so presence must match.
+        // (E_BESTOW_CURSE == 0x24) OR any cursed inventory item is set.
         for (int i = 0; i < ch->inventory.count(); ++i) {
             if (ch->inventory[i].cursed)
                 return true;
         }
         return ch->effects.hasEffect(
-            (uint8)Goldbox::Data::Effects::E_POOLRAD_BESTOW_CURSE);
+            (uint8)Goldbox::Data::Effects::E_BESTOW_CURSE);
 
     case 8: // Stone to Flesh
         return ch->healthStatus == Goldbox::Data::S_STONED;
@@ -605,19 +598,15 @@ void TempleDialog::applyRaiseDead(ADnDCharacter *ch) {
     if (!_payment.eligibleAtRequest)
         return;
 
-    // Remove animation (RAW 32 == E_POOLRAD_ANIMATE_DEAD)
+    // Remove animation (RAW 32 == E_ANIMATE_DEAD)
     // and poison (RAW 55) through the shared EffectSystem removal path so the
-    // on-remove behavior runs. These are the ORIGINAL PoR raw .SPC ids, not
-    // the generic Effects enum ordinals (E_ANIMATE_DEAD==71 was the wrong id
-    // the prior body used; the correct animation id is 0x20 == 32).
-    const uint8 kRawAnimateDead = 32;   // E_POOLRAD_ANIMATE_DEAD (0x20)
-    const uint8 kRawPoison = 55;        // poison (0x37, == E_POISONED)
+    // on-remove behavior runs.
     // Held under the effect lock, so the animation does not "collapse".
     if (g_engine)
         g_engine->setInSpellProcess(true);
     // Temple.RaiseDead removes one node of each, as here.
-    removeRawEffectInstance(ch, kRawAnimateDead);
-    removeRawEffectInstance(ch, kRawPoison);
+    removeRawEffectInstance(ch, Goldbox::Data::Effects::E_ANIMATE_DEAD);
+    removeRawEffectInstance(ch, Goldbox::Data::Effects::E_POISONED);
     if (g_engine)
         g_engine->setInSpellProcess(false);
 
@@ -642,7 +631,7 @@ void TempleDialog::applyRemoveCurse(ADnDCharacter *ch) {
     // Run the SHARED one-target Remove Curse
     // RULE on the current target, reusing the existing RemoveCurseHandler
     // sequence rather than "remove all curses". The handler removes raw curse
-    // effect 36 (E_POOLRAD_BESTOW_CURSE) FIRST and ONLY IF ABSENT clears the FIRST
+    // effect 36 (E_BESTOW_CURSE) FIRST and ONLY IF ABSENT clears the FIRST
     // cursed inventory item -- one thing per invocation. Because the temple
     // calls it once per service, successive services peel off
     // effect -> first item -> second item in that order.

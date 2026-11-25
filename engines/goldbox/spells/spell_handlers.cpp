@@ -22,7 +22,6 @@
 
 #include "goldbox/spells/spell_duration.h"
 #include "goldbox/combat/cloud_effect_manager.h"
-#include "goldbox/poolrad/effect_handler.h"
 #include "goldbox/combat/combat_context.h"
 #include "goldbox/combat/combat_params.h"
 #include "goldbox/combat/combatant_table.h"
@@ -31,7 +30,6 @@
 #include "goldbox/data/items/character_inventory.h"
 #include "goldbox/data/effects/character_effects.h"
 #include "goldbox/data/effects/effect.h"
-#include "goldbox/poolrad/data/poolrad_effects.h"
 #include "goldbox/data/effects/effect_system.h"
 #include "goldbox/data/effects/effect_runtime.h"
 #include "goldbox/data/player_character.h"
@@ -176,7 +174,7 @@ SpellCastResult CharmPersonHandler::execute(const SpellContext &context,
     Goldbox::Data::Effects::CharacterEffects *fx = target->getEffects();
     Goldbox::Data::Effects::Effect *charmEffect = fx ?
         fx->findEffectById(
-            static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_CHARM))
+            static_cast<uint8>(Goldbox::Data::Effects::E_CHARM))
         : nullptr;
     if (charmEffect && handler)
         handler->apply(Goldbox::Data::Effects::EFF_ADD, *charmEffect,
@@ -216,7 +214,7 @@ SpellCastResult EnlargeHandler::execute(const SpellContext &context,
         }
 
         target->addEffect(
-            static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_ENLARGE),
+            static_cast<uint8>(Goldbox::Data::Effects::E_ENLARGE),
             computeSpellDuration(static_cast<uint8>(definition.id),
                 context.casterLevel, context.inCombat),
             effectValue, true);
@@ -226,7 +224,7 @@ SpellCastResult EnlargeHandler::execute(const SpellContext &context,
 }
 
 // --- Reduce (ID13) ---
-// Saving throw vs spell negates. If save fails, removes E_POOLRAD_ENLARGE
+// Saving throw vs spell negates. If save fails, removes E_ENLARGE
 // (0x0C) from the target and posts VmInterface::getString("effects.reduced").
 SpellCastResult ReduceHandler::execute(const SpellContext &context,
         const SpellDefinition &definition,
@@ -261,7 +259,7 @@ SpellCastResult ReduceHandler::execute(const SpellContext &context,
 
         if (context.effectSystem->removeEffectById(
                 *target, *fx,
-                static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_ENLARGE))) {
+                static_cast<uint8>(Goldbox::Data::Effects::E_ENLARGE))) {
             if (bridge)
                 bridge->postEffectMessage(target, VmInterface::getString("effects.reduced"), true);
         }
@@ -344,7 +342,7 @@ SpellCastResult ShockingGraspHandler::execute(const SpellContext &context,
 
 // --- Sleep (ID21) ---
 // Rolls 4d4 as a shared budget. Each target consumes a level-based cost;
-// targets already carrying E_POOLRAD_SLEEP or whose cost exceeds the
+// targets already carrying E_SLEEP or whose cost exceeds the
 // remaining budget are removed from the list before the generic effect path.
 SpellCastResult SleepHandler::execute(const SpellContext &context,
         const SpellDefinition &definition,
@@ -372,7 +370,7 @@ SpellCastResult SleepHandler::execute(const SpellContext &context,
         // Already sleeping — skip.
         Goldbox::Data::Effects::CharacterEffects *fx = target->getEffects();
         if (fx && fx->hasEffect(
-                static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_SLEEP)))
+                static_cast<uint8>(Goldbox::Data::Effects::E_SLEEP)))
             continue;
         const uint8 highestLevel = creature ? creature->highestLevel : 1;
 
@@ -467,9 +465,11 @@ SpellCastResult HoldPersonHandler::execute(const SpellContext &context,
 
         // UTIL_CheckUnaffected: "is Unaffected" when saved, otherwise the
         // effect is added (not immediate) with the caster level as power.
-        Goldbox::Poolrad::checkUnaffectedEffect(*target, handler, bridge,
-            context.combat, definition.entry->effectId, duration,
-            context.casterLevel, false, usesSave, saved, VmInterface::getString("effects.held").c_str());
+        if (handler)
+            handler->checkUnaffectedEffect(*target, bridge, context.combat,
+                definition.entry->effectId, duration, context.casterLevel,
+                false, usesSave, saved,
+                VmInterface::getString("effects.held").c_str());
     }
 
     return SpellCastResult(CAST_OK);
@@ -498,7 +498,7 @@ SpellCastResult Silence15RadiusHandler::execute(const SpellContext &context,
 //   3. Target HP is floored to 1 before effect application.
 // After the generic effect path (effectPowerOverride=0xFF), runs the
 // HEAL_WAKE (0x4E) handler with no node, which revives the target, then adds
-// E_POOLRAD_SLOW_POISON_HIT (0x0F) with duration=10 and power=0xFF.
+// E_SLOW_POISON_HIT (0x0F) with duration=10 and power=0xFF.
 SpellCastResult SlowPoisonHandler::execute(const SpellContext &context,
         const SpellDefinition &definition,
         const TargetSelection &targets) const {
@@ -526,7 +526,7 @@ SpellCastResult SlowPoisonHandler::execute(const SpellContext &context,
 
     // Target must carry the active poison effect (raw 0x37).
     Goldbox::Data::Effects::CharacterEffects *fx = target->getEffects();
-    if (!fx || !fx->hasEffect(0x37))
+    if (!fx || !fx->hasEffect(Goldbox::Data::Effects::E_POISONED))
         return SpellCastResult(CAST_NOT_ALLOWED);
 
     // Ensure target is not left at zero HP.
@@ -541,17 +541,12 @@ SpellCastResult SlowPoisonHandler::execute(const SpellContext &context,
     // FxEngine.CallEffectHandler(HEAL_WAKE, tgt, nil, True): the target
     // need not carry the effect.
     if (handler) {
-        Goldbox::Data::Effects::Effect wake;
-        wake.id = static_cast<uint8>(
-            Goldbox::Data::Effects::E_POOLRAD_HEAL_WAKE);
-        wake.power = 0xFF;
-        handler->apply(Goldbox::Data::Effects::EFF_REMOVE, wake,
-            *target, context.combat, bridge);
+        handler->wakeUnconscious(*target, context.combat, bridge);
     }
 
     // Add the resulting slow-poison marker: effect 0x0F, duration 10, power 0xFF.
     target->addEffect(
-            static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_SLOW_POISON_HIT),
+            static_cast<uint8>(Goldbox::Data::Effects::E_SLOW_POISON_HIT),
             10, 0xFF, true);
 
     return SpellCastResult(CAST_OK);
@@ -604,7 +599,7 @@ SpellCastResult SnakeCharmHandler::execute(const SpellContext &context,
 
 // --- Spiritual Hammer (ID28) ---
 // Applies the generic effect path on the caster, then fires EFF_ADD on
-// E_POOLRAD_SPIRIT_HAMMER (0x17) to activate the weapon-creation side effect.
+// E_SPIRIT_HAMMER (0x17) to activate the weapon-creation side effect.
 SpellCastResult SpiritualHammerHandler::execute(const SpellContext &context,
         const SpellDefinition &definition,
         const TargetSelection &targets) const {
@@ -623,7 +618,7 @@ SpellCastResult SpiritualHammerHandler::execute(const SpellContext &context,
         Goldbox::Data::Effects::CharacterEffects *fx = context.caster->getEffects();
         Goldbox::Data::Effects::Effect *hammerEffect = fx ?
             fx->findEffectById(
-                static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_SPIRIT_HAMMER))
+                static_cast<uint8>(Goldbox::Data::Effects::E_SPIRIT_HAMMER))
             : nullptr;
         if (hammerEffect)
             handler->apply(Goldbox::Data::Effects::EFF_ADD, *hammerEffect,
@@ -648,7 +643,7 @@ SpellCastResult MirrorImageHandler::execute(const SpellContext &context,
 // Creates a persistent cloud object on the battlefield centered on targets.tileX/Y.
 // power byte = castingLevel (low nibble) | cloudIndex (high nibble), matching
 // CloudEffectManager's encoding: cloudIndex = countOwnedBy(caster) before insert.
-// Adds E_STINKING_CLOUD_EXPAIR (raw 40) to the caster so the cloud expires when
+// Adds E_CAST_STINK (raw 40) to the caster so the cloud expires when
 // the effect ticks out. Then applies initial nausea to all combatants currently
 // occupying the four cloud cells.
 //
@@ -680,7 +675,7 @@ SpellCastResult StinkingCloudHandler::execute(const SpellContext &context,
     Goldbox::Data::Effects::CharacterEffects *casterFx = context.caster->getEffects();
     if (casterFx) {
         context.caster->addEffect(
-            static_cast<uint8>(Goldbox::Data::Effects::E_STINKING_CLOUD_EXPAIR),
+            static_cast<uint8>(Goldbox::Data::Effects::E_CAST_STINK),
             context.casterLevel, power, true);
     }
 
@@ -708,7 +703,8 @@ SpellCastResult StinkingCloudHandler::execute(const SpellContext &context,
         if (!occupant)
             continue;
 
-        Goldbox::Poolrad::checkCloudEffect(*occupant, handler, bridge);
+        if (handler)
+            handler->checkCloudEffect(*occupant, bridge);
     }
 
     if (context.observer)
@@ -721,7 +717,7 @@ SpellCastResult StinkingCloudHandler::execute(const SpellContext &context,
 // --- Strength (ID35) ---
 // Bonus dice by class (highest priority wins): fighter=1d8, cleric/thief=1d6, mage=1d4.
 // Excess over 18 converts to exceptional strength for fighters (capped at 100).
-// Adds E_POOLRAD_STRENGTH (0x26) with duration from computeSpellDuration.
+// Adds E_STRENGTH (0x26) with duration from computeSpellDuration.
 SpellCastResult StrengthHandler::execute(const SpellContext &context,
         const SpellDefinition &definition,
         const TargetSelection &targets) const {
@@ -778,7 +774,7 @@ SpellCastResult StrengthHandler::execute(const SpellContext &context,
             context.casterLevel, context.inCombat);
 
         target->addEffect(
-            static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_STRENGTH),
+            static_cast<uint8>(Goldbox::Data::Effects::E_STRENGTH),
             duration, effectPower, true);
     }
 
@@ -789,7 +785,7 @@ SpellCastResult StrengthHandler::execute(const SpellContext &context,
 // Magic.AnimateDeadHandler: up to casterLevel dead humans (charType 0) from
 // every creature in the combat, each only if it fits back on its own cell.
 // It joins the caster's side as an undead (charType 4) under AI control and
-// is revived at full HP with E_POOLRAD_ANIMATE_DEAD (0x20), power
+// is revived at full HP with E_ANIMATE_DEAD (0x20), power
 // originalSide * 16 + casterLevel.
 SpellCastResult AnimateDeadHandler::execute(const SpellContext &context,
         const SpellDefinition &definition,
@@ -807,6 +803,8 @@ SpellCastResult AnimateDeadHandler::execute(const SpellContext &context,
         context.effectSystem->getHostBridge();
     const Goldbox::Data::Effects::EffectHandlerBase *handler =
         context.effectSystem->getHandler();
+    if (!handler)
+        return SpellCastResult(CAST_ERROR);
 
     uint8 remaining = context.casterLevel;
     const Common::Array<Goldbox::Data::PlayerCharacter *> &roster =
@@ -824,7 +822,7 @@ SpellCastResult AnimateDeadHandler::execute(const SpellContext &context,
         // and undo it when the cell is taken.
         const Goldbox::Data::CombatSide originalSide = ch->combatSide;
         ch->combatSide = context.caster->combatSide;
-        if (!Goldbox::Poolrad::reviveCreature(*ch, ch->hitPoints.max,
+        if (!handler->reviveCreature(*ch, ch->hitPoints.max,
                 bridge)) {
             ch->combatSide = originalSide;
             continue;
@@ -846,9 +844,9 @@ SpellCastResult AnimateDeadHandler::execute(const SpellContext &context,
         if (ch->combatState)
             ch->combatState->target = nullptr;
 
-        Goldbox::Poolrad::checkUnaffectedEffect(*ch, handler, bridge,
+        handler->checkUnaffectedEffect(*ch, bridge,
             context.combat,
-            static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_ANIMATE_DEAD),
+            static_cast<uint8>(Goldbox::Data::Effects::E_ANIMATE_DEAD),
             0, effectPower, true, false, false, VmInterface::getString("effects.animated").c_str());
         ch->healthStatus = Goldbox::Data::S_ANIMATED;
     }
@@ -857,7 +855,7 @@ SpellCastResult AnimateDeadHandler::execute(const SpellContext &context,
 }
 
 // --- Cure Blindness (ID37) ---
-// Removes E_POOLRAD_BLIND (0x21) from the target via removeEffectById,
+// Removes E_BLIND (0x21) from the target via removeEffectById,
 // which fires EFF_REMOVE on the effect handler before erasing the record.
 // Posts VmInterface::getString("effects.cansee") only when the effect was actually present and removed.
 SpellCastResult CureBlindnessHandler::execute(const SpellContext &context,
@@ -883,7 +881,7 @@ SpellCastResult CureBlindnessHandler::execute(const SpellContext &context,
 
         if (context.effectSystem->removeEffectById(
                 *target, *fx,
-                static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_BLIND)) && bridge)
+                static_cast<uint8>(Goldbox::Data::Effects::E_BLIND)) && bridge)
             bridge->postEffectMessage(target, VmInterface::getString("effects.cansee"), true);
     }
 
@@ -892,7 +890,7 @@ SpellCastResult CureBlindnessHandler::execute(const SpellContext &context,
 
 // --- removeAfflictions helper ---
 // Removes disease/affliction effect groups from a single target.
-// Mirrors SPELL_RemoveAfflictions: removes 0x22, 0x2B+{0x2C,0x1F}, 0x32+{0x39}.
+// Mirrors SPELL_RemoveAfflictions: the shared diseases, then the game's own.
 // Returns true if any effect was removed.
 static bool removeAfflictions(Goldbox::Data::Effects::EffectSystem *effectSystem,
         Goldbox::Data::PlayerCharacter *target) {
@@ -910,22 +908,22 @@ static bool removeAfflictions(Goldbox::Data::Effects::EffectSystem *effectSystem
     if (Goldbox::g_engine)
         Goldbox::g_engine->setInSpellProcess(true);
 
-    if (effectSystem->removeEffectById(*target, *fx, 0x22))
+    if (effectSystem->removeEffectById(*target, *fx,
+            Goldbox::Data::Effects::E_DISEASED))
         removed = true;
-
-    if (effectSystem->removeEffectById(*target, *fx, 0x2B)) {
-        removed = true;
-        fx->eraseEffectById(0x2C);
-        fx->eraseEffectById(
-            static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_HELPLESS));
-    }
 
     if (effectSystem->removeEffectById(*target, *fx,
-            static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_ROT_NO_HEAL))) {
+            Goldbox::Data::Effects::E_DISEASE_STR)) {
         removed = true;
+        fx->eraseEffectById(Goldbox::Data::Effects::E_DISEASE_HP);
         fx->eraseEffectById(
-            static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_MUMMY_ROT));
+            static_cast<uint8>(Goldbox::Data::Effects::E_HELPLESS));
     }
+
+    const Goldbox::Data::Effects::EffectHandlerBase *handler =
+        effectSystem->getHandler();
+    if (handler && handler->removeGameDiseases(*target, *effectSystem))
+        removed = true;
 
     if (Goldbox::g_engine)
         Goldbox::g_engine->setInSpellProcess(false);
@@ -961,7 +959,7 @@ SpellCastResult PrayerHandler::execute(const SpellContext &context,
 }
 
 // --- Remove Curse (ID43) ---
-// 1. Try to remove E_POOLRAD_BESTOW_CURSE (0x24) from the target; post VmInterface::getString("effects.uncursed") if removed.
+// 1. Try to remove E_BESTOW_CURSE (0x24) from the target; post VmInterface::getString("effects.uncursed") if removed.
 // 2. Otherwise scan inventory for the first cursed item, clear its flag, post VmInterface::getString("effects.itemuncursed").
 SpellCastResult RemoveCurseHandler::execute(const SpellContext &context,
         const SpellDefinition &definition,
@@ -982,7 +980,7 @@ SpellCastResult RemoveCurseHandler::execute(const SpellContext &context,
 
     if (fx && context.effectSystem->removeEffectById(
             *target, *fx,
-            static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_BESTOW_CURSE))) {
+            static_cast<uint8>(Goldbox::Data::Effects::E_BESTOW_CURSE))) {
         if (bridge)
             bridge->postEffectMessage(target, VmInterface::getString("effects.uncursed"), true);
         return SpellCastResult(CAST_OK);
@@ -1279,7 +1277,7 @@ SpellCastResult SpellID58Handler::execute(const SpellContext &context,
         // Step 1: cure primary condition (raw 0x37) and its associated 0x16.
         if (context.effectSystem->removeEffectById(*target, *fx, 0x37)) {
             fx->eraseEffectById(
-                static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_SLOW_POISON_END));
+                static_cast<uint8>(Goldbox::Data::Effects::E_SLOW_POISON_END));
             continue;
         }
 
@@ -1390,7 +1388,7 @@ SpellCastResult SpellID60Handler::execute(const SpellContext &context,
 }
 
 // --- Spell ID57 (SP_MI1) ---
-// Removes E_POOLRAD_SLOWED (0x2A) from the target; only when there was none
+// Removes E_SLOWED (0x2A) from the target; only when there was none
 // to remove is the spell applied via the generic path ("is Speedy").
 SpellCastResult SpellID57Handler::execute(const SpellContext &context,
         const SpellDefinition &definition,
@@ -1407,7 +1405,7 @@ SpellCastResult SpellID57Handler::execute(const SpellContext &context,
     Goldbox::Data::Effects::CharacterEffects *fx = target->getEffects();
     if (fx && context.effectSystem->removeEffectById(
             *target, *fx,
-            static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_SLOWED)))
+            static_cast<uint8>(Goldbox::Data::Effects::E_SLOWED)))
         return SpellCastResult(CAST_OK);
 
     return GenericSpellHandler::applyToTargets(context, definition, targets, 0);
@@ -1415,7 +1413,7 @@ SpellCastResult SpellID57Handler::execute(const SpellContext &context,
 
 // --- Spell ID59 (SP_MI3) ---
 // Applies applyStrengthChange(21, 0); posts VmInterface::getString("effects.stronger"); adds
-// E_POOLRAD_STRENGTH with duration from computeSpellDuration.
+// E_STRENGTH with duration from computeSpellDuration.
 SpellCastResult SpellID59Handler::execute(const SpellContext &context,
         const SpellDefinition &definition,
         const TargetSelection &targets) const {
@@ -1441,7 +1439,7 @@ SpellCastResult SpellID59Handler::execute(const SpellContext &context,
             context.casterLevel, context.inCombat);
 
         target->addEffect(
-            static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_STRENGTH),
+            static_cast<uint8>(Goldbox::Data::Effects::E_STRENGTH),
             duration, strengthChange, true);
     }
 

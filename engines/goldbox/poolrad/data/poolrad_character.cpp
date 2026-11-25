@@ -107,39 +107,6 @@ void PoolradCharacter::addEffect(uint8 type, uint16 durationMin,
 	recalcCombatStats();
 }
 
-bool PoolradCharacter::applyStrengthChange(uint8 newStr, uint8 newExtStr,
-		uint8 &outEncoded) {
-	using namespace Goldbox::Data::Effects;
-
-	uint8 oldStr = abilities.strength.current;
-	uint8 oldExt = abilities.strException.current;
-
-	// Weaker than the current Strength: nothing changes, and the encoded
-	// value is flagged so the Strength handler skips the node.
-	if (newStr < oldStr || (newStr == 18 && newExtStr < oldExt)) {
-		outEncoded = static_cast<uint8>(strengthEncode(newStr, newExtStr) + 0x80);
-		return false;
-	}
-
-	// The first active Enlarge/Strength node hands over the Strength it was
-	// going to restore, and keeps the current one (flagged) instead.
-	for (Effect &e : effects.effects()) {
-		if ((e.id == E_POOLRAD_ENLARGE || e.id == E_POOLRAD_STRENGTH) &&
-				e.power < 0x80) {
-			const uint8 current = strengthEncode(oldStr, oldExt);
-			strengthDecode(e.power, oldStr, oldExt);
-			e.power = static_cast<uint8>(current + 0x80);
-			break;
-		}
-	}
-
-	abilities.strength.current = newStr;
-	abilities.strException.current = newExtStr;
-	recalcCombatStats();
-	outEncoded = strengthEncode(oldStr, oldExt);
-	return true;
-}
-
 void PoolradCharacter::onEffectsChanged() {
 	recalcCombatStats();
 }
@@ -150,12 +117,7 @@ void PoolradCharacter::removeUnconsciousEffect() {
 	using namespace Goldbox::Data::Effects;
 	if (!g_effectHandler)
 		return;
-	Effect wake;
-	wake.id = E_POOLRAD_HEAL_WAKE;
-	wake.durationMin = 0;
-	wake.power = 0xFF;
-	wake.immediate = 0;
-	g_effectHandler->apply(EFF_REMOVE, wake, *this, nullptr,
+	g_effectHandler->wakeUnconscious(*this, nullptr,
 		Goldbox::Poolrad::getEffectHostBridge());
 }
 

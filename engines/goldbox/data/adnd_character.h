@@ -238,6 +238,9 @@ public:
 	static void clearPartyMemorizedSpellState(
 		Common::List<PlayerCharacter *> &party);
 
+	// FxEngine.AdjustForNewStrength.
+	bool applyStrengthChange(uint8 newStr, uint8 newExtStr, uint8 &outEncoded) override;
+
 	// Number of base classes with a level.
 	uint8 countActiveBaseClasses() const;
 	byte getNameColor() const;

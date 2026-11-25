@@ -258,37 +258,5 @@ int8 PlayerCharacter::getDexSpeedBonus() const {
     return 0;
 }
 
-bool PlayerCharacter::applyStrengthChange(uint8 newStr, uint8 newExtStr, uint8 &outEncoded) {
-    const uint8 oldStr    = abilities.strength.current;
-    const uint8 oldExtStr = abilities.strException.current;
-
-    // Debuff: new strength is lower — reject and return encoded new (debuffed) value.
-    if (newStr < oldStr || (newStr == 18 && oldStr == 18 && newExtStr < oldExtStr)) {
-        outEncoded = Effects::strengthEncode(newStr, newExtStr) & 0x7f;
-        return false;
-    }
-
-    // Buff: find first active strength/enlarge effect (power < 0x80 = not yet
-    // storing a backup) and preserve the character's current strength in it.
-    Effects::CharacterEffects *fx = getEffects();
-    if (fx) {
-        for (Effects::Effect &e : fx->effects()) {
-            if ((e.id == Effects::E_STRENGTH || e.id == Effects::E_ENLARGE)
-                    && e.power < 0x80) {
-                e.power = Effects::strengthEncode(oldStr, oldExtStr) | 0x80;
-                break;
-            }
-        }
-    }
-
-    abilities.strength.current     = newStr;
-    abilities.strException.current = newExtStr;
-    onEffectsChanged();
-
-    // Return the previous strength as the output value (matches original).
-    outEncoded = Effects::strengthEncode(oldStr, oldExtStr);
-    return true;
-}
-
 } // namespace Data
 } // namespace Goldbox

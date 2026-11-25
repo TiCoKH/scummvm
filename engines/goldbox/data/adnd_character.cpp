@@ -742,6 +742,39 @@ bool ADnDCharacter::isNpc() const {
     return (static_cast<uint8>(npc) & 0x80) != 0;
 }
 
+bool ADnDCharacter::applyStrengthChange(uint8 newStr, uint8 newExtStr,
+        uint8 &outEncoded) {
+    using namespace Goldbox::Data::Effects;
+
+    uint8 oldStr = abilities.strength.current;
+    uint8 oldExt = abilities.strException.current;
+
+    // Weaker than the current Strength: nothing changes, and the encoded
+    // value is flagged so the Strength handler skips the node.
+    if (newStr < oldStr || (newStr == 18 && newExtStr < oldExt)) {
+        outEncoded = static_cast<uint8>(strengthEncode(newStr, newExtStr) + 0x80);
+        return false;
+    }
+
+    // The first active Enlarge/Strength node hands over the Strength it was
+    // going to restore, and keeps the current one (flagged) instead.
+    for (Effect &e : effects.effects()) {
+        if ((e.id == E_ENLARGE || e.id == E_STRENGTH) &&
+                e.power < 0x80) {
+            const uint8 current = strengthEncode(oldStr, oldExt);
+            strengthDecode(e.power, oldStr, oldExt);
+            e.power = static_cast<uint8>(current + 0x80);
+            break;
+        }
+    }
+
+    abilities.strength.current = newStr;
+    abilities.strException.current = newExtStr;
+    recalcCombatStats();
+    outEncoded = strengthEncode(oldStr, oldExt);
+    return true;
+}
+
 bool ADnDCharacter::hasItems() const {
     return inventory.count() != 0;
 }

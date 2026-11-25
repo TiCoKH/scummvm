@@ -25,25 +25,6 @@ namespace Goldbox {
 namespace Data {
 namespace Effects {
 
-bool isStatusPanelEffect(Effects effectType) {
-    switch (effectType) {
-    case E_PARALYZE:
-    case E_SLEEP:
-    case E_HELPLESS:
-    case E_BLINDED:
-    case E_POISON_DAMAGE:
-    case E_POISONED:
-    case E_POISON_PLUS_0:
-    case E_POISON_PLUS_2:
-    case E_POISON_PLUS_4:
-    case E_POISON_NEG_2:
-    case E_SLOW_POISON:
-        return true;
-    default:
-        return false;
-    }
-}
-
 void notifyBridge(EffectHostBridge *bridge,
         EffectOp op, PlayerCharacter &character,
         uint8 oldStatus, uint32 oldFlags,
