@@ -1325,18 +1325,16 @@ bool selectSpellFromBook(Data::PlayerCharacter *actor, CombatContext &ctx,
     if (!actor || !actor->combatState)
         return false;
 
-    // Build compact list of memorized spells (21 entries, index 0-20).
-    static const uint8 kMemSpellCount = 21;
-    uint8 spellList[kMemSpellCount];
-    uint8 spellCount = 0;
+    // Build compact list of memorized spells.
+    Common::Array<uint8> spellList;
 
     if (actor->combatState->canCast) {
         const Data::ADnDCharacter *adnd =
             dynamic_cast<const Data::ADnDCharacter *>(actor);
         if (adnd) {
-            const uint8 *memorizedSpells = adnd->getMemorizedSpells();
-            for (uint8 i = 0; i < kMemSpellCount; ++i) {
-                const uint8 spellId = memorizedSpells[i];
+            const Common::Array<uint8> &memorized = adnd->spells.memorizedSpells;
+            for (uint i = 0; i < memorized.size(); ++i) {
+                const uint8 spellId = memorized[i];
                 if (spellId == 0)
                     continue;
                 if (spellId >= Data::Rules::getSpellEntries().size()) {
@@ -1344,7 +1342,7 @@ bool selectSpellFromBook(Data::PlayerCharacter *actor, CombatContext &ctx,
                         actor->name.c_str(), (unsigned)i, (unsigned)spellId);
                     continue;
                 }
-                spellList[spellCount++] = spellId;
+                spellList.push_back(spellId);
             }
         }
     }
@@ -1359,10 +1357,10 @@ bool selectSpellFromBook(Data::PlayerCharacter *actor, CombatContext &ctx,
 
     debug(0, "[AI] spell scan '%s': canCast=%d memorized=%u aiAllowed=%d sideActive=%d magicEnabled=%d",
         actor->name.c_str(), (int)actor->combatState->canCast,
-        (unsigned)spellCount, (int)aiAllowed, (int)sideActive,
+        (unsigned)spellList.size(), (int)aiAllowed, (int)sideActive,
         (int)ctx.globals.magicEnabled);
 
-    if (spellCount != 0 && aiAllowed && sideActive) {
+    if (!spellList.empty() && aiAllowed && sideActive) {
         const uint8 searchRounds = (uint8)VmInterface::rollDice(1, 7);
         uint8 priorityThreshold = 7;
 
@@ -1374,7 +1372,7 @@ bool selectSpellFromBook(Data::PlayerCharacter *actor, CombatContext &ctx,
                  attempt < 4 && selectedSpell == 0;
                  ++attempt) {
 
-                const uint8 roll = (uint8)VmInterface::rollDice(1, (int)spellCount);
+                const uint8 roll = (uint8)VmInterface::rollDice(1, (int)spellList.size());
                 const uint8 spellId = spellList[roll - 1];
 
                 const bool eligible =

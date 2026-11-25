@@ -28,6 +28,8 @@
 #include "goldbox/data/rules/rules_types.h"  // Centralized shared AD&D type
 #include "goldbox/data/items/character_inventory.h"
 #include "goldbox/data/items/base_items.h"
+#include "goldbox/data/effects/character_effects.h"
+#include "goldbox/data/spells/spell_book.h"
 
 #define BASE_CLASS_NUM 8
 
@@ -48,9 +50,16 @@ public:
 	};
 
 	// Grouped data for clarity
-	SpellData spells;              // Memorized spells or spell book data
+	// The record's spell arrays; the game's constructor sets their sizes.
+	SpellData spells;
+	Goldbox::Data::Spells::SpellBook spellBook;
+	ClassSpellSlots spellSlots{};
+	uint8 spellRegainRate = 0;
 	SavingThrows savingThrows;      // Saving throw values (protections)
 
+	uint8 highestLevel = 0;
+	uint8 hitPointsRolled = 0;
+	uint8 monsterType = 0;
 	uint8 attackLevel;
 	uint8 drainedLevels;
 	uint8 drainedHPs;
@@ -72,6 +81,7 @@ public:
 	uint8 armorClassRear = 50;
 
 	Goldbox::Data::Items::CharacterInventory inventory;
+	Goldbox::Data::Effects::CharacterEffects effects;
 
 	// --------------------------------------------------------------------
 	// Unified combat rolls model (base + current), common to AD&D engines.
@@ -209,10 +219,28 @@ public:
 	// Character type helpers (legacy npc flag: < 0x80 player, >= 0x80 NPC)
 	bool isNpc() const;
 
-    // Games with a distinct legacy spell buffer override this accessor.
-    virtual const uint8 *getMemorizedSpells() const {
-        return spells.memorizedSpells;
-    }
+	Goldbox::Data::Effects::CharacterEffects *getEffects() override {
+		return &effects;
+	}
+
+	bool hasItems() const;
+	bool hasValuables() const;
+	// Add an item if it can be carried; readying is checked separately.
+	bool receiveItem(const Goldbox::Data::Items::CharacterItem &item);
+
+	bool haveMemorizedSpell() const;
+	bool isSpellMemorized(uint8 spellId) const override;
+	bool removeMemorizedSpell(uint8 spellId) override;
+	bool isSpellKnown(Goldbox::Data::Spells::Spells spell) const;
+	void setSpellKnown(Goldbox::Data::Spells::Spells spell);
+	// Drop every spell still to be memorized or scribed.
+	virtual void clearMemorizedSpellState() = 0;
+	static void clearPartyMemorizedSpellState(
+		Common::List<PlayerCharacter *> &party);
+
+	// Number of base classes with a level.
+	uint8 countActiveBaseClasses() const;
+	byte getNameColor() const;
 
 	// Virtual destructor to ensure proper cleanup in derived classes.
 	virtual ~ADnDCharacter() {}
@@ -223,6 +251,20 @@ public:
 	void load(Common::SeekableReadStream &stream) override = 0;
 	void save(Common::WriteStream &stream) override = 0;
 	void rollAbilityScores() override = 0;
+
+	// Character creation: platform defaults, age, hit dice of the classes in
+	// flags, Constitution bonus over all classes, first spells.
+	virtual void initializeNewCharacter() = 0;
+	virtual void rollInitialAge() = 0;
+	virtual void applyAgeingEffects() = 0;
+	virtual uint8 getRolledHP(ClassFlag flags) = 0;
+	virtual int8 getConHPModifier() const = 0;
+	virtual void computeSpellSlots() = 0;
+
+	// Derived values from the current levels and abilities.
+	virtual void computeSavingThrows() = 0;
+	virtual void computeThac0() = 0;
+	virtual void addClericBonusSpells() = 0;
 
 	// Provide base forwarding hook for effects (optional override in concrete game classes)
 	virtual void addEffect(uint8 /*type*/, uint16 /*durationMin*/, uint8 /*power*/, bool /*immediate*/) override {}

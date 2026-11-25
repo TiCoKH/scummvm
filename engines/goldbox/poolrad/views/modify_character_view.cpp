@@ -40,7 +40,7 @@ static uint8 clampToByte(int value) {
 }
 
 static Goldbox::Data::Stat *getAbility(
-		Goldbox::Poolrad::Data::PoolradCharacter &character, int index) {
+		Goldbox::Data::ADnDCharacter &character, int index) {
 	switch (index) {
 	case 0: return &character.abilities.strength;
 	case 1: return &character.abilities.intelligence;
@@ -53,7 +53,7 @@ static Goldbox::Data::Stat *getAbility(
 }
 
 static uint8 getRaceMinimum(const Goldbox::Data::RaceStatMinMax &raceStats,
-		Goldbox::Poolrad::Data::PoolradCharacter &character, int index) {
+		Goldbox::Data::ADnDCharacter &character, int index) {
 	switch (index) {
 	case 0:
 		return character.gender == Goldbox::Data::G_FEMALE ?
@@ -81,7 +81,7 @@ static uint8 getClassMinimum(const Goldbox::Data::ClassMinStats &classStats,
 }
 
 static uint8 getRaceMaximum(const Goldbox::Data::RaceStatMinMax &raceStats,
-		Goldbox::Poolrad::Data::PoolradCharacter &character, int index) {
+		Goldbox::Data::ADnDCharacter &character, int index) {
 	switch (index) {
 	case 0:
 		return character.gender == Goldbox::Data::G_FEMALE ?
@@ -95,7 +95,7 @@ static uint8 getRaceMaximum(const Goldbox::Data::RaceStatMinMax &raceStats,
 	}
 }
 
-static void clampMaxHitPoints(Goldbox::Poolrad::Data::PoolradCharacter &character,
+static void clampMaxHitPoints(Goldbox::Data::ADnDCharacter &character,
 		uint8 limit) {
 	if (character.hitPoints.max > limit)
 		character.hitPoints.max = limit;
@@ -141,7 +141,7 @@ ModifyCharacterView::~ModifyCharacterView() {
 bool ModifyCharacterView::msgFocus(const FocusMessage &msg) {
 	View::msgFocus(msg);
 
-	_character = static_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(
+	_character = static_cast<Goldbox::Data::ADnDCharacter *>(
 		VmInterface::getSelectedCharacter());
 	_canModify = _character && _character->experiencePoints == 0;
 

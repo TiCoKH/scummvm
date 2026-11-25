@@ -25,7 +25,7 @@
 #include "common/rect.h"
 #include "common/array.h"
 #include "goldbox/poolrad/views/view.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/views/dialogs/vertical_menu.h"
 #include "goldbox/poolrad/views/dialogs/character_profile.h"
 #include "goldbox/poolrad/views/dialogs/horizontal_input.h"
@@ -90,7 +90,7 @@ private:
     Common::Array<int> _indexMap;
 
     // character under construction
-    Goldbox::Poolrad::Data::PoolradCharacter *_newCharacter = nullptr;
+    Goldbox::Data::ADnDCharacter *_newCharacter = nullptr;
 
     void setActiveSubView(Dialogs::Dialog *dlg);
 

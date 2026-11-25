@@ -824,13 +824,8 @@ void EclVM::onDatBankWrite(uint16 vmAddr, uint16 value,
 
     // Spell memorization range: offsets 0x20..0x70
     if (localOffset >= 0x20 && localOffset <= 0x70) {
-        Data::ADnDCharacter *adnd =
-            dynamic_cast<Data::ADnDCharacter *>(VmInterface::getSelectedCharacter());
-        if (adnd) {
-            uint8 spellIdx = static_cast<uint8>(localOffset - 0x1F) & 0xFF;
-            if (spellIdx < ARRAYSIZE(adnd->spells.memorizedSpells))
-                adnd->spells.memorizedSpells[spellIdx] = (uint8)value;
-        }
+        // TODO: not applied to the character; the slot a script means is
+        // not known for every game.
         return;
     }
 

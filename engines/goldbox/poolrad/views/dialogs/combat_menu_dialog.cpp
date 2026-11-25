@@ -77,10 +77,10 @@ void CombatMenuDialog::beginMenu(Goldbox::Data::PlayerCharacter *actor,
     // Cast: character has memorized spells AND combat state permits casting
     //       AND world magic is not suppressed.
     bool hasSpells = false;
-    const Goldbox::Poolrad::Data::PoolradCharacter *pc =
-        dynamic_cast<const Goldbox::Poolrad::Data::PoolradCharacter *>(actor);
+    const Goldbox::Data::ADnDCharacter *pc =
+        dynamic_cast<const Goldbox::Data::ADnDCharacter *>(actor);
     if (pc) {
-        for (int i = 0; i < 21; ++i) {
+        for (uint i = 0; i < pc->spells.memorizedSpells.size(); ++i) {
             if (pc->spells.memorizedSpells[i] != 0) {
                 hasSpells = true;
                 break;

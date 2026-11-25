@@ -71,6 +71,10 @@ public:
 
     HorizontalMenu(const Common::String &name, const HorizontalMenuConfig &config);
 
+    void activate() override;
+    /** Also drops a pending redraw: a hidden menu must not paint the line. */
+    void deactivate() override;
+
     /** The PC-98 version: menus answer function keys (DIALOG_HorizontalMenu). */
     static bool isPc98();
     /**

@@ -27,7 +27,7 @@
 #include "goldbox/poolrad/views/dialogs/prompt_message.h"
 #include "goldbox/poolrad/views/dialogs/text_box_dialog.h"
 #include "goldbox/poolrad/views/dialogs/party_list.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/vm_interface.h"
 #include "goldbox/engine.h"
 #include "goldbox/runtime/treasure_pool.h"
@@ -478,8 +478,8 @@ void ShopBaseDialog::actionShare() {
 
 void ShopBaseDialog::actionAppraise() {
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    Goldbox::Poolrad::Data::PoolradCharacter *ch =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(base);
+    Goldbox::Data::ADnDCharacter *ch =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(base);
     if (!ch)
         return;
 
@@ -625,8 +625,8 @@ void ShopBaseDialog::debugShopMoney(const char *phase) const {
         return;
     }
 
-    Goldbox::Poolrad::Data::PoolradCharacter *character =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(
+    Goldbox::Data::ADnDCharacter *character =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(
             VmInterface::getSelectedCharacter());
     if (character) {
         debug(1, "[Shop:%s] %s character=%p name='%s' items=%d "
@@ -735,8 +735,8 @@ void ShopBaseDialog::openAppraiseScreen() {
     _stage = STAGE_APPRAISE_MENU;
 
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    Goldbox::Poolrad::Data::PoolradCharacter *ch =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(base);
+    Goldbox::Data::ADnDCharacter *ch =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(base);
     if (!ch) {
         closeAppraise();
         return;
@@ -792,8 +792,8 @@ void ShopBaseDialog::buildAppraiseMenuModel() {
     _appraiseMenuModel.currentSelection = 0;
 
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    Goldbox::Poolrad::Data::PoolradCharacter *ch =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(base);
+    Goldbox::Data::ADnDCharacter *ch =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(base);
     if (!ch)
         return;
 
@@ -860,8 +860,8 @@ void ShopBaseDialog::handleAppraiseMenuResult(const MenuResultMessage &result) {
 
 void ShopBaseDialog::appraiseItem(AppraiseType type) {
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    Goldbox::Poolrad::Data::PoolradCharacter *ch =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(base);
+    Goldbox::Data::ADnDCharacter *ch =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(base);
     if (!ch) {
         closeAppraise();
         return;
@@ -926,8 +926,8 @@ void ShopBaseDialog::buildKeepSellModel() {
     _appraiseKSModel.currentSelection = 0;
 
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    Goldbox::Poolrad::Data::PoolradCharacter *ch =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(base);
+    Goldbox::Data::ADnDCharacter *ch =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(base);
 
     // Check if character can hold the item
     _appraiseSellOnly = false;
@@ -951,7 +951,7 @@ void ShopBaseDialog::buildKeepSellModel() {
         testItem.effect2 = 0;
         testItem.effect3 = 0;
 
-        if (!ch->canReceiveItemLegacy(testItem))
+        if (ch->cannotAcceptItem(testItem))
             _appraiseSellOnly = true;
     }
 
@@ -985,8 +985,8 @@ void ShopBaseDialog::handleKeepSellResult(const MenuResultMessage &result) {
     }
 
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    Goldbox::Poolrad::Data::PoolradCharacter *ch =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(base);
+    Goldbox::Data::ADnDCharacter *ch =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(base);
 
     if (key == 'K' && !_appraiseSellOnly && ch) {
         // Keep: add item to inventory

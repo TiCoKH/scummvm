@@ -32,10 +32,11 @@ struct CharacterItem;
 }
 }
 
-namespace Poolrad {
 namespace Data {
-class PoolradCharacter;
+class ADnDCharacter;
 }
+
+namespace Poolrad {
 
 /**
  * Engine-light core for the camp spell-preparation flow.
@@ -81,7 +82,7 @@ public:
               spellId(Goldbox::Data::Spells::SP_NONE) {}
     };
 
-    explicit SpellPreparation(Data::PoolradCharacter *character);
+    explicit SpellPreparation(Goldbox::Data::ADnDCharacter *character);
 
     // CanDoSpellActivity: does the selected character have this activity at
     // all? A non-caster (no spell slots) can do nothing; scribing also needs a
@@ -211,7 +212,7 @@ private:
     bool canLearnSpell(Goldbox::Data::Spells::Spells spell) const;
     uint8 slotCapacityForSpell(Goldbox::Data::Spells::Spells spell) const;
 
-    Data::PoolradCharacter *_character;
+    Goldbox::Data::ADnDCharacter *_character;
 };
 
 } // namespace Poolrad

@@ -25,13 +25,13 @@
 #include "goldbox/data/player_character.h"
 #include "goldbox/data/rules/rules.h"
 #include "goldbox/data/rules/rules_types.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/poolrad.h"
 
 namespace Goldbox {
 namespace Poolrad {
 
-using Goldbox::Poolrad::Data::PoolradCharacter;
+using Goldbox::Data::ADnDCharacter;
 namespace Rules = Goldbox::Data::Rules;
 
 // Base class index of the magic-user (stats.classes).
@@ -39,7 +39,7 @@ static const uint8 kMagicUserBaseClass = 5;
 
 // Race and Strength training limits (ovr17 +2A75). Pool has none for
 // magic-users; only the exact limit levels stop training.
-static bool raceLimited(const PoolradCharacter *member, uint8 baseClass,
+static bool raceLimited(const ADnDCharacter *member, uint8 baseClass,
 		uint8 level) {
 	const uint8 str = member->abilities.strength.current;
 	const bool fighter = baseClass == Goldbox::Data::C_FIGHTER;
@@ -66,7 +66,7 @@ static bool raceLimited(const PoolradCharacter *member, uint8 baseClass,
 
 // Constitution adjustment: the table figure per class held, plus +1 over 16
 // and +1 more over 17 for a single-class fighter.
-static int conHpAdjustment(const PoolradCharacter *member, uint8 heldCount) {
+static int conHpAdjustment(const ADnDCharacter *member, uint8 heldCount) {
 	const uint8 con = member->abilities.constitution.current;
 	int adj = Rules::conHPModifier(con) * heldCount;
 	if (member->classType == Goldbox::Data::C_FIGHTER)
@@ -79,7 +79,7 @@ TrainingRules::TrainingRules()
 	  _mageLevelBefore(0), _lastHpGain(0) {
 }
 
-uint8 TrainingRules::heldClasses(const PoolradCharacter *member) {
+uint8 TrainingRules::heldClasses(const ADnDCharacter *member) {
 	if (!member)
 		return 0;
 	const Common::Array<uint8> &lvls = member->levels.levels;
@@ -91,7 +91,7 @@ uint8 TrainingRules::heldClasses(const PoolradCharacter *member) {
 	return mask;
 }
 
-uint8 TrainingRules::readyClasses(const PoolradCharacter *member,
+uint8 TrainingRules::readyClasses(const ADnDCharacter *member,
 		uint32 &keptXp) {
 	keptXp = member ? member->experiencePoints : 0;
 	if (!member)
@@ -120,7 +120,7 @@ uint8 TrainingRules::readyClasses(const PoolradCharacter *member,
 	return ready;
 }
 
-TrainingRules::BeginResult TrainingRules::begin(PoolradCharacter *member,
+TrainingRules::BeginResult TrainingRules::begin(ADnDCharacter *member,
 		uint8 hallClasses, bool freeTraining) {
 	_member = member;
 	_phase = PHASE_IDLE;
@@ -213,7 +213,7 @@ void TrainingRules::applyLevelUp(TrainingRules::RngSource &rng) {
 }
 
 uint8 TrainingRules::computeHpGain(TrainingRules::RngSource &rng,
-		const PoolradCharacter *member, uint8 trainMask, uint8 &rolledGain) {
+		const ADnDCharacter *member, uint8 trainMask, uint8 &rolledGain) {
 	rolledGain = 0;
 	if (!member)
 		return 0;

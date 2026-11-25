@@ -24,7 +24,7 @@
 #include "goldbox/events.h"
 #include "goldbox/data/items/character_item.h"
 #include "goldbox/data/rules/rules.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/data/poolrad_spell_mapping.h"
 #include "goldbox/data/spells/spell_metadata.h"
 #include "goldbox/vm_interface.h"
@@ -82,7 +82,7 @@ void SpellsMenu::activate() {
         getName().c_str(), (int)_location, (int)_action);
     Dialog::activate();
 
-    _character = static_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(
+    _character = static_cast<Goldbox::Data::ADnDCharacter *>(
         VmInterface::getSelectedCharacter()
     );
     debug(0, "[SPELLMENU] activate name='%s' actor='%s' location=%d action=%d",
@@ -149,7 +149,7 @@ void SpellsMenu::draw() {
 
     // Header window: character name + "Spells <suffix>"
     drawWindow(1, 1, 38, 1);
-    Goldbox::Poolrad::Data::PoolradCharacter *pc = _character;
+    Goldbox::Data::ADnDCharacter *pc = _character;
     s.writeStringC(1, 1, 11, pc->name);
     s.writeString("'s");
 

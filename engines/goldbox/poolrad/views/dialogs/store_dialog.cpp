@@ -23,7 +23,7 @@
 #include "common/debug.h"
 #include "goldbox/poolrad/views/dialogs/vertical_menu.h"
 #include "goldbox/poolrad/views/dialogs/prompt_message.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/data/items/character_item.h"
 #include "goldbox/vm_interface.h"
 #include "goldbox/runtime/treasure_pool.h"
@@ -198,8 +198,8 @@ void StoreDialog::attemptBuy() {
         (unsigned)shopItem.weight, (unsigned)shopItem.stackSize);
 
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    Goldbox::Poolrad::Data::PoolradCharacter *ch =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(base);
+    Goldbox::Data::ADnDCharacter *ch =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(base);
     if (!ch) {
         warning("StoreDialog: no Poolrad character selected for purchase");
         showMessage(VmInterface::getString("store.nochar"));

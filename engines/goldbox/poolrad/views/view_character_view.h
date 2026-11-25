@@ -51,7 +51,7 @@ public:
     bool msgKeypress(const KeypressMessage &msg) override;
     void handleMenuResult(const MenuResultMessage &result) override;
 
-    Goldbox::Poolrad::Data::PoolradCharacter *getCharacter() const { return _character; }
+    Goldbox::Data::ADnDCharacter *getCharacter() const { return _character; }
 
 private:
     enum ViewCharacterState {
@@ -63,7 +63,7 @@ private:
     ViewCharacterState _stage = VC_STATE_PROFILE;
 
 protected:
-    Goldbox::Poolrad::Data::PoolradCharacter *_character;
+    Goldbox::Data::ADnDCharacter *_character;
     Goldbox::MenuItemList _menuList;
     Dialogs::HorizontalMenu *_horizontalMenu;
     Dialogs::CharacterProfile *_profileDialog;

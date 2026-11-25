@@ -29,17 +29,15 @@
 namespace Goldbox {
 namespace Data {
     class PlayerCharacter;
+    class ADnDCharacter;
 }
 namespace Poolrad {
-namespace Data {
-    class PoolradCharacter;
-}
 namespace Views {
 namespace Dialogs {
 
 class CharacterProfile : public Dialog {
 public:
-    Goldbox::Poolrad::Data::PoolradCharacter *_poolradPc;
+    Goldbox::Data::ADnDCharacter *_adnd;
     Goldbox::Poolrad::Views::Dialogs::PortraitDisplay _portraitDisplay;
 
     CharacterProfile(const Common::String &name = "CharacterProfile");

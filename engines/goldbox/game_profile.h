@@ -29,6 +29,7 @@ class TilePropertyProvider;
 }
 
 namespace Data {
+class ADnDCharacter;
 namespace Effects {
 class EffectHandlerBase;
 }
@@ -52,6 +53,9 @@ public:
 
 	/** ECL dialect and VM memory layout. */
 	virtual ECL::GameConfig &gameConfig() = 0;
+
+	/** A new, empty character of the game. The caller owns it. */
+	virtual Data::ADnDCharacter *createCharacter() const = 0;
 
 	/** Race, class and level tables. */
 	virtual Data::Rules::RulesProvider &rules() const = 0;

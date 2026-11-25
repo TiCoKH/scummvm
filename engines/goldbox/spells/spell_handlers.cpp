@@ -39,7 +39,6 @@
 #include "goldbox/data/rules/saving_throw.h"
 #include "goldbox/engine.h"
 #include "goldbox/runtime/runtime_exchange.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
 #include "goldbox/runtime/effect_host_bridge.h"
 #include "goldbox/spells/spell_generic_handler.h"
 #include "goldbox/spells/spell_apply.h"
@@ -156,8 +155,8 @@ SpellCastResult CharmPersonHandler::execute(const SpellContext &context,
         context.effectSystem->getHandler();
 
     Goldbox::Data::PlayerCharacter *target = targets.targetCharacters[0];
-    const Goldbox::Poolrad::Data::PoolradCharacter *pc =
-        dynamic_cast<const Goldbox::Poolrad::Data::PoolradCharacter *>(target);
+    const Goldbox::Data::ADnDCharacter *pc =
+        dynamic_cast<const Goldbox::Data::ADnDCharacter *>(target);
     const uint8 charType = pc ? pc->monsterType : 0;
     if (charType > 1 || target->iconDimension > 1) {
         if (bridge)
@@ -362,12 +361,11 @@ SpellCastResult SleepHandler::execute(const SpellContext &context,
         if (!target)
             continue;
 
-        // PoolradCharacter shadows the base status and holds highestLevel.
-        const Goldbox::Poolrad::Data::PoolradCharacter *poolrad =
-            dynamic_cast<const Goldbox::Poolrad::Data::PoolradCharacter *>(target);
+        const Goldbox::Data::ADnDCharacter *creature =
+            dynamic_cast<const Goldbox::Data::ADnDCharacter *>(target);
 
         // Animated (undead) targets are immune.
-        if (poolrad && poolrad->healthStatus ==
+        if (creature && creature->healthStatus ==
                 static_cast<uint8>(Goldbox::Data::S_ANIMATED))
             continue;
 
@@ -376,7 +374,7 @@ SpellCastResult SleepHandler::execute(const SpellContext &context,
         if (fx && fx->hasEffect(
                 static_cast<uint8>(Goldbox::Data::Effects::E_POOLRAD_SLEEP)))
             continue;
-        const uint8 highestLevel = poolrad ? poolrad->highestLevel : 1;
+        const uint8 highestLevel = creature ? creature->highestLevel : 1;
 
         uint8 consume;
         if (highestLevel <= 1)       consume = 1;
@@ -461,9 +459,9 @@ SpellCastResult HoldPersonHandler::execute(const SpellContext &context,
             definition.entry->saveType, saveAdj);
 
         // Non-standard size/type targets always save.
-        const Goldbox::Poolrad::Data::PoolradCharacter *poolrad =
-            dynamic_cast<const Goldbox::Poolrad::Data::PoolradCharacter *>(target);
-        const uint8 monsterType = poolrad ? poolrad->monsterType : 0;
+        const Goldbox::Data::ADnDCharacter *creature =
+            dynamic_cast<const Goldbox::Data::ADnDCharacter *>(target);
+        const uint8 monsterType = creature ? creature->monsterType : 0;
         if (monsterType > 1 || target->iconDimension > 1)
             saved = true;
 
@@ -521,9 +519,9 @@ SpellCastResult SlowPoisonHandler::execute(const SpellContext &context,
         return SpellCastResult(CAST_INVALID_TARGET);
 
     // Animated targets cannot be affected.
-    const Goldbox::Poolrad::Data::PoolradCharacter *poolrad =
-        dynamic_cast<const Goldbox::Poolrad::Data::PoolradCharacter *>(target);
-    if (poolrad && poolrad->healthStatus == static_cast<uint8>(Goldbox::Data::S_ANIMATED))
+    const Goldbox::Data::ADnDCharacter *creature =
+        dynamic_cast<const Goldbox::Data::ADnDCharacter *>(target);
+    if (creature && creature->healthStatus == static_cast<uint8>(Goldbox::Data::S_ANIMATED))
         return SpellCastResult(CAST_NOT_ALLOWED);
 
     // Target must carry the active poison effect (raw 0x37).
@@ -586,9 +584,9 @@ SpellCastResult SnakeCharmHandler::execute(const SpellContext &context,
         if (!candidate)
             continue;
 
-        const Goldbox::Poolrad::Data::PoolradCharacter *poolrad =
-            dynamic_cast<const Goldbox::Poolrad::Data::PoolradCharacter *>(candidate);
-        if (!poolrad || poolrad->monsterType != 0x0E)
+        const Goldbox::Data::ADnDCharacter *creature =
+            dynamic_cast<const Goldbox::Data::ADnDCharacter *>(candidate);
+        if (!creature || creature->monsterType != 0x0E)
             continue;
 
         if (candidate->hitPoints.current > remainingHp)
@@ -816,10 +814,10 @@ SpellCastResult AnimateDeadHandler::execute(const SpellContext &context,
 
     for (uint i = 0; i < roster.size() && remaining > 0; ++i) {
         Goldbox::Data::PlayerCharacter *ch = roster[i];
-        Goldbox::Poolrad::Data::PoolradCharacter *poolrad =
-            dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(ch);
-        if (!poolrad || poolrad->healthStatus != Goldbox::Data::S_DEAD ||
-                poolrad->monsterType != 0)
+        Goldbox::Data::ADnDCharacter *creature =
+            dynamic_cast<Goldbox::Data::ADnDCharacter *>(ch);
+        if (!creature || creature->healthStatus != Goldbox::Data::S_DEAD ||
+                creature->monsterType != 0)
             continue;
 
         // The revive message already reads the new side, so switch it first
@@ -836,15 +834,15 @@ SpellCastResult AnimateDeadHandler::execute(const SpellContext &context,
         const uint8 effectPower = static_cast<uint8>(
             static_cast<uint8>(originalSide) * 16 + context.casterLevel);
         ch->ai_control = true;
-        poolrad->levelUndead = 2;
-        poolrad->attackLevel = 0;
-        poolrad->movement.base = 6;
-        for (int j = 0; j <= 20; ++j)
-            poolrad->spells.memorizedSpells[j] = 0;
+        creature->levelUndead = 2;
+        creature->attackLevel = 0;
+        creature->movement.base = 6;
+        for (uint j = 0; j < creature->spells.memorizedSpells.size(); ++j)
+            creature->spells.memorizedSpells[j] = 0;
         // C_Npc.ANIMATED_NPC / ANIMATED_PC by the NPC flag (bit 7).
-        poolrad->npc = (poolrad->npc < 0) ?
+        creature->npc = (creature->npc < 0) ?
             static_cast<int8>(0xB2) : static_cast<int8>(0xB3);
-        poolrad->monsterType = 4;
+        creature->monsterType = 4;
         if (ch->combatState)
             ch->combatState->target = nullptr;
 
@@ -1533,7 +1531,7 @@ SpellCastResult SpellID67Handler::execute(const SpellContext &context,
 // hasn't yet hit its racial/strength cap), increments that slot's level,
 // floors experiencePoints to the XP needed for that level, and recalcs stats.
 static bool restoreCheckLevelRequired(
-        const Goldbox::Poolrad::Data::PoolradCharacter *ch, uint8 classSlot) {
+        const Goldbox::Data::ADnDCharacter *ch, uint8 classSlot) {
     const uint8 lvl = ch->levels.levels[classSlot];
     if (lvl == 0)
         return false;
@@ -1591,18 +1589,18 @@ SpellCastResult RestoreHandler::execute(const SpellContext &context,
     if (!target)
         return SpellCastResult(CAST_INVALID_TARGET);
 
-    Goldbox::Poolrad::Data::PoolradCharacter *poolrad =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(target);
-    if (!poolrad || poolrad->drainedLevels == 0)
+    Goldbox::Data::ADnDCharacter *creature =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(target);
+    if (!creature || creature->drainedLevels == 0)
         return SpellCastResult(CAST_NOT_ALLOWED);
 
     // Restore HP proportional to one drained level.
-    const uint8 restoredHp = poolrad->drainedHPs / poolrad->drainedLevels;
-    poolrad->hitPoints.max     = static_cast<uint8>(MIN<uint16>(poolrad->hitPoints.max     + restoredHp, 255));
-    poolrad->hitPoints.current = static_cast<uint8>(MIN<uint16>(poolrad->hitPoints.current + restoredHp, 255));
-    poolrad->hitPointsRolled   = static_cast<uint8>(MIN<uint16>(poolrad->hitPointsRolled   + restoredHp, 255));
-    poolrad->drainedHPs    -= restoredHp;
-    poolrad->drainedLevels -= 1;
+    const uint8 restoredHp = creature->drainedHPs / creature->drainedLevels;
+    creature->hitPoints.max     = static_cast<uint8>(MIN<uint16>(creature->hitPoints.max     + restoredHp, 255));
+    creature->hitPoints.current = static_cast<uint8>(MIN<uint16>(creature->hitPoints.current + restoredHp, 255));
+    creature->hitPointsRolled   = static_cast<uint8>(MIN<uint16>(creature->hitPointsRolled   + restoredHp, 255));
+    creature->drainedHPs    -= restoredHp;
+    creature->drainedLevels -= 1;
 
     // Magic.RestorationHandler: scanning in class order, a class becomes the
     // pick when its level is not above the current pick's, its next-level XP
@@ -1612,10 +1610,10 @@ SpellCastResult RestoreHandler::execute(const SpellContext &context,
     uint8 bestLvl  = 13;
 
     for (uint8 slot = 0; slot < BASE_CLASS_NUM; ++slot) {
-        const uint8 lvl = poolrad->levels.levels[slot];
+        const uint8 lvl = creature->levels.levels[slot];
         if (lvl == 0 || lvl > bestLvl)
             continue;
-        if (restoreCheckLevelRequired(poolrad, slot))
+        if (restoreCheckLevelRequired(creature, slot))
             continue;
 
         const int32 xpNeeded =
@@ -1630,12 +1628,12 @@ SpellCastResult RestoreHandler::execute(const SpellContext &context,
 
     // The original raises an uninitialized class when none qualifies.
     if (bestSlot >= 0) {
-        poolrad->levels.levels[bestSlot] += 1;
-        if (poolrad->experiencePoints < static_cast<uint32>(bestXp))
-            poolrad->experiencePoints = static_cast<uint32>(bestXp);
+        creature->levels.levels[bestSlot] += 1;
+        if (creature->experiencePoints < static_cast<uint32>(bestXp))
+            creature->experiencePoints = static_cast<uint32>(bestXp);
     }
 
-    poolrad->recalcCombatStats();
+    creature->recalcCombatStats();
 
     Goldbox::Data::Effects::EffectHostBridge *bridge =
         context.effectSystem ? context.effectSystem->getHostBridge() : nullptr;

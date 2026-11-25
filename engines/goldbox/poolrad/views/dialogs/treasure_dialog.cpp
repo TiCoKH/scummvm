@@ -23,7 +23,7 @@
 #include "goldbox/poolrad/views/dialogs/horizontal_menu.h"
 #include "goldbox/poolrad/views/dialogs/prompt_message.h"
 #include "goldbox/poolrad/views/dialogs/vertical_menu.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/runtime/treasure_pool.h"
 #include "goldbox/poolrad/noncombat_spell_cast.h"
 #include "goldbox/spells/spell_casting.h"
@@ -41,7 +41,6 @@ namespace Dialogs {
 
 static const uint8 SPELL_DETECT_MAGIC = 5;
 static const uint8 SPELL_KNOW_ALIGNMENT = 11;
-static const uint8 MAX_MEMORIZED_SPELLS = 21;
 
 static ShopBaseConfig makeTreasureConfig() {
     ShopBaseConfig cfg;
@@ -290,8 +289,8 @@ void TreasureDialog::takeLootItem() {
         return;
     }
 
-    Goldbox::Poolrad::Data::PoolradCharacter *ch =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(
+    Goldbox::Data::ADnDCharacter *ch =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(
             VmInterface::getSelectedCharacter());
     if (!ch) {
         closeLootSelector();
@@ -393,8 +392,8 @@ bool TreasureDialog::hasDetectSpell() const {
     // Scan selected character's memorized spells for Detect Magic or
     // Know Alignment (matches original scan in DIALOG_Treasure).
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    Goldbox::Poolrad::Data::PoolradCharacter *ch =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(base);
+    Goldbox::Data::ADnDCharacter *ch =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(base);
     if (!ch)
         return false;
 
@@ -404,7 +403,7 @@ bool TreasureDialog::hasDetectSpell() const {
     if (!hasItems)
         return false;
 
-    for (uint8 i = 0; i < MAX_MEMORIZED_SPELLS; ++i) {
+    for (uint i = 0; i < ch->spells.memorizedSpells.size(); ++i) {
         uint8 spellId = ch->spells.memorizedSpells[i];
         if (spellId == SPELL_DETECT_MAGIC || spellId == SPELL_KNOW_ALIGNMENT) {
             const_cast<TreasureDialog *>(this)->_detectSpellType = spellId;
@@ -419,8 +418,8 @@ void TreasureDialog::actionDetect() {
     // menu only offers Detect when hasDetectSpell() returned true, so a valid
     // caster with a memorized spell id 5/11 is expected here.
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    Goldbox::Poolrad::Data::PoolradCharacter *ch =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(base);
+    Goldbox::Data::ADnDCharacter *ch =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(base);
     if (!ch || !Goldbox::Spells::g_spellCasting)
         return;
     if (_detectSpellType != SPELL_DETECT_MAGIC &&
