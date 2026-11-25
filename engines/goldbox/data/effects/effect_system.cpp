@@ -29,20 +29,6 @@ namespace Goldbox {
 namespace Data {
 namespace Effects {
 
-namespace {
-
-struct EffectStackingRule {
-    uint8 effectType;
-    EffectStacking policy;
-};
-
-static const EffectStackingRule kStackingRules[] = {
-    { static_cast<uint8>(E_MIRROR_IMAGE), STACK_ADD },
-    { static_cast<uint8>(E_HASTE), STACK_IGNORE }
-};
-
-} // namespace
-
 EffectSystem::EffectSystem(EffectHandlerBase *handler,
         EffectHostBridge *bridge, EffectRuntime *runtime)
         : _handler(handler), _bridge(bridge), _runtime(runtime) {
@@ -58,48 +44,6 @@ void EffectSystem::setHostBridge(EffectHostBridge *bridge) {
 
 void EffectSystem::setRuntime(EffectRuntime *runtime) {
     _runtime = runtime;
-}
-
-void EffectSystem::addOrRefreshEffect(CharacterEffects &effects,
-        Goldbox::Data::PlayerCharacter &character, uint8 id,
-        uint16 durationMin, uint8 power, bool immediate) {
-    if (!_handler)
-        return;
-
-    EffectStacking stacking = getStackingPolicy(id, power);
-    if (stacking != STACK_ADD) {
-        Effect *existing = effects.findEffectById(id);
-        if (existing) {
-            if (stacking == STACK_IGNORE)
-                return;
-            if (durationMin != 0xFFFF) {
-                if (existing->durationMin == 0xFFFF)
-                    existing->durationMin = durationMin;
-                else if (durationMin > existing->durationMin)
-                    existing->durationMin = durationMin;
-            }
-            if (power != 0xFF)
-                existing->power = power;
-            existing->immediate = immediate ? 1 : 0;
-            return;
-        }
-    }
-
-    Effect newEffect;
-    newEffect.id = id;
-    newEffect.durationMin = durationMin;
-    newEffect.power = power;
-    newEffect.immediate = immediate ? 1 : 0;
-    effects.appendEffect(newEffect);
-    Effect &added = effects.lastEffect();
-    if (immediate) {
-        const uint8 oldStatus = character.healthStatus;
-        const uint32 oldFlags = character.effectState.flags;
-        _handler->apply(EFF_ADD, added, character, nullptr, _bridge);
-        character.onEffectsChanged();
-        notifyBridge(_bridge, EFF_ADD, character,
-            oldStatus, oldFlags, false, true);
-    }
 }
 
 void EffectSystem::tick(CharacterEffects &effects,
@@ -224,16 +168,6 @@ void EffectSystem::setStatus(Goldbox::Data::PlayerCharacter &character,
     // 6. Notify host: combat map removal, timing delay, UI refresh.
     if (_bridge && !character.enabled)
         _bridge->onCharacterDied(&character);
-}
-
-EffectStacking EffectSystem::getStackingPolicy(uint8 id, uint8 power) const {
-    (void)power;
-    for (uint i = 0; i < ARRAYSIZE(kStackingRules); ++i) {
-        if (kStackingRules[i].effectType == id)
-            return kStackingRules[i].policy;
-    }
-
-    return STACK_REFRESH;
 }
 
 } // namespace Effects

@@ -34,12 +34,6 @@ namespace Effects {
 
 class EffectHostBridge;
 
-enum EffectStacking {
-    STACK_REFRESH = 0,
-    STACK_ADD = 1,
-    STACK_IGNORE = 2
-};
-
 class EffectSystem {
 public:
     explicit EffectSystem(EffectHandlerBase *handler,
@@ -53,20 +47,6 @@ public:
     EffectHandlerBase *getHandler() const { return _handler; }
     EffectHostBridge *getHostBridge() const { return _bridge; }
     EffectRuntime *getRuntime() const { return _runtime; }
-
-    /**
-     * Add or refresh a timed effect record on a character.
-     *
-     * This mutates the CharacterEffects list (append/refresh/ignore based on
-     * stacking rules). It does not implement legacy "does this effect apply to
-     * target now (possibly by party propagation)" semantics.
-     */
-    void addOrRefreshEffect(CharacterEffects &effects,
-                            Goldbox::Data::PlayerCharacter &character,
-                            uint8 type,
-                            uint16 durationMin,
-                            uint8 power,
-                            bool immediate);
 
     void tick(CharacterEffects &effects,
               Goldbox::Data::PlayerCharacter &character);
@@ -96,8 +76,6 @@ private:
 
     bool removeEffectImpl(Goldbox::Data::PlayerCharacter &character,
             CharacterEffects &effects, Effect &effect);
-
-    EffectStacking getStackingPolicy(uint8 type, uint8 power) const;
 };
 
 } // namespace Effects

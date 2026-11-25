@@ -85,10 +85,9 @@ bool reviveCreature(Goldbox::Data::PlayerCharacter &ch, uint8 hp,
 struct MonsterSpecialAttacks {
     /**
      * Linked-hold effect ids cleared when a bite-and-hold grapple ends. The
-     * ongoing-hold handler runs on RAW id 74 (Effect_ID74) — NOT the separately
-     * named EFFECT_77_BiteAndHold attack effect, and NOT the E_POISON_NEG_2=74
-     * enum that collides on that number. Clearing is the raw immobilize
-     * (E_IMMOBILIZED=58) plus the raw bite-hold hold (74).
+     * ongoing-hold handler runs on id 74 (Effect_ID74), not on the separately
+     * named EFFECT_77_BiteAndHold attack effect. Clearing is E_IMMOBILE (58)
+     * plus the bite-hold (74).
      */
     enum {
         kImmobilizeEffectId = 58,
@@ -124,7 +123,6 @@ public:
     EffectHandler();
 
     void setupHandlers() override;
-    Goldbox::Data::Effects::Effects mapRawEffectId(uint8 rawId) const override;
 
     const uint8 *getTriggerSet(uint8 setId, uint &count) const override;
     bool isGroupRadiatingEffect(uint8 rawId, uint8 &range) const override;
@@ -143,6 +141,11 @@ public:
             Goldbox::Combat::CombatGlobals *combat) const override;
     bool reviveCreature(Goldbox::Data::PlayerCharacter &ch, uint8 hp,
             Goldbox::Data::Effects::EffectHostBridge *bridge) const override;
+    void wakeUnconscious(Goldbox::Data::PlayerCharacter &ch,
+            Goldbox::Combat::CombatGlobals *combat,
+            Goldbox::Data::Effects::EffectHostBridge *bridge) const override;
+    bool removeGameDiseases(Goldbox::Data::PlayerCharacter &ch,
+            Goldbox::Data::Effects::EffectSystem &effects) const override;
 
 private:
     static void handleNoop(const Goldbox::Data::Effects::EffectCall &call);
