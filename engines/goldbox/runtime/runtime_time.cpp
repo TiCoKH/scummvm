@@ -26,6 +26,7 @@
 #include "goldbox/data/effects/effect_handler_base.h"
 #include "goldbox/data/player_character.h"
 #include "goldbox/ecl/ecl_memory.h"
+#include "goldbox/ecl/runtime_layout.h"
 
 namespace Goldbox {
 
@@ -176,6 +177,19 @@ static void timeApplyTimeStepEffects(
 }
 
 } // anonymous namespace
+
+TimeFieldAddresses clockAddresses(const ECL::EclLayoutAccess &layout) {
+    const TimeFieldAddresses clock = {{
+        layout.vmField(kVmFieldClockUnits).vmAddr,
+        layout.vmField(kVmFieldClockMinuteOnes).vmAddr,
+        layout.vmField(kVmFieldClockMinuteTens).vmAddr,
+        layout.vmField(kVmFieldClockHour).vmAddr,
+        layout.vmField(kVmFieldClockDay).vmAddr,
+        layout.vmField(kVmFieldClockMonth).vmAddr,
+        layout.vmField(kVmFieldClockYearLo).vmAddr
+    }};
+    return clock;
+}
 
 void timeAddUnits(ECL::AddressSpace &mem, const TimeFieldAddresses &clockAddrs,
                   Common::List<Data::PlayerCharacter *> &party,

@@ -39,6 +39,7 @@ class EffectHostBridge;
 
 namespace ECL {
 class AddressSpace;
+class EclLayoutAccess;
 }
 
 // Time field indices (7 fields total):
@@ -77,6 +78,9 @@ static const uint16 kTimeFieldLimits[kTimeFieldCount] = {
 struct TimeFieldAddresses {
     uint16 addr[kTimeFieldCount];
 };
+
+/** The clock fields of a game's VM layout. */
+TimeFieldAddresses clockAddresses(const ECL::EclLayoutAccess &layout);
 
 /**
  * Advance the game clock by the given amount in the specified time field,

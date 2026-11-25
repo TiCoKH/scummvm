@@ -62,6 +62,7 @@ namespace Gfx { class GfxBackend; class IconManager; }
 struct RuntimeMapSnapshot;
 class AmigaMusic;
 class AmigaSfx;
+class GameProfile;
 
 class Engine : public ::Engine, public Events {
 private:
@@ -78,6 +79,7 @@ private:
 	bool _soundEnabled = true;         ///< Cleared by Ctrl-S
 	int _soundSustainDepth = 0;
 	uint16 _eclSoundEffect = 0;
+	GameProfile *_profile = nullptr; ///< Owned by the game's engine
 protected:
 	Data::DaxFileManager _daxManager;
 	RuntimeGeoBlock _runtimeGeo;
@@ -89,6 +91,9 @@ protected:
 	Gfx::EncounterSpriteCache _encounterSpriteCache;
 	Gfx::PictureDisplayCache _pictureDisplayCache;
 	Gfx::GfxBackend *_gfx = nullptr; ///< Platform screen, palette, font and artwork
+	/** Set the game's profile and install its rules; from the constructor. */
+	void setProfile(GameProfile *profile);
+
 	// Engine APIs
 	Common::Error run() override;
 	void setup() override;
@@ -474,6 +479,12 @@ public:
 	Gfx::WalldefSlotCache &getWalldefSlotCache() { return _walldefSlotCache; }
 	const Gfx::WalldefSlotCache &getWalldefSlotCache() const {
 		return _walldefSlotCache;
+	}
+
+	/** The running game; only engines that set a profile have one. */
+	GameProfile &profile() const {
+		assert(_profile);
+		return *_profile;
 	}
 
 	RuntimeGeoBlock &getRuntimeGeo() { return _runtimeGeo; }

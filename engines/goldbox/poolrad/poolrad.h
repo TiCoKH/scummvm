@@ -32,7 +32,7 @@
 #include "goldbox/gfx/walldef_surface_builder.h"
 #include "goldbox/ecl/ecl_vm.h"
 #include "goldbox/runtime/runtime_exchange.h"
-#include "goldbox/poolrad/ecl/poolrad_game_config.h"
+#include "goldbox/poolrad/poolrad_profile.h"
 #include "goldbox/poolrad/ecl/poolrad_engine_host_impl.h"
 #include "goldbox/ecl/runtime_layout.h"
 #include "goldbox/poolrad/location_context.h"
@@ -104,7 +104,7 @@ private:
 		bool suspended     = false;
 	};
 
-	PoolradGameConfig                           _eclConfig;
+	PoolradProfile                              _poolradProfile;
 	Common::ScopedPtr<ECL::EclVM>              _eclVm;
 	Common::ScopedPtr<PoolradEngineHostImpl>   _eclHost;
 	Common::ScopedPtr<PoolradRuntimeExchange>  _runtimeExchange;

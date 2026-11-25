@@ -30,11 +30,11 @@
 #include "goldbox/data/effects/effect_handler_base.h"
 #include "goldbox/data/effects/effect_runtime.h"
 #include "goldbox/data/effects/effect_system.h"
-#include "goldbox/poolrad/data/poolrad_vm_layout.h"
 #include "goldbox/runtime/effect_host_bridge.h"
 #include "goldbox/data/damage_system.h"
 #include "goldbox/data/rules/rules_types.h"
-#include "goldbox/poolrad/data/poolrad_tile_props.h"
+#include "goldbox/ecl/game_config.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/engine.h"
 #include "goldbox/events.h"
 #include "goldbox/vm_interface.h"
@@ -249,11 +249,11 @@ void CombatView::setup(const Combat::CombatParams &params) {
     }
 
     Combat::CombatParams p = params;
-    p.tilePropertyProvider = &PoolradTilePropertyProvider::instance();
+    p.tilePropertyProvider = &g_engine->profile().tileProperties();
     p.effectRuntime = _effectRuntime;
     p.effectBridge = _bridge;
     if (!p.vmGlobalLayout)
-        p.vmGlobalLayout = &Data::getPoolradGlobalVmLayout();
+        p.vmGlobalLayout = &g_engine->profile().gameConfig().getVmGlobalLayout();
     _session.setup(p);
     _session.setViewDelegates(_aiDelegate, _attackDelegate, this);
     Combat::g_combatSession = &_session;
