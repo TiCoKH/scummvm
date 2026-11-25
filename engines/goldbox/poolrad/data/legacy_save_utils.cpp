@@ -269,7 +269,8 @@ bool appendLegacyTextFileLine(const Common::Path &savePath,
 	return true;
 }
 
-bool saveNewCharacter(PoolradCharacter *pc, const Common::Path &savePath) {
+bool saveNewCharacter(::Goldbox::Data::ADnDCharacter *character, const Common::Path &savePath) {
+	PoolradCharacter *pc = dynamic_cast<PoolradCharacter *>(character);
 	if (!pc)
 		return false;
 
@@ -330,7 +331,7 @@ static bool loadRosterCompanion(T &records, const Common::Path &dir,
 	return loaded;
 }
 
-PoolradCharacter *loadRosterCharacter(const Common::Path &savePath,
+::Goldbox::Data::ADnDCharacter *loadRosterCharacter(const Common::Path &savePath,
 		const Common::String &base, Common::String &errorMessage) {
 	const ::Goldbox::Data::SaveFileLayout &files = legacySaveLayout();
 	const Common::String fileName = base + files.rosterExt;

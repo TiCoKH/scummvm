@@ -26,7 +26,7 @@
 #include "goldbox/data/items/character_inventory.h"
 #include "goldbox/data/player_character.h"
 #include "goldbox/data/rules/rules_types.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/views/dialogs/horizontal_yesno.h"
 #include "goldbox/poolrad/views/dialogs/party_selector.h"
 #include "goldbox/poolrad/views/dialogs/spell_target_picker.h"
@@ -117,7 +117,7 @@ void ItemsMenu::activate() {
 	// activate()/exit with no action is a cancel.
 	_actionResult = IAR_CANCELLED;
 
-	_character = static_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(
+	_character = static_cast<Goldbox::Data::ADnDCharacter *>(
 		VmInterface::getSelectedCharacter()
 	);
 
@@ -444,10 +444,10 @@ void ItemsMenu::handleReadyItem(Goldbox::Data::Items::CharacterItem *item) {
 		return;
 
 	const Goldbox::Data::Items::CharacterItem *conflictingItem = nullptr;
-	const Goldbox::Poolrad::Data::PoolradCharacter::ReadyItemResult result =
+	const Goldbox::Data::ADnDCharacter::ReadyItemResult result =
 		_character->toggleReadyItem(item, &conflictingItem);
 
-	if (result == Goldbox::Poolrad::Data::PoolradCharacter::RIR_SUCCESS) {
+	if (result == Goldbox::Data::ADnDCharacter::RIR_SUCCESS) {
 		updateReadyItemDisplay(item);
 		_character->resolveEquippedItems();
 		return;
@@ -455,13 +455,13 @@ void ItemsMenu::handleReadyItem(Goldbox::Data::Items::CharacterItem *item) {
 
 	// Hands-full message is suppressed for AI-controlled characters in combat.
 	// Original: if (BYTE_GAME_STATE != GS_COMBAT || character->ai_control == 0)
-	if (result == Goldbox::Poolrad::Data::PoolradCharacter::RIR_HANDS_FULL) {
+	if (result == Goldbox::Data::ADnDCharacter::RIR_HANDS_FULL) {
 		if (!isCharacterInCombat() || !_character->ai_control)
 			displayMessage(VmInterface::getString("items.handsfull"));
 		return;
 	}
 
-	if (result == Goldbox::Poolrad::Data::PoolradCharacter::RIR_CURSED) {
+	if (result == Goldbox::Data::ADnDCharacter::RIR_CURSED) {
 		displayMessage(VmInterface::getString("items.cursed"));
 		return;
 	}
@@ -994,12 +994,12 @@ void ItemsMenu::handleTradeSelectionResult(const MenuResultMessage &result) {
 	if (!party || targetIndex < 0 || targetIndex >= (int)party->size())
 		return;
 
-	Goldbox::Poolrad::Data::PoolradCharacter *tradeTarget = nullptr;
+	Goldbox::Data::ADnDCharacter *tradeTarget = nullptr;
 	int idx = 0;
 	for (Goldbox::Data::PlayerCharacter *member : *party) {
 		if (idx == targetIndex) {
 			tradeTarget =
-				static_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(member);
+				static_cast<Goldbox::Data::ADnDCharacter *>(member);
 			break;
 		}
 		++idx;

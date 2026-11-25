@@ -23,7 +23,7 @@
 
 #include "goldbox/data/items/character_inventory.h"
 #include "goldbox/data/items/character_item.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/data/poolrad_spell_mapping.h"
 
 namespace Goldbox {
@@ -86,7 +86,7 @@ int legacyIndexForSpell(Spells spell) {
 
 } // namespace
 
-SpellPreparation::SpellPreparation(Data::PoolradCharacter *character)
+SpellPreparation::SpellPreparation(Goldbox::Data::ADnDCharacter *character)
     : _character(character) {
 }
 

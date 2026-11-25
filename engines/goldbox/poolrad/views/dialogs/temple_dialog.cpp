@@ -23,7 +23,7 @@
 #include "goldbox/poolrad/views/dialogs/horizontal_yesno.h"
 #include "goldbox/poolrad/views/dialogs/prompt_message.h"
 #include "goldbox/poolrad/views/dialogs/vertical_menu.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/data/effects/effect.h"
 #include "goldbox/data/effects/effect_system.h"
 #include "goldbox/data/effects/effect_handler_base.h"
@@ -41,7 +41,7 @@ namespace Poolrad {
 namespace Views {
 namespace Dialogs {
 
-using PoolradCharacter = Goldbox::Poolrad::Data::PoolradCharacter;
+using ADnDCharacter = Goldbox::Data::ADnDCharacter;
 
 // RAW PoR effect ids used at the game layer. These are
 // the original single-byte .SPC effect ids (see poolrad_effects.h), NOT the
@@ -250,7 +250,7 @@ void TempleDialog::beginHealService(int index) {
     _payment.cost = kHealServices[index].cost;
 
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    PoolradCharacter *ch = dynamic_cast<PoolradCharacter *>(base);
+    ADnDCharacter *ch = dynamic_cast<ADnDCharacter *>(base);
     if (!ch) {
         closeHealSelector();
         return;
@@ -375,7 +375,7 @@ void TempleDialog::handlePayConfirmResult(const MenuResultMessage &result) {
     }
 
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    PoolradCharacter *ch = dynamic_cast<PoolradCharacter *>(base);
+    ADnDCharacter *ch = dynamic_cast<ADnDCharacter *>(base);
     if (!ch) {
         closeHealSelector();
         return;
@@ -416,7 +416,7 @@ void TempleDialog::handlePayConfirmResult(const MenuResultMessage &result) {
 
 void TempleDialog::completeHeal() {
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    PoolradCharacter *ch = dynamic_cast<PoolradCharacter *>(base);
+    ADnDCharacter *ch = dynamic_cast<ADnDCharacter *>(base);
     if (ch)
         applyHealEffect(ch, _healSelectedIndex);
 
@@ -436,7 +436,7 @@ void TempleDialog::completeHeal() {
 
 // --- Condition check ---
 
-bool TempleDialog::hasCondition(PoolradCharacter *ch, int index) {
+bool TempleDialog::hasCondition(ADnDCharacter *ch, int index) {
     switch (index) {
     case 0: // Cure Blindness  -- raw-id presence (33)
     case 1: // Cure Disease    -- raw-id presence (any of 31,34,43,44,50,57)
@@ -482,7 +482,7 @@ bool TempleDialog::hasCondition(PoolradCharacter *ch, int index) {
 
 // --- Effect application ---
 
-void TempleDialog::applyHealEffect(PoolradCharacter *ch, int index) {
+void TempleDialog::applyHealEffect(ADnDCharacter *ch, int index) {
     const HealService &svc = kHealServices[index];
 
     switch (index) {
@@ -598,7 +598,7 @@ TempleDialog::RaiseDeadResult TempleDialog::computeRaiseDeadResult(
     return res;
 }
 
-void TempleDialog::applyRaiseDead(PoolradCharacter *ch) {
+void TempleDialog::applyRaiseDead(ADnDCharacter *ch) {
     // A LIVING target reaching here via cast-anyway must
     // NOT change any revival stats (no Con/HP/status mutation). Gate on the
     // eligibility captured BEFORE the prompt. Payment + "is cured" still ran.
@@ -638,7 +638,7 @@ void TempleDialog::applyRaiseDead(PoolradCharacter *ch) {
     ch->hitPoints.max = r.newHpMax;
 }
 
-void TempleDialog::applyRemoveCurse(PoolradCharacter *ch) {
+void TempleDialog::applyRemoveCurse(ADnDCharacter *ch) {
     // Run the SHARED one-target Remove Curse
     // RULE on the current target, reusing the existing RemoveCurseHandler
     // sequence rather than "remove all curses". The handler removes raw curse
@@ -697,7 +697,7 @@ void TempleDialog::applyRemoveCurse(PoolradCharacter *ch) {
 // (Engine::setInSpellProcess), as Temple.pas does with GDVars.effectLock.
 // It only stops handlers from re-adding themselves (AddEffectIfNoLock) and
 // the Animate Dead "collapses" message.
-bool TempleDialog::removeRawEffectInstance(PoolradCharacter *ch, uint8 rawId) {
+bool TempleDialog::removeRawEffectInstance(ADnDCharacter *ch, uint8 rawId) {
     Goldbox::Data::Effects::EffectSystem effectSystem(
         Goldbox::Data::Effects::g_effectHandler,
         Goldbox::Poolrad::getEffectHostBridge());
@@ -731,7 +731,7 @@ void TempleDialog::destroyYesNo() {
 // --- Gold helpers ---
 
 void TempleDialog::deductGoldFromCharacter(
-        Goldbox::Poolrad::Data::PoolradCharacter *ch, uint32 cost) {
+        Goldbox::Data::ADnDCharacter *ch, uint32 cost) {
     uint32 charGold = ch->valuableItems.getGoldValue();
     ch->valuableItems.setFromGoldValue(charGold - cost);
 }

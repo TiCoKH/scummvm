@@ -26,10 +26,11 @@
 #include "common/scummsys.h"
 
 namespace Goldbox {
-namespace Poolrad {
 namespace Data {
-class PoolradCharacter;
+class ADnDCharacter;
 }
+
+namespace Poolrad {
 
 /**
  * Shared camp/spell-book rest operation.
@@ -88,7 +89,7 @@ public:
 		// Restore one hit point to this member via the ordinary restoration
 		// routine (original FxEngine.RestoreHitPoints(cur, 1, False)).
 		// Returns true if any HP was actually restored.
-		virtual bool restoreOneHitPoint(Data::PoolradCharacter *member) = 0;
+		virtual bool restoreOneHitPoint(Goldbox::Data::ADnDCharacter *member) = 0;
 
 		// Roll 1..100 for the interruption check (original
 		// FxEngine.RollDice(1, 100)).
@@ -108,7 +109,7 @@ public:
 	 *                         interruption rolls; 0 disables interruption.
 	 * @param interruptPct    REST_INTERRUPT_PCT (zone1): d100 threshold.
 	 */
-	void start(const Common::Array<Data::PoolradCharacter *> &party,
+	void start(const Common::Array<Goldbox::Data::ADnDCharacter *> &party,
 			uint32 requestedMinutes, uint8 safeTime, uint8 interruptPct);
 
 	/**
@@ -161,9 +162,9 @@ private:
 	// Run the scribe-before-memorize completion for one member, returning
 	// the level of the work completed (0 if none) for the 3-ticks/level
 	// timer reload. Mirrors CheckScribeDone / CheckMemorizeDone ordering.
-	uint8 completeOnePreparation(Data::PoolradCharacter *member);
+	uint8 completeOnePreparation(Goldbox::Data::ADnDCharacter *member);
 
-	Common::Array<Data::PoolradCharacter *> _party;
+	Common::Array<Goldbox::Data::ADnDCharacter *> _party;
 	Common::Array<uint8> _prepTimers; // per-char 3-ticks/level timer (byte wrap)
 
 	uint32 _remainingMinutes;

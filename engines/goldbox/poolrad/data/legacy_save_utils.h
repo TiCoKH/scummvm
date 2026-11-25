@@ -30,6 +30,10 @@
 #include "goldbox/data/format/dax_format.h"
 
 namespace Goldbox {
+namespace Data {
+class ADnDCharacter;
+}
+
 namespace Poolrad {
 namespace Data {
 
@@ -88,7 +92,7 @@ bool openLegacyCompanionStream(const Common::Path &dir,
  * Load a roster character with its items and effects. Returns nullptr and
  * sets errorMessage when a file is missing or damaged.
  */
-PoolradCharacter *loadRosterCharacter(const Common::Path &savePath,
+::Goldbox::Data::ADnDCharacter *loadRosterCharacter(const Common::Path &savePath,
 		const Common::String &base, Common::String &errorMessage);
 
 // Formats a character name into an 8.3-safe legacy base filename
@@ -102,9 +106,9 @@ bool appendLegacyTextFileLine(const Common::Path &savePath,
 
 // Persists a newly created character to its legacy .CHA/.ITM/.SPC files
 // and appends its name to CHARLIST.TXT under the legacy save directory.
-// Creation-time helper only; PoolradCharacter itself stays unaware of
+// Creation-time helper only; the character class itself stays unaware of
 // where/how it gets written to disk.
-bool saveNewCharacter(PoolradCharacter *pc, const Common::Path &savePath);
+bool saveNewCharacter(::Goldbox::Data::ADnDCharacter *character, const Common::Path &savePath);
 
 } // namespace Data
 } // namespace Poolrad

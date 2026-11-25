@@ -34,11 +34,11 @@ struct CharacterItem;
 }
 }
 
-namespace Poolrad {
-
 namespace Data {
-class PoolradCharacter;
+class ADnDCharacter;
 }
+
+namespace Poolrad {
 
 class SpellPreparation;
 
@@ -97,7 +97,7 @@ private:
     bool _screenDirty;
     bool _castOnly = false;
     bool _castListEmptied = false;
-    Goldbox::Poolrad::Data::PoolradCharacter *_character;
+    Goldbox::Data::ADnDCharacter *_character;
 
     // Main horizontal menu: Cast / Memorize / Scribe / Display / Rest
     MenuItemList _mainMenuModel;

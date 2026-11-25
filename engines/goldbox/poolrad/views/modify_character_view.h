@@ -23,7 +23,7 @@
 #define GOLDBOX_POOLRAD_VIEWS_MODIFY_CHARACTER_VIEW_H
 
 #include "goldbox/poolrad/views/view.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/views/dialogs/character_profile.h"
 #include "goldbox/poolrad/views/dialogs/horizontal_menu.h"
 #include "goldbox/core/menu_item.h"
@@ -54,7 +54,7 @@ private:
 		uint8 maxHitPoints;
 	};
 
-	Goldbox::Poolrad::Data::PoolradCharacter *_character;
+	Goldbox::Data::ADnDCharacter *_character;
 	Dialogs::CharacterProfile *_profileDialog;
 	Dialogs::HorizontalMenu *_horizontalMenu;
 	Goldbox::MenuItemList _menuItems;

@@ -23,7 +23,7 @@
 
 #include "goldbox/data/items/character_inventory.h"
 #include "goldbox/data/items/character_item.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/data/poolrad_spell_mapping.h"
 #include "goldbox/poolrad/spell_preparation.h"
 
@@ -55,7 +55,7 @@ uint8 bookLevelForLegacyIndex(int legacyIndex) {
 // Level of the next pending scribe payload on the member, or 0 if none.
 // Scribe has priority, mirroring CheckScribeDone running before
 // CheckMemorizeDone.
-uint8 nextPendingScribeLevel(Data::PoolradCharacter *member) {
+uint8 nextPendingScribeLevel(Goldbox::Data::ADnDCharacter *member) {
 	Goldbox::Data::Items::CharacterInventory &inv = member->inventory;
 	const int itemCount = inv.count();
 	for (int i = 0; i < itemCount; ++i) {
@@ -74,7 +74,7 @@ uint8 nextPendingScribeLevel(Data::PoolradCharacter *member) {
 }
 
 // Level of the next pending memorized slot on the member, or 0 if none.
-uint8 nextPendingMemorizeLevel(Data::PoolradCharacter *member) {
+uint8 nextPendingMemorizeLevel(Goldbox::Data::ADnDCharacter *member) {
 	for (int i = 0; i < Data::POOLRAD_MEMORIZED_SIZE; ++i) {
 		const uint8 v = member->spells.memorizedSpells[i];
 		if (v >= 0x80)
@@ -91,7 +91,7 @@ RestOperation::RestOperation()
 }
 
 void RestOperation::start(
-		const Common::Array<Data::PoolradCharacter *> &party,
+		const Common::Array<Goldbox::Data::ADnDCharacter *> &party,
 		uint32 requestedMinutes, uint8 safeTime, uint8 interruptPct) {
 	_party = party;
 
@@ -181,7 +181,7 @@ void RestOperation::checkRestingHeal(Environment &env) {
 	_healTicks = 0;
 }
 
-uint8 RestOperation::completeOnePreparation(Data::PoolradCharacter *member) {
+uint8 RestOperation::completeOnePreparation(Goldbox::Data::ADnDCharacter *member) {
 	if (!member)
 		return 0;
 
@@ -208,7 +208,7 @@ void RestOperation::advanceSpellPrep() {
 	// Byte wrap is preserved: the timer is uint8 and a zero value decrements
 	// to 0xFF (Dec of a Pascal Byte), exactly as the original. Do NOT widen.
 	for (uint i = 0; i < _party.size(); ++i) {
-		Data::PoolradCharacter *member = _party[i];
+		Goldbox::Data::ADnDCharacter *member = _party[i];
 
 		_prepTimers[i] = (uint8)(_prepTimers[i] - 1); // byte wrap on zero
 
@@ -232,7 +232,7 @@ void RestOperation::advanceSpellPrepBase() {
 	_baseTick = 0;
 
 	for (uint i = 0; i < _party.size(); ++i) {
-		Data::PoolradCharacter *member = _party[i];
+		Goldbox::Data::ADnDCharacter *member = _party[i];
 		if (!member)
 			continue;
 

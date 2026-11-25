@@ -182,8 +182,8 @@ enum StatusADnD {
 
 // Spell arrays (raw layout varies per game; kept generic here).
 struct SpellData {
-    uint8 memorizedSpells[22];
-    uint8 knownSpells[62];
+    Common::Array<uint8> memorizedSpells; // Spell ids; bit 7 = still to memorize
+    Common::Array<uint8> knownSpells;     // One flag per spell
 };
 
 // Saving throw block (order matches original games).

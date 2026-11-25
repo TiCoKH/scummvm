@@ -51,6 +51,16 @@ HorizontalMenu::HorizontalMenu(const String &name, const HorizontalMenuConfig &c
 	setBounds(Window(0, 24, 39, 24));
 }
 
+void HorizontalMenu::activate() {
+    Dialog::activate();
+    _redraw = true;
+}
+
+void HorizontalMenu::deactivate() {
+    Dialog::deactivate();
+    _redraw = false;
+}
+
 Common::KeyCode HorizontalMenu::keypadToNavigation(Common::KeyCode keyCode) {
     switch (keyCode) {
     case Common::KEYCODE_KP1: return Common::KEYCODE_END;

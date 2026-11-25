@@ -25,7 +25,7 @@
 #include "goldbox/poolrad/views/dialogs/dialog.h"
 #include "goldbox/core/menu_item.h"
 #include "goldbox/combat/combat_session.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 
 namespace Goldbox {
 namespace Data {

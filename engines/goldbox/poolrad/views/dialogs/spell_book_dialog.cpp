@@ -29,7 +29,7 @@
 #include "goldbox/poolrad/views/dialogs/spell_target_picker.h"
 #include "goldbox/poolrad/views/dialogs/spells_menu.h"
 #include "goldbox/poolrad/views/dialogs/vertical_menu.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/data/poolrad_spell_mapping.h"
 #include "goldbox/ecl/game_config.h"
 #include "goldbox/game_profile.h"
@@ -180,7 +180,7 @@ void SpellBookDialog::activate() {
 
 // The party list can switch the selected character while the menu is up.
 void SpellBookDialog::refreshCharacter() {
-    _character = dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(
+    _character = dynamic_cast<Goldbox::Data::ADnDCharacter *>(
         VmInterface::getSelectedCharacter());
 }
 

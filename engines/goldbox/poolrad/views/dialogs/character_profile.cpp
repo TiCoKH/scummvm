@@ -21,7 +21,7 @@
 
 #include "goldbox/poolrad/views/dialogs/character_profile.h"
 #include "goldbox/events.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/poolrad.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/data/items/character_item.h"
@@ -63,19 +63,19 @@ const uint8 CharacterProfile::kBodyDaxBlockIds[12] = {
 using Common::String;
 
 CharacterProfile::CharacterProfile(const Common::String &name)
-    : Dialog(name), _poolradPc(nullptr), _highlightedStat(-1) {
+    : Dialog(name), _adnd(nullptr), _highlightedStat(-1) {
     // Pane rendering uses getSurface(Window), which relies on initialized
     // inner bounds. Set full text-screen bounds for this dialog.
     setBounds(Window(0, 0, 39, 24));
 }
 
 void CharacterProfile::activate() {
-    _poolradPc = static_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(VmInterface::getSelectedCharacter());
+    _adnd = static_cast<Goldbox::Data::ADnDCharacter *>(VmInterface::getSelectedCharacter());
     Dialog::activate();
 }
 
 void CharacterProfile::draw() {
-    if (!_poolradPc)
+    if (!_adnd)
         return;
 	// DisplayChar: the character sheet and portrait use the normal palette,
 	// also during character creation.
@@ -102,7 +102,7 @@ void CharacterProfile::handleMenuResult(const MenuResultMessage &result) {
 
 // Clear and redraw only the stats area (rows 7..12, left block)
 void CharacterProfile::redrawStats() {
-    if (!_poolradPc)
+    if (!_adnd)
         return;
     Surface s = getSurface(kPaneStats);
     s.clearBox(0, 0, kPaneStats.width(), kPaneStats.height(), 0);
@@ -111,7 +111,7 @@ void CharacterProfile::redrawStats() {
 
 // Clear and redraw only the valuables/currencies area (rows 7..14, mid-right block)
 void CharacterProfile::redrawValuables() {
-    if (!_poolradPc)
+    if (!_adnd)
         return;
     Surface s = getSurface(kPaneValuables);
     s.clearBox(0, 0, kPaneValuables.width(), kPaneValuables.height(), 0);
@@ -120,7 +120,7 @@ void CharacterProfile::redrawValuables() {
 
 // Clear and redraw only the combat area (rows 17..18, full width of content area)
 void CharacterProfile::redrawCombat() {
-    if (!_poolradPc)
+    if (!_adnd)
         return;
     Surface s = getSurface(kPaneCombat);
     s.clearBox(0, 0, kPaneCombat.width(), kPaneCombat.height(), 0);
@@ -140,7 +140,7 @@ void CharacterProfile::setHighlightedStat(int index) {
 
 // Clear and redraw only the name area (row 1, name and NPC indicator)
 void CharacterProfile::redrawName() {
-    if (!_poolradPc)
+    if (!_adnd)
         return;
     Surface s = getSurface(kPaneIdentity);
     s.clearBox(0, 0, kPaneIdentity.width(), 0, 0);
@@ -149,23 +149,23 @@ void CharacterProfile::redrawName() {
 
 void CharacterProfile::drawName() {
     Surface s = getSurface(kPaneIdentity);
-	s.writeStringC(0, 0, _poolradPc->getNameColor(), _poolradPc->name);
-    if (_poolradPc->npc < 0) {
-		s.writeStringC(_poolradPc->name.size() + 3, 0, 14, VmInterface::getString("profile.npc"));
+	s.writeStringC(0, 0, _adnd->getNameColor(), _adnd->name);
+    if (_adnd->npc < 0) {
+		s.writeStringC(_adnd->name.size() + 3, 0, 14, VmInterface::getString("profile.npc"));
     }
 }
 
 void CharacterProfile::drawIdentity() {
     Surface s = getSurface(kPaneIdentity);
     drawName();
-	String raceClass = VmInterface::getString(String::format("stats.gender.%d", _poolradPc->gender));
+	String raceClass = VmInterface::getString(String::format("stats.gender.%d", _adnd->gender));
     raceClass += " ";
-    raceClass += VmInterface::getString(String::format("stats.races.%d", _poolradPc->race));
+    raceClass += VmInterface::getString(String::format("stats.races.%d", _adnd->race));
     raceClass += VmInterface::getString("profile.age");
-    raceClass += String::format("%d", _poolradPc->age);
+    raceClass += String::format("%d", _adnd->age);
     s.writeStringC(0, 2, 15, raceClass);
-    s.writeStringC(0, 3, 15, VmInterface::getString(String::format("stats.alignments.%d", _poolradPc->alignment)));
-    s.writeStringC(0, 4, 15, VmInterface::getString(String::format("stats.classes.%d", _poolradPc->classType)));
+    s.writeStringC(0, 3, 15, VmInterface::getString(String::format("stats.alignments.%d", _adnd->alignment)));
+    s.writeStringC(0, 4, 15, VmInterface::getString(String::format("stats.classes.%d", _adnd->classType)));
 }
 
 void CharacterProfile::drawStats() {
@@ -177,8 +177,8 @@ void CharacterProfile::drawStats() {
     const int constitutionColor = _highlightedStat == 4 ? 15 : 10;
     const int charismaColor = _highlightedStat == 5 ? 15 : 10;
     s.writeStringC(0, 0, strengthColor, VmInterface::getString("profile.str"));
-    s.writeStringC(4, 0, strengthColor, String::format("%d", _poolradPc->abilities.strength.current));
-    uint8 strEx = _poolradPc->abilities.strException.current;
+    s.writeStringC(4, 0, strengthColor, String::format("%d", _adnd->abilities.strength.current));
+    uint8 strEx = _adnd->abilities.strException.current;
     if (strEx > 0 && strEx <= 100) {
         String strExStr;
         if (strEx == 100)
@@ -188,15 +188,15 @@ void CharacterProfile::drawStats() {
         s.writeStringC(6, 0, strengthColor, strExStr);
     }
     s.writeStringC(0, 1, intelligenceColor, VmInterface::getString("profile.int"));
-    s.writeStringC(4, 1, intelligenceColor, String::format("%d", _poolradPc->abilities.intelligence.current));
+    s.writeStringC(4, 1, intelligenceColor, String::format("%d", _adnd->abilities.intelligence.current));
     s.writeStringC(0, 2, wisdomColor, VmInterface::getString("profile.wis"));
-    s.writeStringC(4, 2, wisdomColor, String::format("%d", _poolradPc->abilities.wisdom.current));
+    s.writeStringC(4, 2, wisdomColor, String::format("%d", _adnd->abilities.wisdom.current));
     s.writeStringC(0, 3, dexterityColor, VmInterface::getString("profile.dex"));
-    s.writeStringC(4, 3, dexterityColor, String::format("%d", _poolradPc->abilities.dexterity.current));
+    s.writeStringC(4, 3, dexterityColor, String::format("%d", _adnd->abilities.dexterity.current));
     s.writeStringC(0, 4, constitutionColor, VmInterface::getString("profile.con"));
-    s.writeStringC(4, 4, constitutionColor, String::format("%d", _poolradPc->abilities.constitution.current));
+    s.writeStringC(4, 4, constitutionColor, String::format("%d", _adnd->abilities.constitution.current));
     s.writeStringC(0, 5, charismaColor, VmInterface::getString("profile.cha"));
-    s.writeStringC(4, 5, charismaColor, String::format("%d", _poolradPc->abilities.charisma.current));
+    s.writeStringC(4, 5, charismaColor, String::format("%d", _adnd->abilities.charisma.current));
 }
 
 void CharacterProfile::drawValuables() {
@@ -204,7 +204,7 @@ void CharacterProfile::drawValuables() {
     int y = 0;
     int nameRAlign = 9;
     for (int i = Goldbox::Data::VALUABLE_COUNT - 1; i >= 0; --i) {
-        uint16 count = _poolradPc->valuableItems[static_cast<Goldbox::Data::ValuableType>(i)];
+        uint16 count = _adnd->valuableItems[static_cast<Goldbox::Data::ValuableType>(i)];
         if (count != 0) {
             String name = VmInterface::getString(String::format("stats.currencies.%d", i));
             s.writeStringC(nameRAlign-name.size(), y, 10, name);
@@ -215,7 +215,7 @@ void CharacterProfile::drawValuables() {
 }
 
 void CharacterProfile::drawLevelExp() {
-    const Goldbox::Data::LevelData &levels = _poolradPc->levels;
+    const Goldbox::Data::LevelData &levels = _adnd->levels;
     String levelStr;
     // Collect all nonzero levels
     for (int i = 0; i < 8; ++i) {
@@ -232,36 +232,36 @@ void CharacterProfile::drawLevelExp() {
         s.writeStringC(6, 0, 15, levelStr);
 
     s.writeStringC(16, 0, 15, VmInterface::getString("profile.exp"));
-    s.writeStringC(20, 0, 15, String::format("%u", _poolradPc->experiencePoints));
+    s.writeStringC(20, 0, 15, String::format("%u", _adnd->experiencePoints));
 }
 
 void CharacterProfile::drawCombat() {
     Surface s = getSurface(kPaneCombat);
     s.writeStringC(0, 0, 15, "AC");
-    s.writeStringC(3, 0, 10, String::format("%d", _poolradPc->armorClass.getCurrent()));
+    s.writeStringC(3, 0, 10, String::format("%d", _adnd->armorClass.getCurrent()));
     const int hpColor = _highlightedStat == 6 ? 15 : 10;
     s.writeStringC(0, 1, hpColor, "HP");
-    s.writeStringC(3, 1, hpColor, String::format("%d", _poolradPc->hitPoints.current));
+    s.writeStringC(3, 1, hpColor, String::format("%d", _adnd->hitPoints.current));
     s.writeStringC(8, 0, 15, VmInterface::getString("profile.thac0"));
-    s.writeStringC(14, 0, 10, String::format("%d", _poolradPc->thac0.getCurrent()));
+    s.writeStringC(14, 0, 10, String::format("%d", _adnd->thac0.getCurrent()));
 	s.writeStringC(7, 1, 15, VmInterface::getString("profile.damage"));
     s.writeStringC(14, 1, 10, formatDamageText());
     s.writeStringC(21, 0, 15, VmInterface::getString("profile.encumbrance"));
-    s.writeStringC(33, 0, 10, String::format("%d", _poolradPc->encumbrance));
+    s.writeStringC(33, 0, 10, String::format("%d", _adnd->encumbrance));
     s.writeStringC(24, 1, 15, VmInterface::getString("profile.movement"));
-    s.writeStringC(33, 1, 10, String::format("%d", _poolradPc->movement.base));
+    s.writeStringC(33, 1, 10, String::format("%d", _adnd->movement.base));
 }
 
 void CharacterProfile::drawItems() {
     Surface s = getSurface(kPaneItems);
     using Goldbox::Data::Items::Slot;
-    const Goldbox::Data::Items::CharacterItem *weapon = _poolradPc->getEquippedItem(Slot::S_MAIN_HAND);
+    const Goldbox::Data::Items::CharacterItem *weapon = _adnd->getEquippedItem(Slot::S_MAIN_HAND);
     if (weapon) {
         s.writeStringC(0, 0, 15, VmInterface::getString("profile.weapon"));
         s.writeStringC(7, 0, 10, weapon->getDisplayName());
     }
 
-    const Goldbox::Data::Items::CharacterItem *armor = _poolradPc->getEquippedItem(Slot::S_BODY_ARMOR);
+    const Goldbox::Data::Items::CharacterItem *armor = _adnd->getEquippedItem(Slot::S_BODY_ARMOR);
     if (armor) {
         s.writeStringC(1, 1, 15, VmInterface::getString("profile.armor"));
         s.writeStringC(7, 1, 10, armor->getDisplayName());
@@ -271,13 +271,13 @@ void CharacterProfile::drawItems() {
 void CharacterProfile::drawStatus() {
     Surface s = getSurface(kPaneStatus);
     s.writeStringC(0, 0, 15, VmInterface::getString("profile.status"));
-    s.writeStringC(7, 0, 10, VmInterface::getString(String::format("stats.conditions.%d", _poolradPc->healthStatus)));
+    s.writeStringC(7, 0, 10, VmInterface::getString(String::format("stats.conditions.%d", _adnd->healthStatus)));
 }
 
 void CharacterProfile::drawPortrait() {
     drawWindow(28, 1, 38, 11);
     Surface s = getSurface();
-    if (!_poolradPc)
+    if (!_adnd)
         return;
     // ViewChar: the portrait only when portraits are on (Alter > Pics).
     if (Goldbox::Poolrad::g_engine &&
@@ -285,11 +285,11 @@ void CharacterProfile::drawPortrait() {
         return;
 
     // Load head portrait using the correct DAX block ID
-    uint8 headBlockId = kHeadDaxBlockIds[_poolradPc->portrait.head - 1];
+    uint8 headBlockId = kHeadDaxBlockIds[_adnd->portrait.head - 1];
     _portraitDisplay.loadHead(headBlockId);
 
     // Load body portrait using the correct DAX block ID
-    uint8 bodyBlockId = kBodyDaxBlockIds[_poolradPc->portrait.body - 1];
+    uint8 bodyBlockId = kBodyDaxBlockIds[_adnd->portrait.body - 1];
     _portraitDisplay.loadBody(bodyBlockId);
 
     // Render portraits at position (28, 1) within the frame
@@ -297,16 +297,16 @@ void CharacterProfile::drawPortrait() {
 }
 
 Common::String CharacterProfile::formatDamageText() const {
-    if (!_poolradPc)
+    if (!_adnd)
         return "";
 
     // Base "X d Y" format with optional modifier
-	Common::String text = Common::String::format("%d", static_cast<int>(_poolradPc->curPrimaryRoll.action.roll.diceNum)) +
+	Common::String text = Common::String::format("%d", static_cast<int>(_adnd->curPrimaryRoll.action.roll.diceNum)) +
                           "d" +
-                          Common::String::format("%d", static_cast<int>(_poolradPc->curPrimaryRoll.action.roll.diceSides));
+                          Common::String::format("%d", static_cast<int>(_adnd->curPrimaryRoll.action.roll.diceSides));
 
-    if (_poolradPc->curPrimaryRoll.action.modifier != 0) {
-        text += Common::String::format("%+d", static_cast<int>(_poolradPc->curPrimaryRoll.action.modifier));
+    if (_adnd->curPrimaryRoll.action.modifier != 0) {
+        text += Common::String::format("%+d", static_cast<int>(_adnd->curPrimaryRoll.action.modifier));
     }
 
     return text;

@@ -913,7 +913,7 @@ VmResult PoolradEngineHostImpl::clearMonsters() {
 // selection changed. Keeps kVmGlobalFieldPartyCount and the selected-pc index
 // coherent with the engine party list + engine selection in ONE place, so the
 // bookkeeping is not scattered across dialogs.
-void PoolradEngineHostImpl::_syncPartyWindow(
+void PoolradEngineHostImpl::syncPartyWindow(
         Goldbox::Data::PlayerCharacter *selection) {
     if (!_engine || !_memory)
         return;
@@ -1013,7 +1013,7 @@ VmResult PoolradEngineHostImpl::addNpc(uint8 monsterId, uint8 morale) {
     // DIALOG_ShowParty(PTR_SELECTED_CHAR): the recruit is selected and the VM
     // character window (party count + selected index + engine selection) is
     // updated together in this single owner.
-    _syncPartyWindow(recruit);
+    syncPartyWindow(recruit);
     _updateViewState();
     return VmResult::VM_OK;
 }
@@ -1048,7 +1048,7 @@ bool PoolradEngineHostImpl::removeLoadedCharacter(
     invalidatePendingForCharacter(removal.departedIndex);
 
     // Keep party size / order / selection / VM window coherent in one owner.
-    _syncPartyWindow(removal.newSelection);
+    syncPartyWindow(removal.newSelection);
 
     // The engine owns party-character lifetimes (Engine::~Engine deletes each
     // _party entry), so freeing the unlinked member here matches the original
@@ -1099,7 +1099,7 @@ bool PoolradEngineHostImpl::moveCharacterInParty(
         }
     }
 
-    _syncPartyWindow(member);
+    syncPartyWindow(member);
     _updateViewState();
     return true;
 }
@@ -2573,8 +2573,8 @@ VmResult PoolradEngineHostImpl::findSpell(uint8 spellId, uint16 memberAddr,
             Poolrad::Data::PoolradCharacter *poolChar =
                 dynamic_cast<Poolrad::Data::PoolradCharacter *>(character);
             if (poolChar) {
-                const uint8 *memorized = poolChar->getMemorizedSpells();
-                for (int slot = 0; slot < 21; ++slot) {
+                const Common::Array<uint8> &memorized = poolChar->spells.memorizedSpells;
+                for (uint slot = 0; slot < memorized.size(); ++slot) {
                     if (memorized[slot] == spellId) {
                         foundSlot = static_cast<uint8>(slot);
                         memberIndex = idx;

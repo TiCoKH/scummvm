@@ -34,10 +34,11 @@ namespace Items {
 struct CharacterItem;
 }
 }
-namespace Poolrad {
 namespace Data {
-class PoolradCharacter;
+class ADnDCharacter;
 }
+
+namespace Poolrad {
 namespace Views {
 namespace Dialogs {
 
@@ -127,7 +128,7 @@ public:
 private:
     SpellLocation _location;
     SpellAction _action;
-    Goldbox::Poolrad::Data::PoolradCharacter *_character;
+    Goldbox::Data::ADnDCharacter *_character;
 
     // Menu data
     Goldbox::MenuItemList _spellMenuList;

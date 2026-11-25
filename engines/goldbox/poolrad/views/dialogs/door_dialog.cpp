@@ -21,7 +21,7 @@
 
 #include "goldbox/poolrad/views/dialogs/door_dialog.h"
 #include "goldbox/poolrad/views/dialogs/horizontal_menu.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/ecl/game_config.h"
 #include "goldbox/game_profile.h"
 #include "goldbox/poolrad/poolrad.h"
@@ -83,8 +83,8 @@ bool DoorDialog::partyHasThiefClass() const {
     if (!party)
         return false;
     for (Goldbox::Data::PlayerCharacter *member : *party) {
-        Goldbox::Poolrad::Data::PoolradCharacter *pc =
-            dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(member);
+        Goldbox::Data::ADnDCharacter *pc =
+            dynamic_cast<Goldbox::Data::ADnDCharacter *>(member);
         if (!pc)
             continue;
         if (pc->levels[Goldbox::Data::C_THIEF] > 0)
@@ -99,8 +99,8 @@ bool DoorDialog::partyHasMageClass() const {
     if (!party)
         return false;
     for (Goldbox::Data::PlayerCharacter *member : *party) {
-        Goldbox::Poolrad::Data::PoolradCharacter *pc =
-            dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(member);
+        Goldbox::Data::ADnDCharacter *pc =
+            dynamic_cast<Goldbox::Data::ADnDCharacter *>(member);
         if (!pc)
             continue;
         if (pc->levels[Goldbox::Data::C_MAGICUSER] > 0)
@@ -115,11 +115,11 @@ bool DoorDialog::partyHasKnockSpell() const {
     if (!party)
         return false;
     for (Goldbox::Data::PlayerCharacter *member : *party) {
-        Goldbox::Poolrad::Data::PoolradCharacter *pc =
-            dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(member);
+        Goldbox::Data::ADnDCharacter *pc =
+            dynamic_cast<Goldbox::Data::ADnDCharacter *>(member);
         if (!pc)
             continue;
-        for (int s = 0; s < 21; ++s) {
+        for (uint s = 0; s < pc->spells.memorizedSpells.size(); ++s) {
             if (pc->spells.memorizedSpells[s] ==
                     Goldbox::Data::Spells::SP_MUL2_KNOCK)
                 return true;
@@ -139,8 +139,8 @@ bool DoorDialog::tryBash() {
         return false;
 
     for (Goldbox::Data::PlayerCharacter *member : *party) {
-        Goldbox::Poolrad::Data::PoolradCharacter *pc =
-            dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(member);
+        Goldbox::Data::ADnDCharacter *pc =
+            dynamic_cast<Goldbox::Data::ADnDCharacter *>(member);
         if (!pc || pc->healthStatus != Goldbox::Data::S_OKAY)
             continue;
 
@@ -211,8 +211,8 @@ bool DoorDialog::tryLockpick() {
         return false;
 
     for (Goldbox::Data::PlayerCharacter *member : *party) {
-        Goldbox::Poolrad::Data::PoolradCharacter *pc =
-            dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(member);
+        Goldbox::Data::ADnDCharacter *pc =
+            dynamic_cast<Goldbox::Data::ADnDCharacter *>(member);
         if (!pc || pc->healthStatus != Goldbox::Data::S_OKAY)
             continue;
 
@@ -231,11 +231,11 @@ bool DoorDialog::useKnock() {
         return false;
 
     for (Goldbox::Data::PlayerCharacter *member : *party) {
-        Goldbox::Poolrad::Data::PoolradCharacter *pc =
-            dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(member);
+        Goldbox::Data::ADnDCharacter *pc =
+            dynamic_cast<Goldbox::Data::ADnDCharacter *>(member);
         if (!pc)
             continue;
-        for (int s = 0; s < 21; ++s) {
+        for (uint s = 0; s < pc->spells.memorizedSpells.size(); ++s) {
             if (pc->spells.memorizedSpells[s] ==
                     Goldbox::Data::Spells::SP_MUL2_KNOCK) {
                 pc->spells.memorizedSpells[s] = 0;

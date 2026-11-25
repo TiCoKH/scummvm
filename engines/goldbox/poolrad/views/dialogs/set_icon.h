@@ -25,7 +25,7 @@
 #include "goldbox/poolrad/views/dialogs/dialog.h"
 #include "goldbox/poolrad/views/dialogs/horizontal_menu.h"
 #include "goldbox/poolrad/views/dialogs/horizontal_yesno.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 
 namespace Goldbox {
 namespace Gfx {
@@ -50,7 +50,7 @@ enum IconMenuState {
 class SetIcon : public Dialog {
 public:
     SetIcon(const Common::String &name,
-            Goldbox::Poolrad::Data::PoolradCharacter *pc);
+            Goldbox::Data::ADnDCharacter *pc);
     ~SetIcon() override;
 
     bool msgKeypress(const KeypressMessage &msg) override;
@@ -85,7 +85,7 @@ private:
     static const byte kSelectColor = 15;
 
     // Data
-    Goldbox::Poolrad::Data::PoolradCharacter *_pc;
+    Goldbox::Data::ADnDCharacter *_pc;
     HorizontalMenu *_menu = nullptr;
     int _savedPaletteMode = -1; ///< Palette to restore on exit
 

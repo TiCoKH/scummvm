@@ -20,12 +20,17 @@
  */
 
 #include "goldbox/poolrad/poolrad_profile.h"
+#include "goldbox/poolrad/data/poolrad_character.h"
 #include "goldbox/poolrad/data/poolrad_rules_provider.h"
 #include "goldbox/poolrad/data/poolrad_tile_props.h"
 #include "goldbox/poolrad/effect_handler.h"
 
 namespace Goldbox {
 namespace Poolrad {
+
+Goldbox::Data::ADnDCharacter *PoolradProfile::createCharacter() const {
+	return new Data::PoolradCharacter();
+}
 
 Goldbox::Data::Rules::RulesProvider &PoolradProfile::rules() const {
 	return PoolradRulesProvider::instance();

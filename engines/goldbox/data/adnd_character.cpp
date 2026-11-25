@@ -742,5 +742,94 @@ bool ADnDCharacter::isNpc() const {
     return (static_cast<uint8>(npc) & 0x80) != 0;
 }
 
+bool ADnDCharacter::hasItems() const {
+    return inventory.count() != 0;
+}
+
+bool ADnDCharacter::hasValuables() const {
+    for (int i = 0; i < VALUABLE_COUNT; ++i) {
+        if (valuableItems.values[i] != 0)
+            return true;
+    }
+    return false;
+}
+
+bool ADnDCharacter::receiveItem(const Goldbox::Data::Items::CharacterItem &item) {
+    if (cannotAcceptItem(item))
+        return false;
+
+    inventory.appendCopy(item);
+    recalcCombatStats();
+    return true;
+}
+
+bool ADnDCharacter::haveMemorizedSpell() const {
+    return spellBook.hasAnyMemorized();
+}
+
+bool ADnDCharacter::isSpellMemorized(uint8 spellId) const {
+    // Values from 0x80 are spells still to be memorized.
+    if (spellId == 0 || spellId >= 0x80)
+        return false;
+    for (uint i = 0; i < spells.memorizedSpells.size(); ++i) {
+        if (spells.memorizedSpells[i] == spellId)
+            return true;
+    }
+    return false;
+}
+
+bool ADnDCharacter::removeMemorizedSpell(uint8 spellId) {
+    if (spellId == 0 || spellId >= 0x80)
+        return false;
+    for (uint i = 0; i < spells.memorizedSpells.size(); ++i) {
+        if (spells.memorizedSpells[i] != spellId)
+            continue;
+        spells.memorizedSpells[i] = 0;
+
+        // Keep the SpellBook counts in step with the slot array.
+        const Goldbox::Data::Spells::Spells spell =
+            static_cast<Goldbox::Data::Spells::Spells>(spellId);
+        const uint8 count = spellBook.getMemorized(spell);
+        if (count > 0)
+            spellBook.setMemorized(spell, count - 1);
+        return true;
+    }
+    return false;
+}
+
+bool ADnDCharacter::isSpellKnown(Goldbox::Data::Spells::Spells spell) const {
+    return spellBook.isKnown(spell);
+}
+
+void ADnDCharacter::setSpellKnown(Goldbox::Data::Spells::Spells spell) {
+    spellBook.setKnown(spell, true);
+}
+
+void ADnDCharacter::clearPartyMemorizedSpellState(
+        Common::List<PlayerCharacter *> &party) {
+    for (PlayerCharacter *member : party) {
+        ADnDCharacter *character = dynamic_cast<ADnDCharacter *>(member);
+        if (character)
+            character->clearMemorizedSpellState();
+    }
+}
+
+uint8 ADnDCharacter::countActiveBaseClasses() const {
+    uint8 count = 0;
+    for (uint i = 0; i < levels.levels.size() && i < BASE_CLASS_NUM; ++i) {
+        if (levels.levels[i] > 0)
+            ++count;
+    }
+    return count;
+}
+
+byte ADnDCharacter::getNameColor() const {
+    if (name.empty())
+        return 0;
+    if (!enabled)
+        return 12;
+    return combatSide == CS_ENEMY ? 14 : 11;
+}
+
 } // namespace Data
 } // namespace Goldbox

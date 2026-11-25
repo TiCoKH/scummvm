@@ -37,7 +37,7 @@
 #include "goldbox/poolrad/views/in_game_view.h"
 #include "goldbox/poolrad/poolrad.h"
 #include "goldbox/poolrad/spell_preparation.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/ecl/game_config.h"
 #include "goldbox/game_profile.h"
 #include "goldbox/data/damage_system.h"
@@ -835,7 +835,7 @@ void InGameView::castFromMap() {
 	if (!g_engine)
 		return;
 
-	Data::PoolradCharacter *sel = static_cast<Data::PoolradCharacter *>(
+	Goldbox::Data::ADnDCharacter *sel = static_cast<Goldbox::Data::ADnDCharacter *>(
 		g_engine->getSelectedCharacter());
 
 	bool antimagic = false;

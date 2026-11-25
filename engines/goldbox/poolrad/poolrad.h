@@ -225,6 +225,9 @@ public:
 	ECL::AddressSpace *getEclMemory();
 	const ECL::AddressSpace *getEclMemory() const;
 
+	/** Add a character to the party; the engine owns it from here on. */
+	void addPartyMember(Goldbox::Data::PlayerCharacter *member);
+
 	/**
 	 * The ECL host implementation, needed by roster actions (DROP /
 	 * REMOVE) to invoke the shared active-party removal ownership op
@@ -287,6 +290,9 @@ public:
 	bool loadGameSlotX86(char slotLetter, Common::String &errorMessage);
 	/** The ECL block of the running script (the map the party is on). */
 	uint8 currentEclId();
+
+	/** Load the script a new game, or one saved at the party menu, begins with. */
+	void loadStartScript();
 
 	/**
 	 * Restore the map resources of freshly loaded VM memory: ECL header from

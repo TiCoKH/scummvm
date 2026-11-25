@@ -32,6 +32,7 @@ namespace Poolrad {
 class PoolradProfile : public GameProfile {
 public:
 	ECL::GameConfig &gameConfig() override { return _gameConfig; }
+	Goldbox::Data::ADnDCharacter *createCharacter() const override;
 	Goldbox::Data::Rules::RulesProvider &rules() const override;
 	const Combat::TilePropertyProvider &tileProperties() const override;
 	Goldbox::Data::Effects::EffectHandlerBase *createEffectHandler() const override;

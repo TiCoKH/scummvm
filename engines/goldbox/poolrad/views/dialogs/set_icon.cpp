@@ -34,7 +34,7 @@ namespace Dialogs {
 using Common::String;
 using Common::KeyCode;
 using Common::Array;
-using Goldbox::Poolrad::Data::PoolradCharacter;
+using Goldbox::Data::ADnDCharacter;
 using Goldbox::Gfx::Icon;
 using Goldbox::Gfx::IconManager;
 using Goldbox::Gfx::ICON_KIND_SPRITE;
@@ -51,7 +51,7 @@ static Common::Array<String> tokenizeString(const Common::String &str) {
     return labels;
 }
 
-SetIcon::SetIcon(const String &name, PoolradCharacter *pc)
+SetIcon::SetIcon(const String &name, ADnDCharacter *pc)
     : Dialog(name), _pc(pc) {
     if (_pc) {
         _pc->iconData.iconBody = 0;

@@ -44,10 +44,11 @@ namespace Items {
 struct CharacterItem;
 }
 }
-namespace Poolrad {
 namespace Data {
-class PoolradCharacter;
+class ADnDCharacter;
 }
+
+namespace Poolrad {
 namespace Views {
 namespace Dialogs {
 
@@ -117,7 +118,7 @@ private:
 	ItemUseOrigin _useOrigin = IUO_EXPLORATION;
 	Goldbox::Combat::CastSpellViewDelegate *_castDelegate = nullptr;
 	ItemActionResult _actionResult = IAR_CANCELLED;
-	Goldbox::Poolrad::Data::PoolradCharacter *_character;
+	Goldbox::Data::ADnDCharacter *_character;
 	Goldbox::MenuItemList _itemsMenuList;
 	Common::Array<Goldbox::Data::Items::CharacterItem *> _itemList;
 	Common::Array<Common::String> _horizontalMenuLabels;
