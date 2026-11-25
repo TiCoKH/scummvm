@@ -31,10 +31,10 @@
 #include "goldbox/gfx/battlefield_tilemap.h"
 #include "goldbox/gfx/icon_manager.h"
 #include "goldbox/gfx/walldef_surface_builder.h"
-#include "goldbox/poolrad/ecl/poolrad_engine_host_impl.h"
-#include "goldbox/poolrad/location_context.h"
-#include "goldbox/poolrad/rest_operation.h"
-#include "goldbox/poolrad/views/views.h"
+#include "goldbox/classic/ecl/classic_engine_host.h"
+#include "goldbox/classic/location_context.h"
+#include "goldbox/classic/rest_operation.h"
+#include "goldbox/classic/views/in_game_view.h"
 #include "goldbox/runtime/runtime_exchange.h"
 
 namespace Goldbox {
@@ -162,6 +162,29 @@ public:
 	virtual bool saveGameSlotAs(char slotLetter, Common::Platform platform,
 		Common::Path &savePath, Common::String &errorMessage) = 0;
 	virtual bool loadGameSlotX86(char slotLetter, Common::String &errorMessage) = 0;
+	/** Whether a save slot holds an original save, and its file name. */
+	virtual bool isSaveSlotUsed(char slotLetter) const = 0;
+	virtual Common::String saveFileName(char slotLetter) const = 0;
+
+	/** The text file that lists the roster characters. */
+	virtual Common::String rosterListFile() const = 0;
+	/**
+	 * Load a roster character with its items and effects. Returns nullptr and
+	 * sets errorMessage when a file is missing or damaged.
+	 */
+	virtual Data::ADnDCharacter *loadRosterCharacter(const Common::Path &savePath,
+		const Common::String &base, Common::String &errorMessage) = 0;
+	/** Write a new character's files and list it in the roster. */
+	virtual bool saveNewCharacter(Data::ADnDCharacter *character,
+		const Common::Path &savePath) = 0;
+
+	/** Draw the overland map of a wilderness map type around a position. */
+	virtual void drawOverland(Surface &s, uint8 mapType, const TilePos &pos) {
+		(void)s;
+		(void)mapType;
+		(void)pos;
+	}
+
 	/** The ECL block of the running script (the map the party is on). */
 	uint8 currentEclId();
 
@@ -182,20 +205,6 @@ public:
 	 */
 	void rebuildAfterLoad(GameState state, bool intoRuntime);
 
-	/**
-	 * Native save is only offered at a stable save boundary, through
-	 * Engine::nativeSaveAllowed(context): never in combat/rest/modal contexts.
-	 */
-	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override;
-
-	/**
-	 * True only when the current context
-	 * supports a clean native save (stable dungeon/wilderness map state, VM not
-	 * suspended mid-script, no unresolved host request / pending transaction).
-	 * Feeds canSaveGameStateCurrently so saving is DISABLED, not advertised, in
-	 * unsupported combat/rest/modal contexts.
-	 */
-	bool isSaveBoundaryStable() const;
 	void setLegacyMenuStatus(uint8 status);
 	bool getDebugWallSetState(int slot, DebugWallSetState &state) const;
 	bool queueInGameCommand(Views::InGameView::InGameCommand cmd);
@@ -284,7 +293,6 @@ protected:
 	bool _portraitsOn = true;
 	// Set once the game is won: training is free (not saved, as the original).
 	bool _trainingFree = false;
-	Views::Views *_views = nullptr;
 	Gfx::IconManager *_iconManager = nullptr;
 	Gfx::BattlefieldTilemap _battlefield;
 	uint16 _mapX = 0, _mapY = 0;
@@ -366,10 +374,15 @@ protected:
 	// What each game supplies
 	// -------------------------------------------------------------------
 
+	/** Create the game's views. */
+	virtual void createViews() = 0;
 	/** Write the state of a new game into VM memory. */
 	virtual void initGameDefaults() = 0;
 	/** The party entered another place; _location is up to date. */
 	virtual void onLocationChanged() {}
+	/** PROGRAM 8: whether the game has an ending view, and showing it. */
+	virtual bool hasEnding() const { return false; }
+	virtual void showEnding() {}
 	/** Overland step: remember it, before the step script runs. */
 	virtual void beginTravelStep(Data::PlayerCharacter *selection) { (void)selection; }
 	/** Overland step: finish it after the step script, if _travelPending. */
@@ -387,7 +400,7 @@ extern ClassicEngine *g_engine;
 
 } // namespace Classic
 
-// For the code that still lives in poolrad/.
+// For the code that is still in namespace Poolrad.
 namespace Poolrad {
 using Classic::ClassicEngine;
 using Classic::DebugWallSetState;

@@ -4,7 +4,7 @@
 #include "goldbox/data/rules/rules_types.h"
 #include "goldbox/poolrad/data/poolrad_character.h"
 #include "goldbox/poolrad/data/poolrad_rules_provider.h"
-#include "goldbox/poolrad/training_rules.h"
+#include "goldbox/classic/training_rules.h"
 
 using namespace Goldbox::Data;
 using Goldbox::Poolrad::TrainingRules;

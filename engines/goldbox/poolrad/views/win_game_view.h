@@ -24,7 +24,7 @@
 #include "common/array.h"
 #include "common/ptr.h"
 #include "common/str.h"
-#include "goldbox/poolrad/views/view.h"
+#include "goldbox/classic/views/view.h"
 
 namespace Goldbox {
 namespace Gfx {

@@ -23,7 +23,7 @@
 #define GOLDBOX_POOLRAD_VIEWS_TITLE_VIEW_H
 
 #include "goldbox/gfx/pic.h"
-#include "goldbox/poolrad/views/view.h"
+#include "goldbox/classic/views/view.h"
 
 namespace Goldbox {
 namespace Poolrad {
