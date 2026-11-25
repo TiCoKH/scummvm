@@ -58,6 +58,9 @@ public:
 	SavingThrows savingThrows;      // Saving throw values (protections)
 
 	uint8 highestLevel = 0;
+	uint8 hitDice = 0;
+	uint32 xpForDefeating = 0;
+	uint8 bonusXpPerHp = 0;
 	uint8 hitPointsRolled = 0;
 	uint8 monsterType = 0;
 	uint8 attackLevel;
@@ -253,6 +256,13 @@ public:
 	// These methods handle file–format specifics and game–rule calculations.
 	void load(Common::SeekableReadStream &stream) override = 0;
 	void save(Common::WriteStream &stream) override = 0;
+	/** Read or write the character record in a platform's layout. */
+	virtual void load(Common::SeekableReadStream &stream,
+		const RecordLayout &layout) = 0;
+	virtual void save(Common::WriteStream &stream,
+		const RecordLayout &layout) = 0;
+	/** A copy, owned by the caller. */
+	virtual ADnDCharacter *clone() const = 0;
 	void rollAbilityScores() override = 0;
 
 	// Character creation: platform defaults, age, hit dice of the classes in

@@ -20,7 +20,6 @@
  */
 
 #include "goldbox/classic/classic_engine.h"
-#include "common/translation.h"
 #include "goldbox/core/coords.h"
 #include "goldbox/core/direction.h"
 #include "goldbox/data/adnd_character.h"
@@ -29,17 +28,17 @@
 #include "goldbox/ecl/game_config.h"
 #include "goldbox/game_profile.h"
 #include "goldbox/gfx/surface.h"
-#include "goldbox/poolrad/native_save.h"
-#include "goldbox/poolrad/poolrad_runtime_exchange.h"
-#include "goldbox/poolrad/program_services.h"
-#include "goldbox/poolrad/spell_preparation.h"
+#include "goldbox/classic/classic_runtime_exchange.h"
+#include "goldbox/classic/program_services.h"
+#include "goldbox/classic/spell_preparation.h"
+#include "goldbox/classic/views/mainmenu_view.h"
 #include "goldbox/runtime/runtime_time.h"
 #include "goldbox/spells/spell_casting.h"
 
 namespace Goldbox {
 namespace Classic {
 
-// The views, the ECL host and the rules below still live in poolrad/.
+// The views, the ECL host and the rules are still in namespace Poolrad.
 using namespace Poolrad;
 
 static const uint8 kCampfirePicId = 29;
@@ -53,7 +52,6 @@ ClassicEngine::ClassicEngine(OSystem *syst, const GoldboxGameDescription *gameDe
 
 ClassicEngine::~ClassicEngine() {
 	g_engine = nullptr;
-	delete _views;
 	delete _iconManager;
 	_iconManager = nullptr;
 }
@@ -65,7 +63,7 @@ bool ClassicEngine::initializeRuntimeSystems() {
 	_spellCasting = new Spells::SpellCastingService();
 
 	// Setup game views
-	_views = new Views::Views();
+	createViews();
 	addView("Title");
 
 	// Phase 1: initialise ECL VM runtime
@@ -190,34 +188,6 @@ const ECL::AddressSpace *ClassicEngine::getEclMemory() const {
 	if (!_eclVm)
 		return nullptr;
 	return &_eclVm->getMemory();
-}
-
-bool ClassicEngine::isSaveBoundaryStable() const {
-	// Feed the live engine state into the pure predicate. There is no
-	// half-applied-transaction signal yet, so hasPendingTransaction stays false;
-	// the other gates already exclude mid-operation states.
-	NativeSave::SaveBoundaryState st;
-	st.gameState = getGameState();
-	st.vmSuspended = _eclFlags.suspended;
-	st.hasPendingHostRequest =
-		(_eclHost && _eclHost->hasPendingAsync());
-	st.hasPendingTransaction = false;
-	return NativeSave::isSaveBoundaryStable(st);
-}
-
-bool ClassicEngine::canSaveGameStateCurrently(Common::U32String *msg) {
-	// The engine-family sentinel and the live save-boundary predicate: no
-	// saving in combat/rest/modal/suspended contexts.
-	if (!nativeSaveAllowed(isSaveBoundaryStable())) {
-		if (msg) {
-			if (!kNativeSaveImplemented)
-				*msg = _("Saving is not yet supported in this engine.");
-			else
-				*msg = _("Saving is not available right now.");
-		}
-		return false;
-	}
-	return true;
 }
 
 Goldbox::Data::DaxBlockGeo *ClassicEngine::getGeoBlockById(uint8 mapId) {
@@ -893,17 +863,14 @@ VmResult ClassicEngine::runProgramService(uint8 programID) {
 	case kServiceWinGame: {
 		// PROGRAM 8 = Ending.WinGame: the ending plays out, then the script
 		// goes on with the interface as it was.
-		Views::WinGameView *ending =
-			dynamic_cast<Views::WinGameView *>(findView("WinGame"));
-		if (!_eclHost || !ending)
+		if (!_eclHost || !hasEnding())
 			return VM_OK;
 		const VmResult r = _eclHost->beginWinGameAsync();
 		if (r != VM_YIELD)
 			return r;
 
 		saveCallerLocation();
-		ending->start();
-		replaceView(ending);
+		showEnding();
 		_eclFlags.suspended = true;
 		return VM_YIELD;
 	}
@@ -1116,7 +1083,7 @@ void ClassicEngine::dispatchPlayerCommand() {
 	// RESOLVE: prepare a prospective destination + leave flag WITHOUT writing
 	// x/y or charging time, run ONMOVE first, and only then commit position and
 	// advance the clock once. The resumable phase semantics are encoded and
-	// unit tested in poolrad/exploration_operation.*; this dispatcher is the
+	// unit tested in classic/exploration_operation.*; this dispatcher is the
 	// thin host driver that wires those phases onto the engine calls while
 	// preserving the existing yield/resume contract.
 	const uint16 moveDirAddr =
