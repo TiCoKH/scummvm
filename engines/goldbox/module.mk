@@ -115,6 +115,7 @@ MODULE_OBJS = \
 	sound/sound_driver.o \
 	sound/sound_segment.o \
 	poolrad/poolrad.o \
+	poolrad/poolrad_profile.o \
 	poolrad/location_context.o \
 	poolrad/encounter_operation.o \
 	poolrad/post_combat.o \
