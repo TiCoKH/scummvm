@@ -31,7 +31,8 @@
 #include "goldbox/poolrad/views/dialogs/vertical_menu.h"
 #include "goldbox/poolrad/data/poolrad_character.h"
 #include "goldbox/poolrad/data/poolrad_spell_mapping.h"
-#include "goldbox/poolrad/data/poolrad_vm_layout.h"
+#include "goldbox/ecl/game_config.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/poolrad/noncombat_spell_cast.h"
 #include "goldbox/poolrad/spell_preparation.h"
 #include "goldbox/poolrad/poolrad.h"
@@ -719,7 +720,7 @@ bool SpellBookDialog::refuseActivity(int activity) {
     if (g_engine) {
         const ECL::AddressSpace *mem = g_engine->getEclMemory();
         if (mem)
-            antimagic = mem->read8(Data::getPoolradVmLayout()
+            antimagic = mem->read8(g_engine->profile().gameConfig().getVmLayout()
                 .field(kVmFieldNoMagicFlag).vmAddr) != 0;
     }
 

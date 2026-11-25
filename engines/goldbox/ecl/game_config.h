@@ -44,30 +44,6 @@ struct MemoryRegionRange {
  * New code should use VmLayout, VmGlobalLayout, and EclRuntimeLayout.
  */
 namespace ECLMemoryLayout {
-    // Memory Base Configuration
-    // Game-specific ECL start/memory-base constants (e.g. ECL_START_POOLRAD)
-    // live in each game's own game_config.h; keep only the generic default here.
-    constexpr uint16 ECL_START_DEFAULT = 0x8000;        // Default for other games
-
-    // Transitional constants kept for compatibility with GameConfig and
-    // opcode decoding helpers. Prefer layout-based access for VM addresses.
-
-    // Script Variables - Transient (Cleared per NEWECL)
-    constexpr uint16 OFFSET_TRANSIENT_FLAGS = 0x4a00;    // Start of transient flags
-    constexpr uint16 TRANSIENT_FLAG_COUNT = 0x20;        // Size: $4A00-$4A1F (32 bytes)
-
-    // Script Variables - Persistent (Survive transitions)
-    constexpr uint16 OFFSET_PERSISTENT_FLAGS = 0x4a20;   // Start of persistent flags
-    constexpr uint16 PERSISTENT_FLAG_COUNT = 0xe0;       // Size: $4A20-$4AFF (224 bytes)
-
-    // Party/Character Data
-    constexpr uint16 OFFSET_CHARACTER_DATA = 0x6b00;     // Character stats/inventory base
-    constexpr uint16 CHARACTER_DATA_SIZE = 0x11b;        // Size: $6B00-$6C1A (283 bytes)
-    constexpr uint16 CHAR_OFFSET_NAME = 0x00;            // Name (6-bit encoded)
-    constexpr uint16 CHAR_OFFSET_STATS = 0x15;           // Ability scores
-    constexpr uint16 CHAR_OFFSET_HP = 0x119;             // Current HP (within character block)
-    constexpr uint16 CHAR_OFFSET_STATUS = 0x100;         // Status/conditions
-
     // VM decode limits
     constexpr uint16 MAX_OPERANDS = 16;
 
@@ -108,22 +84,17 @@ public:
     }
 
     // VM address layout
-    virtual uint16 getScriptVmStart() const { return ECLMemoryLayout::ECL_START_DEFAULT; }
-        virtual bool getVmBankRange(Goldbox::VmBankId /*bankId*/,
-            uint16 & /*firstAddr*/,
-            uint16 & /*lastAddr*/) const { return false; }
+    virtual uint16 getScriptVmStart() const = 0;
+    virtual bool getVmBankRange(Goldbox::VmBankId bankId, uint16 &firstAddr,
+        uint16 &lastAddr) const = 0;
 
-    // Flag storage
-    virtual uint16 getFlagBase() const { return ECLMemoryLayout::OFFSET_TRANSIENT_FLAGS; }
-    virtual uint16 getTransientFlagCount() const { return ECLMemoryLayout::TRANSIENT_FLAG_COUNT; }
-    virtual uint16 getPersistentFlagCount() const { return ECLMemoryLayout::PERSISTENT_FLAG_COUNT; }
+    // Script flags cleared when a script is loaded
+    virtual uint16 getFlagBase() const = 0;
+    virtual uint16 getTransientFlagCount() const = 0;
 
     // Character data (loaded by LOAD CHARACTER)
-    virtual uint16 getCharacterBase() const { return ECLMemoryLayout::OFFSET_CHARACTER_DATA; }
-    virtual uint16 getCharacterSize() const { return ECLMemoryLayout::CHARACTER_DATA_SIZE; }
-
-    // Scene/map state
-    virtual uint16 getSceneStateBase() const { return 0xC04B; }
+    virtual uint16 getCharacterBase() const = 0;
+    virtual uint16 getCharacterSize() const = 0;
 
     /**
      * Memory-region table used by opcode handler write routing.
@@ -176,12 +147,6 @@ public:
             SyscallHandler * /*syscalls*/) const {
         return false;
     }
-
-    // Specific character attribute offsets (relative to character base)
-    virtual uint16 getCharNameOffset() const { return ECLMemoryLayout::CHAR_OFFSET_NAME; }
-    virtual uint16 getCharStatBase() const { return ECLMemoryLayout::CHAR_OFFSET_STATS; }
-    virtual uint16 getCharHPOffset() const { return ECLMemoryLayout::CHAR_OFFSET_HP; }
-    virtual uint16 getCharStatusOffset() const { return ECLMemoryLayout::CHAR_OFFSET_STATUS; }
 
     // String encoding (Pool of Radiance uses 6-bit encoding for strings)
     virtual bool usesSixBitStringEncoding() const { return true; }

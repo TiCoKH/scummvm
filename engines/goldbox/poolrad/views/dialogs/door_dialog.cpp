@@ -22,7 +22,8 @@
 #include "goldbox/poolrad/views/dialogs/door_dialog.h"
 #include "goldbox/poolrad/views/dialogs/horizontal_menu.h"
 #include "goldbox/poolrad/data/poolrad_character.h"
-#include "goldbox/poolrad/data/poolrad_vm_layout.h"
+#include "goldbox/ecl/game_config.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/poolrad/poolrad.h"
 #include "goldbox/data/spells/spell.h"
 #include "goldbox/data/rules/rules_types.h"
@@ -47,7 +48,7 @@ static bool readRuntimeDoorPos(int &x, int &y, uint8 &wireDir) {
         return false;
 
     const Goldbox::VmGlobalLayout &globalLayout =
-        Data::getPoolradGlobalVmLayout();
+        Poolrad::g_engine->profile().gameConfig().getVmGlobalLayout();
     const uint16 xAddr = globalLayout.field(kVmGlobalFieldDungeonX).vmAddr;
     const uint16 yAddr = globalLayout.field(kVmGlobalFieldDungeonY).vmAddr;
     const uint16 dirAddr = globalLayout.field(kVmGlobalFieldDungeonDir).vmAddr;

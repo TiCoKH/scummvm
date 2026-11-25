@@ -96,6 +96,21 @@ private:
 
 static const uint8 kCampfirePicId = 29;
 
+// A VM bank's first address and number of cells.
+struct VmBankSpan {
+	uint16 first;
+	uint16 count;
+};
+
+static VmBankSpan vmBankSpan(const ECL::GameConfig &config, VmBankId bankId) {
+	uint16 first = 0;
+	uint16 last = 0;
+	if (!config.getVmBankRange(bankId, first, last))
+		error("The game has no VM bank %d", (int)bankId);
+	const VmBankSpan span = { first, (uint16)(last - first + 1) };
+	return span;
+}
+
 } // namespace
 
 PoolradEngine *g_engine;
@@ -140,8 +155,6 @@ void PoolradEngine::initGameDefaults() {
 
     // Mirror GAME_Init: zero all 4 VM banks.
     // VM constructor already zeroes flat memory, but be explicit for clarity.
-    // Bank ranges: GEO 0x4900-0x4CFF, DAT 0x6B00-0x6EFF,
-    //              HEAP 0x9700-0x98FF, ECL 0x9900-0xB6FF.
 
     // Default position: x=15, y=1, dir=WEST(2)
     mem.write8(layout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr, 15);
@@ -175,8 +188,9 @@ void PoolradEngine::initGameDefaults() {
     mem.write8(layout.vmGlobalField(kVmGlobalFieldColorFlagFloor).vmAddr, 219);
     mem.write8(layout.vmGlobalField(kVmGlobalFieldColorFlagHorizon).vmAddr, 232);
 
-    // WORD_ECL_PC = 0x9900 (script start, matches original)
-    mem.write16LE(layout.runtimeField(ECL::kEclRuntimePc), 0x9900);
+    // WORD_ECL_PC: the script start
+    mem.write16LE(layout.runtimeField(ECL::kEclRuntimePc),
+        profile().gameConfig().getScriptVmStart());
 
     // Legacy shared state mirrors
     _legacySharedState.byteGameState = GS_START_MENU;
@@ -277,9 +291,12 @@ void PoolradEngine::loadEnglishScripts() {
 
 bool PoolradEngine::translateScriptString(uint16 tagAddr, Common::String &text) {
 	PoolradEngine *engine = Poolrad::g_engine;
-	if (!engine || !engine->_eclVm || tagAddr < 0x9900)
+	if (!engine || !engine->_eclVm)
 		return false;
-	const uint32 key = ((uint32)engine->_eclVm->getScriptId() << 16) | (uint16)(tagAddr - 0x9900);
+	const uint16 scriptStart = engine->profile().gameConfig().getScriptVmStart();
+	if (tagAddr < scriptStart)
+		return false;
+	const uint32 key = ((uint32)engine->_eclVm->getScriptId() << 16) | (uint16)(tagAddr - scriptStart);
 	if (!engine->_englishScripts.contains(key))
 		return false;
 	text = engine->_englishScripts.getVal(key);
@@ -737,13 +754,17 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 		out.writeByte(3);
 
 	// SaveLoad: zone0 settings := monsterPics * 2 + portraitsOn.
-	mem->write8(0x49FF, (uint8)((_monsterPics ? 2 : 0) | (_portraitsOn ? 1 : 0)));
+	mem->write8(profile().gameConfig().getVmLayout().field(kVmFieldOptionBits).vmAddr,
+		(uint8)((_monsterPics ? 2 : 0) | (_portraitsOn ? 1 : 0)));
 
-	writeVmBlockWord(0x4900, 0x0400); // VMBANK0_WORLD_STATE (0x0400 words = 0x0800 bytes)
-	writeVmBlockWord(0x6B00, 0x0400); // VMBANK1_PARTY_STATE (0x0400 words = 0x0800 bytes)
-	writeVmBlockWord(0x9700, 0x0200); // VMBANK2_COMBAT_STATE (0x0200 words = 0x0400 bytes)
-	// VMBANK3_ECL_SCRIPT (byte-addressed): 0x1E00 bytes, PC-98 0x2668.
-	writeVmBlockByte(0x9900, files.eclSize);
+	const VmBankSpan world = vmBankSpan(profile().gameConfig(), kVmBankWorld);
+	const VmBankSpan dat = vmBankSpan(profile().gameConfig(), kVmBankDat);
+	const VmBankSpan heap = vmBankSpan(profile().gameConfig(), kVmBankHeap);
+	writeVmBlockWord(world.first, world.count);
+	writeVmBlockWord(dat.first, dat.count);
+	writeVmBlockWord(heap.first, heap.count);
+	// The script bank is byte-addressed: 0x1E00 bytes, PC-98 0x2668.
+	writeVmBlockByte(profile().gameConfig().getScriptVmStart(), files.eclSize);
 
 	::Goldbox::RuntimeMapSnapshot snapshot;
 	if (!captureRuntimeMapSnapshot(snapshot)) {
@@ -912,11 +933,14 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	// VMBANK0-2 are word-addressed in the original: each logical VM address
 	// is a word in the file, of which flat memory keeps the low byte (matching
 	// VM_ReadVar / VM_ReadMemory). VMBANK3 (ECL script) is byte-addressed.
+	const VmBankSpan world = vmBankSpan(profile().gameConfig(), kVmBankWorld);
+	const VmBankSpan dat = vmBankSpan(profile().gameConfig(), kVmBankDat);
+	const VmBankSpan heap = vmBankSpan(profile().gameConfig(), kVmBankHeap);
 	const LegacyBank kLegacyBanks[] = {
-		{ 0x4900, 0x0400, true },  // VMBANK0_WORLD_STATE
-		{ 0x6B00, 0x0400, true },  // VMBANK1_PARTY_STATE
-		{ 0x9700, 0x0200, true },  // VMBANK2_COMBAT_STATE
-		{ 0x9900, files.eclSize, false }  // VMBANK3_ECL_SCRIPT (PC-98 0x2668)
+		{ world.first, world.count, true },
+		{ dat.first, dat.count, true },
+		{ heap.first, heap.count, true },
+		{ profile().gameConfig().getScriptVmStart(), files.eclSize, false }
 	};
 	static const uint kLegacyBankCount = ARRAYSIZE(kLegacyBanks);
 	Common::Array<uint8> bankData[kLegacyBankCount];
@@ -1100,8 +1124,7 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	// Everything parsed: commit to VM memory and the party.
 	// -------------------------------------------------------------------------
 	// A DOS or Amiga save fills only 0x1E00 bytes of the PC-98 buffer.
-	for (uint16 i = 0; i < PoolradMemoryLayout::eclScriptSize(); ++i)
-		mem->write8(static_cast<uint16>(0x9900 + i), 0);
+	mem->clearScript();
 	for (uint b = 0; b < kLegacyBankCount; ++b) {
 		mem->loadBytes(kLegacyBanks[b].vmAddr, Common::Span<const uint8>(
 			bankData[b].data(), bankData[b].size()));
@@ -1109,7 +1132,8 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 
 	// SaveLoad: monsterPics := settings div 2, portraitsOn := settings and 1.
 	{
-		const uint8 settings = mem->read8(0x49FF);
+		const uint8 settings = mem->read8(
+			profile().gameConfig().getVmLayout().field(kVmFieldOptionBits).vmAddr);
 		_monsterPics = (settings >> 1) != 0;
 		_portraitsOn = (settings & 1) != 0;
 	}
@@ -1157,30 +1181,6 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	const bool loadIntoRuntime =
 		(static_cast<GameState>(byteGameState) != GS_START_MENU);
 
-	// Debug: dump key addresses after VM bank restore to verify save data integrity.
-	{
-		const uint8 val4AC5 = mem->read8(0x4AC5);
-		const uint16 val4AC5_w = mem->read16LE(0x4AC5);
-		const uint8 val4A17 = mem->read8(0x4A17);
-		const uint16 val4A17_w = mem->read16LE(0x4A17);
-		debug(1, "PoolradEngine::loadGameSlotX86 POST-RESTORE: "
-			"mem[0x4AC5]=0x%02X (word=0x%04X) mem[0x4A17]=0x%02X (word=0x%04X)",
-			(unsigned)val4AC5, (unsigned)val4AC5_w,
-			(unsigned)val4A17, (unsigned)val4A17_w);
-		// Dump a few bytes around 0x4AC5 for context.
-		debug(1, "PoolradEngine::loadGameSlotX86 DUMP 0x4AC0-0x4ACF: "
-			"%02X %02X %02X %02X %02X %02X %02X %02X "
-			"%02X %02X %02X %02X %02X %02X %02X %02X",
-			(unsigned)mem->read8(0x4AC0), (unsigned)mem->read8(0x4AC1),
-			(unsigned)mem->read8(0x4AC2), (unsigned)mem->read8(0x4AC3),
-			(unsigned)mem->read8(0x4AC4), (unsigned)mem->read8(0x4AC5),
-			(unsigned)mem->read8(0x4AC6), (unsigned)mem->read8(0x4AC7),
-			(unsigned)mem->read8(0x4AC8), (unsigned)mem->read8(0x4AC9),
-			(unsigned)mem->read8(0x4ACA), (unsigned)mem->read8(0x4ACB),
-			(unsigned)mem->read8(0x4ACC), (unsigned)mem->read8(0x4ACD),
-			(unsigned)mem->read8(0x4ACE), (unsigned)mem->read8(0x4ACF));
-	}
-
 	if (loadIntoRuntime) {
 		// Non-GS_START_MENU: BOOL_GAME_LOADED=true path.
 		restoreLoadedMapResources(savedMapId, vmMapType);
@@ -1197,9 +1197,8 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		Goldbox::Data::DaxBlock *eclBlock =
 			getDaxManager().getEcl().getBlockById(mapId);
 		if (eclBlock && eclBlock->_data.size() > 2 && _eclVm) {
-			// Original zeroes VMBANK3 (0x1E00 bytes, PC-98 0x2668) before loading.
-			for (uint16 i = 0; i < PoolradMemoryLayout::eclScriptSize(); ++i)
-				mem->write8(static_cast<uint16>(0x9900 + i), 0);
+			// Original zeroes VMBANK3 before loading.
+			mem->clearScript();
 			// ECL_LoadBlock skips first 2 bytes (size header) then copies
 			// into VMBANK3. loadProgram handles the full sequence.
 			Common::Span<const uint8> eclData(
@@ -1291,13 +1290,13 @@ void PoolradEngine::restoreLoadedMapResources(uint8 eclId,
 			_eclHost->loadGeoBlock(
 				mem->read8(layout.vmField(kVmFieldGeoBlockId).vmAddr));
 
-			static const uint16 kGeoSavedWallBlockBase = 0x4AF9;
-			static const uint16 kGeoSavedWallSlotBase  = 0x4AFC;
+			const uint16 wallBlocks = layout.vmField(kVmFieldSavedWallBlocks).vmAddr;
+			const uint16 wallSlots = layout.vmField(kVmFieldSavedWallSlots).vmAddr;
 			for (uint8 wallSlot = 1; wallSlot <= 3; ++wallSlot) {
 				const int16 blockId = static_cast<int16>(static_cast<int8>(mem->read8(
-					static_cast<uint16>(kGeoSavedWallBlockBase + wallSlot))));
+					static_cast<uint16>(wallBlocks + wallSlot - 1))));
 				const uint8 setSlot = mem->read8(
-					static_cast<uint16>(kGeoSavedWallSlotBase + wallSlot));
+					static_cast<uint16>(wallSlots + wallSlot - 1));
 				if (blockId >= 0)
 					_eclHost->loadWallSet(static_cast<uint8>(blockId & 0xFF), setSlot);
 			}
@@ -2161,7 +2160,7 @@ void PoolradEngine::dispatchPlayerCommand() {
 		mem.write8(moveDirAddr, moveCardinal);
 
 		// Save the pre-move position to SavedMapX/SavedMapY. Scripts use
-		// SAVE(0x49F0, 0xC04B) to restore the pre-move position.
+		// SAVE(SavedMapX, DungeonX) to restore the pre-move position.
 		mem.write8(layout.vmField(kVmFieldSavedMapX).vmAddr,
 			mem.read8(moveXAddr));
 		mem.write8(layout.vmField(kVmFieldSavedMapY).vmAddr,

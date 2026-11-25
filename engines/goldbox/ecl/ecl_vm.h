@@ -93,7 +93,7 @@ public:
     /**
      * Run script starting at an arbitrary bytecode address (original ENGINE_Execute behavior).
      * Synchronous: all syscalls block internally until resolved.
-     * @param scriptPc Bytecode PC in VM address space (e.g. 0x9900+offset)
+     * @param scriptPc Bytecode PC in VM address space
      * @param maxSteps Watchdog limit
      * @return Result code
      */
