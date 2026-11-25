@@ -107,6 +107,12 @@ public:
      */
     Common::String dumpRegion(uint16 startAddr, uint16 length) const;
 
+    /** Whether the address lies in the byte-addressed script bank. */
+    bool isScriptAddr(uint16 addr) const {
+        return addr >= _scriptBankStart && addr < _scriptBankEnd;
+    }
+    /** Zero the whole script bank. */
+    void clearScript();
     /** Exclusive end of the loaded script; inline operands must not cross it. */
     uint32 scriptEnd() const { return _scriptEnd; }
     /** Set the loaded script's end, clamped to the script bank. */
@@ -116,6 +122,7 @@ public:
 
 private:
     VmFlatMemory _memory;
+    uint16 _scriptBankStart = 0;
     uint32 _scriptBankEnd = MEMORY_SIZE;
     uint32 _scriptEnd = MEMORY_SIZE;
 };

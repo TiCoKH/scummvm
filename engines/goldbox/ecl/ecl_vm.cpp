@@ -33,11 +33,6 @@
  *                   - lo/hi = 16-bit LE target address
  * [After header]: Bytecode stream with opcodes and operands
  *
- * Memory Layout (Pool of Radiance):
- * ---------------------------------
- * MemStart = 0x9900
- * MemBase = 0x10000 - 0x9900 = 0x6700
- *
  * String Compression (6-bit):
  * ---------------------------
  * Pattern: 0x80 <length> <compressed_data>
@@ -117,8 +112,7 @@ static uint16 skipEncodedOperandsFromMemory(const AddressSpace &memory,
 
 EclVM::EclVM(GameConfig *config, SyscallHandler *syscalls)
     : _config(config), _syscalls(syscalls), _memory(config),
-            _pc(config ? config->getScriptVmStart()
-                    : ECLMemoryLayout::ECL_START_DEFAULT),
+            _pc(config ? config->getScriptVmStart() : 0),
             _scriptId(0xFF), _opStartPc(0), _nextInsnPc(0), _resumePc(0) {
     memset(_opValues, 0, sizeof(_opValues));
     memset(_opTypes, 0, sizeof(_opTypes));
@@ -131,8 +125,7 @@ EclVM::~EclVM() {
 }
 
 DecodeStatus EclVM::loadProgram(Common::Span<const uint8> program, uint8 scriptId) {
-    const uint16 scriptVmStart = _config ? _config->getScriptVmStart()
-            : ECLMemoryLayout::ECL_START_DEFAULT;
+    const uint16 scriptVmStart = _config ? _config->getScriptVmStart() : 0;
     // if we like replicate original behavior, sholud need 'Loading...Please Wait' promptMessage() display from here
     _scriptId = scriptId;
     _pc = scriptVmStart;

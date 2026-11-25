@@ -88,6 +88,10 @@ EclLayoutAccess getOpcodeLayout() {
     return EclLayoutAccess(*g_vmLayout, *g_vmGlobalLayout, *g_runtimeLayout);
 }
 
+uint16 getOpcodeCharacterBase() {
+    return g_characterBase;
+}
+
 static uint16 getCharacterBlockBase(uint8 index) {
     return static_cast<uint16>(g_characterBase + index * g_characterSize);
 }
@@ -387,8 +391,8 @@ static int handle_0x08_RANDOM(EclVM &vm, AddressSpace &mem,
     return VM_OK;
 }
 
-// Bank cell width for a VM destination address: region 3 (ECL script bank,
-// 0x9900+) is byte-addressed; all other word banks store one char per word
+// Bank cell width for a VM destination address: region 3 (ECL script bank)
+// is byte-addressed; all other word banks store one char per word
 // cell. INPUT STRING / WriteGbvmString routing depends on this.
 static uint8 vmCellWidthForAddr(EclVM &vm, uint16 addr) {
     return (vm.getMemoryRegion(addr) == 3) ? 1 : 2;
@@ -441,10 +445,10 @@ static int handle_0x10_INPUT_STRING(EclVM &vm, AddressSpace &mem,
 
     // Synchronous fallback: write through the bank-aware VM string writer
     // (NOT a flat byte memcpy). Cell width follows the destination bank, the
-    // length cap honors the $6B00 character-name 15-char limit, and empty
+    // length cap honors the character-name 15-char limit, and empty
     // input becomes a single space.
     const Common::String result = syscalls->inputString(maxLength);
-    const uint8 cap = (addr == kCharacterNameVmAddr)
+    const uint8 cap = (addr == g_characterBase)
         ? kCharacterNameMaxLength : kInputStringMaxLength;
     writeVmString(mem, addr, result, vmCellWidthForAddr(vm, addr), cap);
     return VM_OK;

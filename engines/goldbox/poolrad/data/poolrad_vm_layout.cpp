@@ -52,7 +52,7 @@ static const uint16 kPoolradWorldLastScriptFlagVmAddr =
 //   - System bank first VM word address: 0xC04B
 //   - Equivalent from bank base:          offset = (vmAddr - 0xC04B) * 2
 
-static const char *kPoolradVmFieldNames[Goldbox::kVmFieldCount] = {
+static const char *kPoolradVmFieldNames[] = {
 	"WildernessX",
 	"WildernessY",
 	"GeoBlockId",
@@ -76,10 +76,12 @@ static const char *kPoolradVmFieldNames[Goldbox::kVmFieldCount] = {
 	"SkyColor",
 	"CeilingColor",
 	"OptionBits",
-	"ScriptFlagAA2",
-	"ScriptFlagAB3"
+	"LandHealed",
+	"YarashMission",
+	"SavedWallBlocks",
+	"SavedWallSlots"
 };
-static const char *kPoolradVmGlobalFieldNames[Goldbox::kVmGlobalFieldCount] = {
+static const char *kPoolradVmGlobalFieldNames[] = {
 	"SelectedPcIndex",
 	"CombatResult",
 	"CombatantCount",
@@ -100,14 +102,19 @@ static const char *kPoolradVmGlobalFieldNames[Goldbox::kVmGlobalFieldCount] = {
 	"MonsterThac0Bonus",
 	"PartyThac0DmgBonus",
 	"PartyMoveModifier",
+	"GeoEventId",
 	"DungeonX",
 	"DungeonY",
 	"DungeonDir",
 	"MapWallType",
 	"MapSquareInfo",
+	"ColorFlagHorizon",
+	"ColorFlagFloor",
 	"MonsterDistanceReq",
 	"MonsterDistance",
-	"ShopFlag"
+	"ShopFlag",
+	"TrainingClasses",
+	"ArenaMirror"
 };
 
 static_assert(sizeof(kPoolradVmFieldNames) / sizeof(kPoolradVmFieldNames[0]) ==
@@ -176,6 +183,8 @@ Goldbox::VmFieldLocation PoolradVmLayout::field(Goldbox::VmFieldId fieldId) cons
 	case kVmFieldLandHealed:                   return {kVmBankWorld, 0x4AA2}; // @ +0x344
 	// Mission progress; above 0xFD once Yarash is beaten.
 	case kVmFieldYarashMission:                return {kVmBankWorld, 0x4AB3}; // @ +0x366
+	case kVmFieldSavedWallBlocks:              return {kVmBankWorld, 0x4AFA}; // @ +0x3F4
+	case kVmFieldSavedWallSlots:               return {kVmBankWorld, 0x4AFD}; // @ +0x3FA
 	default:
 		return Goldbox::VmLayout::invalidLocation();
 	}

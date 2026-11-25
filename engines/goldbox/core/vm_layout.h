@@ -53,6 +53,8 @@ enum VmFieldId {
 	kVmFieldOptionBits,
 	kVmFieldLandHealed,
 	kVmFieldYarashMission,
+	kVmFieldSavedWallBlocks, ///< First of three, one per wall set
+	kVmFieldSavedWallSlots,  ///< First of three, one per wall set
 	kVmFieldCount
 };
 

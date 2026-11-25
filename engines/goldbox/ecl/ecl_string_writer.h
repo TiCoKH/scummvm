@@ -41,13 +41,10 @@ namespace ECL {
 static const uint8 kInputStringMaxLength = 40;
 
 /**
- * Character-name storage limit for the $6B00 DAT-bank name cell
- * (original WriteGbvmString truncates a name written to $6B00 to 15 chars).
+ * Character-name storage limit (the original WriteGbvmString truncates a
+ * string written to the start of the character block to 15 chars).
  */
 static const uint8 kCharacterNameMaxLength = 15;
-
-/** VM address of the current-character name cell in the DAT bank. */
-static const uint16 kCharacterNameVmAddr = 0x6B00;
 
 /**
  * Parsed result of validating numeric input against InputUint16 semantics.

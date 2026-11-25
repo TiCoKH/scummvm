@@ -27,6 +27,7 @@
 #include "common/path.h"
 #include "goldbox/core/coords.h"
 #include "goldbox/engine.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/poolrad/poolrad.h"
 #include "goldbox/gfx/surface.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
@@ -77,12 +78,7 @@
 namespace {
 
 static const uint8 kMonsterSlotStart = Goldbox::Gfx::SLOT_DYNAMIC_START;
-// Legacy x86/m68k naming parity:
-// - PTR_GEO_BUFF receives static GEO map planes (NE/SW/events/doors).
-// - VM bank0 (0x4900 base) stores GEO-related metadata/state fields.
-// These are related concepts but not guaranteed to be byte-identical streams.
 static const uint16 kStaticMapPayloadSize = 0x0400;
-static const uint16 kVmBank0GeoMetadataOffset = 0x4900;
 
 static const int kPicture3DAreaCharX = 3;
 static const int kPicture3DAreaCharY = 3;
@@ -1330,9 +1326,9 @@ VmResult PoolradEngineHostImpl::beginInputStringAsync(uint16 resultAddr,
     if (!focused)
         return VM_ERROR;
 
-    // The $6B00 character-name cell caps at 15 characters; a general INPUT
+    // The character-name cell caps at 15 characters; a general INPUT
     // STRING caps at 40. The dialog accepts up to the same limit.
-    uint8 cap = (resultAddr == ECL::kCharacterNameVmAddr)
+    uint8 cap = (resultAddr == ECL::getOpcodeCharacterBase())
         ? ECL::kCharacterNameMaxLength : ECL::kInputStringMaxLength;
     if (maxLength != 0 && maxLength < cap)
         cap = maxLength;
@@ -2766,15 +2762,11 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
                 if (delivered.tag == ECL::Completion::kPayloadNumber)
                     _writeVmValue(resultAddr, delivered.number);
             } else if (kind == kInputString) {
-                // Bank-aware VM string writer: cell width from the destination
-                // bank. The Poolrad ECL script bank (0x9900 on, 0x1E00 bytes,
-                // PC-98 0x2668) is byte-addressed; world/dat/heap word banks
-                // use 2-byte cells.
-                // Empty input -> single space; $6B00 name capped at 15 chars.
-                const bool eclBank = (resultAddr >= 0x9900
-                    && resultAddr < 0x9900 + PoolradMemoryLayout::eclScriptSize());
-                const uint8 width = eclBank ? 1 : 2;
-                const uint8 cap = (resultAddr == ECL::kCharacterNameVmAddr)
+                // The script bank is byte-addressed; the other banks use
+                // 2-byte cells.
+                // Empty input -> single space; the name capped at 15 chars.
+                const uint8 width = _memory->isScriptAddr(resultAddr) ? 1 : 2;
+                const uint8 cap = (resultAddr == ECL::getOpcodeCharacterBase())
                     ? ECL::kCharacterNameMaxLength : ECL::kInputStringMaxLength;
                 ECL::writeVmString(*_memory, resultAddr, typed, width, cap);
             }
@@ -3121,11 +3113,14 @@ VmResult PoolradEngineHostImpl::loadScript(uint8 scriptID) {
     // discarded as out-of-generation rather than applied to the new script.
     _pendingOps.bumpGeneration();
 
-    // Zero VMBANK3 (0x1E00 bytes at 0x9900, PC-98 0x2668) before loading
-    // new script.
-    const uint16 bufferSize = PoolradMemoryLayout::eclScriptSize();
-    for (uint16 i = 0; i < bufferSize; ++i)
-        _memory->write8(static_cast<uint16>(0x9900 + i), 0);
+    // Zero the script bank before loading the new script.
+    _memory->clearScript();
+    uint16 scriptStart = 0;
+    uint16 scriptLast = 0;
+    if (!_engine->profile().gameConfig().getVmBankRange(kVmBankEcl,
+            scriptStart, scriptLast))
+        return VmResult::VM_ERROR;
+    const uint32 bufferSize = scriptLast - scriptStart + 1;
 
     // ECL_LoadBlock skips first 2 bytes (size header) then copies into VMBANK3.
     const uint32 dataSize = eclBlock->_data.size() - 2;
@@ -3133,9 +3128,9 @@ VmResult PoolradEngineHostImpl::loadScript(uint8 scriptID) {
         warning("ECL block %u is %u bytes, longer than the %u byte script buffer",
             (unsigned)scriptID, (unsigned)dataSize, (unsigned)bufferSize);
     const uint32 copySize = MIN<uint32>(dataSize, bufferSize);
-    _memory->loadBytes(0x9900,
+    _memory->loadBytes(scriptStart,
         Common::Span<const uint8>(eclBlock->_data.data() + 2, copySize));
-    _memory->setScriptEnd(0x9900 + copySize);
+    _memory->setScriptEnd(scriptStart + copySize);
 
     debug(2, "PoolradEngineHostImpl::loadScript: loaded ECL block %u (%u bytes)",
         (unsigned)scriptID, (unsigned)copySize);

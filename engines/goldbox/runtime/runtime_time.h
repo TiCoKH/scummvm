@@ -68,9 +68,6 @@ static const uint16 kTimeFieldLimits[kTimeFieldCount] = {
  * Array of 7 VM byte addresses for the clock fields, in order:
  * [units, minuteOnes, minuteTens, hour, day, month, yearLo].
  *
- * For Poolrad these are:
- *   { 0x49C5, 0x49C7, 0x49C8, 0x49C9, 0x49CA, 0x49CB, 0x49CC }
- *
  * Despite the original using word-sized storage, the ScummVM flat memory
  * model stores these as byte values (read8/write8). The values never exceed
  * 255 in practice.

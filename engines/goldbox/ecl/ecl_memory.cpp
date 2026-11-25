@@ -29,31 +29,6 @@ namespace ECL {
 
 namespace {
 
-static const uint16 kWorldFirstVmAddr = 0x4900;
-static const uint16 kWorldLastVmAddr = 0x4CFF;
-
-static const uint16 kDatFirstVmAddr = 0x6B00;
-static const uint16 kDatLastVmAddr = 0x6EFF;
-
-static const uint16 kHeapFirstVmAddr = 0x9700;
-static const uint16 kHeapLastVmAddr = 0x98FF;
-
-static const uint16 kEclFirstVmAddr = 0x9900;
-static const uint16 kEclLastVmAddr = 0xB6FF;
-
-struct DefaultBankRange {
-    VmBankId _bankId;
-    uint16 _firstAddr;
-    uint16 _lastAddr;
-};
-
-static const DefaultBankRange kDefaultBankRanges[] = {
-    {kVmBankWorld, kWorldFirstVmAddr, kWorldLastVmAddr},
-    {kVmBankDat, kDatFirstVmAddr, kDatLastVmAddr},
-    {kVmBankHeap, kHeapFirstVmAddr, kHeapLastVmAddr},
-    {kVmBankEcl, kEclFirstVmAddr, kEclLastVmAddr}
-};
-
 static const char *vmBankName(VmBankId bankId) {
     switch (bankId) {
     case kVmBankWorld:
@@ -74,15 +49,9 @@ static const char *vmBankName(VmBankId bankId) {
 } // namespace
 
 AddressSpace::AddressSpace(const GameConfig *config) {
-    if (!config) {
-        for (uint i = 0; i < ARRAYSIZE(kDefaultBankRanges); ++i) {
-            const DefaultBankRange &range = kDefaultBankRanges[i];
-            _memory.setDebugRange(range._bankId, range._firstAddr,
-                range._lastAddr);
-        }
-        // System bank is the fallback for addresses outside other ranges.
+    // Without a config everything is one untyped range.
+    if (!config)
         return;
-    }
 
     for (int i = 0; i < kVmBankCount; ++i) {
         const VmBankId bankId = static_cast<VmBankId>(i);
@@ -100,10 +69,17 @@ AddressSpace::AddressSpace(const GameConfig *config) {
         }
 
         _memory.setDebugRange(bankId, firstAddr, lastAddr);
-        if (bankId == kVmBankEcl)
+        if (bankId == kVmBankEcl) {
+            _scriptBankStart = firstAddr;
             _scriptBankEnd = static_cast<uint32>(lastAddr) + 1;
+        }
     }
     _scriptEnd = _scriptBankEnd;
+}
+
+void AddressSpace::clearScript() {
+    for (uint32 addr = _scriptBankStart; addr < _scriptBankEnd; ++addr)
+        _memory.writeByte(static_cast<uint16>(addr), 0);
 }
 
 void AddressSpace::setScriptEnd(uint32 end) {

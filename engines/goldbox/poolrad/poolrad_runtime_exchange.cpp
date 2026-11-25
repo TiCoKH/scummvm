@@ -23,7 +23,8 @@
 
 #include "goldbox/core/coords.h"
 #include "goldbox/ecl/runtime_layout.h"
-#include "goldbox/poolrad/data/poolrad_vm_layout.h"
+#include "goldbox/ecl/game_config.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/poolrad/location_context.h"
 #include "goldbox/poolrad/poolrad.h"
 #include "goldbox/poolrad/views/in_game_view.h"
@@ -47,11 +48,11 @@ bool PoolradRuntimeExchange::captureMapSnapshot(
 	if (!mem)
 		return false;
 
-	const Goldbox::VmLayout &vmLayout = Data::getPoolradVmLayout();
+	const Goldbox::VmLayout &vmLayout = _engine->profile().gameConfig().getVmLayout();
 	const Goldbox::VmGlobalLayout &globalLayout =
-		Data::getPoolradGlobalVmLayout();
+		_engine->profile().gameConfig().getVmGlobalLayout();
 	const ECL::EclRuntimeLayout &runtimeLayout =
-		Data::getPoolradEclRuntimeLayout();
+		_engine->profile().gameConfig().getEclRuntimeLayout();
 
 	out.valid = true;
 	out.gameState = _engine->getGameState();
