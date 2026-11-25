@@ -21,7 +21,7 @@
 
 #include "goldbox/poolrad/views/dialogs/in_game_menu_dialog.h"
 #include "goldbox/poolrad/views/dialogs/horizontal_menu.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/events.h"
 #include "goldbox/vm_interface.h"
 

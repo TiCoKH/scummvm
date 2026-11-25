@@ -90,7 +90,7 @@ public:
     };
 
     /**
-     * @param engine Reference to main GoldBox engine (must be PoolradEngine)
+     * @param engine Reference to main GoldBox engine (must be ClassicEngine)
      * @param memory Reference to ECL virtual memory for reading/writing results
      */
     PoolradEngineHostImpl(::Goldbox::Engine *engine, ECL::AddressSpace *memory);

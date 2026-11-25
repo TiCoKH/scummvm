@@ -24,7 +24,7 @@
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/ecl/game_config.h"
 #include "goldbox/game_profile.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/data/spells/spell.h"
 #include "goldbox/data/rules/rules_types.h"
 #include "goldbox/runtime/runtime_geo.h"

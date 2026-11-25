@@ -23,7 +23,7 @@
 #include "common/fs.h"
 #include "common/path.h"
 #include "goldbox/events.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/poolrad/views/dialogs/load_save_dialog.h"
 #include "goldbox/poolrad/data/legacy_save_utils.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
@@ -371,7 +371,7 @@ void LoadSaveDialog::runSlot(int slotIndex, Common::KeyCode keyCode) {
 	const Common::String targetViewName = _parent ? _parent->getName() : Common::String();
 	MenuResultMessage result(getName(), true, keyCode, slotIndex);
 
-	Poolrad::PoolradEngine *engine = Poolrad::g_engine;
+	Goldbox::Classic::ClassicEngine *engine = Poolrad::g_engine;
 	if (!engine) {
 		setStatusText(VmInterface::getString((_mode == kModeSave) ?
 			"loadsave.savenoengine" : "loadsave.loadnoengine"));

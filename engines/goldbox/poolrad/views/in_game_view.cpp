@@ -35,7 +35,7 @@
 #include "goldbox/poolrad/views/dialogs/temple_dialog.h"
 #include "goldbox/poolrad/views/dialogs/treasure_dialog.h"
 #include "goldbox/poolrad/views/in_game_view.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/poolrad/spell_preparation.h"
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/ecl/game_config.h"
@@ -1238,7 +1238,7 @@ void InGameView::exitShop() {
 	// location context, so the map state follows the location kind.
 	if (g_engine) {
 		g_engine->setGameState(
-			PoolradEngine::mapStateForLocation(g_engine->getLocationContext()));
+			ClassicEngine::mapStateForLocation(g_engine->getLocationContext()));
 		if (g_events) {
 			g_events->postEclStateMessage(EclVmMessage::ST_INGAME_MENU_VISIBLE,
 				1, EclVmMessage::VT_UINT8);

@@ -23,7 +23,7 @@
 #include "goldbox/data/daxblock.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/pic.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {

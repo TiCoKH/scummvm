@@ -121,7 +121,7 @@ void InGameMainScreenDialog::drawWildernessAreaBlock(Surface &s,
 	ensureWildernessTilesLoaded();
 
 	WildernessMap::AtlasGridReader grid(
-		::Goldbox::Poolrad::g_engine->getWildernessAtlas());
+		static_cast<PoolradEngine *>(Poolrad::g_engine)->getWildernessAtlas());
 	VmAreaReader area;
 	const WildernessMap::Window window =
 		WildernessMap::buildWindow(originAtlasX, originAtlasY, grid, area);

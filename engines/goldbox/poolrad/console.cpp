@@ -20,7 +20,7 @@
  */
 
 #include "goldbox/poolrad/console.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 
 #include "common/str.h"
 #include "common/file.h"

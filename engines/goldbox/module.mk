@@ -94,6 +94,7 @@ MODULE_OBJS = \
 	gfx/combat_renderer.o \
 	gfx/surface.o \
 	gfx/game_text.o \
+	classic/classic_engine.o \
 	combat/combat_globals.o \
 	combat/combat_context.o \
 	combat/combat_damage.o \
