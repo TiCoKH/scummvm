@@ -20,7 +20,7 @@
  */
 
 #include "goldbox/vm_interface.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/poolrad/training_rules.h"
@@ -370,7 +370,7 @@ void MainmenuView::handleMenuResult(const MenuResultMessage &result) {
 
     setActiveSubView(nullptr);
 
-    Poolrad::PoolradEngine *engine = Poolrad::g_engine;
+    Goldbox::Classic::ClassicEngine *engine = Poolrad::g_engine;
     if (!engine) {
         redraw();
         return;
@@ -407,7 +407,7 @@ void MainmenuView::setActiveSubView(Dialogs::Dialog *dlg) {
 }
 
 void MainmenuView::requestQuit() {
-    Poolrad::PoolradEngine *engine = Poolrad::g_engine;
+    Goldbox::Classic::ClassicEngine *engine = Poolrad::g_engine;
     if (!engine)
         return;
     engine->quitGame();
@@ -481,7 +481,7 @@ void MainmenuView::startTraining() {
     Goldbox::Data::ADnDCharacter *pc =
         dynamic_cast<Goldbox::Data::ADnDCharacter *>(
             VmInterface::getSelectedCharacter());
-    Poolrad::PoolradEngine *engine = Poolrad::g_engine;
+    Goldbox::Classic::ClassicEngine *engine = Poolrad::g_engine;
     if (!pc || !engine)
         return;
 

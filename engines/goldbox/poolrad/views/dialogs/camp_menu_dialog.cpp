@@ -29,7 +29,7 @@
 #include "goldbox/poolrad/views/dialogs/spell_book_dialog.h"
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/ecl/poolrad_engine_host_impl.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/poolrad/training_rules.h"
 #include "goldbox/gfx/pic.h"
 #include "goldbox/gfx/picture_display_cache.h"

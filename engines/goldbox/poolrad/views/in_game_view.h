@@ -56,7 +56,7 @@ class SpellBookDialog;
  * drawing.
  *
  * Architecture guardrails:
- *  - EclVM is owned by PoolradEngine/orchestrator, NOT by this view.
+ *  - EclVM is owned by ClassicEngine, NOT by this view.
  *  - GameState remains authoritative; view only adjusts presentation.
  *  - Mode switch is idempotent: re-entering the same mode must not reload
  *    assets or reset transient UI unnecessarily.
@@ -74,7 +74,7 @@ class SpellBookDialog;
  */
 class InGameView : public View {
 public:
-	/** Commands consumed by PoolradEngine legacy map-loop orchestrator. */
+	/** Commands consumed by the ClassicEngine map loop. */
 	enum InGameCommand {
 		kCmdNone = 0,
 		kCmdMove,

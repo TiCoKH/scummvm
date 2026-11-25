@@ -25,7 +25,7 @@
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/poolrad/views/title_view.h"
 #include "goldbox/poolrad/views/credits_view.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 
 namespace Goldbox {
 namespace Poolrad {
