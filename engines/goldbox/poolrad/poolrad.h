@@ -24,12 +24,17 @@
 
 #include "common/hashmap.h"
 #include "goldbox/classic/classic_engine.h"
+#include "goldbox/poolrad/overland_map.h"
 #include "goldbox/poolrad/poolrad_profile.h"
 #include "goldbox/poolrad/wilderness_atlas.h"
 #include "goldbox/poolrad/wilderness_travel.h"
 
 namespace Goldbox {
 namespace Poolrad {
+
+namespace Views {
+struct Views;
+}
 
 /** Pool of Radiance: tile wilderness, PC-98 text, its files and saves. */
 class PoolradEngine : public Classic::ClassicEngine {
@@ -44,7 +49,14 @@ public:
 		Common::Path &savePath, Common::String &errorMessage) override;
 	bool loadGameSlotX86(char slotLetter, Common::String &errorMessage) override;
 
-	const WildernessAtlas &getWildernessAtlas() const { return _wildernessAtlas; }
+	bool isSaveSlotUsed(char slotLetter) const override;
+	Common::String saveFileName(char slotLetter) const override;
+	Common::String rosterListFile() const override;
+	::Goldbox::Data::ADnDCharacter *loadRosterCharacter(const Common::Path &savePath,
+		const Common::String &base, Common::String &errorMessage) override;
+	bool saveNewCharacter(::Goldbox::Data::ADnDCharacter *character,
+		const Common::Path &savePath) override;
+	void drawOverland(Surface &s, uint8 mapType, const TilePos &pos) override;
 
 	/**
 	 * Native (ScummVM) save/load serializer override. Drives the
@@ -64,6 +76,21 @@ public:
 	 */
 	Common::Error loadGameStream(Common::SeekableReadStream *stream) override;
 
+	/**
+	 * Native save is only offered at a stable save boundary, through
+	 * Engine::nativeSaveAllowed(context): never in combat/rest/modal contexts.
+	 */
+	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override;
+
+	/**
+	 * True only when the current context
+	 * supports a clean native save (stable dungeon/wilderness map state, VM not
+	 * suspended mid-script, no unresolved host request / pending transaction).
+	 * Feeds canSaveGameStateCurrently so saving is DISABLED, not advertised, in
+	 * unsupported combat/rest/modal contexts.
+	 */
+	bool isSaveBoundaryStable() const;
+
 protected:
 	bool initializeGameData() override;
 	bool loadGameAssets() override;
@@ -77,7 +104,10 @@ protected:
 	Common::HashMap<uint32, Common::String> _englishScripts;
 	bool _pc98English = false;
 	GUI::Debugger *getConsole() override;
+	void createViews() override;
 	void initGameDefaults() override;
+	bool hasEnding() const override { return true; }
+	void showEnding() override;
 	// Opens the river once Yarash is beaten.
 	void onLocationChanged() override;
 	void beginTravelStep(::Goldbox::Data::PlayerCharacter *selection) override;
@@ -90,7 +120,9 @@ private:
 		const ::Goldbox::Data::DaxFormat &format, Common::String &errorMessage);
 
 	PoolradProfile _poolradProfile;
+	Poolrad::Views::Views *_views = nullptr;
 	WildernessAtlas _wildernessAtlas;
+	OverlandMap _overlandMap;
 	// The wilderness step in progress.
 	WildernessTravel::Compass _travelDir = WildernessTravel::Compass();
 	::Goldbox::Data::PlayerCharacter *_travelSelection = nullptr;

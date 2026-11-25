@@ -48,15 +48,12 @@ public:
 
     uint8 creatureSize = 1;
 
-    uint8 hitDice = 0;
     uint8 undeadResistance = 0;
 
     uint8 combatIcon = 0; // character record @0x0AB, per-PC icon index
 
     uint32 equippedOffsets[EQUIPMENT_SLOT_COUNT];
 
-    uint32 xpForDefeating = 0;
-    uint8 bonusXpPerHp = 0;
 
     enum EffectFlag : uint32 {
         EF_NONE = 0,
@@ -116,9 +113,12 @@ public:
 
     /** Read or write the character record in a platform's layout. */
     void load(Common::SeekableReadStream &stream,
-            const Goldbox::Data::RecordLayout &layout);
+            const Goldbox::Data::RecordLayout &layout) override;
     void save(Common::WriteStream &stream,
-            const Goldbox::Data::RecordLayout &layout);
+            const Goldbox::Data::RecordLayout &layout) override;
+    Goldbox::Data::ADnDCharacter *clone() const override {
+        return new PoolradCharacter(*this);
+    }
 
     /** Bytes of a character file in a platform's layout. */
     static uint32 recordSize(const Goldbox::Data::RecordLayout &layout) {

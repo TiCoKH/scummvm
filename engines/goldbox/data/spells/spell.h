@@ -165,6 +165,11 @@ enum SpellWhen : uint8 {
 };
 
 // Detailed spell entry as found in Pool of Radiance data tables
+/** The spell of a known-spell array index (stored spell id - 1). */
+inline Spells spellAtIndex(int index) {
+    return static_cast<Spells>(index + 1);
+}
+
 struct SpellEntry {
     SpellClass    spellClass;     // 0x00 class/type
     uint8         spellLevel;     // 0x01 class spell level

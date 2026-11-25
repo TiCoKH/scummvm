@@ -1,0 +1,96 @@
+/* ScummVM - Graphic Adventure Engine
+ *
+ * ScummVM is the legal property of its developers, whose names
+ * are too numerous to list here. Please refer to the COPYRIGHT
+ * file distributed with this source distribution.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+#ifndef GOLDBOX_CLASSIC_VIEWS_MAINMENU_VIEW_H
+#define GOLDBOX_CLASSIC_VIEWS_MAINMENU_VIEW_H
+
+#include "common/rect.h"
+#include "common/array.h"
+#include "common/list.h"
+#include "goldbox/vm_interface.h"
+#include "goldbox/core/menu_item.h"
+#include "goldbox/classic/views/view.h"
+#include "goldbox/classic/views/dialogs/party_list.h"
+#include "goldbox/classic/views/dialogs/load_save_dialog.h"
+#include "goldbox/classic/views/dialogs/horizontal_yesno.h"
+#include "goldbox/classic/views/dialogs/spells_menu.h"
+#include "goldbox/classic/training_rules.h"
+
+namespace Goldbox {
+namespace Poolrad {
+namespace Views {
+
+class MainmenuView : public View {
+public:
+    MainmenuView();
+    virtual ~MainmenuView();
+
+    bool msgKeypress(const KeypressMessage &msg) override;
+    bool msgFocus(const FocusMessage &msg) override;
+    bool msgUnfocus(const UnfocusMessage &msg) override;
+    void handleMenuResult(const MenuResultMessage &result) override;
+    void draw() override;
+    void timeout() override;
+
+    // Opened by a script (PROGRAM 0): BEGIN returns to the waiting script.
+    void setScriptService(bool on) { _scriptService = on; }
+
+private:
+    enum MainmenuState {
+        MM_STATE_NORMAL,
+        MM_STATE_EXIT_CONFIRM,
+        MM_STATE_EXIT_SAVE,
+        MM_STATE_TRAIN_CONFIRM,
+        MM_STATE_TRAIN_LEARN
+    };
+
+    Goldbox::MenuItemList _menuItemList;
+    Common::List<Goldbox::Data::PlayerCharacter *> *_party = nullptr;
+    Dialogs::PartyList *_partyList = nullptr;
+    Dialogs::LoadSaveDialog *_loadSaveDialog = nullptr;
+    Dialogs::HorizontalYesNo *_exitConfirmDialog = nullptr;
+    Dialogs::HorizontalYesNo *_trainConfirmDialog = nullptr;
+    Dialogs::SpellsMenu *_learnSpellMenu = nullptr;
+    TrainingRules _training;
+    bool _scriptService = false;
+    // One-shot note shown on the prompt line until the next key.
+    Common::String _message;
+    Dialogs::Dialog *_activeSubView = nullptr;
+    MainmenuState _state = MM_STATE_NORMAL;
+
+    void setActiveSubView(Dialogs::Dialog *dlg);
+    void refreshPartyState();
+    void updateMenuState();
+    void drawMenu();
+    void drawPrompt();
+    void requestQuit();
+
+    void startTraining();
+    void handleTrainingResult(const MenuResultMessage &result);
+    void endTraining(const Common::String &messageKey);
+    void drawTrainingPage();
+};
+
+} // namespace Views
+} // namespace Poolrad
+} // namespace Goldbox
+
+#endif

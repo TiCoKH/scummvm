@@ -30,7 +30,7 @@
 #include "common/str.h"
 
 #include "goldbox/core/global.h"
-#include "goldbox/poolrad/location_context.h"
+#include "goldbox/classic/location_context.h"
 
 namespace Goldbox {
 namespace Poolrad {

@@ -36,16 +36,19 @@
 #include "goldbox/poolrad/data/legacy_save_utils.h"
 #include "goldbox/poolrad/data/poolrad_vm_layout.h"
 #include "goldbox/poolrad/poolrad.h"
-#include "goldbox/poolrad/ecl/poolrad_engine_host_impl.h"
+#include "goldbox/classic/ecl/classic_engine_host.h"
 #include "goldbox/poolrad/native_save.h"
 #include "goldbox/game_factory.h"
 #include "goldbox/runtime/runtime_time.h"
 #include "goldbox/poolrad/wilderness_travel.h"
+#include "goldbox/poolrad/views/views.h"
+#include "goldbox/core/direction.h"
+#include "common/translation.h"
 #include "goldbox/poolrad/wilderness_map.h"
 #include "goldbox/poolrad/wilderness_atlas.h"
 #include "goldbox/core/coords.h"
 
-#include "goldbox/poolrad/console.h"
+#include "goldbox/classic/console.h"
 
 #include <stdio.h>
 
@@ -53,6 +56,13 @@ namespace Goldbox {
 namespace Poolrad {
 
 namespace {
+
+// ECL scripts of the three wilderness regions.
+enum WildernessScriptId {
+	kScriptWildernessWest = 0x19,
+	kScriptWildernessCentral = 0x1A,
+	kScriptWildernessEast = 0x1B
+};
 
 static char toUpperAscii(char c) {
 	if (c >= 'a' && c <= 'z')
@@ -115,11 +125,16 @@ PoolradEngine::PoolradEngine(OSystem *syst, const GoldboxGameDescription *gameDe
 }
 
 PoolradEngine::~PoolradEngine() {
+	delete _views;
 }
 
 void PoolradEngine::initializePath(const Common::FSNode &gamePath) {
 	ClassicEngine::initializePath(gamePath);
 	//SearchMan.addDirectory("data", gamePath.getChild("rom").getChild("data"), 0, 3);
+}
+
+void PoolradEngine::createViews() {
+	_views = new Views::Views();
 }
 
 void PoolradEngine::initGameDefaults() {
@@ -365,6 +380,70 @@ Common::Error PoolradEngine::loadGameStream(Common::SeekableReadStream *stream) 
 			"Goldbox: no stream to load from");
 	}
 	return NativeSave::loadNative(*stream, *this);
+}
+
+bool PoolradEngine::isSaveBoundaryStable() const {
+	// Feed the live engine state into the pure predicate. There is no
+	// half-applied-transaction signal yet, so hasPendingTransaction stays false;
+	// the other gates already exclude mid-operation states.
+	NativeSave::SaveBoundaryState st;
+	st.gameState = getGameState();
+	st.vmSuspended = _eclFlags.suspended;
+	st.hasPendingHostRequest =
+		(_eclHost && _eclHost->hasPendingAsync());
+	st.hasPendingTransaction = false;
+	return NativeSave::isSaveBoundaryStable(st);
+}
+
+bool PoolradEngine::canSaveGameStateCurrently(Common::U32String *msg) {
+	// The engine-family sentinel and the live save-boundary predicate: no
+	// saving in combat/rest/modal/suspended contexts.
+	if (!nativeSaveAllowed(isSaveBoundaryStable())) {
+		if (msg) {
+			if (!kNativeSaveImplemented)
+				*msg = _("Saving is not yet supported in this engine.");
+			else
+				*msg = _("Saving is not available right now.");
+		}
+		return false;
+	}
+	return true;
+}
+
+bool PoolradEngine::isSaveSlotUsed(char slotLetter) const {
+	return Data::isLegacySlotUsed(resolveSavePath(), slotLetter);
+}
+
+Common::String PoolradEngine::saveFileName(char slotLetter) const {
+	return Data::legacyGameFileName(slotLetter);
+}
+
+Common::String PoolradEngine::rosterListFile() const {
+	return Data::legacySaveLayout().rosterList;
+}
+
+::Goldbox::Data::ADnDCharacter *PoolradEngine::loadRosterCharacter(
+		const Common::Path &savePath, const Common::String &base,
+		Common::String &errorMessage) {
+	return Data::loadRosterCharacter(savePath, base, errorMessage);
+}
+
+bool PoolradEngine::saveNewCharacter(::Goldbox::Data::ADnDCharacter *character,
+		const Common::Path &savePath) {
+	return Data::saveNewCharacter(character, savePath);
+}
+
+void PoolradEngine::drawOverland(Surface &s, uint8 mapType, const TilePos &pos) {
+	_overlandMap.draw(s, mapType, pos, _wildernessAtlas);
+}
+
+void PoolradEngine::showEnding() {
+	Views::WinGameView *ending =
+		dynamic_cast<Views::WinGameView *>(findView("WinGame"));
+	if (!ending)
+		return;
+	ending->start();
+	replaceView(ending);
 }
 
 bool PoolradEngine::saveGameSlotX86(char slotLetter,
@@ -926,7 +1005,7 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	const uint8 loadedIndoorFlag =
 		mem->read8(layout.vmField(kVmFieldIndoorModeFlag).vmAddr);
 	const uint8 loadedView3dFlag = (loadedIndoorFlag != 0) ? 1 : 0;
-	_location.kind = LocationContext::classify(loadedMapId, loadedView3dFlag);
+	_location.kind = classifyLocation(loadedMapId, loadedView3dFlag);
 	_location.syncRegion();
 	_location.activeEclId = loadedMapId;
 	_location.activeGeoId = loadedMapId;
@@ -1039,7 +1118,19 @@ private:
 } // namespace
 
 LocationKind PoolradEngine::classifyLocation(uint8 eclId, uint8 view3dFlag) const {
-	return LocationContext::classify(eclId, view3dFlag);
+	// NewEclDone: the wilderness scripts, without the 3D view.
+	if (view3dFlag != 0)
+		return LocationKind::Dungeon;
+	switch (eclId) {
+	case kScriptWildernessWest:
+		return LocationKind::WildernessWest;
+	case kScriptWildernessCentral:
+		return LocationKind::WildernessCentral;
+	case kScriptWildernessEast:
+		return LocationKind::WildernessEast;
+	default:
+		return LocationKind::Dungeon;
+	}
 }
 
 void PoolradEngine::onLocationChanged() {
@@ -1054,8 +1145,22 @@ void PoolradEngine::onLocationChanged() {
 
 void PoolradEngine::beginTravelStep(::Goldbox::Data::PlayerCharacter *selection) {
 	Views::InGameView *inGameView = getInGameView();
-	if (inGameView)
-		_travelDir = inGameView->getTravelDir();
+	if (inGameView) {
+		switch (inGameView->getMapDir()) {
+		case DIR_S:
+			_travelDir = WildernessTravel::TRAVEL_SOUTH;
+			break;
+		case DIR_W:
+			_travelDir = WildernessTravel::TRAVEL_WEST;
+			break;
+		case DIR_E:
+			_travelDir = WildernessTravel::TRAVEL_EAST;
+			break;
+		default:
+			_travelDir = WildernessTravel::TRAVEL_NORTH;
+			break;
+		}
+	}
 	_travelSelection = selection;
 }
 

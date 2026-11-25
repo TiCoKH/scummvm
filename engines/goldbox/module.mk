@@ -116,85 +116,84 @@ MODULE_OBJS = \
 	sound/sound_segment.o \
 	poolrad/poolrad.o \
 	poolrad/poolrad_profile.o \
-	poolrad/location_context.o \
-	poolrad/encounter_operation.o \
-	poolrad/post_combat.o \
-	poolrad/poolrad_runtime_exchange.o \
+	poolrad/overland_map.o \
+	classic/encounter_operation.o \
+	classic/post_combat.o \
+	classic/classic_runtime_exchange.o \
 	poolrad/effect_handler.o \
-	poolrad/noncombat_spell_cast.o \
-	poolrad/spell_preparation.o \
-	poolrad/rest_operation.o \
-	poolrad/training_rules.o \
-	poolrad/exploration_operation.o \
+	classic/noncombat_spell_cast.o \
+	classic/spell_preparation.o \
+	classic/rest_operation.o \
+	classic/training_rules.o \
+	classic/exploration_operation.o \
 	poolrad/wilderness_travel.o \
 	poolrad/wilderness_atlas.o \
 	poolrad/wilderness_map.o \
-	poolrad/program_services.o \
+	classic/program_services.o \
 	poolrad/native_save.o \
-	poolrad/console.o \
-	poolrad/ecl/poolrad_engine_host_impl.o \
-	poolrad/ecl/poolrad_opcode_handlers.o \
+	classic/console.o \
+	classic/ecl/classic_engine_host.o \
 	poolrad/data/poolrad_character.o \
 	poolrad/data/poolrad_tile_props.o \
 	poolrad/data/poolrad_rules_provider.o \
 	poolrad/data/legacy_save_utils.o \
 	poolrad/data/poolrad_vm_layout.o \
-	poolrad/views/view.o \
+	classic/views/view.o \
 	poolrad/views/title_view.o \
 	poolrad/views/amiga/amiga_intro_view.o \
 	poolrad/views/credits_view.o \
 	poolrad/views/codewheel_view.o \
-	poolrad/views/mainmenu_view.o \
-	poolrad/views/create_character_view.o \
-	poolrad/views/add_character_view.o \
-	poolrad/views/view_character_view.o \
-	poolrad/views/modify_character_view.o \
-	poolrad/views/in_game_view.o \
-	poolrad/views/combat_view.o \
-	poolrad/views/game_over_view.o \
+	classic/views/mainmenu_view.o \
+	classic/views/create_character_view.o \
+	classic/views/add_character_view.o \
+	classic/views/view_character_view.o \
+	classic/views/modify_character_view.o \
+	classic/views/in_game_view.o \
+	classic/views/combat_view.o \
+	classic/views/game_over_view.o \
 	poolrad/views/win_game_view.o \
-	poolrad/views/dialogs/dialog.o \
-	poolrad/views/dialogs/combat_menu_dialog.o \
-	poolrad/views/dialogs/combat_move_dialog.o \
-	poolrad/views/dialogs/combat_attack_dialog.o \
-	poolrad/views/dialogs/combat_target_command_dialog.o \
-	poolrad/views/dialogs/combat_manual_aim_dialog.o \
-	poolrad/views/dialogs/combat_end_dialog.o \
-	poolrad/views/dialogs/combat_spell_dialog.o \
-	poolrad/views/dialogs/combat_submenu_dialog.o \
-	poolrad/views/dialogs/combat_info_dialog.o \
-	poolrad/views/dialogs/combat_message_box_dialog.o \
-	poolrad/views/dialogs/combat_viewport_dialog.o \
-	poolrad/views/dialogs/game_speed_dialog.o \
-	poolrad/views/dialogs/door_dialog.o \
-	poolrad/views/dialogs/spell_book_dialog.o \
-	poolrad/views/dialogs/horizontal_input.o \
-	poolrad/views/dialogs/horizontal_menu.o \
-	poolrad/views/dialogs/horizontal_yesno.o \
-	poolrad/views/dialogs/party_list.o \
-	poolrad/views/dialogs/party_selector.o \
-	poolrad/views/dialogs/vertical_menu.o \
-	poolrad/views/dialogs/prompt_message.o \
-	poolrad/views/dialogs/rest_dialog.o \
-	poolrad/views/dialogs/load_save_dialog.o \
-	poolrad/views/dialogs/items_menu.o \
-	poolrad/views/dialogs/spell_target_picker.o \
-	poolrad/views/dialogs/spells_menu.o \
-	poolrad/views/dialogs/character_profile.o \
-	poolrad/views/dialogs/portrait_display.o \
-	poolrad/views/dialogs/in_game_main_screen_dialog.o \
-	poolrad/views/dialogs/in_game_state_area_dialog.o \
-	poolrad/views/dialogs/in_game_panel_dialog.o \
-	poolrad/views/dialogs/text_box_dialog.o \
-	poolrad/views/dialogs/in_game_menu_dialog.o \
-	poolrad/views/dialogs/camp_menu_dialog.o \
-	poolrad/views/dialogs/shop_base_dialog.o \
-	poolrad/views/dialogs/temple_dialog.o \
-	poolrad/views/dialogs/valuable_transfer_dialog.o \
-	poolrad/views/dialogs/store_dialog.o \
-	poolrad/views/dialogs/treasure_dialog.o \
-	poolrad/views/dialogs/set_portrait.o \
-	poolrad/views/dialogs/set_icon.o \
+	classic/views/dialogs/dialog.o \
+	classic/views/dialogs/combat_menu_dialog.o \
+	classic/views/dialogs/combat_move_dialog.o \
+	classic/views/dialogs/combat_attack_dialog.o \
+	classic/views/dialogs/combat_target_command_dialog.o \
+	classic/views/dialogs/combat_manual_aim_dialog.o \
+	classic/views/dialogs/combat_end_dialog.o \
+	classic/views/dialogs/combat_spell_dialog.o \
+	classic/views/dialogs/combat_submenu_dialog.o \
+	classic/views/dialogs/combat_info_dialog.o \
+	classic/views/dialogs/combat_message_box_dialog.o \
+	classic/views/dialogs/combat_viewport_dialog.o \
+	classic/views/dialogs/game_speed_dialog.o \
+	classic/views/dialogs/door_dialog.o \
+	classic/views/dialogs/spell_book_dialog.o \
+	classic/views/dialogs/horizontal_input.o \
+	classic/views/dialogs/horizontal_menu.o \
+	classic/views/dialogs/horizontal_yesno.o \
+	classic/views/dialogs/party_list.o \
+	classic/views/dialogs/party_selector.o \
+	classic/views/dialogs/vertical_menu.o \
+	classic/views/dialogs/prompt_message.o \
+	classic/views/dialogs/rest_dialog.o \
+	classic/views/dialogs/load_save_dialog.o \
+	classic/views/dialogs/items_menu.o \
+	classic/views/dialogs/spell_target_picker.o \
+	classic/views/dialogs/spells_menu.o \
+	classic/views/dialogs/character_profile.o \
+	classic/views/dialogs/portrait_display.o \
+	classic/views/dialogs/in_game_main_screen_dialog.o \
+	classic/views/dialogs/in_game_state_area_dialog.o \
+	classic/views/dialogs/in_game_panel_dialog.o \
+	classic/views/dialogs/text_box_dialog.o \
+	classic/views/dialogs/in_game_menu_dialog.o \
+	classic/views/dialogs/camp_menu_dialog.o \
+	classic/views/dialogs/shop_base_dialog.o \
+	classic/views/dialogs/temple_dialog.o \
+	classic/views/dialogs/valuable_transfer_dialog.o \
+	classic/views/dialogs/store_dialog.o \
+	classic/views/dialogs/treasure_dialog.o \
+	classic/views/dialogs/set_portrait.o \
+	classic/views/dialogs/set_icon.o \
 	curse/curse.o
 
 

@@ -22,7 +22,7 @@
 #ifndef GOLDBOX_POOLRAD_VIEWS_AMIGA_AMIGA_INTRO_VIEW_H
 #define GOLDBOX_POOLRAD_VIEWS_AMIGA_AMIGA_INTRO_VIEW_H
 
-#include "goldbox/poolrad/views/view.h"
+#include "goldbox/classic/views/view.h"
 #include "goldbox/gfx/backend/amiga_intro.h"
 
 namespace Goldbox {
