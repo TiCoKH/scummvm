@@ -26,13 +26,13 @@
 #include "goldbox/ecl/game_config.h"
 #include "goldbox/game_profile.h"
 #include "goldbox/poolrad/location_context.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/poolrad/views/in_game_view.h"
 
 namespace Goldbox {
 namespace Poolrad {
 
-PoolradRuntimeExchange::PoolradRuntimeExchange(PoolradEngine *engine) :
+PoolradRuntimeExchange::PoolradRuntimeExchange(Classic::ClassicEngine *engine) :
 		_engine(engine) {
 }
 
@@ -67,7 +67,7 @@ bool PoolradRuntimeExchange::captureMapSnapshot(
 	// read-only derivation; no VM state is written.
 	{
 		const uint8 view3dFlag = out.indoorMode ? 1 : 0;
-		const LocationKind kind = LocationContext::classify(out.mapId, view3dFlag);
+		const LocationKind kind = _engine->classifyLocation(out.mapId, view3dFlag);
 		out.mapType = LocationContext(kind).toLegacyMapType();
 	}
 	out.wallNibble = mem->read8(globalLayout.field(kVmGlobalFieldMapWallType).vmAddr);
@@ -101,7 +101,9 @@ bool PoolradRuntimeExchange::captureMapSnapshot(
 
 	out.pictureHeadId =
 		mem->read8(globalLayout.field(kVmGlobalFieldPictureHeadId).vmAddr);
-	out.pictureBodyId = mem->read8(Data::poolradPortraitBodyIdVmAddr());
+	// The body id follows the head id.
+	out.pictureBodyId = mem->read8(static_cast<uint16>(
+		globalLayout.field(kVmGlobalFieldPictureHeadId).vmAddr + 1));
 
 	const uint16 skyboxRedrawAddr =
 		runtimeLayout.field(ECL::kEclRuntimeSkyboxRedrawFlag);

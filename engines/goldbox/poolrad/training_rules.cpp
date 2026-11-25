@@ -26,7 +26,7 @@
 #include "goldbox/data/rules/rules.h"
 #include "goldbox/data/rules/rules_types.h"
 #include "goldbox/data/adnd_character.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 
 namespace Goldbox {
 namespace Poolrad {

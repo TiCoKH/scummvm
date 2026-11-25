@@ -40,7 +40,7 @@ namespace Poolrad {
  * The live wiring (runRest / camp ONREST->ONRESTINTR, the WinGame ending
  * presentation, the CharFightsAlone temporary roster + mirror stat copy,
  * saveCallerLocation/restoreCallerLocation) stays in
- * PoolradEngineHostImpl / PoolradEngine; this module only decides WHAT the
+ * PoolradEngineHostImpl / ClassicEngine; this module only decides WHAT the
  * live code should do at each seam, never HOW the UI renders it.
  */
 

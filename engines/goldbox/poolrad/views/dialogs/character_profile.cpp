@@ -22,7 +22,7 @@
 #include "goldbox/poolrad/views/dialogs/character_profile.h"
 #include "goldbox/events.h"
 #include "goldbox/data/adnd_character.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/data/items/character_item.h"
 #include "goldbox/vm_interface.h"

@@ -35,7 +35,7 @@
 #include "goldbox/game_profile.h"
 #include "goldbox/poolrad/noncombat_spell_cast.h"
 #include "goldbox/poolrad/spell_preparation.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/data/items/character_item.h"
 #include "goldbox/data/rules/rules.h"
 #include "goldbox/data/spells/spell_metadata.h"

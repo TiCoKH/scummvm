@@ -30,7 +30,7 @@
 #include "goldbox/poolrad/views/dialogs/vertical_menu.h"
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/data/legacy_save_utils.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 
 namespace Goldbox {
 namespace Poolrad {

@@ -21,7 +21,7 @@
 
 #include "goldbox/poolrad/views/dialogs/rest_dialog.h"
 #include "goldbox/poolrad/views/dialogs/horizontal_yesno.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/vm_interface.h"
 #include "goldbox/events.h"
 #include "common/system.h"

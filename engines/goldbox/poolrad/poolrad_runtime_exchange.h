@@ -25,20 +25,22 @@
 #include "goldbox/runtime/runtime_exchange.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
+class ClassicEngine;
+}
 
-class PoolradEngine;
+namespace Poolrad {
 
 class PoolradRuntimeExchange : public RuntimeExchange {
 public:
-	explicit PoolradRuntimeExchange(PoolradEngine *engine);
+	explicit PoolradRuntimeExchange(Classic::ClassicEngine *engine);
 	~PoolradRuntimeExchange() override;
 
 	bool captureMapSnapshot(::Goldbox::RuntimeMapSnapshot &out) const override;
 	bool submitIntent(const Intent &intent) override;
 
 private:
-	PoolradEngine *_engine;
+	Classic::ClassicEngine *_engine;
 };
 
 } // namespace Poolrad

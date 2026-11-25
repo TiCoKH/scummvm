@@ -479,17 +479,6 @@ void debugDumpPoolradGlobalVmLayout() {
 	}
 }
 
-uint16 poolradPortraitHeadIdVmAddr() {
-	const Goldbox::VmGlobalLayout &layout = getPoolradGlobalVmLayout();
-	return layout.field(kVmGlobalFieldPictureHeadId).vmAddr;
-}
-
-uint16 poolradPortraitBodyIdVmAddr() {
-	// Current Poolrad runtime convention keeps body ID adjacent to head ID.
-	// Preserve this until a dedicated VmGlobal field is confirmed.
-	return static_cast<uint16>(poolradPortraitHeadIdVmAddr() + 1);
-}
-
 } // namespace Data
 } // namespace Poolrad
 } // namespace Goldbox

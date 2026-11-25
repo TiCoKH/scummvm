@@ -20,7 +20,7 @@
  */
 
 #include "common/str.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/poolrad/views/dialogs/in_game_state_area_dialog.h"
 #include "goldbox/runtime/runtime_exchange.h"
 #include "goldbox/vm_interface.h"

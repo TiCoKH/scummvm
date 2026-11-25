@@ -28,7 +28,7 @@
 #include "goldbox/core/coords.h"
 #include "goldbox/engine.h"
 #include "goldbox/game_profile.h"
-#include "goldbox/poolrad/poolrad.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/gfx/surface.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/icon.h"
@@ -42,6 +42,7 @@
 #include "goldbox/data/pascal_string_buffer.h"
 #include "goldbox/data/effects/character_effects.h"
 #include "goldbox/runtime/effect_host_bridge.h"
+#include "goldbox/data/effects/effect_handler_base.h"
 #include "goldbox/data/effects/effect_runtime.h"
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/data/items/character_item.h"
@@ -144,8 +145,8 @@ public:
         if (!character)
             return;
 
-        Goldbox::Poolrad::PoolradEngine *poolEngine =
-            dynamic_cast<Goldbox::Poolrad::PoolradEngine *>(Goldbox::g_engine);
+        Goldbox::Classic::ClassicEngine *poolEngine =
+            dynamic_cast<Goldbox::Classic::ClassicEngine *>(Goldbox::g_engine);
         if (!poolEngine)
             return;
 
@@ -226,8 +227,8 @@ public:
                 (uint32)Goldbox::VmInterface::getGameSpeed() * 225);
 
         // Remove from combat map if in combat.
-        Goldbox::Poolrad::PoolradEngine *poolEngine =
-            dynamic_cast<Goldbox::Poolrad::PoolradEngine *>(Goldbox::g_engine);
+        Goldbox::Classic::ClassicEngine *poolEngine =
+            dynamic_cast<Goldbox::Classic::ClassicEngine *>(Goldbox::g_engine);
         if (poolEngine) {
             Goldbox::Poolrad::Views::CombatView *combatView =
                 dynamic_cast<Goldbox::Poolrad::Views::CombatView *>(
@@ -585,8 +586,8 @@ VmResult PoolradEngineHostImpl::startCombat() {
         (unsigned)combatRoster.size(), partyCount,
         (int)combatRoster.size() - partyCount);
 
-    Poolrad::PoolradEngine *poolEngine =
-        dynamic_cast<Poolrad::PoolradEngine *>(_engine);
+    Goldbox::Classic::ClassicEngine *poolEngine =
+        dynamic_cast<Goldbox::Classic::ClassicEngine *>(_engine);
     if (!poolEngine || !_memory || !g_events)
         return VM_ERROR;
 
@@ -1528,8 +1529,8 @@ VmResult PoolradEngineHostImpl::executeProgram(uint8 programID) {
     // Host-owned PROGRAM dispatch. The ecl/ layer
     // (handle_0x38_PROGRAM) already evaluated the program id and routes it
     // here through the EclEngineHost contract, so ecl/ stays poolrad-free.
-    Poolrad::PoolradEngine *poolEngine =
-        dynamic_cast<Poolrad::PoolradEngine *>(_engine);
+    Goldbox::Classic::ClassicEngine *poolEngine =
+        dynamic_cast<Goldbox::Classic::ClassicEngine *>(_engine);
     if (!poolEngine)
         return VM_ERROR;
 
@@ -2007,8 +2008,8 @@ void PoolradEngineHostImpl::tickAsyncMenuPicture() {
 }
 
 void PoolradEngineHostImpl::_writeVmValue(uint16 vmAddr, uint16 value) {
-    Poolrad::PoolradEngine *poolEngine =
-        dynamic_cast<Poolrad::PoolradEngine *>(_engine);
+    Goldbox::Classic::ClassicEngine *poolEngine =
+        dynamic_cast<Goldbox::Classic::ClassicEngine *>(_engine);
     ECL::EclVM *vm = poolEngine ? poolEngine->getEclVm() : nullptr;
     if (vm)
         vm->writeVmMemory(vmAddr, value, this);
@@ -2019,8 +2020,8 @@ void PoolradEngineHostImpl::_writeVmValue(uint16 vmAddr, uint16 value) {
 bool PoolradEngineHostImpl::_hideInGameMenu() {
     // The command menu belongs to MapMainMenu only; while a script runs it
     // must neither draw over the script's prompt nor take its keys.
-    Poolrad::PoolradEngine *poolEngine =
-        dynamic_cast<Poolrad::PoolradEngine *>(_engine);
+    Goldbox::Classic::ClassicEngine *poolEngine =
+        dynamic_cast<Goldbox::Classic::ClassicEngine *>(_engine);
     Views::InGameView *inGameView = poolEngine
         ? dynamic_cast<Views::InGameView *>(poolEngine->findView("InGame"))
         : nullptr;
@@ -2033,8 +2034,8 @@ bool PoolradEngineHostImpl::_hideInGameMenu() {
 void PoolradEngineHostImpl::_restoreInGameMenu(bool wasVisible) {
     if (!wasVisible)
         return;
-    Poolrad::PoolradEngine *poolEngine =
-        dynamic_cast<Poolrad::PoolradEngine *>(_engine);
+    Goldbox::Classic::ClassicEngine *poolEngine =
+        dynamic_cast<Goldbox::Classic::ClassicEngine *>(_engine);
     Views::InGameView *inGameView = poolEngine
         ? dynamic_cast<Views::InGameView *>(poolEngine->findView("InGame"))
         : nullptr;
@@ -2044,8 +2045,8 @@ void PoolradEngineHostImpl::_restoreInGameMenu(bool wasVisible) {
 
 void PoolradEngineHostImpl::_showEncounterMessage(const Common::String &text,
         bool clearBox) {
-    Poolrad::PoolradEngine *poolEngine =
-        dynamic_cast<Poolrad::PoolradEngine *>(_engine);
+    Goldbox::Classic::ClassicEngine *poolEngine =
+        dynamic_cast<Goldbox::Classic::ClassicEngine *>(_engine);
     Views::InGameView *inGameView = poolEngine
         ? dynamic_cast<Views::InGameView *>(poolEngine->findView("InGame"))
         : nullptr;
@@ -3019,8 +3020,8 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
         // departed combatant's pending references and frees the monsters. This
         // capture -> detach -> invalidate -> free order is the no-use-after-
         // free guarantee.
-        Poolrad::PoolradEngine *poolEngine =
-            dynamic_cast<Poolrad::PoolradEngine *>(_engine);
+        Goldbox::Classic::ClassicEngine *poolEngine =
+            dynamic_cast<Goldbox::Classic::ClassicEngine *>(_engine);
         Views::CombatView *combatView = poolEngine
             ? dynamic_cast<Views::CombatView *>(poolEngine->findView("Combat"))
             : nullptr;
