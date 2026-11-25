@@ -64,7 +64,7 @@ class PoolradCharacter;
  *                       search/preparation bytes all live here)
  *   5. RNG seed         Common::RandomSource::getSeed()
  *
- * The clock fields (Poolrad 0x49C5..0x49CC) live INSIDE the VM memory image,
+ * The clock fields live INSIDE the VM memory image,
  * so they are covered by section 4 and are deliberately NOT double-encoded.
  *
  * Known limits, each documented at its use site:

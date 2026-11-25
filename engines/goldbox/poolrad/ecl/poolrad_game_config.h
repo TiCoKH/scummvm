@@ -40,7 +40,6 @@ namespace Poolrad {
  */
 namespace PoolradMemoryLayout {
     constexpr uint16 ECL_START_POOLRAD = 0x9900;
-    constexpr uint16 MEM_BASE_POOLRAD = 0x10000 - ECL_START_POOLRAD; // = 0x6700
 
     /** The ECL script buffer (VMBANK3) of DOS and Amiga. */
     constexpr uint16 ECL_SIZE_DOS = 0x1E00;
@@ -105,6 +104,11 @@ public:
             return false;
         }
     }
+
+    uint16 getFlagBase() const override { return 0x4A00; }
+    uint16 getTransientFlagCount() const override { return 0x20; }
+    uint16 getCharacterBase() const override { return 0x6B00; }
+    uint16 getCharacterSize() const override { return 0x11B; }
 
     Common::String getGameName() const override { return "Pool of Radiance"; }
 

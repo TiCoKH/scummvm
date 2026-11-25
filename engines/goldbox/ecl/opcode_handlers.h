@@ -66,6 +66,9 @@ void setOpcodeLayout(const Goldbox::VmLayout &vmLayout,
     const EclRuntimeLayout &runtimeLayout,
     uint16 characterBase, uint16 characterSize);
 
+/** VM address of the selected character's block; its first cell is the name. */
+uint16 getOpcodeCharacterBase();
+
 /**
  * Register the baseline opcode handler table.
  *

@@ -38,7 +38,8 @@
 #include "goldbox/poolrad/poolrad.h"
 #include "goldbox/poolrad/spell_preparation.h"
 #include "goldbox/poolrad/data/poolrad_character.h"
-#include "goldbox/poolrad/data/poolrad_vm_layout.h"
+#include "goldbox/ecl/game_config.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/data/damage_system.h"
 #include "goldbox/combat/damage_utils.h"
 #include "goldbox/data/rules/rules_types.h"
@@ -840,7 +841,7 @@ void InGameView::castFromMap() {
 	bool antimagic = false;
 	const ECL::AddressSpace *mem = g_engine->getEclMemory();
 	if (mem) {
-		antimagic = mem->read8(Data::getPoolradVmLayout()
+		antimagic = mem->read8(g_engine->profile().gameConfig().getVmLayout()
 			.field(kVmFieldNoMagicFlag).vmAddr) != 0;
 	}
 
@@ -1075,7 +1076,7 @@ void InGameView::handleEclVmMessage(const EclVmMessage &msg) {
 
 	if (msg._kind == EclVmMessage::MK_MEMORY_WRITE) {
 		const Goldbox::VmGlobalLayout &globalLayout =
-			Data::getPoolradGlobalVmLayout();
+			g_engine->profile().gameConfig().getVmGlobalLayout();
 		const uint16 xAddr = globalLayout.field(kVmGlobalFieldDungeonX).vmAddr;
 		const uint16 yAddr = globalLayout.field(kVmGlobalFieldDungeonY).vmAddr;
 		const uint16 dirAddr =
