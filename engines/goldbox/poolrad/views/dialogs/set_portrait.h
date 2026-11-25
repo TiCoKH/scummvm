@@ -24,7 +24,7 @@
 
 #include "goldbox/poolrad/views/dialogs/dialog.h"
 #include "goldbox/poolrad/views/dialogs/horizontal_menu.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 
 namespace Goldbox {
 namespace Poolrad {
@@ -36,7 +36,7 @@ class CharacterProfile;
 class SetPortrait : public Dialog {
 public:
     SetPortrait(const Common::String &name,
-            Goldbox::Poolrad::Data::PoolradCharacter *pc,
+            Goldbox::Data::ADnDCharacter *pc,
             CharacterProfile *profile);
     ~SetPortrait() override;
 
@@ -48,7 +48,7 @@ public:
     void setRedraw() { _redraw = true; }
 
 private:
-    Goldbox::Poolrad::Data::PoolradCharacter *_pc;
+    Goldbox::Data::ADnDCharacter *_pc;
     HorizontalMenu *_menu;
     CharacterProfile *_characterProfile;
     Goldbox::MenuItemList _menuItems;

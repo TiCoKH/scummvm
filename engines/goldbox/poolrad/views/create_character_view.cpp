@@ -26,6 +26,7 @@
 #include "graphics/palette.h"
 //#include "goldbox/keymapping.h"
 #include "goldbox/engine.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/vm_interface.h"
 #include "goldbox/core/menu_item.h"
@@ -38,7 +39,7 @@ namespace Goldbox {
 namespace Poolrad {
 namespace Views {
 
-using Goldbox::Poolrad::Data::PoolradCharacter;
+using Goldbox::Data::ADnDCharacter;
 using Goldbox::Data::CombatRoll;
 
 // Local UI constants and helpers
@@ -66,7 +67,7 @@ inline void detachAndDelete(T *&ptr) {
 	}
 }
 
-static void logCombatDice(const Goldbox::Poolrad::Data::PoolradCharacter *pc, const char *tag) {
+static void logCombatDice(const Goldbox::Data::ADnDCharacter *pc, const char *tag) {
 	if (!pc)
 		return;
 
@@ -106,7 +107,7 @@ static Common::Path getLegacySavePath() {
 
 
 CreateCharacterView::CreateCharacterView() : View("CreatCharacter"), _stage(CC_STATE_RACE) {
-	_newCharacter = new PoolradCharacter();
+	_newCharacter = Goldbox::g_engine->profile().createCharacter();
 	_newCharacter->initializeNewCharacter();
 	chooseRace();
 }
@@ -458,7 +459,7 @@ void CreateCharacterView::choosePortrait() {
 	detachAndDelete(_listmenu);
 	detachAndDelete(_portraitSelector);
 	if (!_newCharacter)
-		_newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
+		_newCharacter = Goldbox::g_engine->profile().createCharacter();
 	_portraitSelector = new SetPortrait("SetPortrait", _newCharacter, _profileDialog);
 	attachDialog(_portraitSelector);
 	setActiveSubView(_portraitSelector);
@@ -472,7 +473,7 @@ void CreateCharacterView::chooseIcon() {
 	detachAndDelete(_listmenu);
 	detachAndDelete(_iconSelector);
 	if (!_newCharacter)
-		_newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
+		_newCharacter = Goldbox::g_engine->profile().createCharacter();
 	_iconSelector = new SetIcon("SetIcon", _newCharacter);
 	attachDialog(_iconSelector);
 	setActiveSubView(_iconSelector);
@@ -581,7 +582,7 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 		result._hasStringValue) {
 		_enteredName = result._stringValue;
 		if (!_newCharacter)
-			_newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
+			_newCharacter = Goldbox::g_engine->profile().createCharacter();
 		_newCharacter->name = _enteredName;
 		if (_profileDialog)
 			_profileDialog->drawName();
@@ -603,7 +604,7 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			resetState();
 			replaceView("Mainmenu");
 		} else if (key == Common::KEYCODE_RETURN) {
-			if (!_newCharacter) _newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
+			if (!_newCharacter) _newCharacter = Goldbox::g_engine->profile().createCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->race = (uint8)_indexMap[value];
 				if (_newCharacter) {
@@ -649,7 +650,7 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			resetState();
 			replaceView("Mainmenu");
 		} else if (key == Common::KEYCODE_RETURN) {
-			if (!_newCharacter) _newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
+			if (!_newCharacter) _newCharacter = Goldbox::g_engine->profile().createCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->gender = (Goldbox::Data::Gender)_indexMap[value];
 				nextStage();
@@ -661,7 +662,7 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			resetState();
 			replaceView("Mainmenu");
 		} else if (key == Common::KEYCODE_RETURN) {
-			if (!_newCharacter) _newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
+			if (!_newCharacter) _newCharacter = Goldbox::g_engine->profile().createCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->classType = (uint8)_indexMap[value];
 				_newCharacter->highestLevel = 1;
@@ -681,7 +682,7 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			resetState();
 			replaceView("Mainmenu");
 		} else if (key == Common::KEYCODE_RETURN) {
-			if (!_newCharacter) _newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
+			if (!_newCharacter) _newCharacter = Goldbox::g_engine->profile().createCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->alignment = (uint8)_indexMap[value];
 				_hasRolled = false;
@@ -725,7 +726,7 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			if (hi) {
 				_enteredName = hi->getInput();
 				if (!_newCharacter) {
-					_newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
+					_newCharacter = Goldbox::g_engine->profile().createCharacter();
 				}
 				_newCharacter->name = _enteredName;
 				if (_profileDialog) {
@@ -784,7 +785,7 @@ void CreateCharacterView::resetState() {
 	}
 	// Reset character
 	if (_newCharacter) { delete _newCharacter; }
-	_newCharacter = new Goldbox::Poolrad::Data::PoolradCharacter();
+	_newCharacter = Goldbox::g_engine->profile().createCharacter();
 	_newCharacter->initializeNewCharacter();
 	// Clear selections and flags
 	_selectedRace = _selectedGender = _selectedClass = _selectedAlignment = -1;

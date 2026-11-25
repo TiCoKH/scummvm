@@ -29,11 +29,9 @@
 namespace Goldbox {
 namespace Data {
 class PlayerCharacter;
+class ADnDCharacter;
 }
 namespace Poolrad {
-namespace Data {
-class PoolradCharacter;
-}
 
 /**
  * Pool of Radiance training hall operation.
@@ -88,7 +86,7 @@ public:
 	 * XP above one point short of the level after the next is dropped; it is
 	 * never rolled back. @p freeTraining skips the funds check and payment.
 	 */
-	BeginResult begin(Goldbox::Poolrad::Data::PoolradCharacter *member,
+	BeginResult begin(Goldbox::Data::ADnDCharacter *member,
 			uint8 hallClasses, bool freeTraining);
 
 	/** "No" at the confirmation: nothing charged, back to PHASE_IDLE. */
@@ -109,7 +107,7 @@ public:
 
 	Phase phase() const { return _phase; }
 	bool isFinished() const { return _phase == PHASE_DONE; }
-	Goldbox::Poolrad::Data::PoolradCharacter *member() const { return _member; }
+	Goldbox::Data::ADnDCharacter *member() const { return _member; }
 	// Class mask that advances (valid from PHASE_CONFIRM on).
 	uint8 trainedClasses() const { return _trainMask; }
 	// HP gained by the last confirm().
@@ -122,12 +120,12 @@ public:
 	 * a class that already has that much, else the current experience.
 	 */
 	static uint8 readyClasses(
-			const Goldbox::Poolrad::Data::PoolradCharacter *member,
+			const Goldbox::Data::ADnDCharacter *member,
 			uint32 &keptXp);
 
 	/** Mask of every class the character holds. */
 	static uint8 heldClasses(
-			const Goldbox::Poolrad::Data::PoolradCharacter *member);
+			const Goldbox::Data::ADnDCharacter *member);
 
 	/**
 	 * HP gained by a level in each class of @p trainMask: the hit dice rolls
@@ -135,13 +133,13 @@ public:
 	 * least 1. @p rolledGain gets the dice share added to hitPointsRolled.
 	 */
 	static uint8 computeHpGain(RngSource &rng,
-			const Goldbox::Poolrad::Data::PoolradCharacter *member,
+			const Goldbox::Data::ADnDCharacter *member,
 			uint8 trainMask, uint8 &rolledGain);
 
 private:
 	void applyLevelUp(RngSource &rng);
 
-	Goldbox::Poolrad::Data::PoolradCharacter *_member; // not owned
+	Goldbox::Data::ADnDCharacter *_member; // not owned
 	Phase _phase;
 	uint8 _trainMask;
 	bool _free;

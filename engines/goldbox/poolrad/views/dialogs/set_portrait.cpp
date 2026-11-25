@@ -32,7 +32,7 @@ namespace Dialogs {
 using Common::String;
 using Common::KeyCode;
 using Common::Array;
-using Goldbox::Poolrad::Data::PoolradCharacter;
+using Goldbox::Data::ADnDCharacter;
 
 namespace {
 const byte kPromptColor = 13;
@@ -41,7 +41,7 @@ const byte kSelectColor = 15;
 }
 
 SetPortrait::SetPortrait(const String &name,
-    PoolradCharacter *pc,
+    ADnDCharacter *pc,
     CharacterProfile *profile) :
     Dialog(name), _pc(pc), _characterProfile(profile) {
 

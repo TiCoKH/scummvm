@@ -22,7 +22,7 @@
 #include "goldbox/vm_interface.h"
 #include "goldbox/events.h"
 #include "goldbox/data/rules/rules_types.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/views/dialogs/items_menu.h"
 #include "goldbox/poolrad/views/dialogs/spells_menu.h"
 #include "goldbox/poolrad/views/view_character_view.h"
@@ -93,7 +93,7 @@ void ViewCharacterView::buildMenu() {
         labels.push_back(VmInterface::getString("labels.items"));
     }
 
-    // Check for memorized spells using PoolradCharacter helper
+    // Check for memorized spells
     const bool hasMemoSpells = _character->haveMemorizedSpell();
 
     // Check for valuables using proper API
@@ -133,8 +133,8 @@ void ViewCharacterView::buildMenu() {
 }
 
 void ViewCharacterView::syncSelectedCharacter(bool forceRefresh) {
-    Goldbox::Poolrad::Data::PoolradCharacter *selectedCharacter =
-        static_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(
+    Goldbox::Data::ADnDCharacter *selectedCharacter =
+        static_cast<Goldbox::Data::ADnDCharacter *>(
             VmInterface::getSelectedCharacter()
         );
 

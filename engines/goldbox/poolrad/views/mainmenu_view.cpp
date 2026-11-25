@@ -21,7 +21,7 @@
 
 #include "goldbox/vm_interface.h"
 #include "goldbox/poolrad/poolrad.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/poolrad/training_rules.h"
 #include "goldbox/poolrad/views/mainmenu_view.h"
@@ -478,8 +478,8 @@ void MainmenuView::drawPrompt() {
 }
 
 void MainmenuView::startTraining() {
-    Goldbox::Poolrad::Data::PoolradCharacter *pc =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(
+    Goldbox::Data::ADnDCharacter *pc =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(
             VmInterface::getSelectedCharacter());
     Poolrad::PoolradEngine *engine = Poolrad::g_engine;
     if (!pc || !engine)
@@ -557,7 +557,7 @@ void MainmenuView::endTraining(const String &messageKey) {
 }
 
 void MainmenuView::drawTrainingPage() {
-    Goldbox::Poolrad::Data::PoolradCharacter *pc = _training.member();
+    Goldbox::Data::ADnDCharacter *pc = _training.member();
     if (!pc)
         return;
 

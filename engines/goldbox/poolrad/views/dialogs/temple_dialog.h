@@ -26,10 +26,11 @@
 #include "goldbox/poolrad/views/dialogs/shop_base_dialog.h"
 
 namespace Goldbox {
-namespace Poolrad {
 namespace Data {
-class PoolradCharacter;
+class ADnDCharacter;
 }
+
+namespace Poolrad {
 namespace Views {
 namespace Dialogs {
 
@@ -167,11 +168,11 @@ private:
     void handleNotAffectedResult(const MenuResultMessage &result);
     void handlePayConfirmResult(const MenuResultMessage &result);
 
-    bool hasCondition(Goldbox::Poolrad::Data::PoolradCharacter *ch, int index);
-    void applyHealEffect(Goldbox::Poolrad::Data::PoolradCharacter *ch,
+    bool hasCondition(Goldbox::Data::ADnDCharacter *ch, int index);
+    void applyHealEffect(Goldbox::Data::ADnDCharacter *ch,
         int index);
-    void applyRaiseDead(Goldbox::Poolrad::Data::PoolradCharacter *ch);
-    void applyRemoveCurse(Goldbox::Poolrad::Data::PoolradCharacter *ch);
+    void applyRaiseDead(Goldbox::Data::ADnDCharacter *ch);
+    void applyRemoveCurse(Goldbox::Data::ADnDCharacter *ch);
 
     // Remove ONE instance of a raw effect id through the
     // EffectSystem so the original on-remove behavior runs (EFF_REMOVE handler
@@ -179,13 +180,13 @@ private:
     // replacing the former direct vector erase. Returns true if an instance
     // was removed. See the .cpp for the scoped-removal / effect-lock notes.
     bool removeRawEffectInstance(
-        Goldbox::Poolrad::Data::PoolradCharacter *ch, uint8 rawId);
+        Goldbox::Data::ADnDCharacter *ch, uint8 rawId);
 
     void showHealMessage(const Common::String &msg);
     void destroyYesNo();
 
     void deductGoldFromCharacter(
-        Goldbox::Poolrad::Data::PoolradCharacter *ch, uint32 cost);
+        Goldbox::Data::ADnDCharacter *ch, uint32 cost);
     void deductGoldFromPool(uint32 cost);
 };
 

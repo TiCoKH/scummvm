@@ -28,8 +28,9 @@
 #include "goldbox/vm_interface.h"
 #include "goldbox/poolrad/views/add_character_view.h"
 #include "goldbox/poolrad/views/dialogs/vertical_menu.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/data/legacy_save_utils.h"
+#include "goldbox/poolrad/poolrad.h"
 
 namespace Goldbox {
 namespace Poolrad {
@@ -158,7 +159,7 @@ void AddCharacterView::loadCharacter(int selectedIndex) {
         savePath = getCharacterSavePath();
 
     Common::String errorMessage;
-    Goldbox::Poolrad::Data::PoolradCharacter *character =
+    Goldbox::Data::ADnDCharacter *character =
         Goldbox::Poolrad::Data::loadRosterCharacter(savePath, baseFilename,
             errorMessage);
     if (!character) {
@@ -167,7 +168,7 @@ void AddCharacterView::loadCharacter(int selectedIndex) {
         return;
     }
 
-    Goldbox::VmInterface::getParty()->push_back(character);
+    Poolrad::g_engine->addPartyMember(character);
 
     // Mark as loaded
     _rosterList->items[selectedIndex].text = "* " + characterName;

@@ -29,10 +29,8 @@
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/data/record_io.h"
 #include "goldbox/data/items/base_items.h"
-#include "goldbox/data/effects/character_effects.h"
 #include "goldbox/data/rules/rules_types.h"
 #include "goldbox/data/spells/spell.h"
-#include "goldbox/data/spells/spell_book.h"
 
 namespace Goldbox {
 namespace Poolrad {
@@ -48,37 +46,17 @@ public:
 
     static constexpr uint8 BASE_ICON_VALUES[7] = {0x0A, 0x01, 0x02, 0x03, 0x04, 0x06, 0x07};
 
-    uint8 highestLevel = 0;
     uint8 creatureSize = 1;
 
     uint8 hitDice = 0;
     uint8 undeadResistance = 0;
 
-    uint8 monsterType = 0;
     uint8 combatIcon = 0; // character record @0x0AB, per-PC icon index
-
-    // Modern spell book storage (runtime use)
-    Goldbox::Data::Spells::SpellBook spellBook;
-
-    // Legacy fields for binary save/load compatibility
-    struct {
-        uint8 memorizedSpells[21];
-        // 56-byte field in save data: first 55 are mapped player spells,
-        // last byte is preserved legacy/monster data.
-        uint8 knownSpells[56];
-    } spells;
-
-    // Legacy byte at character offset 0x02C.
-    uint8 spellRegainRate = 0;
 
     uint32 equippedOffsets[EQUIPMENT_SLOT_COUNT];
 
-    uint8 hitPointsRolled = 0;
-    Goldbox::Data::ClassSpellSlots spellSlots{};
     uint32 xpForDefeating = 0;
     uint8 bonusXpPerHp = 0;
-
-    Goldbox::Data::Effects::CharacterEffects effects;
 
     enum EffectFlag : uint32 {
         EF_NONE = 0,
@@ -157,72 +135,48 @@ public:
     void initialize();
 
     bool meetsClassRequirements() const;
-    bool haveMemorizedSpell() const;
 
-    // Original-array hooks (slot holds the spell id; values >= 0x80 are
-    // spells still scheduled to memorize and do not count).
-    bool isSpellMemorized(uint8 spellId) const override;
-    bool removeMemorizedSpell(uint8 spellId) override;
-    const uint8 *getMemorizedSpells() const override {
-        return spells.memorizedSpells;
-    }
-    bool hasItems() const;
-    bool hasValuables() const;
     void finalizeName();
-
-    // Returns true if the character knows the given spell (by Spells enum id).
-    // Primary source is the legacy knownSpells[55] buffer (ids 1..55 map to [0..54]).
-    // For ids outside that range, falls back to the SpellBook known flag.
-    bool isSpellKnown(Goldbox::Data::Spells::Spells spell) const;
-
-    // Marks the given spell (by Spells enum id) as known.
-    // Updates both the legacy knownSpells buffer (for ids 1..55) and the
-    // SpellBook entry, preserving existing memorized count when present.
-    void setSpellKnown(Goldbox::Data::Spells::Spells spell);
 
     void rollAbilityScores() override;
     // Aggregate Constitution HP modifier across active base-class slots (0..7).
     // Uses base modifier from rules for the character's Constitution. If the character
     // has any Fighter level, adds +1 at CON>=17 and an additional +1 at CON>=18 to the
     // per-slot modifier before summing. Returns the total across active slots.
-    int8 getConHPModifier() const;
+    int8 getConHPModifier() const override;
     // Roll additional HP for levels beyond 1 for allowed base classes (bitmask in ClassFlag).
     // For each base class 0..7: if levels[base] > 1 and the corresponding bit in flags is set,
     // roll (levels[base] - 1) dice using the class's hit die and add the sum to hitPointsRolled.
     // Also increases hitPoints.max and hitPoints.current by the same amount (clamped to uint8).
-    uint8 getRolledHP(Goldbox::Data::ClassFlag flags);
-    // Return number of active base classes (levels > 0) across 0..7.
-    uint8 countActiveBaseClasses() const;
+    uint8 getRolledHP(Goldbox::Data::ClassFlag flags) override;
 
     // Compute and apply final saving throws from base-class contributions
     // using the best (lowest) value for each category. Handles dual-class quirks
     // via highestLevel when applicable.
-    void computeSavingThrows();
+    void computeSavingThrows() override;
 
     // Compute and apply THAC0 using the best progression among active base classes.
     // Also refreshes itemsLimit bitmask and highestLevel.
-    void computeThac0();
+    void computeThac0() override;
 
     // Recalculate spell slots for cleric and magic-user from the level progression
     // table. Called as part of recalcCombatStats whenever levels may have changed.
     void recalcSpellSlots();
     // Rebuild cleric spell slots from level and Wisdom, without accumulating
     // Wisdom bonuses across repeated stat recalculations.
-    void addClericBonusSpells();
+    void addClericBonusSpells() override;
 
     // Roll and apply initial age using rules for class/race and multiclass mapping.
-    void rollInitialAge();
+    void rollInitialAge() override;
 
     // Apply cumulative ageing effects to ability scores based on current age and race.
-    void applyAgeingEffects();
+    void applyAgeingEffects() override;
 
     // Compute spell slots and initial known spells appropriate for current levels
     // for Cleric and Magic-User according to Pool of Radiance rules.
-    void computeSpellSlots();
+    void computeSpellSlots() override;
 
     static uint8 getBaseIconColor(int index);
-    static void clearPartyMemorizedSpellState(
-        Common::List<Goldbox::Data::PlayerCharacter *> &party);
     /**
      * Set platform-dependent default values for a freshly generated character.
      *
@@ -231,33 +185,15 @@ public:
      * without duplicating the whole constructor or load path. The DOS values
      * (current default) are implemented in the base version here.
      */
-    virtual void initializeNewCharacter();
+    void initializeNewCharacter() override;
 
-    void resolveEquippedItems();
     void clearInvalidMemorizedSpellsLegacy();
-    void clearMemorizedSpellStateLegacy();
-    // Legacy Pool of Radiance receive-item fit check (CHARACTER_checkItemFit).
-    // Returns true when the character can receive/carry the item.
-    // Rules: max 16 items total (0..15 valid before add), and
-    // encumbrance + itemWeight <= (1500 + capacity modifier).
-    // Class restrictions apply to readying, not receiving items.
-    bool canReceiveItemLegacy(const Goldbox::Data::Items::CharacterItem &item);
-	// Legacy receive-item operation (checkOverloaded equivalent).
-	// Combines fit-check + add + recalc in one atomic operation.
-	// Returns true on success (item added), false on failure (overloaded).
-	bool receiveItem(const Goldbox::Data::Items::CharacterItem &item);
+    void clearMemorizedSpellState() override;
     void addEffect(uint8 type, uint16 durationMin, uint8 power, bool immediate) override;
     // FxEngine.AdjustForNewStrength.
     bool applyStrengthChange(uint8 newStr, uint8 newExtStr, uint8 &outEncoded) override;
 
 	void onEffectsChanged() override;
-
-    // draw methods
-    byte getNameColor();
-
-    Goldbox::Data::Effects::CharacterEffects *getEffects() override {
-        return &effects;
-    }
 
     const char *getRaceName() const override { return "RaceName"; }
     const char *getClassName() const override { return "ClassName"; }

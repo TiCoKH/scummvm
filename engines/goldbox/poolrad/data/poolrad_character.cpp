@@ -201,10 +201,10 @@ void PoolradCharacter::initialize() {
 	npc = 0;
 	modified = 0;
 	spellRegainRate = 0;
-	for (uint i = 0; i < POOLRAD_MEMORIZED_SIZE; ++i)
-		spells.memorizedSpells[i] = 0;
-	for (uint i = 0; i < POOLRAD_KNOWN_SIZE; ++i)
-		spells.knownSpells[i] = 0;
+	spells.memorizedSpells.clear();
+	spells.memorizedSpells.resize(POOLRAD_MEMORIZED_SIZE);
+	spells.knownSpells.clear();
+	spells.knownSpells.resize(POOLRAD_KNOWN_FIELD_SIZE);
 
 	// Initialize current rolls to zero
 	curPrimaryRoll.attacks = 0;
@@ -262,20 +262,10 @@ void PoolradCharacter::clearInvalidMemorizedSpellsLegacy() {
 	spellRegainRate = 0;
 }
 
-void PoolradCharacter::clearMemorizedSpellStateLegacy() {
+void PoolradCharacter::clearMemorizedSpellState() {
 	clearInvalidMemorizedSpellsLegacy();
 	inventory.clearMemorizedSpellFlagsOnEligibleItems();
 	importSpellBookFromLegacyArrays();
-}
-
-void PoolradCharacter::clearPartyMemorizedSpellState(
-		Common::List<Goldbox::Data::PlayerCharacter *> &party) {
-	for (Goldbox::Data::PlayerCharacter *member : party) {
-		PoolradCharacter *character =
-			dynamic_cast<PoolradCharacter *>(member);
-		if (character)
-			character->clearMemorizedSpellStateLegacy();
-	}
 }
 
 void PoolradCharacter::initializeNewCharacter() {
@@ -326,7 +316,7 @@ void PoolradCharacter::load(Common::SeekableReadStream &stream,
 	abilities.strException.current = in.readByte(); // 0x016
 
 	// 0x017-x02B: memorized spells
-	in.read(spells.memorizedSpells, 21);
+	in.read(spells.memorizedSpells.data(), POOLRAD_MEMORIZED_SIZE);
 	spellRegainRate = in.readByte(); // 0x02C
 	thac0.base = in.readByte(); // 0x02D
 
@@ -337,7 +327,7 @@ void PoolradCharacter::load(Common::SeekableReadStream &stream,
 	hitPoints.max = in.readByte(); // 0x032
 
 	// 0x33-0x6A: known-spell field - 56 bytes
-	in.read(spells.knownSpells, POOLRAD_KNOWN_FIELD_SIZE);
+	in.read(spells.knownSpells.data(), POOLRAD_KNOWN_FIELD_SIZE);
 
 	// Poolrad memorized array stores spell IDs per slot with pending bit 7.
 	// SpellBook import maps all known-spell entries including monster-only 0x06A.
@@ -481,51 +471,6 @@ void PoolradCharacter::load(Common::SeekableReadStream &stream,
 	// No SpellBook import; legacy arrays already populated above
 }
 
-bool PoolradCharacter::haveMemorizedSpell() const {
-	return spellBook.hasAnyMemorized();
-}
-
-bool PoolradCharacter::isSpellMemorized(uint8 spellId) const {
-	if (spellId == 0 || spellId >= 0x80)
-		return false;
-	for (int i = 0; i < POOLRAD_MEMORIZED_SIZE; ++i) {
-		if (spells.memorizedSpells[i] == spellId)
-			return true;
-	}
-	return false;
-}
-
-bool PoolradCharacter::removeMemorizedSpell(uint8 spellId) {
-	if (spellId == 0 || spellId >= 0x80)
-		return false;
-	for (int i = 0; i < POOLRAD_MEMORIZED_SIZE; ++i) {
-		if (spells.memorizedSpells[i] != spellId)
-			continue;
-		spells.memorizedSpells[i] = 0;
-
-		// Keep the SpellBook counts in step with the legacy slot array.
-		const Goldbox::Data::Spells::Spells spell =
-			static_cast<Goldbox::Data::Spells::Spells>(spellId);
-		const uint8 count = spellBook.getMemorized(spell);
-		if (count > 0)
-			spellBook.setMemorized(spell, count - 1);
-		return true;
-	}
-	return false;
-}
-
-bool PoolradCharacter::hasItems() const {
-	return getInventory().count() != 0;
-}
-
-bool PoolradCharacter::hasValuables() const {
-	for (int i = 0; i < Goldbox::Data::VALUABLE_COUNT; ++i) {
-		if (valuableItems.values[i] != 0)
-			return true;
-	}
-	return false;
-}
-
 uint8 PoolradCharacter::getReadyAllowedClassMask() const {
 	return itemsLimit;
 }
@@ -559,27 +504,6 @@ PoolradCharacter::getExtraReadyConflictItem(
 void PoolradCharacter::onReadyItemEffect(
 		Goldbox::Data::Items::CharacterItem *item, bool equipping) {
 	callItemReadyEffect(this, item, equipping);
-}
-
-void PoolradCharacter::resolveEquippedItems() {
-	// Populate equippedItems from readied flags and slotID properties.
-	ADnDCharacter::resolveEquippedItems();
-}
-
-bool PoolradCharacter::canReceiveItemLegacy(
-		const Goldbox::Data::Items::CharacterItem &item) {
-	return !cannotAcceptItem(item);
-}
-
-bool PoolradCharacter::receiveItem(
-		const Goldbox::Data::Items::CharacterItem &item) {
-	if (!canReceiveItemLegacy(item))
-		return false;
-
-	// ACTION_receiveItem only checks capacity, not whether it can be readied.
-	inventory.appendCopy(item);
-	recalcCombatStats();
-	return true;
 }
 
 void PoolradCharacter::recalcSpellSlots() {
@@ -820,7 +744,7 @@ void PoolradCharacter::save(Common::WriteStream &stream,
 	out.writeByte(abilities.strException.current);
 
 	// Spells memorized (21 bytes)
-	out.write(spells.memorizedSpells, 21);
+	out.write(spells.memorizedSpells.data(), POOLRAD_MEMORIZED_SIZE);
 
 	out.writeByte(spellRegainRate); // 0x02C
 
@@ -835,7 +759,7 @@ void PoolradCharacter::save(Common::WriteStream &stream,
 
 	// Known-spell field (56 bytes in Poolrad layout, 0x033-0x06A).
 	// Last byte is preserved legacy/monster data.
-	out.write(spells.knownSpells, POOLRAD_KNOWN_FIELD_SIZE);
+	out.write(spells.knownSpells.data(), POOLRAD_KNOWN_FIELD_SIZE);
 
 	out.writeByte(attackLevel);
 	out.writeByte(iconDimension);
@@ -983,28 +907,6 @@ void PoolradCharacter::save(Common::WriteStream &stream,
 	out.finish();
 }
 
-bool PoolradCharacter::isSpellKnown(Goldbox::Data::Spells::Spells spell) const {
-	return spellBook.isKnown(spell);
-}
-
-void PoolradCharacter::setSpellKnown(Goldbox::Data::Spells::Spells spell) {
-	spellBook.setKnown(spell, true);
-}
-	// No SpellBook; legacy buffer already updated
-
-byte PoolradCharacter::getNameColor() {
-	if (name.size() == 0) return 0;
-	int txtColor = 15;
-	if (!enabled) {
-		txtColor = 12;
-	} else if (combatSide == Goldbox::Data::CS_ENEMY) {
-		txtColor = 14;
-	} else {
-		txtColor = 11;
-	}
-	return txtColor;
-}
-
 void PoolradCharacter::setDamage() {
 	using namespace Goldbox::Data::Items;
 	// thac0 is already reset to base by recalcCombatStats before this call.
@@ -1065,16 +967,6 @@ void PoolradCharacter::setDamage() {
 			++toHitAdd;
 	}
 	thac0.current = static_cast<uint8>(CLIP<int>((int)thac0.current + toHitAdd, 0, 255));
-}
-
-uint8 PoolradCharacter::countActiveBaseClasses() const {
-	const Common::Array<uint8> &lvls = levels.levels;
-	uint8 count = 0;
-	for (uint i = 0; i < lvls.size() && i < BASE_CLASS_NUM; ++i) {
-		if (lvls[i] > 0)
-			++count;
-	}
-	return count;
 }
 
 void PoolradCharacter::computeSavingThrows() {

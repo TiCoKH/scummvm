@@ -188,6 +188,9 @@ public:
      */
     void invalidatePendingForCharacter(uint16 charId);
 
+    /** Update the VM's party count and selection after a party change. */
+    void syncPartyWindow(Goldbox::Data::PlayerCharacter *selection);
+
     /**
      * LOAD CHARACTER bit-7 removal (Inst_LOAD_CHAR /
      * PARTY_removeMember / RemoveCreature). Removes @p member from the engine
@@ -254,10 +257,6 @@ private:
      * @param defeat true on a GS_END_GAME (party-defeated) teardown.
      */
     void settleCombatLoot(bool defeat);
-
-    // Keep the VM character window (party count + selected-pc index)
-    // coherent with the engine party list and selection in one place.
-    void _syncPartyWindow(Goldbox::Data::PlayerCharacter *selection);
 
     // Present one synchronous encounter/parley hotkey menu and return
     // the selected index (-1 on break). Writes no VM memory, so a reopened

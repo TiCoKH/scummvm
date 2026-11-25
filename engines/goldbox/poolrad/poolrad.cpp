@@ -413,6 +413,10 @@ void PoolradEngine::onGameStateEnter(GameState prev, GameState next) {
 		}
 	}
 
+	if (prev == GS_START_MENU && isMapRuntimeState(next) && _eclVm
+			&& !_eclVm->stateLoaded)
+		loadStartScript();
+
 	switch (next) {
 	case GS_START_MENU:
 		debug(2, "PoolradEngine::onGameStateEnter -> replaceView(Title, true)");
@@ -1185,34 +1189,8 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		// Non-GS_START_MENU: BOOL_GAME_LOADED=true path.
 		restoreLoadedMapResources(savedMapId, vmMapType);
 	} else {
-		// GS_START_MENU: BOOL_GAME_LOADED=false path.
-		// Original stays at title screen; player presses 'B' (Begin) which
-		// triggers GB_EngineMain -> ECL_LoadBlock(BYTE_MAP_ID) -> ON_INIT.
-		// Pre-load the ECL block from DAX now so it's ready for the 'B'
-		// transition. The actual state change happens in the title view.
-		const uint8 mapId = savedMapId;
-		debug(2, "PoolradEngine::loadGameSlotX86 GS_START_MENU: preloading ECL block %u from DAX",
-			(unsigned)mapId);
-
-		Goldbox::Data::DaxBlock *eclBlock =
-			getDaxManager().getEcl().getBlockById(mapId);
-		if (eclBlock && eclBlock->_data.size() > 2 && _eclVm) {
-			// Original zeroes VMBANK3 before loading.
-			mem->clearScript();
-			// ECL_LoadBlock skips first 2 bytes (size header) then copies
-			// into VMBANK3. loadProgram handles the full sequence.
-			Common::Span<const uint8> eclData(
-				eclBlock->_data.data() + 2,
-				eclBlock->_data.size() - 2);
-			_eclVm->loadProgram(eclData, mapId);
-			debug(2, "PoolradEngine::loadGameSlotX86 ECL block %u loaded (%u bytes)",
-				(unsigned)mapId,
-				(unsigned)(eclBlock->_data.size() - 2));
-		} else {
-			warning("PoolradEngine::loadGameSlotX86 ECL block %u not found or too small",
-				(unsigned)mapId);
-		}
-
+		// GS_START_MENU: BOOL_GAME_LOADED=false path. The player presses
+		// 'B' (Begin), which loads the script (see loadStartScript).
 		_legacySharedState.boolStateLoaded = false;
 	}
 
@@ -1271,6 +1249,32 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 		(int)getGameState());
 
 	return true;
+}
+
+void PoolradEngine::loadStartScript() {
+	// EclVm.GameLoop loads the saved script id unless a saved game, which
+	// holds its script, was loaded. A new game starts with script 0.
+	ECL::AddressSpace *mem = getEclMemory();
+	if (!mem)
+		return;
+	const uint8 eclId = mem->read8(
+		profile().gameConfig().getVmLayout().field(kVmFieldSavedEclId).vmAddr);
+	Goldbox::Data::DaxBlock *block = getDaxManager().getEcl().getBlockById(eclId);
+	if (!block || block->_data.size() <= 2) {
+		warning("PoolradEngine::loadStartScript: ECL block %u not found", (unsigned)eclId);
+		return;
+	}
+
+	// The block starts with a 2-byte size.
+	mem->clearScript();
+	_eclVm->loadProgram(Common::Span<const uint8>(block->_data.data() + 2,
+		block->_data.size() - 2), eclId);
+}
+
+void PoolradEngine::addPartyMember(Goldbox::Data::PlayerCharacter *member) {
+	_party.push_back(member);
+	if (_eclHost)
+		_eclHost->syncPartyWindow(getSelectedCharacter());
 }
 
 void PoolradEngine::restoreLoadedMapResources(uint8 eclId,
@@ -2517,7 +2521,7 @@ public:
 			_gameState, 1, 5, getEffectHostBridge());
 	}
 
-	bool restoreOneHitPoint(Data::PoolradCharacter *member) override {
+	bool restoreOneHitPoint(Goldbox::Data::ADnDCharacter *member) override {
 		// Ordinary restoration: +1 HP, never above max, never a full heal.
 		// Mirrors FxEngine.RestoreHitPoints(cur, 1, False).
 		if (!member)
@@ -2554,8 +2558,8 @@ uint16 PoolradEngine::campRestMinutes() {
 	uint16 maxMinutes = 0;
 	for (Common::List<Goldbox::Data::PlayerCharacter *>::iterator it =
 			_party.begin(); it != _party.end(); ++it) {
-		Data::PoolradCharacter *member =
-			dynamic_cast<Data::PoolradCharacter *>(*it);
+		Goldbox::Data::ADnDCharacter *member =
+			dynamic_cast<Goldbox::Data::ADnDCharacter *>(*it);
 		if (!member)
 			continue;
 		const uint16 minutes = SpellPreparation(member).campPrepTime();
@@ -2572,11 +2576,11 @@ bool PoolradEngine::beginRest(uint32 minutes) {
 	ECL::AddressSpace &mem = _eclVm->getMemory();
 	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 
-	// Gather the party as PoolradCharacters in list order.
-	Common::Array<Data::PoolradCharacter *> party;
+	// Gather the party in list order.
+	Common::Array<Goldbox::Data::ADnDCharacter *> party;
 	for (Common::List<Goldbox::Data::PlayerCharacter *>::iterator it =
 			_party.begin(); it != _party.end(); ++it) {
-		party.push_back(static_cast<Data::PoolradCharacter *>(*it));
+		party.push_back(static_cast<Goldbox::Data::ADnDCharacter *>(*it));
 	}
 
 	// Area safe-rest fields (zone1[REST_SAFE_TIME], zone1[REST_INTERRUPT_PCT]).

@@ -27,7 +27,7 @@
 #include "goldbox/poolrad/views/dialogs/rest_dialog.h"
 #include "goldbox/poolrad/views/dialogs/set_icon.h"
 #include "goldbox/poolrad/views/dialogs/spell_book_dialog.h"
-#include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/data/adnd_character.h"
 #include "goldbox/poolrad/ecl/poolrad_engine_host_impl.h"
 #include "goldbox/poolrad/poolrad.h"
 #include "goldbox/poolrad/training_rules.h"
@@ -141,7 +141,7 @@ void CampMenuDialog::activate() {
     // Legacy party-camp flow sanitizes memorized spell/item flags on entry.
     if (Common::List<Goldbox::Data::PlayerCharacter *> *party =
             Goldbox::VmInterface::getParty()) {
-        Goldbox::Poolrad::Data::PoolradCharacter::
+        Goldbox::Data::ADnDCharacter::
             clearPartyMemorizedSpellState(*party);
     }
 
@@ -524,7 +524,7 @@ void CampMenuDialog::exitCamp() {
     // Legacy party-camp flow sanitizes memorized spell/item flags on exit.
     if (Common::List<Goldbox::Data::PlayerCharacter *> *party =
             Goldbox::VmInterface::getParty()) {
-        Goldbox::Poolrad::Data::PoolradCharacter::
+        Goldbox::Data::ADnDCharacter::
             clearPartyMemorizedSpellState(*party);
     }
 
@@ -758,8 +758,8 @@ void CampMenuDialog::beginSpeed() {
 
 // CharGen.CustomizeIcon for the selected character.
 void CampMenuDialog::beginIcon() {
-    Goldbox::Poolrad::Data::PoolradCharacter *pc =
-        dynamic_cast<Goldbox::Poolrad::Data::PoolradCharacter *>(
+    Goldbox::Data::ADnDCharacter *pc =
+        dynamic_cast<Goldbox::Data::ADnDCharacter *>(
             selectedCharacter());
     if (!pc) {
         openAlterMenu();
