@@ -141,6 +141,14 @@ const SpellSlots &getSpellSlotsForClassAtRow(uint8 baseClassIndex, uint8 row) {
 	return getRulesProvider().getSpellSlotsForClassAtRow(baseClassIndex, row);
 }
 
+bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level, uint8 strength) {
+	return getRulesProvider().isTrainingLimited(race, baseClassIndex, level, strength);
+}
+
+int trainingConHpAdjustment(uint8 classType, uint8 constitution, uint8 heldCount) {
+	return getRulesProvider().trainingConHpAdjustment(classType, constitution, heldCount);
+}
+
 int32 xpForClassAtLevel(uint8 baseClassIndex, uint8 level) {
 	return getRulesProvider().xpForClassAtLevel(baseClassIndex, level);
 }

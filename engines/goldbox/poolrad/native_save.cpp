@@ -121,17 +121,26 @@ Common::Error saveParty(Common::Serializer &s, PoolradEngine &engine) {
 	}
 	s.syncAsUint16LE(selectionIndex);
 
+	// Per character: the record, the items and the effects, each a
+	// length-prefixed block in the DOS layout.
 	for (auto it = party.begin(); it != party.end(); ++it) {
 		Data::PoolradCharacter *pc =
 			static_cast<Data::PoolradCharacter *>(*it);
 
-		Common::MemoryWriteStreamDynamic charBuf(DisposeAfterUse::YES);
-		pc->save(charBuf);
+		Common::MemoryWriteStreamDynamic record(DisposeAfterUse::YES);
+		Common::MemoryWriteStreamDynamic items(DisposeAfterUse::YES);
+		Common::MemoryWriteStreamDynamic effects(DisposeAfterUse::YES);
+		pc->save(record);
+		pc->inventory.save(items);
+		pc->effects.save(effects);
 
-		uint32 len = static_cast<uint32>(charBuf.size());
-		s.syncAsUint32LE(len);
-		if (len)
-			s.syncBytes(charBuf.getData(), len);
+		Common::MemoryWriteStreamDynamic *blocks[] = { &record, &items, &effects };
+		for (uint b = 0; b < ARRAYSIZE(blocks); ++b) {
+			uint32 len = static_cast<uint32>(blocks[b]->size());
+			s.syncAsUint32LE(len);
+			if (len)
+				s.syncBytes(blocks[b]->getData(), len);
+		}
 	}
 	return Common::kNoError;
 }
@@ -269,29 +278,57 @@ Common::Error readInto(Common::SeekableReadStream &stream, LoadedState &out) {
 			"Goldbox: native save truncated in party header");
 	}
 
-	for (uint16 i = 0; i < count; ++i) {
-		uint32 len = 0;
-		s.syncAsUint32LE(len);
-		if (stream.eos()) {
-			return Common::Error(Common::kReadingFailed,
-				"Goldbox: native save truncated before character payload");
-		}
+	if (count > (uint)MAX_CHARACTERS) {
+		return Common::Error(Common::kReadingFailed,
+			"Goldbox: save has too many party members");
+	}
+	const ::Goldbox::Data::RecordLayout &dos = ::Goldbox::Data::RecordLayout::dos();
+	// Version 1 saved the record only.
+	const uint blockCount = s.getVersion() >= 2 ? 3 : 1;
+	if (blockCount == 1 && count)
+		warning("Goldbox: native save version 1 holds no items or effects");
 
+	for (uint16 i = 0; i < count; ++i) {
 		Common::ScopedPtr<Data::PoolradCharacter> pc(new Data::PoolradCharacter());
-		if (len) {
-			byte *buf = new byte[len];
-			s.syncBytes(buf, len);
+		for (uint b = 0; b < blockCount; ++b) {
+			uint32 len = 0;
+			s.syncAsUint32LE(len);
 			if (stream.eos()) {
-				delete[] buf;
 				return Common::Error(Common::kReadingFailed,
-					"Goldbox: native save truncated in character payload");
+					"Goldbox: native save truncated in the party");
 			}
-			Common::MemoryReadStream charStream(buf, len, DisposeAfterUse::NO);
-			pc->load(charStream);
-			delete[] buf;
+			// Each block is checked before anything is allocated for it.
+			const bool sizeOk = (b == 0)
+				? len == Data::PoolradCharacter::recordSize(dos)
+				: len <= (uint32)stream.size() - (uint32)stream.pos();
+			if (!sizeOk) {
+				return Common::Error(Common::kReadingFailed,
+					"Goldbox: native save has a damaged character");
+			}
+
+			Common::Array<byte> buf(len);
+			if (len)
+				s.syncBytes(buf.data(), len);
+			if (stream.eos()) {
+				return Common::Error(Common::kReadingFailed,
+					"Goldbox: native save truncated in the party");
+			}
+			Common::MemoryReadStream block(buf.data(), len, DisposeAfterUse::NO);
+			bool loaded = true;
+			if (b == 0)
+				loaded = pc->loadFile(block, dos);
+			else if (b == 1)
+				loaded = pc->inventory.loadFromStream(block, dos);
+			else
+				loaded = pc->effects.loadFromStream(block, dos);
+			if (!loaded) {
+				return Common::Error(Common::kReadingFailed,
+					"Goldbox: native save has a damaged character");
+			}
 		}
-		// Ownership moves into out.party; released from the ScopedPtr so it is
-		// not double-freed. out frees it if a later section errors.
+		pc->resolveEquippedItems();
+		// Ownership moves into out.party; out frees it if a later section
+		// errors.
 		out.party.push_back(pc.release());
 	}
 

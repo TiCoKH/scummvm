@@ -444,34 +444,16 @@ int SpellsMenu::getWindowBottom() const {
 
 uint8 SpellsMenu::getAvailableSlotsForSpell(
         const Goldbox::Data::Spells::SpellEntry &entry) const {
-    if (!_character || entry.spellLevel == 0 || entry.spellLevel > 3) {
+    if (!_character || entry.spellLevel == 0) {
         return 0;
     }
 
     switch (entry.spellClass) {
     case Goldbox::Data::Spells::SC_CLERIC:
-        switch (entry.spellLevel) {
-        case 1:
-            return _character->spellSlots.cleric.level1;
-        case 2:
-            return _character->spellSlots.cleric.level2;
-        case 3:
-            return _character->spellSlots.cleric.level3;
-        default:
-            return 0;
-        }
+        return _character->spellSlots.cleric.at(entry.spellLevel);
 
     case Goldbox::Data::Spells::SC_MAGICUSER:
-        switch (entry.spellLevel) {
-        case 1:
-            return _character->spellSlots.magicUser.level1;
-        case 2:
-            return _character->spellSlots.magicUser.level2;
-        case 3:
-            return _character->spellSlots.magicUser.level3;
-        default:
-            return 0;
-        }
+        return _character->spellSlots.magicUser.at(entry.spellLevel);
 
     default:
         return 0;

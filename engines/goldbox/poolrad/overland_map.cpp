@@ -23,6 +23,7 @@
 #include "goldbox/classic/classic_engine.h"
 #include "goldbox/data/daxblock.h"
 #include "goldbox/ecl/ecl_memory.h"
+#include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/poolrad/wilderness_map.h"
 
 namespace Goldbox {
@@ -40,6 +41,12 @@ public:
 };
 
 const int kFramesPerBlock = 128;
+
+// The DOS geometry, in pixels of an 8-pixel character cell; the PC-98 draws
+// everything at twice the size (16-pixel cells, 48x48 icons).
+int cellScale() {
+	return g_engine->getGfx().cellSize() / WildernessMap::kCharCell;
+}
 
 // Atlas column of each map type's window (MAP_DrawAreaMapBlock).
 const int kMapTypeOffsets[8] = { 0, 0, 0, 13, 26, 0, 0, 0 };
@@ -69,13 +76,15 @@ void OverlandMap::drawIcons(Surface &s, int originX, int originY,
 	VmAreaReader area;
 	const WildernessMap::Window window =
 		WildernessMap::buildWindow(originX, originY, grid, area);
-	const int step = WildernessMap::kCellPixels;
+	const int scale = cellScale();
+	const int origin = WildernessMap::kCharCell * scale;
+	const int step = WildernessMap::kCellPixels * scale;
 
 	for (int row = 0; row < WildernessMap::kWindowCells; ++row) {
 		for (int col = 0; col < WildernessMap::kWindowCells; ++col) {
 			const WildernessMap::WindowCell &cell = window.at(row, col);
-			const int px = WildernessMap::kCharCell + col * step;
-			const int py = WildernessMap::kCharCell + row * step;
+			const int px = origin + col * step;
+			const int py = origin + row * step;
 
 			// The icons are opaque: black first, then the frame.
 			s.fillRect(Common::Rect(px, py, px + step, py + step), 0);
@@ -98,13 +107,15 @@ void OverlandMap::drawMarker(Surface &s, int originX, int originY,
 	if (!marker.visible)
 		return;
 
-	const int step = WildernessMap::kCellPixels;
-	const int px = WildernessMap::kCharCell + marker.col * step;
-	const int py = WildernessMap::kCharCell + marker.row * step;
-	s.fillRect(Common::Rect(px, py, px + step, py + 2), color);
-	s.fillRect(Common::Rect(px, py + step - 2, px + step, py + step), color);
-	s.fillRect(Common::Rect(px, py, px + 2, py + step), color);
-	s.fillRect(Common::Rect(px + step - 2, py, px + step, py + step), color);
+	const int scale = cellScale();
+	const int step = WildernessMap::kCellPixels * scale;
+	const int edge = 2 * scale;
+	const int px = (WildernessMap::kCharCell + marker.col * WildernessMap::kCellPixels) * scale;
+	const int py = (WildernessMap::kCharCell + marker.row * WildernessMap::kCellPixels) * scale;
+	s.fillRect(Common::Rect(px, py, px + step, py + edge), color);
+	s.fillRect(Common::Rect(px, py + step - edge, px + step, py + step), color);
+	s.fillRect(Common::Rect(px, py, px + edge, py + step), color);
+	s.fillRect(Common::Rect(px + step - edge, py, px + step, py + step), color);
 }
 
 void OverlandMap::loadIcons() {

@@ -83,6 +83,12 @@ public:
 	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override;
 
 	/**
+	 * Loading replaces the party, so it is only offered where nothing still
+	 * holds the old one: at a save boundary, or in the menus before the game.
+	 */
+	bool canLoadGameStateCurrently(Common::U32String *msg = nullptr) override;
+
+	/**
 	 * True only when the current context
 	 * supports a clean native save (stable dungeon/wilderness map state, VM not
 	 * suspended mid-script, no unresolved host request / pending transaction).
