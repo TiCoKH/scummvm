@@ -310,6 +310,8 @@ static int handle_0x09_SAVE(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 addr = vm.getOpWord(2);
 
     // x86 Inst_WRITE_MEM:

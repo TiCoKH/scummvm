@@ -81,6 +81,14 @@ bool CharacterInventory::save(const Common::String &filename,
     if (!file.open(filename.c_str()))
         return false;
 
+    save(file, layout);
+    file.flush();
+    file.close();
+    return true;
+}
+
+void CharacterInventory::save(Common::WriteStream &file,
+        const RecordLayout &layout) const {
     for (const auto &it : _items) {
         RecordWriter out(file, layout);
         out.writeName(it.name, 41);
@@ -104,10 +112,6 @@ bool CharacterInventory::save(const Common::String &filename,
         out.writeByte(it.effect2);
         out.writeByte(it.effect3);
     }
-
-    file.flush();
-    file.close();
-    return true;
 }
 
 void CharacterInventory::debugPrint() const {

@@ -410,6 +410,19 @@ bool PoolradEngine::canSaveGameStateCurrently(Common::U32String *msg) {
 	return true;
 }
 
+bool PoolradEngine::canLoadGameStateCurrently(Common::U32String *msg) {
+	if (!ClassicEngine::canLoadGameStateCurrently(msg))
+		return false;
+	// Combat, prompts and other waits keep pointers to the old characters.
+	const bool idle = !_eclFlags.suspended
+		&& !(_eclHost && _eclHost->hasPendingAsync());
+	if (isSaveBoundaryStable() || (getGameState() == GS_START_MENU && idle))
+		return true;
+	if (msg)
+		*msg = _("Loading is not available right now.");
+	return false;
+}
+
 bool PoolradEngine::isSaveSlotUsed(char slotLetter) const {
 	return Data::isLegacySlotUsed(resolveSavePath(), slotLetter);
 }

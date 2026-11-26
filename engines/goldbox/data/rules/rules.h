@@ -127,7 +127,7 @@ uint8 computeItemLimitMask(const Common::Array<uint8> &levels);
 const SavingThrows &savingThrowsAt(uint8 baseClassIndex, uint8 level);
 
 // Spell slot progression accessor.
-// Returns the SpellSlots (L1/L2/L3 counts) for a given base class (0..7)
+// Returns the SpellSlots for a given base class (0..7)
 // and progression row (0-based, where row = classLevel - 3, clamped).
 const SpellSlots &getSpellSlotsForClassAtRow(uint8 baseClassIndex, uint8 row);
 
@@ -135,6 +135,11 @@ const SpellSlots &getSpellSlotsForClassAtRow(uint8 baseClassIndex, uint8 row);
 // current level (1-based). Returns -1 if the class has no further progression
 // or the level is out of range.
 int32 xpForClassAtLevel(uint8 baseClassIndex, uint8 level);
+
+// Training: whether race and Strength stop a base class at this level, and the
+// Constitution hit point adjustment for a level in heldCount classes.
+bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level, uint8 strength);
+int trainingConHpAdjustment(uint8 classType, uint8 constitution, uint8 heldCount);
 
 // Multiclass age mapping helper: returns forced base class index to use for age roll
 // for specific composite class types, or 0xFF if not forced.
@@ -195,6 +200,10 @@ public:
     virtual const SpellSlots &getSpellSlotsForClassAtRow(uint8 baseClassIndex, uint8 row) const = 0;
     virtual int32 xpForClassAtLevel(uint8 baseClassIndex, uint8 level) const = 0;
     virtual uint8 forcedBaseIndexForMulticlass(uint8 classId) const = 0;
+    virtual bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level,
+            uint8 strength) const = 0;
+    virtual int trainingConHpAdjustment(uint8 classType, uint8 constitution,
+            uint8 heldCount) const = 0;
     virtual uint16 rollInitialGold(const LevelData &levels) const = 0;
     virtual void applyStatMinMax(uint8 race, uint8 gender, uint8 classType,
             const LevelData &levels, AbilityScores &abilities) const = 0;

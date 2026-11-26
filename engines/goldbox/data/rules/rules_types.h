@@ -338,14 +338,19 @@ struct ActionRoll {
     int8 modifier;
 };
 
+// The highest spell level of the first-generation games.
+const uint8 kMaxSpellLevel = 5;
+
+// Spells per spell level (levels[0] is level 1).
 struct SpellSlots {
-    uint8 level1;
-    uint8 level2;
-    uint8 level3;
+    uint8 levels[kMaxSpellLevel];
+
+    uint8 at(uint8 level) const {
+        return (level >= 1 && level <= kMaxSpellLevel) ? levels[level - 1] : 0;
+    }
 };
 
-// Combined spell slot capacities for Cleric and Magic-User (AD&D 1e, levels 1-3).
-// Represents how many spells can be memorized per class and level for a character.
+// Spells a character can memorize per class and level.
 struct ClassSpellSlots {
     SpellSlots cleric;
     SpellSlots magicUser;

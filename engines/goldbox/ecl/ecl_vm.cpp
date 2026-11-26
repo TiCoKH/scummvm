@@ -532,6 +532,10 @@ void EclVM::getOperand(uint8 opCount) {
         }
     }
 
+    // Operands may not run past the loaded script either.
+    if (pos > _memory.scriptEnd())
+        _decodeError = true;
+
     _nextInsnPc = pos;
     buildTrace();
 }
@@ -939,6 +943,10 @@ void EclVM::onDatBankWrite(uint16 vmAddr, uint16 value,
 
 void EclVM::writeVmMemory(uint16 vmAddr, uint16 value,
         SyscallHandler *syscalls) {
+    // A broken instruction changes nothing; step() reports it.
+    if (_decodeError)
+        return;
+
     SyscallHandler *activeSyscalls = syscalls ? syscalls : _syscalls;
     const uint8 region = getMemoryRegion(vmAddr);
 

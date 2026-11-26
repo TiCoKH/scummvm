@@ -72,15 +72,23 @@ DaxBlock *DaxResourceFile::loadBlock(const DaxHeader &header,
 
     _file.seek(_headerContainer.getFileDataOffset() + header.offset, SEEK_SET);
     Common::Array<uint8> daxData(header.compSize);
-    _file.read(daxData.data(), header.compSize);
+    if (_file.read(daxData.data(), header.compSize) != (uint32)header.compSize) {
+        warning("DaxResourceFile::loadBlock: block %d of %s is cut short",
+                (int)header.id, _path.toString().c_str());
+        delete daxBlock;
+        return nullptr;
+    }
 
     if (header.rawSize <= 0) {
         daxBlock->_data = daxData;
     } else {
         daxBlock->_data.resize(header.rawSize);
-        if (!_format->unpack(daxData, daxBlock->_data))
-            warning("DaxResourceFile::loadBlock: block %d failed to unpack",
-                    (int)header.id);
+        if (!_format->unpack(daxData, daxBlock->_data)) {
+            warning("DaxResourceFile::loadBlock: block %d of %s failed to unpack",
+                    (int)header.id, _path.toString().c_str());
+            delete daxBlock;
+            return nullptr;
+        }
     }
 
     if (!_format->normalize(_path, contentType, header.id, daxBlock->_data)) {

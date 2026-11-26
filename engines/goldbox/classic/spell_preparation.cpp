@@ -55,7 +55,7 @@ SpellClassLevel classLevelForIndex(int index) {
 
     const Goldbox::Data::Spells::SpellEntry &entry = entries[index + 1];
     if ((entry.spellClass == SC_CLERIC || entry.spellClass == SC_MAGICUSER)
-            && entry.spellLevel <= 3) {
+            && entry.spellLevel <= Goldbox::Data::kMaxSpellLevel) {
         result.spellClass = entry.spellClass;
         result.level = entry.spellLevel;
     }
@@ -83,19 +83,13 @@ uint8 SpellPreparation::slotCapacityForSpell(Spells spell) const {
         return 0;
 
     const SpellClassLevel cl = classLevelForIndex(indexForSpell(spell));
-    if (cl.level == 0 || cl.level > 3)
+    if (cl.level == 0)
         return 0;
 
     const Goldbox::Data::SpellSlots &slots =
         (cl.spellClass == SC_CLERIC) ? _character->spellSlots.cleric
                                      : _character->spellSlots.magicUser;
-
-    switch (cl.level) {
-    case 1: return slots.level1;
-    case 2: return slots.level2;
-    case 3: return slots.level3;
-    default: return 0;
-    }
+    return slots.at(cl.level);
 }
 
 bool SpellPreparation::canDoActivity(Activity activity) const {
@@ -103,9 +97,12 @@ bool SpellPreparation::canDoActivity(Activity activity) const {
         return false;
 
     const Goldbox::Data::ClassSpellSlots &s = _character->spellSlots;
-    const bool hasCleric = s.cleric.level1 || s.cleric.level2 || s.cleric.level3;
-    const bool hasMage = s.magicUser.level1 || s.magicUser.level2 ||
-        s.magicUser.level3;
+    bool hasCleric = false;
+    bool hasMage = false;
+    for (uint8 level = 1; level <= Goldbox::Data::kMaxSpellLevel; ++level) {
+        hasCleric = hasCleric || s.cleric.at(level) != 0;
+        hasMage = hasMage || s.magicUser.at(level) != 0;
+    }
 
     switch (activity) {
     case ACT_CAST:
@@ -187,7 +184,7 @@ uint16 SpellPreparation::campPrepTime() {
 
 uint8 SpellPreparation::slotAllowance(SpellClass spellClass,
         uint8 level) const {
-    if (!_character || level < 1 || level > 3)
+    if (!_character)
         return 0;
     const Goldbox::Data::SpellSlots *slots = nullptr;
     if (spellClass == SC_CLERIC)
@@ -196,11 +193,7 @@ uint8 SpellPreparation::slotAllowance(SpellClass spellClass,
         slots = &_character->spellSlots.magicUser;
     if (!slots)
         return 0;
-    switch (level) {
-    case 1: return slots->level1;
-    case 2: return slots->level2;
-    default: return slots->level3;
-    }
+    return slots->at(level);
 }
 
 uint8 SpellPreparation::slotsRemaining(SpellClass spellClass,

@@ -60,12 +60,16 @@ bool CharacterEffects::save(const Common::String &filename,
     if (!f.open(filename.c_str()))
         return false;
 
-    for (const auto &effect : _effects)
-        effect.save(f, layout);
-
+    save(f, layout);
     f.flush();
     f.close();
     return true;
+}
+
+void CharacterEffects::save(Common::WriteStream &stream,
+        const RecordLayout &layout) const {
+    for (const auto &effect : _effects)
+        effect.save(stream, layout);
 }
 
 } // namespace Effects

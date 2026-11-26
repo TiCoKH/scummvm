@@ -36,6 +36,10 @@ namespace Poolrad {
 class PoolradRulesProvider : public Goldbox::Data::Rules::RulesProvider {
 public:
     bool isClassAllowed(uint8 race, uint8 classId) const override;
+    bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level,
+            uint8 strength) const override;
+    int trainingConHpAdjustment(uint8 classType, uint8 constitution,
+            uint8 heldCount) const override;
     bool isAlignmentAllowed(uint8 classId, uint8 alignmentId) const override;
     int thac0AtLevel(uint8 classId, uint8 level) const override;
     const Goldbox::Data::Rules::AgeDefEntry &getAgeDef(uint8 race, uint8 baseClassIndex) const override;

@@ -167,6 +167,8 @@ public:
      * Uses MemorySeekableReadWriteStream for LE word reads.
      */
     void getOperand(uint8 opCount);
+    /** The last getOperand() ran past the script end. */
+    bool decodeFailed() const { return _decodeError; }
 
     /**
      * Return decoded word at 1-based index from the last getOperand call.

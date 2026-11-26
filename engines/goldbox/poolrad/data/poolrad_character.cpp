@@ -365,12 +365,12 @@ void PoolradCharacter::load(Common::SeekableReadStream &stream,
 	hitPointsRolled = in.readByte(); // 0x0B1
 
 	// 0x0B2-0x0B7: spell slot capacities (how many can be memorized)
-	spellSlots.cleric.level1    = in.readByte(); // cleric 1
-	spellSlots.cleric.level2    = in.readByte(); // cleric 2
-	spellSlots.cleric.level3    = in.readByte(); // cleric 3
-	spellSlots.magicUser.level1 = in.readByte(); // magic-user 1
-	spellSlots.magicUser.level2 = in.readByte(); // magic-user 2
-	spellSlots.magicUser.level3 = in.readByte(); // magic-user 3
+	spellSlots.cleric.levels[0]    = in.readByte(); // cleric 1
+	spellSlots.cleric.levels[1]    = in.readByte(); // cleric 2
+	spellSlots.cleric.levels[2]    = in.readByte(); // cleric 3
+	spellSlots.magicUser.levels[0] = in.readByte(); // magic-user 1
+	spellSlots.magicUser.levels[1] = in.readByte(); // magic-user 2
+	spellSlots.magicUser.levels[2] = in.readByte(); // magic-user 3
 
 	xpForDefeating = in.readUint16(); // 0x0B8-0x0B9
 	bonusXpPerHp = in.readByte();       // 0x0BA
@@ -476,9 +476,9 @@ void PoolradCharacter::recalcSpellSlots() {
 		const Goldbox::Data::SpellSlots &cs =
 			Goldbox::Data::Rules::getSpellSlotsForClassAtRow(
 				Goldbox::Data::C_CLERIC, row);
-		spellSlots.cleric.level1 = cs.level1;
-		spellSlots.cleric.level2 = cs.level2;
-		spellSlots.cleric.level3 = cs.level3;
+		spellSlots.cleric.levels[0] = cs.levels[0];
+		spellSlots.cleric.levels[1] = cs.levels[1];
+		spellSlots.cleric.levels[2] = cs.levels[2];
 	}
 
 	// Magic-User spell slots
@@ -488,9 +488,9 @@ void PoolradCharacter::recalcSpellSlots() {
 		const Goldbox::Data::SpellSlots &ms =
 			Goldbox::Data::Rules::getSpellSlotsForClassAtRow(
 				Goldbox::Data::C_MAGICUSER, row);
-		spellSlots.magicUser.level1 = ms.level1;
-		spellSlots.magicUser.level2 = ms.level2;
-		spellSlots.magicUser.level3 = ms.level3;
+		spellSlots.magicUser.levels[0] = ms.levels[0];
+		spellSlots.magicUser.levels[1] = ms.levels[1];
+		spellSlots.magicUser.levels[2] = ms.levels[2];
 	}
 
 }
@@ -508,24 +508,24 @@ void PoolradCharacter::addClericBonusSpells() {
 	}
 
 	const uint8 wisdom = abilities.wisdom.current;
-	if (clericSlots.level1 > 0) {
+	if (clericSlots.levels[0] > 0) {
 		if (wisdom >= 13)
-			++clericSlots.level1;
+			++clericSlots.levels[0];
 		if (wisdom >= 14)
-			++clericSlots.level1;
+			++clericSlots.levels[0];
 	}
-	if (clericSlots.level2 > 0) {
+	if (clericSlots.levels[1] > 0) {
 		if (wisdom >= 15)
-			++clericSlots.level2;
+			++clericSlots.levels[1];
 		if (wisdom >= 16)
-			++clericSlots.level2;
+			++clericSlots.levels[1];
 	}
-	if (clericSlots.level3 > 0 && wisdom >= 17)
-		++clericSlots.level3;
+	if (clericSlots.levels[2] > 0 && wisdom >= 17)
+		++clericSlots.levels[2];
 
-	spellSlots.cleric.level1 = clericSlots.level1;
-	spellSlots.cleric.level2 = clericSlots.level2;
-	spellSlots.cleric.level3 = clericSlots.level3;
+	spellSlots.cleric.levels[0] = clericSlots.levels[0];
+	spellSlots.cleric.levels[1] = clericSlots.levels[1];
+	spellSlots.cleric.levels[2] = clericSlots.levels[2];
 }
 
 void PoolradCharacter::recalcCombatStats() {
@@ -800,12 +800,12 @@ void PoolradCharacter::save(Common::WriteStream &stream,
 	out.writeByte(hitPointsRolled);
 
 	// Spell slots (cleric L1-3, then magic-user L1-3)
-	out.writeByte(spellSlots.cleric.level1);
-	out.writeByte(spellSlots.cleric.level2);
-	out.writeByte(spellSlots.cleric.level3);
-	out.writeByte(spellSlots.magicUser.level1);
-	out.writeByte(spellSlots.magicUser.level2);
-	out.writeByte(spellSlots.magicUser.level3);
+	out.writeByte(spellSlots.cleric.levels[0]);
+	out.writeByte(spellSlots.cleric.levels[1]);
+	out.writeByte(spellSlots.cleric.levels[2]);
+	out.writeByte(spellSlots.magicUser.levels[0]);
+	out.writeByte(spellSlots.magicUser.levels[1]);
+	out.writeByte(spellSlots.magicUser.levels[2]);
 
 	out.writeUint16(xpForDefeating);
 	out.writeByte(bonusXpPerHp);
@@ -1087,27 +1087,27 @@ void PoolradCharacter::computeSpellSlots() {
 
 	// Cleric slots and known
 	if (levels[Goldbox::Data::C_CLERIC] > 0) {
-		spellSlots.cleric.level1 = 1;
-		spellSlots.cleric.level2 = 0;
-		spellSlots.cleric.level3 = 0;
+		spellSlots.cleric.levels[0] = 1;
+		spellSlots.cleric.levels[1] = 0;
+		spellSlots.cleric.levels[2] = 0;
 
 		// Wisdom bonuses for cleric spells
-		if (spellSlots.cleric.level1 > 0) {
-			if (wis >= 13) spellSlots.cleric.level1 += 1;
-			if (wis >= 14) spellSlots.cleric.level1 += 1;
+		if (spellSlots.cleric.levels[0] > 0) {
+			if (wis >= 13) spellSlots.cleric.levels[0] += 1;
+			if (wis >= 14) spellSlots.cleric.levels[0] += 1;
 		}
-		if (spellSlots.cleric.level2 > 0) {
-			if (wis >= 15) spellSlots.cleric.level2 += 1;
-			if (wis >= 16) spellSlots.cleric.level2 += 1;
+		if (spellSlots.cleric.levels[1] > 0) {
+			if (wis >= 15) spellSlots.cleric.levels[1] += 1;
+			if (wis >= 16) spellSlots.cleric.levels[1] += 1;
 		}
-		if (spellSlots.cleric.level3 > 0) {
-			if (wis >= 17) spellSlots.cleric.level3 += 1;
+		if (spellSlots.cleric.levels[2] > 0) {
+			if (wis >= 17) spellSlots.cleric.levels[2] += 1;
 		}
 
 		debug(4, "  Cleric spell slots: L1=%u L2=%u L3=%u",
-		      (unsigned)spellSlots.cleric.level1,
-		      (unsigned)spellSlots.cleric.level2,
-		      (unsigned)spellSlots.cleric.level3);
+		      (unsigned)spellSlots.cleric.levels[0],
+		      (unsigned)spellSlots.cleric.levels[1],
+		      (unsigned)spellSlots.cleric.levels[2]);
 
 		// Clerics know all cleric spells of levels they can cast
 		const Common::Array<SpellEntry> &se = Goldbox::Data::Rules::getSpellEntries();
@@ -1126,14 +1126,14 @@ void PoolradCharacter::computeSpellSlots() {
 
 	// Magic-User slots and a few initial known spells
 	if (levels[Goldbox::Data::C_MAGICUSER] > 0) {
-		spellSlots.magicUser.level1 = 1;
-		spellSlots.magicUser.level2 = 0;
-		spellSlots.magicUser.level3 = 0;
+		spellSlots.magicUser.levels[0] = 1;
+		spellSlots.magicUser.levels[1] = 0;
+		spellSlots.magicUser.levels[2] = 0;
 
 		debug(4, "  Magic-User spell slots: L1=%u L2=%u L3=%u",
-		      (unsigned)spellSlots.magicUser.level1,
-		      (unsigned)spellSlots.magicUser.level2,
-		      (unsigned)spellSlots.magicUser.level3);
+		      (unsigned)spellSlots.magicUser.levels[0],
+		      (unsigned)spellSlots.magicUser.levels[1],
+		      (unsigned)spellSlots.magicUser.levels[2]);
 
 		// Magic-Users start with a limited set of known spells
 		setSpellKnown(Goldbox::Data::Spells::SP_MUL1_DETECT_MAGIC);

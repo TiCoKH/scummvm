@@ -54,8 +54,9 @@ class PoolradCharacter;
  *
  * Section order (single Serializer pass, load and save share one path):
  *   1. header/profile   magic + version + gameId + platform + features + state
- *   2. party            count, per-character payload (via PoolradCharacter
- *                       save/load), selection index
+ *   2. party            count, selection index, per character its record,
+ *                       items and effects (version 2 on; version 1 has the
+ *                       record only)
  *   3. LocationContext  kind/region/ids/coords/dir/indoorRender (explicit; the
  *                       kind has no VM field so it cannot be rebuilt from VM
  *                       memory alone)
@@ -87,7 +88,7 @@ const byte kNativeSaveMagicSize = 8;
  * Schema version. Bump when the layout changes; every optional field is read
  * behind a minVersion so later versions can reject or migrate old saves.
  */
-const Common::Serializer::Version kNativeSaveVersion = 1;
+const Common::Serializer::Version kNativeSaveVersion = 2;
 
 /** Sentinel written in the selection slot when no character is selected. */
 const uint16 kNoSelectionIndex = 0xFFFF;

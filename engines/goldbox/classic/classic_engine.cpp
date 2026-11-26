@@ -439,6 +439,12 @@ bool ClassicEngine::tick() {
 					if (finalizeResult == VM_HALTED)
 						enterCampAfterOnRest();
 				}
+				if (_dungeonMove.pending) {
+					if (finalizeResult == VM_HALTED)
+						finishDungeonMove();
+					else
+						_dungeonMove = DungeonMoveState();
+				}
 				if (_travelPending) {
 					if (finalizeResult == VM_HALTED)
 						finishTravelStep();
@@ -456,6 +462,11 @@ bool ClassicEngine::tick() {
 			} else if (_campEntryPending) {
 				_campEntryPending = false;
 				enterCampAfterOnRest();
+			} else if (_dungeonMove.pending) {
+				if (resume == VM_ERROR)
+					_dungeonMove = DungeonMoveState();
+				else
+					finishDungeonMove();
 			} else if (_travelPending) {
 				if (resume == VM_ERROR)
 					_travelPending = false;
@@ -598,6 +609,7 @@ void ClassicEngine::initializeMapRuntimeForState(GameState state) {
 	_newEclPhase = kNewEclIdle;
 	_campEntryPending = false;
 	_travelPending = false;
+	_dungeonMove = DungeonMoveState();
 
 	// Clear menu row 24 immediately (visible before message dispatch).
 	Graphics::Screen *screen = getScreen();
@@ -1179,6 +1191,14 @@ void ClassicEngine::dispatchPlayerCommand() {
 		_eclHost->readGeoAtPosition();
 
 	// ----- EXEC_ONMOVE (runs BEFORE any commit) ---------------------------
+	// A yielded ONMOVE finishes the step from tick() once it completes.
+	_dungeonMove.pending = true;
+	_dungeonMove.destX = static_cast<uint8>(pendingDestX);
+	_dungeonMove.destY = static_cast<uint8>(pendingDestY);
+	_dungeonMove.cardinal = moveCardinal;
+	_dungeonMove.previousX = previousX;
+	_dungeonMove.previousY = previousY;
+	_dungeonMove.selection = savedSelection;
 	const VmResult onMove = runEclEntryPoint(ECL::kEclRuntimeOnMoveEntry);
 	if (onMove == VM_YIELD) {
 		// Suspend at the ONMOVE boundary: NO coordinate/time commit happened.
@@ -1186,6 +1206,33 @@ void ClassicEngine::dispatchPlayerCommand() {
 		_eclFlags.suspended = true;
 		return;
 	}
+	finishDungeonMove();
+}
+
+void ClassicEngine::finishDungeonMove() {
+	if (!_dungeonMove.pending || !_eclVm)
+		return;
+	_dungeonMove.pending = false;
+	Goldbox::Data::PlayerCharacter *const savedSelection = _dungeonMove.selection;
+	_dungeonMove.selection = nullptr;
+	Views::InGameView *inGameView = getInGameView();
+	if (!inGameView) {
+		restoreSelectionIfPresent(savedSelection);
+		return;
+	}
+
+	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
+	ECL::AddressSpace &mem = _eclVm->getMemory();
+	const uint16 moveDirAddr =
+		layout.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr;
+	const uint16 moveXAddr = layout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr;
+	const uint16 moveYAddr = layout.vmGlobalField(kVmGlobalFieldDungeonY).vmAddr;
+	const uint8 moveCardinal = _dungeonMove.cardinal;
+	const uint8 previousX = _dungeonMove.previousX;
+	const uint8 previousY = _dungeonMove.previousY;
+	const int pendingDestX = _dungeonMove.destX;
+	const int pendingDestY = _dungeonMove.destY;
+	const bool pendingValid = true;
 
 	// ----- RESOLVE --------------------------------------------------------
 	// If ONMOVE fired NEW ECL (eclReady), the NEW-ECL transition path below
