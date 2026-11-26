@@ -37,43 +37,6 @@ namespace Rules = Goldbox::Data::Rules;
 // Base class index of the magic-user (stats.classes).
 static const uint8 kMagicUserBaseClass = 5;
 
-// Race and Strength training limits (ovr17 +2A75). Pool has none for
-// magic-users; only the exact limit levels stop training.
-static bool raceLimited(const ADnDCharacter *member, uint8 baseClass,
-		uint8 level) {
-	const uint8 str = member->abilities.strength.current;
-	const bool fighter = baseClass == Goldbox::Data::C_FIGHTER;
-	switch (member->race) {
-	case Goldbox::Data::R_DWARF:
-		return fighter && ((level == 8 && str == 17) || (level == 7 && str < 17));
-	case Goldbox::Data::R_ELF:
-		return fighter && (level == 7 || (level == 6 && str == 17) ||
-			(level == 5 && str < 17));
-	case Goldbox::Data::R_GNOME:
-		return fighter && (level == 6 || (level == 5 && str < 18));
-	case Goldbox::Data::R_HALF_ELF:
-		if (baseClass == Goldbox::Data::C_CLERIC)
-			return level == 5;
-		return fighter && (level == 8 || (level == 7 && str == 17) ||
-			(level == 6 && str < 17));
-	case Goldbox::Data::R_HALFLING:
-		return fighter && (level == 6 || (level == 5 && str == 17) ||
-			(level == 4 && str < 17));
-	default:
-		return false;
-	}
-}
-
-// Constitution adjustment: the table figure per class held, plus +1 over 16
-// and +1 more over 17 for a single-class fighter.
-static int conHpAdjustment(const ADnDCharacter *member, uint8 heldCount) {
-	const uint8 con = member->abilities.constitution.current;
-	int adj = Rules::conHPModifier(con) * heldCount;
-	if (member->classType == Goldbox::Data::C_FIGHTER)
-		adj += (con > 16 ? 1 : 0) + (con > 17 ? 1 : 0);
-	return adj;
-}
-
 TrainingRules::TrainingRules()
 	: _member(nullptr), _phase(PHASE_IDLE), _trainMask(0), _free(false),
 	  _mageLevelBefore(0), _lastHpGain(0) {
@@ -105,7 +68,8 @@ uint8 TrainingRules::readyClasses(const ADnDCharacter *member,
 		const uint8 lv = lvls[k];
 		if (lv == 0)
 			continue;
-		if (raceLimited(member, k, lv))
+		if (Rules::isTrainingLimited(member->race, k, lv,
+				member->abilities.strength.current))
 			continue;
 		const int32 need = Rules::xpForClassAtLevel(k, lv);
 		if (need <= 0 || static_cast<uint32>(need) > xp)
@@ -232,7 +196,8 @@ uint8 TrainingRules::computeHpGain(TrainingRules::RngSource &rng,
 	}
 
 	rolledGain = static_cast<uint8>(CLIP<int>(rolled / held, 1, 0xFF));
-	const int gain = (rolled + conHpAdjustment(member, held)) / held;
+	const int gain = (rolled + Rules::trainingConHpAdjustment(member->classType,
+		member->abilities.constitution.current, held)) / held;
 	return static_cast<uint8>(CLIP<int>(gain, 1, 0xFF));
 }
 

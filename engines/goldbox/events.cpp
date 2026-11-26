@@ -46,9 +46,12 @@ void Events::runGame() {
 	setup();
 
 	// Run the game
-//	int saveSlot = ConfMan.getInt("save_slot");
-//	if (saveSlot != -1)
-//		g_engine->loadGameState(saveSlot);
+	// A save picked in the launcher.
+	if (ConfMan.hasKey("save_slot")) {
+		const int saveSlot = ConfMan.getInt("save_slot");
+		if (saveSlot >= 0)
+			g_engine->loadGameState(saveSlot);
+	}
 
 	Common::Event e;
 	while (!_views.empty() && !shouldQuit()) {

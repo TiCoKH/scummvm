@@ -597,6 +597,42 @@ const SpellSlots &PoolradRulesProvider::getSpellSlotsForClassAtRow(uint8 baseCla
 	return info.SlotsByLevel[row];
 }
 
+// Race and Strength training limits (ovr17 +2A75). Pool has none for
+// magic-users; only the exact limit levels stop training.
+bool PoolradRulesProvider::isTrainingLimited(uint8 race, uint8 baseClass,
+		uint8 level, uint8 str) const {
+	const bool fighter = baseClass == Goldbox::Data::C_FIGHTER;
+	switch (race) {
+	case Goldbox::Data::R_DWARF:
+		return fighter && ((level == 8 && str == 17) || (level == 7 && str < 17));
+	case Goldbox::Data::R_ELF:
+		return fighter && (level == 7 || (level == 6 && str == 17) ||
+			(level == 5 && str < 17));
+	case Goldbox::Data::R_GNOME:
+		return fighter && (level == 6 || (level == 5 && str < 18));
+	case Goldbox::Data::R_HALF_ELF:
+		if (baseClass == Goldbox::Data::C_CLERIC)
+			return level == 5;
+		return fighter && (level == 8 || (level == 7 && str == 17) ||
+			(level == 6 && str < 17));
+	case Goldbox::Data::R_HALFLING:
+		return fighter && (level == 6 || (level == 5 && str == 17) ||
+			(level == 4 && str < 17));
+	default:
+		return false;
+	}
+}
+
+// Constitution adjustment: the table figure per class held, plus +1 over 16
+// and +1 more over 17 for a single-class fighter.
+int PoolradRulesProvider::trainingConHpAdjustment(uint8 classType, uint8 con,
+		uint8 heldCount) const {
+	int adj = conHPModifier(con) * heldCount;
+	if (classType == Goldbox::Data::C_FIGHTER)
+		adj += (con > 16 ? 1 : 0) + (con > 17 ? 1 : 0);
+	return adj;
+}
+
 int32 PoolradRulesProvider::xpForClassAtLevel(uint8 baseClassIndex, uint8 level) const {
 	if (baseClassIndex >= kExperienceByClassAndLevel.size() || level == 0)
 		return -1;

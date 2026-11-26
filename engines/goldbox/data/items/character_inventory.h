@@ -56,6 +56,8 @@ public:
     /// Writes back in the same layout (optional).
     bool save(const Common::String &filename,
             const RecordLayout &layout = RecordLayout::dos()) const;
+    void save(Common::WriteStream &stream,
+            const RecordLayout &layout = RecordLayout::dos()) const;
 
     void clear() { _items.clear(); }
 

@@ -328,6 +328,18 @@ protected:
 	NewEclPhase                                _newEclPhase = kNewEclIdle;
 	// ONREST yielded on Encamp; open camp once it completes.
 	bool                                       _campEntryPending = false;
+	// A dungeon step waits for its yielded ONMOVE: where it goes, and what
+	// the step had before ONMOVE ran.
+	struct DungeonMoveState {
+		bool pending = false;
+		uint8 destX = 0;
+		uint8 destY = 0;
+		uint8 cardinal = 0;
+		uint8 previousX = 0;
+		uint8 previousY = 0;
+		Data::PlayerCharacter *selection = nullptr;
+	};
+	DungeonMoveState _dungeonMove;
 	// An overland step waits for its yielded ONMOVE.
 	bool                                       _travelPending = false;
 
@@ -358,6 +370,8 @@ protected:
 	VmResult runEclEntryPoint(ECL::EclRuntimeFieldId entryField,
 			uint32 maxSteps = 1000000);
 	void dispatchPlayerCommand();
+	// The dungeon step after ONMOVE: commit, time, door, ONSEARCH.
+	void finishDungeonMove();
 	// EclVm.EnterCamp tail after ONREST: open CampMainMenu.
 	void enterCampAfterOnRest();
 	// EclVm.EnterCamp tail after CampMainMenu: map view, ONRESTINTR if the

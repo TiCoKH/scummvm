@@ -38,6 +38,8 @@ public:
             const RecordLayout &layout = RecordLayout::dos());
     bool save(const Common::String &filename,
             const RecordLayout &layout = RecordLayout::dos()) const;
+    void save(Common::WriteStream &stream,
+            const RecordLayout &layout = RecordLayout::dos()) const;
 
     const Common::List<Effect> &effects() const { return _effects; }
     Common::List<Effect> &effects() { return _effects; }
