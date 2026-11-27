@@ -53,6 +53,25 @@ public:
     // Opened by a script (PROGRAM 0): BEGIN returns to the waiting script.
     void setScriptService(bool on) { _scriptService = on; }
 
+    /**
+     * The party menu commands, by their key. The menu lists the ones in the
+     * game's strings ("mainmenu.0") in that order; a game leaves out what it
+     * does not have.
+     */
+    enum PartyCommand : char {
+        kPartyCreate = 'C',
+        kPartyDrop = 'D',
+        kPartyModify = 'M',
+        kPartyTrain = 'T',
+        kPartyView = 'V',
+        kPartyAdd = 'A',
+        kPartyRemove = 'R',
+        kPartyLoad = 'L',
+        kPartySave = 'S',
+        kPartyBegin = 'B',
+        kPartyExit = 'E'
+    };
+
 private:
     enum MainmenuState {
         MM_STATE_NORMAL,
@@ -78,6 +97,9 @@ private:
 
     void setActiveSubView(Dialogs::Dialog *dlg);
     void refreshPartyState();
+    int commandIndex(PartyCommand command) const;
+    bool isCommandActive(PartyCommand command) const;
+    void setCommandActive(PartyCommand command, bool active);
     void updateMenuState();
     void drawMenu();
     void drawPrompt();
