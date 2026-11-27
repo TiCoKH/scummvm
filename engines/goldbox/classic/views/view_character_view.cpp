@@ -28,7 +28,7 @@
 #include "goldbox/classic/views/view_character_view.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 ViewCharacterView::ViewCharacterView()
@@ -429,5 +429,5 @@ void ViewCharacterView::handleExit() {
 }
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

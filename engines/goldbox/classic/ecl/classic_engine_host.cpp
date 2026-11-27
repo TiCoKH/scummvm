@@ -85,7 +85,7 @@ static uint32 kModalMenuSinkCounter = 0;
 
 static const char *kEffectStatusChangedEventName = "EffectStatusChanged";
 
-class PoolradEffectHostBridge : public Goldbox::Data::Effects::EffectHostBridge {
+class ClassicEffectHostBridge : public Goldbox::Data::Effects::EffectHostBridge {
 public:
     void postEffectMessage(Goldbox::Data::PlayerCharacter *character,
             const Common::String &text, bool withDelay) override {
@@ -148,8 +148,8 @@ public:
         if (!poolEngine)
             return;
 
-        Goldbox::Poolrad::Views::CombatView *combatView =
-            dynamic_cast<Goldbox::Poolrad::Views::CombatView *>(
+        Goldbox::Classic::Views::CombatView *combatView =
+            dynamic_cast<Goldbox::Classic::Views::CombatView *>(
                 poolEngine->findView("Combat"));
         if (combatView) {
             combatView->applyDamageMessage(character, baseDamage,
@@ -157,8 +157,8 @@ public:
             return;
         }
 
-        Goldbox::Poolrad::Views::InGameView *inGameView =
-            dynamic_cast<Goldbox::Poolrad::Views::InGameView *>(
+        Goldbox::Classic::Views::InGameView *inGameView =
+            dynamic_cast<Goldbox::Classic::Views::InGameView *>(
                 poolEngine->findView("InGame"));
         if (!inGameView)
             return;
@@ -228,8 +228,8 @@ public:
         Goldbox::Classic::ClassicEngine *poolEngine =
             dynamic_cast<Goldbox::Classic::ClassicEngine *>(Goldbox::g_engine);
         if (poolEngine) {
-            Goldbox::Poolrad::Views::CombatView *combatView =
-                dynamic_cast<Goldbox::Poolrad::Views::CombatView *>(
+            Goldbox::Classic::Views::CombatView *combatView =
+                dynamic_cast<Goldbox::Classic::Views::CombatView *>(
                     poolEngine->findView("Combat"));
             if (combatView)
                 combatView->handleDeathOnMap(character);
@@ -367,7 +367,7 @@ static bool loadMonsterTemplate(Goldbox::Engine *engine, uint8 monsterId,
     Goldbox::Data::DaxBlock *rawBlock =
         engine->getDaxManager().getMonCha().getBlockById(monsterId);
     if (!rawBlock) {
-        warning("PoolradEngineHostImpl::loadMonster: MONCHA block %u not found",
+        warning("ClassicEngineHost::loadMonster: MONCHA block %u not found",
             (unsigned)monsterId);
         return false;
     }
@@ -418,18 +418,18 @@ static void loadMonsterEffects(Goldbox::Engine *engine, uint8 monsterId,
 } // namespace
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 Goldbox::Data::Effects::EffectHostBridge *getEffectHostBridge() {
-    static PoolradEffectHostBridge s_bridge;
+    static ClassicEffectHostBridge s_bridge;
     return &s_bridge;
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 class AsyncMenuResultSink : public Goldbox::UIElement {
 public:
@@ -477,13 +477,13 @@ public:
     }
 };
 
-PoolradEngineHostImpl::PoolradEngineHostImpl(::Goldbox::Engine *engine,
+ClassicEngineHost::ClassicEngineHost(::Goldbox::Engine *engine,
         ECL::AddressSpace *memory)
     : EclSyscallImpl(engine, memory) {
     memset(_staticMapPayloadBuffer, 0, sizeof(_staticMapPayloadBuffer));
 }
 
-PoolradEngineHostImpl::~PoolradEngineHostImpl() {
+ClassicEngineHost::~ClassicEngineHost() {
     if (_asyncMenuSink)
         delete _asyncMenuSink;
     _asyncMenuSink = nullptr;
@@ -502,13 +502,13 @@ PoolradEngineHostImpl::~PoolradEngineHostImpl() {
     clearMonsters();
 }
 
-uint8 PoolradEngineHostImpl::allocateMonsterIconSlot() const {
+uint8 ClassicEngineHost::allocateMonsterIconSlot() const {
     return (_nextMonsterIconSlot >= Goldbox::Gfx::SLOT_DYNAMIC_START
         && _nextMonsterIconSlot <= Goldbox::Gfx::SLOT_DYNAMIC_END)
         ? _nextMonsterIconSlot : kMonsterSlotStart;
 }
 
-VmResult PoolradEngineHostImpl::startCombat() {
+VmResult ClassicEngineHost::startCombat() {
     if (_asyncCombatPending)
         return VM_ERROR;
 
@@ -580,7 +580,7 @@ VmResult PoolradEngineHostImpl::startCombat() {
     if (_engine)
         _engine->_nextCharacter = party.empty() ? nullptr : party.front();
 
-    debug(2, "PoolradEngineHostImpl::startCombat unified roster size=%u partyCount=%d enemyCount=%d",
+    debug(2, "ClassicEngineHost::startCombat unified roster size=%u partyCount=%d enemyCount=%d",
         (unsigned)combatRoster.size(), partyCount,
         (int)combatRoster.size() - partyCount);
 
@@ -592,7 +592,7 @@ VmResult PoolradEngineHostImpl::startCombat() {
     Views::CombatView *combatView = dynamic_cast<Views::CombatView *>(
         poolEngine->findView("Combat"));
     if (!combatView) {
-        warning("PoolradEngineHostImpl::startCombat: Combat view is not registered");
+        warning("ClassicEngineHost::startCombat: Combat view is not registered");
         return VM_ERROR;
     }
 
@@ -605,7 +605,7 @@ VmResult PoolradEngineHostImpl::startCombat() {
     params.eclMemory = _memory;
     params.advanceClockCtx = this;
     params.advanceClockFn = [](void *ctx, uint8 minutes) {
-        static_cast<PoolradEngineHostImpl *>(ctx)->advanceClock(minutes);
+        static_cast<ClassicEngineHost *>(ctx)->advanceClock(minutes);
     };
 
     const RuntimeExchange *exchange = _engine->getRuntimeExchange();
@@ -654,14 +654,14 @@ VmResult PoolradEngineHostImpl::startCombat() {
     return VM_YIELD;
 }
 
-VmResult PoolradEngineHostImpl::loadMonster(uint8 monsterId, uint8 count,
+VmResult ClassicEngineHost::loadMonster(uint8 monsterId, uint8 count,
         uint8 graphicId) {
     if (!_engine)
         return VmResult::VM_ERROR;
 
     Goldbox::Gfx::IconManager *iconMgr = VmInterface::getIconManager();
     if (!iconMgr) {
-        warning("PoolradEngineHostImpl::loadMonster: icon manager unavailable");
+        warning("ClassicEngineHost::loadMonster: icon manager unavailable");
         return VmResult::VM_ERROR;
     }
 
@@ -684,12 +684,12 @@ VmResult PoolradEngineHostImpl::loadMonster(uint8 monsterId, uint8 count,
             Goldbox::Gfx::ICON_KIND_CPIC, graphicId);
 
     if (!loadedIcon) {
-        warning("PoolradEngineHostImpl::loadMonster: failed to load CPIC icon %u into slot %u, falling back to MONCHA icon data",
+        warning("ClassicEngineHost::loadMonster: failed to load CPIC icon %u into slot %u, falling back to MONCHA icon data",
             (unsigned)graphicId, (unsigned)slotId);
 
         loadedIcon = iconMgr->loadIcon(slotId, templateMonster->iconData, false);
         if (!loadedIcon) {
-            warning("PoolradEngineHostImpl::loadMonster: failed to build composite fallback icon for monster %u",
+            warning("ClassicEngineHost::loadMonster: failed to build composite fallback icon for monster %u",
                 (unsigned)monsterId);
             delete templateMonster;
             iconMgr->releaseIcon(slotId);
@@ -734,14 +734,14 @@ VmResult PoolradEngineHostImpl::loadMonster(uint8 monsterId, uint8 count,
 // Forwards to the real VM RNG so the live loot-item inclusion uses the same
 // sequence as the rest of combat. Tests drive the core with their own RNG.
 namespace {
-struct HostPostCombatRng : public Goldbox::Poolrad::PostCombatRng {
+struct HostPostCombatRng : public Goldbox::Classic::PostCombatRng {
     int rollDice(int count, int sides) override {
         return Goldbox::VmInterface::rollDice(count, sides);
     }
 };
 } // namespace
 
-void PoolradEngineHostImpl::settleCombatLoot(bool defeat) {
+void ClassicEngineHost::settleCombatLoot(bool defeat) {
     // Exactly-once: a duplicated finalize completion must not re-award.
     if (_combatSettled || !_engine)
         return;
@@ -754,7 +754,7 @@ void PoolradEngineHostImpl::settleCombatLoot(bool defeat) {
     // layout the settlement loops depend on. Ownership of the live roster is
     // retained by the engine until clearMonsters() runs AFTER this returns, so
     // every value/transfer is captured while the roster is still live.
-    Goldbox::Poolrad::PostCombatInput input;
+    Goldbox::Classic::PostCombatInput input;
     input.partySize = 0;
 
     Common::Array<Goldbox::Data::PlayerCharacter *> order;
@@ -778,7 +778,7 @@ void PoolradEngineHostImpl::settleCombatLoot(bool defeat) {
 
     for (uint i = 0; i < order.size(); ++i) {
         Goldbox::Data::PlayerCharacter *ch = order[i];
-        Goldbox::Poolrad::PostCombatCombatant c;
+        Goldbox::Classic::PostCombatCombatant c;
         c.isMonster = (i >= partyBlock);
         c.enabled = ch->enabled;
         c.status = ch->healthStatus;
@@ -811,8 +811,8 @@ void PoolradEngineHostImpl::settleCombatLoot(bool defeat) {
     }
 
     HostPostCombatRng rng;
-    Goldbox::Poolrad::PostCombatResult result =
-        Goldbox::Poolrad::settlePostCombat(input, rng);
+    Goldbox::Classic::PostCombatResult result =
+        Goldbox::Classic::settlePostCombat(input, rng);
     _lastCombatWon = result.combatWon;
 
     // Apply the pooled battle currency into the shared TreasurePool so the
@@ -827,7 +827,7 @@ void PoolradEngineHostImpl::settleCombatLoot(bool defeat) {
 
     // Apply XP to eligible recipients (experiencePoints is uint32).
     for (uint k = 0; k < result.xpAwards.size(); ++k) {
-        const Goldbox::Poolrad::PostCombatXpAward &a = result.xpAwards[k];
+        const Goldbox::Classic::PostCombatXpAward &a = result.xpAwards[k];
         if (a.index < order.size())
             order[a.index]->experiencePoints += a.share;
     }
@@ -836,7 +836,7 @@ void PoolradEngineHostImpl::settleCombatLoot(bool defeat) {
     // positive-HP recovery). Record removals are left to clearMonsters /
     // party removal; here we only restore the persistent party status.
     for (uint k = 0; k < result.statusChanges.size(); ++k) {
-        const Goldbox::Poolrad::PostCombatStatusChange &sc = result.statusChanges[k];
+        const Goldbox::Classic::PostCombatStatusChange &sc = result.statusChanges[k];
         if (sc.index >= order.size() || sc.remove)
             continue;
         order[sc.index]->healthStatus = sc.newStatus;
@@ -852,7 +852,7 @@ void PoolradEngineHostImpl::settleCombatLoot(bool defeat) {
     (void)defeat;
 }
 
-VmResult PoolradEngineHostImpl::clearMonsters() {
+VmResult ClassicEngineHost::clearMonsters() {
     if (_engine && _monstersAppendedToParty) {
         Common::List<Goldbox::Data::PlayerCharacter *> &party =
             _engine->getParty();
@@ -912,7 +912,7 @@ VmResult PoolradEngineHostImpl::clearMonsters() {
 // selection changed. Keeps kVmGlobalFieldPartyCount and the selected-pc index
 // coherent with the engine party list + engine selection in ONE place, so the
 // bookkeeping is not scattered across dialogs.
-void PoolradEngineHostImpl::syncPartyWindow(
+void ClassicEngineHost::syncPartyWindow(
         Goldbox::Data::PlayerCharacter *selection) {
     if (!_engine || !_memory)
         return;
@@ -945,7 +945,7 @@ void PoolradEngineHostImpl::syncPartyWindow(
     _engine->_nextCharacter = party.empty() ? nullptr : party.front();
 }
 
-VmResult PoolradEngineHostImpl::addNpc(uint8 monsterId, uint8 morale) {
+VmResult ClassicEngineHost::addNpc(uint8 monsterId, uint8 morale) {
     if (!_engine)
         return VmResult::VM_ERROR;
 
@@ -957,7 +957,7 @@ VmResult PoolradEngineHostImpl::addNpc(uint8 monsterId, uint8 morale) {
 
     Goldbox::Gfx::IconManager *iconMgr = VmInterface::getIconManager();
     if (!iconMgr) {
-        warning("PoolradEngineHostImpl::addNpc: icon manager unavailable");
+        warning("ClassicEngineHost::addNpc: icon manager unavailable");
         return VmResult::VM_ERROR;
     }
 
@@ -981,7 +981,7 @@ VmResult PoolradEngineHostImpl::addNpc(uint8 monsterId, uint8 morale) {
     // character icon rather than a CPIC encounter sprite).
     const uint8 slotId = allocateMonsterIconSlot();
     if (!iconMgr->loadIcon(slotId, recruit->iconData, false)) {
-        warning("PoolradEngineHostImpl::addNpc: failed to build icon for monster %u",
+        warning("ClassicEngineHost::addNpc: failed to build icon for monster %u",
             (unsigned)monsterId);
         delete recruit;
         iconMgr->releaseIcon(slotId);
@@ -1017,7 +1017,7 @@ VmResult PoolradEngineHostImpl::addNpc(uint8 monsterId, uint8 morale) {
     return VmResult::VM_OK;
 }
 
-bool PoolradEngineHostImpl::removeLoadedCharacter(
+bool ClassicEngineHost::removeLoadedCharacter(
         Goldbox::Data::PlayerCharacter *member) {
     if (!_engine || !member)
         return false;
@@ -1058,7 +1058,7 @@ bool PoolradEngineHostImpl::removeLoadedCharacter(
     return true;
 }
 
-bool PoolradEngineHostImpl::moveCharacterInParty(
+bool ClassicEngineHost::moveCharacterInParty(
         Goldbox::Data::PlayerCharacter *member, bool up) {
     if (!_engine || !member)
         return false;
@@ -1103,15 +1103,15 @@ bool PoolradEngineHostImpl::moveCharacterInParty(
     return true;
 }
 
-void PoolradEngineHostImpl::invalidatePendingForCharacter(uint16 charId) {
+void ClassicEngineHost::invalidatePendingForCharacter(uint16 charId) {
     const uint32 count = _pendingOps.invalidateForCharacter(charId);
     if (count != 0) {
-        debug(2, "PoolradEngineHostImpl::invalidatePendingForCharacter: neutralized %u frame(s) for departed char=%u",
+        debug(2, "ClassicEngineHost::invalidatePendingForCharacter: neutralized %u frame(s) for departed char=%u",
             (unsigned)count, (unsigned)charId);
     }
 }
 
-VmResult PoolradEngineHostImpl::displayPicture(uint8 picID) {
+VmResult ClassicEngineHost::displayPicture(uint8 picID) {
     if (!_engine)
         return VmResult::VM_ERROR;
 
@@ -1146,7 +1146,7 @@ VmResult PoolradEngineHostImpl::displayPicture(uint8 picID) {
     return VmResult::VM_OK;
 }
 
-int16 PoolradEngineHostImpl::horizontalMenu(
+int16 ClassicEngineHost::horizontalMenu(
         const Common::Array<Common::String> &options) {
     if (options.empty())
         return -1;
@@ -1250,7 +1250,7 @@ Goldbox::Data::PlayerCharacter *characterAtPartyIndex(
 
 } // anonymous namespace
 
-void PoolradEngineHostImpl::teardownInputAsync() {
+void ClassicEngineHost::teardownInputAsync() {
     if (_asyncInputSink)
         delete _asyncInputSink;
     _asyncInputSink = nullptr;
@@ -1261,7 +1261,7 @@ void PoolradEngineHostImpl::teardownInputAsync() {
     _asyncInputMaxLen = 0;
 }
 
-void PoolradEngineHostImpl::teardownVertMenuAsync() {
+void ClassicEngineHost::teardownVertMenuAsync() {
     if (_asyncVertMenuSink)
         delete _asyncVertMenuSink;
     _asyncVertMenuSink = nullptr;
@@ -1272,7 +1272,7 @@ void PoolradEngineHostImpl::teardownVertMenuAsync() {
     _asyncVertMenuModel.reset();
 }
 
-void PoolradEngineHostImpl::teardownWhoAsync() {
+void ClassicEngineHost::teardownWhoAsync() {
     if (_asyncWhoSink)
         delete _asyncWhoSink;
     _asyncWhoSink = nullptr;
@@ -1280,7 +1280,7 @@ void PoolradEngineHostImpl::teardownWhoAsync() {
     _asyncWhoPending = false;
 }
 
-VmResult PoolradEngineHostImpl::beginInputNumberAsync(uint16 resultAddr,
+VmResult ClassicEngineHost::beginInputNumberAsync(uint16 resultAddr,
         uint8 maxDigits) {
     if (!_engine || !g_events)
         return VM_ERROR;
@@ -1314,7 +1314,7 @@ VmResult PoolradEngineHostImpl::beginInputNumberAsync(uint16 resultAddr,
     return VM_YIELD;
 }
 
-VmResult PoolradEngineHostImpl::beginInputStringAsync(uint16 resultAddr,
+VmResult ClassicEngineHost::beginInputStringAsync(uint16 resultAddr,
         uint8 maxLength) {
     if (!_engine || !g_events)
         return VM_ERROR;
@@ -1355,7 +1355,7 @@ VmResult PoolradEngineHostImpl::beginInputStringAsync(uint16 resultAddr,
     return VM_YIELD;
 }
 
-VmResult PoolradEngineHostImpl::beginVerticalMenuAsync(uint16 resultAddr,
+VmResult ClassicEngineHost::beginVerticalMenuAsync(uint16 resultAddr,
         const Common::String &message,
         const Common::Array<Common::String> &options) {
     if (!_engine || !g_events || options.empty())
@@ -1405,7 +1405,7 @@ VmResult PoolradEngineHostImpl::beginVerticalMenuAsync(uint16 resultAddr,
     return VM_YIELD;
 }
 
-VmResult PoolradEngineHostImpl::beginSelectPartyMemberAsync(
+VmResult ClassicEngineHost::beginSelectPartyMemberAsync(
         const Common::String &message) {
     if (!_engine || !g_events)
         return VM_ERROR;
@@ -1436,7 +1436,7 @@ VmResult PoolradEngineHostImpl::beginSelectPartyMemberAsync(
     return VM_YIELD;
 }
 
-int16 PoolradEngineHostImpl::inputNumber(uint8 maxDigits) {
+int16 ClassicEngineHost::inputNumber(uint8 maxDigits) {
     // Synchronous fallback for callers that do not use the async path. The
     // int16 return cannot represent the full 0..65535 domain, so the live
     // game always rides the async typed path (beginInputNumberAsync). -1
@@ -1445,24 +1445,24 @@ int16 PoolradEngineHostImpl::inputNumber(uint8 maxDigits) {
     return -1;
 }
 
-Common::String PoolradEngineHostImpl::inputString(uint8 maxLength) {
+Common::String ClassicEngineHost::inputString(uint8 maxLength) {
     (void)maxLength;
     return Common::String();
 }
 
-int16 PoolradEngineHostImpl::verticalMenu(const Common::String &message,
+int16 ClassicEngineHost::verticalMenu(const Common::String &message,
         const Common::Array<Common::String> &options) {
     (void)message;
     (void)options;
     return -1;
 }
 
-int16 PoolradEngineHostImpl::selectPartyMember(const Common::String &message) {
+int16 ClassicEngineHost::selectPartyMember(const Common::String &message) {
     (void)message;
     return -1;
 }
 
-VmResult PoolradEngineHostImpl::readGeoAtPosition() {
+VmResult ClassicEngineHost::readGeoAtPosition() {
     // Mirrors: STRUCT_POSITION.geo_id = MAP_getGEOData(y, x)
     // Also samples the wall nibble in facing direction into MapWallType.
     if (!_engine)
@@ -1501,7 +1501,7 @@ VmResult PoolradEngineHostImpl::readGeoAtPosition() {
     return VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::refreshViewport() {
+VmResult ClassicEngineHost::refreshViewport() {
     // Event-driven viewport update. The authoritative render path is the
     // view layer reacting to ST_POSITION_DIRTY/ST_SKYBOX_DIRTY.
     if (!_engine)
@@ -1523,10 +1523,10 @@ VmResult PoolradEngineHostImpl::refreshViewport() {
     return VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::executeProgram(uint8 programID) {
+VmResult ClassicEngineHost::executeProgram(uint8 programID) {
     // Host-owned PROGRAM dispatch. The ecl/ layer
     // (handle_0x38_PROGRAM) already evaluated the program id and routes it
-    // here through the EclEngineHost contract, so ecl/ stays poolrad-free.
+    // here through the EclEngineHost contract, so ecl/ stays game-free.
     Goldbox::Classic::ClassicEngine *poolEngine =
         dynamic_cast<Goldbox::Classic::ClassicEngine *>(_engine);
     if (!poolEngine)
@@ -1550,7 +1550,7 @@ VmResult PoolradEngineHostImpl::executeProgram(uint8 programID) {
     const ProgramDispatchPlan plan = planProgramDispatch(
         programID, realSelection, currentSelection);
     if (plan.service == kServiceUnknown) {
-        warning("PoolradEngineHostImpl::executeProgram: unknown PROGRAM id %u",
+        warning("ClassicEngineHost::executeProgram: unknown PROGRAM id %u",
             (unsigned)programID);
         return VM_ERROR;
     }
@@ -1560,7 +1560,7 @@ VmResult PoolradEngineHostImpl::executeProgram(uint8 programID) {
     return poolEngine->runProgramService(programID);
 }
 
-void PoolradEngineHostImpl::armArena(bool mirror) {
+void ClassicEngineHost::armArena(bool mirror) {
     if (!_engine || !_memory)
         return;
     Goldbox::Data::PlayerCharacter *duelist =
@@ -1568,7 +1568,7 @@ void PoolradEngineHostImpl::armArena(bool mirror) {
     Goldbox::Data::ADnDCharacter *duelistPc =
         dynamic_cast<Goldbox::Data::ADnDCharacter *>(duelist);
     if (!duelistPc) {
-        warning("PoolradEngineHostImpl::armArena: no selected character");
+        warning("ClassicEngineHost::armArena: no selected character");
         return;
     }
 
@@ -1620,7 +1620,7 @@ void PoolradEngineHostImpl::armArena(bool mirror) {
         : kMonsterSlotStart;
 }
 
-uint32 PoolradEngineHostImpl::settleArena() {
+uint32 ClassicEngineHost::settleArena() {
     _arenaPending = false;
     uint32 award = 0;
 
@@ -1665,7 +1665,7 @@ uint32 PoolradEngineHostImpl::settleArena() {
     return award;
 }
 
-VmResult PoolradEngineHostImpl::handleCallOpcode(uint16 callId) {
+VmResult ClassicEngineHost::handleCallOpcode(uint16 callId) {
     // 0x2D CALL target dispatcher (x86/m68k compatible IDs).
     // Note: 0x2C90 is handled by the opcode handler directly via
     // readGeoAtPosition() + refreshViewport().
@@ -1780,7 +1780,7 @@ static uint8 countStepsUntilWall(const RuntimeGeoBlock &rtGeo, uint8 wireDir,
     return steps;
 }
 
-VmResult PoolradEngineHostImpl::drawEncounterStage(uint8 resourceId,
+VmResult ClassicEngineHost::drawEncounterStage(uint8 resourceId,
         uint8 distanceCap, uint8 variantId) {
     if (!_engine)
         return VM_ERROR;
@@ -1820,8 +1820,8 @@ VmResult PoolradEngineHostImpl::drawEncounterStage(uint8 resourceId,
     // Load head if distance == 0 (adjacent encounter). EclMenu.DisplayMonster
     // skips the close-up during an encounter when monster pictures are off.
     // Show the last sprite frame briefly, then reveal head/body.
-    if (distance == 0 && Goldbox::Poolrad::g_engine &&
-            Goldbox::Poolrad::g_engine->monsterPicsOn()) {
+    if (distance == 0 && Goldbox::Classic::g_engine &&
+            Goldbox::Classic::g_engine->monsterPicsOn()) {
         uint8 speed = _memory->read8(layout.vmField(kVmFieldGameSpeed).vmAddr);
         if (speed == 0)
             speed = 1;
@@ -1849,15 +1849,15 @@ VmResult PoolradEngineHostImpl::drawEncounterStage(uint8 resourceId,
     return VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::redrawEncounterStage(uint8 newDistance) {
+VmResult ClassicEngineHost::redrawEncounterStage(uint8 newDistance) {
     if (!_engine)
         return VM_ERROR;
 
     Goldbox::Gfx::EncounterSpriteCache &cache = _engine->getEncounterSpriteCache();
     cache.setDistance(newDistance);
 
-    if (newDistance == 0 && Goldbox::Poolrad::g_engine &&
-            Goldbox::Poolrad::g_engine->monsterPicsOn()) {
+    if (newDistance == 0 && Goldbox::Classic::g_engine &&
+            Goldbox::Classic::g_engine->monsterPicsOn()) {
         // Show last sprite frame briefly, then reveal head/body immediately.
         // Original engine draws the closest-frame sprite for one animation
         // tick before compositing the portrait on top.
@@ -1890,7 +1890,7 @@ VmResult PoolradEngineHostImpl::redrawEncounterStage(uint8 newDistance) {
     return VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::spriteOff() {
+VmResult ClassicEngineHost::spriteOff() {
     if (!_engine)
         return VM_OK;
     _engine->getEncounterSpriteCache().clear();
@@ -1901,7 +1901,7 @@ VmResult PoolradEngineHostImpl::spriteOff() {
 // selected index (or -1 on break). Shared by the PARLAY menu and each
 // encounter decision-loop iteration. Mirrors the synchronous horizontalMenu()
 // pump; it never writes VM memory itself so a reopened prompt costs no write.
-int16 PoolradEngineHostImpl::_runEncounterHotkeyMenu(
+int16 ClassicEngineHost::_runEncounterHotkeyMenu(
         const Common::Array<Common::String> &options) {
     if (options.empty() || !_engine || !g_events)
         return -1;
@@ -1963,7 +1963,7 @@ int16 PoolradEngineHostImpl::_runEncounterHotkeyMenu(
     }
 }
 
-int16 PoolradEngineHostImpl::parlayMenu(
+int16 ClassicEngineHost::parlayMenu(
         const Common::Array<Common::String> &attitudes) {
     // The original parley menu has no cancel: it always resolves to one of the
     // five attitudes. Reuse the synchronous hotkey menu; the ECL handler writes
@@ -1974,7 +1974,7 @@ int16 PoolradEngineHostImpl::parlayMenu(
     return (sel < 0) ? 0 : sel;
 }
 
-bool PoolradEngineHostImpl::_tickMenuPicture() {
+bool ClassicEngineHost::_tickMenuPicture() {
     // Original: anim := eclGraphics and picDrawn. Only a PIC close-up or
     // scene animates; portraits (head/body) stay still.
     if (!_engine)
@@ -2000,12 +2000,12 @@ bool PoolradEngineHostImpl::_tickMenuPicture() {
     return changed;
 }
 
-void PoolradEngineHostImpl::tickAsyncMenuPicture() {
+void ClassicEngineHost::tickAsyncMenuPicture() {
     if (_asyncMenuPending)
         _tickMenuPicture();
 }
 
-void PoolradEngineHostImpl::_writeVmValue(uint16 vmAddr, uint16 value) {
+void ClassicEngineHost::_writeVmValue(uint16 vmAddr, uint16 value) {
     Goldbox::Classic::ClassicEngine *poolEngine =
         dynamic_cast<Goldbox::Classic::ClassicEngine *>(_engine);
     ECL::EclVM *vm = poolEngine ? poolEngine->getEclVm() : nullptr;
@@ -2015,7 +2015,7 @@ void PoolradEngineHostImpl::_writeVmValue(uint16 vmAddr, uint16 value) {
         _memory->write8(vmAddr, static_cast<uint8>(value & 0xFF));
 }
 
-bool PoolradEngineHostImpl::_hideInGameMenu() {
+bool ClassicEngineHost::_hideInGameMenu() {
     // The command menu belongs to MapMainMenu only; while a script runs it
     // must neither draw over the script's prompt nor take its keys.
     Goldbox::Classic::ClassicEngine *poolEngine =
@@ -2029,7 +2029,7 @@ bool PoolradEngineHostImpl::_hideInGameMenu() {
     return true;
 }
 
-void PoolradEngineHostImpl::_restoreInGameMenu(bool wasVisible) {
+void ClassicEngineHost::_restoreInGameMenu(bool wasVisible) {
     if (!wasVisible)
         return;
     Goldbox::Classic::ClassicEngine *poolEngine =
@@ -2041,7 +2041,7 @@ void PoolradEngineHostImpl::_restoreInGameMenu(bool wasVisible) {
         inGameView->setInGameMenuVisible(true);
 }
 
-void PoolradEngineHostImpl::_showEncounterMessage(const Common::String &text,
+void ClassicEngineHost::_showEncounterMessage(const Common::String &text,
         bool clearBox) {
     Goldbox::Classic::ClassicEngine *poolEngine =
         dynamic_cast<Goldbox::Classic::ClassicEngine *>(_engine);
@@ -2077,7 +2077,7 @@ void PoolradEngineHostImpl::_showEncounterMessage(const Common::String &text,
     }
 }
 
-VmResult PoolradEngineHostImpl::encounterMenu(
+VmResult ClassicEngineHost::encounterMenu(
         const Common::Array<uint8> &operands) {
     // EclEncounter (eclvm.pas): the decision loop runs synchronously; WAIT and
     // ADVANCE re-open the menu, the outcome is written once at the end.
@@ -2203,7 +2203,7 @@ VmResult PoolradEngineHostImpl::encounterMenu(
     return VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::beginDamageReport(
+VmResult ClassicEngineHost::beginDamageReport(
         const Common::String &messages, bool partyKilled) {
     if (!messages.empty())
         _showEncounterMessage(messages, false);
@@ -2226,7 +2226,7 @@ VmResult PoolradEngineHostImpl::beginDamageReport(
     return r;
 }
 
-VmResult PoolradEngineHostImpl::beginHorizontalMenuAsync(uint16 resultAddr,
+VmResult ClassicEngineHost::beginHorizontalMenuAsync(uint16 resultAddr,
         const Common::Array<Common::String> &options) {
     if (!_engine || !g_events || options.empty())
         return VM_ERROR;
@@ -2295,7 +2295,7 @@ VmResult PoolradEngineHostImpl::beginHorizontalMenuAsync(uint16 resultAddr,
     return VM_YIELD;
 }
 
-VmResult PoolradEngineHostImpl::beginDelay() {
+VmResult ClassicEngineHost::beginDelay() {
     if (_asyncMenuPending || _asyncPrintPending || _asyncDelayPending)
         return VM_ERROR;
 
@@ -2311,7 +2311,7 @@ VmResult PoolradEngineHostImpl::beginDelay() {
     return VM_YIELD;
 }
 
-VmResult PoolradEngineHostImpl::advanceClock(uint8 amount) {
+VmResult ClassicEngineHost::advanceClock(uint8 amount) {
     if (!_memory)
         return VmResult::VM_ERROR;
 
@@ -2327,7 +2327,7 @@ VmResult PoolradEngineHostImpl::advanceClock(uint8 amount) {
     timeAddUnits(*_memory, clockAddrs, *party,
         Goldbox::Data::Effects::g_effectHandler,
         VmInterface::getGameStatus(), 1, amount,
-        Goldbox::Poolrad::getEffectHostBridge());
+        Goldbox::Classic::getEffectHostBridge());
 
     if (g_events) {
         g_events->postEclStateMessage(EclVmMessage::ST_STATUS_DIRTY, 1,
@@ -2395,7 +2395,7 @@ static void robCharacter(Goldbox::Data::ADnDCharacter &character,
     character.recalcCombatStats();
 }
 
-VmResult PoolradEngineHostImpl::robParty(uint8 wholeParty, uint8 percentMoney,
+VmResult ClassicEngineHost::robParty(uint8 wholeParty, uint8 percentMoney,
         uint8 itemChance) {
     if (wholeParty == 0) {
         Goldbox::Data::ADnDCharacter *current = dynamic_cast<
@@ -2427,7 +2427,7 @@ VmResult PoolradEngineHostImpl::robParty(uint8 wholeParty, uint8 percentMoney,
     return VmResult::VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::checkParty(uint16 selector,
+VmResult ClassicEngineHost::checkParty(uint16 selector,
         uint8 effectId, uint16 minAddr, uint16 maxAddr, uint16 averageAddr,
         uint16 effectAddr) {
     Common::List<Goldbox::Data::PlayerCharacter *> *party =
@@ -2484,7 +2484,7 @@ VmResult PoolradEngineHostImpl::checkParty(uint16 selector,
     return VmResult::VM_OK;
 }
 
-bool PoolradEngineHostImpl::hasEffectActive(uint8 effectId) const {
+bool ClassicEngineHost::hasEffectActive(uint8 effectId) const {
     Common::List<Goldbox::Data::PlayerCharacter *> *party =
         VmInterface::getParty();
     if (!party)
@@ -2510,14 +2510,14 @@ bool PoolradEngineHostImpl::hasEffectActive(uint8 effectId) const {
     return false;
 }
 
-VmResult PoolradEngineHostImpl::hasEffect(uint8 effectId, uint16 resultAddr) {
+VmResult ClassicEngineHost::hasEffect(uint8 effectId, uint16 resultAddr) {
     const bool present = hasEffectActive(effectId);
     if (_memory && resultAddr != 0)
         _writeVmValue(resultAddr, present ? 0 : 1);
     return VmResult::VM_OK;
 }
 
-bool PoolradEngineHostImpl::findItemInParty(uint8 itemId) const {
+bool ClassicEngineHost::findItemInParty(uint8 itemId) const {
     // Pascal EclFindItem: walk every party inventory in list order and match
     // by item type (CharacterItem::typeIndex), with no status filters.
     Common::List<Goldbox::Data::PlayerCharacter *> *party =
@@ -2544,7 +2544,7 @@ bool PoolradEngineHostImpl::findItemInParty(uint8 itemId) const {
     return false;
 }
 
-VmResult PoolradEngineHostImpl::findSpell(uint8 spellId, uint16 memberAddr,
+VmResult ClassicEngineHost::findSpell(uint8 spellId, uint16 memberAddr,
         uint16 slotAddr) {
     // Pascal EclSpell outputs: slot/index value to address1 (slotAddr) and the
     // member index to address2 (memberAddr).
@@ -2594,14 +2594,14 @@ VmResult PoolradEngineHostImpl::findSpell(uint8 spellId, uint16 memberAddr,
     return VmResult::VM_OK;
 }
 
-void PoolradEngineHostImpl::clearTextBox() {
+void ClassicEngineHost::clearTextBox() {
     if (g_events) {
         g_events->postEclSyscallMessage(0, 0,
             EclVmMessage::SC_CLEAR_TEXTBOX, 0);
     }
 }
 
-VmResult PoolradEngineHostImpl::beginPrintAsync(const Common::String &text,
+VmResult ClassicEngineHost::beginPrintAsync(const Common::String &text,
         bool clearBox) {
     if (_asyncMenuPending || _asyncPrintPending || _asyncDelayPending
             || _asyncCombatPending)
@@ -2623,14 +2623,14 @@ VmResult PoolradEngineHostImpl::beginPrintAsync(const Common::String &text,
     return VM_YIELD;
 }
 
-bool PoolradEngineHostImpl::hasPendingAsync() const {
+bool ClassicEngineHost::hasPendingAsync() const {
     return _asyncMenuPending || _asyncPrintPending || _asyncDelayPending
     || _asyncShopPending || _asyncPartyMenuPending || _asyncWinGamePending
     || _asyncCombatPending
     || _asyncInputPending || _asyncVertMenuPending || _asyncWhoPending;
 }
 
-bool PoolradEngineHostImpl::isPendingAsyncReady() const {
+bool ClassicEngineHost::isPendingAsyncReady() const {
     if (_asyncInputPending) {
         const AsyncInputResultSink *sink =
             dynamic_cast<const AsyncInputResultSink *>(_asyncInputSink);
@@ -2712,7 +2712,7 @@ bool PoolradEngineHostImpl::isPendingAsyncReady() const {
     return false;
 }
 
-VmResult PoolradEngineHostImpl::finalizePendingAsync() {
+VmResult ClassicEngineHost::finalizePendingAsync() {
     // INPUT NUMBER / INPUT STRING.
     if (_asyncInputPending) {
         AsyncInputResultSink *sink =
@@ -3095,14 +3095,14 @@ VmResult PoolradEngineHostImpl::finalizePendingAsync() {
     return VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::loadScript(uint8 scriptID) {
+VmResult ClassicEngineHost::loadScript(uint8 scriptID) {
     if (!_engine || !_memory)
         return VmResult::VM_ERROR;
 
     Goldbox::Data::DaxBlock *eclBlock =
         _engine->getDaxEcl().getBlockById(scriptID);
     if (!eclBlock || eclBlock->_data.size() <= 2) {
-        warning("PoolradEngineHostImpl::loadScript: ECL block %u not found or too small",
+        warning("ClassicEngineHost::loadScript: ECL block %u not found or too small",
             (unsigned)scriptID);
         return VmResult::VM_ERROR;
     }
@@ -3131,20 +3131,20 @@ VmResult PoolradEngineHostImpl::loadScript(uint8 scriptID) {
         Common::Span<const uint8>(eclBlock->_data.data() + 2, copySize));
     _memory->setScriptEnd(scriptStart + copySize);
 
-    debug(2, "PoolradEngineHostImpl::loadScript: loaded ECL block %u (%u bytes)",
+    debug(2, "ClassicEngineHost::loadScript: loaded ECL block %u (%u bytes)",
         (unsigned)scriptID, (unsigned)copySize);
     return VmResult::VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::loadGeoBlock(uint8 blockId) {
-    debug(3, "PoolradEngineHostImpl::loadGeoBlock: requested blockId=%u", (unsigned)blockId);
+VmResult ClassicEngineHost::loadGeoBlock(uint8 blockId) {
+    debug(3, "ClassicEngineHost::loadGeoBlock: requested blockId=%u", (unsigned)blockId);
     if (!_engine)
         return VmResult::VM_ERROR;
 
     Goldbox::Data::DaxBlock *rawBlock =
         _engine->getDaxManager().getGeo().getBlockById(blockId);
     if (!rawBlock) {
-        warning("PoolradEngineHostImpl::loadGeoBlock: GEO block %u not found",
+        warning("ClassicEngineHost::loadGeoBlock: GEO block %u not found",
             (unsigned)blockId);
         return VmResult::VM_ERROR;
     }
@@ -3152,14 +3152,14 @@ VmResult PoolradEngineHostImpl::loadGeoBlock(uint8 blockId) {
     Goldbox::Data::DaxBlockGeo *geoBlock =
         dynamic_cast<Goldbox::Data::DaxBlockGeo *>(rawBlock);
     if (!geoBlock) {
-        warning("PoolradEngineHostImpl::loadGeoBlock: block %u is not GEO",
+        warning("ClassicEngineHost::loadGeoBlock: block %u is not GEO",
             (unsigned)blockId);
         return VmResult::VM_ERROR;
     }
 
     const Common::Span<const uint8> geoRaw = geoBlock->raw();
     if (geoRaw.size() < kStaticMapPayloadSize) {
-        warning("PoolradEngineHostImpl::loadGeoBlock: GEO block %u too small (%u bytes)",
+        warning("ClassicEngineHost::loadGeoBlock: GEO block %u too small (%u bytes)",
             (unsigned)blockId, (unsigned)geoRaw.size());
         return VmResult::VM_ERROR;
     }
@@ -3174,7 +3174,7 @@ VmResult PoolradEngineHostImpl::loadGeoBlock(uint8 blockId) {
     rtGeo.loadFromGeoBlock(*geoBlock);
     rtGeo.setMapId(blockId);
 
-    debug(2, "PoolradEngineHostImpl::loadGeoBlock: loaded GEO block %u into RuntimeGeoBlock + static payload",
+    debug(2, "ClassicEngineHost::loadGeoBlock: loaded GEO block %u into RuntimeGeoBlock + static payload",
         (unsigned)blockId);
 
     // Rebuild the 2D area map cache from the freshly loaded GEO data.
@@ -3183,7 +3183,7 @@ VmResult PoolradEngineHostImpl::loadGeoBlock(uint8 blockId) {
     return VmResult::VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::loadIconBlock() {
+VmResult ClassicEngineHost::loadIconBlock() {
     if (!_engine)
         return VmResult::VM_ERROR;
 
@@ -3192,8 +3192,8 @@ VmResult PoolradEngineHostImpl::loadIconBlock() {
     return VmResult::VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::loadWallSet(uint8 blockId, uint8 setSlot) {
-    debug(3, "PoolradEngineHostImpl::loadWallSet: blockId=%u setSlot=%u",
+VmResult ClassicEngineHost::loadWallSet(uint8 blockId, uint8 setSlot) {
+    debug(3, "ClassicEngineHost::loadWallSet: blockId=%u setSlot=%u",
         (unsigned)blockId, (unsigned)setSlot);
     if (!_engine) return VmResult::VM_ERROR;
     if (setSlot < 1 || setSlot > 3) return VmResult::VM_ERROR;
@@ -3211,7 +3211,7 @@ VmResult PoolradEngineHostImpl::loadWallSet(uint8 blockId, uint8 setSlot) {
     Goldbox::Data::DaxBlock *rawBlock =
             _engine->getDaxManager().getWalldef().getBlockById(blockId);
     if (!rawBlock) {
-        warning("PoolradEngineHostImpl::loadWallSet: walldef block %d not found",
+        warning("ClassicEngineHost::loadWallSet: walldef block %d not found",
                 blockId);
         return VmResult::VM_ERROR;
     }
@@ -3254,7 +3254,7 @@ VmResult PoolradEngineHostImpl::loadWallSet(uint8 blockId, uint8 setSlot) {
                 tileCache.setSlot(curSlot, _walldefTiles[slotIdx].get());
             }
         } else {
-            warning("PoolradEngineHostImpl::loadWallSet: 8x8d block %u not found for wall slot %d",
+            warning("ClassicEngineHost::loadWallSet: 8x8d block %u not found for wall slot %d",
                 (unsigned)tileBlockId, curSlot);
         }
 
@@ -3285,21 +3285,21 @@ VmResult PoolradEngineHostImpl::loadWallSet(uint8 blockId, uint8 setSlot) {
     return VmResult::VM_OK;
 }
 
-const PoolradEngineHostImpl::WallSetRuntimeState &
-PoolradEngineHostImpl::wallSetState(int slot) const {
+const ClassicEngineHost::WallSetRuntimeState &
+ClassicEngineHost::wallSetState(int slot) const {
     static WallSetRuntimeState kEmptyState;
     if (slot < 1 || slot > 3)
         return kEmptyState;
     return _wallSetStates[slot - 1];
 }
 
-void PoolradEngineHostImpl::bumpPendingGeneration() {
+void ClassicEngineHost::bumpPendingGeneration() {
     _pendingOps.bumpGeneration();
-    debug(2, "PoolradEngineHostImpl::bumpPendingGeneration: generation now=%u",
+    debug(2, "ClassicEngineHost::bumpPendingGeneration: generation now=%u",
         (unsigned)_pendingOps.generation());
 }
 
-VmResult PoolradEngineHostImpl::onMapDataReady() {
+VmResult ClassicEngineHost::onMapDataReady() {
     // Both geo and wallset data are ready for the current area.
     // Mirrors the final block of INSTR_LoadAreaDeco in the original:
     //   if (BOOL_SCREEN_REFRESH && BOOL_WALLSET_READY && BOOL_GEO_READY) {
@@ -3307,7 +3307,7 @@ VmResult PoolradEngineHostImpl::onMapDataReady() {
     //       DIALOG_ShowParty(PTR_SEL_CHARACTER);
     //       BOOL_SCREEN_REFRESH = false;
     //   }
-    debug(2, "PoolradEngineHostImpl::onMapDataReady: area map data fully loaded");
+    debug(2, "ClassicEngineHost::onMapDataReady: area map data fully loaded");
 
     if (!_engine)
         return VmResult::VM_OK;
@@ -3323,7 +3323,7 @@ VmResult PoolradEngineHostImpl::onMapDataReady() {
     return VmResult::VM_OK;
 }
 
-VmResult PoolradEngineHostImpl::enterShop() {
+VmResult ClassicEngineHost::enterShop() {
     if (_asyncShopPending)
         return VM_ERROR;
     if (!g_events)
@@ -3337,7 +3337,7 @@ VmResult PoolradEngineHostImpl::enterShop() {
     return VM_YIELD;
 }
 
-VmResult PoolradEngineHostImpl::enterTemple() {
+VmResult ClassicEngineHost::enterTemple() {
     if (_asyncShopPending)
         return VM_ERROR;
     if (!g_events)
@@ -3351,21 +3351,21 @@ VmResult PoolradEngineHostImpl::enterTemple() {
     return VM_YIELD;
 }
 
-VmResult PoolradEngineHostImpl::beginPartyMenuAsync() {
+VmResult ClassicEngineHost::beginPartyMenuAsync() {
     if (hasPendingAsync())
         return VM_ERROR;
     _asyncPartyMenuPending = true;
     return VM_YIELD;
 }
 
-VmResult PoolradEngineHostImpl::beginWinGameAsync() {
+VmResult ClassicEngineHost::beginWinGameAsync() {
     if (hasPendingAsync())
         return VM_ERROR;
     _asyncWinGamePending = true;
     return VM_YIELD;
 }
 
-bool PoolradEngineHostImpl::tryOpenDoor() {
+bool ClassicEngineHost::tryOpenDoor() {
     if (!_engine)
         return false;
 
@@ -3400,7 +3400,7 @@ bool PoolradEngineHostImpl::tryOpenDoor() {
     return false; // Don't advance position here; DoorDialog handles it async.
 }
 
-void PoolradEngineHostImpl::playSound(uint8 soundId) {
+void ClassicEngineHost::playSound(uint8 soundId) {
     // Original: SOUND_Play(ARRAY_SOUND_MAP[soundId])
     if (_engine)
         _engine->soundPlay(soundId);
@@ -3441,7 +3441,7 @@ static uint8 get3DFloorColor(uint8 regFloor) {
     }
 }
 
-void PoolradEngineHostImpl::setDefaultSkyboxColors() {
+void ClassicEngineHost::setDefaultSkyboxColors() {
     // GFX_ViewPortUpdate color derivation:
     // 1. Sky color depends on event_id at current position:
     //    - event_id < 0x80: sky = G_SkyColor (outdoor)
@@ -3490,7 +3490,7 @@ public:
 };
 } // namespace
 
-VmResult PoolradEngineHostImpl::setupTreasure(uint8 copper, uint8 silver,
+VmResult ClassicEngineHost::setupTreasure(uint8 copper, uint8 silver,
         uint8 electrum, uint8 gold, uint8 platinum, uint8 gems,
         uint8 jewelry, uint8 itemSetId) {
     if (!_engine)
@@ -3574,5 +3574,5 @@ VmResult PoolradEngineHostImpl::setupTreasure(uint8 copper, uint8 silver,
     return VM_OK;
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

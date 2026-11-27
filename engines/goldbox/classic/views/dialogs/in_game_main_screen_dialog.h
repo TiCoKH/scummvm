@@ -28,7 +28,7 @@
 #include "goldbox/gfx/pic.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -59,7 +59,7 @@ public:
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_VIEWS_DIALOGS_IN_GAME_MAIN_SCREEN_DIALOG_H

@@ -25,7 +25,7 @@
 #include "common/util.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -184,5 +184,5 @@ int CombatManualAimDialog::decodeDirection(const KeypressMessage &msg) {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

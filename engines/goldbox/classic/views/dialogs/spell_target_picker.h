@@ -26,7 +26,7 @@
 #include "goldbox/spells/spell_context.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -65,7 +65,7 @@ private:
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_VIEWS_DIALOGS_SPELL_TARGET_PICKER_H

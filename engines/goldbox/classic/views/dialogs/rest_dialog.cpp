@@ -27,7 +27,7 @@
 #include "common/system.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -35,7 +35,6 @@ namespace {
 
 // GDConsts.unitScale: segment, minute, turn, hour, day, month, year.
 const uint16 kUnitScale[7] = { 10, 10, 6, 24, 30, 12, 256 };
-
 
 // GameTime.CampRest redraws the remaining time every fifth tick.
 const int kTicksPerDisplay = 5;
@@ -60,7 +59,7 @@ RestDialog::~RestDialog() {
 // party's longest preparation time, then GameTime.CampRest shows the menu.
 void RestDialog::begin() {
     const uint32 minutes =
-        Poolrad::g_engine ? Poolrad::g_engine->campRestMinutes() : 0;
+        Classic::g_engine ? Classic::g_engine->campRestMinutes() : 0;
     for (int i = 0; i < kTimeSize; ++i)
         _time[i] = 0;
     _time[kHours] = (uint16)(minutes / 60);
@@ -143,8 +142,8 @@ void RestDialog::setFromMinutes(uint32 minutes) {
 
 void RestDialog::startResting() {
     const uint32 minutes = totalMinutes();
-    if (minutes == 0 || !Poolrad::g_engine ||
-            !Poolrad::g_engine->beginRest(minutes)) {
+    if (minutes == 0 || !Classic::g_engine ||
+            !Classic::g_engine->beginRest(minutes)) {
         finish();
         return;
     }
@@ -162,16 +161,16 @@ void RestDialog::finish() {
 }
 
 bool RestDialog::tick() {
-    if (!_isActive || _state != STATE_RESTING || !Poolrad::g_engine)
+    if (!_isActive || _state != STATE_RESTING || !Classic::g_engine)
         return false;
 
-    const bool resting = Poolrad::g_engine->stepRest(kTicksPerDisplay);
-    setFromMinutes(Poolrad::g_engine->restRemainingMinutes());
+    const bool resting = Classic::g_engine->stepRest(kTicksPerDisplay);
+    setFromMinutes(Classic::g_engine->restRemainingMinutes());
     redraw();
     if (resting)
         return false;
 
-    if (Poolrad::g_engine->restInterrupted()) {
+    if (Classic::g_engine->restInterrupted()) {
         _interrupted = true;
         // "The Party is rudely interrupted!" and TextRend.PauseOnly.
         Surface s = getSurface();
@@ -297,8 +296,8 @@ void RestDialog::handleMenuResult(const MenuResultMessage &result) {
         _stopConfirm = nullptr;
     }
     if (stop) {
-        if (Poolrad::g_engine)
-            Poolrad::g_engine->stopRest();
+        if (Classic::g_engine)
+            Classic::g_engine->stopRest();
         finish();
         return;
     }
@@ -356,5 +355,5 @@ void RestDialog::draw() {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

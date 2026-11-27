@@ -28,7 +28,7 @@
 #include "goldbox/ecl/encounter_rules.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 /**
  * Engine-owned encounter request for ENCOUNTER MENU (0x29).
@@ -125,7 +125,7 @@ private:
 	uint8                _outcome;
 };
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_ENCOUNTER_OPERATION_H

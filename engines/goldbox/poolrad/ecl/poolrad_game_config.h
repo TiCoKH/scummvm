@@ -118,7 +118,7 @@ public:
         Goldbox::ECL::registerBaselineOpcodeTable(*this);
         // Core/common opcode handlers own opcode semantics.
         // Poolrad-specific behavior is injected via EclEngineHost callbacks
-        // (loadGeoBlock/loadWallSet/loadMonster/etc.) in PoolradEngineHostImpl.
+        // (loadGeoBlock/loadWallSet/loadMonster/etc.) in ClassicEngineHost.
         ECL::registerBaselineOpcodeHandlers();
         if (::Goldbox::g_engine
                 && ::Goldbox::g_engine->getPlatform() == Common::kPlatformAmiga)

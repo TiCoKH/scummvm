@@ -42,7 +42,7 @@
 #include "common/debug.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -452,7 +452,7 @@ void SpellBookDialog::beginCast() {
     if (refuseActivity(SpellPreparation::ACT_CAST))
         return;
     // A non-caster has nothing to cast.
-    if (!Goldbox::Poolrad::SpellPreparation(_character)
+    if (!Goldbox::Classic::SpellPreparation(_character)
             .canDoActivity(SpellPreparation::ACT_CAST)) {
         showNameMessage(VmInterface::getString("spellbook.nomemorized"));
         _screenDirty = true;
@@ -481,7 +481,7 @@ void SpellBookDialog::beginMemorize() {
     // Camp.CampMemorizeMenu: offer the spells already waiting first.
     _prepFinalPass = false;
     _prepSelectionRan = false;
-    if (Goldbox::Poolrad::SpellPreparation(_character)
+    if (Goldbox::Classic::SpellPreparation(_character)
             .countPendingMemorized() > 0)
         openPrepReview(true);
     else
@@ -490,7 +490,7 @@ void SpellBookDialog::beginMemorize() {
 
 void SpellBookDialog::enterMemorizeSelection() {
     // Camp.DisplaySpellSlots: no spell allowance at all ends the menu.
-    if (!Goldbox::Poolrad::SpellPreparation(_character)
+    if (!Goldbox::Classic::SpellPreparation(_character)
             .canDoActivity(SpellPreparation::ACT_MEMORIZE)) {
         showNameMessage(VmInterface::getString("spellbook.cannotmemorize"));
         finishPrep(true);
@@ -525,14 +525,14 @@ void SpellBookDialog::beginScribe() {
     // Camp.CampScribeMenu: offer the scroll spells already waiting first.
     _prepFinalPass = false;
     _prepSelectionRan = false;
-    if (Goldbox::Poolrad::SpellPreparation(_character).hasPendingScribe())
+    if (Goldbox::Classic::SpellPreparation(_character).hasPendingScribe())
         openPrepReview(false);
     else
         enterScribeSelection();
 }
 
 void SpellBookDialog::enterScribeSelection() {
-    if (!Goldbox::Poolrad::SpellPreparation(_character).hasScrollSpells()) {
+    if (!Goldbox::Classic::SpellPreparation(_character).hasScrollSpells()) {
         showNameMessage(VmInterface::getString("spellbook.noscrolls"));
         finishPrep(false);
         return;
@@ -585,7 +585,7 @@ void SpellBookDialog::openPrepConfirm(bool memorize) {
 // After the selection loop: show the queue again and confirm it.
 void SpellBookDialog::finishPrep(bool memorize) {
     if (_prepSelectionRan && !_prepFinalPass && _character) {
-        Goldbox::Poolrad::SpellPreparation prep(_character);
+        Goldbox::Classic::SpellPreparation prep(_character);
         const bool pending = memorize ? prep.countPendingMemorized() > 0
                                       : prep.hasPendingScribe();
         if (pending) {
@@ -678,7 +678,7 @@ void SpellBookDialog::continueCastLoop() {
     // NoncombatCastMenu: an empty list ends the loop ("has no spells
     // memorized" is printed by the host).
     if (_castOnly && (!_character ||
-            Goldbox::Poolrad::SpellPreparation(_character)
+            Goldbox::Classic::SpellPreparation(_character)
                 .countUsableMemorized() == 0)) {
         _castListEmptied = true;
         exitView();
@@ -723,7 +723,7 @@ bool SpellBookDialog::refuseActivity(int activity) {
                 .field(kVmFieldNoMagicFlag).vmAddr) != 0;
     }
 
-    const char *refusal = Goldbox::Poolrad::SpellPreparation(_character)
+    const char *refusal = Goldbox::Classic::SpellPreparation(_character)
         .activityRefusal(static_cast<SpellPreparation::Activity>(activity),
             antimagic);
     if (!refusal)
@@ -845,7 +845,7 @@ void SpellBookDialog::handleMemorizeResult(const MenuResultMessage &result) {
         const Goldbox::Data::Spells::Spells spell =
             Goldbox::Data::Spells::spellAtIndex(legacyIndex);
         // Queued only while a slot of its class and level is left.
-        Goldbox::Poolrad::SpellPreparation(_character).queueMemorize(spell);
+        Goldbox::Classic::SpellPreparation(_character).queueMemorize(spell);
     }
 
     _screenDirty = true;
@@ -870,7 +870,7 @@ void SpellBookDialog::handleScribeResult(const MenuResultMessage &result) {
     if (_character && SpellPreparation::bookLevel(legacyIndex) != 0) {
         const Goldbox::Data::Spells::Spells spell =
             Goldbox::Data::Spells::spellAtIndex(legacyIndex);
-        Goldbox::Poolrad::SpellPreparation prep(_character);
+        Goldbox::Classic::SpellPreparation prep(_character);
         if (_character->spells.knownSpells[legacyIndex] != 0)
             showBottomMessage(VmInterface::getString("spellbook.known"));
         else if (prep.isScribing(spell))
@@ -896,7 +896,7 @@ void SpellBookDialog::handleConfirmResult(const MenuResultMessage &result) {
         _confirmDialog->deactivate();
 
     if (_character && !keep) {
-        Goldbox::Poolrad::SpellPreparation prep(_character);
+        Goldbox::Classic::SpellPreparation prep(_character);
         if (memorize)
             prep.cancelPendingMemorize();
         else
@@ -1040,7 +1040,7 @@ void SpellBookDialog::drawSpellSlots() {
     s.writeStringC(1, 18, _character->enabled ? 11 : 12, _character->name);
     s.writeStringC(1, 19, 10, VmInterface::getString("spellbook.canmemorize"));
 
-    Goldbox::Poolrad::SpellPreparation prep(_character);
+    Goldbox::Classic::SpellPreparation prep(_character);
     static const Goldbox::Data::Spells::SpellClass kClasses[2] = {
         Goldbox::Data::Spells::SC_CLERIC, Goldbox::Data::Spells::SC_MAGICUSER
     };
@@ -1081,5 +1081,5 @@ void SpellBookDialog::exitView() {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

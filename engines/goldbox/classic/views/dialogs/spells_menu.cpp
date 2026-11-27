@@ -30,7 +30,7 @@
 #include "common/debug.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -535,5 +535,5 @@ Common::String SpellsMenu::buildLevelSeparatorLabel(
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

@@ -29,7 +29,7 @@ namespace Goldbox {
 namespace Poolrad {
 namespace Views {
 
-class TitleView : public View {
+class TitleView : public Classic::Views::View {
 private:
 	Goldbox::Gfx::Pic *_pic1 = nullptr;
 	Goldbox::Gfx::Pic *_pic2 = nullptr;

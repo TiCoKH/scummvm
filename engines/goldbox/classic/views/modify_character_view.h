@@ -29,7 +29,7 @@
 #include "goldbox/core/menu_item.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 /**
@@ -74,7 +74,7 @@ private:
 };
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif

@@ -29,7 +29,7 @@
 #include "goldbox/spells/spell_handlers.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 /**
  * Magic.CastSpellNC outside combat: the spell context for a camp, map or
@@ -53,7 +53,7 @@ private:
 	Goldbox::Spells::SpellContext _context;
 };
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_NONCOMBAT_SPELL_CAST_H

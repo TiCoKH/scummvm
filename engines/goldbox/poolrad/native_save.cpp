@@ -37,6 +37,8 @@
 
 namespace Goldbox {
 namespace Poolrad {
+
+using namespace Classic;
 namespace NativeSave {
 
 // "GBXNSV00": Goldbox native save, format generation 00. A native save always

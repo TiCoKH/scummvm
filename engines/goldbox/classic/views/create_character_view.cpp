@@ -36,7 +36,7 @@
 #include "goldbox/classic/views/create_character_view.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 using Goldbox::Data::ADnDCharacter;
@@ -441,7 +441,7 @@ void CreateCharacterView::attachKeepCharacterPrompt() {
 }
 
 void CreateCharacterView::chooseName() {
-	using namespace Goldbox::Poolrad::Views::Dialogs;
+	using namespace Goldbox::Classic::Views::Dialogs;
 	detachAndDelete(_nameInput);
 	HorizontalInputConfig cfg { VmInterface::getString("create.name"), 13, 15 };
 	_nameInput = new HorizontalInput("NameInput", cfg);
@@ -452,7 +452,7 @@ void CreateCharacterView::chooseName() {
 }
 
 void CreateCharacterView::choosePortrait() {
-	using namespace Goldbox::Poolrad::Views::Dialogs;
+	using namespace Goldbox::Classic::Views::Dialogs;
 	// Portrait selection does not use the vertical menu; remove it from the hierarchy
 	if (_activeSubView == static_cast<Dialogs::Dialog *>(_listmenu))
 		setActiveSubView(nullptr);
@@ -466,7 +466,7 @@ void CreateCharacterView::choosePortrait() {
 }
 
 void CreateCharacterView::chooseIcon() {
-	using namespace Goldbox::Poolrad::Views::Dialogs;
+	using namespace Goldbox::Classic::Views::Dialogs;
 	// Icon selection does not use the vertical menu or profile; remove them from the hierarchy
 	if (_activeSubView == static_cast<Dialogs::Dialog *>(_listmenu))
 		setActiveSubView(nullptr);
@@ -808,7 +808,7 @@ void CreateCharacterView::saveCharacter() {
 		return;
 	}
 
-	Poolrad::g_engine->saveNewCharacter(_newCharacter, savePath);
+	Classic::g_engine->saveNewCharacter(_newCharacter, savePath);
 }
 
 void CreateCharacterView::rollAndRecompute() {
@@ -944,5 +944,5 @@ void CreateCharacterView::setInitHP() {
 }
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

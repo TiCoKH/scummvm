@@ -27,7 +27,7 @@
 #include "goldbox/classic/spell_preparation.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 namespace {
 
@@ -241,5 +241,5 @@ bool RestOperation::checkInterruption(Environment &env) {
 	return env.rollInterruptionPercent() <= (int)_interruptPct;
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

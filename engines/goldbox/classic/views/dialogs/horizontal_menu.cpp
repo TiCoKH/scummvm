@@ -27,7 +27,7 @@
 #include "common/algorithm.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -398,6 +398,6 @@ bool HorizontalMenu::msgKeypress(const KeypressMessage &msg) {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 

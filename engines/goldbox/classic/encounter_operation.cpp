@@ -22,7 +22,7 @@
 #include "goldbox/classic/encounter_operation.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 EncounterOperation::EncounterOperation()
 	: _config(), _state(), _destAddr(0), _monsterId(0), _monsterPicId(0),
@@ -98,5 +98,5 @@ const Common::String &EncounterOperation::message(uint8 oneBasedSlot) const {
 	return _messages[oneBasedSlot - 1];
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

@@ -39,7 +39,7 @@
 #define EXIT  10
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 using Common::String;
@@ -275,13 +275,13 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
         case Common::KEYCODE_b:
             if (_menuItemList.isActive(BEGIN) && _scriptService) {
                 _scriptService = false;
-                Poolrad::g_engine->closePartyMenuService();
+                Classic::g_engine->closePartyMenuService();
             } else if (_menuItemList.isActive(BEGIN)) {
                 // Original: SetView3DColors before GB_EngineMain; DOS
                 // (sky 0xB, skyline 0, horizon 7, floor 6), Amiga (11, 4, 14, 5).
-                const uint8 *start = Poolrad::g_engine->getGfx().artColors()
+                const uint8 *start = Classic::g_engine->getGfx().artColors()
                     .view3D.startColors;
-                Poolrad::g_engine->setColors(start[0], start[1], start[2],
+                Classic::g_engine->setColors(start[0], start[1], start[2],
                     start[3]);
                 // setGameState triggers onGameStateEnter → initializeMapRuntimeForState → replaceView("InGame")
                 VmInterface::setGameStatus(GS_DUNGEON_MAP);
@@ -370,7 +370,7 @@ void MainmenuView::handleMenuResult(const MenuResultMessage &result) {
 
     setActiveSubView(nullptr);
 
-    Goldbox::Classic::ClassicEngine *engine = Poolrad::g_engine;
+    Goldbox::Classic::ClassicEngine *engine = Classic::g_engine;
     if (!engine) {
         redraw();
         return;
@@ -407,7 +407,7 @@ void MainmenuView::setActiveSubView(Dialogs::Dialog *dlg) {
 }
 
 void MainmenuView::requestQuit() {
-    Goldbox::Classic::ClassicEngine *engine = Poolrad::g_engine;
+    Goldbox::Classic::ClassicEngine *engine = Classic::g_engine;
     if (!engine)
         return;
     engine->quitGame();
@@ -427,8 +427,8 @@ void MainmenuView::drawMenu() {
             s.writeCharC(2, 12 + line_off, 15, item.shortcut);
             // PC-98 Japanese: the option's text from japanese_global_strings.yml.
             const String key = String("japanese.mainmenu.") + item.shortcut;
-            s.writeStringC(3, 12 + line_off, 10, Poolrad::g_engine->_strings.contains(key)
-                ? Poolrad::g_engine->_strings.getVal(key) : item.text);
+            s.writeStringC(3, 12 + line_off, 10, Classic::g_engine->_strings.contains(key)
+                ? Classic::g_engine->_strings.getVal(key) : item.text);
             line_off++;
         }
     }
@@ -441,7 +441,7 @@ void MainmenuView::updateMenuState() {
         _menuItemList.activate(DROP);
         _menuItemList.activate(MODIFY);
         // Only where a hall script offers training.
-        if (Poolrad::g_engine && Poolrad::g_engine->trainingHallClasses() != 0)
+        if (Classic::g_engine && Classic::g_engine->trainingHallClasses() != 0)
             _menuItemList.activate(TRAIN);
         else
             _menuItemList.deactivate(TRAIN);
@@ -481,7 +481,7 @@ void MainmenuView::startTraining() {
     Goldbox::Data::ADnDCharacter *pc =
         dynamic_cast<Goldbox::Data::ADnDCharacter *>(
             VmInterface::getSelectedCharacter());
-    Goldbox::Classic::ClassicEngine *engine = Poolrad::g_engine;
+    Goldbox::Classic::ClassicEngine *engine = Classic::g_engine;
     if (!pc || !engine)
         return;
 
@@ -583,5 +583,5 @@ void MainmenuView::drawTrainingPage() {
 }
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

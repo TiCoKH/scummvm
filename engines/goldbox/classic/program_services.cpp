@@ -22,7 +22,7 @@
 #include "goldbox/classic/program_services.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 ProgramService resolveProgramService(uint8 programID) {
 	switch (programID) {
@@ -72,5 +72,5 @@ ServiceWaitDecision decideServiceWait(const ServiceWaitSignals &signals) {
 	return d;
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

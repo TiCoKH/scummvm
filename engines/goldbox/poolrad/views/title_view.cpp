@@ -29,7 +29,13 @@
 
 namespace Goldbox {
 namespace Poolrad {
+
+using namespace Classic;
+using Classic::g_engine;
+
 namespace Views {
+
+using namespace Classic::Views;
 
 bool TitleView::msgFocus(const FocusMessage &msg) {
 	// Some ports keep their title screens outside the game data; without

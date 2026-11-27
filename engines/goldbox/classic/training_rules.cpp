@@ -29,7 +29,7 @@
 #include "goldbox/classic/classic_engine.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 using Goldbox::Data::ADnDCharacter;
 namespace Rules = Goldbox::Data::Rules;
@@ -224,7 +224,7 @@ bool RosterActions::removeSelectedFromParty(
 	if (!member || !g_engine)
 		return false;
 
-	PoolradEngineHostImpl *host = g_engine->getEclHost();
+	ClassicEngineHost *host = g_engine->getEclHost();
 	if (!host)
 		return false;
 
@@ -241,5 +241,5 @@ bool RosterActions::removeSelectedFromParty(
 	return host->removeLoadedCharacter(member);
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

@@ -31,10 +31,10 @@ namespace Data {
 class PlayerCharacter;
 class ADnDCharacter;
 }
-namespace Poolrad {
+namespace Classic {
 
 /**
- * Pool of Radiance training hall operation.
+ * Training hall operation; the limits come from the RulesProvider.
  *
  * A hall script stores the classes it trains as a class mask (see
  * kVmGlobalFieldTrainingClasses) and opens the party menu. Training then runs
@@ -174,7 +174,7 @@ public:
 			Goldbox::Data::PlayerCharacter *member, Action action);
 };
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_TRAINING_RULES_H

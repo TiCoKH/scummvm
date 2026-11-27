@@ -31,14 +31,14 @@ namespace Data {
     class PlayerCharacter;
     class ADnDCharacter;
 }
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
 class CharacterProfile : public Dialog {
 public:
     Goldbox::Data::ADnDCharacter *_adnd;
-    Goldbox::Poolrad::Views::Dialogs::PortraitDisplay _portraitDisplay;
+    Goldbox::Classic::Views::Dialogs::PortraitDisplay _portraitDisplay;
 
     CharacterProfile(const Common::String &name = "CharacterProfile");
     virtual ~CharacterProfile() {}
@@ -79,7 +79,7 @@ private:
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif

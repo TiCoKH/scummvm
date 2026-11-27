@@ -27,7 +27,7 @@
 
 namespace Goldbox {
 
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 namespace Dialogs {
@@ -115,7 +115,7 @@ public:
 };
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif

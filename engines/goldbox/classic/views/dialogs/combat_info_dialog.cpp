@@ -24,7 +24,7 @@
 #include "goldbox/gfx/surface.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -93,5 +93,5 @@ bool CombatInfoDialog::msgKeypress(const KeypressMessage &msg) {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

@@ -42,7 +42,7 @@ public:
 	PoolradEngine(OSystem *syst, const GoldboxGameDescription *gameDesc);
 	~PoolradEngine() override;
 	void initializePath(const Common::FSNode &gamePath) override;
-	LocationKind classifyLocation(uint8 eclId, uint8 view3dFlag) const override;
+	Classic::LocationKind classifyLocation(uint8 eclId, uint8 view3dFlag) const override;
 
 	bool saveGameSlotX86(char slotLetter, Common::String &errorMessage) override;
 	bool saveGameSlotAs(char slotLetter, Common::Platform platform,

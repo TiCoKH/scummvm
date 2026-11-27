@@ -29,7 +29,7 @@
 #include "goldbox/classic/views/dialogs/horizontal_menu.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -94,7 +94,7 @@ public:
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_VIEWS_DIALOGS_LOAD_SAVE_DIALOG_H

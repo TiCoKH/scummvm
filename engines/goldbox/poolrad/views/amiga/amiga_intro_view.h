@@ -34,7 +34,7 @@ namespace Views {
  * sheet (or the painting), fades it in, holds it and fades it out. A key
  * or mouse button ends the intro, as the left mouse button did.
  */
-class AmigaIntroView : public View {
+class AmigaIntroView : public Classic::Views::View {
 public:
 	AmigaIntroView();
 	~AmigaIntroView() override;

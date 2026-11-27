@@ -273,7 +273,7 @@ static uint32 calcPicSignature(const Goldbox::Gfx::Pic *pic) {
 } // namespace
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 Console::Console() : Goldbox::Console() {
 	registerCmd("font", WRAP_METHOD(Console, cmdFont));
@@ -953,5 +953,5 @@ bool Console::cmdDumpBattlefield(int argc, const char **argv) {
 	return true;
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

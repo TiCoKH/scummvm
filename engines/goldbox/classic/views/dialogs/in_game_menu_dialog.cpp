@@ -26,7 +26,7 @@
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -206,5 +206,5 @@ bool InGameMenuDialog::msgKeypress(const KeypressMessage &msg) {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

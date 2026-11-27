@@ -28,7 +28,7 @@
 
 namespace Goldbox {
 
-namespace Poolrad {
+namespace Classic {
 
 /**
  * Authoritative location TYPE owner.
@@ -156,7 +156,7 @@ struct LocationContext {
 	}
 };
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_LOCATION_CONTEXT_H

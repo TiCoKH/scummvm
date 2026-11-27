@@ -29,7 +29,7 @@
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 NoncombatSpellCast::NoncombatSpellCast(Goldbox::Data::PlayerCharacter *caster,
 		bool fromMagicItem, Goldbox::Spells::ISpellTargetPicker *picker)
@@ -72,5 +72,5 @@ Goldbox::Spells::SpellCastResult NoncombatSpellCast::cast(
 	return Goldbox::Spells::g_spellCasting->castSpell(_context, spell);
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

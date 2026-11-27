@@ -33,7 +33,7 @@
 #include "common/debug.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -262,5 +262,5 @@ void CombatSubmenuDialog::cancel() {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

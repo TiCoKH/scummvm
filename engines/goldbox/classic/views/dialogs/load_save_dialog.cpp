@@ -29,17 +29,17 @@
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
 namespace {
 
 static Common::Path getSavePath() {
-	if (Poolrad::g_engine)
-		return Poolrad::g_engine->resolveSavePath();
+	if (Classic::g_engine)
+		return Classic::g_engine->resolveSavePath();
 
-	warning("Poolrad engine unavailable while resolving legacy save path");
+	warning("Engine unavailable while resolving legacy save path");
 	return Common::Path();
 }
 
@@ -148,13 +148,13 @@ char LoadSaveDialog::toUpperAscii(char c) {
 }
 
 Common::String LoadSaveDialog::slotName(char slotLetter) {
-	return Poolrad::g_engine->saveFileName(slotLetter);
+	return Classic::g_engine->saveFileName(slotLetter);
 }
 
 LoadSaveDialog::LoadSaveDialog(const Common::String &name)
 	: Dialog(name), _mode(kModeLoad), _statusText(), _titleText(VmInterface::getString("loadsave.loadtitle")),
 	  _slotMenu(nullptr) {
-	_pc98 = Poolrad::g_engine && Poolrad::g_engine->getGfx().hasSjisText();
+	_pc98 = Classic::g_engine && Classic::g_engine->getGfx().hasSjisText();
 	setBounds(_pc98 ? Window(0, 0, 39, 24) : Window(0, 24, 39, 24));
 	setStatusText(VmInterface::getString("loadsave.loadwhich"));
 	rebuildSlotMenu();
@@ -299,7 +299,7 @@ bool LoadSaveDialog::msgKeypress(const KeypressMessage &msg) {
 }
 
 bool LoadSaveDialog::slotExists(char slotLetter) const {
-	return Poolrad::g_engine->isSaveSlotUsed(slotLetter);
+	return Classic::g_engine->isSaveSlotUsed(slotLetter);
 }
 
 void LoadSaveDialog::activate() {
@@ -370,7 +370,7 @@ void LoadSaveDialog::runSlot(int slotIndex, Common::KeyCode keyCode) {
 	const Common::String targetViewName = _parent ? _parent->getName() : Common::String();
 	MenuResultMessage result(getName(), true, keyCode, slotIndex);
 
-	Goldbox::Classic::ClassicEngine *engine = Poolrad::g_engine;
+	Goldbox::Classic::ClassicEngine *engine = Classic::g_engine;
 	if (!engine) {
 		setStatusText(VmInterface::getString((_mode == kModeSave) ?
 			"loadsave.savenoengine" : "loadsave.loadnoengine"));
@@ -379,8 +379,8 @@ void LoadSaveDialog::runSlot(int slotIndex, Common::KeyCode keyCode) {
 		return;
 	}
 
-	if (Poolrad::g_engine)
-		Poolrad::g_engine->setLegacyMenuStatus(static_cast<uint8>(slotIndex));
+	if (Classic::g_engine)
+		Classic::g_engine->setLegacyMenuStatus(static_cast<uint8>(slotIndex));
 
 	const char slotLetter = static_cast<char>('A' + slotIndex);
 	Common::String errorMessage;
@@ -518,7 +518,7 @@ bool LoadSaveDialog::pc98Keypress(const KeypressMessage &msg) {
 		// FUN_444b_2187: A>yes (f.1), J>no (f.10).
 		if (key == Common::KEYCODE_F1 || key == Common::KEYCODE_y) {
 			if (_mode == kModeSave) {
-				_eclList[_pc98Slot] = Poolrad::g_engine ? Poolrad::g_engine->currentEclId() : 0;
+				_eclList[_pc98Slot] = Classic::g_engine ? Classic::g_engine->currentEclId() : 0;
 				if (!pc98WriteEclList())
 					warning("Failed to write %s", kPc98EclList);
 			}
@@ -602,5 +602,5 @@ void LoadSaveDialog::drawPc98() {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

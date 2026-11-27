@@ -29,6 +29,9 @@
 namespace Goldbox {
 namespace Poolrad {
 
+using namespace Classic;
+using Classic::g_engine;
+
 namespace {
 
 // The area words the special squares' conditions read.

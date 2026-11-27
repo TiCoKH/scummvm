@@ -27,7 +27,7 @@
 #include "goldbox/console.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 class Console : public Goldbox::Console {
 private:
@@ -49,7 +49,7 @@ public:
 	~Console() override {}
 };
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif

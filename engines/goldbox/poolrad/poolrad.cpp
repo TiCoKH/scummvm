@@ -55,6 +55,9 @@
 namespace Goldbox {
 namespace Poolrad {
 
+using namespace Classic;
+using Classic::g_engine;
+
 namespace {
 
 // ECL scripts of the three wilderness regions.
@@ -359,7 +362,7 @@ void PoolradEngine::loadDaxFiles() {
 }
 
 GUI::Debugger *PoolradEngine::getConsole() {
-	return new Console();
+	return new Classic::Console();
 }
 
 Common::Error PoolradEngine::syncGameState(Common::Serializer &s) {
@@ -1131,7 +1134,7 @@ private:
 
 } // namespace
 
-LocationKind PoolradEngine::classifyLocation(uint8 eclId, uint8 view3dFlag) const {
+Classic::LocationKind PoolradEngine::classifyLocation(uint8 eclId, uint8 view3dFlag) const {
 	// NewEclDone: the wilderness scripts, without the 3D view.
 	if (view3dFlag != 0)
 		return LocationKind::Dungeon;
@@ -1158,7 +1161,7 @@ void PoolradEngine::onLocationChanged() {
 }
 
 void PoolradEngine::beginTravelStep(::Goldbox::Data::PlayerCharacter *selection) {
-	Views::InGameView *inGameView = getInGameView();
+	Classic::Views::InGameView *inGameView = getInGameView();
 	if (inGameView) {
 		switch (inGameView->getMapDir()) {
 		case DIR_S:
@@ -1191,7 +1194,7 @@ void PoolradEngine::finishTravelStep() {
 		return;
 	}
 
-	Views::InGameView *inGameView = getInGameView();
+	Classic::Views::InGameView *inGameView = getInGameView();
 	if (!inGameView || !_location.isWilderness()) {
 		restoreSelectionIfPresent(savedSelection);
 		return;

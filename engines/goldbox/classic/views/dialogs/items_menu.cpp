@@ -44,7 +44,7 @@
 #include "goldbox/core/vm_layout.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -792,7 +792,7 @@ void ItemsMenu::executeItemUse(Goldbox::Data::Items::CharacterItem *item,
 		// Each item use starts a fresh castTarget.
 		if (_targetPicker)
 			_targetPicker->resetCastTarget();
-		Goldbox::Poolrad::NoncombatSpellCast cast(_character, true,
+		Goldbox::Classic::NoncombatSpellCast cast(_character, true,
 			_targetPicker);
 		const Goldbox::Spells::SpellCastResult castResult =
 			cast.cast(spellEnum);
@@ -1227,5 +1227,5 @@ void ItemsMenu::updateReadyItemDisplay(Goldbox::Data::Items::CharacterItem *item
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

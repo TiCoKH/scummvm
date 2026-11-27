@@ -25,7 +25,7 @@
 #include "common/keyboard.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -282,5 +282,5 @@ bool PartyList::msgKeypress(const KeypressMessage &msg) {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

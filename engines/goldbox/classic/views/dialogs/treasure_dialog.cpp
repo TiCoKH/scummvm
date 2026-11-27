@@ -35,7 +35,7 @@
 #include "common/debug.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -437,7 +437,7 @@ void TreasureDialog::actionDetect() {
     // a memorized slot is spent (fromMagicItem false), never an item/temple
     // charge, and distinct from the combat path. castSpell consumes exactly
     // ONE memorized slot on CAST_OK and leaves it intact on CAST_ABORTED.
-    Goldbox::Poolrad::NoncombatSpellCast cast(ch, false);
+    Goldbox::Classic::NoncombatSpellCast cast(ch, false);
     const Goldbox::Spells::SpellCastResult result = cast.cast(spell);
     if (result.status != Goldbox::Spells::CAST_OK)
         return; // cancelled / failed: nothing consumed, no state change
@@ -465,5 +465,5 @@ void TreasureDialog::actionDetect() {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

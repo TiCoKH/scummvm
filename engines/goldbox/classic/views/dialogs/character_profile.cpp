@@ -29,7 +29,7 @@
 #include "common/keyboard.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -280,8 +280,8 @@ void CharacterProfile::drawPortrait() {
     if (!_adnd)
         return;
     // ViewChar: the portrait only when portraits are on (Alter > Pics).
-    if (Goldbox::Poolrad::g_engine &&
-            !Goldbox::Poolrad::g_engine->portraitsOn())
+    if (Goldbox::Classic::g_engine &&
+            !Goldbox::Classic::g_engine->portraitsOn())
         return;
 
     // Load head portrait using the correct DAX block ID
@@ -314,5 +314,5 @@ Common::String CharacterProfile::formatDamageText() const {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

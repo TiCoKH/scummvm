@@ -27,7 +27,7 @@
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -42,9 +42,9 @@ void InGamePanelDialog::syncRuntimeResources() {
     uint8 runtimePictureId = kPicNone;
     uint8 runtimeBodyId = kPicNone;
 
-    if (::Goldbox::Poolrad::g_engine) {
+    if (::Goldbox::Classic::g_engine) {
         const RuntimeExchange *exchange =
-            ::Goldbox::Poolrad::g_engine->getRuntimeExchange();
+            ::Goldbox::Classic::g_engine->getRuntimeExchange();
         ::Goldbox::RuntimeMapSnapshot snapshot;
         if (exchange && exchange->captureMapSnapshot(snapshot) && snapshot.valid) {
             runtimePictureId = snapshot.pictureHeadId;
@@ -307,5 +307,5 @@ void InGamePanelDialog::draw() {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
