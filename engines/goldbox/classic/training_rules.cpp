@@ -69,7 +69,8 @@ uint8 TrainingRules::readyClasses(const ADnDCharacter *member,
 		if (lv == 0)
 			continue;
 		if (Rules::isTrainingLimited(member->race, k, lv,
-				member->abilities.strength.current))
+				member->abilities.strength.current,
+				member->abilities.intelligence.current))
 			continue;
 		const int32 need = Rules::xpForClassAtLevel(k, lv);
 		if (need <= 0 || static_cast<uint32>(need) > xp)

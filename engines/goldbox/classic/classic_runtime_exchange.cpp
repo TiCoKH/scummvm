@@ -57,6 +57,7 @@ bool PoolradRuntimeExchange::captureMapSnapshot(
 	out.valid = true;
 	out.gameState = _engine->getGameState();
 	out.mapId = mem->read8(vmLayout.field(kVmFieldSavedEclId).vmAddr);
+	out.geoId = mem->read8(vmLayout.field(kVmFieldGeoBlockId).vmAddr);
 	out.indoorMode =
 		(mem->read8(vmLayout.field(kVmFieldIndoorModeFlag).vmAddr) != 0);
 	// MapType is the location TYPE, DISTINCT from the indoor-render

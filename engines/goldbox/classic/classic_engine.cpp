@@ -578,7 +578,7 @@ void ClassicEngine::applyLocationContext(
 	_location.kind = classifyLocation(mapId, view3dFlag);
 	_location.syncRegion();
 	_location.activeEclId = mapId;
-	_location.activeGeoId = snapshot.mapId;
+	_location.activeGeoId = snapshot.geoId;
 	_location.dungeonPos = snapshot.dungeonPos;
 	_location.dungeonDir = snapshot.dungeonDir & 0x03;
 	_location.wildernessPos = snapshot.wildernessPos;
