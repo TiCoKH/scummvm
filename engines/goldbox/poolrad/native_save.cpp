@@ -210,6 +210,12 @@ void saveRng(Common::Serializer &s, PoolradEngine &engine) {
 	s.syncAsUint32LE(seed);
 }
 
+// Section 6: the disk set (game area) the DAX blocks come from.
+void saveDiskSet(Common::Serializer &s, PoolradEngine &engine) {
+	uint8 diskSet = engine.getDaxManager().getGameArea();
+	s.syncAsByte(diskSet);
+}
+
 Common::Error saveAll(Common::Serializer &s, PoolradEngine &engine) {
 	s.matchBytes(kNativeSaveMagic, kNativeSaveMagicSize);
 	s.syncVersion(kNativeSaveVersion);
@@ -227,6 +233,7 @@ Common::Error saveAll(Common::Serializer &s, PoolradEngine &engine) {
 		return err;
 
 	saveRng(s, engine);
+	saveDiskSet(s, engine);
 
 	if (s.err()) {
 		// Read-only / full / failed game-data write surfaces here truthfully
@@ -261,7 +268,7 @@ Common::Error readInto(Common::SeekableReadStream &stream, LoadedState &out) {
 	}
 
 	// Version. syncVersion returns false when the stored version is NEWER than
-	// we support. There is only version 1 today.
+	// we support.
 	if (!s.syncVersion(kNativeSaveVersion) || stream.eos()) {
 		return Common::Error(Common::kReadingFailed,
 			"Goldbox: unsupported native save version");
@@ -390,6 +397,19 @@ Common::Error readInto(Common::SeekableReadStream &stream, LoadedState &out) {
 			"Goldbox: native save truncated in RNG section");
 	}
 
+	// Section 6: disk set (version 3 on).
+	if (s.getVersion() >= 3) {
+		s.syncAsByte(out.diskSet);
+		if (stream.eos()) {
+			return Common::Error(Common::kReadingFailed,
+				"Goldbox: native save truncated in disk set section");
+		}
+		if (out.diskSet > 15) {
+			return Common::Error(Common::kReadingFailed,
+				"Goldbox: native save disk set out of range");
+		}
+	}
+
 	return Common::kNoError;
 }
 
@@ -492,6 +512,7 @@ void commit(LoadedState &in, PoolradEngine &engine) {
 	// --- Apply location + RNG. ---
 	engine.setLocationContext(in.location);
 	engine.getRandomSource().setSeed(in.rngSeed);
+	engine.getDaxManager().setGameArea(in.diskSet);
 
 	// --- Rebuild derived state explicitly: a state transition alone is a
 	// no-op when the saved state equals the current one. A transient saved
