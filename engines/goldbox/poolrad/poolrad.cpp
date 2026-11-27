@@ -1021,7 +1021,8 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	_location.kind = classifyLocation(loadedMapId, loadedView3dFlag);
 	_location.syncRegion();
 	_location.activeEclId = loadedMapId;
-	_location.activeGeoId = loadedMapId;
+	_location.activeGeoId =
+		mem->read8(layout.vmField(kVmFieldGeoBlockId).vmAddr);
 	_location.dungeonPos = MapPos(
 		static_cast<int8>(mem->read8(
 			layout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr)),

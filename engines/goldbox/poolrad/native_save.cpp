@@ -28,6 +28,8 @@
 #include "common/textconsole.h"
 
 #include "goldbox/ecl/ecl_memory.h"
+#include "goldbox/ecl/game_config.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/poolrad/poolrad.h"
 #include "goldbox/poolrad/data/poolrad_character.h"
 #include "goldbox/data/daxblock.h"
@@ -149,6 +151,11 @@ Common::Error saveParty(Common::Serializer &s, PoolradEngine &engine) {
 // cannot be rebuilt from the VM image alone and is serialized explicitly.
 void saveLocation(Common::Serializer &s, PoolradEngine &engine) {
 	LocationContext ctx = engine.getLocationContext();
+	// LOAD AREA GEO can change the block without a new location.
+	const ECL::AddressSpace *mem = engine.getEclMemory();
+	if (mem)
+		ctx.activeGeoId = mem->read8(engine.profile().gameConfig()
+			.getVmLayout().field(kVmFieldGeoBlockId).vmAddr);
 
 	uint8 kind = static_cast<uint8>(ctx.kind);
 	s.syncAsByte(kind);
@@ -438,7 +445,9 @@ Common::Error validate(const LoadedState &in, const PoolradEngine &engine) {
 			"Goldbox: save references a missing map script (ECL resource)");
 	}
 
-	if (mutableEngine.getGeoBlockById(geoId) == nullptr) {
+	// The wilderness has no GEO block of its own.
+	if (in.location.kind == LocationKind::Dungeon &&
+			mutableEngine.getGeoBlockById(geoId) == nullptr) {
 		return Common::Error(Common::kReadingFailed,
 			"Goldbox: save references a missing map (GEO resource)");
 	}

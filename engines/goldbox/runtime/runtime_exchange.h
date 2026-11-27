@@ -33,7 +33,8 @@ struct RuntimeMapSnapshot {
 	bool valid = false;
 
 	GameState gameState = GS_START_MENU;
-	uint8 mapId = 0;
+	uint8 mapId = 0;        // the running ECL script
+	uint8 geoId = 0;        // the loaded GEO block
 	bool indoorMode = true;
 	uint8 mapType = 1;
 
