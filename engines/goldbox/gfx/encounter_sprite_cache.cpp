@@ -66,13 +66,13 @@ void EncounterSpriteCache::loadSprite(uint8 spriteBlockId, uint8 bodyPicId,
     _spritePic.reset();
 
     // SPRIT DAX blocks are DaxBlockSprit (multi-frame EGA planar), not DaxBlockPic.
-    Data::DaxBlock *rawBlock = VmInterface::getDaxSprit().getBlockById(spriteBlockId);
+    Data::DaxBlockPtr rawBlock = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kSprit, spriteBlockId);
     if (!rawBlock) {
         _spriteLoaded = false;
         return;
     }
 
-    Data::DaxBlockSprit *spritBlock = dynamic_cast<Data::DaxBlockSprit *>(rawBlock);
+    Data::DaxBlockSprit *spritBlock = dynamic_cast<Data::DaxBlockSprit *>(rawBlock.get());
     if (!spritBlock) {
         debug(3, "EncounterSpriteCache::loadSprite: block %u is not DaxBlockSprit",
             (unsigned)spriteBlockId);
@@ -119,9 +119,9 @@ void EncounterSpriteCache::loadHead(uint8 headPicId, uint8 bodyPicId) {
 
     if (headPicId == 0xFF) {
         // PIC DAX: now EGAPIC format (DaxBlockSprit with XOR decode).
-        Data::DaxBlock *rawBlock = VmInterface::getDaxPic().getBlockById(bodyPicId);
+        Data::DaxBlockPtr rawBlock = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kPic, bodyPicId);
         Data::DaxBlockSprit *spritBlock = rawBlock
-            ? dynamic_cast<Data::DaxBlockSprit *>(rawBlock) : nullptr;
+            ? dynamic_cast<Data::DaxBlockSprit *>(rawBlock.get()) : nullptr;
 
         if (!spritBlock || spritBlock->frameCount() < 1) {
             _headPic.reset();
@@ -141,9 +141,9 @@ void EncounterSpriteCache::loadHead(uint8 headPicId, uint8 bodyPicId) {
         _headFrames.resize(_headFrameDelays.size());
     } else {
         // HEAD DAX: old DaxBlockPic format.
-        Data::DaxBlock *rawBlock = VmInterface::getDaxHead().getBlockById(headPicId);
+        Data::DaxBlockPtr rawBlock = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kHead, headPicId);
         Data::DaxBlockPic *block = rawBlock
-            ? dynamic_cast<Data::DaxBlockPic *>(rawBlock) : nullptr;
+            ? dynamic_cast<Data::DaxBlockPic *>(rawBlock.get()) : nullptr;
 
         if (!block) {
             _headPic.reset();
@@ -196,9 +196,9 @@ void EncounterSpriteCache::setDistance(uint8 distance) {
     if (!_spriteLoaded || _spriteBlockId == 0xFF)
         return;
 
-    Data::DaxBlock *rawBlock = VmInterface::getDaxSprit().getBlockById(_spriteBlockId);
+    Data::DaxBlockPtr rawBlock = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kSprit, _spriteBlockId);
     Data::DaxBlockSprit *spritBlock = rawBlock
-        ? dynamic_cast<Data::DaxBlockSprit *>(rawBlock) : nullptr;
+        ? dynamic_cast<Data::DaxBlockSprit *>(rawBlock.get()) : nullptr;
     if (!spritBlock || spritBlock->frameCount() < 1) {
         _spritePic.reset();
         return;

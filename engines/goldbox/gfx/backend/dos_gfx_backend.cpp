@@ -43,8 +43,8 @@ void DosGfxBackend::setupPalette() {
 }
 
 Graphics::Font *DosGfxBackend::createFont(Data::DaxFileManager &dax) {
-	Data::DaxBlock8x8D *block = dynamic_cast<Data::DaxBlock8x8D *>(
-		dax.get8x8d().getBlockById(kDosFontBlock));
+	Common::SharedPtr<Data::DaxBlock8x8D> block =
+		dax.loadAs<Data::DaxBlock8x8D>(Data::DaxFamily::k8x8d, kDosFontBlock);
 	if (!block)
 		error("Failed to load font block %d from 8x8d container", kDosFontBlock);
 	return new DaxFont(block);
@@ -72,11 +72,11 @@ const GfxBackend::ArtColors &DosGfxBackend::artColors() const {
 
 Pic *DosGfxBackend::loadTitlePicture(Data::DaxFileManager &dax, int index) const {
 	// TITLE.DAX blocks 1 and 2.
-	Data::DaxBlockPic *block = dynamic_cast<Data::DaxBlockPic *>(
-		dax.getTitle().getBlockById(index));
+	Common::SharedPtr<Data::DaxBlockPic> block =
+		dax.loadAs<Data::DaxBlockPic>(Data::DaxFamily::kTitle, index);
 	if (!block)
 		error("Failed to load title block %d from title container", index);
-	return Pic::read(block);
+	return Pic::read(block.get());
 }
 
 uint8 DosGfxBackend::fontIndex(uint8 chr) {

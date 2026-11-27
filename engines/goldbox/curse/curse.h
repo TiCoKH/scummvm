@@ -28,16 +28,13 @@ namespace Goldbox {
 namespace Curse {
 
 /**
- * Minimal stand-in for Curse of the Azure Bonds.
- *
- * Exists solely to prove that GAMETYPE_CURSE can be detected and routed
- * through GameFactory to a concrete Goldbox::Engine subclass end-to-end.
- * Real ECL/DAX wiring should replace the stub bodies as game data support
- * is added, mirroring the Poolrad engine's structure.
+ * Curse of the Azure Bonds (DOS v1.3). So far it loads the game's DAX files;
+ * the game itself follows on ClassicEngine.
  */
 class CurseEngine : public Goldbox::Engine {
 protected:
 	GUI::Debugger *getConsole() override;
+	bool loadGameAssets() override;
 
 public:
 	CurseEngine(OSystem *syst, const GoldboxGameDescription *gameDesc);

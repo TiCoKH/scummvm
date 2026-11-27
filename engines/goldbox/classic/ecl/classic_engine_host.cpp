@@ -37,7 +37,6 @@
 #include "goldbox/gfx/picture_display_cache.h"
 #include "goldbox/gfx/walldef_surface_builder.h"
 #include "goldbox/data/daxblock.h"
-#include "goldbox/data/daxblockcontainer.h"
 #include "goldbox/core/menu_item.h"
 #include "goldbox/data/pascal_string_buffer.h"
 #include "goldbox/data/effects/character_effects.h"
@@ -364,8 +363,8 @@ static void applyX86MonsterIconDefaults(Goldbox::Data::ADnDCharacter &monster) {
 // in every area file and in the Amiga's single files.
 static bool loadMonsterTemplate(Goldbox::Engine *engine, uint8 monsterId,
         Goldbox::Data::ADnDCharacter &monster) {
-    Goldbox::Data::DaxBlock *rawBlock =
-        engine->getDaxManager().getMonCha().getBlockById(monsterId);
+    Goldbox::Data::DaxBlockPtr rawBlock =
+        engine->loadDax(::Goldbox::Data::DaxFamily::kMonCha, monsterId);
     if (!rawBlock) {
         warning("ClassicEngineHost::loadMonster: MONCHA block %u not found",
             (unsigned)monsterId);
@@ -384,8 +383,8 @@ static bool loadMonsterTemplate(Goldbox::Engine *engine, uint8 monsterId,
 
 static void loadMonsterItems(Goldbox::Engine *engine, uint8 monsterId,
         Goldbox::Data::ADnDCharacter &monster) {
-    Goldbox::Data::DaxBlock *rawBlock =
-        engine->getDaxManager().getMonItm().getBlockById(monsterId);
+    Goldbox::Data::DaxBlockPtr rawBlock =
+        engine->loadDax(::Goldbox::Data::DaxFamily::kMonItm, monsterId);
     if (!rawBlock)
         return;
 
@@ -398,8 +397,8 @@ static void loadMonsterItems(Goldbox::Engine *engine, uint8 monsterId,
 
 static void loadMonsterEffects(Goldbox::Engine *engine, uint8 monsterId,
         Goldbox::Data::ADnDCharacter &monster) {
-    Goldbox::Data::DaxBlock *rawBlock =
-        engine->getDaxManager().getMonSpc().getBlockById(monsterId);
+    Goldbox::Data::DaxBlockPtr rawBlock =
+        engine->loadDax(::Goldbox::Data::DaxFamily::kMonSpc, monsterId);
     if (!rawBlock)
         return;
 
@@ -679,7 +678,7 @@ VmResult ClassicEngineHost::loadMonster(uint8 monsterId, uint8 count,
 
     // EclLoadMon always loads CPIC block graphicId; 0 is a valid picture
     // (kobolds use it).
-    if (_engine->getDaxCPic().hasBlock(graphicId))
+    if (_engine->getDaxManager().hasBlock(::Goldbox::Data::DaxFamily::kCPic, graphicId))
         loadedIcon = iconMgr->loadIcon(slotId,
             Goldbox::Gfx::ICON_KIND_CPIC, graphicId);
 
@@ -1603,7 +1602,8 @@ void ClassicEngineHost::armArena(bool mirror) {
     const uint8 slotId = allocateMonsterIconSlot();
     Goldbox::Gfx::IconManager *iconMgr = VmInterface::getIconManager();
     if (iconMgr) {
-        bool loaded = _engine->getDaxCPic().hasBlock(kArenaCopyIcon) &&
+        bool loaded = _engine->getDaxManager().hasBlock(::Goldbox::Data::DaxFamily::kCPic,
+                kArenaCopyIcon) &&
             iconMgr->loadIcon(slotId, Goldbox::Gfx::ICON_KIND_CPIC,
                 kArenaCopyIcon);
         if (!loaded)
@@ -3099,8 +3099,8 @@ VmResult ClassicEngineHost::loadScript(uint8 scriptID) {
     if (!_engine || !_memory)
         return VmResult::VM_ERROR;
 
-    Goldbox::Data::DaxBlock *eclBlock =
-        _engine->getDaxEcl().getBlockById(scriptID);
+    Goldbox::Data::DaxBlockPtr eclBlock =
+        _engine->loadDax(::Goldbox::Data::DaxFamily::kEcl, scriptID);
     if (!eclBlock || eclBlock->_data.size() <= 2) {
         warning("ClassicEngineHost::loadScript: ECL block %u not found or too small",
             (unsigned)scriptID);
@@ -3141,8 +3141,8 @@ VmResult ClassicEngineHost::loadGeoBlock(uint8 blockId) {
     if (!_engine)
         return VmResult::VM_ERROR;
 
-    Goldbox::Data::DaxBlock *rawBlock =
-        _engine->getDaxManager().getGeo().getBlockById(blockId);
+    Goldbox::Data::DaxBlockPtr rawBlock =
+        _engine->loadDax(::Goldbox::Data::DaxFamily::kGeo, blockId);
     if (!rawBlock) {
         warning("ClassicEngineHost::loadGeoBlock: GEO block %u not found",
             (unsigned)blockId);
@@ -3150,7 +3150,7 @@ VmResult ClassicEngineHost::loadGeoBlock(uint8 blockId) {
     }
 
     Goldbox::Data::DaxBlockGeo *geoBlock =
-        dynamic_cast<Goldbox::Data::DaxBlockGeo *>(rawBlock);
+        dynamic_cast<Goldbox::Data::DaxBlockGeo *>(rawBlock.get());
     if (!geoBlock) {
         warning("ClassicEngineHost::loadGeoBlock: block %u is not GEO",
             (unsigned)blockId);
@@ -3208,15 +3208,15 @@ VmResult ClassicEngineHost::loadWallSet(uint8 blockId, uint8 setSlot) {
     if (blockId == 0xFF)
         return VmResult::VM_OK;
 
-    Goldbox::Data::DaxBlock *rawBlock =
-            _engine->getDaxManager().getWalldef().getBlockById(blockId);
+    Goldbox::Data::DaxBlockPtr rawBlock =
+            _engine->loadDax(::Goldbox::Data::DaxFamily::kWalldef, blockId);
     if (!rawBlock) {
         warning("ClassicEngineHost::loadWallSet: walldef block %d not found",
                 blockId);
         return VmResult::VM_ERROR;
     }
-    Goldbox::Data::DaxBlockWalldef *walldef =
-            dynamic_cast<Goldbox::Data::DaxBlockWalldef *>(rawBlock);
+    Common::SharedPtr<Goldbox::Data::DaxBlockWalldef> walldef =
+            rawBlock.dynamicCast<Goldbox::Data::DaxBlockWalldef>();
     if (!walldef) return VmResult::VM_ERROR;
 
     const int numChunks = walldef->chunkCount();
@@ -3243,12 +3243,12 @@ VmResult ClassicEngineHost::loadWallSet(uint8 blockId, uint8 setSlot) {
             tileBlockId = static_cast<uint16>(tileBase * 10 + (i + 1));
         }
 
-        Goldbox::Data::DaxBlock *tileRaw =
-                _engine->getDaxManager().get8x8d().getBlockById(
+        Goldbox::Data::DaxBlockPtr tileRaw =
+                _engine->loadDax(::Goldbox::Data::DaxFamily::k8x8d, 
                         static_cast<uint8>(tileBlockId));
         if (tileRaw) {
             Goldbox::Data::DaxBlock8x8D *tile8x8 =
-                dynamic_cast<Goldbox::Data::DaxBlock8x8D *>(tileRaw);
+                dynamic_cast<Goldbox::Data::DaxBlock8x8D *>(tileRaw.get());
             if (tile8x8) {
                 _walldefTiles[slotIdx].reset(new Goldbox::Gfx::DaxTile(tile8x8));
                 tileCache.setSlot(curSlot, _walldefTiles[slotIdx].get());
@@ -3508,8 +3508,8 @@ VmResult ClassicEngineHost::setupTreasure(uint8 copper, uint8 silver,
     pool.setCoin(Goldbox::Data::VAL_JEWELRY,  jewelry);
 
     if (itemSetId < 0x80) {
-        Goldbox::Data::DaxBlockContainer &itemDax = _engine->getDaxItem();
-        Goldbox::Data::DaxBlock *block = itemDax.getBlockById(itemSetId);
+        Goldbox::Data::DaxBlockPtr block =
+            _engine->loadDax(::Goldbox::Data::DaxFamily::kItem, itemSetId);
         if (!block || block->_data.empty()) {
             debug(1, "setupTreasure: unable to find item block %u",
                 (unsigned)itemSetId);

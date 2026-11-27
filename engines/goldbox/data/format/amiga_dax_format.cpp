@@ -23,7 +23,6 @@
 #include "common/endian.h"
 #include "common/textconsole.h"
 #include "common/util.h"
-#include "goldbox/data/daxblockcontainer.h"
 #include "goldbox/data/daxheadercontainer.h"
 
 namespace Goldbox {
@@ -238,24 +237,22 @@ const SaveFileLayout &AmigaDaxFormat::saveFileLayout() const {
 	return kAmiga;
 }
 
-void AmigaDaxFormat::addAliases(const Common::Path &file,
-		DaxBlockContainer &container) const {
-	Common::String name = file.baseName();
-	name.toLowercase();
-
+bool AmigaDaxFormat::aliasBlock(const char *pattern, uint8 blockId,
+		uint8 &target) const {
 	// CHEAD has no action pictures (DOS ids + 128): LoadIconAnim loads the
 	// ready head for both frames.
-	if (name.hasPrefix("chead")) {
-		for (uint id = 0; id < 128; ++id)
-			container.addAlias(id + 128, id);
+	if (!strcmp(pattern, "chead") && blockId >= 128) {
+		target = blockId - 128;
+		return true;
 	}
 
 	// The combat cursor is COMSPR 12 (GameInit: LoadIconAnim COMSPR 12 into
 	// slot 25), DOS COMSPR 25; its action frame is 140, DOS 153.
-	if (name.hasPrefix("comspr")) {
-		container.addAlias(25, 12);
-		container.addAlias(153, 140);
+	if (!strcmp(pattern, "comspr") && (blockId == 25 || blockId == 153)) {
+		target = blockId - 13;
+		return true;
 	}
+	return false;
 }
 
 bool AmigaDaxFormat::planarToDos(uint8 blockId, bool tilePairs,

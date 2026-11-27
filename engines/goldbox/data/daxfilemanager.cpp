@@ -19,178 +19,231 @@
  *
  */
 
-#include "common/util.h"
-#include "common/debug.h"
 #include "goldbox/data/daxfilemanager.h"
+#include "common/debug.h"
+#include "common/textconsole.h"
+#include "common/util.h"
 #include "goldbox/data/daxresourcefile.h"
 #include "goldbox/data/format/dax_format.h"
 
 namespace Goldbox {
 namespace Data {
 
+namespace {
+
+struct FamilyInfo {
+    const char *pattern;
+    ContentType type;
+};
+
+// By DaxFamily.
+const FamilyInfo kFamilyInfo[] = {
+    { "8x8d%d", ContentType::TILE },
+    { "bacpac", ContentType::TILE },
+    { "bigpic%d", ContentType::PIC },
+    { "body%d", ContentType::PIC },
+    { "cbody", ContentType::CTILE },
+    { "chead", ContentType::CTILE },
+    { "comspr", ContentType::CTILE },
+    { "cpic%d", ContentType::CTILE },
+    { "dungcom", ContentType::TILE },
+    { "ecl%d", ContentType::ECL },
+    { "final%d", ContentType::EGAPIC },
+    { "geo%d", ContentType::GEO },
+    { "head%d", ContentType::PIC },
+    { "item%d", ContentType::ITEM },
+    { "mon%dcha", ContentType::CHARACTER },
+    { "mon%ditm", ContentType::ITEM },
+    { "mon%dspc", ContentType::SPELL },
+    { "pic%d", ContentType::EGAPIC },
+    { "randcom", ContentType::TILE },
+    { "sky", ContentType::PIC },
+    { "sprit%d", ContentType::SPRIT },
+    { "sqrpaci", ContentType::TILE },
+    { "tiles", ContentType::PIC },
+    { "title", ContentType::PIC },
+    { "walldef%d", ContentType::WALLDEF },
+    { "wildcom", ContentType::TILE }
+};
+
+static_assert(ARRAYSIZE(kFamilyInfo) == (int)DaxFamily::kCount,
+        "one entry per DAX family");
+
+const uint kRecentBlocks = 16;
+
+uint32 cacheKey(DaxFamily family, uint fileIndex, uint8 blockId) {
+    return (uint32)family << 16 | (uint32)(fileIndex & 0xFF) << 8 | blockId;
+}
+
+} // namespace
+
 DaxFileManager::DaxFileManager(Common::Platform platform) :
-    _format(DaxFormat::create(platform)),
-    _container8x8d(ContentType::TILE),
-    _containerBacpac(ContentType::TILE),
-    _containerDungcom(ContentType::TILE),
-    _containerRandcom(ContentType::TILE),
-    _containerSqrpaci(ContentType::TILE),
-    _containerBody(ContentType::PIC),
-    _containerCBody(ContentType::CTILE),
-    _containerCHead(ContentType::CTILE),
-    _containerComSpr(ContentType::CTILE),
-    _containerEcl(ContentType::ECL),
-    _containerFinal(ContentType::EGAPIC),
-    _containerGeo(ContentType::GEO),
-    _containerHead(ContentType::PIC),
-    _containerMonCha(ContentType::CHARACTER),
-    _containerMonItm(ContentType::ITEM),
-    _containerMonSpc(ContentType::SPELL),
-    _containerItem(ContentType::ITEM),
-    _containerPic(ContentType::EGAPIC),
-    _containerCPic(ContentType::CTILE),
-    _containerSprit(ContentType::SPRIT),
-    _containerTitle(ContentType::PIC),
-    _containerWalldef(ContentType::WALLDEF),
-    _containerWildcom(ContentType::TILE) {
+    _format(DaxFormat::create(platform)) {
 }
 
 DaxFileManager::~DaxFileManager() {
     clear();
 }
 
-void DaxFileManager::loadFromFiles(const Common::Array<Common::Path> &paths) {
-    for (const auto &path : paths) {
-        loadFile(path);
+void DaxFileManager::setFamilies(const Family *families, uint count) {
+    clear();
+    for (uint i = 0; i < count; ++i) {
+        const DaxFamily family = families[i].family;
+        const uint16 dosAreas = families[i].dosAreas;
+        Common::Array<Common::Path> paths;
+        _format->familyFiles(kFamilyInfo[(int)family].pattern, dosAreas, paths);
+
+        // DOS names one file per area, in area order; other platforms join
+        // the areas into one file, which then has no area.
+        Common::Array<uint8> areas;
+        for (uint8 area = 1; area < 16; ++area) {
+            if (dosAreas & (1 << area))
+                areas.push_back(area);
+        }
+        const bool perArea = !areas.empty() && paths.size() == areas.size();
+
+        for (uint f = 0; f < paths.size(); ++f) {
+            DaxResourceFile file;
+            if (!file.open(paths[f], *_format)) {
+                warning("DaxFileManager: missing file %s",
+                        paths[f].toString(Common::Path::kNativeSeparator).c_str());
+                continue;
+            }
+            FileIndex index;
+            index.path = paths[f];
+            index.area = perArea ? areas[f] : 0;
+            index.headers = file.getHeaderContainer().getHeaders();
+            file.close();
+            _files[(int)family].push_back(index);
+        }
     }
 }
 
-void DaxFileManager::loadFamily(const char *pattern, uint16 dosIndices) {
-    Common::Array<Common::Path> files;
-    _format->familyFiles(pattern, dosIndices, files);
-    loadFromFiles(files);
+bool DaxFileManager::find(DaxFamily family, uint8 area, uint8 blockId,
+        uint &fileIndex, uint &headerIndex) const {
+    const Common::Array<FileIndex> &files = _files[(int)family];
+    // The area's own file first, then the first file that has the id.
+    for (int pass = (area ? 0 : 1); pass < 2; ++pass) {
+        for (uint f = 0; f < files.size(); ++f) {
+            if (pass == 0 && files[f].area != area)
+                continue;
+            for (uint h = 0; h < files[f].headers.size(); ++h) {
+                if (files[f].headers[h].id == blockId) {
+                    fileIndex = f;
+                    headerIndex = h;
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
 }
 
-void DaxFileManager::loadFile(const Common::Path &path) {
-    Common::String filename = path.toString(Common::Path::kNativeSeparator);
-    filename.toUppercase();
+DaxBlockPtr DaxFileManager::readBlock(DaxFamily family, uint fileIndex,
+        uint headerIndex) {
+    const FileIndex &index = _files[(int)family][fileIndex];
+    const DaxHeader &header = index.headers[headerIndex];
+    const uint32 key = cacheKey(family, fileIndex, header.id);
+
+    if (_live.contains(key)) {
+        DaxBlockPtr held = _live[key].lock();
+        if (held)
+            return held;
+    }
 
     DaxResourceFile file;
-    if (!file.open(path, *_format)) {
-        warning("DaxFileManager::loadFile: Failed to open file: %s",
-                path.toString(Common::Path::kNativeSeparator).c_str());
-        return;
+    if (!file.open(index.path, *_format)) {
+        warning("DaxFileManager: can't open %s",
+                index.path.toString(Common::Path::kNativeSeparator).c_str());
+        return DaxBlockPtr();
     }
-
-    debug(1, "DaxFileManager: Loading file '%s'", filename.c_str());
-
-    // Determine which container to load into based on filename
-    DaxBlockContainer *container = nullptr;
-    if (filename.contains("8X8D")) {
-        debug(1, "  - Detected 8X8D container");
-        container = &_container8x8d;
-    } else if (filename.contains("BACPAC")) {
-        debug(1, "  - Detected BACPAC container");
-        container = &_containerBacpac;
-    } else if (filename.contains("DUNGCOM")) {
-        debug(1, "  - Detected DUNGCOM container");
-        container = &_containerDungcom;
-    } else if (filename.contains("RANDCOM")) {
-        debug(1, "  - Detected RANDCOM container");
-        container = &_containerRandcom;
-    } else if (filename.contains("SQRPACI")) {
-        debug(1, "  - Detected SQRPACI container");
-        container = &_containerSqrpaci;
-    } else if (filename.contains("CBODY")) {
-        debug(1, "  - Detected CBODY container");
-        container = &_containerCBody;
-    } else if (filename.contains("BODY")) {
-        debug(1, "  - Detected BODY container");
-        container = &_containerBody;
-    } else if (filename.contains("CHEAD")) {
-        debug(1, "  - Detected CHEAD container");
-        container = &_containerCHead;
-    } else if (filename.contains("COMSPR")) {
-        debug(1, "  - Detected COMSPR container (IMPORTANT!)");
-        container = &_containerComSpr;
-    } else if (filename.contains("CPIC")) {
-        debug(1, "  - Detected CPIC container");
-        container = &_containerCPic;
-    } else if (filename.contains("FINAL")) {
-        debug(1, "  - Detected FINAL container");
-        container = &_containerFinal;
-    } else if (filename.contains("ECL")) {
-        debug(1, "  - Detected ECL container");
-        container = &_containerEcl;
-    } else if (filename.contains("GEO")) {
-        debug(1, "  - Detected GEO container");
-        container = &_containerGeo;
-    } else if (filename.contains("HEAD")) {
-        debug(1, "  - Detected HEAD container");
-        container = &_containerHead;
-    } else if (filename.contains("MON") && filename.contains("CHA")) {
-        debug(1, "  - Detected MONCHA container");
-        container = &_containerMonCha;
-    } else if (filename.contains("MON") && filename.contains("ITM")) {
-        debug(1, "  - Detected MONITM container");
-        container = &_containerMonItm;
-    } else if (filename.contains("ITEM")) {
-        debug(1, "  - Detected ITEM container");
-        container = &_containerItem;
-    } else if (filename.contains("MON") && filename.contains("SPC")) {
-        debug(1, "  - Detected MONSPC container");
-        container = &_containerMonSpc;
-    } else if (filename.contains("TITLE")) {
-        debug(1, "  - Detected TITLE container");
-        container = &_containerTitle;
-    } else if (filename.contains("SPRIT")) {
-        debug(1, "  - Detected SPRIT container");
-        container = &_containerSprit;
-    } else if (filename.contains("WALLDEF")) {
-        debug(1, "  - Detected WALLDEF container");
-        container = &_containerWalldef;
-    } else if (filename.contains("PIC")) {
-        debug(1, "  - Detected PIC container");
-        container = &_containerPic;
-    } else if (filename.contains("WILDCOM")) {
-        debug(1, "  - Detected WILDCOM container");
-        container = &_containerWildcom;
-    } else {
-        debug(1, "  - No matching container for filename");
-    }
-
-    if (container) {
-        container->loadFromFile(&file);
-        _format->addAliases(path, *container);
-    }
-
+    DaxBlockPtr block(file.loadBlock(header, kFamilyInfo[(int)family].type));
     file.close();
+    if (!block)
+        return block;
+
+    _live[key] = Common::WeakPtr<DaxBlock>(block);
+    if (_recent.size() < kRecentBlocks) {
+        _recent.push_back(block);
+    } else {
+        _recent[_recentNext] = block;
+        _recentNext = (_recentNext + 1) % kRecentBlocks;
+    }
+    return block;
+}
+
+DaxBlockPtr DaxFileManager::load(DaxFamily family, uint8 blockId) {
+    return loadFromArea(family, _area, blockId);
+}
+
+DaxBlockPtr DaxFileManager::loadFromArea(DaxFamily family, uint8 area,
+        uint8 blockId) {
+    uint fileIndex, headerIndex;
+    if (find(family, area, blockId, fileIndex, headerIndex))
+        return readBlock(family, fileIndex, headerIndex);
+
+    uint8 target;
+    if (_format->aliasBlock(kFamilyInfo[(int)family].pattern, blockId, target)
+            && find(family, area, target, fileIndex, headerIndex))
+        return readBlock(family, fileIndex, headerIndex);
+    return DaxBlockPtr();
+}
+
+bool DaxFileManager::hasBlock(DaxFamily family, uint8 blockId) const {
+    uint fileIndex, headerIndex;
+    if (find(family, 0, blockId, fileIndex, headerIndex))
+        return true;
+    uint8 target;
+    return _format->aliasBlock(kFamilyInfo[(int)family].pattern, blockId, target)
+            && find(family, 0, target, fileIndex, headerIndex);
+}
+
+Common::Array<uint8> DaxFileManager::getBlockIds(DaxFamily family) const {
+    Common::Array<uint8> ids;
+    bool seen[256] = { false };
+    const Common::Array<FileIndex> &files = _files[(int)family];
+    for (uint f = 0; f < files.size(); ++f) {
+        for (uint h = 0; h < files[f].headers.size(); ++h) {
+            const uint8 id = files[f].headers[h].id;
+            if (!seen[id]) {
+                seen[id] = true;
+                ids.push_back(id);
+            }
+        }
+    }
+    return ids;
+}
+
+ContentType DaxFileManager::getContentType(DaxFamily family) const {
+    return kFamilyInfo[(int)family].type;
+}
+
+Common::String DaxFileManager::familyName(DaxFamily family) {
+    Common::String name(kFamilyInfo[(int)family].pattern);
+    const size_t pos = name.find("%d");
+    if (pos != Common::String::npos)
+        name.erase(pos, 2);
+    name.toUppercase();
+    return name;
+}
+
+bool DaxFileManager::familyByName(const Common::String &name,
+        DaxFamily &family) {
+    for (int i = 0; i < (int)DaxFamily::kCount; ++i) {
+        if (familyName((DaxFamily)i).equalsIgnoreCase(name)) {
+            family = (DaxFamily)i;
+            return true;
+        }
+    }
+    return false;
 }
 
 void DaxFileManager::clear() {
-    _container8x8d.clear();
-    _containerBacpac.clear();
-    _containerDungcom.clear();
-    _containerRandcom.clear();
-    _containerSqrpaci.clear();
-    _containerBody.clear();
-    _containerCBody.clear();
-    _containerCHead.clear();
-    _containerComSpr.clear();
-    _containerEcl.clear();
-    _containerFinal.clear();
-    _containerGeo.clear();
-    _containerHead.clear();
-    _containerMonCha.clear();
-    _containerMonItm.clear();
-    _containerItem.clear();
-    _containerMonSpc.clear();
-    _containerPic.clear();
-    _containerCPic.clear();
-    _containerSprit.clear();
-    _containerTitle.clear();
-    _containerWalldef.clear();
-    _containerWildcom.clear();
+    for (int i = 0; i < (int)DaxFamily::kCount; ++i)
+        _files[i].clear();
+    _live.clear();
+    _recent.clear();
+    _recentNext = 0;
 }
 
 } // namespace Data

@@ -27,7 +27,8 @@
 namespace Goldbox {
 
 namespace Data {
-class DaxBlockContainer;
+class DaxFileManager;
+enum class DaxFamily : uint8;
 }
 
 namespace Gfx {
@@ -60,16 +61,14 @@ public:
      * Loads DUNGCOM blocks 0-24 into slots 0-24,
      * then RANDCOM blocks 0-5 into slots 34-39.
      */
-    void loadDungeon(Data::DaxBlockContainer &dungcom,
-                     Data::DaxBlockContainer &randcom);
+    void loadDungeon(Data::DaxFileManager &dax);
 
     /**
      * Load terrain tiles for a wilderness encounter.
      * Loads WILDCOM blocks 0-33 into slots 0-33,
      * then RANDCOM blocks 0-5 into slots 34-39.
      */
-    void loadWilderness(Data::DaxBlockContainer &wildcom,
-                        Data::DaxBlockContainer &randcom);
+    void loadWilderness(Data::DaxFileManager &dax);
 
     /**
      * Get a decoded terrain tile by slot index.
@@ -88,7 +87,7 @@ private:
     Pic *_tiles[MAX_TILES];
     bool _loaded;
 
-    void loadFromContainer(Data::DaxBlockContainer &container,
+    void loadFromFamily(Data::DaxFileManager &dax, Data::DaxFamily family,
                            int startBlock, int count, int destSlot);
 };
 

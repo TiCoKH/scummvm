@@ -26,6 +26,8 @@ namespace Gfx {
 
 DaxTile::DaxTile(Data::DaxBlock8x8D *daxBlock) : _daxBlock(daxBlock) {
     load();
+    // The tiles are copied; the block may go.
+    _daxBlock = nullptr;
 }
 
 const Graphics::ManagedSurface *DaxTile::getTileSurface(uint32 chr) const {

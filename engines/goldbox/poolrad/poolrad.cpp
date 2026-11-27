@@ -325,40 +325,37 @@ void PoolradEngine::loadJapaneseStrings() {
 }
 
 void PoolradEngine::loadDaxFiles() {
-	// DAX families in load order; "%d" is the DOS area number. Each platform
-	// format maps a family to its own file names.
+	// The DAX families and their DOS areas. Each platform format maps a
+	// family to its own file names.
 	static const uint16 kAllAreas = 0x1FE; // areas 1-8
-	static const struct {
-		const char *pattern;
-		uint16 dosAreas;
-	} kFamilies[] = {
-		{ "8x8d%d", kAllAreas },
-		{ "bacpac", 0 },
-		{ "dungcom", 0 },
-		{ "randcom", 0 },
-		{ "sqrpaci", 0 },
-		{ "wildcom", 0 },
-		{ "geo%d", kAllAreas },
-		{ "pic%d", kAllAreas },
-		{ "cpic%d", kAllAreas },
-		{ "mon%dcha", kAllAreas },
-		{ "mon%ditm", kAllAreas },
-		{ "mon%dspc", 0x1F4 }, // areas 2, 4-8
-		{ "item%d", kAllAreas },
-		{ "sprit%d", kAllAreas },
-		{ "walldef%d", kAllAreas },
-		{ "ecl%d", kAllAreas },
-		{ "final%d", 0x20 }, // area 5
-		{ "body%d", kAllAreas },
-		{ "head%d", kAllAreas },
-		{ "title", 0 },
-		{ "cbody", 0 },
-		{ "chead", 0 },
-		{ "comspr", 0 }
+	using Goldbox::Data::DaxFamily;
+	static const Goldbox::Data::DaxFileManager::Family kFamilies[] = {
+		{ DaxFamily::k8x8d, kAllAreas },
+		{ DaxFamily::kBacpac, 0 },
+		{ DaxFamily::kDungcom, 0 },
+		{ DaxFamily::kRandcom, 0 },
+		{ DaxFamily::kSqrpaci, 0 },
+		{ DaxFamily::kWildcom, 0 },
+		{ DaxFamily::kGeo, kAllAreas },
+		{ DaxFamily::kPic, kAllAreas },
+		{ DaxFamily::kCPic, kAllAreas },
+		{ DaxFamily::kMonCha, kAllAreas },
+		{ DaxFamily::kMonItm, kAllAreas },
+		{ DaxFamily::kMonSpc, 0x1F4 }, // areas 2, 4-8
+		{ DaxFamily::kItem, kAllAreas },
+		{ DaxFamily::kSprit, kAllAreas },
+		{ DaxFamily::kWalldef, kAllAreas },
+		{ DaxFamily::kEcl, kAllAreas },
+		{ DaxFamily::kFinal, 0x20 }, // area 5
+		{ DaxFamily::kBody, kAllAreas },
+		{ DaxFamily::kHead, kAllAreas },
+		{ DaxFamily::kTitle, 0 },
+		{ DaxFamily::kCBody, 0 },
+		{ DaxFamily::kCHead, 0 },
+		{ DaxFamily::kComSpr, 0 }
 	};
 
-	for (uint i = 0; i < ARRAYSIZE(kFamilies); ++i)
-		getDaxManager().loadFamily(kFamilies[i].pattern, kFamilies[i].dosAreas);
+	getDaxManager().setFamilies(kFamilies, ARRAYSIZE(kFamilies));
 }
 
 GUI::Debugger *PoolradEngine::getConsole() {

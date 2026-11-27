@@ -218,8 +218,8 @@ int Pc98GfxBackend::drawSjisChar(Graphics::ManagedSurface &dst, uint16 code, int
 
 Graphics::Font *Pc98GfxBackend::createFont(Data::DaxFileManager &dax) {
 	// 8X8D block 201: the 177 DOS glyphs redrawn at 16x16, one bit per pixel.
-	Data::DaxBlock8x8D *block = dynamic_cast<Data::DaxBlock8x8D *>(
-		dax.get8x8d().getBlockById(kPc98FontBlock));
+	Common::SharedPtr<Data::DaxBlock8x8D> block =
+		dax.loadAs<Data::DaxBlock8x8D>(Data::DaxFamily::k8x8d, kPc98FontBlock);
 	if (!block)
 		error("Failed to load font block %d from 8x8d container", kPc98FontBlock);
 

@@ -180,26 +180,26 @@ void Engine::setup() {
 
 void Engine::initFixedTileCacheSlots(uint8 symbolsBlockId,
 		uint8 slot0BlockId) {
-	Data::DaxBlock *symbolsBlock = getDax8x8d().getBlockById(symbolsBlockId);
+	Data::DaxBlockPtr symbolsBlock = loadDax(Data::DaxFamily::k8x8d, symbolsBlockId);
 	if (!symbolsBlock)
 		error("Failed to load symbols block %u from 8x8d container",
 			(unsigned)symbolsBlockId);
 
 	Data::DaxBlock8x8D *symbols8x8 =
-		dynamic_cast<Data::DaxBlock8x8D *>(symbolsBlock);
+		dynamic_cast<Data::DaxBlock8x8D *>(symbolsBlock.get());
 	if (!symbols8x8)
 		error("8x8d block %u has unexpected type",
 			(unsigned)symbolsBlockId);
 
 	_tileCache.setSlot(4, new Gfx::DaxTile(symbols8x8));
 
-	Data::DaxBlock *slot0Block = getDax8x8d().getBlockById(slot0BlockId);
+	Data::DaxBlockPtr slot0Block = loadDax(Data::DaxFamily::k8x8d, slot0BlockId);
 	if (!slot0Block)
 		error("Failed to load fixed tile cache block %u from 8x8d container",
 			(unsigned)slot0BlockId);
 
 	Data::DaxBlock8x8D *slot08x8 =
-		dynamic_cast<Data::DaxBlock8x8D *>(slot0Block);
+		dynamic_cast<Data::DaxBlock8x8D *>(slot0Block.get());
 	if (!slot08x8)
 		error("8x8d block %u has unexpected type",
 			(unsigned)slot0BlockId);

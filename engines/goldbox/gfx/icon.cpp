@@ -139,10 +139,10 @@ Icon::Icon(const Pic *readyPic, const Pic *actionPic)
 	// Use DAX metadata to classify SMALL vs LARGE by comparing typical body sprite sizes.
 	debug(8, "  - Provided art dimensions: %dx%d", readySource->w, readySource->h);
 	{
-		Data::DaxBlockPic *smallBody = static_cast<Data::DaxBlockPic *>(
-			VmInterface::getDaxCBody().getBlockById(0));
-		Data::DaxBlockPic *largeBody = static_cast<Data::DaxBlockPic *>(
-			VmInterface::getDaxCBody().getBlockById(0 + SIZE_OFFSET_LARGE));
+		::Goldbox::Data::DaxBlockPtr smallBodyRef = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kCBody, 0);
+		Data::DaxBlockPic *smallBody = static_cast<Data::DaxBlockPic *>(smallBodyRef.get());
+		::Goldbox::Data::DaxBlockPtr largeBodyRef = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kCBody, 0 + SIZE_OFFSET_LARGE);
+		Data::DaxBlockPic *largeBody = static_cast<Data::DaxBlockPic *>(largeBodyRef.get());
 		if (smallBody && largeBody) {
 			if (readySource->w == (int)largeBody->width && readySource->h == (int)largeBody->height) {
 				_bodyType = BODY_TYPE_TALL;
@@ -202,14 +202,14 @@ Icon::Icon(uint16 blockId, IconKind kind)
 	Data::DaxFileManager &daxMgr = VmInterface::getDaxManager();
 
 	// Get the appropriate DAX container based on kind
-	Data::DaxBlockContainer *container = nullptr;
+	Data::DaxFamily family = Data::DaxFamily::kCount;
 	switch (kind) {
 	case ICON_KIND_SPRITE:
-		container = &daxMgr.getComSpr();
-		debug(8, "  - Container: COMSPR");
+		family = Data::DaxFamily::kComSpr;
+		debug(8, "  - Family: COMSPR");
 		break;
 	case ICON_KIND_CPIC:
-		container = &daxMgr.getCPic();
+		family = Data::DaxFamily::kCPic;
 		debug(8, "  - Container: CPIC");
 		break;
 	default:
@@ -232,11 +232,11 @@ Icon::Icon(uint16 blockId, IconKind kind)
 	debug(8, "  - Loading readyBlockId=%u actionBlockId=%u", readyBlockId, actionBlockId);
 
 	// Get the blocks
-	Data::DaxBlock *readyBlock = container->getBlockById(readyBlockId);
-	Data::DaxBlock *actionBlock = container->getBlockById(actionBlockId);
+	Data::DaxBlockPtr readyBlock = daxMgr.load(family, readyBlockId);
+	Data::DaxBlockPtr actionBlock = daxMgr.load(family, actionBlockId);
 
 	if (!readyBlock || !actionBlock) {
-		warning("Icon::Icon(blockId): Block not found readyBlock=%p actionBlock=%p", readyBlock, actionBlock);
+		warning("Icon::Icon(blockId): Block not found readyBlock=%p actionBlock=%p", (void *)readyBlock.get(), (void *)actionBlock.get());
 		_readyIcon = new Pic(24, 24);
 		_readyIcon->clear(0);
 		_actionIcon = new Pic(24, 24);
@@ -248,8 +248,8 @@ Icon::Icon(uint16 blockId, IconKind kind)
 	}
 
 	// Cast to DaxBlockPic
-	Data::DaxBlockPic *readyPicBlock = dynamic_cast<Data::DaxBlockPic *>(readyBlock);
-	Data::DaxBlockPic *actionPicBlock = dynamic_cast<Data::DaxBlockPic *>(actionBlock);
+	Data::DaxBlockPic *readyPicBlock = dynamic_cast<Data::DaxBlockPic *>(readyBlock.get());
+	Data::DaxBlockPic *actionPicBlock = dynamic_cast<Data::DaxBlockPic *>(actionBlock.get());
 
 	if (!readyPicBlock || !actionPicBlock) {
 		warning("Icon::Icon(blockId): Block is not DaxBlockPic readyPic=%p actionPic=%p", readyPicBlock, actionPicBlock);
@@ -266,7 +266,7 @@ Icon::Icon(uint16 blockId, IconKind kind)
 	debug(8, "  - readyPicBlock: %dx%d actionPicBlock: %dx%d", readyPicBlock->width, readyPicBlock->height, actionPicBlock->width, actionPicBlock->height);
 
 	// Create Pics from blocks with appropriate remapping for CTILE
-	const bool isCTile = (kind == ICON_KIND_CPIC || container->getContentType() == Data::ContentType::CTILE);
+	const bool isCTile = (kind == ICON_KIND_CPIC || daxMgr.getContentType(family) == Data::ContentType::CTILE);
 	// LoadIconAnim: black is transparent; CPIC may recolor one color at
 	// load, COMSPR keeps every color. These icons are drawn under the combat
 	// palette (see GfxBackend::ArtColors).
@@ -377,8 +377,8 @@ bool Icon::loadBaseSprites(uint8 readyHeadId, uint8 readyBodyId,
 	debug(8, "Icon::loadBaseSprites ids readyHead=%u readyBody=%u actionHead=%u actionBody=%u renderer=%s",
 			readyHeadId, readyBodyId, actionHeadId, actionBodyId, _renderer ? "yes" : "no");
 			debug(8, "  - Content types: head=%d body=%d",
-			      (int)VmInterface::getDaxCHead().getContentType(),
-			      (int)VmInterface::getDaxCBody().getContentType());
+			      (int)VmInterface::getDaxManager().getContentType(Data::DaxFamily::kCHead),
+			      (int)VmInterface::getDaxManager().getContentType(Data::DaxFamily::kCBody));
 	if (_renderer) {
 		_readyHeadPic = _renderer->readHead(readyHeadId);
 		_readyBodyPic = _renderer->readBody(readyBodyId);
@@ -394,10 +394,10 @@ bool Icon::loadBaseSprites(uint8 readyHeadId, uint8 readyBodyId,
 	}
 
 	// Load ready state sprites from DAX containers
-	Data::DaxBlockPic *readyHeadBlock = static_cast<Data::DaxBlockPic *>(
-		VmInterface::getDaxCHead().getBlockById(readyHeadId));
-	Data::DaxBlockPic *readyBodyBlock = static_cast<Data::DaxBlockPic *>(
-		VmInterface::getDaxCBody().getBlockById(readyBodyId));
+	::Goldbox::Data::DaxBlockPtr readyHeadBlockRef = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kCHead, readyHeadId);
+	Data::DaxBlockPic *readyHeadBlock = static_cast<Data::DaxBlockPic *>(readyHeadBlockRef.get());
+	::Goldbox::Data::DaxBlockPtr readyBodyBlockRef = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kCBody, readyBodyId);
+	Data::DaxBlockPic *readyBodyBlock = static_cast<Data::DaxBlockPic *>(readyBodyBlockRef.get());
 
 	if (!readyHeadBlock || !readyBodyBlock) {
 		debug(8, "Icon::loadBaseSprites missing ready blocks head=%p body=%p", readyHeadBlock, readyBodyBlock);
@@ -405,10 +405,10 @@ bool Icon::loadBaseSprites(uint8 readyHeadId, uint8 readyBodyId,
 	}
 
 	// Load action state sprites from DAX containers
-	Data::DaxBlockPic *actionHeadBlock = static_cast<Data::DaxBlockPic *>(
-		VmInterface::getDaxCHead().getBlockById(actionHeadId));
-	Data::DaxBlockPic *actionBodyBlock = static_cast<Data::DaxBlockPic *>(
-		VmInterface::getDaxCBody().getBlockById(actionBodyId));
+	::Goldbox::Data::DaxBlockPtr actionHeadBlockRef = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kCHead, actionHeadId);
+	Data::DaxBlockPic *actionHeadBlock = static_cast<Data::DaxBlockPic *>(actionHeadBlockRef.get());
+	::Goldbox::Data::DaxBlockPtr actionBodyBlockRef = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kCBody, actionBodyId);
+	Data::DaxBlockPic *actionBodyBlock = static_cast<Data::DaxBlockPic *>(actionBodyBlockRef.get());
 
 	if (!actionHeadBlock || !actionBodyBlock) {
 		debug(8, "Icon::loadBaseSprites missing action blocks head=%p body=%p", actionHeadBlock, actionBodyBlock);
@@ -416,8 +416,8 @@ bool Icon::loadBaseSprites(uint8 readyHeadId, uint8 readyBodyId,
 	}
 
 	// Cache the base Pics (pre-made from DAX)
-	const bool headIsCTile = VmInterface::getDaxCHead().getContentType() == Data::ContentType::CTILE;
-	const bool bodyIsCTile = VmInterface::getDaxCBody().getContentType() == Data::ContentType::CTILE;
+	const bool headIsCTile = VmInterface::getDaxManager().getContentType(Data::DaxFamily::kCHead) == Data::ContentType::CTILE;
+	const bool bodyIsCTile = VmInterface::getDaxManager().getContentType(Data::DaxFamily::kCBody) == Data::ContentType::CTILE;
 	// CHEAD/CBODY: black is transparent, no color is remapped at load;
 	// drawn under the combat palette (see GfxBackend::ArtColors).
 	const int combatBlack = g_engine->getGfx().artColors().combatBlack;
@@ -571,8 +571,8 @@ uint8 Icon::prevColor(uint8 currentColor) {
 void Icon::getDimensions(uint8 size, int &width, int &height) {
 	// Derive dimensions from DAX body sprite metadata for the requested size.
 	const uint8 sizeOffset = (size == SIZE_LARGE) ? SIZE_OFFSET_LARGE : 0;
-	Data::DaxBlockPic *bodyBlock = static_cast<Data::DaxBlockPic *>(
-		VmInterface::getDaxCBody().getBlockById(0 + sizeOffset));
+	::Goldbox::Data::DaxBlockPtr bodyBlockRef = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kCBody, 0 + sizeOffset);
+	Data::DaxBlockPic *bodyBlock = static_cast<Data::DaxBlockPic *>(bodyBlockRef.get());
 	if (bodyBlock) {
 		width = (int)bodyBlock->width;
 		height = (int)bodyBlock->height;
