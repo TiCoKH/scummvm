@@ -27,7 +27,6 @@
 #include "common/system.h"
 #include "graphics/paletteman.h"
 #include "goldbox/data/daxblock.h"
-#include "goldbox/data/daxblockcontainer.h"
 #include "goldbox/gfx/dax_tile.h"
 #include "goldbox/gfx/first_person_renderer.h"
 #include "goldbox/gfx/icon_manager.h"
@@ -373,7 +372,7 @@ bool Console::cmdGeo(int argc, const char **argv) {
 		dir &= 0x07;
 	}
 
-	Data::DaxBlockGeo *geo = g_engine->getGeoBlockById((uint8)mapId);
+	Common::SharedPtr<Data::DaxBlockGeo> geo = g_engine->getGeoBlockById((uint8)mapId);
 	if (!geo) {
 		debugPrintf("GEO block %u not found\n", (unsigned)mapId);
 		return true;
@@ -461,7 +460,7 @@ bool Console::cmdFpview(int argc, const char **argv) {
 			dir &= 0x07;
 	}
 
-	Data::DaxBlockGeo *geo = g_engine->getGeoBlockById((uint8)mapId);
+	Common::SharedPtr<Data::DaxBlockGeo> geo = g_engine->getGeoBlockById((uint8)mapId);
 	if (!geo) {
 		debugPrintf("GEO block %u not found\n", (unsigned)mapId);
 		return true;
@@ -556,35 +555,13 @@ bool Console::cmdDumpPic(int argc, const char **argv) {
 		containerName = argv[2];
 	containerName.toUppercase();
 
-	::Goldbox::Data::DaxBlockContainer *container = nullptr;
-	if (containerName == "PIC")
-		container = &g_engine->getDaxPic();
-	else if (containerName == "HEAD")
-		container = &g_engine->getDaxHead();
-	else if (containerName == "BODY")
-		container = &g_engine->getDaxBody();
-	else if (containerName == "CPIC")
-		container = &g_engine->getDaxCPic();
-	else if (containerName == "TITLE")
-		container = &g_engine->getDaxTitle();
-	else if (containerName == "CBODY")
-		container = &g_engine->getDaxCBody();
-	else if (containerName == "CHEAD")
-		container = &g_engine->getDaxCHead();
-	else if (containerName == "COMSPR")
-		container = &g_engine->getDaxComSpr();
-	else if (containerName == "8X8D")
-		container = &g_engine->getDax8x8d();
-	else if (containerName == "SQRPACI")
-		container = &g_engine->getDaxSqrpaci();
-	else if (containerName == "WILDCOM")
-		container = &g_engine->getDaxWildcom();
-	else {
+	::Goldbox::Data::DaxFamily family;
+	if (!::Goldbox::Data::DaxFileManager::familyByName(containerName, family)) {
 		debugPrintf("Unknown container: %s\n", containerName.c_str());
 		return true;
 	}
 
-	::Goldbox::Data::DaxBlock *rawBlock = container->getBlockById((uint8)blockId);
+	::Goldbox::Data::DaxBlockPtr rawBlock = g_engine->loadDax(family, (uint8)blockId);
 	if (!rawBlock) {
 		debugPrintf("Block %u not found in %s\n", blockId, containerName.c_str());
 		return true;
@@ -593,7 +570,7 @@ bool Console::cmdDumpPic(int argc, const char **argv) {
 	if (containerName == "PIC") {
 		// PIC container uses EGAPIC (DaxBlockSprit with XOR decode).
 		::Goldbox::Data::DaxBlockSprit *spritBlock =
-			dynamic_cast< ::Goldbox::Data::DaxBlockSprit *>(rawBlock);
+			dynamic_cast< ::Goldbox::Data::DaxBlockSprit *>(rawBlock.get());
 		if (!spritBlock || spritBlock->frameCount() < 1) {
 			debugPrintf("Block %u: failed to decode as EGAPIC\n", blockId);
 			return true;
@@ -628,7 +605,7 @@ bool Console::cmdDumpPic(int argc, const char **argv) {
 	} else {
 		// HEAD, BODY, CPIC, TITLE use old DaxBlockPic format.
 		::Goldbox::Data::DaxBlockPic *picBlock =
-			dynamic_cast< ::Goldbox::Data::DaxBlockPic *>(rawBlock);
+			dynamic_cast< ::Goldbox::Data::DaxBlockPic *>(rawBlock.get());
 		if (!picBlock) {
 			debugPrintf("Block %u is not a PIC block\n", blockId);
 			return true;

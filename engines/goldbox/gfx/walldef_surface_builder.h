@@ -110,7 +110,7 @@ public:
 	 * @param symbolOffset Symbol shift of the slot the block was loaded into
 	 * @param tileCache    Active tile atlas cache
 	 */
-	void loadSlot(int slot, Data::DaxBlockWalldef *walldef, int chunkIdx,
+	void loadSlot(int slot, const Common::SharedPtr<Data::DaxBlockWalldef> &walldef, int chunkIdx,
 			int symbolOffset, const Tile8x8Cache &tileCache);
 
 	/**
@@ -146,7 +146,7 @@ private:
 	uint8 _walldefBlockId[kSlotCount];
 	int _chunkIdx[kSlotCount];
 
-	Data::DaxBlockWalldef *_walldef[kSlotCount];
+	Common::SharedPtr<Data::DaxBlockWalldef> _walldef[kSlotCount];
 	int _symbolOffset[kSlotCount];
 };
 

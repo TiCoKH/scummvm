@@ -23,7 +23,6 @@
 #include "goldbox/console.h"
 #include "goldbox/engine.h"
 #include "goldbox/data/daxblock.h"
-#include "goldbox/data/daxblockcontainer.h"
 #include "goldbox/gfx/dax_tile.h"
 #include "goldbox/gfx/walldef_surface_builder.h"
 #include "goldbox/gfx/pic.h"
@@ -68,29 +67,20 @@ bool Console::cmdShowTile(int argc, const char **argv) {
 	uint8 blockId = atoi(argv[2]);
 
 	// Get the appropriate container based on tile type
-	Data::DaxBlockContainer *container = nullptr;
-	if (tileType == "8x8d") {
-		container = &g_engine->getDax8x8d();
-	} else if (tileType == "bacpac") {
-		container = &g_engine->getDaxBacpac();
-	} else if (tileType == "dungcom") {
-		container = &g_engine->getDaxDungcom();
-	} else if (tileType == "randcom") {
-		container = &g_engine->getDaxRandcom();
-	} else if (tileType == "sqrpaci") {
-		container = &g_engine->getDaxSqrpaci();
-	} else {
+	Data::DaxFamily family;
+	if (!Data::DaxFileManager::familyByName(tileType, family)
+			|| g_engine->getDaxManager().getContentType(family) != Data::ContentType::TILE) {
 		debugPrintf("Unknown tile type: %s\n", tileType.c_str());
-		debugPrintf("Valid types: 8x8d, bacpac, dungcom, randcom, sqrpaci\n");
+		debugPrintf("Valid types: 8x8d, bacpac, dungcom, randcom, sqrpaci, wildcom\n");
 		return true;
 	}
 
 	// Try to get the block
-	Data::DaxBlock *block = container->getBlockById(blockId);
+	Data::DaxBlockPtr block = g_engine->loadDax(family, blockId);
 	if (!block) {
 		debugPrintf("Block ID %d not found in tileset '%s'\n", blockId, tileType.c_str());
 		debugPrintf("Available blocks in this tileset: ");
-		Common::Array<uint8> ids = container->getBlockIds();
+		Common::Array<uint8> ids = g_engine->getDaxManager().getBlockIds(family);
 		for (uint i = 0; i < ids.size(); ++i) {
 			debugPrintf("%d", ids[i]);
 			if (i < ids.size() - 1) {
@@ -102,7 +92,7 @@ bool Console::cmdShowTile(int argc, const char **argv) {
 	}
 
 	// Cast to DaxBlock8x8D (all tile types use this)
-	Data::DaxBlock8x8D *tileBlock = dynamic_cast<Data::DaxBlock8x8D*>(block);
+	Data::DaxBlock8x8D *tileBlock = dynamic_cast<Data::DaxBlock8x8D*>(block.get());
 	if (!tileBlock) {
 		debugPrintf("Block %d is not a valid tile block\n", blockId);
 		return true;
@@ -337,11 +327,11 @@ bool Console::cmdDumpWalldefRegion(int argc, const char **argv) {
 
 	// Print the patched tile indices from the walldef chunk data
 	// Access the walldef block to read raw indices
-	Data::DaxBlock *rawWalldefBlock =
-			g_engine->getDaxManager().getWalldef().getBlockById(
+	Data::DaxBlockPtr rawWalldefBlock =
+			g_engine->loadDax(::Goldbox::Data::DaxFamily::kWalldef, 
 					g_engine->getWalldefSlotCache().walldefBlockIdForSlot(slotIdx + 1));
-	Data::DaxBlockWalldef *walldef = rawWalldefBlock
-			? dynamic_cast<Data::DaxBlockWalldef *>(rawWalldefBlock) : nullptr;
+	Data::DaxBlockWalldef *walldef =
+			dynamic_cast<Data::DaxBlockWalldef *>(rawWalldefBlock.get());
 
 	int cols = pic->w / 8;
 	int rows = pic->h / 8;

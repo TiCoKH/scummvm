@@ -72,19 +72,30 @@ const GoldboxGameDescription gameDescriptions[] = {
 	},
 
 	{
-		// Placeholder checksum: no real Curse of the Azure Bonds data files
-		// have been analyzed yet, so this entry cannot match a real install.
-		// It exists to exercise the GAMETYPE_CURSE -> GameFactory -> engine
-		// dispatch path end-to-end; replace with real AD_ENTRY1s data once
-		// Curse data files are supported.
 		{
 			"curse",
-			nullptr,
-			AD_ENTRY1s("title.dax", "0000000000000000000000000000000000", 0),
+			"v1.3",
+			AD_ENTRY2s("game.ovr", "949a5cf88450b0a1943c05d7a3587340", 272137,
+				"title.dax", "bd33bd28f45c58481e313216b0b69c22", 65512),
 			Common::EN_ANY,
 			Common::kPlatformDOS,
-			ADGF_UNSTABLE | ADGF_UNSUPPORTED,
-			GUIO1(GUIO_NONE)
+			ADGF_UNSTABLE,
+			GUIO0()
+		},
+		GAMETYPE_CURSE
+	},
+
+	{
+		// Same data files as v1.3; only v1.3's program is analysed.
+		{
+			"curse",
+			"v1.2",
+			AD_ENTRY2s("game.ovr", "14321ea8bad9c6f7afb52261b63a0959", 271731,
+				"title.dax", "bd33bd28f45c58481e313216b0b69c22", 65512),
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_UNSUPPORTED,
+			GUIO0()
 		},
 		GAMETYPE_CURSE
 	},

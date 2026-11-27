@@ -146,7 +146,8 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 			}
 		}
 
-		Data::DaxBlockGeo *geo = ::Goldbox::Classic::g_engine->getActiveGeoBlock();
+		Common::SharedPtr<Data::DaxBlockGeo> geo =
+			::Goldbox::Classic::g_engine->getActiveGeoBlock();
 		if (!geo)
 			return;
 
@@ -191,11 +192,11 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 			const int vpX = ::Goldbox::Gfx::FirstPersonRenderer::k3dViewOffsetX * FONT_W;
 			const int vpY = ::Goldbox::Gfx::FirstPersonRenderer::k3dViewOffsetY * FONT_H;
 			// Sprite xPos/yPos from header are in char units; multiply by 8.
-			::Goldbox::Data::DaxBlock *rawSp =
-				::Goldbox::VmInterface::getDaxSprit().getBlockById(
+			::Goldbox::Data::DaxBlockPtr rawSp =
+				::Goldbox::VmInterface::loadDax(::Goldbox::Data::DaxFamily::kSprit, 
 					spriteCache.spriteBlockId());
 			::Goldbox::Data::DaxBlockSprit *spBlock = rawSp
-				? dynamic_cast< ::Goldbox::Data::DaxBlockSprit *>(rawSp) : nullptr;
+				? dynamic_cast< ::Goldbox::Data::DaxBlockSprit *>(rawSp.get()) : nullptr;
 			int sprX = vpX, sprY = vpY;
 			if (spBlock) {
 				const ::Goldbox::Data::DaxBlockSprit::FrameInfo *fi =
@@ -224,10 +225,10 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 				setPalette(::Goldbox::Gfx::GfxBackend::kPaletteNormal);
 				if (spriteCache.headPic())
 					spriteCache.headPic()->draw(&s, vpX, vpY);
-				::Goldbox::Data::DaxBlock *bodyRaw =
-					::Goldbox::VmInterface::getDaxBody().getBlockById(bodyPicId);
+				::Goldbox::Data::DaxBlockPtr bodyRaw =
+					::Goldbox::VmInterface::loadDax(::Goldbox::Data::DaxFamily::kBody, bodyPicId);
 				::Goldbox::Data::DaxBlockPic *bodyBlock = bodyRaw
-					? dynamic_cast< ::Goldbox::Data::DaxBlockPic *>(bodyRaw) : nullptr;
+					? dynamic_cast< ::Goldbox::Data::DaxBlockPic *>(bodyRaw.get()) : nullptr;
 				if (bodyBlock) {
 					Common::SharedPtr< ::Goldbox::Gfx::Pic> bodyPic(
 						::Goldbox::Gfx::Pic::read(bodyBlock));

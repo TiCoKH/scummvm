@@ -24,7 +24,7 @@
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/pic.h"
 #include "goldbox/data/daxblock.h"
-#include "goldbox/data/daxblockcontainer.h"
+#include "goldbox/data/daxfilemanager.h"
 #include "common/debug.h"
 
 #include <string.h>
@@ -48,24 +48,22 @@ void CombatTileCache::clear() {
     _loaded = false;
 }
 
-void CombatTileCache::loadDungeon(Data::DaxBlockContainer &dungcom,
-                                  Data::DaxBlockContainer &randcom) {
+void CombatTileCache::loadDungeon(Data::DaxFileManager &dax) {
     clear();
     // DUNGCOM blocks 0-24 -> slots 0-24 (25 dungeon terrain tiles)
-    loadFromContainer(dungcom, 0, 25, 0);
+    loadFromFamily(dax, Data::DaxFamily::kDungcom, 0, 25, 0);
     // RANDCOM blocks 0-5 -> slots 34-39 (6 random decoration tiles)
-    loadFromContainer(randcom, 0, 6, 34);
+    loadFromFamily(dax, Data::DaxFamily::kRandcom, 0, 6, 34);
     _loaded = true;
     debug(3, "CombatTileCache::loadDungeon: loaded dungeon terrain tiles");
 }
 
-void CombatTileCache::loadWilderness(Data::DaxBlockContainer &wildcom,
-                                     Data::DaxBlockContainer &randcom) {
+void CombatTileCache::loadWilderness(Data::DaxFileManager &dax) {
     clear();
     // WILDCOM blocks 0-33 -> slots 0-33 (34 wilderness terrain tiles)
-    loadFromContainer(wildcom, 0, 34, 0);
+    loadFromFamily(dax, Data::DaxFamily::kWildcom, 0, 34, 0);
     // RANDCOM blocks 0-5 -> slots 34-39 (6 random decoration tiles)
-    loadFromContainer(randcom, 0, 6, 34);
+    loadFromFamily(dax, Data::DaxFamily::kRandcom, 0, 6, 34);
     _loaded = true;
     debug(3, "CombatTileCache::loadWilderness: loaded wilderness terrain tiles");
 }
@@ -76,7 +74,8 @@ const Pic *CombatTileCache::getTile(uint8 slotId) const {
     return _tiles[slotId];
 }
 
-void CombatTileCache::loadFromContainer(Data::DaxBlockContainer &container,
+void CombatTileCache::loadFromFamily(Data::DaxFileManager &dax,
+                                     Data::DaxFamily family,
                                         int startBlock, int count,
                                         int destSlot) {
     int loadedCount = 0;
@@ -92,7 +91,7 @@ void CombatTileCache::loadFromContainer(Data::DaxBlockContainer &container,
         if (slot >= MAX_TILES)
             break;
 
-        Data::DaxBlock *rawBlock = container.getBlockById(
+        Data::DaxBlockPtr rawBlock = dax.load(family,
             static_cast<uint8>(blockId));
         if (!rawBlock) {
             ++missingStreak;
@@ -103,7 +102,7 @@ void CombatTileCache::loadFromContainer(Data::DaxBlockContainer &container,
         missingStreak = 0;
 
         Data::DaxBlockPic *picBlock =
-            dynamic_cast<Data::DaxBlockPic *>(rawBlock);
+            dynamic_cast<Data::DaxBlockPic *>(rawBlock.get());
         if (!picBlock)
             continue;
 

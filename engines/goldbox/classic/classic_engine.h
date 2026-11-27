@@ -133,8 +133,8 @@ public:
 	 * unconditionally choosing GS_DUNGEON_MAP.
 	 */
 	static GameState mapStateForLocation(const LocationContext &ctx);
-	Data::DaxBlockGeo *getGeoBlockById(uint8 mapId);
-	Data::DaxBlockGeo *getActiveGeoBlock();
+	Common::SharedPtr<Data::DaxBlockGeo> getGeoBlockById(uint8 mapId);
+	Common::SharedPtr<Data::DaxBlockGeo> getActiveGeoBlock();
 	bool getActiveMapPosition(uint16 &x, uint16 &y, uint8 &dir) const;
 	// End of the PROGRAM 8 ending: back to the game, the script resumes.
 	void closeWinGame();
