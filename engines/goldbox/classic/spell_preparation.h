@@ -93,7 +93,7 @@ public:
     bool canDoActivity(Activity activity) const;
 
     /**
-     * Camp.CanDoSpellActivity: the global_strings.yml key of the refusal
+     * Camp.CanDoSpellActivity: the strings key of the refusal
      * text shown after the character's name, or nullptr when the activity
      * is allowed. Casting is refused in an
      * anti-magic area; an animated or disabled character can do nothing.

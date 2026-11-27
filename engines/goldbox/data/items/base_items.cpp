@@ -28,7 +28,7 @@ namespace Items {
 Common::String ItemNameComponents::getComponent(uint8 code) {
     if (code == 0)
         return "";
-    // Each game defines its own itemnamecomponents in global_strings.yml
+    // Each game defines its own itemnamecomponents in its strings file
     return Goldbox::VmInterface::getString(
         Common::String::format("itemnamecomponents.%d", code));
 }

@@ -179,6 +179,12 @@ public:
 		const Common::Path &savePath) = 0;
 
 	/** Draw the overland map of a wilderness map type around a position. */
+	/** Whether the game runs this party menu command (by its key) yet. */
+	virtual bool partyCommandAvailable(char command) const {
+		(void)command;
+		return true;
+	}
+
 	virtual void drawOverland(Surface &s, uint8 mapType, const TilePos &pos) {
 		(void)s;
 		(void)mapType;

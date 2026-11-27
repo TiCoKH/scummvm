@@ -22,30 +22,53 @@
 #ifndef GOLDBOX_CURSE_CURSE_H
 #define GOLDBOX_CURSE_CURSE_H
 
-#include "common/ptr.h"
-#include "goldbox/engine.h"
+#include "goldbox/classic/classic_engine.h"
+#include "goldbox/curse/curse_profile.h"
 
 namespace Goldbox {
 namespace Curse {
 
-class CurseProfile;
+namespace Views {
+struct Views;
+}
 
 /**
- * Curse of the Azure Bonds (DOS v1.3). So far it loads the game's DAX files;
- * the game itself follows on ClassicEngine.
+ * Curse of the Azure Bonds (DOS v1.3). So far: its files, rules, title,
+ * credits and the party menu. Characters, saves and scripts follow.
  */
-class CurseEngine : public Goldbox::Engine {
-protected:
-	GUI::Debugger *getConsole() override;
-	bool initializeGameData() override;
-	bool loadGameAssets() override;
-
+class CurseEngine : public Classic::ClassicEngine {
 public:
 	CurseEngine(OSystem *syst, const GoldboxGameDescription *gameDesc);
 	~CurseEngine() override;
 
+	Classic::LocationKind classifyLocation(uint8 eclId, uint8 view3dFlag) const override;
+
+	bool saveGameSlotX86(char slotLetter, Common::String &errorMessage) override;
+	bool saveGameSlotAs(char slotLetter, Common::Platform platform,
+		Common::Path &savePath, Common::String &errorMessage) override;
+	bool loadGameSlotX86(char slotLetter, Common::String &errorMessage) override;
+	bool isSaveSlotUsed(char slotLetter) const override;
+	Common::String saveFileName(char slotLetter) const override;
+	Common::String rosterListFile() const override;
+	Data::ADnDCharacter *loadRosterCharacter(const Common::Path &savePath,
+		const Common::String &base, Common::String &errorMessage) override;
+	bool saveNewCharacter(Data::ADnDCharacter *character,
+		const Common::Path &savePath) override;
+
+	bool partyCommandAvailable(char command) const override;
+	bool drawGameFrame(Surface &s, int startX, int startY, int endX, int endY,
+		uint32 bgColor, uint32 tpColorIndex) override;
+
+protected:
+	GUI::Debugger *getConsole() override;
+	bool initializeGameData() override;
+	bool loadGameAssets() override;
+	void createViews() override;
+	void initGameDefaults() override;
+
 private:
-	Common::ScopedPtr<CurseProfile> _profile;
+	CurseProfile _curseProfile;
+	Views::Views *_views = nullptr;
 };
 
 // Referencing this symbol from metaengine.cpp forces the archive member
@@ -54,7 +77,7 @@ private:
 // would pull in an object whose only effect is a static initializer).
 extern int kForceLinkCurse;
 
-} // End of namespace Curse
-} // End of namespace Goldbox
+} // namespace Curse
+} // namespace Goldbox
 
 #endif // GOLDBOX_CURSE_CURSE_H

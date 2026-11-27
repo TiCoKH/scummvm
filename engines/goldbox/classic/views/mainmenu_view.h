@@ -63,6 +63,7 @@ public:
         kPartyDrop = 'D',
         kPartyModify = 'M',
         kPartyTrain = 'T',
+        kPartyChangeClass = 'H',
         kPartyView = 'V',
         kPartyAdd = 'A',
         kPartyRemove = 'R',

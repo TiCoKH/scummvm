@@ -21,21 +21,18 @@
 
 #include "goldbox/curse/curse_profile.h"
 #include "common/textconsole.h"
+#include "goldbox/curse/curse_effect_handler.h"
 #include "goldbox/curse/data/curse_rules_provider.h"
 
 namespace Goldbox {
 namespace Curse {
-
-ECL::GameConfig &CurseProfile::gameConfig() {
-	error("Curse: the ECL configuration is not supported yet");
-}
 
 Data::ADnDCharacter *CurseProfile::createCharacter() const {
 	error("Curse: characters are not supported yet");
 }
 
 Data::Rules::RulesProvider &CurseProfile::rules() const {
-	return _rules;
+	return CurseRulesProvider::instance();
 }
 
 const Combat::TilePropertyProvider &CurseProfile::tileProperties() const {
@@ -43,11 +40,7 @@ const Combat::TilePropertyProvider &CurseProfile::tileProperties() const {
 }
 
 Data::Effects::EffectHandlerBase *CurseProfile::createEffectHandler() const {
-	error("Curse: effects are not supported yet");
-}
-
-const char *CurseProfile::stringsFile() const {
-	error("Curse: texts are not supported yet");
+	return new CurseEffectHandler();
 }
 
 } // namespace Curse
