@@ -23,7 +23,7 @@
 #include "goldbox/combat/combat_context.h"
 #include "goldbox/core/field_path.h"
 #include "goldbox/data/daxblock.h"
-#include "goldbox/data/daxblockcontainer.h"
+#include "goldbox/data/daxfilemanager.h"
 #include "goldbox/data/player_character.h"
 #include "goldbox/engine.h"
 #include "goldbox/gfx/icon.h"
@@ -47,11 +47,9 @@ CombatViewportDialog::CombatViewportDialog()
 void CombatViewportDialog::loadTileset(bool isDungeon) {
     _attackingCharacters.clear();
     if (isDungeon) {
-        _tileCache.loadDungeon(g_engine->getDaxDungcom(),
-                               g_engine->getDaxRandcom());
+        _tileCache.loadDungeon(g_engine->getDaxManager());
     } else {
-        _tileCache.loadWilderness(g_engine->getDaxWildcom(),
-                                  g_engine->getDaxRandcom());
+        _tileCache.loadWilderness(g_engine->getDaxManager());
     }
 }
 

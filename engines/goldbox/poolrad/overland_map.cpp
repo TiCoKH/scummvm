@@ -124,12 +124,12 @@ void OverlandMap::drawMarker(Surface &s, int originX, int originY,
 void OverlandMap::loadIcons() {
 	if (!_icons.empty())
 		return;
-	::Goldbox::Data::DaxBlockContainer &sqrpaci = g_engine->getDaxSqrpaci();
 	_icons.resize(2 * kFramesPerBlock);
 	for (int block = 1; block <= 2; ++block) {
+		::Goldbox::Data::DaxBlockPtr picRef = g_engine->loadDax(
+			::Goldbox::Data::DaxFamily::kSqrpaci, static_cast<uint8>(block));
 		::Goldbox::Data::DaxBlockPic *pic =
-			dynamic_cast<::Goldbox::Data::DaxBlockPic *>(
-				sqrpaci.getBlockById(static_cast<uint8>(block)));
+			dynamic_cast<::Goldbox::Data::DaxBlockPic *>(picRef.get());
 		for (int frame = 0; pic && frame < kFramesPerBlock; ++frame) {
 			::Goldbox::Gfx::Pic *icon = ::Goldbox::Gfx::Pic::readFrame(pic, frame);
 			if (!icon)

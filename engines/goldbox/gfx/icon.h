@@ -30,7 +30,6 @@
 
 namespace Goldbox {
 namespace Data {
-	class DaxBlockContainer;
 	enum IconKind : uint8;
 }
 

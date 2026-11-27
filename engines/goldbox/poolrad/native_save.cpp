@@ -33,7 +33,6 @@
 #include "goldbox/poolrad/poolrad.h"
 #include "goldbox/poolrad/data/poolrad_character.h"
 #include "goldbox/data/daxblock.h"
-#include "goldbox/data/daxblockcontainer.h"
 
 namespace Goldbox {
 namespace Poolrad {
@@ -440,8 +439,8 @@ Common::Error validate(const LoadedState &in, const PoolradEngine &engine) {
 	const uint8 eclId = in.location.activeEclId;
 	const uint8 geoId = in.location.activeGeoId;
 
-	Goldbox::Data::DaxBlock *eclBlock =
-		mutableEngine.getDaxEcl().getBlockById(eclId);
+	Goldbox::Data::DaxBlockPtr eclBlock =
+		mutableEngine.loadDax(::Goldbox::Data::DaxFamily::kEcl, eclId);
 	if (eclBlock == nullptr || eclBlock->_data.size() <= 2) {
 		return Common::Error(Common::kReadingFailed,
 			"Goldbox: save references a missing map script (ECL resource)");
@@ -449,7 +448,7 @@ Common::Error validate(const LoadedState &in, const PoolradEngine &engine) {
 
 	// The wilderness has no GEO block of its own.
 	if (in.location.kind == LocationKind::Dungeon &&
-			mutableEngine.getGeoBlockById(geoId) == nullptr) {
+			!mutableEngine.getGeoBlockById(geoId)) {
 		return Common::Error(Common::kReadingFailed,
 			"Goldbox: save references a missing map (GEO resource)");
 	}

@@ -189,19 +189,18 @@ const ECL::AddressSpace *ClassicEngine::getEclMemory() const {
 	return &_eclVm->getMemory();
 }
 
-Goldbox::Data::DaxBlockGeo *ClassicEngine::getGeoBlockById(uint8 mapId) {
-	return dynamic_cast<Goldbox::Data::DaxBlockGeo *>(
-		getDaxGeo().getBlockById(mapId));
+Common::SharedPtr<Goldbox::Data::DaxBlockGeo> ClassicEngine::getGeoBlockById(uint8 mapId) {
+	return loadDax(Data::DaxFamily::kGeo, mapId).dynamicCast<Data::DaxBlockGeo>();
 }
 
-Goldbox::Data::DaxBlockGeo *ClassicEngine::getActiveGeoBlock() {
+Common::SharedPtr<Goldbox::Data::DaxBlockGeo> ClassicEngine::getActiveGeoBlock() {
 	// The renderer needs the GEO block that was actually loaded into
 	// RuntimeGeoBlock (kVmFieldGeoBlockId), NOT the ECL script ID
 	// (byteMapId / kVmFieldSavedEclId). These can differ when a map
 	// uses a different ECL script than its GEO block number.
 	const RuntimeGeoBlock &rtGeo = getRuntimeGeo();
 	if (!rtGeo.isLoaded())
-		return nullptr;
+		return Common::SharedPtr<Data::DaxBlockGeo>();
 	return getGeoBlockById(rtGeo.blockId());
 }
 
@@ -306,7 +305,7 @@ void ClassicEngine::loadStartScript() {
 		return;
 	const uint8 eclId = mem->read8(
 		profile().gameConfig().getVmLayout().field(kVmFieldSavedEclId).vmAddr);
-	Goldbox::Data::DaxBlock *block = getDaxManager().getEcl().getBlockById(eclId);
+	Goldbox::Data::DaxBlockPtr block = loadDax(::Goldbox::Data::DaxFamily::kEcl, eclId);
 	if (!block || block->_data.size() <= 2) {
 		warning("ClassicEngine::loadStartScript: ECL block %u not found", (unsigned)eclId);
 		return;

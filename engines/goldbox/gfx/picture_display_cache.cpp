@@ -63,9 +63,9 @@ void PictureDisplayCache::load(uint8 headPicId, uint8 bodyPicId) {
 
     if (headPicId == 0xFF) {
         // Scene picture from PIC DAX (EGAPIC/DaxBlockSprit format).
-        Data::DaxBlock *rawBlock = VmInterface::getDaxPic().getBlockById(bodyPicId);
+        Data::DaxBlockPtr rawBlock = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kPic, bodyPicId);
         Data::DaxBlockSprit *spritBlock = rawBlock
-            ? dynamic_cast<Data::DaxBlockSprit *>(rawBlock) : nullptr;
+            ? dynamic_cast<Data::DaxBlockSprit *>(rawBlock.get()) : nullptr;
         if (spritBlock && spritBlock->frameCount() >= 1) {
             for (int i = 0; i < spritBlock->frameCount(); ++i) {
                 Pic *frame = Pic::readEgaPicFrame(spritBlock, i);
@@ -80,9 +80,9 @@ void PictureDisplayCache::load(uint8 headPicId, uint8 bodyPicId) {
         }
     } else {
         // Portrait from HEAD DAX (DaxBlockPic format).
-        Data::DaxBlock *rawBlock = VmInterface::getDaxHead().getBlockById(headPicId);
+        Data::DaxBlockPtr rawBlock = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kHead, headPicId);
         Data::DaxBlockPic *block = rawBlock
-            ? dynamic_cast<Data::DaxBlockPic *>(rawBlock) : nullptr;
+            ? dynamic_cast<Data::DaxBlockPic *>(rawBlock.get()) : nullptr;
         if (block) {
             const int frames = (block->frameCount > 1) ? block->frameCount : 1;
             for (int i = 0; i < frames; ++i) {
@@ -95,9 +95,9 @@ void PictureDisplayCache::load(uint8 headPicId, uint8 bodyPicId) {
         }
 
         // Body from BODY DAX (DaxBlockPic format).
-        Data::DaxBlock *bodyRaw = VmInterface::getDaxBody().getBlockById(bodyPicId);
+        Data::DaxBlockPtr bodyRaw = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kBody, bodyPicId);
         Data::DaxBlockPic *bodyBlock = bodyRaw
-            ? dynamic_cast<Data::DaxBlockPic *>(bodyRaw) : nullptr;
+            ? dynamic_cast<Data::DaxBlockPic *>(bodyRaw.get()) : nullptr;
         if (bodyBlock)
             _bodyPic.reset(Pic::read(bodyBlock));
     }

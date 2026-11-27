@@ -33,7 +33,6 @@
 namespace Goldbox {
 namespace Data {
 
-class DaxBlockContainer;
 class DaxHeaderContainer;
 
 /** Names and layout of the original save files (SAVGAM, CHRDATA). */
@@ -108,11 +107,13 @@ public:
 	virtual bool plainInlineStrings() const { return false; }
 
 	/**
-	 * Add block ids a DOS file has but this platform shares with another
-	 * block, after a file was loaded into the container.
+	 * A block id DOS has but this platform shares with another block of the
+	 * family (its DOS pattern, "chead"); asked when the id is missing.
 	 */
-	virtual void addAliases(const Common::Path &file,
-		DaxBlockContainer &container) const {}
+	virtual bool aliasBlock(const char *pattern, uint8 blockId,
+		uint8 &target) const {
+		return false;
+	}
 
 protected:
 	/** "8x8d%d" -> "8x8d.dax": the name of a family kept in one file. */

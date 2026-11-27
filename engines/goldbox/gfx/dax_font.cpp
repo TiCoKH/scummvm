@@ -25,7 +25,7 @@
 namespace Goldbox {
 namespace Gfx {
 
-DaxFont::DaxFont(Data::DaxBlock8x8D *daxBlock, int glyphSize) :
+DaxFont::DaxFont(const Common::SharedPtr<Data::DaxBlock8x8D> &daxBlock, int glyphSize) :
         _daxBlock(daxBlock), _glyphCount(0), _glyphSize(glyphSize) {
     load();
 }

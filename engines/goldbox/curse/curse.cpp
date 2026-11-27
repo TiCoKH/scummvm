@@ -37,6 +37,39 @@ GUI::Debugger *CurseEngine::getConsole() {
 	return new Goldbox::Console();
 }
 
+bool CurseEngine::loadGameAssets() {
+	// DAX families by data disk; "%d" is the area number.
+	static const uint16 kAllAreas = 0x7E; // areas 1-6
+	static const uint16 kTownAreas = 0x7C; // areas 2-6
+	static const Data::DaxFileManager::Family kFamilies[] = {
+		{ Data::DaxFamily::k8x8d, kAllAreas },
+		{ Data::DaxFamily::kDungcom, 0 },
+		{ Data::DaxFamily::kRandcom, 0 },
+		{ Data::DaxFamily::kWildcom, 0 },
+		{ Data::DaxFamily::kTiles, 0 },
+		{ Data::DaxFamily::kSky, 0 },
+		{ Data::DaxFamily::kGeo, kTownAreas },
+		{ Data::DaxFamily::kPic, kAllAreas },
+		{ Data::DaxFamily::kBigpic, 0x46 }, // areas 1, 2, 6
+		{ Data::DaxFamily::kCPic, kAllAreas },
+		{ Data::DaxFamily::kMonCha, kAllAreas },
+		{ Data::DaxFamily::kMonItm, kAllAreas },
+		{ Data::DaxFamily::kMonSpc, kAllAreas },
+		{ Data::DaxFamily::kItem, kAllAreas },
+		{ Data::DaxFamily::kSprit, kAllAreas },
+		{ Data::DaxFamily::kWalldef, kTownAreas },
+		{ Data::DaxFamily::kEcl, kAllAreas },
+		{ Data::DaxFamily::kBody, kTownAreas },
+		{ Data::DaxFamily::kHead, kTownAreas },
+		{ Data::DaxFamily::kTitle, 0 },
+		{ Data::DaxFamily::kCBody, 0 },
+		{ Data::DaxFamily::kCHead, 0 },
+		{ Data::DaxFamily::kComSpr, 0 }
+	};
+	getDaxManager().setFamilies(kFamilies, ARRAYSIZE(kFamilies));
+	return true;
+}
+
 int kForceLinkCurse = 0;
 
 namespace {

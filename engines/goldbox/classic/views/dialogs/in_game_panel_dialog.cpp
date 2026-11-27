@@ -164,10 +164,10 @@ void InGamePanelDialog::draw() {
         // Decompile parity: only reload head/body blocks if ID changed and
         // requested ID is not 0xFF.
         if (_headBlockId != 0xFF && _loadedHeadBlockId != _headBlockId) {
-            Goldbox::Data::DaxBlock *rawHead =
-                VmInterface::getDaxHead().getBlockById(_headBlockId);
+            Goldbox::Data::DaxBlockPtr rawHead =
+                VmInterface::loadDax(::Goldbox::Data::DaxFamily::kHead, _headBlockId);
             Goldbox::Data::DaxBlockPic *headBlock =
-                dynamic_cast<Goldbox::Data::DaxBlockPic *>(rawHead);
+                dynamic_cast<Goldbox::Data::DaxBlockPic *>(rawHead.get());
             if (headBlock)
                 _headPicture.reset(Goldbox::Gfx::Pic::read(headBlock));
             else
@@ -176,10 +176,10 @@ void InGamePanelDialog::draw() {
         }
 
         if (_bodyBlockId != 0xFF && _loadedBodyBlockId != _bodyBlockId) {
-            Goldbox::Data::DaxBlock *rawBody =
-                VmInterface::getDaxBody().getBlockById(_bodyBlockId);
+            Goldbox::Data::DaxBlockPtr rawBody =
+                VmInterface::loadDax(::Goldbox::Data::DaxFamily::kBody, _bodyBlockId);
             Goldbox::Data::DaxBlockPic *bodyBlock =
-                dynamic_cast<Goldbox::Data::DaxBlockPic *>(rawBody);
+                dynamic_cast<Goldbox::Data::DaxBlockPic *>(rawBody.get());
             if (bodyBlock)
                 _bodyPicture.reset(Goldbox::Gfx::Pic::read(bodyBlock));
             else
@@ -204,27 +204,18 @@ void InGamePanelDialog::draw() {
             _resourceFrameCount = 0;
             clearAnimatedFrames();
 
-            Goldbox::Data::DaxBlockContainer *container = nullptr;
-            if (_resourceName.equalsIgnoreCase("PIC")
-                    || _resourceName.equalsIgnoreCase("FINAL")) {
-                container = &VmInterface::getDaxPic();
-            } else if (_resourceName.equalsIgnoreCase("CPIC")) {
-                container = &VmInterface::getDaxCPic();
-            } else if (_resourceName.equalsIgnoreCase("HEAD")) {
-                container = &VmInterface::getDaxHead();
-            } else if (_resourceName.equalsIgnoreCase("BODY")) {
-                container = &VmInterface::getDaxBody();
-            } else if (_resourceName.equalsIgnoreCase("CHEAD")) {
-                container = &VmInterface::getDaxCHead();
-            } else if (_resourceName.equalsIgnoreCase("CBODY")) {
-                container = &VmInterface::getDaxCBody();
-            }
+            // FINAL pictures are read from PIC, as before.
+            Goldbox::Data::DaxFamily family = Goldbox::Data::DaxFamily::kCount;
+            if (_resourceName.equalsIgnoreCase("FINAL"))
+                family = Goldbox::Data::DaxFamily::kPic;
+            else if (!Goldbox::Data::DaxFileManager::familyByName(_resourceName, family))
+                family = Goldbox::Data::DaxFamily::kCount;
 
-            if (container && _resourceBlockId != 0xFF) {
-                Goldbox::Data::DaxBlock *rawBlock =
-                    container->getBlockById(_resourceBlockId);
+            if (family != Goldbox::Data::DaxFamily::kCount && _resourceBlockId != 0xFF) {
+                Goldbox::Data::DaxBlockPtr rawBlock =
+                    VmInterface::loadDax(family, _resourceBlockId);
                 Goldbox::Data::DaxBlockPic *picBlock =
-                    dynamic_cast<Goldbox::Data::DaxBlockPic *>(rawBlock);
+                    dynamic_cast<Goldbox::Data::DaxBlockPic *>(rawBlock.get());
 
                 if (picBlock) {
                     Goldbox::Gfx::DaxAnimResourceKey key;
@@ -277,10 +268,10 @@ void InGamePanelDialog::draw() {
         }
     } else {
         if (_pictureId != 0xFF && _loadedPictureId != _pictureId) {
-            Goldbox::Data::DaxBlock *rawBlock =
-                VmInterface::getDaxManager().getPic().getBlockById(_pictureId);
+            Goldbox::Data::DaxBlockPtr rawBlock =
+                VmInterface::loadDax(::Goldbox::Data::DaxFamily::kPic, _pictureId);
             Goldbox::Data::DaxBlockPic *picBlock =
-                dynamic_cast<Goldbox::Data::DaxBlockPic *>(rawBlock);
+                dynamic_cast<Goldbox::Data::DaxBlockPic *>(rawBlock.get());
 
             if (picBlock)
                 _picture.reset(Goldbox::Gfx::Pic::read(picBlock));

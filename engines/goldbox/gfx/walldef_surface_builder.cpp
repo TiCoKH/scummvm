@@ -217,7 +217,7 @@ WalldefSlotCache::WalldefSlotCache() {
 	for (int i = 0; i < kSlotCount; ++i) {
 		_walldefBlockId[i] = 0xFF;
 		_chunkIdx[i] = -1;
-		_walldef[i] = nullptr;
+		_walldef[i].reset();
 		_symbolOffset[i] = 0;
 	}
 }
@@ -229,7 +229,8 @@ int WalldefSlotCache::symbolOffsetForSlot(int slot) {
 		- Tile8x8Cache::firstGlobalTileIdForSlot(1);
 }
 
-void WalldefSlotCache::loadSlot(int slot, Data::DaxBlockWalldef *walldef,
+void WalldefSlotCache::loadSlot(int slot,
+		const Common::SharedPtr<Data::DaxBlockWalldef> &walldef,
 		int chunkIdx, int symbolOffset, const Tile8x8Cache &tileCache) {
 	assert(slot >= 1 && slot <= kSlotCount);
 	assert(walldef != nullptr);
@@ -246,7 +247,7 @@ void WalldefSlotCache::loadSlot(int slot, Data::DaxBlockWalldef *walldef,
 void WalldefSlotCache::rebuildSlot(int slot, const Tile8x8Cache &tileCache) {
 	assert(slot >= 1 && slot <= kSlotCount);
 	const int slotIdx = slot - 1;
-	Data::DaxBlockWalldef *walldef = _walldef[slotIdx];
+	Data::DaxBlockWalldef *walldef = _walldef[slotIdx].get();
 	if (!walldef)
 		return;
 	walldef->resetChunk(_chunkIdx[slotIdx]);
@@ -261,7 +262,7 @@ void WalldefSlotCache::clearSlot(int slot) {
 	_slices[slotIdx].clear();
 	_walldefBlockId[slotIdx] = 0xFF;
 	_chunkIdx[slotIdx] = -1;
-	_walldef[slotIdx] = nullptr;
+	_walldef[slotIdx].reset();
 	_symbolOffset[slotIdx] = 0;
 }
 

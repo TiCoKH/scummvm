@@ -23,132 +23,100 @@
 #define GOLDBOX_DATA_DAXFILEMANAGER_H
 
 #include "common/array.h"
+#include "common/hashmap.h"
 #include "common/path.h"
 #include "common/platform.h"
 #include "common/ptr.h"
-#include "goldbox/data/daxblockcontainer.h"
+#include "common/str.h"
+#include "goldbox/data/daxblock.h"
+#include "goldbox/data/daxheadercontainer.h"
 
 namespace Goldbox {
 namespace Data {
 
-/**
- * Manager for loading and organizing DAX files by content type.
- * Automatically categorizes DAX files and loads them into separate containers.
- * Handles file patterns like:
- *   8X8D1-8 (8x8 tiles), BACPAC/DUNGCOM/RANDCOM/SQRPACI (24x24 tiles),
- *   BODY1-8, CBODY, CHEAD, SPRIT1-8, WALLDEF1-8, etc.
- */
 class DaxFormat;
 
+/** The kinds of DAX files; DOS keeps most of them in one file per area. */
+enum class DaxFamily : uint8 {
+    k8x8d, kBacpac, kBigpic, kBody, kCBody, kCHead, kComSpr, kCPic, kDungcom,
+    kEcl, kFinal, kGeo, kHead, kItem, kMonCha, kMonItm, kMonSpc, kPic,
+    kRandcom, kSky, kSprit, kSqrpaci, kTiles, kTitle, kWalldef, kWildcom,
+    kCount
+};
+
+typedef Common::SharedPtr<DaxBlock> DaxBlockPtr;
+
+/**
+ * Reads DAX blocks from their files when they are needed, as the original
+ * does. Only the block headers of each file are kept; a block lives while a
+ * caller holds it, and a few recent ones are kept for repeated draws.
+ *
+ * DOS has one file per area for most families, and an id can be another
+ * resource in another area's file: a block comes from the file of the
+ * current game area. Area 0 (or a block that file lacks) takes the first
+ * file that has the id, as do the merged files of the other platforms.
+ */
 class DaxFileManager {
-private:
-    Common::ScopedPtr<DaxFormat> _format;
-
-    // Containers for each content type
-    DaxBlockContainer _container8x8d;
-    DaxBlockContainer _containerBacpac;
-    DaxBlockContainer _containerDungcom;
-    DaxBlockContainer _containerRandcom;
-    DaxBlockContainer _containerSqrpaci;
-    DaxBlockContainer _containerBody;
-    DaxBlockContainer _containerCBody;
-    DaxBlockContainer _containerCHead;
-    DaxBlockContainer _containerComSpr;
-    DaxBlockContainer _containerEcl;
-    DaxBlockContainer _containerFinal;
-    DaxBlockContainer _containerGeo;
-    DaxBlockContainer _containerHead;
-    DaxBlockContainer _containerMonCha;
-    DaxBlockContainer _containerMonItm;
-    DaxBlockContainer _containerMonSpc;
-    DaxBlockContainer _containerItem;
-    DaxBlockContainer _containerPic;
-    DaxBlockContainer _containerCPic;
-    DaxBlockContainer _containerSprit;
-    DaxBlockContainer _containerTitle;
-    DaxBlockContainer _containerWalldef;
-    DaxBlockContainer _containerWildcom;
-
 public:
+    /** A family a game has, and the DOS areas it has files for. */
+    struct Family {
+        DaxFamily family;
+        uint16 dosAreas; ///< Bit set of DOS area numbers, 0 for one file
+    };
+
     explicit DaxFileManager(Common::Platform platform = Common::kPlatformUnknown);
     ~DaxFileManager();
 
     /** Platform layout of the DAX files. */
     const DaxFormat &getFormat() const { return *_format; }
 
-    /**
-     * Load every file of a DAX family, named for the platform.
-     * @param pattern DOS name with "%d" for the area number ("8x8d%d")
-     * @param dosIndices Bit set of DOS area numbers, 0 for a single file
-     */
-    void loadFamily(const char *pattern, uint16 dosIndices = 0);
+    /** Index the game's DAX files; reads their block headers only. */
+    void setFamilies(const Family *families, uint count);
 
-    /**
-     * Load DAX files from a directory or list of files.
-     * Automatically categorizes them by filename pattern.
-     * @param paths Array of file paths to load
-     */
-    void loadFromFiles(const Common::Array<Common::Path> &paths);
+    /** The game area whose files are searched first; 0 for none. */
+    void setGameArea(uint8 area) { _area = area; }
+    uint8 getGameArea() const { return _area; }
 
-    /**
-     * Load a single DAX file and add to appropriate container.
-     * @param path Path to the DAX file
-     */
-    void loadFile(const Common::Path &path);
+    /** A block of the current game area, or nullptr. */
+    DaxBlockPtr load(DaxFamily family, uint8 blockId);
+    /** A block of the given area's file (0: the first file that has it). */
+    DaxBlockPtr loadFromArea(DaxFamily family, uint8 area, uint8 blockId);
 
-    // Accessors for each container type
-    DaxBlockContainer &get8x8d() { return _container8x8d; }
-    DaxBlockContainer &getBacpac() { return _containerBacpac; }
-    DaxBlockContainer &getDungcom() { return _containerDungcom; }
-    DaxBlockContainer &getRandcom() { return _containerRandcom; }
-    DaxBlockContainer &getSqrpaci() { return _containerSqrpaci; }
-    DaxBlockContainer &getBody() { return _containerBody; }
-    DaxBlockContainer &getCBody() { return _containerCBody; }
-    DaxBlockContainer &getCHead() { return _containerCHead; }
-    DaxBlockContainer &getComSpr() { return _containerComSpr; }
-    DaxBlockContainer &getEcl() { return _containerEcl; }
-    DaxBlockContainer &getFinal() { return _containerFinal; }
-    DaxBlockContainer &getGeo() { return _containerGeo; }
-    DaxBlockContainer &getHead() { return _containerHead; }
-    DaxBlockContainer &getMonCha() { return _containerMonCha; }
-    DaxBlockContainer &getMonItm() { return _containerMonItm; }
-    DaxBlockContainer &getMonSpc() { return _containerMonSpc; }
-    DaxBlockContainer &getItem() { return _containerItem; }
-    DaxBlockContainer &getPic() { return _containerPic; }
-    DaxBlockContainer &getCPic() { return _containerCPic; }
-    DaxBlockContainer &getSprit() { return _containerSprit; }
-    DaxBlockContainer &getTitle() { return _containerTitle; }
-    DaxBlockContainer &getWalldef() { return _containerWalldef; }
-    DaxBlockContainer &getWildcom() { return _containerWildcom; }
+    template<class T>
+    Common::SharedPtr<T> loadAs(DaxFamily family, uint8 blockId) {
+        return load(family, blockId).dynamicCast<T>();
+    }
 
-    // Const accessors
-    const DaxBlockContainer &get8x8d() const { return _container8x8d; }
-    const DaxBlockContainer &getBacpac() const { return _containerBacpac; }
-    const DaxBlockContainer &getDungcom() const { return _containerDungcom; }
-    const DaxBlockContainer &getRandcom() const { return _containerRandcom; }
-    const DaxBlockContainer &getSqrpaci() const { return _containerSqrpaci; }
-    const DaxBlockContainer &getBody() const { return _containerBody; }
-    const DaxBlockContainer &getCBody() const { return _containerCBody; }
-    const DaxBlockContainer &getCHead() const { return _containerCHead; }
-    const DaxBlockContainer &getComSpr() const { return _containerComSpr; }
-    const DaxBlockContainer &getEcl() const { return _containerEcl; }
-    const DaxBlockContainer &getGeo() const { return _containerGeo; }
-    const DaxBlockContainer &getHead() const { return _containerHead; }
-    const DaxBlockContainer &getMonCha() const { return _containerMonCha; }
-    const DaxBlockContainer &getMonItm() const { return _containerMonItm; }
-    const DaxBlockContainer &getMonSpc() const { return _containerMonSpc; }
-    const DaxBlockContainer &getItem() const { return _containerItem; }
-    const DaxBlockContainer &getPic() const { return _containerPic; }
-    const DaxBlockContainer &getCPic() const { return _containerCPic; }
-    const DaxBlockContainer &getSprit() const { return _containerSprit; }
-    const DaxBlockContainer &getTitle() const { return _containerTitle; }
-    const DaxBlockContainer &getWalldef() const { return _containerWalldef; }
-    const DaxBlockContainer &getWildcom() const { return _containerWildcom; }
+    bool hasBlock(DaxFamily family, uint8 blockId) const;
+    /** The ids of a family, of all its files. */
+    Common::Array<uint8> getBlockIds(DaxFamily family) const;
+    ContentType getContentType(DaxFamily family) const;
 
-    /**
-     * Clear all containers.
-     */
+    /** "8x8d%d" -> "8X8D": the family's name in the console. */
+    static Common::String familyName(DaxFamily family);
+    static bool familyByName(const Common::String &name, DaxFamily &family);
+
+    /** Forget the index and the cached blocks. */
     void clear();
+
+private:
+    struct FileIndex {
+        Common::Path path;
+        uint8 area;
+        Common::Array<DaxHeader> headers;
+    };
+
+    Common::ScopedPtr<DaxFormat> _format;
+    Common::Array<FileIndex> _files[(int)DaxFamily::kCount];
+    uint8 _area = 0;
+    // Blocks still held by a caller, and the last ones loaded.
+    Common::HashMap<uint32, Common::WeakPtr<DaxBlock> > _live;
+    Common::Array<DaxBlockPtr> _recent;
+    uint _recentNext = 0;
+
+    bool find(DaxFamily family, uint8 area, uint8 blockId, uint &fileIndex,
+            uint &headerIndex) const;
+    DaxBlockPtr readBlock(DaxFamily family, uint fileIndex, uint headerIndex);
 };
 
 } // namespace Data

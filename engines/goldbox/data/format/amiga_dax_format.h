@@ -41,8 +41,8 @@ public:
 		uint8 blockId, Common::Array<uint8> &data) const override;
 	void familyFiles(const char *pattern, uint16 dosIndices,
 		Common::Array<Common::Path> &files) const override;
-	void addAliases(const Common::Path &file,
-		DaxBlockContainer &container) const override;
+	bool aliasBlock(const char *pattern, uint8 blockId,
+		uint8 &target) const override;
 	const RecordLayout &recordLayout() const override;
 	const SaveFileLayout &saveFileLayout() const override;
 

@@ -62,20 +62,20 @@ bool PortraitDisplay::loadBody(uint8 daxBlockId) {
 
 Goldbox::Gfx::Pic *PortraitDisplay::_loadHeadFromDaxBlock(uint8 daxBlockId) {
     // Attempt to load head portrait from DAX block
-    Goldbox::Data::DaxBlockContainer &headContainer = VmInterface::getDaxHead();
-    Goldbox::Data::DaxBlock *daxBlock = headContainer.getBlockById(daxBlockId);
+    Goldbox::Data::DaxBlockPtr daxBlock =
+        VmInterface::loadDax(Goldbox::Data::DaxFamily::kHead, daxBlockId);
     if (daxBlock) {
-        return Goldbox::Gfx::Pic::read(dynamic_cast<Goldbox::Data::DaxBlockPic*>(daxBlock));
+        return Goldbox::Gfx::Pic::read(dynamic_cast<Goldbox::Data::DaxBlockPic*>(daxBlock.get()));
     }
     return nullptr;
 }
 
 Goldbox::Gfx::Pic *PortraitDisplay::_loadBodyFromDaxBlock(uint8 daxBlockId) {
     // Attempt to load body portrait from DAX block
-    Goldbox::Data::DaxBlockContainer &bodyContainer = VmInterface::getDaxBody();
-    Goldbox::Data::DaxBlock *daxBlock = bodyContainer.getBlockById(daxBlockId);
+    Goldbox::Data::DaxBlockPtr daxBlock =
+        VmInterface::loadDax(Goldbox::Data::DaxFamily::kBody, daxBlockId);
     if (daxBlock) {
-        return Goldbox::Gfx::Pic::read(dynamic_cast<Goldbox::Data::DaxBlockPic*>(daxBlock));
+        return Goldbox::Gfx::Pic::read(dynamic_cast<Goldbox::Data::DaxBlockPic*>(daxBlock.get()));
     }
     return nullptr;
 }

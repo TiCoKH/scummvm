@@ -22,6 +22,7 @@
 #ifndef GOLDBOX_GFX_DAX_FONT_H
 #define GOLDBOX_GFX_DAX_FONT_H
 
+#include "common/ptr.h"
 #include "common/rect.h"
 #include "graphics/font.h"
 #include "graphics/managed_surface.h"
@@ -37,7 +38,7 @@ namespace Gfx {
  */
 class DaxFont : public Graphics::Font {
 private:
-	Data::DaxBlock8x8D *_daxBlock;
+	Common::SharedPtr<Data::DaxBlock8x8D> _daxBlock;
 	uint _glyphCount;
 	int _glyphSize;
 
@@ -45,7 +46,7 @@ private:
 	void drawChar(Graphics::Surface *dst, uint32 chr, int x, int y, uint32 color) const override;
 
 public:
-	DaxFont(Data::DaxBlock8x8D *daxBlock, int glyphSize = 8);
+	DaxFont(const Common::SharedPtr<Data::DaxBlock8x8D> &daxBlock, int glyphSize = 8);
 	~DaxFont() override {}
 
 	/**

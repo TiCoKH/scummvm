@@ -166,8 +166,8 @@ void WinGameView::enterPage() {
 }
 
 void WinGameView::addPicture(int block, int x, int y) {
-	Goldbox::Data::DaxBlockSprit *sprit = dynamic_cast<Goldbox::Data::DaxBlockSprit *>(
-		g_engine->getDaxManager().getFinal().getBlockById(block));
+	::Goldbox::Data::DaxBlockPtr spritRef = g_engine->loadDax(::Goldbox::Data::DaxFamily::kFinal, block);
+	Goldbox::Data::DaxBlockSprit *sprit = dynamic_cast<Goldbox::Data::DaxBlockSprit *>(spritRef.get());
 	Gfx::Pic *pic = sprit ? Gfx::Pic::readEgaPicFrame(sprit, 0) : nullptr;
 	if (!pic)
 		return;
@@ -187,8 +187,8 @@ void WinGameView::startAnimation(int block, int x, int y, int loops) {
 	_loops = loops;
 	_loop = 0;
 
-	Goldbox::Data::DaxBlockSprit *sprit = dynamic_cast<Goldbox::Data::DaxBlockSprit *>(
-		g_engine->getDaxManager().getFinal().getBlockById(block));
+	::Goldbox::Data::DaxBlockPtr spritRef = g_engine->loadDax(::Goldbox::Data::DaxFamily::kFinal, block);
+	Goldbox::Data::DaxBlockSprit *sprit = dynamic_cast<Goldbox::Data::DaxBlockSprit *>(spritRef.get());
 	for (int i = 0; sprit && i < sprit->frameCount(); ++i) {
 		Gfx::Pic *frame = Gfx::Pic::readEgaPicFrame(sprit, i);
 		const Goldbox::Data::DaxBlockSprit::FrameInfo *info = sprit->frameInfo(i);

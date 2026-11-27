@@ -418,57 +418,10 @@ public:
 
 	Common::List<Data::PlayerCharacter *> &getParty();
 
-	/**
-	 * DAX File Management - Accessors for all DAX containers
-	 * These containers persist across the entire engine lifetime
-	 * and are cleaned up only when the engine is destroyed.
-	 */
-	Data::DaxBlockContainer &getDax8x8d() { return _daxManager.get8x8d(); }
-	Data::DaxBlockContainer &getDaxBacpac() { return _daxManager.getBacpac(); }
-	Data::DaxBlockContainer &getDaxDungcom() { return _daxManager.getDungcom(); }
-	Data::DaxBlockContainer &getDaxRandcom() { return _daxManager.getRandcom(); }
-	Data::DaxBlockContainer &getDaxSqrpaci() { return _daxManager.getSqrpaci(); }
-	Data::DaxBlockContainer &getDaxBody() { return _daxManager.getBody(); }
-	Data::DaxBlockContainer &getDaxCBody() { return _daxManager.getCBody(); }
-	Data::DaxBlockContainer &getDaxCHead() { return _daxManager.getCHead(); }
-	Data::DaxBlockContainer &getDaxComSpr() { return _daxManager.getComSpr(); }
-	Data::DaxBlockContainer &getDaxEcl() { return _daxManager.getEcl(); }
-	Data::DaxBlockContainer &getDaxGeo() { return _daxManager.getGeo(); }
-	Data::DaxBlockContainer &getDaxHead() { return _daxManager.getHead(); }
-	Data::DaxBlockContainer &getDaxMonCha() { return _daxManager.getMonCha(); }
-	Data::DaxBlockContainer &getDaxMonItm() { return _daxManager.getMonItm(); }
-	Data::DaxBlockContainer &getDaxItem() { return _daxManager.getItem(); }
-	Data::DaxBlockContainer &getDaxMonSpc() { return _daxManager.getMonSpc(); }
-	Data::DaxBlockContainer &getDaxPic() { return _daxManager.getPic(); }
-	Data::DaxBlockContainer &getDaxCPic() { return _daxManager.getCPic(); }
-	Data::DaxBlockContainer &getDaxSprit() { return _daxManager.getSprit(); }
-	Data::DaxBlockContainer &getDaxTitle() { return _daxManager.getTitle(); }
-	Data::DaxBlockContainer &getDaxWalldef() { return _daxManager.getWalldef(); }
-	Data::DaxBlockContainer &getDaxWildcom() { return _daxManager.getWildcom(); }
-
-	// Const accessors
-	const Data::DaxBlockContainer &getDax8x8d() const { return _daxManager.get8x8d(); }
-	const Data::DaxBlockContainer &getDaxBacpac() const { return _daxManager.getBacpac(); }
-	const Data::DaxBlockContainer &getDaxDungcom() const { return _daxManager.getDungcom(); }
-	const Data::DaxBlockContainer &getDaxRandcom() const { return _daxManager.getRandcom(); }
-	const Data::DaxBlockContainer &getDaxSqrpaci() const { return _daxManager.getSqrpaci(); }
-	const Data::DaxBlockContainer &getDaxBody() const { return _daxManager.getBody(); }
-	const Data::DaxBlockContainer &getDaxCBody() const { return _daxManager.getCBody(); }
-	const Data::DaxBlockContainer &getDaxCHead() const { return _daxManager.getCHead(); }
-	const Data::DaxBlockContainer &getDaxComSpr() const { return _daxManager.getComSpr(); }
-	const Data::DaxBlockContainer &getDaxEcl() const { return _daxManager.getEcl(); }
-	const Data::DaxBlockContainer &getDaxGeo() const { return _daxManager.getGeo(); }
-	const Data::DaxBlockContainer &getDaxHead() const { return _daxManager.getHead(); }
-	const Data::DaxBlockContainer &getDaxMonCha() const { return _daxManager.getMonCha(); }
-	const Data::DaxBlockContainer &getDaxMonItm() const { return _daxManager.getMonItm(); }
-	const Data::DaxBlockContainer &getDaxItem() const { return _daxManager.getItem(); }
-	const Data::DaxBlockContainer &getDaxMonSpc() const { return _daxManager.getMonSpc(); }
-	const Data::DaxBlockContainer &getDaxPic() const { return _daxManager.getPic(); }
-	const Data::DaxBlockContainer &getDaxCPic() const { return _daxManager.getCPic(); }
-	const Data::DaxBlockContainer &getDaxSprit() const { return _daxManager.getSprit(); }
-	const Data::DaxBlockContainer &getDaxTitle() const { return _daxManager.getTitle(); }
-	const Data::DaxBlockContainer &getDaxWalldef() const { return _daxManager.getWalldef(); }
-	const Data::DaxBlockContainer &getDaxWildcom() const { return _daxManager.getWildcom(); }
+	/** A DAX block of the current game area, read from its file. */
+	Data::DaxBlockPtr loadDax(Data::DaxFamily family, uint8 blockId) {
+		return _daxManager.load(family, blockId);
+	}
 
 	/**
 	 * Direct access to the DaxFileManager for advanced operations

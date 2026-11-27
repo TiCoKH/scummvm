@@ -36,7 +36,6 @@ MODULE_OBJS = \
 	data/player_character.o \
 	data/adnd_character.o \
 	data/daxblock.o \
-	data/daxblockcontainer.o \
 	data/daxfilemanager.o \
 	data/daxheadercontainer.o \
 	data/daxresourcefile.o \

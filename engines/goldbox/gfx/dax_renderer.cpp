@@ -26,8 +26,8 @@ namespace Goldbox {
 namespace Gfx {
 
 Pic *DaxRenderer::readHead(uint8 spriteId) {
-    Data::DaxBlockPic *block = static_cast<Data::DaxBlockPic *>(
-        VmInterface::getDaxCHead().getBlockById(spriteId));
+    ::Goldbox::Data::DaxBlockPtr blockRef = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kCHead, spriteId);
+    Data::DaxBlockPic *block = static_cast<Data::DaxBlockPic *>(blockRef.get());
     if (!block) {
         return nullptr;
     }
@@ -35,8 +35,8 @@ Pic *DaxRenderer::readHead(uint8 spriteId) {
 }
 
 Pic *DaxRenderer::readBody(uint8 spriteId) {
-    Data::DaxBlockPic *block = static_cast<Data::DaxBlockPic *>(
-        VmInterface::getDaxCBody().getBlockById(spriteId));
+    ::Goldbox::Data::DaxBlockPtr blockRef = VmInterface::loadDax(::Goldbox::Data::DaxFamily::kCBody, spriteId);
+    Data::DaxBlockPic *block = static_cast<Data::DaxBlockPic *>(blockRef.get());
     if (!block) {
         return nullptr;
     }
