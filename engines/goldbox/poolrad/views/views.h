@@ -55,14 +55,14 @@ struct Views {
 	AmigaIntroView *_amigaIntro = nullptr;
 	CreditsView _credits;
 	CodewheelView _codewheel;
-	MainmenuView _mainmenu;
-	CreateCharacterView _createcharacter;
-	AddCharacterView _addcharacter;
-	ViewCharacterView _viewcharacter;
-	ModifyCharacterView _modifycharacter;
-	InGameView _ingame;
-	CombatView _combat;
-	GameOverView _gameOver;
+	Classic::Views::MainmenuView _mainmenu;
+	Classic::Views::CreateCharacterView _createcharacter;
+	Classic::Views::AddCharacterView _addcharacter;
+	Classic::Views::ViewCharacterView _viewcharacter;
+	Classic::Views::ModifyCharacterView _modifycharacter;
+	Classic::Views::InGameView _ingame;
+	Classic::Views::CombatView _combat;
+	Classic::Views::GameOverView _gameOver;
 	WinGameView _winGame;
 };
 

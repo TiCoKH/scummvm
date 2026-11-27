@@ -30,16 +30,16 @@
 #include "goldbox/classic/views/in_game_view.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
-PoolradRuntimeExchange::PoolradRuntimeExchange(Classic::ClassicEngine *engine) :
+ClassicRuntimeExchange::ClassicRuntimeExchange(Classic::ClassicEngine *engine) :
 		_engine(engine) {
 }
 
-PoolradRuntimeExchange::~PoolradRuntimeExchange() {
+ClassicRuntimeExchange::~ClassicRuntimeExchange() {
 }
 
-bool PoolradRuntimeExchange::captureMapSnapshot(
+bool ClassicRuntimeExchange::captureMapSnapshot(
 		::Goldbox::RuntimeMapSnapshot &out) const {
 	if (!_engine)
 		return false;
@@ -135,7 +135,7 @@ bool PoolradRuntimeExchange::captureMapSnapshot(
 	return true;
 }
 
-bool PoolradRuntimeExchange::submitIntent(const Intent &intent) {
+bool ClassicRuntimeExchange::submitIntent(const Intent &intent) {
 	if (!_engine)
 		return false;
 
@@ -159,5 +159,5 @@ bool PoolradRuntimeExchange::submitIntent(const Intent &intent) {
 	return RuntimeExchange::submitIntent(intent);
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

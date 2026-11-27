@@ -26,7 +26,7 @@
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -86,9 +86,9 @@ void InGameStateAreaDialog::draw() {
     bool isDungeon = true;
     Goldbox::GameState gameState = _state;
 
-    if (::Goldbox::Poolrad::g_engine) {
+    if (::Goldbox::Classic::g_engine) {
         const RuntimeExchange *exchange =
-            ::Goldbox::Poolrad::g_engine->getRuntimeExchange();
+            ::Goldbox::Classic::g_engine->getRuntimeExchange();
         ::Goldbox::RuntimeMapSnapshot snapshot;
         if (exchange && exchange->captureMapSnapshot(snapshot)
                 && snapshot.valid) {
@@ -145,5 +145,5 @@ void InGameStateAreaDialog::draw() {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

@@ -38,7 +38,7 @@ namespace Data {
 class ADnDCharacter;
 }
 
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -171,7 +171,7 @@ private:
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_VIEWS_DIALOGS_SPELLS_MENU_H

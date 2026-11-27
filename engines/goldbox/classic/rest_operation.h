@@ -30,7 +30,7 @@ namespace Data {
 class ADnDCharacter;
 }
 
-namespace Poolrad {
+namespace Classic {
 
 /**
  * Shared camp/spell-book rest operation.
@@ -180,7 +180,7 @@ private:
 	Reason _reason;
 };
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_REST_OPERATION_H

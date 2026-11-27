@@ -34,7 +34,7 @@ class Pic;
 }
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -108,7 +108,7 @@ private:
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_VIEWS_DIALOGS_IN_GAME_PANEL_DIALOG_H

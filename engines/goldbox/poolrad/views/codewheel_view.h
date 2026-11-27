@@ -36,7 +36,7 @@ struct Passcode {
     const char* path;
 };
 
-class CodewheelView : public View {
+class CodewheelView : public Classic::Views::View {
 private:
 
 	Passcode passcodes[13] = {
@@ -58,7 +58,7 @@ private:
 	/** SAVIOR, missing from the PC-98 table. */
 	static const int kSaviorIndex = 9;
 
-	Dialogs::HorizontalInput *_inputPrompt;
+	Classic::Views::Dialogs::HorizontalInput *_inputPrompt;
 	int _retry = 0;
 	int _code_index = 0;
 

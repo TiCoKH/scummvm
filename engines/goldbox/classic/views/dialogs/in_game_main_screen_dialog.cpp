@@ -35,7 +35,7 @@
 #include "goldbox/runtime/runtime_exchange.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -53,11 +53,11 @@ void InGameMainScreenDialog::setDrawMode(DrawMode mode) {
 }
 
 uint8 InGameMainScreenDialog::effectiveMapTypeFromRuntime() const {
-	if (!::Goldbox::Poolrad::g_engine)
+	if (!::Goldbox::Classic::g_engine)
 		return (_mode == kModeWilderness) ? 2 : 1;
 
 	const RuntimeExchange *exchange =
-		::Goldbox::Poolrad::g_engine->getRuntimeExchange();
+		::Goldbox::Classic::g_engine->getRuntimeExchange();
 	if (!exchange)
 		return (_mode == kModeWilderness) ? 2 : 1;
 
@@ -78,7 +78,7 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 			&& _mode != kModeShop && _mode != kModeAfterCombat)
 		return;
 
-	if (!::Goldbox::Poolrad::g_engine)
+	if (!::Goldbox::Classic::g_engine)
 		return;
 
 	// Some platforms change palette with what the viewport shows: the 3D
@@ -92,7 +92,7 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 	// Camping mode: draw picture from PictureDisplayCache (PIC 29 campfire).
 	if (_mode == kModeCamping) {
 		const ::Goldbox::Gfx::PictureDisplayCache &picCache =
-			::Goldbox::Poolrad::g_engine->getPictureDisplayCache();
+			::Goldbox::Classic::g_engine->getPictureDisplayCache();
 		const ::Goldbox::Gfx::Pic *headPic = picCache.currentHeadFrame();
 		if (headPic) {
 			const int vpX = 3 * FONT_W;
@@ -107,7 +107,7 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 	// (loaded by ECL PICTURE opcode before ENCOUNTER, preserved by VM yield).
 	if (_mode == kModeShop || _mode == kModeAfterCombat) {
 		const ::Goldbox::Gfx::PictureDisplayCache &picCache =
-			::Goldbox::Poolrad::g_engine->getPictureDisplayCache();
+			::Goldbox::Classic::g_engine->getPictureDisplayCache();
 		if (picCache.isActive()) {
 			const int vpX = 3 * FONT_W;
 			const int vpY = 3 * FONT_H;
@@ -122,7 +122,7 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 
 	::Goldbox::RuntimeMapSnapshot snapshot;
 	const RuntimeExchange *exchange =
-		::Goldbox::Poolrad::g_engine->getRuntimeExchange();
+		::Goldbox::Classic::g_engine->getRuntimeExchange();
 	if (!exchange || !exchange->captureMapSnapshot(snapshot) || !snapshot.valid)
 		return;
 
@@ -134,25 +134,25 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 	if (effectiveType == 1) {
 		// Check if area map mode is active.
 		InGameView *igv = dynamic_cast<InGameView *>(
-			::Goldbox::Poolrad::g_engine->findView("InGame"));
+			::Goldbox::Classic::g_engine->findView("InGame"));
 		if (igv && igv->isAreaMapMode()) {
 			const Gfx::AreaMapCache &areaMap =
-				::Goldbox::Poolrad::g_engine->getAreaMapCache();
+				::Goldbox::Classic::g_engine->getAreaMapCache();
 			if (areaMap.isBuilt()) {
 				setPalette(::Goldbox::Gfx::GfxBackend::kPaletteView3D);
 				areaMap.drawViewport(s, (int)mapX, (int)mapY, mapDir,
-					::Goldbox::Poolrad::g_engine->getTileCache());
+					::Goldbox::Classic::g_engine->getTileCache());
 				return;
 			}
 		}
 
-		Data::DaxBlockGeo *geo = ::Goldbox::Poolrad::g_engine->getActiveGeoBlock();
+		Data::DaxBlockGeo *geo = ::Goldbox::Classic::g_engine->getActiveGeoBlock();
 		if (!geo)
 			return;
 
 		// Blit the cached sky/floor background before drawing walls.
 		const Gfx::ViewportBackground &vpBg =
-			::Goldbox::Poolrad::g_engine->getViewportBackground();
+			::Goldbox::Classic::g_engine->getViewportBackground();
 		const Common::Rect vpRect = Gfx::ViewportBackground::viewportRect();
 		s.blitFrom(vpBg.surface(), vpRect,
 			Common::Point(vpRect.left, vpRect.top));
@@ -162,9 +162,9 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 		// 2. PictureDisplayCache (PICTURE opcode) -> portrait replaces 3D
 		// 3. Neither -> normal 3D world
 		const ::Goldbox::Gfx::EncounterSpriteCache &spriteCache =
-			::Goldbox::Poolrad::g_engine->getEncounterSpriteCache();
+			::Goldbox::Classic::g_engine->getEncounterSpriteCache();
 		const ::Goldbox::Gfx::PictureDisplayCache &picCache =
-			::Goldbox::Poolrad::g_engine->getPictureDisplayCache();
+			::Goldbox::Classic::g_engine->getPictureDisplayCache();
 
 		if (!spriteCache.isSpriteLoaded() && picCache.isActive()) {
 			// PICTURE opcode portrait/scene — replaces 3D view.
@@ -183,7 +183,7 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 		setPalette(::Goldbox::Gfx::GfxBackend::kPaletteView3D);
 		Gfx::FirstPersonRenderer::draw3dWorld(&s, wireDir,
 			(int)mapX, (int)mapY, *geo,
-			::Goldbox::Poolrad::g_engine->getWalldefSlotCache());
+			::Goldbox::Classic::g_engine->getWalldefSlotCache());
 
 		// Draw encounter sprite overlay if active.
 		if (spriteCache.isSpriteLoaded() && spriteCache.spritePic()) {
@@ -241,7 +241,7 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 
 	if (effectiveType > 1 && effectiveType < 5) {
 		setPalette(::Goldbox::Gfx::GfxBackend::kPaletteView3D);
-		::Goldbox::Poolrad::g_engine->drawOverland(s, effectiveType,
+		::Goldbox::Classic::g_engine->drawOverland(s, effectiveType,
 			snapshot.wildernessPos);
 	}
 }
@@ -264,5 +264,5 @@ void InGameMainScreenDialog::draw() {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

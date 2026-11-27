@@ -48,7 +48,7 @@
 #include "common/debug.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 // ---------------------------------------------------------------------------
@@ -234,7 +234,7 @@ CombatView::~CombatView() {
 }
 
 void CombatView::setup(const Combat::CombatParams &params) {
-    _bridge = Goldbox::Poolrad::getEffectHostBridge();
+    _bridge = Goldbox::Classic::getEffectHostBridge();
 
     g_engine->getPictureDisplayCache().clear();
 
@@ -1361,5 +1361,5 @@ void CombatView::animateRangedAttack(
 }
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

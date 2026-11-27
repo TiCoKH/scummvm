@@ -27,7 +27,7 @@
 #include "goldbox/data/rules/rules_types.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 /**
  * Post-combat settlement core (pure).
@@ -231,7 +231,7 @@ PostCombatResult settlePostCombat(const PostCombatInput &input,
 PostCombatInput buildNoCombatInput(const uint32 scriptedMoney[Goldbox::Data::VALUABLE_COUNT],
 		const Common::Array<PostCombatItem> &items, uint8 partySize);
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_POST_COMBAT_H

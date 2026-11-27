@@ -39,8 +39,8 @@
 #include "goldbox/combat/combat_turn.h"
 #include "goldbox/spells/spell_context.h"
 
-// Forward declarations — avoid pulling full headers into the Poolrad::Views
-// namespace where unqualified 'Data::' would resolve to Goldbox::Poolrad::Data.
+// Forward declarations — avoid pulling full headers into the Classic::Views
+// namespace where unqualified 'Data::' would resolve to Goldbox::Classic::Data.
 namespace Goldbox {
 namespace Data {
 class PlayerCharacter;
@@ -57,7 +57,7 @@ struct CombatViewDelegate;
 } // namespace Goldbox
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 /**
@@ -358,7 +358,7 @@ private:
 };
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_VIEWS_COMBAT_VIEW_H

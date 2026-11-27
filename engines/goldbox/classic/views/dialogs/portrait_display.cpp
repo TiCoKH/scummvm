@@ -24,7 +24,7 @@
 #include "goldbox/gfx/surface.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -108,5 +108,5 @@ void PortraitDisplay::render(Graphics::ManagedSurface *dst, int x, int y, uint32
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

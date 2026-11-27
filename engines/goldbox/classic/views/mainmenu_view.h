@@ -35,7 +35,7 @@
 #include "goldbox/classic/training_rules.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 class MainmenuView : public View {
@@ -90,7 +90,7 @@ private:
 };
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif

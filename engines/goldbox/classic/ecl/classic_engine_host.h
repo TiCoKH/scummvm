@@ -49,7 +49,7 @@ class EffectHostBridge;
 }
 }
 
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 class HorizontalMenu;
@@ -62,22 +62,22 @@ class PartySelector;
 Goldbox::Data::Effects::EffectHostBridge *getEffectHostBridge();
 
 /**
- * Pool of Radiance implementation of the ECL engine host interface.
+ * The ECL engine host of the first-generation games.
  *
- * Bridges ECL VM calls to Pool of Radiance engine systems:
+ * Bridges ECL VM calls to the engine systems:
  * - Text output   → Message box / Dialog
  * - Player input  → Dialog input fields
  * - Combat        → Combat engine / Dialog
  * - Menus         → Menu dialogs / View selection
  * - Pictures      → Picture display system
  * - Scripts       → ECL VM loader
- * - Wall sets     → Poolrad walldef + DaxTile cache
+ * - Wall sets     → walldef + DaxTile cache
  *
  * Inherits both EclEngineHost (full game-host contract) and SyscallHandler
  * (low-level VM dispatch contract) so a single instance can be wired directly
  * to EclVM::setSyscallHandler().
  */
-class PoolradEngineHostImpl : public ECL::EclSyscallImpl {
+class ClassicEngineHost : public ECL::EclSyscallImpl {
 public:
     struct WallSetRuntimeState {
         bool loaded = false;
@@ -90,8 +90,8 @@ public:
      * @param engine Reference to main GoldBox engine (must be ClassicEngine)
      * @param memory Reference to ECL virtual memory for reading/writing results
      */
-    PoolradEngineHostImpl(::Goldbox::Engine *engine, ECL::AddressSpace *memory);
-    ~PoolradEngineHostImpl() override;
+    ClassicEngineHost(::Goldbox::Engine *engine, ECL::AddressSpace *memory);
+    ~ClassicEngineHost() override;
 
     VmResult loadMonster(uint8 monsterId, uint8 count,
         uint8 graphicId) override;
@@ -409,7 +409,7 @@ private:
     uint8 _staticMapPayloadBlockId = 0xFF;
 };
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_ECL_CLASSIC_ENGINE_HOST_H

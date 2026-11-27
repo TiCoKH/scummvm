@@ -38,9 +38,6 @@
 namespace Goldbox {
 namespace Classic {
 
-// The views, the ECL host and the rules are still in namespace Poolrad.
-using namespace Poolrad;
-
 static const uint8 kCampfirePicId = 29;
 
 ClassicEngine *g_engine = nullptr;
@@ -71,11 +68,11 @@ bool ClassicEngine::initializeRuntimeSystems() {
 	_eclVm.reset(new ECL::EclVM(&profile().gameConfig()));
 	ECL::setPlainInlineStrings(getDaxManager().getFormat().plainInlineStrings());
 	// 2. Construct game host (needs a pointer into VM memory).
-	_eclHost.reset(new PoolradEngineHostImpl(this, &_eclVm->getMemory()));
+	_eclHost.reset(new ClassicEngineHost(this, &_eclVm->getMemory()));
 	// 3. Wire host as the VM's syscall dispatch target.
 	_eclVm->setSyscallHandler(_eclHost.get());
 	// 4. Runtime exchange bridge.
-	_runtimeExchange.reset(new PoolradRuntimeExchange(this));
+	_runtimeExchange.reset(new ClassicRuntimeExchange(this));
 
 	// Phase 2: write GAME_Init defaults so VM memory is valid for
 	// save/load even from the main menu (matches original behavior).
@@ -395,7 +392,7 @@ bool ClassicEngine::getDebugWallSetState(int slot,
 	if (!_eclHost || slot < 1 || slot > 3)
 		return false;
 
-	const PoolradEngineHostImpl::WallSetRuntimeState &hostState =
+	const ClassicEngineHost::WallSetRuntimeState &hostState =
 		_eclHost->wallSetState(slot);
 	state.loaded = hostState.loaded;
 	state.walldefBlockId = hostState.walldefBlockId;

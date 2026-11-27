@@ -29,7 +29,7 @@
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -388,5 +388,5 @@ void CombatAttackDialog::finish(bool committed, bool turnComplete,
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

@@ -39,13 +39,9 @@
 
 namespace Goldbox {
 
-namespace Poolrad {
-class PoolradRuntimeExchange;
-}
-
 namespace Classic {
 
-namespace Views = Poolrad::Views;
+class ClassicRuntimeExchange;
 
 struct DebugWallSetState {
 	bool loaded = false;
@@ -106,17 +102,17 @@ public:
 	 * REMOVE) to invoke the shared active-party removal ownership op
 	 * (removeLoadedCharacter). Returns nullptr before the runtime is set up.
 	 */
-	Poolrad::PoolradEngineHostImpl *getEclHost() { return _eclHost.get(); }
+	ClassicEngineHost *getEclHost() { return _eclHost.get(); }
 	bool captureRuntimeMapSnapshot(::Goldbox::RuntimeMapSnapshot &snapshot) const override;
 	ECL::EclVM *getEclVm() { return _eclVm.get(); }
 
 	/** The kind of place a script runs in (view3dFlag 0: no 3D view). */
-	virtual Poolrad::LocationKind classifyLocation(uint8 eclId,
+	virtual LocationKind classifyLocation(uint8 eclId,
 			uint8 view3dFlag) const = 0;
 
 	/** Authoritative location context (TYPE owner). */
-	const Poolrad::LocationContext &getLocationContext() const { return _location; }
-	void setLocationContext(const Poolrad::LocationContext &ctx) { _location = ctx; }
+	const LocationContext &getLocationContext() const { return _location; }
+	void setLocationContext(const LocationContext &ctx) { _location = ctx; }
 
 	/**
 	 * Save/restore the caller location across a service sub-loop so a
@@ -132,7 +128,7 @@ public:
 	 * context's kind. Used by the service-return path instead of
 	 * unconditionally choosing GS_DUNGEON_MAP.
 	 */
-	static GameState mapStateForLocation(const Poolrad::LocationContext &ctx);
+	static GameState mapStateForLocation(const LocationContext &ctx);
 	Data::DaxBlockGeo *getGeoBlockById(uint8 mapId);
 	Data::DaxBlockGeo *getActiveGeoBlock();
 	bool getActiveMapPosition(uint16 &x, uint16 &y, uint8 &dir) const;
@@ -258,10 +254,10 @@ public:
 	 * Host-owned PROGRAM service entry.
 	 *
 	 * The PROGRAM opcode (0x38) evaluates its id and the host
-	 * (PoolradEngineHostImpl::executeProgram) restores any temporary LOAD
+	 * (ClassicEngineHost::executeProgram) restores any temporary LOAD
 	 * CHARACTER selection, then routes here so the game-specific service runs
 	 * where the ECL VM / lifecycle signals (eclReady, suspended, shouldQuit)
-	 * live and ecl/ stays poolrad-free.
+	 * live and ecl/ stays game-free.
 	 *
 	 *   - PROGRAM 0  -> roster/training workflow, preserving the caller
 	 *                   LocationContext and restoring the interface on return.
@@ -312,8 +308,8 @@ protected:
 	};
 
 	Common::ScopedPtr<ECL::EclVM>              _eclVm;
-	Common::ScopedPtr<Poolrad::PoolradEngineHostImpl> _eclHost;
-	Common::ScopedPtr<Poolrad::PoolradRuntimeExchange> _runtimeExchange;
+	Common::ScopedPtr<ClassicEngineHost> _eclHost;
+	Common::ScopedPtr<ClassicRuntimeExchange> _runtimeExchange;
 	EclRuntimeFlags                            _eclFlags;
 	bool                                       _mapRuntimeNeedsInit = false;
 	bool                                       _mapRuntimeReady = false;
@@ -355,8 +351,8 @@ protected:
 	 * service EXIT returns to the caller's location instead of unconditionally
 	 * choosing GS_DUNGEON_MAP. _hasSavedCallerLocation guards the slot.
 	 */
-	Poolrad::LocationContext _location;
-	Poolrad::LocationContext _savedCallerLocation;
+	LocationContext _location;
+	LocationContext _savedCallerLocation;
 	bool            _hasSavedCallerLocation = false;
 
 	bool isMapRuntimeState(GameState state) const;
@@ -407,24 +403,12 @@ protected:
 	bool tick() override;
 
 private:
-	Poolrad::RestOperation _restOp;
+	RestOperation _restOp;
 };
 
 extern ClassicEngine *g_engine;
 
 } // namespace Classic
-
-// For the code that is still in namespace Poolrad.
-namespace Poolrad {
-using Classic::ClassicEngine;
-using Classic::DebugWallSetState;
-using Classic::MAX_CHARACTERS;
-using Classic::g_engine;
-
-namespace Data {
-typedef ::Goldbox::Data::DaxBlockGeo DaxBlockGeo;
-}
-} // namespace Poolrad
 
 } // namespace Goldbox
 

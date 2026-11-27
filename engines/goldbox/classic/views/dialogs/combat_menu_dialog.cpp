@@ -34,7 +34,7 @@
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -274,5 +274,5 @@ void CombatMenuDialog::postActionResult(Combat::CombatSession::PlayerAction acti
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

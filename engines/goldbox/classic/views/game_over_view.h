@@ -24,7 +24,7 @@
 #include "goldbox/classic/views/view.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 /** Terminal party-defeat screen; only global quit actions leave it. */
@@ -37,7 +37,7 @@ public:
 };
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif

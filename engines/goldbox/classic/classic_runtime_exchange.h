@@ -29,12 +29,12 @@ namespace Classic {
 class ClassicEngine;
 }
 
-namespace Poolrad {
+namespace Classic {
 
-class PoolradRuntimeExchange : public RuntimeExchange {
+class ClassicRuntimeExchange : public RuntimeExchange {
 public:
-	explicit PoolradRuntimeExchange(Classic::ClassicEngine *engine);
-	~PoolradRuntimeExchange() override;
+	explicit ClassicRuntimeExchange(Classic::ClassicEngine *engine);
+	~ClassicRuntimeExchange() override;
 
 	bool captureMapSnapshot(::Goldbox::RuntimeMapSnapshot &out) const override;
 	bool submitIntent(const Intent &intent) override;
@@ -43,7 +43,7 @@ private:
 	Classic::ClassicEngine *_engine;
 };
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_CLASSIC_RUNTIME_EXCHANGE_H

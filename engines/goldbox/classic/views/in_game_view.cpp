@@ -49,7 +49,7 @@
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 // -----------------------------------------------------------------------
@@ -1245,5 +1245,5 @@ bool InGameView::isShopActive() const {
 }
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

@@ -43,7 +43,7 @@ void EclSyscallImpl::printText(const Common::String &text, bool clearBox) {
 
 int16 EclSyscallImpl::inputNumber(uint8 maxDigits) {
     (void)maxDigits;
-    // Generic (non-Poolrad) fallback only. PoolradEngineHostImpl
+    // Generic (non-Poolrad) fallback only. ClassicEngineHost
     // overrides this and drives the real HorizontalInput dialog through the
     // async path, so the live game never reaches this stub. Kept as a
     // deterministic default for hosts with no input UI.
@@ -72,7 +72,7 @@ int16 EclSyscallImpl::verticalMenu(const Common::String &message,
         const Common::Array<Common::String> &options) {
     (void)message;
     (void)options;
-    // Generic (non-Poolrad) fallback only. PoolradEngineHostImpl
+    // Generic (non-Poolrad) fallback only. ClassicEngineHost
     // overrides this and drives the real VerticalMenu dialog through the async
     // path. -1 is an explicit "no selection" for hosts with no menu UI.
     return -1;

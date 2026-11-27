@@ -36,7 +36,7 @@
 #include "common/util.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -670,5 +670,5 @@ void CombatViewportDialog::showDying(::Goldbox::Data::PlayerCharacter *ch) {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

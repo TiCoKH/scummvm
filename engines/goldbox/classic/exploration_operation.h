@@ -25,7 +25,7 @@
 #include "common/scummsys.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 /**
  * Resumable exploration command operation.
@@ -306,7 +306,7 @@ private:
 	bool _lookBegun;
 };
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_EXPLORATION_OPERATION_H

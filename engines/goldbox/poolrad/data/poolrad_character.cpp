@@ -36,6 +36,8 @@
 
 namespace Goldbox {
 namespace Poolrad {
+
+using namespace Classic;
 namespace Data {
 
 // Out-of-class definition required for the odr-used constexpr array before C++17.
@@ -80,7 +82,7 @@ void callItemReadyEffect(PoolradCharacter *character,
 	effect.power = item->effect2;
 	effect.immediate = 0;
 
-	EffectHostBridge *bridge = Goldbox::Poolrad::getEffectHostBridge();
+	EffectHostBridge *bridge = Goldbox::Classic::getEffectHostBridge();
 	Goldbox::Data::DamageSystem damageSystem(bridge);
 	handler->apply(EffectCall(equipping ? EFF_ADD : EFF_REMOVE, effect,
 		*character, nullptr, bridge, &damageSystem, handler, item));
@@ -118,7 +120,7 @@ void PoolradCharacter::removeUnconsciousEffect() {
 	if (!g_effectHandler)
 		return;
 	g_effectHandler->wakeUnconscious(*this, nullptr,
-		Goldbox::Poolrad::getEffectHostBridge());
+		Goldbox::Classic::getEffectHostBridge());
 }
 
 void PoolradCharacter::initialize() {

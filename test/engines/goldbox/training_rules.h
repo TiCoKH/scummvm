@@ -7,7 +7,7 @@
 #include "goldbox/classic/training_rules.h"
 
 using namespace Goldbox::Data;
-using Goldbox::Poolrad::TrainingRules;
+using Goldbox::Classic::TrainingRules;
 using Goldbox::Poolrad::Data::PoolradCharacter;
 
 namespace {
