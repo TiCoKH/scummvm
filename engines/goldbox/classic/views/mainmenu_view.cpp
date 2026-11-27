@@ -26,18 +26,6 @@
 #include "goldbox/classic/training_rules.h"
 #include "goldbox/classic/views/mainmenu_view.h"
 
-#define CREATE 0
-#define DROP   1
-#define MODIFY 2
-#define TRAIN  3
-#define VIEW   4
-#define ADD    5
-#define REMOVE 6
-#define LOAD   7
-#define SAVE   8
-#define BEGIN  9
-#define EXIT  10
-
 namespace Goldbox {
 namespace Classic {
 namespace Views {
@@ -72,8 +60,8 @@ MainmenuView::MainmenuView() : View("Mainmenu") {
         menuOptions.push_back(description);
     }
     _menuItemList.generateMenuItems(menuOptions, true);
-    _menuItemList.activate(CREATE);
-    _menuItemList.activate(EXIT);
+    setCommandActive(kPartyCreate, true);
+    setCommandActive(kPartyExit, true);
 
     _partyList = new Dialogs::PartyList();
     _partyList->deactivate();
@@ -206,11 +194,11 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
 
     switch (msg.keycode) {
         case Common::KEYCODE_c:
-            if (_menuItemList.isActive(CREATE))
+            if (isCommandActive(kPartyCreate))
                 replaceView("CreatCharacter");
             break;
         case Common::KEYCODE_d:
-            if (_menuItemList.isActive(DROP)) {
+            if (isCommandActive(kPartyDrop)) {
                 // DROP: distinct roster workflow. Routes through the shared
                 // active-party removal ownership op, which updates
                 // selection + counts atomically. The disk-character
@@ -227,23 +215,23 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
             }
             break;
         case Common::KEYCODE_m:
-            if (_menuItemList.isActive(MODIFY))
+            if (isCommandActive(kPartyModify))
                 addView("ModifyCharacter");
             break;
         case Common::KEYCODE_t:
-            if (_menuItemList.isActive(TRAIN))
+            if (isCommandActive(kPartyTrain))
                 startTraining();
             break;
         case Common::KEYCODE_v:
-            if (_menuItemList.isActive(VIEW))
+            if (isCommandActive(kPartyView))
                 addView("ViewCharacter");
             break;
         case Common::KEYCODE_a:
-            if (_menuItemList.isActive(ADD))
+            if (isCommandActive(kPartyAdd))
                 replaceView("AddCharacter");
             break;
         case Common::KEYCODE_r:
-            if (_menuItemList.isActive(REMOVE)) {
+            if (isCommandActive(kPartyRemove)) {
                 // REMOVE: distinct roster workflow. Routes through the same
                 // shared active-party removal ownership op. The disk-character
                 // distinction vs DROP is OPEN (see training_rules.cpp).
@@ -257,7 +245,7 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
             }
             break;
         case Common::KEYCODE_l:
-            if (_menuItemList.isActive(LOAD) && _loadSaveDialog) {
+            if (isCommandActive(kPartyLoad) && _loadSaveDialog) {
                 _state = MM_STATE_NORMAL;
                 _loadSaveDialog->setMode(Dialogs::LoadSaveDialog::kModeLoad);
                 setActiveSubView(_loadSaveDialog);
@@ -265,7 +253,7 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
             }
             break;
         case Common::KEYCODE_s:
-            if (_menuItemList.isActive(SAVE) && _loadSaveDialog) {
+            if (isCommandActive(kPartySave) && _loadSaveDialog) {
                 _state = MM_STATE_NORMAL;
                 _loadSaveDialog->setMode(Dialogs::LoadSaveDialog::kModeSave);
                 setActiveSubView(_loadSaveDialog);
@@ -273,10 +261,10 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
             }
             break;
         case Common::KEYCODE_b:
-            if (_menuItemList.isActive(BEGIN) && _scriptService) {
+            if (isCommandActive(kPartyBegin) && _scriptService) {
                 _scriptService = false;
                 Classic::g_engine->closePartyMenuService();
-            } else if (_menuItemList.isActive(BEGIN)) {
+            } else if (isCommandActive(kPartyBegin)) {
                 // Original: SetView3DColors before GB_EngineMain; DOS
                 // (sky 0xB, skyline 0, horizon 7, floor 6), Amiga (11, 4, 14, 5).
                 const uint8 *start = Classic::g_engine->getGfx().artColors()
@@ -288,7 +276,7 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
             }
             break;
         case Common::KEYCODE_e:
-            if (_menuItemList.isActive(EXIT) && _exitConfirmDialog) {
+            if (isCommandActive(kPartyExit) && _exitConfirmDialog) {
                 _state = MM_STATE_EXIT_CONFIRM;
                 setActiveSubView(_exitConfirmDialog);
                 redraw();
@@ -421,7 +409,7 @@ void MainmenuView::drawMenu() {
     s.clearBox(1, 12, 28, 22, 0);
 
     int line_off = 0;
-    for (int i = 0; i < 11; i++) {
+    for (uint i = 0; i < _menuItemList.items.size(); i++) {
         if (_menuItemList.items[i].active) {
             const MenuItem &item = _menuItemList.items[i];
             s.writeCharC(2, 12 + line_off, 15, item.shortcut);
@@ -434,38 +422,51 @@ void MainmenuView::drawMenu() {
     }
 }
 
+int MainmenuView::commandIndex(PartyCommand command) const {
+    for (uint i = 0; i < _menuItemList.items.size(); ++i) {
+        if (_menuItemList.items[i].shortcut == command)
+            return (int)i;
+    }
+    return -1;
+}
+
+bool MainmenuView::isCommandActive(PartyCommand command) const {
+    const int index = commandIndex(command);
+    return index >= 0 && _menuItemList.items[index].active;
+}
+
+void MainmenuView::setCommandActive(PartyCommand command, bool active) {
+    const int index = commandIndex(command);
+    if (index >= 0)
+        _menuItemList.items[index].active = active;
+}
+
 void MainmenuView::updateMenuState() {
     int partySize = _party ? _party->size() : 0;
 
     if (partySize > 0) {
-        _menuItemList.activate(DROP);
-        _menuItemList.activate(MODIFY);
+        setCommandActive(kPartyDrop, true);
+        setCommandActive(kPartyModify, true);
         // Only where a hall script offers training.
-        if (Classic::g_engine && Classic::g_engine->trainingHallClasses() != 0)
-            _menuItemList.activate(TRAIN);
-        else
-            _menuItemList.deactivate(TRAIN);
-        _menuItemList.activate(VIEW);
-        _menuItemList.activate(REMOVE);
-        _menuItemList.deactivate(LOAD);
-        _menuItemList.activate(SAVE);
-        _menuItemList.activate(BEGIN);
+        setCommandActive(kPartyTrain, Classic::g_engine
+            && Classic::g_engine->trainingHallClasses() != 0);
+        setCommandActive(kPartyView, true);
+        setCommandActive(kPartyRemove, true);
+        setCommandActive(kPartyLoad, false);
+        setCommandActive(kPartySave, true);
+        setCommandActive(kPartyBegin, true);
     } else {
-        _menuItemList.deactivate(DROP);
-        _menuItemList.deactivate(MODIFY);
-        _menuItemList.deactivate(TRAIN);
-        _menuItemList.deactivate(VIEW);
-        _menuItemList.deactivate(REMOVE);
-        _menuItemList.activate(LOAD);
-        _menuItemList.deactivate(SAVE);
-        _menuItemList.deactivate(BEGIN);
+        setCommandActive(kPartyDrop, false);
+        setCommandActive(kPartyModify, false);
+        setCommandActive(kPartyTrain, false);
+        setCommandActive(kPartyView, false);
+        setCommandActive(kPartyRemove, false);
+        setCommandActive(kPartyLoad, true);
+        setCommandActive(kPartySave, false);
+        setCommandActive(kPartyBegin, false);
     }
 
-    if (partySize >= 6) {
-        _menuItemList.deactivate(ADD);
-    } else {
-        _menuItemList.activate(ADD);
-    }
+    setCommandActive(kPartyAdd, partySize < MAX_PC_IN_PARTY);
 }
 
 void MainmenuView::drawPrompt() {

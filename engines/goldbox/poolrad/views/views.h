@@ -27,20 +27,13 @@
 #include "goldbox/poolrad/views/codewheel_view.h"
 #include "goldbox/poolrad/views/amiga/amiga_intro_view.h"
 #include "goldbox/engine.h"
-#include "goldbox/classic/views/mainmenu_view.h"
-#include "goldbox/classic/views/create_character_view.h"
-#include "goldbox/classic/views/add_character_view.h"
-#include "goldbox/classic/views/view_character_view.h"
-#include "goldbox/classic/views/modify_character_view.h"
-#include "goldbox/classic/views/in_game_view.h"
-#include "goldbox/classic/views/combat_view.h"
-#include "goldbox/classic/views/game_over_view.h"
 #include "goldbox/poolrad/views/win_game_view.h"
 
 namespace Goldbox {
-namespace Poolrad{
+namespace Poolrad {
 namespace Views {
 
+/** Pool of Radiance's own views; the shared ones are Classic::Views::SharedViews. */
 struct Views {
 	Views() {
 		// The Amiga version only: its intro program.
@@ -55,14 +48,6 @@ struct Views {
 	AmigaIntroView *_amigaIntro = nullptr;
 	CreditsView _credits;
 	CodewheelView _codewheel;
-	Classic::Views::MainmenuView _mainmenu;
-	Classic::Views::CreateCharacterView _createcharacter;
-	Classic::Views::AddCharacterView _addcharacter;
-	Classic::Views::ViewCharacterView _viewcharacter;
-	Classic::Views::ModifyCharacterView _modifycharacter;
-	Classic::Views::InGameView _ingame;
-	Classic::Views::CombatView _combat;
-	Classic::Views::GameOverView _gameOver;
 	WinGameView _winGame;
 };
 

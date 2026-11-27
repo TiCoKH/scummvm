@@ -31,7 +31,7 @@
 #include "goldbox/classic/classic_runtime_exchange.h"
 #include "goldbox/classic/program_services.h"
 #include "goldbox/classic/spell_preparation.h"
-#include "goldbox/classic/views/mainmenu_view.h"
+#include "goldbox/classic/views/shared_views.h"
 #include "goldbox/runtime/runtime_time.h"
 #include "goldbox/spells/spell_casting.h"
 
@@ -49,6 +49,7 @@ ClassicEngine::ClassicEngine(OSystem *syst, const GoldboxGameDescription *gameDe
 
 ClassicEngine::~ClassicEngine() {
 	g_engine = nullptr;
+	delete _sharedViews;
 	delete _iconManager;
 	_iconManager = nullptr;
 }
@@ -61,6 +62,7 @@ bool ClassicEngine::initializeRuntimeSystems() {
 
 	// Setup game views
 	createViews();
+	_sharedViews = new Views::SharedViews();
 	addView("Title");
 
 	// Phase 1: initialise ECL VM runtime
