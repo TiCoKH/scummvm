@@ -317,10 +317,12 @@ void Surface::drawFrameTiles(int startX, int startY, int endX, int endY,
 	//   x_pos_00 = end_x   + 1
 	//   y_pos_00 = end_y   + 1
 
-	// A platform may draw the standard frame with its own artwork.
+	// A game or a platform may draw the standard frame its own way.
 	if (cornerTileId == kFrameCornerTile && sideTileId == kFrameSideTile
 			&& edgeTileId == kFrameEdgeTile
-			&& g_engine->getGfx().drawFrame(*this, startX, startY, endX, endY))
+			&& (g_engine->drawGameFrame(*this, startX, startY, endX, endY,
+					bgColor, tpColorIndex)
+				|| g_engine->getGfx().drawFrame(*this, startX, startY, endX, endY)))
 		return;
 
 	const int x0 = startX - 1;  // x_pos

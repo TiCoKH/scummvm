@@ -51,7 +51,7 @@ public:
         return g_engine->rollDice(number, sides);
     }
 
-    // UI text from global_strings.yml; warns and returns empty for a missing key.
+    // UI text from the game's strings file; warns and returns empty for a missing key.
     static Common::String getString(const Common::String &key) {
         return g_engine->getString(key);
     }

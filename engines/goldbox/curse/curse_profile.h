@@ -23,29 +23,26 @@
 #define GOLDBOX_CURSE_CURSE_PROFILE_H
 
 #include "goldbox/game_profile.h"
+#include "goldbox/curse/ecl/curse_game_config.h"
 
 namespace Goldbox {
 namespace Curse {
 
-class CurseRulesProvider;
-
 /**
- * What the shared code asks of Curse. So far it has the rules; the ECL
- * configuration, character, terrain, effects and texts follow.
+ * What the shared code asks of Curse. Characters and combat terrain are not
+ * there yet; the party menu keeps the commands that need them greyed out.
  */
 class CurseProfile : public GameProfile {
 public:
-	explicit CurseProfile(CurseRulesProvider &rules) : _rules(rules) {}
-
-	ECL::GameConfig &gameConfig() override;
+	ECL::GameConfig &gameConfig() override { return _gameConfig; }
 	Data::ADnDCharacter *createCharacter() const override;
 	Data::Rules::RulesProvider &rules() const override;
 	const Combat::TilePropertyProvider &tileProperties() const override;
 	Data::Effects::EffectHandlerBase *createEffectHandler() const override;
-	const char *stringsFile() const override;
+	const char *stringsFile() const override { return "curse_global_strings.yml"; }
 
 private:
-	CurseRulesProvider &_rules;
+	CurseGameConfig _gameConfig;
 };
 
 } // namespace Curse

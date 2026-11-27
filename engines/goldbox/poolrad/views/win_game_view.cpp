@@ -38,7 +38,7 @@ using namespace Classic::Views;
 
 namespace {
 
-// The ending's lines (global_strings.yml ending.1 .. ending.13), three pages
+// The ending's lines (poolrad_global_strings.yml ending.1 .. ending.13), three pages
 // of 3, 6 and 4 lines.
 const uint kEndTextPageLines[] = { 3, 6, 4 };
 const uint kEndTextLines = 13;

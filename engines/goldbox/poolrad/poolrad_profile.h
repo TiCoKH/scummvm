@@ -36,7 +36,7 @@ public:
 	Goldbox::Data::Rules::RulesProvider &rules() const override;
 	const Combat::TilePropertyProvider &tileProperties() const override;
 	Goldbox::Data::Effects::EffectHandlerBase *createEffectHandler() const override;
-	const char *stringsFile() const override { return "global_strings.yml"; }
+	const char *stringsFile() const override { return "poolrad_global_strings.yml"; }
 
 private:
 	PoolradGameConfig _gameConfig;
