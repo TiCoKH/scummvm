@@ -25,7 +25,7 @@
 #include "common/scummsys.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 /**
  * PROGRAM services, duels and victory flow.
@@ -40,7 +40,7 @@ namespace Poolrad {
  * The live wiring (runRest / camp ONREST->ONRESTINTR, the WinGame ending
  * presentation, the CharFightsAlone temporary roster + mirror stat copy,
  * saveCallerLocation/restoreCallerLocation) stays in
- * PoolradEngineHostImpl / ClassicEngine; this module only decides WHAT the
+ * ClassicEngineHost / ClassicEngine; this module only decides WHAT the
  * live code should do at each seam, never HOW the UI renders it.
  */
 
@@ -142,7 +142,7 @@ struct ServiceWaitDecision {
  */
 ServiceWaitDecision decideServiceWait(const ServiceWaitSignals &signals);
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_PROGRAM_SERVICES_H

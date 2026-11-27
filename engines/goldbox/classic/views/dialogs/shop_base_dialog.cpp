@@ -34,7 +34,7 @@
 #include "goldbox/events.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -637,7 +637,7 @@ void ShopBaseDialog::debugShopMoney(const char *phase) const {
         debugShopCoins(getName(), phase, "character",
             character->valuableItems);
     } else {
-        debug(1, "[Shop:%s] %s: no Poolrad character selected",
+        debug(1, "[Shop:%s] %s: no character selected",
             getName().c_str(), phase);
     }
     debugShopCoins(getName(), phase, "pool",
@@ -1050,5 +1050,5 @@ void ShopBaseDialog::handleKeepSellResult(const MenuResultMessage &result) {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

@@ -35,20 +35,20 @@
 #include "common/debug.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
 static bool readRuntimeDoorPos(int &x, int &y, uint8 &wireDir) {
-    if (!Poolrad::g_engine)
+    if (!Classic::g_engine)
         return false;
 
-    const ECL::AddressSpace *mem = Poolrad::g_engine->getEclMemory();
+    const ECL::AddressSpace *mem = Classic::g_engine->getEclMemory();
     if (!mem)
         return false;
 
     const Goldbox::VmGlobalLayout &globalLayout =
-        Poolrad::g_engine->profile().gameConfig().getVmGlobalLayout();
+        Classic::g_engine->profile().gameConfig().getVmGlobalLayout();
     const uint16 xAddr = globalLayout.field(kVmGlobalFieldDungeonX).vmAddr;
     const uint16 yAddr = globalLayout.field(kVmGlobalFieldDungeonY).vmAddr;
     const uint16 dirAddr = globalLayout.field(kVmGlobalFieldDungeonDir).vmAddr;
@@ -492,5 +492,5 @@ void DoorDialog::postResult(bool opened) {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

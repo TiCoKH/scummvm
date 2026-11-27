@@ -25,7 +25,7 @@
 #include "goldbox/classic/views/dialogs/horizontal_menu.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -168,5 +168,5 @@ void HorizontalYesNo::drawText() {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

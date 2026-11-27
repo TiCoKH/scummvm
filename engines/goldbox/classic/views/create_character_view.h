@@ -34,7 +34,7 @@
 #include "goldbox/classic/views/dialogs/set_icon.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 // Character creation stages
@@ -133,7 +133,7 @@ private:
 };
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif

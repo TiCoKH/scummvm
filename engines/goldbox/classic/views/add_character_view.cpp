@@ -32,7 +32,7 @@
 #include "goldbox/classic/classic_engine.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 namespace {
@@ -159,7 +159,7 @@ void AddCharacterView::loadCharacter(int selectedIndex) {
 
     Common::String errorMessage;
     Goldbox::Data::ADnDCharacter *character =
-        Poolrad::g_engine->loadRosterCharacter(savePath, baseFilename,
+        Classic::g_engine->loadRosterCharacter(savePath, baseFilename,
             errorMessage);
     if (!character) {
         warning("Cannot add %s: %s", characterName.c_str(), errorMessage.c_str());
@@ -167,7 +167,7 @@ void AddCharacterView::loadCharacter(int selectedIndex) {
         return;
     }
 
-    Poolrad::g_engine->addPartyMember(character);
+    Classic::g_engine->addPartyMember(character);
 
     // Mark as loaded
     _rosterList->items[selectedIndex].text = "* " + characterName;
@@ -195,7 +195,7 @@ void AddCharacterView::loadRosterList() {
     }
 
     const Common::String listName =
-        Poolrad::g_engine->rosterListFile();
+        Classic::g_engine->rosterListFile();
     Common::Path charListPath = _characterDataPath / listName;
     Common::File charListFile;
     if (!charListFile.open(Common::FSNode(charListPath))) {
@@ -228,5 +228,5 @@ void AddCharacterView::loadRosterList() {
 }
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

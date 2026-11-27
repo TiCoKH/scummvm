@@ -22,7 +22,7 @@
 #include "goldbox/classic/exploration_operation.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 ExplorationOperation::ExplorationOperation()
 	: _command(CMD_NONE),
@@ -345,5 +345,5 @@ bool ExplorationOperation::runLook(Environment &env) {
 	return false;
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

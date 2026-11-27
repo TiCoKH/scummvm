@@ -41,7 +41,7 @@ const char *viewAfterCredits();
  */
 const char *viewAfterCodewheel();
 
-class CreditsView : public View {
+class CreditsView : public Classic::Views::View {
 private:
 
 public:

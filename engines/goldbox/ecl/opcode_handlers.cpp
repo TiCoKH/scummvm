@@ -1445,7 +1445,7 @@ static int handle_0x29_ENCOUNTER_MENU(EclVM &vm, AddressSpace &mem,
     const uint8 fleeMon       = static_cast<uint8>(vm.readVar(14));
 
     // Pack the decoded request into an owned byte array for the host, using a
-    // fixed, documented layout. The host (PoolradEngineHostImpl::encounterMenu)
+    // fixed, documented layout. The host (ClassicEngineHost::encounterMenu)
     // reconstructs the owned EncounterOperation from this, so the ECL layer
     // never passes a pointer into decoder scratch and never depends on poolrad.
     //

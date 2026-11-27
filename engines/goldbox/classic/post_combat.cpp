@@ -22,7 +22,7 @@
 #include "goldbox/classic/post_combat.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 // Monetary XP multipliers, ported verbatim from DetermineLootExp
 // (postcbt.pas:72-78): copper/200, silver/20, electrum/2, gold x1,
@@ -446,5 +446,5 @@ PostCombatInput buildNoCombatInput(const uint32 scriptedMoney[Goldbox::Data::VAL
 	return input;
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

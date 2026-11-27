@@ -30,7 +30,7 @@
 #include "goldbox/classic/views/dialogs/spells_menu.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 namespace Dialogs {
@@ -87,7 +87,7 @@ protected:
 };
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif

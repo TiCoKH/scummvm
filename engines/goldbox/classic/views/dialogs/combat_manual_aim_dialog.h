@@ -32,7 +32,7 @@ namespace Combat {
 class CombatSession;
 } // namespace Combat
 
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -78,7 +78,7 @@ private:
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_VIEWS_DIALOGS_COMBAT_MANUAL_AIM_DIALOG_H

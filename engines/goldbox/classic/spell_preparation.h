@@ -36,7 +36,7 @@ namespace Data {
 class ADnDCharacter;
 }
 
-namespace Poolrad {
+namespace Classic {
 
 /**
  * Engine-light core for the camp spell-preparation flow.
@@ -218,7 +218,7 @@ private:
     Goldbox::Data::ADnDCharacter *_character;
 };
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_SPELL_PREPARATION_H

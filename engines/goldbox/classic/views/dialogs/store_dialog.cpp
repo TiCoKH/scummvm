@@ -30,7 +30,7 @@
 #include "goldbox/events.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -201,7 +201,7 @@ void StoreDialog::attemptBuy() {
     Goldbox::Data::ADnDCharacter *ch =
         dynamic_cast<Goldbox::Data::ADnDCharacter *>(base);
     if (!ch) {
-        warning("StoreDialog: no Poolrad character selected for purchase");
+        warning("StoreDialog: no character selected for purchase");
         showMessage(VmInterface::getString("store.nochar"));
         return;
     }
@@ -338,5 +338,5 @@ void StoreDialog::draw() {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

@@ -25,7 +25,7 @@
 #include "goldbox/classic/views/dialogs/dialog.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -104,7 +104,7 @@ public:
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
 
 #endif // GOLDBOX_CLASSIC_VIEWS_DIALOGS_PROMPT_MESSAGE_H

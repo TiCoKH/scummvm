@@ -37,7 +37,7 @@
 #include "goldbox/events.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -645,7 +645,7 @@ void TempleDialog::applyRemoveCurse(ADnDCharacter *ch) {
     // memorized spells.
     //
     // The EffectSystem is constructed the SAME way removeRawEffectInstance
-    // builds it (g_effectHandler + the Poolrad host bridge), so the removal of
+    // builds it (g_effectHandler + the host bridge), so the removal of
     // raw 36 runs the original on-remove behavior through the shared path.
     //
     // OPEN (trace-gated): a service-origin cast ideally reuses the engine's
@@ -656,7 +656,7 @@ void TempleDialog::applyRemoveCurse(ADnDCharacter *ch) {
     // lookup the player cast path uses. The rule semantics above are unchanged.
     Goldbox::Data::Effects::EffectSystem effectSystem(
         Goldbox::Data::Effects::g_effectHandler,
-        Goldbox::Poolrad::getEffectHostBridge());
+        Goldbox::Classic::getEffectHostBridge());
 
     Goldbox::Spells::SpellContext ctx;
     ctx.caster = ch;
@@ -689,7 +689,7 @@ void TempleDialog::applyRemoveCurse(ADnDCharacter *ch) {
 bool TempleDialog::removeRawEffectInstance(ADnDCharacter *ch, uint8 rawId) {
     Goldbox::Data::Effects::EffectSystem effectSystem(
         Goldbox::Data::Effects::g_effectHandler,
-        Goldbox::Poolrad::getEffectHostBridge());
+        Goldbox::Classic::getEffectHostBridge());
     return effectSystem.removeEffectById(*ch, ch->effects, rawId);
 }
 
@@ -824,5 +824,5 @@ void TempleDialog::draw() {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

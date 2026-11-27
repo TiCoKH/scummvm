@@ -57,7 +57,7 @@ class PoolradCharacter;
  *   2. party            count, selection index, per character its record,
  *                       items and effects (version 2 on; version 1 has the
  *                       record only)
- *   3. LocationContext  kind/region/ids/coords/dir/indoorRender (explicit; the
+ *   3. Classic::LocationContext  kind/region/ids/coords/dir/indoorRender (explicit; the
  *                       kind has no VM field so it cannot be rebuilt from VM
  *                       memory alone)
  *   4. VM memory image  AddressSpace::MEMORY_SIZE bytes (world/quest flags,
@@ -153,7 +153,7 @@ struct LoadedState {
 	uint16 selectionIndex;
 
 	// Section 3: location context (plain data).
-	LocationContext location;
+	Classic::LocationContext location;
 
 	// Section 4: VM memory image. Owned heap buffer; NOT written to live memory
 	// until commit(). @c vmImageLength is the length read from the stream so
@@ -209,7 +209,7 @@ Common::Error validate(const LoadedState &in, const PoolradEngine &engine);
  * @p engine. ONLY call after readInto() and validate() both succeed. Frees the
  * old party, moves the parsed characters in (transferring ownership, so @p in
  * no longer frees them), applies the selection by index, writes the validated
- * VM image, sets the LocationContext and RNG seed, then restores the map
+ * VM image, sets the Classic::LocationContext and RNG seed, then restores the map
  * resources and calls PoolradEngine::rebuildAfterLoad() so derived/view/cache
  * state (ECL/GEO/viewport) is rebuilt even when the game state is unchanged.
  */

@@ -28,7 +28,13 @@
 
 namespace Goldbox {
 namespace Poolrad {
+
+using namespace Classic;
+using Classic::g_engine;
+
 namespace Views {
+
+using namespace Classic::Views;
 
 namespace {
 

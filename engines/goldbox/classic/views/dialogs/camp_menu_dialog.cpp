@@ -40,7 +40,7 @@
 #include "common/system.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 namespace Dialogs {
 
@@ -151,9 +151,9 @@ void CampMenuDialog::activate() {
     _frameIntervalMs = static_cast<uint16>(VmInterface::getGameSpeed()) * 500;
 
     // Start animation timer - store interval, animation ticks in draw().
-    if (Poolrad::g_engine) {
+    if (Classic::g_engine) {
         ::Goldbox::Gfx::PictureDisplayCache &picCache =
-            Poolrad::g_engine->getPictureDisplayCache();
+            Classic::g_engine->getPictureDisplayCache();
         picCache.setAnimInterval(_frameIntervalMs);
         debug(2, "CampMenuDialog::activate: isAnimated=%d headFrameCount=%d interval=%u",
             (int)picCache.isAnimated(), picCache.headFrameCount(),
@@ -210,8 +210,8 @@ void CampMenuDialog::deactivate() {
     _campfireFrames.clear();
 
     // Clear the picture cache when leaving camp and signal viewport redraw.
-    if (Poolrad::g_engine) {
-        Poolrad::g_engine->getPictureDisplayCache().clear();
+    if (Classic::g_engine) {
+        Classic::g_engine->getPictureDisplayCache().clear();
         if (g_events) {
             g_events->postEclStateMessage(EclVmMessage::ST_SKYBOX_DIRTY, 1,
                 EclVmMessage::VT_UINT8);
@@ -635,8 +635,8 @@ void CampMenuDialog::openOrderMenu() {
 
 // Camp.CampAlterMenu 'P': toggle monster pictures and portraits.
 void CampMenuDialog::openPicsMenu() {
-    const bool monsters = Poolrad::g_engine && Poolrad::g_engine->monsterPicsOn();
-    const bool portraits = Poolrad::g_engine && Poolrad::g_engine->portraitsOn();
+    const bool monsters = Classic::g_engine && Classic::g_engine->monsterPicsOn();
+    const bool portraits = Classic::g_engine && Classic::g_engine->portraitsOn();
     Common::Array<Common::String> labels;
     labels.push_back(VmInterface::getString(monsters ? "camp.monsterson" : "camp.monstersoff"));
     labels.push_back(VmInterface::getString(portraits ? "camp.portraitson" : "camp.portraitsoff"));
@@ -692,10 +692,10 @@ void CampMenuDialog::handleSubMenuKey(char key) {
         break;
 
     case CAMP_PICS:
-        if (key == 'M' && Poolrad::g_engine)
-            Poolrad::g_engine->setMonsterPics(!Poolrad::g_engine->monsterPicsOn());
-        else if (key == 'P' && Poolrad::g_engine)
-            Poolrad::g_engine->setPortraitsOn(!Poolrad::g_engine->portraitsOn());
+        if (key == 'M' && Classic::g_engine)
+            Classic::g_engine->setMonsterPics(!Classic::g_engine->monsterPicsOn());
+        else if (key == 'P' && Classic::g_engine)
+            Classic::g_engine->setPortraitsOn(!Classic::g_engine->portraitsOn());
 
         if (key == 'E' || key == 27)
             openAlterMenu();
@@ -710,8 +710,8 @@ void CampMenuDialog::handleSubMenuKey(char key) {
 
 void CampMenuDialog::handleOrderMoveKey(bool up) {
     Goldbox::Data::PlayerCharacter *ch = selectedCharacter();
-    PoolradEngineHostImpl *host =
-        Poolrad::g_engine ? Poolrad::g_engine->getEclHost() : nullptr;
+    ClassicEngineHost *host =
+        Classic::g_engine ? Classic::g_engine->getEclHost() : nullptr;
     if (ch && host)
         host->moveCharacterInParty(ch, up);
     redraw();
@@ -780,8 +780,8 @@ void CampMenuDialog::handleYesNo(bool yes) {
 
     switch (stage) {
     case CAMP_QUIT_CONFIRM:
-        if (yes && Poolrad::g_engine) {
-            Poolrad::g_engine->quitGame();
+        if (yes && Classic::g_engine) {
+            Classic::g_engine->quitGame();
             return;
         }
         returnToCampMenu();
@@ -793,8 +793,8 @@ void CampMenuDialog::handleYesNo(bool yes) {
             if (ch)
                 RosterActions::removeSelectedFromParty(ch,
                     RosterActions::ACTION_DROP);
-            if (Poolrad::g_engine)
-                Poolrad::g_engine->quitGame();
+            if (Classic::g_engine)
+                Classic::g_engine->quitGame();
             return;
         }
         openAlterMenu();
@@ -845,5 +845,5 @@ Goldbox::Data::PlayerCharacter *CampMenuDialog::selectedCharacter() const {
 
 } // namespace Dialogs
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

@@ -34,7 +34,7 @@ namespace ECL {
  *
  * This header introduces the typed, keyed pending-operation model that
  * generalizes the per-kind async booleans currently kept on
- * PoolradEngineHostImpl (_asyncMenuPending, _asyncShopPending,
+ * ClassicEngineHost (_asyncMenuPending, _asyncShopPending,
  * _asyncCombatPending, _asyncDelayPending, _asyncPrintPending) and the
  * hasPendingAsync()/isPendingAsyncReady()/finalizePendingAsync() hooks.
  *
@@ -169,7 +169,7 @@ struct Completion {
  * Host-owned stack of PendingOperation frames.
  *
  * Backed by a Common::Array used as a LIFO stack and OWNED by the host
- * (PoolradEngineHostImpl member) — never a global and with no runtime global
+ * (ClassicEngineHost member) — never a global and with no runtime global
  * constructor. A nested dialog pushes a child frame and may yield while the
  * parent stays at its phase.
  *

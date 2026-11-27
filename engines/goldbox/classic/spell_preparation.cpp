@@ -27,7 +27,7 @@
 #include "goldbox/data/rules/rules.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 
 using Goldbox::Data::Spells::Spells;
 using Goldbox::Data::Spells::SpellClass;
@@ -610,5 +610,5 @@ bool SpellPreparation::hasPendingWork() const {
     return false;
 }
 
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox

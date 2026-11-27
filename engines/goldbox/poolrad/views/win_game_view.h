@@ -38,7 +38,7 @@ namespace Views {
  * (global_strings.yml "ending") in the text box, the FINAL pictures in the view box and their animations, timed by the
  * game speed. It plays out without keys; the script then resumes.
  */
-class WinGameView : public View {
+class WinGameView : public Classic::Views::View {
 public:
 	WinGameView();
 

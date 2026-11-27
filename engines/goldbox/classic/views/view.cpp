@@ -25,7 +25,7 @@
 #include "goldbox/gfx/backend/gfx_backend.h"
 
 namespace Goldbox {
-namespace Poolrad {
+namespace Classic {
 namespace Views {
 
 void View::checkFocusedControl(const Common::Point &mousePos) {
@@ -57,7 +57,7 @@ UIElement *View::getElementAtPos(const Common::Point &pos) const {
 
 void View::drawFrame(const Common::Rect &r, uint32 bgColor, uint32 tpColorIndex) {
 	// r is the outer rect (corners at r.left/r.top/r.right/r.bottom).
-	// Poolrad frame style: tile-cache IDs from the symbols block with t_offs=0.
+	// Frame style: tile-cache IDs from the symbols block with t_offs=0.
 	// Pass interior bounds (one cell inside the outer rect on every side).
 	static const uint16 kCornerTile = 0x114;
 	static const uint16 kSideTile = 0x115;
@@ -158,5 +158,5 @@ bool View::msgMouseUp(const MouseUpMessage &msg) {
 }
 
 } // namespace Views
-} // namespace Poolrad
+} // namespace Classic
 } // namespace Goldbox
