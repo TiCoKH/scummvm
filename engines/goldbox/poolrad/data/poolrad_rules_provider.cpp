@@ -514,10 +514,9 @@ uint8 PoolradRulesProvider::alignmentEnumCount() const {
 }
 
 const ThiefSkills &PoolradRulesProvider::getThiefSkillsForLevel(uint8 level) const {
-	// Clamp to last defined progression row.
-	if (level >= (uint8)kThiefSkills.size())
-		level = (uint8)(kThiefSkills.size() - 1);
-	return kThiefSkills[level];
+	// Row 0 is level 1; clamp to the last defined row.
+	const uint8 row = (level > 0) ? level - 1 : 0;
+	return kThiefSkills[MIN<uint>(row, kThiefSkills.size() - 1)];
 }
 
 ThiefSkills PoolradRulesProvider::computeThiefSkills(uint8 race, uint8 dexterity, uint8 thiefLevel) const {
@@ -565,16 +564,6 @@ uint8 PoolradRulesProvider::classItemLimitBit(uint8 baseClassIndex) const {
 	if (baseClassIndex >= BASE_CLASS_NUM)
 		return 0;
 	return kClassItemLimitBits[baseClassIndex];
-}
-
-uint8 PoolradRulesProvider::computeItemLimitMask(const Common::Array<uint8> &levels) const {
-	uint8 mask = 0;
-	const uint sz = MIN<uint>(levels.size(), BASE_CLASS_NUM);
-	for (uint i = 0; i < sz; ++i) {
-		if (levels[i] > 0)
-			mask |= kClassItemLimitBits[i];
-	}
-	return mask;
 }
 
 const SavingThrows &PoolradRulesProvider::savingThrowsAt(uint8 baseClassIndex, uint8 level) const {
@@ -625,16 +614,6 @@ bool PoolradRulesProvider::isTrainingLimited(uint8 race, uint8 baseClass,
 	}
 }
 
-// Constitution adjustment: the table figure per class held, plus +1 over 16
-// and +1 more over 17 for a single-class fighter.
-int PoolradRulesProvider::trainingConHpAdjustment(uint8 classType, uint8 con,
-		uint8 heldCount) const {
-	int adj = conHPModifier(con) * heldCount;
-	if (classType == Goldbox::Data::C_FIGHTER)
-		adj += (con > 16 ? 1 : 0) + (con > 17 ? 1 : 0);
-	return adj;
-}
-
 int32 PoolradRulesProvider::xpForClassAtLevel(uint8 baseClassIndex, uint8 level) const {
 	if (baseClassIndex >= kExperienceByClassAndLevel.size() || level == 0)
 		return -1;
@@ -643,101 +622,6 @@ int32 PoolradRulesProvider::xpForClassAtLevel(uint8 baseClassIndex, uint8 level)
 	if (idx < 0 || idx >= 8)
 		return -1;
 	return ne.toLevel[idx];
-}
-
-uint8 PoolradRulesProvider::forcedBaseIndexForMulticlass(uint8 classId) const {
-	// Map select multiclasses to a single base index for age calculation rules.
-	// - Cleric-based combos -> Cleric
-	// - Fighter/Magic-User (and with Thief) -> Magic-User
-	// - Fighter/Thief -> Fighter
-	switch (classId) {
-	case C_CLERIC_FIGHTER:
-	case C_CLERIC_FIGHTER_MAGICUSER:
-	case C_CLERIC_MAGICUSER:
-	case C_CLERIC_THIEF:
-		return (uint8)C_CLERIC;
-	case C_FIGHTER_MAGICUSER:
-	case C_FIGHTER_MAGICUSER_THIEF:
-	case C_MAGICUSER_THIEF:
-		return (uint8)C_MAGICUSER;
-	case C_FIGHTER_THIEF:
-		return (uint8)C_FIGHTER;
-	default:
-		break;
-	}
-	return 0xFF;
-}
-
-uint16 PoolradRulesProvider::rollInitialGold(const LevelData &levels) const {
-	if (!Goldbox::g_engine)
-		return 0;
-
-	int totalGold = 0;
-	int classCount = 0;
-	for (uint8 base = 0; base < BASE_CLASS_NUM; ++base) {
-		if (levels[static_cast<ClassADnD>(base)] == 0)
-			continue;
-		const DiceRoll &dr = getInitGoldRoll(base);
-		totalGold += Goldbox::g_engine->rollDice(dr.diceNum, dr.diceSides) + 1;
-		++classCount;
-	}
-
-	// Average across classes (truncate), scaled by 10 to match legacy gold units.
-	return (classCount > 0) ? static_cast<uint16>((totalGold / classCount) * 10) : 0;
-}
-
-void PoolradRulesProvider::applyStatMinMax(uint8 race, uint8 gender, uint8 classType,
-		const LevelData &levels, AbilityScores &abilities) const {
-	// Not applied to monster race per requirement.
-	if (race == R_MONSTER)
-		return;
-
-	const RaceStatMinMax &mm = getRaceStatMinMaxForRace(race);
-	const bool isFemale = (gender == G_FEMALE);
-	const uint8 strMin = isFemale ? mm.strengthMinFemale : mm.strengthMinMale;
-	const uint8 strMax = isFemale ? mm.strengthMaxFemale : mm.strengthMaxMale;
-	const uint8 extStrMax = isFemale ? mm.extStrengthMaxFemale : mm.extStrengthMaxMale;
-
-	auto clampStatCur = [](Stat &s, uint8 minV, uint8 maxV) {
-		if (s.current < minV) s.current = minV;
-		if (s.current > maxV) s.current = maxV;
-	};
-
-	clampStatCur(abilities.strength, strMin, strMax);
-	clampStatCur(abilities.intelligence, mm.intelligenceMin, mm.intelligenceMax);
-	clampStatCur(abilities.wisdom, mm.wisdomMin, mm.wisdomMax);
-	clampStatCur(abilities.dexterity, mm.dexterityMin, mm.dexterityMax);
-	clampStatCur(abilities.constitution, mm.constitutionMin, mm.constitutionMax);
-	clampStatCur(abilities.charisma, mm.charismaMin, mm.charismaMax);
-
-	// After race bounds, enforce class minimum stats if below thresholds.
-	const ClassMinStats &cms = getClassMinStats(classType);
-	if (abilities.strength.current < cms.strength)
-		abilities.strength.current = cms.strength;
-
-	// Exceptional Strength rule: applicable if fighter level > 0 (any combination)
-	// and Strength is at its 18 cap.
-	const bool hasFighterLevel = levels[C_FIGHTER] > 0;
-	if (hasFighterLevel && abilities.strength.current >= 18) {
-		abilities.strException.current =
-				Goldbox::g_engine ? (uint8)Goldbox::g_engine->rollDice(1, 100) : 0;
-	} else {
-		abilities.strException.current = 0;
-	}
-	// Clamp Exceptional Strength to gender/race maximum.
-	if (abilities.strException.current > extStrMax)
-		abilities.strException.current = extStrMax;
-
-	if (abilities.intelligence.current < cms.intelligence)
-		abilities.intelligence.current = cms.intelligence;
-	if (abilities.wisdom.current < cms.wisdom)
-		abilities.wisdom.current = cms.wisdom;
-	if (abilities.dexterity.current < cms.dexterity)
-		abilities.dexterity.current = cms.dexterity;
-	if (abilities.constitution.current < cms.constitution)
-		abilities.constitution.current = cms.constitution;
-	if (abilities.charisma.current < cms.charisma)
-		abilities.charisma.current = cms.charisma;
 }
 
 uint8 PoolradRulesProvider::getBlurEffectId() const {
