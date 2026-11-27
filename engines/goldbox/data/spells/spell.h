@@ -33,6 +33,7 @@ enum SpellClass {
     SC_CLERIC    = 0,
     SC_MAGICUSER = 1,
     SC_ITEM      = 2,
+    SC_DRUID     = 3,   // Curse: the ranger's druid spells
     SC_UNKNOWN   = 0xFF
 };
 

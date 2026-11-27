@@ -20,7 +20,10 @@
  */
 
 #include "goldbox/curse/curse.h"
-#include "goldbox/console.h"
+#include "common/file.h"
+#include "goldbox/curse/curse_console.h"
+#include "goldbox/curse/curse_profile.h"
+#include "goldbox/curse/data/curse_rules_provider.h"
 #include "goldbox/game_factory.h"
 
 namespace Goldbox {
@@ -34,7 +37,20 @@ CurseEngine::~CurseEngine() {
 }
 
 GUI::Debugger *CurseEngine::getConsole() {
-	return new Goldbox::Console();
+	return new Console();
+}
+
+bool CurseEngine::initializeGameData() {
+	_profile.reset(new CurseProfile(CurseRulesProvider::instance()));
+	setProfile(_profile.get());
+
+	Common::File items;
+	if (!items.open("items")) {
+		warning("Cannot open the ITEMS file");
+		return false;
+	}
+	Engine::gItemProps.load(items);
+	return true;
 }
 
 bool CurseEngine::loadGameAssets() {

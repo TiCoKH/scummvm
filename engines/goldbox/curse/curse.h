@@ -22,10 +22,13 @@
 #ifndef GOLDBOX_CURSE_CURSE_H
 #define GOLDBOX_CURSE_CURSE_H
 
+#include "common/ptr.h"
 #include "goldbox/engine.h"
 
 namespace Goldbox {
 namespace Curse {
+
+class CurseProfile;
 
 /**
  * Curse of the Azure Bonds (DOS v1.3). So far it loads the game's DAX files;
@@ -34,11 +37,15 @@ namespace Curse {
 class CurseEngine : public Goldbox::Engine {
 protected:
 	GUI::Debugger *getConsole() override;
+	bool initializeGameData() override;
 	bool loadGameAssets() override;
 
 public:
 	CurseEngine(OSystem *syst, const GoldboxGameDescription *gameDesc);
 	~CurseEngine() override;
+
+private:
+	Common::ScopedPtr<CurseProfile> _profile;
 };
 
 // Referencing this symbol from metaengine.cpp forces the archive member
