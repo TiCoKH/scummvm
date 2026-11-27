@@ -438,7 +438,8 @@ bool MainmenuView::isCommandActive(PartyCommand command) const {
 void MainmenuView::setCommandActive(PartyCommand command, bool active) {
     const int index = commandIndex(command);
     if (index >= 0)
-        _menuItemList.items[index].active = active;
+        _menuItemList.items[index].active = active && (!Classic::g_engine
+            || Classic::g_engine->partyCommandAvailable(command));
 }
 
 void MainmenuView::updateMenuState() {
@@ -467,6 +468,7 @@ void MainmenuView::updateMenuState() {
     }
 
     setCommandActive(kPartyAdd, partySize < MAX_PC_IN_PARTY);
+    setCommandActive(kPartyChangeClass, partySize > 0);
 }
 
 void MainmenuView::drawPrompt() {

@@ -510,6 +510,14 @@ public:
 
 	// Runtime state VmInterface reads; game engines override these.
 	virtual Gfx::IconManager *getIconManager() const { return nullptr; }
+	/**
+	 * Draw a standard window frame (interior bounds, in cells) in the game's
+	 * own style; false to leave it to the platform or the common tiles.
+	 */
+	virtual bool drawGameFrame(Surface &s, int startX, int startY, int endX,
+			int endY, uint32 bgColor, uint32 tpColorIndex) {
+		return false;
+	}
 	virtual uint8 getGameSpeed() const { return 1; }
 	virtual void syncViewDirection(uint8 cardinal) {}
 	virtual bool isRuntimeSuspended() const { return false; }

@@ -107,9 +107,7 @@ static Common::Path getLegacySavePath() {
 
 
 CreateCharacterView::CreateCharacterView() : View("CreatCharacter"), _stage(CC_STATE_RACE) {
-	_newCharacter = Goldbox::g_engine->profile().createCharacter();
-	_newCharacter->initializeNewCharacter();
-	chooseRace();
+	_newCharacter = nullptr;
 }
 
 CreateCharacterView::~CreateCharacterView() {
@@ -293,7 +291,12 @@ void CreateCharacterView::draw() {
 bool CreateCharacterView::msgFocus(const FocusMessage &msg) {
 	// CreateCharacterMenu: the character creation palette.
 	::Goldbox::g_engine->getGfx().setPaletteMode(::Goldbox::Gfx::GfxBackend::kPaletteCharacter);
-	if (_stage != CC_STATE_RACE) {
+	// The game's character type is made on first use, not at engine start.
+	if (!_newCharacter) {
+		_newCharacter = Goldbox::g_engine->profile().createCharacter();
+		_newCharacter->initializeNewCharacter();
+		chooseRace();
+	} else if (_stage != CC_STATE_RACE) {
 		resetState();
 	}
 	return true;

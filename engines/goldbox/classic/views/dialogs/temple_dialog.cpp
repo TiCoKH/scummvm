@@ -86,7 +86,7 @@ const TempleDialog::HealService TempleDialog::kHealServices[] = {
     {"Stone to Flesh",       2000, nullptr,               0,    nullptr,                0,    0, 0, 0}
 };
 
-// global_strings.yml keys of the "not affected" messages per service index.
+// Strings keys of the "not affected" messages per service index.
 static const char *kNotAffectedMsg[] = {
     "temple.curen0",
     "temple.curen1",
@@ -157,7 +157,7 @@ void TempleDialog::buildHealMenuItems() {
     _healMenuItems.items.clear();
     _healMenuItems.currentSelection = 0;
 
-    // Load service names from global_strings.yml "temple.services.0" .. "temple.services.9"
+    // Load service names from the strings "temple.services.0" .. "temple.services.9"
     for (int i = 0; i < 10; ++i) {
         Common::String key = Common::String::format("temple.services.%d", i);
         MenuItem mi;

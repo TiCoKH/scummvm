@@ -38,7 +38,7 @@ using Goldbox::Data::ValuableType;
 
 namespace {
 
-// Valuable names come from global_strings.yml "stats.currencies.<type>".
+// Valuable names come from the strings "stats.currencies.<type>".
 Common::String valuableName(int type) {
     return VmInterface::getString(
         Common::String::format("stats.currencies.%d", type));
