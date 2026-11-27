@@ -598,9 +598,11 @@ const SpellSlots &PoolradRulesProvider::getSpellSlotsForClassAtRow(uint8 baseCla
 }
 
 // Race and Strength training limits (ovr17 +2A75). Pool has none for
-// magic-users; only the exact limit levels stop training.
+// magic-users, so Intelligence plays no part; only the exact limit levels
+// stop training.
 bool PoolradRulesProvider::isTrainingLimited(uint8 race, uint8 baseClass,
-		uint8 level, uint8 str) const {
+		uint8 level, uint8 str, uint8 intelligence) const {
+	(void)intelligence;
 	const bool fighter = baseClass == Goldbox::Data::C_FIGHTER;
 	switch (race) {
 	case Goldbox::Data::R_DWARF:

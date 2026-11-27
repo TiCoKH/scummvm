@@ -136,9 +136,11 @@ const SpellSlots &getSpellSlotsForClassAtRow(uint8 baseClassIndex, uint8 row);
 // or the level is out of range.
 int32 xpForClassAtLevel(uint8 baseClassIndex, uint8 level);
 
-// Training: whether race and Strength stop a base class at this level, and the
-// Constitution hit point adjustment for a level in heldCount classes.
-bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level, uint8 strength);
+// Training: whether race, Strength or Intelligence stop a base class at this
+// level, and the Constitution hit point adjustment for a level in heldCount
+// classes.
+bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level,
+    uint8 strength, uint8 intelligence);
 int trainingConHpAdjustment(uint8 classType, uint8 constitution, uint8 heldCount);
 
 // Multiclass age mapping helper: returns forced base class index to use for age roll
@@ -201,7 +203,7 @@ public:
     virtual int32 xpForClassAtLevel(uint8 baseClassIndex, uint8 level) const = 0;
     virtual uint8 forcedBaseIndexForMulticlass(uint8 classId) const = 0;
     virtual bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level,
-            uint8 strength) const = 0;
+            uint8 strength, uint8 intelligence) const = 0;
     virtual int trainingConHpAdjustment(uint8 classType, uint8 constitution,
             uint8 heldCount) const = 0;
     virtual uint16 rollInitialGold(const LevelData &levels) const = 0;

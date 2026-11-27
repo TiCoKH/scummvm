@@ -141,8 +141,10 @@ const SpellSlots &getSpellSlotsForClassAtRow(uint8 baseClassIndex, uint8 row) {
 	return getRulesProvider().getSpellSlotsForClassAtRow(baseClassIndex, row);
 }
 
-bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level, uint8 strength) {
-	return getRulesProvider().isTrainingLimited(race, baseClassIndex, level, strength);
+bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level,
+		uint8 strength, uint8 intelligence) {
+	return getRulesProvider().isTrainingLimited(race, baseClassIndex, level,
+		strength, intelligence);
 }
 
 int trainingConHpAdjustment(uint8 classType, uint8 constitution, uint8 heldCount) {

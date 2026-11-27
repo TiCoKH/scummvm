@@ -162,6 +162,8 @@ static int runLegacyPrint(EclVM &vm, SyscallHandler *syscalls,
         return VM_ERROR;
 
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const Common::String text = getLegacyPrintText(vm);
 
     if (clearBox && text.empty()) {
@@ -213,6 +215,8 @@ static int handle_0x01_GOTO(EclVM &vm, AddressSpace &mem,
     (void)mem; (void)callStack; (void)syscalls;
     // VM_GetOprand(1); WORD_ECL_PC = toWord(HI_SAVE[1], LOW_SAVE[1]);
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     nextPc = vm.getOpWord(1);
     return VM_OK;
 }
@@ -221,6 +225,8 @@ static int handle_0x02_GOSUB(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)syscalls;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     callStack.push_back(vm.getNextInsnPc());
     nextPc = vm.getOpWord(1);
     return VM_OK;
@@ -231,6 +237,8 @@ static int handle_0x03_COMPARE(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8 type1 = vm.getOpType(1);
     const uint8 type2 = vm.getOpType(2);
 
@@ -260,6 +268,8 @@ static int handle_0x04_ADD(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 var1 = vm.readVar(1);
     const uint16 var2 = vm.readVar(2);
     const uint16 addr = vm.getOpWord(3);
@@ -272,6 +282,8 @@ static int handle_0x05_SUBTRACT(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 var1 = vm.readVar(1);
     const uint16 var2 = vm.readVar(2);
     const uint16 addr = vm.getOpWord(3);
@@ -285,6 +297,8 @@ static int handle_0x06_DIVIDE(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 var1 = vm.readVar(1);
     const uint16 var2 = vm.readVar(2);
     const uint16 addr = vm.getOpWord(3);
@@ -298,6 +312,8 @@ static int handle_0x07_MULTIPLY(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 var1 = vm.readVar(1);
     const uint16 var2 = vm.readVar(2);
     const uint16 addr = vm.getOpWord(3);
@@ -331,6 +347,8 @@ static int handle_0x09_SAVE_M68K(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     vm.writeVmMemory(vm.getOpWord(2), vm.readVar(1), syscalls);
     return VM_OK;
 }
@@ -364,6 +382,8 @@ static int handle_0x2F_AND(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     // EclAndOr: byte result, flags as COMPARE(0, result).
     const uint8 result = static_cast<uint8>(vm.readVar(1) & vm.readVar(2));
     vm.setCmpResult(result == 0 ? 0 : -1);
@@ -376,6 +396,8 @@ static int handle_0x30_OR(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     // EclAndOr: byte result, flags as COMPARE(0, result).
     const uint8 result = static_cast<uint8>(vm.readVar(1) | vm.readVar(2));
     vm.setCmpResult(result == 0 ? 0 : -1);
@@ -387,6 +409,8 @@ static int handle_0x08_RANDOM(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 maxVal   = vm.readVar(1);
     const uint16 destAddr = vm.getOpWord(2);
     vm.writeVmMemory(destAddr, getLegacyRandomByte(maxVal), syscalls);
@@ -406,6 +430,8 @@ static int handle_0x0F_INPUT_NUMBER(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8  maxDigits = static_cast<uint8>(vm.getOpWord(1));
     const uint16 addr      = vm.getOpWord(2);
 
@@ -434,6 +460,8 @@ static int handle_0x10_INPUT_STRING(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8  maxLength = static_cast<uint8>(vm.getOpWord(1));
     const uint16 addr      = vm.getOpWord(2);
 
@@ -461,6 +489,8 @@ static int handle_0x0A_LOAD_CHARACTER(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8 rawSel = static_cast<uint8>(vm.readVar(1));
     const uint8 selectCount = static_cast<uint8>(rawSel & 0x7F);
     const bool npcFlag = ((rawSel & 0x80) != 0);
@@ -535,6 +565,8 @@ static int handle_0x0B_LOAD_MONSTER(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8 monsterId = static_cast<uint8>(vm.readVar(1));
     uint8 count           = static_cast<uint8>(vm.readVar(2));
     const uint8 graphicId = static_cast<uint8>(vm.readVar(3));
@@ -567,6 +599,8 @@ static int handle_0x0C_SPRITE_START(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     // EclSetupMon reads its three arguments through GetEclVar, so a
     // variable operand is dereferenced to its value rather than treated as a
     // literal address. All three are VALUE operands (see getOperandRole).
@@ -605,6 +639,8 @@ static int handle_0x0E_PICTURE(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     // EclPicture reads picId through GetEclVar (value), so a variable
     // containing the id behaves identically to a literal id.
     const uint8 picId = static_cast<uint8>(vm.readVar(1));
@@ -689,6 +725,8 @@ static int handle_0x38_PROGRAM(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     // EclProgram reads the program id through GetEclVar (value), so a
     // variable containing the id behaves identically to a literal id.
     const VmResult result =
@@ -707,6 +745,8 @@ static int handle_0x3C_PROTECTION(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     // Operand 1 is the literal glyph source address (not evaluated),
     // matching EclProtection's CombineBytesToWord of the raw operand bytes.
     const uint16 addr = vm.getOpWord(1);
@@ -745,6 +785,8 @@ static int handle_0x14_COMPARE_AND(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(4);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 v1 = vm.readVar(1);
     const uint16 v2 = vm.readVar(2);
     const uint16 v3 = vm.readVar(3);
@@ -763,8 +805,12 @@ static int handle_0x15_VERTICAL_MENU(EclVM &vm, AddressSpace &mem,
         return VM_ERROR;
     // Decode fixed 3 args first to learn count, then re-decode all.
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8 count       = static_cast<uint8>(vm.getOpWord(3));
     vm.getOperand(static_cast<uint8>(3 + count));
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 resultAddr = vm.getOpWord(1);
     Common::String message  = vm.readString(2);
 
@@ -865,6 +911,8 @@ static int handle_0x1D_PARTYSTRENGTH(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)mem;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
 
     uint8 totalScore = 0;
     Common::List<Data::PlayerCharacter *> *party = VmInterface::getParty();
@@ -902,6 +950,8 @@ static int handle_0x1E_CHECKPARTY(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(6);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     // A character field is given by its address, not its value.
     const uint8 selectorType = vm.getOpType(1);
     const uint16 selector = (selectorType == 0x01 || selectorType == 0x03)
@@ -937,6 +987,8 @@ static int handle_0x20_NEWECL(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8 newScriptId = static_cast<uint8>(vm.readVar(1));
 
     debug(3, "ECL: 0x%04X  NEWECL(1:0x%04X) -> %u", vm.getPC(), vm.getOpWord(1), (unsigned)newScriptId);
@@ -977,6 +1029,8 @@ static int handle_0x21_LOAD_AREA_GEO(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8 geoBlockId  = static_cast<uint8>(vm.readVar(1));
     const uint8 iconTrigger = static_cast<uint8>(vm.readVar(3));
     const bool  indoorMode  = (mem.read8(
@@ -1019,6 +1073,8 @@ static int handle_0x22_PARTY_SURPRISE(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 addr1 = vm.getOpWord(1);
     const uint16 addr2 = vm.getOpWord(2);
 
@@ -1061,6 +1117,8 @@ static int handle_0x23_SURPRISE(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(4);
+    if (vm.decodeFailed())
+        return VM_ERROR;
 
     SurpriseOperands ops;
     for (uint8 i = 0; i < 4; ++i)
@@ -1178,6 +1236,8 @@ static int handle_0x25_ON_GOTO(EclVM &vm, AddressSpace &mem,
     (void)mem; (void)callStack; (void)syscalls;
     // First pass: read var and count.
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8 selector = static_cast<uint8>(vm.readVar(1));
     const uint8 count = static_cast<uint8>(vm.readVar(2));
     static const uint8 kVmMaxOperands = 16;
@@ -1185,6 +1245,8 @@ static int handle_0x25_ON_GOTO(EclVM &vm, AddressSpace &mem,
     // Fast path: full decode fits VM operand scratch buffer.
     if (static_cast<uint16>(2 + count) <= kVmMaxOperands) {
         vm.getOperand(static_cast<uint8>(2 + count));
+        if (vm.decodeFailed())
+            return VM_ERROR;
         // Fall-through after full ON GOTO instruction if selector is out of range.
         nextPc = vm.getNextInsnPc();
         if (selector < count)
@@ -1199,6 +1261,7 @@ static int handle_0x25_ON_GOTO(EclVM &vm, AddressSpace &mem,
     const uint16 targetIndex = static_cast<uint16>(3 + selector);
     const uint16 totalOperands = static_cast<uint16>(2 + count);
 
+    bool overrun = false;
     for (uint16 i = 1; i <= totalOperands; ++i) {
         const uint8 typeTag = mem.read8(pos++);
         const uint8 lo = mem.read8(pos++);
@@ -1214,7 +1277,7 @@ static int handle_0x25_ON_GOTO(EclVM &vm, AddressSpace &mem,
             break;
         }
         case 0x80:
-            pos = inlineStringEnd(mem, pos, lo);
+            pos = inlineStringEnd(mem, pos, lo, &overrun);
             break;
         default:
             break;
@@ -1223,6 +1286,8 @@ static int handle_0x25_ON_GOTO(EclVM &vm, AddressSpace &mem,
         if (i == targetIndex)
             targetPc = value;
     }
+    if (overrun || pos > mem.scriptEnd())
+        return VM_ERROR;
 
     // Default: continue after full instruction; ON GOTO overrides when valid.
     nextPc = pos;
@@ -1237,6 +1302,8 @@ static int handle_0x26_ON_GOSUB(EclVM &vm, AddressSpace &mem,
     (void)mem; (void)syscalls;
     // First pass: read var and count.
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8 selector = static_cast<uint8>(vm.readVar(1));
     const uint8 count = static_cast<uint8>(vm.readVar(2));
     static const uint8 kVmMaxOperands = 16;
@@ -1244,6 +1311,8 @@ static int handle_0x26_ON_GOSUB(EclVM &vm, AddressSpace &mem,
     // Fast path: full decode fits VM operand scratch buffer.
     if (static_cast<uint16>(2 + count) <= kVmMaxOperands) {
         vm.getOperand(static_cast<uint8>(2 + count));
+        if (vm.decodeFailed())
+            return VM_ERROR;
         const uint16 returnPc = vm.getNextInsnPc();
         nextPc = returnPc;
         if (selector < count) {
@@ -1260,6 +1329,7 @@ static int handle_0x26_ON_GOSUB(EclVM &vm, AddressSpace &mem,
     const uint16 targetIndex = static_cast<uint16>(3 + selector);
     const uint16 totalOperands = static_cast<uint16>(2 + count);
 
+    bool overrun = false;
     for (uint16 i = 1; i <= totalOperands; ++i) {
         const uint8 typeTag = mem.read8(pos++);
         const uint8 lo = mem.read8(pos++);
@@ -1275,7 +1345,7 @@ static int handle_0x26_ON_GOSUB(EclVM &vm, AddressSpace &mem,
             break;
         }
         case 0x80:
-            pos = inlineStringEnd(mem, pos, lo);
+            pos = inlineStringEnd(mem, pos, lo, &overrun);
             break;
         default:
             break;
@@ -1284,6 +1354,8 @@ static int handle_0x26_ON_GOSUB(EclVM &vm, AddressSpace &mem,
         if (i == targetIndex)
             targetPc = value;
     }
+    if (overrun || pos > mem.scriptEnd())
+        return VM_ERROR;
 
     const uint16 returnPc = pos;
     nextPc = returnPc;
@@ -1301,6 +1373,8 @@ static int handle_0x27_TREASURE(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(8);
+    if (vm.decodeFailed())
+        return VM_ERROR;
 
     EclEngineHost *host = getEngineHost(syscalls);
     if (!host)
@@ -1328,6 +1402,8 @@ static int handle_0x28_ROB(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
 
     const uint8 wholeParty   = static_cast<uint8>(vm.readVar(1));
     const uint8 percentMoney = static_cast<uint8>(vm.readVar(2));
@@ -1349,6 +1425,8 @@ static int handle_0x29_ENCOUNTER_MENU(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(14);
+    if (vm.decodeFailed())
+        return VM_ERROR;
 
     // Operand roles:
     //   1  monster id        (value)
@@ -1422,6 +1500,8 @@ static int handle_0x2A_COPY_MEM(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 baseAddr  = vm.getOpWord(1);
     const uint8 offset     = static_cast<uint8>(vm.readVar(2));
     const uint16 srcAddr   = static_cast<uint16>(baseAddr + offset);
@@ -1438,8 +1518,12 @@ static int handle_0x2B_HORIZONTAL_MENU(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8  count      = static_cast<uint8>(vm.getOpWord(2));
     vm.getOperand(static_cast<uint8>(2 + count));
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 resultAddr = vm.getOpWord(1);
 
     Common::Array<Common::String> options;
@@ -1481,6 +1565,8 @@ static int handle_0x2C_PARLAY(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(6);
+    if (vm.decodeFailed())
+        return VM_ERROR;
 
     uint8 attitudeValues[5];
     for (uint8 i = 0; i < 5; ++i)
@@ -1518,6 +1604,8 @@ static int handle_0x2D_CALL(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 callId = vm.getOpWord(1);
 
     EclEngineHost *host = getEngineHost(syscalls);
@@ -1644,6 +1732,8 @@ static int handle_0x2E_DAMAGE(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(5);
+    if (vm.decodeFailed())
+        return VM_ERROR;
 
     ScriptedDamageOperands ops;
     ops.attack = static_cast<uint8>(vm.readVar(1));
@@ -1747,6 +1837,8 @@ static int handle_0x32_FIND_ITEM(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
 
     const uint8 itemId = static_cast<uint8>(vm.readVar(1));
     bool found = false;
@@ -1771,6 +1863,8 @@ static int handle_0x34_ECL_CLOCK(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
 
     // Framing is fixed at one operand and the clock IS advanced here. The
     // diagnostic flags only the OPEN amount-index decision (not a no-op): the
@@ -1795,6 +1889,8 @@ static int handle_0x35_SAVE_TABLE(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 value    = vm.readVar(1);
     const uint16 baseAddr = vm.getOpWord(2);
     const uint16 index    = vm.readVar(3);
@@ -1813,6 +1909,8 @@ static int handle_0x36_ADD_NPC(EclVM &vm, AddressSpace &mem,
     // ownership API, sets npc=(morale div 2)|0x80 and hostility (id 24 hostile,
     // else friendly), then recalculates derived stats.
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8 monsterId = static_cast<uint8>(vm.readVar(1));
     const uint8 morale    = static_cast<uint8>(vm.readVar(2));
 
@@ -1832,6 +1930,8 @@ static int handle_0x37_LOAD_AREA_WALLDEF(EclVM &vm, AddressSpace &mem,
         return VM_ERROR;
 
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8 primaryBlockId   = static_cast<uint8>(vm.readVar(1));
     const uint8 middleBlockId    = static_cast<uint8>(vm.readVar(2));
     const uint8 secondaryBlockId = static_cast<uint8>(vm.readVar(3));
@@ -1901,6 +2001,8 @@ static int handle_0x39_WHO(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const Common::String message = vm.readString(1);
 
     EclEngineHost *host = getEngineHost(syscalls);
@@ -1941,6 +2043,8 @@ static int handle_0x3B_SPELL(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
     vm.getOperand(3);
+    if (vm.decodeFailed())
+        return VM_ERROR;
 
     const uint8 spellId = static_cast<uint8>(vm.readVar(1));
     const uint16 slotAddr   = vm.getOpWord(2); // address1: slot/index output
@@ -1970,6 +2074,8 @@ static int handle_0x3F_HAS_EFFECT(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
 
     const uint8 effectId = static_cast<uint8>(vm.readVar(1));
     bool isActive = false;
@@ -1989,6 +2095,8 @@ static int handle_0x40_DESTROY_ITEM(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     return VM_OK;
 }
 
@@ -1997,6 +2105,8 @@ static int handle_0x41_GIVE_EXP(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     return VM_OK;
 }
 
@@ -2012,6 +2122,8 @@ static int handle_0x43_SOUND(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     return VM_OK;
 }
 
@@ -2027,6 +2139,8 @@ static int handle_0x45_RANDOM0(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint16 destAddr = vm.getOpWord(1);
     const uint16 maxVal   = vm.readVar(2);
     vm.writeVmMemory(destAddr, getLegacyRandomByte(maxVal), syscalls);
@@ -2038,6 +2152,8 @@ static int handle_0x46_FOR_START(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)callStack; (void)syscalls;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     g_forLoopCount     = vm.readVar(1);
     g_forLoopMax       = vm.readVar(2);
     g_forLoopBodyStart = nextPc;
@@ -2059,6 +2175,8 @@ static int handle_0x48_UNKNOWN(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     return VM_OK;
 }
 
@@ -2067,6 +2185,8 @@ static int handle_0x49_UNKNOWN(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(6);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     return VM_OK;
 }
 
@@ -2082,6 +2202,8 @@ static int handle_0x4B_UNKNOWN(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(1);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     return VM_OK;
 }
 
@@ -2092,6 +2214,8 @@ static int handle_0x4C_PICTURE2(EclVM &vm, AddressSpace &mem,
     if (!syscalls)
         return VM_ERROR;
     vm.getOperand(2);
+    if (vm.decodeFailed())
+        return VM_ERROR;
     const uint8 picId = static_cast<uint8>(vm.getOpWord(1));
     mem.write8(getOpcodeLayout().vmGlobalField(kVmGlobalFieldPictureHeadId).vmAddr, picId);
     return syscalls->displayPicture(picId);
