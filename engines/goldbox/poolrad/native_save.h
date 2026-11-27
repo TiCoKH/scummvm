@@ -64,6 +64,8 @@ class PoolradCharacter;
  *                       clock, script/resource ids, dungeon/wilderness pos,
  *                       search/preparation bytes all live here)
  *   5. RNG seed         Common::RandomSource::getSeed()
+ *   6. disk set         the game area the DAX blocks come from (version 3
+ *                       on; older saves load with none)
  *
  * The clock fields live INSIDE the VM memory image,
  * so they are covered by section 4 and are deliberately NOT double-encoded.
@@ -88,7 +90,7 @@ const byte kNativeSaveMagicSize = 8;
  * Schema version. Bump when the layout changes; every optional field is read
  * behind a minVersion so later versions can reject or migrate old saves.
  */
-const Common::Serializer::Version kNativeSaveVersion = 2;
+const Common::Serializer::Version kNativeSaveVersion = 3;
 
 /** Sentinel written in the selection slot when no character is selected. */
 const uint16 kNoSelectionIndex = 0xFFFF;
@@ -164,10 +166,14 @@ struct LoadedState {
 	// Section 5: RNG seed (seed-level only; see OPEN note on live-state parity).
 	uint32 rngSeed;
 
+	// Section 6: disk set (game area), 0 for none.
+	uint8 diskSet;
+
 	LoadedState()
 		: profileGameId(), profilePlatform(0), profileFeatures(0),
 		  profileGameState(0), party(), selectionIndex(kNoSelectionIndex),
-		  location(), vmImage(nullptr), vmImageLength(0), rngSeed(0) {}
+		  location(), vmImage(nullptr), vmImageLength(0), rngSeed(0),
+		  diskSet(0) {}
 
 	~LoadedState() { reset(); }
 

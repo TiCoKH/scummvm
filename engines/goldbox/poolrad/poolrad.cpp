@@ -557,10 +557,13 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 			out.writeByte(mem->read8(static_cast<uint16>(startAddr + i)));
 	};
 
-	// BYTE_FAVAIL: the DOS disk set the numbered DAX files come from. Not
-	// used by ScummVM; the Amiga has no such byte.
-	if (files.diskByte)
-		out.writeByte(3);
+	// BYTE_FAVAIL: the DOS disk set (game area) the numbered DAX files come
+	// from; the Amiga has no such byte. Until something sets the area, write
+	// the 3 ScummVM wrote before.
+	if (files.diskByte) {
+		const uint8 diskSet = getDaxManager().getGameArea();
+		out.writeByte(diskSet ? diskSet : 3);
+	}
 
 	// SaveLoad: zone0 settings := monsterPics * 2 + portraitsOn.
 	mem->write8(profile().gameConfig().getVmLayout().field(kVmFieldOptionBits).vmAddr,
@@ -746,9 +749,17 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	static const uint kLegacyBankCount = ARRAYSIZE(kLegacyBanks);
 	Common::Array<uint8> bankData[kLegacyBankCount];
 
-	// Skip the leading BYTE_FAVAIL disk set byte (DOS only).
-	if (files.diskByte)
-		in->readByte();
+	// BYTE_FAVAIL: the disk set (game area) the numbered DAX files come
+	// from (DOS only).
+	uint8 diskSet = 0;
+	if (files.diskByte) {
+		diskSet = in->readByte();
+		if (diskSet > 15) {
+			warning("PoolradEngine::loadGameSlotX86: disk set %u out of range",
+				(unsigned)diskSet);
+			diskSet = 0;
+		}
+	}
 
 	for (uint b = 0; b < kLegacyBankCount; ++b) {
 		const LegacyBank &bank = kLegacyBanks[b];
@@ -924,6 +935,9 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	// -------------------------------------------------------------------------
 	// Everything parsed: commit to VM memory and the party.
 	// -------------------------------------------------------------------------
+	if (files.diskByte)
+		getDaxManager().setGameArea(diskSet);
+
 	// A DOS or Amiga save fills only 0x1E00 bytes of the PC-98 buffer.
 	mem->clearScript();
 	for (uint b = 0; b < kLegacyBankCount; ++b) {
