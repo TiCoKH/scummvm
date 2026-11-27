@@ -26,7 +26,7 @@
 #include "goldbox/data/spells/spell.h"
 #include "goldbox/data/rules/rules_types.h"
 
-#define MAX_CLASS_RACE 11
+#define MAX_CLASS_RACE 13
 #define MAX_LEVEL 11
 #define ALIGNMENTS_COUNT 9
 #define MAX_ALIGN_CLASS 17
@@ -41,8 +41,11 @@ struct AgeDefEntry {
     uint8  sides;
 };
 
+// THAC0 rows run to level 12 (Curse); Pool fills levels 0-10.
+const uint8 kThac0Levels = 13;
+
 struct thac0Bases {
-    uint8 thac0[MAX_LEVEL];
+    uint8 thac0[kThac0Levels];
 };
 
 struct ClassAlignmentDef {
@@ -197,18 +200,18 @@ public:
     virtual const ThiefSkills &getThiefSkillsForLevel(uint8 level) const = 0;
     virtual ThiefSkills computeThiefSkills(uint8 race, uint8 dexterity, uint8 thiefLevel) const = 0;
     virtual uint8 classItemLimitBit(uint8 baseClassIndex) const = 0;
-    virtual uint8 computeItemLimitMask(const Common::Array<uint8> &levels) const = 0;
+    virtual uint8 computeItemLimitMask(const Common::Array<uint8> &levels) const;
     virtual const SavingThrows &savingThrowsAt(uint8 baseClassIndex, uint8 level) const = 0;
     virtual const SpellSlots &getSpellSlotsForClassAtRow(uint8 baseClassIndex, uint8 row) const = 0;
     virtual int32 xpForClassAtLevel(uint8 baseClassIndex, uint8 level) const = 0;
-    virtual uint8 forcedBaseIndexForMulticlass(uint8 classId) const = 0;
+    virtual uint8 forcedBaseIndexForMulticlass(uint8 classId) const;
     virtual bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level,
             uint8 strength, uint8 intelligence) const = 0;
     virtual int trainingConHpAdjustment(uint8 classType, uint8 constitution,
-            uint8 heldCount) const = 0;
-    virtual uint16 rollInitialGold(const LevelData &levels) const = 0;
+            uint8 heldCount) const;
+    virtual uint16 rollInitialGold(const LevelData &levels) const;
     virtual void applyStatMinMax(uint8 race, uint8 gender, uint8 classType,
-            const LevelData &levels, AbilityScores &abilities) const = 0;
+            const LevelData &levels, AbilityScores &abilities) const;
 
     // Game-specific raw effect id lookups (see free functions above).
     virtual uint8 getBlurEffectId() const = 0;

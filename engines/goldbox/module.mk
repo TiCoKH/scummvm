@@ -193,7 +193,10 @@ MODULE_OBJS = \
 	classic/views/dialogs/treasure_dialog.o \
 	classic/views/dialogs/set_portrait.o \
 	classic/views/dialogs/set_icon.o \
-	curse/curse.o
+	curse/curse.o \
+	curse/curse_console.o \
+	curse/curse_profile.o \
+	curse/data/curse_rules_provider.o
 
 
 ifeq ($(ENABLE_GOLDBOX), DYNAMIC_PLUGIN)
