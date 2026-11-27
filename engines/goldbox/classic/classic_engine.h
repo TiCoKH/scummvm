@@ -43,6 +43,10 @@ namespace Classic {
 
 class ClassicRuntimeExchange;
 
+namespace Views {
+struct SharedViews;
+}
+
 struct DebugWallSetState {
 	bool loaded = false;
 	uint8 walldefBlockId = 0xFF;
@@ -290,6 +294,7 @@ protected:
 	// Set once the game is won: training is free (not saved, as the original).
 	bool _trainingFree = false;
 	Gfx::IconManager *_iconManager = nullptr;
+	Views::SharedViews *_sharedViews = nullptr;
 	Gfx::BattlefieldTilemap _battlefield;
 	uint16 _mapX = 0, _mapY = 0;
 
@@ -384,7 +389,10 @@ protected:
 	// What each game supplies
 	// -------------------------------------------------------------------
 
-	/** Create the game's views. */
+	/**
+	 * Create the game's own views; the shared ones follow. The start view is
+	 * named "Title".
+	 */
 	virtual void createViews() = 0;
 	/** Write the state of a new game into VM memory. */
 	virtual void initGameDefaults() = 0;
