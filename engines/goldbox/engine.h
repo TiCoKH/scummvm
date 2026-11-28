@@ -464,9 +464,10 @@ public:
 	 * runtimes:
 	 *   - symbolsBlockId -> slot 4
 	 *   - slot0BlockId   -> slot 0
+	 * lastSymbolId is the game's highest symbol number (slot 4's end).
 	 */
 	void initFixedTileCacheSlots(uint8 symbolsBlockId = 202,
-			uint8 slot0BlockId = 203);
+			uint8 slot0BlockId = 203, uint16 lastSymbolId = 286);
 
 	/**
 	 * Uses a serializer to allow implementing savegame

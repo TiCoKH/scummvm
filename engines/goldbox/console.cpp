@@ -171,7 +171,7 @@ bool Console::cmdDumpTileCache(int argc, const char **argv) {
 	if (argc != 2) {
 		debugPrintf("Usage: dumpTileCache <slot 0-4>\n");
 		debugPrintf("Dumps all 8x8 tiles in the slot as a grid BMP.\n");
-		debugPrintf("Slot ranges: 0=1-45, 1=46-115, 2=116-185, 3=186-255, 4=256-286\n");
+		debugPrintf("Slot ranges: 0=1-45, 1=46-115, 2=116-185, 3=186-255, 4=256-286 (Pool) or 295 (Curse)\n");
 		return true;
 	}
 

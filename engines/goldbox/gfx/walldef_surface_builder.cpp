@@ -37,9 +37,11 @@ static const uint16 kTileCacheFirstIds[Tile8x8Cache::kSlotCount] = {
 	1, 0x2E, 0x74, 0xBA, 0x100
 };
 
-static const uint16 kTileCacheLastIds[Tile8x8Cache::kSlotCount] = {
-	0x2D, 0x73, 0xB9, 0xFF, 0x11E
+static const uint16 kTileCacheLastIds[Tile8x8Cache::kSlotCount - 1] = {
+	0x2D, 0x73, 0xB9, 0xFF
 };
+
+const uint16 kPoolLastSymbolId = 0x11E;
 
 void blitSymbol(const Graphics::ManagedSurface &symbol, Pic &dst, int dstX,
 		int dstY, Common::BitArray *mask, uint8 transparentColor) {
@@ -97,7 +99,7 @@ Common::SharedPtr<Pic> buildRegionSurface(
 
 } // namespace
 
-Tile8x8Cache::Tile8x8Cache() {
+Tile8x8Cache::Tile8x8Cache() : _lastSymbolId(kPoolLastSymbolId) {
 	for (int i = 0; i < kSlotCount; ++i)
 		_slots[i] = nullptr;
 }
@@ -119,7 +121,7 @@ const DaxTile *Tile8x8Cache::getSlot(int slot) const {
 int Tile8x8Cache::slotForGlobalTileId(uint16 globalTileId) const {
 	for (int slot = 0; slot < kSlotCount; ++slot) {
 		if (globalTileId >= kTileCacheFirstIds[slot]
-				&& globalTileId <= kTileCacheLastIds[slot])
+				&& globalTileId <= lastGlobalTileIdForSlot(slot))
 			return slot;
 	}
 
@@ -158,11 +160,11 @@ uint16 Tile8x8Cache::firstGlobalTileIdForSlot(int slot) {
 	return kTileCacheFirstIds[slot];
 }
 
-uint16 Tile8x8Cache::lastGlobalTileIdForSlot(int slot) {
+uint16 Tile8x8Cache::lastGlobalTileIdForSlot(int slot) const {
 	if (slot < 0 || slot >= kSlotCount)
 		return 0;
 
-	return kTileCacheLastIds[slot];
+	return slot == kSlotCount - 1 ? _lastSymbolId : kTileCacheLastIds[slot];
 }
 
 WallSurfaceSet::WallSurfaceSet() {
