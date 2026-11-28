@@ -487,7 +487,7 @@ bool Console::cmdWalldefstate(int argc, const char **argv) {
 		const uint16 firstId =
 			Gfx::Tile8x8Cache::firstGlobalTileIdForSlot(slot);
 		const uint16 lastId =
-			Gfx::Tile8x8Cache::lastGlobalTileIdForSlot(slot);
+			tileCache.lastGlobalTileIdForSlot(slot);
 
 		if (!tiles) {
 			debugPrintf("  tile slot %d%s: empty (global %u-%u)\n",

@@ -200,7 +200,9 @@ MODULE_OBJS = \
 	curse/curse_frames.o \
 	curse/data/curse_vm_layout.o \
 	curse/views/credits_view.o \
-	curse/views/title_view.o
+	curse/views/title_view.o \
+	curse/curse_saves.o \
+	curse/data/curse_character.o
 
 
 ifeq ($(ENABLE_GOLDBOX), DYNAMIC_PLUGIN)

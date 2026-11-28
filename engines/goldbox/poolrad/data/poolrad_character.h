@@ -138,7 +138,6 @@ public:
 
     void finalizeName();
 
-    void rollAbilityScores() override;
     // Aggregate Constitution HP modifier across active base-class slots (0..7).
     // Uses base modifier from rules for the character's Constitution. If the character
     // has any Fighter level, adds +1 at CON>=17 and an additional +1 at CON>=18 to the
@@ -148,7 +147,6 @@ public:
     // For each base class 0..7: if levels[base] > 1 and the corresponding bit in flags is set,
     // roll (levels[base] - 1) dice using the class's hit die and add the sum to hitPointsRolled.
     // Also increases hitPoints.max and hitPoints.current by the same amount (clamped to uint8).
-    uint8 getRolledHP(Goldbox::Data::ClassFlag flags) override;
 
     // Compute and apply final saving throws from base-class contributions
     // using the best (lowest) value for each category. Handles dual-class quirks
@@ -167,10 +165,8 @@ public:
     void addClericBonusSpells() override;
 
     // Roll and apply initial age using rules for class/race and multiclass mapping.
-    void rollInitialAge() override;
 
     // Apply cumulative ageing effects to ability scores based on current age and race.
-    void applyAgeingEffects() override;
 
     // Compute spell slots and initial known spells appropriate for current levels
     // for Cleric and Magic-User according to Pool of Radiance rules.

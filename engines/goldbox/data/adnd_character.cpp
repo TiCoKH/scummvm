@@ -20,6 +20,8 @@
 
 #include "goldbox/data/adnd_character.h"
 #include "common/debug.h"
+#include "goldbox/data/rules/rules.h"
+#include "goldbox/vm_interface.h"
 
 namespace Goldbox {
 namespace Data {
@@ -862,6 +864,129 @@ byte ADnDCharacter::getNameColor() const {
     if (!enabled)
         return 12;
     return combatSide == CS_ENEMY ? 14 : 11;
+}
+
+// Shared by the first-generation games; the rules come from the game.
+
+void ADnDCharacter::rollAbilityScores() {
+	abilities.strength.base     = abilities.strength.current     = VmInterface::rollDice(3, 6);
+	abilities.intelligence.base = abilities.intelligence.current = VmInterface::rollDice(3, 6);
+	abilities.wisdom.base       = abilities.wisdom.current       = VmInterface::rollDice(3, 6);
+	abilities.dexterity.base    = abilities.dexterity.current    = VmInterface::rollDice(3, 6);
+	abilities.constitution.base = abilities.constitution.current = VmInterface::rollDice(3, 6);
+	abilities.charisma.base     = abilities.charisma.current     = VmInterface::rollDice(3, 6);
+}
+
+uint8 ADnDCharacter::getRolledHP(ClassFlag flags) {
+	// New behavior:
+	// - Iterate base classes
+	// - Include class if levels[base] > 0 and flag bit is set
+	// - Roll per-class kHPRolls
+	// - If level == 1, clamp roll to floor(2 * diceSides / 3)
+	// - Sum all included rolls and set hitPointsRolled to that sum
+	int sum = 0;
+	const uint8 flagMask = static_cast<uint8>(flags);
+	for (uint8 base = 0; base < BASE_CLASS_NUM; ++base) {
+		const uint8 baseBit = (uint8)(1u << base);
+		const uint8 lvl = levels.levels[base];
+		if (lvl == 0)
+			continue; // skip classes with no levels
+		if ((flagMask & baseBit) == 0)
+			continue; // skip classes not included by mask
+		const Goldbox::Data::DiceRoll &dr = Goldbox::Data::Rules::getHPRoll(base);
+		int roll = VmInterface::rollDice(dr.diceNum, dr.diceSides);
+		int used = roll;
+		if (lvl == 1) {
+			const int minFirstLevel = (2 * dr.diceSides) / 3;
+			if (used < minFirstLevel)
+				used = minFirstLevel;
+		}
+		sum += used;
+	}
+	if (sum < 0) sum = 0;
+	if (sum > 255) sum = 255;
+	return (uint8)sum;
+}
+
+void ADnDCharacter::rollInitialAge() {
+	const uint8 raceId = race;
+	const uint8 forcedBase = Goldbox::Data::Rules::forcedBaseIndexForMulticlass(classType);
+
+	if (forcedBase != 0xFF) {
+		const Goldbox::Data::Rules::AgeDefEntry &adef = Goldbox::Data::Rules::getAgeDef(raceId, forcedBase);
+		const uint16 maxExtra = (uint16)(adef.dices * adef.sides);
+		age = adef.base + maxExtra;
+		return;
+	}
+
+	if (classType < C_CLERIC_FIGHTER) {
+		uint8 baseIdx = classType;
+		const Goldbox::Data::Rules::AgeDefEntry &adef = Goldbox::Data::Rules::getAgeDef(raceId, baseIdx);
+		uint16 extra = (uint16)VmInterface::rollDice(adef.dices, adef.sides);
+		age = adef.base + extra;
+		return;
+	}
+
+	// Fallback: use fighter row
+	{
+		const uint8 baseIdx = (uint8)C_FIGHTER;
+		const Goldbox::Data::Rules::AgeDefEntry &adef = Goldbox::Data::Rules::getAgeDef(raceId, baseIdx);
+		uint16 extra = (uint16)VmInterface::rollDice(adef.dices, adef.sides);
+		age = adef.base + extra;
+		warning("ADnDCharacter::rollInitialAge fallback path used -> age=%u", (unsigned)age);
+	}
+}
+
+void ADnDCharacter::applyAgeingEffects() {
+	if (classType == C_MONSTER)
+		return;
+
+	const AgeCategories &cats = Goldbox::Data::Rules::getAgeCategoriesForRace(race);
+	const Common::Array<AgeingEffects> &aeffects = Goldbox::Data::Rules::getStatAgeingEffects();
+
+	int stageMax = -1;
+	if (age > 0) {
+		if (age < cats.young) stageMax = 0;
+		else if (age < cats.adult) stageMax = 1;
+		else if (age < cats.middle) stageMax = 2;
+		else if (age < cats.old) stageMax = 3;
+		else if (age < cats.venitiar) stageMax = 4;
+		else stageMax = 4;
+	}
+
+	if (stageMax < 0)
+		return;
+
+	auto applyStage = [&](Stat &st, int statRow, int stageIdx) {
+		if (statRow < 0 || statRow >= (int)aeffects.size()) return;
+		const AgeingEffects &ae = aeffects[statRow];
+		int delta = 0;
+		switch (stageIdx) {
+		case 0: delta = ae.young; break;
+		case 1: delta = ae.adult; break;
+		case 2: delta = ae.middle; break;
+		case 3: delta = ae.old; break;
+		case 4: delta = ae.venitiar; break;
+		default: return;
+		}
+		if (delta == 0)
+			return;
+		int cur = (int)st.current + delta;
+		const int maxVal = (statRow == 1) ? 100 : 25;
+		if (cur < 0) cur = 0;
+		if (cur > maxVal) cur = maxVal;
+		st.current = (uint8)cur;
+	};
+
+	for (int s = 0; s <= stageMax; ++s) {
+		applyStage(abilities.strength,      0, s);
+		applyStage(abilities.strException,  1, s);
+		applyStage(abilities.intelligence,  2, s);
+		applyStage(abilities.wisdom,        3, s);
+		applyStage(abilities.dexterity,     4, s);
+		applyStage(abilities.constitution,  5, s);
+		applyStage(abilities.charisma,      6, s);
+	}
 }
 
 } // namespace Data

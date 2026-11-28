@@ -48,6 +48,9 @@ inline int cellScale() {
 	return g_cellSize / 8;
 }
 
+// The color masked out of the 8x8 symbol sets (light magenta).
+static const uint32 kSymbolTransparentColor = 13;
+
 // Poolrad frame tiles (slot 4, base 0x100; t_offs = 0)
 static const uint16 kFrameCornerTile = 0x114;
 static const uint16 kFrameSideTile = 0x115; // vertical side

@@ -263,14 +263,14 @@ public:
 		const RecordLayout &layout) = 0;
 	/** A copy, owned by the caller. */
 	virtual ADnDCharacter *clone() const = 0;
-	void rollAbilityScores() override = 0;
+	void rollAbilityScores() override;
 
 	// Character creation: platform defaults, age, hit dice of the classes in
 	// flags, Constitution bonus over all classes, first spells.
 	virtual void initializeNewCharacter() = 0;
-	virtual void rollInitialAge() = 0;
-	virtual void applyAgeingEffects() = 0;
-	virtual uint8 getRolledHP(ClassFlag flags) = 0;
+	virtual void rollInitialAge();
+	virtual void applyAgeingEffects();
+	virtual uint8 getRolledHP(ClassFlag flags);
 	virtual int8 getConHPModifier() const = 0;
 	virtual void computeSpellSlots() = 0;
 

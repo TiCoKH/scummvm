@@ -36,6 +36,13 @@ public:
 private:
 	/** tables [spells|thac0|xp|slots|saves|thief|races|ages|classes]. */
 	bool cmdTables(int argc, const char **argv);
+	/** checkchar <file>: load a character record, write it back, list changes. */
+	bool cmdCheckChar(int argc, const char **argv);
+	/**
+	 * checksave <slot>: load SAVGAM<slot>.DAT into the game, build the file
+	 * again and list what differs.
+	 */
+	bool cmdCheckSave(int argc, const char **argv);
 
 	void printSpells(const CurseRulesProvider &rules);
 	void printClasses(const CurseRulesProvider &rules, const Common::String &what);

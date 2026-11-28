@@ -29,8 +29,7 @@ namespace Goldbox {
 namespace Curse {
 
 /**
- * What the shared code asks of Curse. Characters and combat terrain are not
- * there yet; the party menu keeps the commands that need them greyed out.
+ * What the shared code asks of Curse. Combat terrain is not there yet.
  */
 class CurseProfile : public GameProfile {
 public:
