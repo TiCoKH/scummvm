@@ -179,6 +179,17 @@ public:
 		const Common::Path &savePath) = 0;
 
 	/** Draw the overland map of a wilderness map type around a position. */
+	/**
+	 * The roster characters in dir, when the game finds them itself; false
+	 * to read the names from rosterListFile().
+	 */
+	virtual bool listRoster(const Common::Path &dir,
+			Common::StringArray &names) const {
+		(void)dir;
+		(void)names;
+		return false;
+	}
+
 	/** Whether the game runs this party menu command (by its key) yet. */
 	virtual bool partyCommandAvailable(char command) const {
 		(void)command;

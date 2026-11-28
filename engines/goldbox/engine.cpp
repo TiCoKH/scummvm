@@ -179,7 +179,7 @@ void Engine::setup() {
 }
 
 void Engine::initFixedTileCacheSlots(uint8 symbolsBlockId,
-		uint8 slot0BlockId) {
+		uint8 slot0BlockId, uint16 lastSymbolId) {
 	Data::DaxBlockPtr symbolsBlock = loadDax(Data::DaxFamily::k8x8d, symbolsBlockId);
 	if (!symbolsBlock)
 		error("Failed to load symbols block %u from 8x8d container",
@@ -191,6 +191,7 @@ void Engine::initFixedTileCacheSlots(uint8 symbolsBlockId,
 		error("8x8d block %u has unexpected type",
 			(unsigned)symbolsBlockId);
 
+	_tileCache.setLastSymbolId(lastSymbolId);
 	_tileCache.setSlot(4, new Gfx::DaxTile(symbols8x8));
 
 	Data::DaxBlockPtr slot0Block = loadDax(Data::DaxFamily::k8x8d, slot0BlockId);

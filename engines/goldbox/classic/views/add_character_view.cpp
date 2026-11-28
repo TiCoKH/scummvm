@@ -194,6 +194,17 @@ void AddCharacterView::loadRosterList() {
         return;
     }
 
+    Common::StringArray rosterNames;
+    if (Classic::g_engine->listRoster(_characterDataPath, rosterNames)) {
+        for (uint i = 0; i < rosterNames.size(); ++i) {
+            Goldbox::MenuItem item;
+            item.text = rosterNames[i];
+            item.active = true;
+            _rosterList->items.push_back(item);
+        }
+        return;
+    }
+
     const Common::String listName =
         Classic::g_engine->rosterListFile();
     Common::Path charListPath = _characterDataPath / listName;

@@ -55,9 +55,14 @@ public:
 	bool saveNewCharacter(Data::ADnDCharacter *character,
 		const Common::Path &savePath) override;
 
+	bool listRoster(const Common::Path &dir,
+		Common::StringArray &names) const override;
 	bool partyCommandAvailable(char command) const override;
 	bool drawGameFrame(Surface &s, int startX, int startY, int endX, int endY,
 		uint32 bgColor, uint32 tpColorIndex) override;
+
+	/** The SAVGAM file of the current game, as saving it to slot would write. */
+	bool buildGameFile(char slot, Common::Array<byte> &out) const;
 
 protected:
 	GUI::Debugger *getConsole() override;
@@ -69,6 +74,10 @@ protected:
 private:
 	CurseProfile _curseProfile;
 	Views::Views *_views = nullptr;
+	// The SAVGAM tail and name table as loaded, written back unchanged
+	// until the scripts keep them.
+	Common::Array<byte> _savedTail;
+	Common::Array<byte> _savedNames;
 };
 
 // Referencing this symbol from metaengine.cpp forces the archive member

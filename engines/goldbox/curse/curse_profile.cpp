@@ -22,13 +22,14 @@
 #include "goldbox/curse/curse_profile.h"
 #include "common/textconsole.h"
 #include "goldbox/curse/curse_effect_handler.h"
+#include "goldbox/curse/data/curse_character.h"
 #include "goldbox/curse/data/curse_rules_provider.h"
 
 namespace Goldbox {
 namespace Curse {
 
 Data::ADnDCharacter *CurseProfile::createCharacter() const {
-	error("Curse: characters are not supported yet");
+	return new CurseCharacter();
 }
 
 Data::Rules::RulesProvider &CurseProfile::rules() const {

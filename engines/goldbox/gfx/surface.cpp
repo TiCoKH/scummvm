@@ -281,7 +281,6 @@ void Surface::writeTile(int charX, int charY, uint16 globalTileId,
 		uint32 bgColor, uint32 tpColorIndex) {
 	// Resolves globalTileId through the engine tile cache and blits the
 	// cell-sized tile at the cell position.
-	// blitFrom is used so dirty-rect tracking matches every other draw path.
 	const Graphics::ManagedSurface *tile =
 		g_engine->getTileCache().tileSurface(globalTileId);
 	if (!tile)
@@ -290,14 +289,13 @@ void Surface::writeTile(int charX, int charY, uint16 globalTileId,
 	const int dstX = charX * FONT_W;
 	const int dstY = charY * FONT_H;
 
-	if (bgColor == 0 && tpColorIndex == 0) {
-		blitFrom(*tile, Common::Point(dstX, dstY));
-		return;
-	}
-
 	for (int py = 0; py < tile->h; ++py) {
 		for (int px = 0; px < tile->w; ++px) {
-			const uint32 srcPixel = tile->getPixel(px, py);
+			uint32 srcPixel = tile->getPixel(px, py);
+			// The symbol sets load with this color masked out and cleared to
+			// black (Load8x8Set), so an unmasked symbol shows black there.
+			if (srcPixel == kSymbolTransparentColor)
+				srcPixel = 0;
 			const uint32 outPixel = (srcPixel == tpColorIndex) ? bgColor : srcPixel;
 			setPixel(dstX + px, dstY + py, outPixel);
 		}
