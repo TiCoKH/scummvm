@@ -142,6 +142,7 @@ MODULE_OBJS = \
 	poolrad/views/amiga/amiga_intro_view.o \
 	poolrad/views/credits_view.o \
 	poolrad/views/codewheel_view.o \
+	poolrad/views/dialogs/poolrad_character_profile.o \
 	classic/views/mainmenu_view.o \
 	classic/views/create_character_view.o \
 	classic/views/add_character_view.o \
@@ -201,6 +202,7 @@ MODULE_OBJS = \
 	curse/data/curse_vm_layout.o \
 	curse/views/credits_view.o \
 	curse/views/title_view.o \
+	curse/views/dialogs/curse_character_profile.o \
 	curse/curse_saves.o \
 	curse/data/curse_character.o
 

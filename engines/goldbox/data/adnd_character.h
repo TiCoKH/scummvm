@@ -63,22 +63,22 @@ public:
 	uint8 bonusXpPerHp = 0;
 	uint8 hitPointsRolled = 0;
 	uint8 monsterType = 0;
-	uint8 attackLevel;
-	uint8 drainedLevels;
-	uint8 drainedHPs;
-	uint8 levelUndead;
+	uint8 attackLevel = 0;
+	uint8 drainedLevels = 0;
+	uint8 drainedHPs = 0;
+	uint8 levelUndead = 0;
 	ThiefSkills thiefSkills;       // Thief skills
-	int8 npc;
-	uint8 modified;
+	int8 npc = 0;
+	uint8 modified = 0;
 
 	ValuableItems valuableItems;
 	LevelData levels;              // Class level information
 
-	int8 numOfItems;
-	uint32 itemsAddress;
+	int8 numOfItems = 0;
+	uint32 itemsAddress = 0;
 
-	uint8 handsEquipped;
-	uint8 saveBonus;
+	uint8 handsEquipped = 0;
+	uint8 saveBonus = 0;
 	// Rear AC (acBehind), stored 60-based like armorClass.current: no Dex or
 	// shield, minus 2. Set by recalcCombatStats.
 	uint8 armorClassRear = 50;

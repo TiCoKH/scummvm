@@ -31,6 +31,7 @@
 #include "goldbox/classic/classic_runtime_exchange.h"
 #include "goldbox/classic/program_services.h"
 #include "goldbox/classic/spell_preparation.h"
+#include "goldbox/classic/views/dialogs/character_profile.h"
 #include "goldbox/classic/views/shared_views.h"
 #include "goldbox/runtime/runtime_time.h"
 #include "goldbox/spells/spell_casting.h"
@@ -52,6 +53,11 @@ ClassicEngine::~ClassicEngine() {
 	delete _sharedViews;
 	delete _iconManager;
 	_iconManager = nullptr;
+}
+
+Views::Dialogs::CharacterProfile *ClassicEngine::createCharacterProfile(
+		const Common::String &name) const {
+	return new Views::Dialogs::CharacterProfile(name);
 }
 
 bool ClassicEngine::initializeRuntimeSystems() {

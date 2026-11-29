@@ -23,7 +23,6 @@
 #define GOLDBOX_CLASSIC_VIEWS_DIALOGS_CHARACTER_PROFILE_H
 
 #include "goldbox/classic/views/dialogs/dialog.h"
-#include "goldbox/classic/views/dialogs/portrait_display.h"
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
@@ -35,10 +34,13 @@ namespace Classic {
 namespace Views {
 namespace Dialogs {
 
+/**
+ * DisplayChar: the character sheet the games share. A game's subclass adds
+ * what its own sheet does differently.
+ */
 class CharacterProfile : public Dialog {
 public:
     Goldbox::Data::ADnDCharacter *_adnd;
-    Goldbox::Classic::Views::Dialogs::PortraitDisplay _portraitDisplay;
 
     CharacterProfile(const Common::String &name = "CharacterProfile");
     virtual ~CharacterProfile() {}
@@ -60,14 +62,14 @@ public:
     void drawCombat();
     void drawItems();
     void drawStatus();
-    void drawPortrait();
-   // void loadPortraitGraphics();
+
+protected:
+    /** The portrait beside the sheet; none by default. */
+    virtual void drawPortrait() {}
+    /** The class levels after "Level", joined with '/'. */
+    virtual Common::String levelText() const;
 
 private:
-    // Head DAX block IDs: portrait head ID (1-14) -> DAX block ID
-    static const uint8 kHeadDaxBlockIds[14];
-    // Body DAX block IDs: portrait body ID (1-12) -> DAX block ID
-    static const uint8 kBodyDaxBlockIds[12];
     int _highlightedStat;
 
     /**

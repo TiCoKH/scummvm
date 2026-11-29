@@ -25,6 +25,7 @@
 #include "goldbox/curse/curse_frames.h"
 #include "goldbox/curse/curse_saves.h"
 #include "goldbox/curse/data/curse_character.h"
+#include "goldbox/curse/views/dialogs/curse_character_profile.h"
 #include "goldbox/curse/views/views.h"
 #include "goldbox/events.h"
 #include "goldbox/game_factory.h"
@@ -383,6 +384,11 @@ bool CurseEngine::listRoster(const Common::Path &dir,
 		Common::StringArray &names) const {
 	Curse::listRoster(dir, names);
 	return true;
+}
+
+Classic::Views::Dialogs::CharacterProfile *CurseEngine::createCharacterProfile(
+		const Common::String &name) const {
+	return new Views::Dialogs::CurseCharacterProfile(name);
 }
 
 bool CurseEngine::partyCommandAvailable(char command) const {
