@@ -68,6 +68,15 @@ public:
 
 	/** File with the game's English text. */
 	virtual const char *stringsFile() const = 0;
+
+	/** How the game's create character menus run; Pool's by default. */
+	struct CreationFlow {
+		bool selectOption = false; ///< The pick lists offer Select before Exit
+		bool askReroll = false;    ///< "Reroll stats?" instead of "Keep this character?"
+		bool pickPortrait = true;  ///< A portrait is picked before the icon
+		bool askSave = false;      ///< "Save <name>?" after the icon
+	};
+	virtual CreationFlow creationFlow() const { return CreationFlow(); }
 };
 
 } // namespace Goldbox

@@ -386,8 +386,8 @@ bool CurseEngine::listRoster(const Common::Path &dir,
 }
 
 bool CurseEngine::partyCommandAvailable(char command) const {
-	// Creating and changing class come next.
-	return command != 'C' && command != 'H';
+	// Changing class comes next.
+	return command != 'H';
 }
 
 bool CurseEngine::drawGameFrame(Surface &s, int startX, int startY, int endX,

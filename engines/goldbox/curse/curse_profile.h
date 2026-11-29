@@ -39,6 +39,7 @@ public:
 	const Combat::TilePropertyProvider &tileProperties() const override;
 	Data::Effects::EffectHandlerBase *createEffectHandler() const override;
 	const char *stringsFile() const override { return "curse_global_strings.yml"; }
+	CreationFlow creationFlow() const override;
 
 private:
 	CurseGameConfig _gameConfig;

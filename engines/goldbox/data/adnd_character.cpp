@@ -989,5 +989,120 @@ void ADnDCharacter::applyAgeingEffects() {
 	}
 }
 
+void ADnDCharacter::initLevelsForClassType() {
+	for (uint i = 0; i < levels.levels.size(); ++i)
+		levels.levels[i] = 0;
+
+	switch (classType) {
+	case C_CLERIC_FIGHTER:
+		levels.levels[C_CLERIC] = 1;
+		levels.levels[C_FIGHTER] = 1;
+		break;
+	case C_CLERIC_FIGHTER_MAGICUSER:
+		levels.levels[C_CLERIC] = 1;
+		levels.levels[C_FIGHTER] = 1;
+		levels.levels[C_MAGICUSER] = 1;
+		break;
+	case C_CLERIC_RANGER:
+		levels.levels[C_CLERIC] = 1;
+		levels.levels[C_RANGER] = 1;
+		break;
+	case C_CLERIC_MAGICUSER:
+		levels.levels[C_CLERIC] = 1;
+		levels.levels[C_MAGICUSER] = 1;
+		break;
+	case C_CLERIC_THIEF:
+		levels.levels[C_CLERIC] = 1;
+		levels.levels[C_THIEF] = 1;
+		break;
+	case C_FIGHTER_MAGICUSER:
+		levels.levels[C_FIGHTER] = 1;
+		levels.levels[C_MAGICUSER] = 1;
+		break;
+	case C_FIGHTER_THIEF:
+		levels.levels[C_FIGHTER] = 1;
+		levels.levels[C_THIEF] = 1;
+		break;
+	case C_FIGHTER_MAGICUSER_THIEF:
+		levels.levels[C_FIGHTER] = 1;
+		levels.levels[C_MAGICUSER] = 1;
+		levels.levels[C_THIEF] = 1;
+		break;
+	case C_MAGICUSER_THIEF:
+		levels.levels[C_MAGICUSER] = 1;
+		levels.levels[C_THIEF] = 1;
+		break;
+	default:
+		if (classType < BASE_CLASS_NUM)
+			levels.levels[classType] = 1;
+		else
+			warning("initLevelsForClassType: class %u is not a base class",
+				(unsigned)classType);
+		break;
+	}
+}
+
+void ADnDCharacter::applyCreationRace() {
+	const bool small = race == R_DWARF || race == R_GNOME || race == R_HALFLING;
+	iconData.bodyType = small ? 1 : 2;
+}
+
+void ADnDCharacter::applyCreationClass() {
+	highestLevel = 1;
+	initLevelsForClassType();
+	if (levels.levels[C_THIEF] > 0)
+		thiefSkills = Rules::computeThiefSkills(race,
+			abilities.dexterity.current, levels.levels[C_THIEF]);
+	computeThac0();
+	computeSavingThrows();
+}
+
+void ADnDCharacter::rollCreation() {
+	CombatRoll pri;
+	pri.attacks = 2;
+	pri.action.roll.diceNum = 1;
+	pri.action.roll.diceSides = 2;
+	pri.action.modifier = 0;
+	CombatRoll sec;
+	sec.attacks = 0;
+	sec.action.roll.diceNum = 0;
+	sec.action.roll.diceSides = 0;
+	sec.action.modifier = 0;
+	basePrimaryRoll = curPrimaryRoll = pri;
+	baseSecondaryRoll = curSecondaryRoll = sec;
+	strengthBonusAllowed = 1;
+	movement.base = 12;
+
+	rollAbilityScores();
+	initLevelsForClassType();
+	applyAgeingEffects();
+	Rules::applyStatMinMax(race, gender, classType, levels, abilities);
+	if (levels.levels[C_THIEF] > 0)
+		thiefSkills = Rules::computeThiefSkills(race,
+			abilities.dexterity.current, levels.levels[C_THIEF]);
+	computeThac0();
+	computeSavingThrows();
+	computeSpellSlots();
+	valuableItems[VAL_GOLD] = Rules::rollInitialGold(levels);
+
+	// Every class's dice, the Constitution bonus, divided between the classes;
+	// 1 when a negative bonus would leave too little.
+	hitPointsRolled = getRolledHP(CF_ALL);
+	const int classCount = countActiveBaseClasses();
+	if (classCount > 0) {
+		const int conSum = getConHPModifier();
+		const int rolled = hitPointsRolled;
+		int hp;
+		if (conSum < 0 && rolled <= classCount - conSum)
+			hp = 1;
+		else
+			hp = (rolled + conSum) / classCount;
+		hitPoints.max = (uint8)CLIP(hp, 0, 255);
+		hitPointsRolled = (uint8)(hitPointsRolled / classCount);
+	}
+	hitPoints.current = hitPoints.max;
+	recalcCombatStats();
+}
+
 } // namespace Data
 } // namespace Goldbox

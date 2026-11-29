@@ -267,7 +267,7 @@ const DiceRoll kHPRolls[BASE_CLASS_NUM] = {
 	{ 2, 8 }, // Ranger
 	{ 1, 4 }, // Magic-User
 	{ 1, 6 }, // Thief
-	{ 2, 0 }, // Monk
+	{ 2, 4 }, // Monk
 };
 
 // Paralysis, petrification, rod/staff/wand, breath, spell; levels 1-12.
@@ -598,15 +598,48 @@ int32 CurseRulesProvider::xpForClassAtLevel(uint8 baseClassIndex, uint8 level) c
 	return kClassExperience[baseClassIndex].thresholds[level - 1];
 }
 
+uint8 CurseRulesProvider::forcedBaseIndexForMulticlass(uint8 classId) const {
+	// A cleric/ranger takes the cleric's age, the oldest it can roll.
+	if (classId == C_CLERIC_RANGER)
+		return (uint8)C_CLERIC;
+	return RulesProvider::forcedBaseIndexForMulticlass(classId);
+}
+
 bool CurseRulesProvider::isTrainingLimited(uint8 race, uint8 baseClassIndex,
 		uint8 level, uint8 strength, uint8 intelligence) const {
-	// Curse's race limits are not read yet; they come with training.
-	(void)race;
-	(void)baseClassIndex;
-	(void)level;
-	(void)strength;
-	(void)intelligence;
-	return false;
+	// TrainingMenu's racial level limits, by Strength or Intelligence. A
+	// half-elf cleric stops at 5.
+	const bool fighter = baseClassIndex == C_FIGHTER;
+	switch (race) {
+	case R_DWARF:
+		return fighter && (level == 9 || (level == 8 && strength == 17)
+			|| (level == 7 && strength < 17));
+	case R_ELF:
+		if (fighter)
+			return level == 7 || (level == 6 && strength == 17)
+				|| (level == 5 && strength < 17);
+		if (baseClassIndex == C_MAGICUSER)
+			return level == 11 || (level == 9 && intelligence < 17)
+				|| (level == 10 && intelligence == 17);
+		return false;
+	case R_GNOME:
+		return fighter && (level == 6 || (level == 5 && strength < 18));
+	case R_HALF_ELF:
+		if (baseClassIndex == C_CLERIC)
+			return level == 5;
+		if (fighter || baseClassIndex == C_RANGER)
+			return level == 8 || (level == 7 && strength == 17)
+				|| (level == 6 && strength < 17);
+		if (baseClassIndex == C_MAGICUSER)
+			return level == 8 || (level == 7 && intelligence == 17)
+				|| (level == 6 && intelligence < 17);
+		return false;
+	case R_HALFLING:
+		return fighter && (level == 6 || (level == 5 && strength == 17)
+			|| (level == 4 && strength < 17));
+	default:
+		return false;
+	}
 }
 
 uint8 CurseRulesProvider::getBlurEffectId() const {

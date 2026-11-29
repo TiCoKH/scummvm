@@ -182,6 +182,7 @@ public:
      * (current default) are implemented in the base version here.
      */
     void initializeNewCharacter() override;
+    void applyCreationRace() override;
 
     void clearInvalidMemorizedSpellsLegacy();
     void clearMemorizedSpellState() override;

@@ -274,6 +274,18 @@ public:
 	virtual int8 getConHPModifier() const = 0;
 	virtual void computeSpellSlots() = 0;
 
+	// The create menus' steps, in order. The defaults are Pool's.
+	/** Level 1 in each base class of classType; the others are cleared. */
+	void initLevelsForClassType();
+	/** Racial effects and icon size, once the race is picked. */
+	virtual void applyCreationRace();
+	/** First levels, class effects, THAC0 and saves, once the class is picked. */
+	virtual void applyCreationClass();
+	/** One roll of the stat loop: abilities, hit points, money and spells. */
+	virtual void rollCreation();
+	/** Before the new character is saved. */
+	virtual void finishCreation() {}
+
 	// Derived values from the current levels and abilities.
 	virtual void computeSavingThrows() = 0;
 	virtual void computeThac0() = 0;

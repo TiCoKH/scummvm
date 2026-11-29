@@ -20,15 +20,69 @@
  */
 
 #include "goldbox/curse/data/curse_character.h"
+#include "goldbox/curse/data/curse_rules_provider.h"
+#include "goldbox/data/effects/effect_system.h"
 #include "goldbox/data/record_io.h"
 #include "goldbox/data/rules/rules.h"
 #include "goldbox/engine.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
+#include "goldbox/vm_interface.h"
 
 namespace Goldbox {
 namespace Curse {
 
 using namespace Goldbox::Data;
+
+namespace {
+
+// Effects CharGen adds (C_Effect).
+const uint8 kProtectionFromEvil = 8;
+const uint8 kGnomeAttackBonus = 18;
+const uint8 kDwarfAttackBonus = 26;
+const uint8 kDwarfGiantDefense = 47;
+const uint8 kGnomeBugbearDefense = 48;
+const uint8 kConstitutionSaveBonus = 97;
+const uint8 kElfResistance = 107;
+const uint8 kHalfElfResistance = 124;
+const uint8 kRangerDamageBonus = 134;
+
+// A new magic-user's spells. A cleric never knows spell 36.
+const uint8 kStartingMageSpells[] = { 11, 18, 12, 21 };
+const uint8 kClericSpellNotKnown = 36;
+
+const uint16 kStartingPlatinum = 300;
+
+// The item special that doubles the low magic-user slots.
+const uint8 kDoubleMageSlots = 0x81;
+
+uint8 classBit(uint8 baseClass) {
+	return (uint8)(1 << baseClass);
+}
+
+uint8 conLevelCap(uint8 baseClass) {
+	return CurseRulesProvider::instance().constitutionBonusLevelCap(baseClass);
+}
+
+/** The best of six rolls of 3d6 + 1. */
+int rollAbility() {
+	int best = 0;
+	for (int i = 0; i < 6; ++i)
+		best = MAX(best, VmInterface::rollDice(3, 6) + 1);
+	return best;
+}
+
+/** Into the race's limits, then up to the class minimum. */
+uint8 clampAbility(int value, uint8 raceMin, uint8 raceMax, uint8 classMin) {
+	if (value < raceMin)
+		value = raceMin;
+	if (value > raceMax)
+		value = raceMax;
+	if (value < classMin)
+		value = classMin;
+	return (uint8)CLIP(value, 0, 255);
+}
+
+} // namespace
 
 CurseCharacter::CurseCharacter() {
 	spells.memorizedSpells.resize(kMemorizedSize);
@@ -338,26 +392,286 @@ void CurseCharacter::initializeNewCharacter() {
 }
 
 int8 CurseCharacter::getConHPModifier() const {
-	// The table figure per class held; fighters, paladins and rangers get
-	// +1 over 16 and +1 more over 17.
+	// A single-class fighter, paladin or ranger gets more over 16. A first
+	// level ranger doubles the bonus counted so far.
 	const uint8 con = abilities.constitution.current;
-	int perClass = Rules::conHPModifier(con);
-	if (levels.levels[C_FIGHTER] || levels.levels[C_PALADIN] || levels.levels[C_RANGER])
-		perClass += (con >= 17 ? 1 : 0) + (con >= 18 ? 1 : 0);
-	int total = 0;
+	const bool warrior = classType == C_FIGHTER || classType == C_PALADIN
+		|| classType == C_RANGER;
+	int bonus = 0;
 	for (uint8 c = 0; c < BASE_CLASS_NUM; ++c) {
-		if (levels.levels[c])
-			total += perClass;
+		const uint8 level = levels.levels[c];
+		if (!level || level >= conLevelCap(c))
+			continue;
+		bonus += Rules::conHPModifier(con);
+		if (warrior) {
+			if (con == 17)
+				bonus += 1;
+			else if (con == 18)
+				bonus += 2;
+			else if (con >= 19 && con <= 20)
+				bonus += 3;
+			else if (con >= 21 && con <= 23)
+				bonus += 4;
+			else if (con >= 24)
+				bonus += 5;
+		}
+		if (c == C_RANGER && level == 1)
+			bonus *= 2;
 	}
-	return (int8)CLIP(total, -128, 127);
+	return (int8)CLIP(bonus, -128, 127);
 }
 
 void CurseCharacter::computeSpellSlots() {
-	// A new cleric or magic-user starts with one first-level spell.
-	if (levels.levels[C_CLERIC])
-		spellSlots.cleric.levels[0] = 1;
-	if (levels.levels[C_MAGICUSER])
-		spellSlots.magicUser.levels[0] = 1;
+	for (int k = 0; k < 5; ++k) {
+		spellSlots.cleric.levels[k] = 0;
+		spellSlots.magicUser.levels[k] = 0;
+		druidSlots[k] = 0;
+	}
+	const Common::Array<Data::Spells::SpellEntry> &entries = Rules::getSpellEntries();
+
+	const uint8 cleric = levels.levels[C_CLERIC];
+	if (cleric) {
+		uint8 *slots = spellSlots.cleric.levels;
+		slots[0] = 1;
+		for (uint8 lv = 2; lv <= cleric; ++lv) {
+			const SpellSlots &gain = Rules::getSpellSlotsForClassAtRow(C_CLERIC, lv - 2);
+			for (int k = 0; k < 5; ++k)
+				slots[k] += gain.levels[k];
+		}
+		// RecalcClericSlots: the Wisdom bonus.
+		const uint8 wis = abilities.wisdom.current;
+		if (wis > 12 && slots[0])
+			++slots[0];
+		if (wis > 13 && slots[0])
+			++slots[0];
+		if (wis > 14 && slots[1])
+			++slots[1];
+		if (wis > 15 && slots[1])
+			++slots[1];
+		if (wis > 16 && slots[2])
+			++slots[2];
+		if (wis > 17 && slots[3])
+			++slots[3];
+		for (uint m = 1; m < entries.size(); ++m) {
+			if (entries[m].spellClass == Data::Spells::SC_CLERIC
+					&& spellSlots.cleric.at(entries[m].spellLevel) > 0
+					&& m != kClericSpellNotKnown)
+				learnSpell(m);
+		}
+	}
+
+	const uint8 paladin = levels.levels[C_PALADIN];
+	if (paladin > 8) {
+		for (uint8 lv = 9; lv <= paladin; ++lv) {
+			const SpellSlots &gain = Rules::getSpellSlotsForClassAtRow(C_PALADIN, lv - 2);
+			for (int k = 0; k < 5; ++k)
+				spellSlots.cleric.levels[k] += gain.levels[k];
+		}
+		for (uint m = 1; m < entries.size(); ++m) {
+			if (entries[m].spellClass == Data::Spells::SC_CLERIC
+					&& spellSlots.cleric.at(entries[m].spellLevel) > 0)
+				learnSpell(m);
+		}
+	}
+
+	const uint8 ranger = levels.levels[C_RANGER];
+	if (ranger > 7) {
+		// A ranger row holds druid slots 1-3, then magic-user slots 1-2.
+		for (uint8 lv = 8; lv <= ranger; ++lv) {
+			const SpellSlots &gain = Rules::getSpellSlotsForClassAtRow(C_RANGER, lv - 2);
+			for (int k = 0; k < 3; ++k)
+				druidSlots[k] += gain.levels[k];
+			for (int k = 3; k < 5; ++k)
+				spellSlots.magicUser.levels[k - 3] += gain.levels[k];
+		}
+		for (uint m = 1; m < entries.size(); ++m) {
+			if (entries[m].spellClass == Data::Spells::SC_DRUID)
+				learnSpell(m);
+		}
+	}
+
+	const uint8 mage = levels.levels[C_MAGICUSER];
+	if (mage) {
+		++spellSlots.magicUser.levels[0];
+		for (uint8 lv = 2; lv <= mage; ++lv) {
+			const SpellSlots &gain = Rules::getSpellSlotsForClassAtRow(C_MAGICUSER, lv - 2);
+			for (int k = 0; k < 5; ++k)
+				spellSlots.magicUser.levels[k] += gain.levels[k];
+		}
+	}
+
+	// Each equipped item with special 0x81 doubles spell levels 1 to 3.
+	for (const Items::CharacterItem &item : inventory.items()) {
+		if (item.effect3 != kDoubleMageSlots || !item.readied)
+			continue;
+		for (int k = 0; k < 3; ++k)
+			spellSlots.magicUser.levels[k] *= 2;
+	}
+}
+
+void CurseCharacter::applyCreationRace() {
+	ADnDCharacter::applyCreationRace();
+	switch (race) {
+	case R_HALFLING:
+		addEffect(kConstitutionSaveBonus, 0, 0xFF, false);
+		break;
+	case R_DWARF:
+		addEffect(kConstitutionSaveBonus, 0, 0xFF, false);
+		addEffect(kDwarfAttackBonus, 0, 0xFF, false);
+		addEffect(kDwarfGiantDefense, 0, 0xFF, false);
+		break;
+	case R_GNOME:
+		addEffect(kConstitutionSaveBonus, 0, 0xFF, false);
+		addEffect(kGnomeAttackBonus, 0, 0xFF, false);
+		addEffect(kDwarfGiantDefense, 0, 0xFF, false);
+		addEffect(kGnomeBugbearDefense, 0, 0xFF, false);
+		break;
+	case R_ELF:
+		addEffect(kElfResistance, 0, 0xFF, false);
+		break;
+	case R_HALF_ELF:
+		addEffect(kHalfElfResistance, 0, 0xFF, false);
+		break;
+	default:
+		break;
+	}
+}
+
+void CurseCharacter::applyCreationClass() {
+	ADnDCharacter::applyCreationClass();
+	// 25000 experience, split between the classes.
+	const uint8 count = countActiveBaseClasses();
+	experiencePoints = count >= 3 ? 8333 : (count == 2 ? 12500 : 25000);
+	if (classType == C_PALADIN) {
+		cureDiseaseUses = 1;
+		addEffect(kProtectionFromEvil, 0, 0xFF, false);
+	}
+	if (classType == C_RANGER || classType == C_CLERIC_RANGER)
+		addEffect(kRangerDamageBonus, 0, 0xFF, false);
+}
+
+void CurseCharacter::rollCreation() {
+	CombatRoll pri;
+	pri.attacks = 2;
+	pri.action.roll.diceNum = 1;
+	pri.action.roll.diceSides = 2;
+	pri.action.modifier = 0;
+	basePrimaryRoll = curPrimaryRoll = pri;
+	strengthBonusAllowed = 1;
+	movement.base = 12;
+
+	for (uint8 c = 0; c < BASE_CLASS_NUM; ++c) {
+		if (levels.levels[c])
+			levels.levels[c] = 1;
+	}
+
+	// Each ability: the best roll, aged, then held to the race's and the
+	// class's limits. The racial roll adjustments never apply.
+	const AgeCategories &ages = Rules::getAgeCategoriesForRace(race);
+	const RaceStatMinMax &lim = Rules::getRaceStatMinMaxForRace(race);
+	const ClassMinStats &cmin = Rules::getClassMinStats(classType);
+	const bool female = gender == G_FEMALE;
+
+	int v = rollAbility();
+	if (v > 0 && ages.young < age)
+		++v;
+	if (v > 0 && ages.adult < age)
+		--v;
+	if (v > 0 && ages.middle < age)
+		v -= 2;
+	if (v > 0 && ages.old < age)
+		--v;
+	abilities.strength.current = clampAbility(v,
+		female ? lim.strengthMinFemale : lim.strengthMinMale,
+		female ? lim.strengthMaxFemale : lim.strengthMaxMale, cmin.strength);
+	abilities.strException.current = 0;
+	if (abilities.strength.current == 18 && (levels.levels[C_FIGHTER]
+			|| levels.levels[C_RANGER] || levels.levels[C_PALADIN])) {
+		const uint8 exMax = female ? lim.extStrengthMaxFemale : lim.extStrengthMaxMale;
+		abilities.strException.current =
+			MIN<uint8>(g_engine->getRandomNumber(99) + 1, exMax);
+	}
+
+	v = rollAbility();
+	if (ages.adult < age)
+		++v;
+	if (ages.old < age)
+		++v;
+	abilities.intelligence.current = clampAbility(v, lim.intelligenceMin,
+		lim.intelligenceMax, cmin.intelligence);
+
+	v = rollAbility();
+	if (ages.young >= age)
+		--v;
+	if (ages.adult < age)
+		++v;
+	if (ages.middle < age)
+		++v;
+	if (ages.old < age)
+		++v;
+	abilities.wisdom.current = clampAbility(v, lim.wisdomMin, lim.wisdomMax,
+		cmin.wisdom);
+	if (abilities.wisdom.current < 13 && classType >= C_CLERIC_FIGHTER
+			&& classType <= C_CLERIC_THIEF)
+		abilities.wisdom.current = 13;
+
+	v = rollAbility();
+	if (ages.middle < age)
+		v -= 2;
+	if (ages.old < age)
+		--v;
+	abilities.dexterity.current = clampAbility(v, lim.dexterityMin,
+		lim.dexterityMax, cmin.dexterity);
+
+	v = rollAbility();
+	if (ages.adult < age)
+		--v;
+	if (ages.middle < age)
+		--v;
+	if (ages.old < age)
+		--v;
+	abilities.constitution.current = clampAbility(v, lim.constitutionMin,
+		lim.constitutionMax, cmin.constitution);
+
+	abilities.charisma.current = clampAbility(rollAbility(), lim.charismaMin,
+		lim.charismaMax, cmin.charisma);
+
+	computeSpellSlots();
+	if (levels.levels[C_MAGICUSER]) {
+		for (uint i = 0; i < ARRAYSIZE(kStartingMageSpells); ++i)
+			learnSpell(kStartingMageSpells[i]);
+	}
+
+	for (int i = 0; i < VALUABLE_COUNT; ++i)
+		valuableItems.values[i] = 0;
+	valuableItems.values[VAL_PLATINUM] = kStartingPlatinum;
+
+	// Every class's dice and the Constitution bonus, divided between the
+	// classes; 1 when a negative bonus would leave too little.
+	const int classCount = MAX<int>(countActiveBaseClasses(), 1);
+	hitPointsRolled = rollClassHitPoints(0xFF);
+	const int conBonus = getConHPModifier();
+	int hp = hitPointsRolled;
+	if (conBonus < 0 && hp <= classCount - conBonus)
+		hp = 1;
+	else
+		hp = (hp + conBonus) / classCount;
+	hitPoints.max = (uint8)CLIP(hp, 0, 255);
+	hitPoints.current = hitPoints.max;
+	hitPointsRolled = (uint8)(hitPointsRolled / classCount);
+
+	trainAutomatically();
+	recalcCombatStats();
+}
+
+void CurseCharacter::finishCreation() {
+	abilities.strength.base = abilities.strength.current;
+	abilities.intelligence.base = abilities.intelligence.current;
+	abilities.wisdom.base = abilities.wisdom.current;
+	abilities.dexterity.base = abilities.dexterity.current;
+	abilities.constitution.base = abilities.constitution.current;
+	abilities.charisma.base = abilities.charisma.current;
+	abilities.strException.base = abilities.strException.current;
 }
 
 void CurseCharacter::computeSavingThrows() {
@@ -404,6 +718,122 @@ void CurseCharacter::clearMemorizedSpellState() {
 	}
 	spellRegainRate = 0;
 	inventory.clearMemorizedSpellFlagsOnEligibleItems();
+}
+
+void CurseCharacter::addEffect(uint8 type, uint16 durationMin, uint8 power,
+		bool immediate) {
+	// FxEngine.AddEffect: append a node, without calling its handler.
+	Effects::Effect effect;
+	effect.id = type;
+	effect.durationMin = durationMin;
+	effect.power = power;
+	effect.immediate = immediate ? 1 : 0;
+	effects.appendEffect(effect);
+}
+
+uint8 CurseCharacter::rollClassHitPoints(uint8 mask) const {
+	// The better of two rolls, of one die after the first level. At or over
+	// the Constitution cap a fixed gain replaces the sum, as in the original.
+	int sum = 0;
+	for (uint8 c = 0; c < BASE_CLASS_NUM; ++c) {
+		const uint8 level = levels.levels[c];
+		if (!level || !(mask & classBit(c)))
+			continue;
+		if (level < conLevelCap(c)) {
+			const DiceRoll &dice = Rules::getHPRoll(c);
+			const int count = level > 1 ? 1 : dice.diceNum;
+			const int first = VmInterface::rollDice(count, dice.diceSides);
+			const int second = VmInterface::rollDice(count, dice.diceSides);
+			sum += MAX(first, second);
+		} else if (c == C_FIGHTER || c == C_PALADIN) {
+			sum = 3;
+		} else if (c == C_RANGER || c == C_CLERIC || c == C_THIEF) {
+			sum = 2;
+		} else if (c == C_MAGICUSER) {
+			sum = 1;
+		}
+	}
+	return (uint8)CLIP(sum, 0, 255);
+}
+
+void CurseCharacter::recalcClassStats() {
+	// Every class counts for THAC0, one without levels at its level 0 row.
+	uint8 best = 0;
+	for (uint8 c = 0; c < BASE_CLASS_NUM; ++c) {
+		const uint8 level = levels.levels[c];
+		best = MAX<uint8>(best, (uint8)Rules::thac0AtLevel(c, level));
+		highestLevel = MAX(highestLevel, level);
+	}
+	thac0.base = best;
+	if (levels.levels[C_FIGHTER] > 6 || levels.levels[C_RANGER] > 7
+			|| levels.levels[C_PALADIN] > 6)
+		basePrimaryRoll.attacks = 3;
+	computeSpellSlots();
+	computeSavingThrows();
+	if (levels.levels[C_THIEF])
+		thiefSkills = Rules::computeThiefSkills(race,
+			abilities.dexterity.current, levels.levels[C_THIEF]);
+	classMask = Rules::computeItemLimitMask(levels.levels);
+}
+
+void CurseCharacter::trainAutomatically() {
+	for (;;) {
+		uint8 ready = 0;
+		for (uint8 c = 0; c < BASE_CLASS_NUM; ++c) {
+			const uint8 level = levels.levels[c];
+			if (!level || Rules::isTrainingLimited(race, c, level,
+					abilities.strength.current, abilities.intelligence.current))
+				continue;
+			const int32 need = Rules::xpForClassAtLevel(c, level);
+			if (need > 0 && (uint32)need <= experiencePoints)
+				ready |= classBit(c);
+		}
+		if (!ready)
+			return;
+
+		int classCount = 0;
+		for (uint8 c = 0; c < BASE_CLASS_NUM; ++c) {
+			if (!levels.levels[c])
+				continue;
+			++classCount;
+			if (ready & classBit(c))
+				++levels.levels[c];
+		}
+		recalcClassStats();
+
+		// The magic-user spells of each new level.
+		switch (levels.levels[C_MAGICUSER]) {
+		case 2:
+			learnSpell(15);
+			break;
+		case 3:
+			learnSpell(34);
+			learnSpell(10);
+			break;
+		case 4:
+			learnSpell(31);
+			break;
+		case 5:
+			learnSpell(47);
+			break;
+		default:
+			break;
+		}
+
+		if (highestLevel > levelAtChange) {
+			const int rolled = rollClassHitPoints(ready);
+			hitPointsRolled = (uint8)MIN(hitPointsRolled + MAX(rolled / classCount, 1), 255);
+			const int gain = MAX((rolled + getConHPModifier()) / classCount, 1);
+			const int damage = hitPoints.max - hitPoints.current;
+			hitPoints.max = (uint8)MIN(hitPoints.max + gain, 255);
+			hitPoints.current = (uint8)MAX(hitPoints.max - damage, 0);
+		}
+	}
+}
+
+void CurseCharacter::learnSpell(uint8 spellId) {
+	if (spellId >= 1 && spellId <= spells.knownSpells.size())
+		spells.knownSpells[spellId - 1] = 1;
 }
 
 } // namespace Curse

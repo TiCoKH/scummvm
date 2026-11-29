@@ -47,6 +47,7 @@ enum CharacterCreateState {
     CC_STATE_NAME,
     CC_STATE_PORTRAIT,
     CC_STATE_ICON,
+    CC_STATE_SAVE,
     CC_STATE_DONE
 };
 
@@ -107,29 +108,19 @@ private:
     void chooseAlignment();
     void showProfileDialog();
     void attachKeepCharacterPrompt();
+    void attachPrompt(const Common::String &text);
+    // Enter, or S where the lists offer Select.
+    bool isPickKey(Common::KeyCode key) const;
     void chooseName();
     void choosePortrait();
     void chooseIcon();
     void buildAndShowMenu(const Common::String &prompt);
     void resetState();
-    void setThiefSkillsForNewCharacter();
-    void setThac0();
-    void setSavingThrows();
-    void applySpells();
-    void setInitGold();
-    void setInitHP();
-    void initLevelsForClassType();
     void setAge();
-    void ageingEffects();
-    void applyStatMinMax();
     void initializeRollStatsOnce();
-    void performRerollAndRecompute();
 
     // Writes the character's files and lists it in the roster.
     void saveCharacter();
-
-    // reroll helper
-    void rollAndRecompute();
 };
 
 } // namespace Views

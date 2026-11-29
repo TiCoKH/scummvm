@@ -67,35 +67,6 @@ inline void detachAndDelete(T *&ptr) {
 	}
 }
 
-static void logCombatDice(const Goldbox::Data::ADnDCharacter *pc, const char *tag) {
-	if (!pc)
-		return;
-
-	const Goldbox::Data::CombatRoll &bp = pc->getBasePrimaryRoll();
-	const Goldbox::Data::CombatRoll &bs = pc->getBaseSecondaryRoll();
-	const Goldbox::Data::CombatRoll &cp = pc->getCurrentPrimaryRoll();
-	const Goldbox::Data::CombatRoll &cs = pc->getCurrentSecondaryRoll();
-
-	debug(4, "CreateChar[%s]: base pri att=%u %ud%u%+d sec att=%u %ud%u%+d | cur pri att=%u %ud%u%+d sec att=%u %ud%u%+d",
-	      tag,
-	      (unsigned)bp.attacks,
-	      (unsigned)bp.action.roll.diceNum,
-	      (unsigned)bp.action.roll.diceSides,
-	      (int)bp.action.modifier,
-	      (unsigned)bs.attacks,
-	      (unsigned)bs.action.roll.diceNum,
-	      (unsigned)bs.action.roll.diceSides,
-	      (int)bs.action.modifier,
-	      (unsigned)cp.attacks,
-	      (unsigned)cp.action.roll.diceNum,
-	      (unsigned)cp.action.roll.diceSides,
-	      (int)cp.action.modifier,
-	      (unsigned)cs.attacks,
-	      (unsigned)cs.action.roll.diceNum,
-	      (unsigned)cs.action.roll.diceSides,
-	      (int)cs.action.modifier);
-}
-
 static Common::Path getLegacySavePath() {
 	if (Goldbox::g_engine)
 		return Goldbox::g_engine->resolveSavePath();
@@ -120,65 +91,6 @@ CreateCharacterView::~CreateCharacterView() {
 	detachAndDelete(_listmenu);
 	delete _menuItems; _menuItems = nullptr;
 	delete _newCharacter; _newCharacter = nullptr;
-}
-
-// Initialize base-class levels on the current character from its classType
-void CreateCharacterView::initLevelsForClassType() {
-	if (!_newCharacter)
-		return;
-	using namespace Goldbox::Data;
-
-	for (uint i = 0; i < _newCharacter->levels.levels.size(); ++i)
-		_newCharacter->levels.levels[i] = 0;
-
-	switch (_newCharacter->classType) {
-	case C_CLERIC_FIGHTER:
-		_newCharacter->levels.levels[C_CLERIC] = 1;
-		_newCharacter->levels.levels[C_FIGHTER] = 1;
-		break;
-	case C_CLERIC_FIGHTER_MAGICUSER:
-		_newCharacter->levels.levels[C_CLERIC] = 1;
-		_newCharacter->levels.levels[C_FIGHTER] = 1;
-		_newCharacter->levels.levels[C_MAGICUSER] = 1;
-		break;
-	case C_CLERIC_RANGER:
-		_newCharacter->levels.levels[C_CLERIC] = 1;
-		_newCharacter->levels.levels[C_RANGER] = 1;
-		break;
-	case C_CLERIC_MAGICUSER:
-		_newCharacter->levels.levels[C_CLERIC] = 1;
-		_newCharacter->levels.levels[C_MAGICUSER] = 1;
-		break;
-	case C_CLERIC_THIEF:
-		_newCharacter->levels.levels[C_CLERIC] = 1;
-		_newCharacter->levels.levels[C_THIEF] = 1;
-		break;
-	case C_FIGHTER_MAGICUSER:
-		_newCharacter->levels.levels[C_FIGHTER] = 1;
-		_newCharacter->levels.levels[C_MAGICUSER] = 1;
-		break;
-	case C_FIGHTER_THIEF:
-		_newCharacter->levels.levels[C_FIGHTER] = 1;
-		_newCharacter->levels.levels[C_THIEF] = 1;
-		break;
-	case C_FIGHTER_MAGICUSER_THIEF:
-		_newCharacter->levels.levels[C_FIGHTER] = 1;
-		_newCharacter->levels.levels[C_MAGICUSER] = 1;
-		_newCharacter->levels.levels[C_THIEF] = 1;
-		break;
-	case C_MAGICUSER_THIEF:
-		_newCharacter->levels.levels[C_MAGICUSER] = 1;
-		_newCharacter->levels.levels[C_THIEF] = 1;
-		break;
-	default:
-		if (_newCharacter->classType < BASE_CLASS_NUM) {
-			_newCharacter->levels.levels[_newCharacter->classType] = 1;
-		} else {
-			warning("initLevels(run): classType=%u is not a base class; no base levels set",
-					(unsigned)_newCharacter->classType);
-		}
-		break;
-	}
 }
 
 void CreateCharacterView::nextStage() {
@@ -246,6 +158,11 @@ void CreateCharacterView::setStage(CharacterCreateState stage) {
 		choosePortrait();
 		break;
 	case CC_STATE_ICON:
+		if (_nameInput) {
+			if (_activeSubView == static_cast<Dialogs::Dialog *>(_nameInput))
+				setActiveSubView(nullptr);
+			detachAndDelete(_nameInput);
+		}
 		if (_portraitSelector) {
 			if (_activeSubView == static_cast<Dialogs::Dialog *>(_portraitSelector)) {
 				setActiveSubView(nullptr);
@@ -260,6 +177,13 @@ void CreateCharacterView::setStage(CharacterCreateState stage) {
 			_profileDialog->deactivate();
 		}
 		chooseIcon();
+		break;
+	case CC_STATE_SAVE:
+		if (_profileDialog)
+			_profileDialog->activate();
+		else
+			showProfileDialog();
+		attachPrompt(VmInterface::getString("create.save") + _newCharacter->name + "? ");
 		break;
 	case CC_STATE_DONE:
 		saveCharacter();
@@ -311,7 +235,7 @@ void CreateCharacterView::timeout() {
 
 bool CreateCharacterView::msgKeypress(const KeypressMessage &msg) {
 	// Let active dialogs handle the keypress first (including ESC if appropriate)
-	if (_stage == CC_STATE_ROLLSTATS) {
+	if (_stage == CC_STATE_ROLLSTATS || _stage == CC_STATE_SAVE) {
 		// If the Yes/No prompt is active, route the key directly to it and consume
 		if (_yesNoPrompt && _activeSubView == static_cast<Dialogs::Dialog *>(_yesNoPrompt)) {
 			_yesNoPrompt->msgKeypress(msg);
@@ -428,15 +352,20 @@ void CreateCharacterView::showProfileDialog() {
 	// Do not attach input handlers here; profile is reused across stages.
 }
 
-// Attach a Yes/No prompt under the profile and make it active
 void CreateCharacterView::attachKeepCharacterPrompt() {
+	attachPrompt(VmInterface::getString(
+		Goldbox::g_engine->profile().creationFlow().askReroll ? "create.reroll" : "create.keep"));
+}
+
+// Attach a Yes/No prompt under the profile and make it active
+void CreateCharacterView::attachPrompt(const Common::String &text) {
 	// Clean any previous prompt
 	if (_activeSubView == _yesNoPrompt)
 		setActiveSubView(nullptr);
 	detachAndDelete(_yesNoPrompt);
 	// All 5 fields must be given explicitly: default member initializer on
 	// backgroundColor makes this a non-aggregate under C++11 aggregate rules.
-	Dialogs::HorizontalYesNoConfig ynCfg { VmInterface::getString("create.keep"), kMenuHeadColor, kMenuTextColor, kMenuSelectColor, 0 };
+	Dialogs::HorizontalYesNoConfig ynCfg { text, kMenuHeadColor, kMenuTextColor, kMenuSelectColor, 0 };
 	_yesNoPrompt = new Dialogs::HorizontalYesNo("ProfileYN", ynCfg);
 	if (_profileDialog)
 		setDialogParent(_yesNoPrompt, _profileDialog);
@@ -484,6 +413,8 @@ void CreateCharacterView::chooseIcon() {
 
 void CreateCharacterView::buildAndShowMenu(const Common::String &topline) {
 	_menuPromptOptions.clear();
+	if (Goldbox::g_engine->profile().creationFlow().selectOption)
+		_menuPromptOptions.push_back(VmInterface::getString("labels.select"));
 	_menuPromptOptions.push_back(VmInterface::getString("labels.exit"));
     Dialogs::VerticalMenuConfig menuConfig = {
         "",                  // promptTxt
@@ -508,66 +439,9 @@ void CreateCharacterView::buildAndShowMenu(const Common::String &topline) {
 	}
 }
 
-// One-time initialization when entering the ROLLSTATS stage the first time
 void CreateCharacterView::initializeRollStatsOnce() {
-	// Seed base unarmed rolls before any recompute so current rolls mirror them
-	if (_newCharacter) {
-		Goldbox::Data::CombatRoll pri;
-		Goldbox::Data::CombatRoll sec;
-		pri.attacks = 2;
-		pri.action.roll.diceNum = 1;
-		pri.action.roll.diceSides = 2;
-		pri.action.modifier = 0;
-		sec.attacks = 0;
-		sec.action.roll.diceNum = 0;
-		sec.action.roll.diceSides = 0;
-		sec.action.modifier = 0;
-		_newCharacter->setBasePrimaryRoll(pri);
-		_newCharacter->setBaseSecondaryRoll(sec);
-		_newCharacter->setCurrentPrimaryRoll(pri);
-		_newCharacter->setCurrentSecondaryRoll(sec);
-		_newCharacter->strengthBonusAllowed = 1;
-		_newCharacter->movement.base = 12;
-	}
-
-	// Run a first reroll-and-recompute to populate all dynamic values
-	performRerollAndRecompute();
-
-	//logCombatDice(_newCharacter, "init");
-
+	_newCharacter->rollCreation();
 	_hasRolled = true;
-}
-
-// Consolidated dynamic reroll path used for initial roll and subsequent rerolls
-void CreateCharacterView::performRerollAndRecompute() {
-	if (!_newCharacter)
-		return;
-
-	// Roll abilities and recompute base derived values
-	rollAndRecompute();
-
-	// Post-roll adjustments and derived tables
-	ageingEffects();
-	applyStatMinMax();
-
-	// Recompute thief skills if applicable (depends on DEX and race)
-	if (_newCharacter->levels.levels.size() > Goldbox::Data::C_THIEF &&
-		_newCharacter->levels.levels[Goldbox::Data::C_THIEF] > 0) {
-		setThiefSkillsForNewCharacter();
-	}
-
-	// Derived combat tables
-	setThac0();
-	setSavingThrows();
-
-	// Starting resources and HP per rules
-	applySpells();
-	setInitGold();
-	setInitHP();
-	_newCharacter->hitPoints.current = _newCharacter->hitPoints.max;
-	_newCharacter->recalcCombatStats();
-
-	//logCombatDice(_newCharacter, "reroll");
 }
 
 void CreateCharacterView::setActiveSubView(Dialogs::Dialog *dlg) {
@@ -592,7 +466,8 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 		if (_activeSubView == static_cast<Dialogs::Dialog *>(_nameInput))
 			setActiveSubView(nullptr);
 		detachAndDelete(_nameInput);
-		setStage(CC_STATE_PORTRAIT);
+		setStage(Goldbox::g_engine->profile().creationFlow().pickPortrait
+			? CC_STATE_PORTRAIT : CC_STATE_ICON);
 		return;
 	}
 
@@ -606,44 +481,11 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 		if (key == Common::KEYCODE_ESCAPE || key == Common::KEYCODE_e) {
 			resetState();
 			replaceView("Mainmenu");
-		} else if (key == Common::KEYCODE_RETURN) {
+		} else if (isPickKey(key)) {
 			if (!_newCharacter) _newCharacter = Goldbox::g_engine->profile().createCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->race = (uint8)_indexMap[value];
-				if (_newCharacter) {
-					switch (_newCharacter->race) {
-					case Goldbox::Data::R_DWARF:
-						_newCharacter->iconData.bodyType = 1;
-						_newCharacter->addEffect(90, 0, 0xFF, false);
-						_newCharacter->addEffect(97, 0, 0xFF, false);
-						_newCharacter->addEffect(26, 0, 0xFF, false);
-						_newCharacter->addEffect(47, 0, 0xFF, false);
-						break;
-					case Goldbox::Data::R_ELF:
-						_newCharacter->iconData.bodyType = 2;
-						_newCharacter->addEffect(107, 0, 0xFF, false);
-						break;
-					case Goldbox::Data::R_GNOME:
-						_newCharacter->iconData.bodyType = 1;
-						_newCharacter->addEffect(97, 0, 0xFF, false);
-						_newCharacter->addEffect(18, 0, 0xFF, false);
-						_newCharacter->addEffect(47, 0, 0xFF, false);
-						_newCharacter->addEffect(48, 0, 0xFF, false);
-						break;
-					case Goldbox::Data::R_HALF_ELF:
-						_newCharacter->iconData.bodyType = 2;
-						_newCharacter->addEffect(124, 0, 0xFF, false);
-						break;
-					case Goldbox::Data::R_HALFLING:
-						_newCharacter->iconData.bodyType = 1;
-						_newCharacter->addEffect(90, 0, 0xFF, false);
-						_newCharacter->addEffect(97, 0, 0xFF, false);
-						break;
-					default: // Monster / Human / Half-Orc or any other
-						_newCharacter->iconData.bodyType = 2;
-						break;
-					}
-				}
+				_newCharacter->applyCreationRace();
 				nextStage();
 			}
 		}
@@ -652,7 +494,7 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 		if (key == Common::KEYCODE_ESCAPE || key == Common::KEYCODE_e) {
 			resetState();
 			replaceView("Mainmenu");
-		} else if (key == Common::KEYCODE_RETURN) {
+		} else if (isPickKey(key)) {
 			if (!_newCharacter) _newCharacter = Goldbox::g_engine->profile().createCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->gender = (Goldbox::Data::Gender)_indexMap[value];
@@ -664,19 +506,12 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 		if (key == Common::KEYCODE_ESCAPE || key == Common::KEYCODE_e) {
 			resetState();
 			replaceView("Mainmenu");
-		} else if (key == Common::KEYCODE_RETURN) {
+		} else if (isPickKey(key)) {
 			if (!_newCharacter) _newCharacter = Goldbox::g_engine->profile().createCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->classType = (uint8)_indexMap[value];
-				_newCharacter->highestLevel = 1;
-				// Initialize base-class levels from selected class
-				initLevelsForClassType();
+				_newCharacter->applyCreationClass();
 			}
-			if ( _newCharacter->levels.levels[Goldbox::Data::C_THIEF] > 0) {
-				setThiefSkillsForNewCharacter();
-			}
-			setThac0();
-			setSavingThrows();
 			nextStage();
 		}
 		break;
@@ -684,7 +519,7 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 		if (key == Common::KEYCODE_ESCAPE || key == Common::KEYCODE_e) {
 			resetState();
 			replaceView("Mainmenu");
-		} else if (key == Common::KEYCODE_RETURN) {
+		} else if (isPickKey(key)) {
 			if (!_newCharacter) _newCharacter = Goldbox::g_engine->profile().createCharacter();
 			if (value >= 0 && value < (int)_indexMap.size()) {
 				_newCharacter->alignment = (uint8)_indexMap[value];
@@ -694,22 +529,26 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			nextStage();
 		}
 		break;
-	case CC_STATE_ROLLSTATS:
+	case CC_STATE_ROLLSTATS: {
+		// "Keep this character?" (Pool) or "Reroll stats?" (Curse).
+		const bool asksReroll = Goldbox::g_engine->profile().creationFlow().askReroll;
+		const Common::KeyCode keepKey = asksReroll ? Common::KEYCODE_n : Common::KEYCODE_y;
+		const Common::KeyCode rerollKey = asksReroll ? Common::KEYCODE_y : Common::KEYCODE_n;
 		if (key == Common::KEYCODE_ESCAPE || key == Common::KEYCODE_e) {
 			resetState();
 			replaceView("Mainmenu");
-		} else if (key == Common::KEYCODE_y) {
-				// Yes: proceed to name input. Make sure we don't leave _activeSubView
-				// pointing at the prompt which we are about to delete (avoid UAF).
-				if (_activeSubView == _yesNoPrompt)
-					setActiveSubView(nullptr);
-				detachAndDelete(_yesNoPrompt);
-				setStage(CC_STATE_NAME);
-		} else if (key == Common::KEYCODE_n) {
-			// No: reroll and recompute derived values while keeping Profile view active
+		} else if (key == keepKey) {
+			// Proceed to name input. Make sure we don't leave _activeSubView
+			// pointing at the prompt which we are about to delete (avoid UAF).
+			if (_activeSubView == _yesNoPrompt)
+				setActiveSubView(nullptr);
+			detachAndDelete(_yesNoPrompt);
+			setStage(CC_STATE_NAME);
+		} else if (key == rerollKey) {
+			// Reroll while keeping the profile view active.
 			if (_profileDialog)
 				setActiveSubView(_profileDialog);
-			performRerollAndRecompute();
+			_newCharacter->rollCreation();
 			if (_profileDialog) {
 				_profileDialog->redrawStats();
 				_profileDialog->redrawValuables();
@@ -720,6 +559,7 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 				setActiveSubView(static_cast<Dialogs::Dialog *>(_yesNoPrompt));
 		}
 		break;
+	}
 	case CC_STATE_NAME:
 		if (key == Common::KEYCODE_ESCAPE) {
 			resetState();
@@ -739,7 +579,8 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			if (_activeSubView == static_cast<Dialogs::Dialog *>(_nameInput))
 				setActiveSubView(nullptr);
 			detachAndDelete(_nameInput);
-			setStage(CC_STATE_PORTRAIT);
+			setStage(Goldbox::g_engine->profile().creationFlow().pickPortrait
+				? CC_STATE_PORTRAIT : CC_STATE_ICON);
 		}
 		break;
 	case CC_STATE_PORTRAIT:
@@ -759,9 +600,21 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			if (_activeSubView == _iconSelector)
 				setActiveSubView(nullptr);
 			detachAndDelete(_iconSelector);
-			setStage(CC_STATE_DONE);
+			setStage(Goldbox::g_engine->profile().creationFlow().askSave
+				? CC_STATE_SAVE : CC_STATE_DONE);
 		}
 		// No (KEYCODE_n) is handled inside SetIcon itself - returns to main menu
+		break;
+	case CC_STATE_SAVE:
+		if (key == Common::KEYCODE_y) {
+			if (_activeSubView == _yesNoPrompt)
+				setActiveSubView(nullptr);
+			detachAndDelete(_yesNoPrompt);
+			setStage(CC_STATE_DONE);
+		} else if (key == Common::KEYCODE_n) {
+			resetState();
+			replaceView("Mainmenu");
+		}
 		break;
 	case CC_STATE_DONE:
 		replaceView("Mainmenu");
@@ -770,6 +623,11 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 		debug(4, "CreateCharacterView::handleMenuResult - unhandled stage %d", (int)_stage);
 		break;
 	}
+}
+
+bool CreateCharacterView::isPickKey(Common::KeyCode key) const {
+	return key == Common::KEYCODE_RETURN || (key == Common::KEYCODE_s
+		&& Goldbox::g_engine->profile().creationFlow().selectOption);
 }
 
 void CreateCharacterView::resetState() {
@@ -811,139 +669,14 @@ void CreateCharacterView::saveCharacter() {
 		return;
 	}
 
+	_newCharacter->finishCreation();
 	Classic::g_engine->saveNewCharacter(_newCharacter, savePath);
-}
-
-void CreateCharacterView::rollAndRecompute() {
-	if (!_newCharacter)
-		return;
-	_newCharacter->rollAbilityScores();
-	// Re-initialize levels from classType to preserve multiclass composition
-	initLevelsForClassType();
-}
-
-// recomputeAfterAlignment was redundant with performRerollAndRecompute; removed as unused
-
-void CreateCharacterView::setThiefSkillsForNewCharacter() {
-    if (!_newCharacter)
-        return;
-
-    uint8 thiefLevel = 0;
-    thiefLevel = _newCharacter->levels[Goldbox::Data::C_THIEF];
-    const uint8 race = _newCharacter->race;
-    const uint8 dexterity = _newCharacter->abilities.dexterity.current;
-	//"Thief skills for race %d, dex: %d, level: %d", race, dexterity, thiefLevel);
-    // Compute final thief skills via rules
-    _newCharacter->thiefSkills =
-        Goldbox::Data::Rules::computeThiefSkills(race, dexterity, thiefLevel);
-}
-
-void CreateCharacterView::setThac0() {
-	if (!_newCharacter)
-		return;
-	_newCharacter->computeThac0();
-}
-
-// Helper to clamp an int to uint8 range
-static inline uint8 clampU8(int v) { return v < 0 ? 0 : (v > 255 ? 255 : (uint8)v); }
-
-void CreateCharacterView::setSavingThrows() {
-	if (!_newCharacter)
-		return;
-	_newCharacter->computeSavingThrows();
 }
 
 void CreateCharacterView::setAge() {
 	if (!_newCharacter)
 		return;
 	_newCharacter->rollInitialAge();
-}
-
-void CreateCharacterView::ageingEffects() {
-	if (!_newCharacter)
-		return;
-	_newCharacter->applyAgeingEffects();
-}
-
-void CreateCharacterView::applyStatMinMax() {
-	if (!_newCharacter)
-		return;
-
-	Goldbox::Data::Rules::applyStatMinMax(_newCharacter->race, _newCharacter->gender,
-		_newCharacter->classType, _newCharacter->levels, _newCharacter->abilities);
-}
-
-void CreateCharacterView::applySpells() {
-	if (!_newCharacter)
-		return;
-	// Compute spell slots and initialize known spells based on character class:
-	// - Clerics automatically know ALL cleric spells of levels they can cast (L1-3 initially)
-	// - Magic-Users start with only 4 level 1 spells and must find/scribe others
-	// - Multiclass characters (e.g., Cleric/Magic-User) get both spell types
-	// The SpellBook now tracks all spells by ID with separate known/memorized counts
-	// and provides class-specific query methods to distinguish cleric vs magic-user spells
-	_newCharacter->computeSpellSlots();
-
-	debug(4, "CreateCharacterView::applySpells - Character has %u cleric spells, %u magic-user spells known",
-	      _newCharacter->spellBook.countKnownByClass(Goldbox::Data::Spells::SC_CLERIC),
-	      _newCharacter->spellBook.countKnownByClass(Goldbox::Data::Spells::SC_MAGICUSER));
-}
-
-void CreateCharacterView::setInitGold() {
-	if (!_newCharacter)
-		return;
-
-	uint16 finalGold = Goldbox::Data::Rules::rollInitialGold(_newCharacter->levels);
-	_newCharacter->valuableItems[Goldbox::Data::VAL_GOLD] = finalGold;
-	if (finalGold == 0) {
-		warning("setInitGold: no base classes with level > 0; gold set to 0. classType=%u", (unsigned)_newCharacter->classType);
-	}
-}
-
-void CreateCharacterView::setInitHP() {
-	if (!_newCharacter)
-		return;
-
-	// Step 1: roll raw HP for levels beyond 1 across all active base classes
-	debug(4, "rollHP: calling with CF_ALL; pre-rolled=%u", (unsigned)_newCharacter->hitPointsRolled);
-	_newCharacter->hitPointsRolled = _newCharacter->getRolledHP(Goldbox::Data::CF_ALL);
-	// Align max HP with raw rolled HP first (pre-Con averaging)
-	_newCharacter->hitPoints.max = _newCharacter->hitPointsRolled;
-	debug(4, "rollHP: post-rolled=%u max=%u (pre-Con)", (unsigned)_newCharacter->hitPointsRolled, (unsigned)_newCharacter->hitPoints.max);
-
-	// Step 2: determine class count divisor from active base classes
-	int classCount = (int)_newCharacter->countActiveBaseClasses();
-	if (classCount <= 0) {
-		warning("setInitHP: no active base classes; leaving HP unchanged");
-		_newCharacter->hitPoints.current = _newCharacter->hitPoints.max;
-		return;
-	}
-
-	int8 conSum = _newCharacter->getConHPModifier();
-	int hpMax = (int)_newCharacter->hitPoints.max;
-	int newHpMax = hpMax;
-	if (conSum >= 0) {
-		newHpMax = (hpMax + conSum) / classCount;
-	} else {
-		const int m = -conSum; // absolute value of negative Con sum
-		// Safety: ensure average cannot drop HP to 0 or less
-		if (hpMax <= (classCount + m)) {
-			newHpMax = 1;
-		} else {
-			newHpMax = (hpMax + conSum) / classCount;
-		}
-	}
-
-	// Store results, clamping to uint8 range
-	_newCharacter->hitPoints.max = clampU8(newHpMax);
-	_newCharacter->hitPoints.current = _newCharacter->hitPoints.max;
-	// Average the raw roll (without Con) separately
-	_newCharacter->hitPointsRolled = (uint8)(_newCharacter->hitPointsRolled / classCount);
-	debug(4, "setInitHP: classes=%d conSum=%d -> max=%u cur=%u rolled(avgRaw)=%u",
-		classCount, conSum,
-		(unsigned)_newCharacter->hitPoints.max,
-		(unsigned)_newCharacter->hitPoints.current,
-		(unsigned)_newCharacter->hitPointsRolled);
 }
 
 } // namespace Views
