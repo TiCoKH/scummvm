@@ -202,6 +202,7 @@ MODULE_OBJS = \
 	curse/data/curse_vm_layout.o \
 	curse/views/credits_view.o \
 	curse/views/title_view.o \
+	curse/views/start_menu_view.o \
 	curse/views/dialogs/curse_character_profile.o \
 	curse/curse_saves.o \
 	curse/data/curse_character.o

@@ -75,6 +75,11 @@ public:
     /** Also drops a pending redraw: a hidden menu must not paint the line. */
     void deactivate() override;
 
+    /** Whether the game shows the chosen option inverse (Curse's menus). */
+    static bool inverseHighlight();
+    /** The option's word in screen order: its hotkey and the rest. */
+    static Common::String optionText(const Goldbox::MenuItem &item);
+
     /** The PC-98 version: menus answer function keys (DIALOG_HorizontalMenu). */
     static bool isPc98();
     /**

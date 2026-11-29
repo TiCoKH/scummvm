@@ -24,6 +24,7 @@
 #include "vertical_menu.h"
 #include "goldbox/events.h"
 #include "goldbox/vm_interface.h"
+#include "goldbox/classic/views/dialogs/horizontal_menu.h"
 
 namespace Goldbox {
 namespace Classic {
@@ -179,7 +180,10 @@ void VerticalMenu::drawText() {
         } else {
             color = (menuIndex == _menuItems->currentSelection) ? _selectColor : _textColor;
         }
-        s.writeStringC(itemX, titleOffset + i, color, item.text);
+        if (item.active && menuIndex == _menuItems->currentSelection)
+            drawSelectedLine(s, itemX, titleOffset + i, item.text);
+        else
+            s.writeStringC(itemX, titleOffset + i, color, item.text);
     }
 }
 
@@ -202,8 +206,27 @@ void VerticalMenu::redrawLine(int index) {
 
     // Draw the text
     const auto &item = _menuItems->items[index];
-    int color = (index == _menuItems->currentSelection) ? _selectColor : _textColor;
-    s.writeStringC(itemX, titleOffset + relativeIndex, color, item.text);
+    if (index == _menuItems->currentSelection) {
+        drawSelectedLine(s, itemX, titleOffset + relativeIndex, item.text);
+        return;
+    }
+    s.writeStringC(itemX, titleOffset + relativeIndex, _textColor, item.text);
+}
+
+void VerticalMenu::drawSelectedLine(Surface &s, int x, int y, const Common::String &text) {
+    if (!HorizontalMenu::inverseHighlight()) {
+        s.writeStringC(x, y, _selectColor, text);
+        return;
+    }
+    // HighlightLine: the text without its outer blanks, inverse.
+    uint first = 0;
+    while (first < text.size() && text[first] == ' ')
+        ++first;
+    uint last = text.size();
+    while (last > first && text[last - 1] == ' ')
+        --last;
+    if (first < last)
+        s.writeStringInverse(x + (int)first, y, _selectColor, Common::String(text.c_str() + first, last - first));
 }
 
 void VerticalMenu::updateHorizontalMenu() {

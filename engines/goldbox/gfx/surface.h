@@ -109,6 +109,9 @@ public:
 	void writeStringC(int x, int y, int color, const Common::String &str);
 	void writeStringC(int x, int y, int color, const unsigned char *str);
 	void writeStringC(ScreenPos pos, int color, const Common::String &str) { writeStringC(pos.col, pos.row, color, str); }
+	/** Black text on a box of bgColor (inverse video), from the text position. */
+	void writeStringInverse(const Common::String &str, int bgColor);
+	void writeStringInverse(int x, int y, int bgColor, const Common::String &str);
 	/** The selected character's name in the party list, platform style. */
 	void writeSelectedName(int x, int y, const Common::String &str);
 	void writeCenteredString(const Common::String &str, int y);

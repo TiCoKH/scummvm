@@ -28,7 +28,7 @@ namespace Goldbox {
 namespace Curse {
 namespace Views {
 
-/** The credits, for ten seconds or until a key; the party menu follows. */
+/** The credits, for ten seconds or until a key; the Play Demo menu follows. */
 class CreditsView : public Classic::Views::View {
 public:
 	CreditsView() : View("Credits") {}
