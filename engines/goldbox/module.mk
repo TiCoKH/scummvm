@@ -203,6 +203,8 @@ MODULE_OBJS = \
 	curse/views/credits_view.o \
 	curse/views/title_view.o \
 	curse/views/start_menu_view.o \
+	curse/views/codewheel_view.o \
+	curse/copy_protection.o \
 	curse/views/dialogs/curse_character_profile.o \
 	curse/curse_saves.o \
 	curse/data/curse_character.o
