@@ -2311,7 +2311,7 @@ VmResult ClassicEngineHost::beginDelay() {
     return VM_YIELD;
 }
 
-VmResult ClassicEngineHost::advanceClock(uint8 amount) {
+VmResult ClassicEngineHost::advanceClock(uint8 amount, uint8 unit) {
     if (!_memory)
         return VmResult::VM_ERROR;
 
@@ -2326,7 +2326,7 @@ VmResult ClassicEngineHost::advanceClock(uint8 amount) {
     // timer runs out and re-arm themselves from the expiry handler.
     timeAddUnits(*_memory, clockAddrs, *party,
         Goldbox::Data::Effects::g_effectHandler,
-        VmInterface::getGameStatus(), 1, amount,
+        VmInterface::getGameStatus(), unit, amount,
         Goldbox::Classic::getEffectHostBridge());
 
     if (g_events) {

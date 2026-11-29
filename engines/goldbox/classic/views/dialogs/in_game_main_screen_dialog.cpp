@@ -151,12 +151,8 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 		if (!geo)
 			return;
 
-		// Blit the cached sky/floor background before drawing walls.
-		const Gfx::ViewportBackground &vpBg =
-			::Goldbox::Classic::g_engine->getViewportBackground();
-		const Common::Rect vpRect = Gfx::ViewportBackground::viewportRect();
-		s.blitFrom(vpBg.surface(), vpRect,
-			Common::Point(vpRect.left, vpRect.top));
+		// The sky and floor before the walls.
+		::Goldbox::Classic::g_engine->drawViewBackdrop(s, mapDir);
 
 		// Rendering priority:
 		// 1. EncounterSpriteCache (SPRITE_START/ADVANCE) -> 3D + sprite overlay

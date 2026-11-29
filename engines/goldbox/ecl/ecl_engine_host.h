@@ -575,9 +575,10 @@ public:
     /**
      * Advance the game clock by a given amount (0x34 ECL CLOCK).
      * @param amount Number of time units to advance
+     * @param unit Clock field counted: 1 minutes, 2 tens of minutes, 3 hours, 4 days
      * @return VmResult
      */
-    virtual VmResult advanceClock(uint8 amount) { return VM_OK; }
+    virtual VmResult advanceClock(uint8 amount, uint8 unit = 1) { return VM_OK; }
 
     /**
      * Play a sound effect (0x43 SOUND EVENT).

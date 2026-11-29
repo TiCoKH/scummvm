@@ -73,6 +73,14 @@ public:
      */
     virtual uint8 getMaxOpcodeTableByte() const { return 0x3D; }
 
+    /**
+     * Whether the saved script id keeps the previous script while a
+     * script's on-load entry runs, and takes the current one only after it
+     * (Curse's GameLoop and NewEclDone). Scripts compare it to tell where
+     * the party came from.
+     */
+    virtual bool previousScriptDuringInit() const { return false; }
+
     // Concrete VM/global/runtime layout tables for this game profile.
     virtual const Goldbox::VmLayout &getVmLayout() const = 0;
     virtual const Goldbox::VmGlobalLayout &getVmGlobalLayout() const = 0;

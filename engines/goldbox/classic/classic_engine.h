@@ -197,6 +197,12 @@ public:
 	virtual Views::Dialogs::CharacterProfile *createCharacterProfile(
 			const Common::String &name) const;
 
+	/**
+	 * Draw the 3D view's background (View3D.DrawBackdrop) into the viewport,
+	 * for the party facing dir (0-3). The cached color bands by default.
+	 */
+	virtual void drawViewBackdrop(Surface &s, uint8 dir);
+
 	/** Whether the game runs this party menu command (by its key) yet. */
 	virtual bool partyCommandAvailable(char command) const {
 		(void)command;
@@ -214,6 +220,18 @@ public:
 
 	/** Load the script a new game, or one saved at the party menu, begins with. */
 	void loadStartScript();
+
+	/**
+	 * The script GameLoop starts from the saved script id; a game may also
+	 * pick its data disk here. The saved id by default.
+	 */
+	virtual uint8 startScriptId(uint8 savedId) { return savedId; }
+
+	/**
+	 * Store the running script as the saved script id once its on-load
+	 * entry is done, when the game keeps the previous one until then.
+	 */
+	void commitCurrentScriptId();
 
 	/**
 	 * Restore the map resources of freshly loaded VM memory: ECL header from
