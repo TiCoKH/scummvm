@@ -797,6 +797,10 @@ credits:
 	32: "james kucera"
 	33: "rick white"
 	34: "robert daly"
+startmenu:
+	banner: "Curse of the Azure Bonds v1.3 "
+	play: "Play"
+	demo: "Demo"
 ending:
 	1: "Mortally wounded, the dragon roars!"
 	2: "The spirit of Tyranthraxus flares up"

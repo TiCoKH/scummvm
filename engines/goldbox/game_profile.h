@@ -77,6 +77,9 @@ public:
 		bool askSave = false;      ///< "Save <name>?" after the icon
 	};
 	virtual CreationFlow creationFlow() const { return CreationFlow(); }
+
+	/** Whether menus show the chosen option inverse (black on its color). */
+	virtual bool inverseMenuHighlight() const { return false; }
 };
 
 } // namespace Goldbox

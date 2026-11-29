@@ -211,10 +211,6 @@ Common::Array<WallSurfaceSet> WalldefSurfaceBuilder::buildChunk(
 	return result;
 }
 
-// ---------------------------------------------------------------------------
-// WalldefSlotCache
-// ---------------------------------------------------------------------------
-
 WalldefSlotCache::WalldefSlotCache() {
 	for (int i = 0; i < kSlotCount; ++i) {
 		_walldefBlockId[i] = 0xFF;

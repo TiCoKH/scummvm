@@ -92,7 +92,7 @@ void CreditsView::draw() {
 }
 
 void CreditsView::timeout() {
-	replaceView("Mainmenu");
+	replaceView("StartMenu");
 }
 
 } // namespace Views

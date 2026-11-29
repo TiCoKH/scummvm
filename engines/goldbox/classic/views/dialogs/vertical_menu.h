@@ -76,6 +76,8 @@ private:
     void nextPage();
     void prevPage();
     void drawText();
+    /** The chosen line, inverse in games that show it so. */
+    void drawSelectedLine(Surface &s, int x, int y, const Common::String &text);
     void updateHorizontalMenu();
 
 public:

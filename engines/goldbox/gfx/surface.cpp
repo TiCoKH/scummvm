@@ -185,6 +185,17 @@ void Surface::writeStringC(int x, int y, int color, const unsigned char *str) {
 	writeString(s);
 }
 
+void Surface::writeStringInverse(const Common::String &str, int bgColor) {
+	if (!str.empty())
+		clearBox(_textX, _textY, _textX + (int)str.size() - 1, _textY, bgColor);
+	writeStringC(str, 0);
+}
+
+void Surface::writeStringInverse(int x, int y, int bgColor, const Common::String &str) {
+	setTextPos(x, y);
+	writeStringInverse(str, bgColor);
+}
+
 void Surface::writeSelectedName(int x, int y, const Common::String &str) {
 	// PC-98: the name in white in the same kanji/ANK font as the others.
 	const ::Goldbox::Gfx::GfxBackend &gfx = g_engine->getGfx();

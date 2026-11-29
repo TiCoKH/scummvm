@@ -40,6 +40,7 @@ public:
 	Data::Effects::EffectHandlerBase *createEffectHandler() const override;
 	const char *stringsFile() const override { return "curse_global_strings.yml"; }
 	CreationFlow creationFlow() const override;
+	bool inverseMenuHighlight() const override { return true; }
 
 private:
 	CurseGameConfig _gameConfig;
