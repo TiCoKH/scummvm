@@ -721,6 +721,8 @@ create:
 	pickclass: "Pick Class"
 	pickalignment: "Pick Alignment"
 	keep: "Keep this character? "
+	reroll: "Reroll stats? "
+	save: "Save "
 	name: "Character name: "
 modify:
 	prompt: "Modify character: "
