@@ -26,6 +26,7 @@
 #include "goldbox/classic/views/dialogs/items_menu.h"
 #include "goldbox/classic/views/dialogs/spells_menu.h"
 #include "goldbox/classic/views/view_character_view.h"
+#include "goldbox/classic/classic_engine.h"
 
 namespace Goldbox {
 namespace Classic {
@@ -50,7 +51,7 @@ ViewCharacterView::ViewCharacterView()
         true, 0, false
     };
     _horizontalMenu = new Dialogs::HorizontalMenu("CharacterHorizontalMenu", menuConfig);
-    _profileDialog = new Dialogs::CharacterProfile();
+    _profileDialog = Classic::g_engine->createCharacterProfile("CharacterProfile");
     _itemsMenu = new Dialogs::ItemsMenu("ItemsMenu");
     _spellsMenu = new Dialogs::SpellsMenu("SpellsMenu");
     attachDialog(_profileDialog);

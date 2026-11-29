@@ -58,6 +58,8 @@ public:
 	bool listRoster(const Common::Path &dir,
 		Common::StringArray &names) const override;
 	bool partyCommandAvailable(char command) const override;
+	Classic::Views::Dialogs::CharacterProfile *createCharacterProfile(
+			const Common::String &name) const override;
 	bool drawGameFrame(Surface &s, int startX, int startY, int endX, int endY,
 		uint32 bgColor, uint32 tpColorIndex) override;
 

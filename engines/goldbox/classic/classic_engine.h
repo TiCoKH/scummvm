@@ -45,6 +45,9 @@ class ClassicRuntimeExchange;
 
 namespace Views {
 struct SharedViews;
+namespace Dialogs {
+class CharacterProfile;
+}
 }
 
 struct DebugWallSetState {
@@ -189,6 +192,10 @@ public:
 		(void)names;
 		return false;
 	}
+
+	/** A new character sheet dialog of the game. The caller owns it. */
+	virtual Views::Dialogs::CharacterProfile *createCharacterProfile(
+			const Common::String &name) const;
 
 	/** Whether the game runs this party menu command (by its key) yet. */
 	virtual bool partyCommandAvailable(char command) const {
