@@ -44,5 +44,16 @@ Data::Effects::EffectHandlerBase *CurseProfile::createEffectHandler() const {
 	return new CurseEffectHandler();
 }
 
+GameProfile::CreationFlow CurseProfile::creationFlow() const {
+	// CreateCharacterMenu: Select/Exit lists, a reroll loop, the icon editor
+	// without a portrait, then a save question.
+	CreationFlow flow;
+	flow.selectOption = true;
+	flow.askReroll = true;
+	flow.pickPortrait = false;
+	flow.askSave = true;
+	return flow;
+}
+
 } // namespace Curse
 } // namespace Goldbox

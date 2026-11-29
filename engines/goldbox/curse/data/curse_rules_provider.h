@@ -69,6 +69,7 @@ public:
 	const Data::SpellSlots &getSpellSlotsForClassAtRow(uint8 baseClassIndex, uint8 row) const override;
 	/** The experience a class needs to leave this level. */
 	int32 xpForClassAtLevel(uint8 baseClassIndex, uint8 level) const override;
+	uint8 forcedBaseIndexForMulticlass(uint8 classId) const override;
 	bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level,
 			uint8 strength, uint8 intelligence) const override;
 	uint8 getBlurEffectId() const override;

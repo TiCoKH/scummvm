@@ -254,6 +254,39 @@ void PoolradCharacter::initializeNewCharacter() {
 	combatIcon = static_cast<uint8>(Goldbox::g_engine ? Goldbox::g_engine->getRandomNumber(256) : 0);
 }
 
+void PoolradCharacter::applyCreationRace() {
+	ADnDCharacter::applyCreationRace();
+	// CharGen's racial effects: Con poison save (90), Con save (97), dwarf
+	// attack (26), giant defense (47), gnome attack (18), bugbear defense
+	// (48), elf (107) and half-elf (124) resistance.
+	switch (race) {
+	case Goldbox::Data::R_DWARF:
+		addEffect(90, 0, 0xFF, false);
+		addEffect(97, 0, 0xFF, false);
+		addEffect(26, 0, 0xFF, false);
+		addEffect(47, 0, 0xFF, false);
+		break;
+	case Goldbox::Data::R_ELF:
+		addEffect(107, 0, 0xFF, false);
+		break;
+	case Goldbox::Data::R_GNOME:
+		addEffect(97, 0, 0xFF, false);
+		addEffect(18, 0, 0xFF, false);
+		addEffect(47, 0, 0xFF, false);
+		addEffect(48, 0, 0xFF, false);
+		break;
+	case Goldbox::Data::R_HALF_ELF:
+		addEffect(124, 0, 0xFF, false);
+		break;
+	case Goldbox::Data::R_HALFLING:
+		addEffect(90, 0, 0xFF, false);
+		addEffect(97, 0, 0xFF, false);
+		break;
+	default:
+		break;
+	}
+}
+
 bool PoolradCharacter::loadFile(Common::SeekableReadStream &stream,
 		const Goldbox::Data::RecordLayout &layout) {
 	if (stream.size() != static_cast<int64>(recordSize(layout)))

@@ -53,12 +53,20 @@ public:
 	bool loadFile(Common::SeekableReadStream &stream);
 
 	void initializeNewCharacter() override;
+	/** ConHpBonus: the bonus of each class below its level cap. */
 	int8 getConHPModifier() const override;
+	/** RecalcSpellSlots: slots by class level, and the spells they make known. */
 	void computeSpellSlots() override;
+	void applyCreationRace() override;
+	void applyCreationClass() override;
+	/** One pass of CreateCharacterMenu's stat loop, auto training included. */
+	void rollCreation() override;
+	void finishCreation() override;
 	void computeSavingThrows() override;
 	void computeThac0() override;
 	void addClericBonusSpells() override;
 	void clearMemorizedSpellState() override;
+	void addEffect(uint8 type, uint16 durationMin, uint8 power, bool immediate) override;
 
 	const char *getRaceName() const override { return "RaceName"; }
 	const char *getClassName() const override { return "ClassName"; }
@@ -82,6 +90,14 @@ protected:
 	uint8 getReadyAllowedClassMask() const override { return classMask; }
 
 private:
+	/** RollFirstLevelHp: hit points of a level in each class of mask. */
+	uint8 rollClassHitPoints(uint8 mask) const;
+	/** RecalcClassStats after a level change. */
+	void recalcClassStats();
+	/** TrainingMenu in automatic mode, until no class is ready. */
+	void trainAutomatically();
+	void learnSpell(uint8 spellId);
+
 	// Bytes kept as read: the name field, pointers and spare bytes.
 	uint8 _nameField[16] = {};
 	Common::String _nameRead;
