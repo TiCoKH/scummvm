@@ -150,7 +150,10 @@ void HorizontalYesNo::drawText() {
     for (uint i = 0; i < _menuItems.items.size(); i++) {
         const MenuItem &item = _menuItems.items[i];
         s.writeChar(' ');
-        if (i == (uint)_menuItems.currentSelection) {
+        if (i == (uint)_menuItems.currentSelection
+                && HorizontalMenu::inverseHighlight()) {
+            s.writeStringInverse(HorizontalMenu::optionText(item), _selectColor);
+        } else if (i == (uint)_menuItems.currentSelection) {
             s.writeCharC(item.shortcut, _selectColor);
             s.writeStringC(item.text, _selectColor);
         } else {

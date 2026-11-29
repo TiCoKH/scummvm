@@ -22,6 +22,7 @@
 #include "goldbox/classic/views/dialogs/horizontal_menu.h"
 #include "goldbox/events.h"
 #include "goldbox/engine.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "graphics/font.h"
 #include "common/algorithm.h"
@@ -190,6 +191,16 @@ void HorizontalMenu::draw() {
     drawText();
 }
 
+bool HorizontalMenu::inverseHighlight() {
+    return ::Goldbox::g_engine && ::Goldbox::g_engine->profile().inverseMenuHighlight();
+}
+
+Common::String HorizontalMenu::optionText(const Goldbox::MenuItem &item) {
+    if (item.shortcutFirst)
+        return Common::String(item.shortcut) + item.text;
+    return item.text + Common::String(item.shortcut);
+}
+
 void HorizontalMenu::drawText() {
 
     if (!_redraw) return;
@@ -208,7 +219,9 @@ void HorizontalMenu::drawText() {
     for (int i = 0; i < (int)_menuItems->items.size(); i++) {
         const MenuItem &item = _menuItems->items[i];
 
-        if (i == _menuItems->currentSelection) {
+        if (i == _menuItems->currentSelection && inverseHighlight()) {
+            s.writeStringInverse(optionText(item), _selectColor);
+        } else if (i == _menuItems->currentSelection) {
             if (item.shortcutFirst) {
                 s.writeCharC(item.shortcut, _selectColor);
                 s.writeStringC(item.text, _selectColor);

@@ -27,9 +27,9 @@ namespace Curse {
 namespace {
 
 // Symbol numbers of the frame edges, relative to their symbol set
-// (borderGlyphs). The fields follow each other; the bottom, right, inner top
-// and inner left rows read two entries into the next field, as in the
-// original.
+// (borderGlyphs), indexed by screen column or row. The fields follow each
+// other; the bottom, right, inner top and inner left rows read two entries
+// into the next field, as in the original.
 const uint8 kBorderGlyphs[] = {
 	// top
 	0, 6, 1, 1, 1, 1, 1, 1, 6, 1, 1, 1, 1, 4, 1, 1, 1, 6, 1, 1,
@@ -103,7 +103,7 @@ void drawFrame(Surface &s, int startX, int startY, int endX, int endY,
 		for (int y : { y0, y1 }) {
 			uint16 tile;
 			if (inner)
-				tile = symbol(kInnerSymbols, y == y0 ? kInnTop : kInnBot, x - 2);
+				tile = symbol(kInnerSymbols, y == y0 ? kInnTop : kInnBot, x);
 			else if ((x == x0 || x == x1) && x != 0 && x != 39 && y <= 16)
 				tile = symbol(kOuterSymbols, kVrule, y);   // a rule's end
 			else if (y == 0)
@@ -119,7 +119,7 @@ void drawFrame(Surface &s, int startX, int startY, int endX, int endY,
 		for (int x : { x0, x1 }) {
 			uint16 tile;
 			if (inner)
-				tile = symbol(kInnerSymbols, x == x0 ? kInnLeft : kInnRight, y - 2);
+				tile = symbol(kInnerSymbols, x == x0 ? kInnLeft : kInnRight, y);
 			else if (x == 0)
 				tile = symbol(kOuterSymbols, kLeft, y);
 			else if (x == 39)
