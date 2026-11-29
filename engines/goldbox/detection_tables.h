@@ -80,7 +80,7 @@ const GoldboxGameDescription gameDescriptions[] = {
 			Common::EN_ANY,
 			Common::kPlatformDOS,
 			ADGF_UNSTABLE,
-			GUIO0()
+			GUIO1(GAMEOPTION_SKIP_CODEWHEEL)
 		},
 		GAMETYPE_CURSE
 	},
@@ -95,7 +95,7 @@ const GoldboxGameDescription gameDescriptions[] = {
 			Common::EN_ANY,
 			Common::kPlatformDOS,
 			ADGF_UNSUPPORTED,
-			GUIO0()
+			GUIO1(GAMEOPTION_SKIP_CODEWHEEL)
 		},
 		GAMETYPE_CURSE
 	},

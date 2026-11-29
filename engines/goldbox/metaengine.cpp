@@ -63,7 +63,7 @@ static const ADExtraGuiOptionsMap optionsList[] = {
 		GAMEOPTION_SKIP_CODEWHEEL,
 		{
 			_s("Skip the code wheel"),
-			_s("Skip the translation wheel copy protection at startup"),
+			_s("Skip the code wheel or translation wheel copy protection at startup"),
 			"skip_codewheel",
 			false,
 			0,

@@ -20,6 +20,7 @@
  */
 
 #include "goldbox/curse/views/start_menu_view.h"
+#include "common/config-manager.h"
 #include "common/textconsole.h"
 #include "goldbox/vm_interface.h"
 
@@ -103,7 +104,9 @@ void StartMenuView::choose(bool demo) {
 		warning("Curse: the demo is not supported yet");
 		replaceView("Title");
 	} else {
-		replaceView("Mainmenu");
+		const bool skip = ConfMan.hasKey("skip_codewheel")
+			&& ConfMan.getBool("skip_codewheel");
+		replaceView(skip ? "Mainmenu" : "Codewheel");
 	}
 }
 
