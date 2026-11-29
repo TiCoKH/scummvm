@@ -23,6 +23,7 @@
 #define GOLDBOX_CURSE_CURSE_H
 
 #include "goldbox/classic/classic_engine.h"
+#include "goldbox/curse/curse_view3d.h"
 #include "goldbox/curse/curse_profile.h"
 
 namespace Goldbox {
@@ -58,10 +59,12 @@ public:
 	bool listRoster(const Common::Path &dir,
 		Common::StringArray &names) const override;
 	bool partyCommandAvailable(char command) const override;
+	uint8 startScriptId(uint8 savedId) override;
 	Classic::Views::Dialogs::CharacterProfile *createCharacterProfile(
 			const Common::String &name) const override;
 	bool drawGameFrame(Surface &s, int startX, int startY, int endX, int endY,
 		uint32 bgColor, uint32 tpColorIndex) override;
+	void drawViewBackdrop(Surface &s, uint8 dir) override;
 
 	/** The SAVGAM file of the current game, as saving it to slot would write. */
 	bool buildGameFile(char slot, Common::Array<byte> &out) const;
@@ -75,6 +78,7 @@ protected:
 
 private:
 	CurseProfile _curseProfile;
+	Backdrop _backdrop;
 	Views::Views *_views = nullptr;
 	// The SAVGAM tail and name table as loaded, written back unchanged
 	// until the scripts keep them.

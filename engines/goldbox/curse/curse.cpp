@@ -115,11 +115,11 @@ void CurseEngine::initGameDefaults() {
 	ECL::AddressSpace &mem = _eclVm->getMemory();
 	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
 
-	// GAME_Init's values the party menu needs: no party, no picture, the
-	// start position and the script start.
-	mem.write8(layout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr, 15);
-	mem.write8(layout.vmGlobalField(kVmGlobalFieldDungeonY).vmAddr, 1);
-	mem.write8(layout.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr, 2);
+	// InitializeGame's values the party menu needs: no party, no picture,
+	// the start position (7,13 facing north) and the script start.
+	mem.write8(layout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr, 7);
+	mem.write8(layout.vmGlobalField(kVmGlobalFieldDungeonY).vmAddr, 13);
+	mem.write8(layout.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr, 0);
 	mem.write8(layout.vmGlobalField(kVmGlobalFieldMapWallType).vmAddr, 1);
 	mem.write8(layout.vmGlobalField(kVmGlobalFieldPartyCount).vmAddr, 0);
 	mem.write8(layout.vmGlobalField(kVmGlobalFieldPictureHeadId).vmAddr, 0xFF);
@@ -153,6 +153,10 @@ Classic::LocationKind CurseEngine::classifyLocation(uint8 eclId,
 }
 
 namespace {
+
+// FixMain's data disk for play (the demo plays from disk 1, script 82).
+const uint8 kPlayDisk = 2;
+const uint8 kFirstScript = 1;
 
 // SAVGAMx.DAT: the data disk, the world, data and heap banks as words, the
 // script, then the party position (5 bytes), the previous and current
@@ -389,6 +393,23 @@ bool CurseEngine::listRoster(const Common::Path &dir,
 Classic::Views::Dialogs::CharacterProfile *CurseEngine::createCharacterProfile(
 		const Common::String &name) const {
 	return new Views::Dialogs::CurseCharacterProfile(name);
+}
+
+void CurseEngine::drawViewBackdrop(Surface &s, uint8 dir) {
+	ECL::AddressSpace *mem = getEclMemory();
+	if (!mem) {
+		ClassicEngine::drawViewBackdrop(s, dir);
+		return;
+	}
+	_backdrop.draw(s, *mem, profile().gameConfig().getLayoutAccess(), dir);
+}
+
+uint8 CurseEngine::startScriptId(uint8 savedId) {
+	if (savedId != 0)
+		return savedId;
+	// FixMain plays from disk 2; GameLoop starts a new game with script 1.
+	getDaxManager().setGameArea(kPlayDisk);
+	return kFirstScript;
 }
 
 bool CurseEngine::partyCommandAvailable(char command) const {

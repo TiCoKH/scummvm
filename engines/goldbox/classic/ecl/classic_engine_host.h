@@ -128,7 +128,7 @@ public:
     void tickAsyncMenuPicture();
     VmResult refreshViewport() override;
     VmResult beginDelay() override;
-    VmResult advanceClock(uint8 amount) override;
+    VmResult advanceClock(uint8 amount, uint8 unit = 1) override;
     VmResult robParty(uint8 wholeParty, uint8 percentMoney,
         uint8 itemChance) override;
     VmResult checkParty(uint16 selector, uint8 effectId,
