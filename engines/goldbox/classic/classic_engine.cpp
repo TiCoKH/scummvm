@@ -28,6 +28,7 @@
 #include "goldbox/ecl/game_config.h"
 #include "goldbox/game_profile.h"
 #include "goldbox/gfx/surface.h"
+#include "goldbox/gfx/viewport_background.h"
 #include "goldbox/classic/classic_runtime_exchange.h"
 #include "goldbox/classic/program_services.h"
 #include "goldbox/classic/spell_preparation.h"
@@ -53,6 +54,13 @@ ClassicEngine::~ClassicEngine() {
 	delete _sharedViews;
 	delete _iconManager;
 	_iconManager = nullptr;
+}
+
+void ClassicEngine::drawViewBackdrop(Surface &s, uint8 dir) {
+	(void)dir;
+	const Common::Rect view = Gfx::ViewportBackground::viewportRect();
+	s.blitFrom(getViewportBackground().surface(), view,
+		Common::Point(view.left, view.top));
 }
 
 Views::Dialogs::CharacterProfile *ClassicEngine::createCharacterProfile(
@@ -305,12 +313,15 @@ uint8 ClassicEngine::currentEclId() {
 
 void ClassicEngine::loadStartScript() {
 	// EclVm.GameLoop loads the saved script id unless a saved game, which
-	// holds its script, was loaded. A new game starts with script 0.
+	// holds its script, was loaded.
 	ECL::AddressSpace *mem = getEclMemory();
 	if (!mem)
 		return;
-	const uint8 eclId = mem->read8(
-		profile().gameConfig().getVmLayout().field(kVmFieldSavedEclId).vmAddr);
+	const uint16 savedIdAddr =
+		profile().gameConfig().getVmLayout().field(kVmFieldSavedEclId).vmAddr;
+	const uint8 eclId = startScriptId(mem->read8(savedIdAddr));
+	if (!profile().gameConfig().previousScriptDuringInit())
+		mem->write8(savedIdAddr, eclId);
 	Goldbox::Data::DaxBlockPtr block = loadDax(::Goldbox::Data::DaxFamily::kEcl, eclId);
 	if (!block || block->_data.size() <= 2) {
 		warning("ClassicEngine::loadStartScript: ECL block %u not found", (unsigned)eclId);
@@ -481,6 +492,7 @@ bool ClassicEngine::tick() {
 				runNewEclDone();
 			else if (!_mapRuntimeReady && isMapRuntimeState(getGameState())) {
 				// ONINIT yielded and has now completed. Do post-init refresh.
+				commitCurrentScriptId();
 				if (getGameState() != GS_WILDERNESS_MAP) {
 					if (_eclVm->screenRefresh) {
 						Views::InGameView *igv = getInGameView();
@@ -650,6 +662,9 @@ void ClassicEngine::initializeMapRuntimeForState(GameState state) {
 	if (!captureRuntimeMapSnapshot(snapshot))
 		return;
 
+	const bool keepPrevious = profile().gameConfig().previousScriptDuringInit();
+	if (keepPrevious)
+		snapshot.mapId = _eclVm->getScriptId();
 	const uint8 mapId = snapshot.mapId;
 	_legacySharedState.byteMapId = mapId;
 
@@ -658,7 +673,7 @@ void ClassicEngine::initializeMapRuntimeForState(GameState state) {
 	// G_SaveMapId writeback (original writes BYTE_MAP_ID to world state
 	// before ECL_ONINIT and at the top of the main loop).
 	const uint16 saveMapIdAddr = layout.vmField(kVmFieldSavedEclId).vmAddr;
-	if (VmLayout::isValid(layout.vmField(kVmFieldSavedEclId)))
+	if (!keepPrevious && VmLayout::isValid(layout.vmField(kVmFieldSavedEclId)))
 		mem.write8(saveMapIdAddr, mapId);
 
 	// Dispatch ON_INIT at runtime bootstrap point (ENGINE_Execute(ECL_ONINIT)).
@@ -666,6 +681,8 @@ void ClassicEngine::initializeMapRuntimeForState(GameState state) {
 		(unsigned)mapId);
 	const bool wasStateLoaded = _eclVm->stateLoaded;
 	const VmResult initResult = runEclEntryPoint(ECL::kEclRuntimeOnInitEntry);
+	if (initResult != VM_YIELD)
+		commitCurrentScriptId();
 
 	// After ON_INIT, re-apply saved position. ON_INIT resets position to
 	// map defaults (via LOAD_AREA_GEO), but the original restores
@@ -1364,6 +1381,18 @@ void ClassicEngine::leaveCamp(bool interrupted) {
 		runNewEclDone();
 }
 
+void ClassicEngine::commitCurrentScriptId() {
+	// GameLoop and NewEclDone: unless the on-load entry switched scripts
+	// again, the saved script id becomes the current script.
+	if (!_eclVm || _eclVm->eclReady
+			|| !profile().gameConfig().previousScriptDuringInit())
+		return;
+	const VmLayout &layout = profile().gameConfig().getVmLayout();
+	if (VmLayout::isValid(layout.field(kVmFieldSavedEclId)))
+		_eclVm->getMemory().write8(layout.field(kVmFieldSavedEclId).vmAddr,
+			_eclVm->getScriptId());
+}
+
 bool ClassicEngine::runNewEclDone() {
 	if (!_eclVm)
 		return true;
@@ -1393,8 +1422,11 @@ bool ClassicEngine::runNewEclDone() {
 			}
 			// fall through
 		case kNewEclOnInit: {
+			commitCurrentScriptId();
 			::Goldbox::RuntimeMapSnapshot snapshot;
 			if (captureRuntimeMapSnapshot(snapshot)) {
+				if (profile().gameConfig().previousScriptDuringInit())
+					snapshot.mapId = _eclVm->getScriptId();
 				const LocationKind kind = classifyLocation(
 					snapshot.mapId, snapshot.indoorMode ? 1 : 0);
 				if (kind != _location.kind)

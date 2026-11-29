@@ -20,10 +20,10 @@
  */
 
 #include "goldbox/curse/curse_profile.h"
-#include "common/textconsole.h"
 #include "goldbox/curse/curse_effect_handler.h"
 #include "goldbox/curse/data/curse_character.h"
 #include "goldbox/curse/data/curse_rules_provider.h"
+#include "goldbox/curse/data/curse_tile_props.h"
 
 namespace Goldbox {
 namespace Curse {
@@ -37,7 +37,7 @@ Data::Rules::RulesProvider &CurseProfile::rules() const {
 }
 
 const Combat::TilePropertyProvider &CurseProfile::tileProperties() const {
-	error("Curse: combat terrain is not supported yet");
+	return CurseTilePropertyProvider::instance();
 }
 
 Data::Effects::EffectHandlerBase *CurseProfile::createEffectHandler() const {

@@ -23,6 +23,7 @@
 #define GOLDBOX_CURSE_ECL_CURSE_GAME_CONFIG_H
 
 #include "goldbox/curse/data/curse_vm_layout.h"
+#include "goldbox/curse/ecl/curse_opcode_handlers.h"
 #include "goldbox/ecl/game_config.h"
 #include "goldbox/ecl/opcode_handlers.h"
 #include "goldbox/ecl/opcode_table.h"
@@ -46,6 +47,9 @@ public:
 	}
 
 	uint16 getScriptVmStart() const override { return kScriptStart; }
+	/** DispatchEclCommand runs up to DESTROY ITEMS. */
+	uint8 getMaxOpcodeTableByte() const override { return 0x40; }
+	bool previousScriptDuringInit() const override { return true; }
 
 	bool getVmBankRange(VmBankId bankId, uint16 &firstAddr,
 			uint16 &lastAddr) const override {
@@ -83,6 +87,7 @@ public:
 			getEclRuntimeLayout(), getCharacterBase(), getCharacterSize());
 		ECL::registerBaselineOpcodeTable(*this);
 		ECL::registerBaselineOpcodeHandlers();
+		registerCurseOpcodes();
 	}
 };
 
