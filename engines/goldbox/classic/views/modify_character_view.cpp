@@ -24,6 +24,7 @@
 #include "common/keyboard.h"
 #include "goldbox/data/rules/rules.h"
 #include "goldbox/vm_interface.h"
+#include "goldbox/classic/classic_engine.h"
 
 namespace Goldbox {
 namespace Classic {
@@ -105,7 +106,7 @@ static void clampMaxHitPoints(Goldbox::Data::ADnDCharacter &character,
 
 ModifyCharacterView::ModifyCharacterView()
 		: View("ModifyCharacter"), _character(nullptr),
-		  _profileDialog(new Dialogs::CharacterProfile("ModifyCharacterProfile")),
+		  _profileDialog(Classic::g_engine->createCharacterProfile("ModifyCharacterProfile")),
 		  _horizontalMenu(nullptr), _selectedStat(0), _canModify(false),
 		  _menuActive(false) {
 	Common::Array<Common::String> menuOptions;

@@ -41,6 +41,7 @@
 #include "goldbox/game_factory.h"
 #include "goldbox/runtime/runtime_time.h"
 #include "goldbox/poolrad/wilderness_travel.h"
+#include "goldbox/poolrad/views/dialogs/poolrad_character_profile.h"
 #include "goldbox/poolrad/views/views.h"
 #include "goldbox/core/direction.h"
 #include "common/translation.h"
@@ -444,6 +445,11 @@ Common::String PoolradEngine::rosterListFile() const {
 bool PoolradEngine::saveNewCharacter(::Goldbox::Data::ADnDCharacter *character,
 		const Common::Path &savePath) {
 	return Data::saveNewCharacter(character, savePath);
+}
+
+Classic::Views::Dialogs::CharacterProfile *PoolradEngine::createCharacterProfile(
+		const Common::String &name) const {
+	return new Views::Dialogs::PoolradCharacterProfile(name);
 }
 
 void PoolradEngine::drawOverland(Surface &s, uint8 mapType, const TilePos &pos) {

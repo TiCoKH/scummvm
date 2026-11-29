@@ -57,6 +57,8 @@ public:
 	bool saveNewCharacter(::Goldbox::Data::ADnDCharacter *character,
 		const Common::Path &savePath) override;
 	void drawOverland(Surface &s, uint8 mapType, const TilePos &pos) override;
+	Classic::Views::Dialogs::CharacterProfile *createCharacterProfile(
+			const Common::String &name) const override;
 
 	/**
 	 * Native (ScummVM) save/load serializer override. Drives the

@@ -346,7 +346,7 @@ void CreateCharacterView::showProfileDialog() {
 	if (_activeSubView == static_cast<Dialogs::Dialog *>(_profileDialog))
 		setActiveSubView(nullptr);
 	detachAndDelete(_profileDialog);
-	_profileDialog = new Dialogs::CharacterProfile();
+	_profileDialog = Classic::g_engine->createCharacterProfile("CharacterProfile");
 	attachDialog(_profileDialog);
 	_profileDialog->activate();
 	// Do not attach input handlers here; profile is reused across stages.
