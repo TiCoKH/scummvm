@@ -183,16 +183,9 @@ void ViewCharacterView::draw() {
 
     debug(6, "ViewCharacterView::draw() - stage=%d", _stage);
 
-    if (_stage == VC_STATE_ITEMS && _itemsMenu && !_itemsMenu->isActive()) {
-        debug(6, "ViewCharacterView::draw() - ItemsMenu not active, switching to PROFILE");
-        setStage(VC_STATE_PROFILE);
-    }
-
-    if (_stage == VC_STATE_SPELLS && _spellsMenu && !_spellsMenu->isActive()) {
-        debug(6, "ViewCharacterView::draw() - SpellsMenu not active, switching to PROFILE");
-        setStage(VC_STATE_PROFILE);
-    }
-
+    // A closed items/spells menu has posted its exit result; the stage goes
+    // back to PROFILE when that result arrives, not here. Switching in draw()
+    // let the queued Escape reach the profile stage and close the view.
     if (_stage == VC_STATE_ITEMS) {
         debug(6, "ViewCharacterView::draw() - drawing ItemsMenu");
         if (_itemsMenu) {
