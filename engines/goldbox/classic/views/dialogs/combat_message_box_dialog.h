@@ -77,6 +77,18 @@ public:
     void drawActorInfo(::Goldbox::Data::PlayerCharacter *ch,
                        bool clearPanel = false);
 
+    /**
+     * PrintNameString / PrintNameLine: the name on row, text word-wrapped
+     * in light green on the rows below, down to bottomRow. clear wipes the
+     * panel from row down first. nameColor < 0 takes the creature's
+     * current name colour. Returns the last row written.
+     */
+    int showNameText(::Goldbox::Data::PlayerCharacter *ch,
+                     const Common::String &text, int row, int bottomRow,
+                     bool clear, int nameColor = -1);
+    /** PrintMsgTail: text on row from the panel's left column. */
+    void showTail(const Common::String &text, int row);
+
     // MessageBoxApi
     void showMessage(::Goldbox::Data::PlayerCharacter *speaker,
                      const Common::String &text, uint8 row,
@@ -89,8 +101,26 @@ public:
 private:
     ::Goldbox::Data::PlayerCharacter *_actor = nullptr;
 
+    // Message rows written by showNameText/showTail, repainted by draw().
+    struct PanelLine {
+        int row;
+        uint8 color;
+        Common::String text;
+    };
+    Common::Array<PanelLine> _lines;
+
+    void clearLinesFrom(int row);
+    void drawLines(Surface &s) const;
+public:
+    /** NameColor; activeColor ignores whether ch is out of action. */
+    static int nameColor(const ::Goldbox::Data::PlayerCharacter *ch,
+                         bool activeColor = false);
+
+private:
     static int drawWrapped(Surface &s, int topRow, int bottomRow,
                            const Common::String &text);
+    static int wrapLines(int topRow, int bottomRow, const Common::String &text,
+                         Common::Array<PanelLine> &out);
     static bool isHelpless(::Goldbox::Data::PlayerCharacter *ch);
 };
 

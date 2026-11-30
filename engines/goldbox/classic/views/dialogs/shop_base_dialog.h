@@ -94,6 +94,10 @@ public:
     void activate() override;
     void deactivate() override;
     void draw() override;
+
+    // The view ticks the viewport picture while this is true.
+    virtual bool animatesPicture() const { return false; }
+
     bool msgKeypress(const KeypressMessage &msg) override;
     void handleMenuResult(const MenuResultMessage &result) override;
 
@@ -192,6 +196,8 @@ protected:
     void actionShare();
     void actionAppraise();
     void actionExit();
+
+    bool atMainMenu() const { return _stage == STAGE_MENU; }
 
     // --- State ---
     ShopType _shopType;

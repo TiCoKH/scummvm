@@ -23,9 +23,14 @@
 #include "goldbox/classic/views/dialogs/horizontal_menu.h"
 #include "goldbox/classic/views/dialogs/prompt_message.h"
 #include "goldbox/classic/views/dialogs/vertical_menu.h"
+#include "goldbox/classic/classic_engine.h"
+#include "goldbox/classic/ecl/classic_engine_host.h"
+#include "goldbox/classic/post_combat.h"
+#include "common/tokenizer.h"
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/runtime/treasure_pool.h"
 #include "goldbox/classic/noncombat_spell_cast.h"
+#include "goldbox/gfx/picture_display_cache.h"
 #include "goldbox/spells/spell_casting.h"
 #include "goldbox/spells/spell_context.h"
 #include "goldbox/spells/spell_handlers.h"
@@ -41,6 +46,7 @@ namespace Dialogs {
 
 static const uint8 SPELL_DETECT_MAGIC = 5;
 static const uint8 SPELL_KNOW_ALIGNMENT = 11;
+static const uint8 kLootPicId = 1;
 
 static ShopBaseConfig makeTreasureConfig() {
     ShopBaseConfig cfg;
@@ -62,8 +68,119 @@ TreasureDialog::~TreasureDialog() {
     delete _lootPrompt;
 }
 
+void TreasureDialog::activate() {
+    buildSummaryPages();
+    if (inSummary()) {
+        // The loot menu (and its DisplayNoncombatInterface) waits.
+        Dialog::activate();
+        redraw();
+        return;
+    }
+    beginLootMenu();
+}
+
+void TreasureDialog::beginLootMenu() {
+    if (Classic::g_engine) {
+        Gfx::PictureDisplayCache &pic =
+            Classic::g_engine->getPictureDisplayCache();
+        pic.load(0xFF, kLootPicId);
+        pic.setAnimInterval(
+            static_cast<uint16>(VmInterface::getGameSpeed()) * 500);
+        _lootPictureShown = true;
+    }
+    ShopBaseDialog::activate();
+}
+
+void TreasureDialog::clearLootPicture() {
+    if (!_lootPictureShown)
+        return;
+    _lootPictureShown = false;
+    if (Classic::g_engine) {
+        Classic::g_engine->getPictureDisplayCache().clear();
+        if (g_events)
+            g_events->postEclStateMessage(EclVmMessage::ST_SKYBOX_DIRTY, 1,
+                EclVmMessage::VT_UINT8);
+    }
+}
+
+bool TreasureDialog::animatesPicture() const {
+    return _isActive && _lootPictureShown && !inSummary()
+        && _takeStage != TAKE_ITEMS && atMainMenu();
+}
+
+void TreasureDialog::buildSummaryPages() {
+    _summaryPages.clear();
+    _summaryPage = 0;
+    ClassicEngineHost *host =
+        Classic::g_engine ? Classic::g_engine->getEclHost() : nullptr;
+    PostCombatSummary summary;
+    if (!host || !host->takePostCombatSummary(summary))
+        return;
+
+    // NpcTreasureShare: each NPC's line wrapped in columns 5-34.
+    if (!summary.npcShares.empty()) {
+        Common::Array<SummaryLine> page;
+        uint8 row = 5;
+        for (uint i = 0; i < summary.npcShares.size(); ++i) {
+            const Common::String text = summary.npcShares[i]
+                + VmInterface::getString("treasure.npcshare");
+            // Word wrap to the window's 30 columns.
+            Common::String line;
+            uint8 y = row;
+            Common::StringTokenizer words(text, " ");
+            while (!words.empty()) {
+                const Common::String word = words.nextToken();
+                if (!line.empty() && line.size() + 1 + word.size() > 30) {
+                    page.push_back({ 5, y++, line });
+                    line.clear();
+                }
+                if (!line.empty())
+                    line += ' ';
+                line += word;
+            }
+            if (!line.empty())
+                page.push_back({ 5, y, line });
+            row = (uint8)(row + 2);
+        }
+        _summaryPages.push_back(page);
+    }
+
+    // PostCombatSummary.
+    Common::Array<SummaryLine> page;
+    const char *heading = summary.hostileDefeated ? "treasure.won"
+        : summary.partyFled ? "treasure.fled" : "treasure.found";
+    page.push_back({ 1, 3, VmInterface::getString(heading) });
+    page.push_back({ 1, 5, VmInterface::getString("treasure.receives")
+        + Common::String::format("%u", (unsigned)summary.experience) });
+    page.push_back({ 1, 7, VmInterface::getString("treasure.exp") });
+    _summaryPages.push_back(page);
+}
+
+void TreasureDialog::nextSummaryPage() {
+    ++_summaryPage;
+    if (inSummary()) {
+        redraw();
+        return;
+    }
+    // LootMenu starts with DisplayNoncombatInterface.
+    beginLootMenu();
+    if (g_events && g_events->focusedView())
+        g_events->focusedView()->redraw();
+}
+
+void TreasureDialog::drawSummaryPage() {
+    Surface s = getSurface();
+    s.drawWindow(1, 1, 38, 22, 0, 15, "");
+    const Common::Array<SummaryLine> &page = _summaryPages[_summaryPage];
+    for (uint i = 0; i < page.size(); ++i)
+        s.writeStringC(page[i].x, page[i].y, 10, page[i].text);
+    s.clearBox(0, 24, 39, 24, 0);
+    s.writeStringC(0, 24, 15, VmInterface::getString("prompts.continue"));
+}
+
 void TreasureDialog::deactivate() {
     clearTakeChildren();
+    clearLootPicture();
     ShopBaseDialog::deactivate();
 }
 
@@ -327,6 +444,15 @@ bool TreasureDialog::msgKeypress(const KeypressMessage &msg) {
     if (!_isActive)
         return false;
 
+    // MenuHorizontal with one option: Enter or Space goes on.
+    if (inSummary()) {
+        if (msg.keycode == Common::KEYCODE_RETURN
+                || msg.keycode == Common::KEYCODE_KP_ENTER
+                || msg.keycode == Common::KEYCODE_SPACE)
+            nextSummaryPage();
+        return true;
+    }
+
     if (_lootPrompt && _lootPrompt->isActive()) {
         _lootPrompt->handleKeypress(msg);
         return true;
@@ -364,6 +490,11 @@ void TreasureDialog::handleMenuResult(const MenuResultMessage &result) {
 void TreasureDialog::draw() {
     if (!_isVisible)
         return;
+
+    if (inSummary()) {
+        drawSummaryPage();
+        return;
+    }
 
     switch (_takeStage) {
     case TAKE_CHOICE:

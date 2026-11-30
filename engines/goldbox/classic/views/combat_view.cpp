@@ -141,8 +141,13 @@ struct CombatViewAttackDelegate : public Combat::CombatViewDelegate {
 
     void drawAttackResult(::Goldbox::Data::PlayerCharacter *attacker,
                           ::Goldbox::Data::PlayerCharacter *target,
-                          uint8 /*facingMode*/, uint8 damage,
+                          uint8 facingMode, uint8 damage,
                           uint8 damageDisplay, uint8 resultType) override {
+        if (target) {
+            _view->printAttackResult(attacker, target, facingMode,
+                damage, damageDisplay, resultType != 0);
+            return;
+        }
         if (resultType == 0) {
             _view->printCombatMessage(attacker, VmInterface::getString("combat.misses"), 10);
         } else {
@@ -395,6 +400,7 @@ void CombatView::onUpdate() {
 
             const Combat::CombatSession::PlayerAction action = _pendingPlayerAction;
             _playerActionPending = false;
+            _viewport->setSelectFrame(false);
             debug(0, "[COMBATVIEW] player action=%d actor='%s'",
                 (int)action, _session.getCurrentActor()
                     ? _session.getCurrentActor()->name.c_str() : "NONE");
@@ -711,6 +717,7 @@ void CombatView::onUpdate() {
                 result.actor ? result.actor->name.c_str() : "NULL",
                 (int)focusPhase);
             _messageBox->setActor(result.actor);
+            _viewport->setSelectFrame(true);
             _needsFullRedraw = true;
 
             if (focusPhase == Combat::CombatSession::PHASE_AWAITING_PLAYER) {
@@ -746,6 +753,8 @@ void CombatView::onUpdate() {
                     g_events->getScreen()->makeAllDirty();
                     g_events->getScreen()->update();
                 }
+                // Its actions redraw the map without the frame.
+                _viewport->setSelectFrame(false);
             }
             continue;
         }
@@ -766,6 +775,7 @@ void CombatView::showCombatMenu(::Goldbox::Data::PlayerCharacter *actor,
         _info->hasContent() ? _info->getContent()->getName().c_str() : "NONE");
     // Mirrors COMBAT_FocusCharacter + COMBATVIEW_drawCombatInfo before the menu.
     _messageBox->setActor(actor);
+    _viewport->setSelectFrame(true);
     _needsFullRedraw = true;
 
     // The session reports the logical-entry transition explicitly.
@@ -1185,6 +1195,68 @@ void CombatView::printCombatMessage(::Goldbox::Data::PlayerCharacter *ch,
     _messageBox->showMessage(ch, text, line, false);
 }
 
+void CombatView::printAttackResult(::Goldbox::Data::PlayerCharacter *attacker,
+        ::Goldbox::Data::PlayerCharacter *target, uint8 mode, uint8 damage,
+        uint8 damageDisplay, bool hit) {
+    if (!g_engine || !attacker || !target)
+        return;
+    typedef Dialogs::CombatMessageBoxDialog Box;
+
+    _needsFullRedraw = true;
+    draw();
+
+    const char *verbKey = mode == 2 ? "combat.backstabs"
+        : mode == 3 ? "combat.slayshelpless" : "combat.attacks";
+    _messageBox->showNameText(attacker, VmInterface::getString(verbKey),
+        Box::kDefaultMessageRow, Box::kBottom, true);
+
+    Common::String result = mode == 1
+        ? VmInterface::getString("combat.frombehind") : Common::String();
+    if (mode == 3) {
+        result = VmInterface::getString("combat.cruelblow");
+    } else if (hit) {
+        result += VmInterface::getString("combat.hitting")
+            + Common::String::format("%u ", (unsigned)damageDisplay)
+            + VmInterface::getString(damageDisplay == 1 ? "combat.point"
+                : "combat.points")
+            + VmInterface::getString("combat.ofdamage");
+    } else {
+        result += VmInterface::getString("combat.andmisses");
+    }
+    const int defRow = Box::kDefaultMessageRow + 2;
+    // The damage is already applied; the line names the defender as it was
+    // before the blow.
+    int row = _messageBox->showNameText(target, result, defRow, defRow + 4,
+        false, Box::nameColor(target, true)) + 2;
+
+    if (hit && damage > 0)
+        drawDamage(target, _session.getGlobals().behaviorFlags
+            == Combat::CombatGlobals::DMG_MAGIC, result);
+
+    g_system->delayMillis(
+        static_cast<uint32>(VmInterface::getGameSpeed()) * 225);
+
+    // ClearMessageWindow; a downed target keeps the text up while it falls.
+    if (target->enabled) {
+        _messageBox->clearMessage();
+        _needsFullRedraw = true;
+        draw();
+        return;
+    }
+    // Cleared after CreatureDowned's pause (drawCharacterDying).
+    _attackTextUp = true;
+    _messageBox->showNameText(target, VmInterface::getString("combat.goesdown"),
+        row, Box::kBottom, true);
+    row += 2;
+    if (target->healthStatus == ::Goldbox::Data::S_DYING)
+        _messageBox->showTail(VmInterface::getString("combat.andisdying"), row);
+    else if (target->healthStatus == ::Goldbox::Data::S_DEAD
+            || target->healthStatus == ::Goldbox::Data::S_STONED
+            || target->healthStatus == ::Goldbox::Data::S_GONE)
+        _messageBox->showNameText(target, VmInterface::getString("combat.killed"),
+            row, Box::kBottom, true);
+}
+
 void CombatView::applyDamageMessage(::Goldbox::Data::PlayerCharacter *ch,
         uint8 baseDamage, ::Goldbox::Data::DamageModifier modifier,
         bool applyModifier) {
@@ -1285,6 +1357,13 @@ void CombatView::drawCharacterDying(::Goldbox::Data::PlayerCharacter *ch) {
         g_engine->playSfx(kSfxDowned);
     g_system->delayMillis(
         static_cast<uint32>(VmInterface::getGameSpeed()) * 225);
+
+    // ProcessAttackResult's ClearMessageWindow.
+    if (_attackTextUp) {
+        _attackTextUp = false;
+        _messageBox->clearMessage();
+        presentFrame();
+    }
 }
 
 void CombatView::drawDamage(::Goldbox::Data::PlayerCharacter *ch,

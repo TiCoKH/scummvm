@@ -57,13 +57,7 @@ void CombatMessageBoxDialog::drawActorInfo(
         s.clearBox(kLeft, kTop, kRight, kInfoBottom, ::Goldbox::Gfx::combatBackgroundColor());
     }
 
-    // DisplayCreatureName
-    int nameColor = kPartyNameColor;
-    if (!ch->enabled)
-        nameColor = kDisabledNameColor;
-    else if (ch->combatSide == ::Goldbox::Data::CS_ENEMY)
-        nameColor = kEnemyNameColor;
-    s.writeStringC(kLeft, 1, nameColor, ch->name);
+    s.writeStringC(kLeft, 1, nameColor(ch), ch->name);
 
     // PrintHitPoints: current only, yellow when injured.
     s.writeStringC(kLeft, 3, kTextColor, VmInterface::getString("combat.hitpoints"));
@@ -97,11 +91,63 @@ void CombatMessageBoxDialog::drawActorInfo(
     }
 }
 
+int CombatMessageBoxDialog::showNameText(
+        ::Goldbox::Data::PlayerCharacter *ch, const Common::String &text,
+        int row, int bottomRow, bool clear, int color) {
+    if (!ch)
+        return row;
+    if (g_engine)
+        g_engine->getGameText().clearMessageArea();
+    if (clear)
+        clearLinesFrom(row);
+
+    _lines.push_back({ row,
+        (uint8)(color >= 0 ? color : nameColor(ch)), ch->name });
+    const int last = wrapLines(row + 1, bottomRow, text, _lines);
+
+    Surface s = getSurface();
+    if (clear)
+        s.clearBox(kLeft, row, kRight, kBottom,
+            ::Goldbox::Gfx::combatBackgroundColor());
+    drawLines(s);
+    g_system->updateScreen();
+    return last;
+}
+
+void CombatMessageBoxDialog::showTail(const Common::String &text, int row) {
+    _lines.push_back({ row, (uint8)kTextColor, text });
+    Surface s = getSurface();
+    drawLines(s);
+    g_system->updateScreen();
+}
+
+void CombatMessageBoxDialog::clearLinesFrom(int row) {
+    for (int i = (int)_lines.size() - 1; i >= 0; --i)
+        if (_lines[i].row >= row)
+            _lines.remove_at(i);
+}
+
+void CombatMessageBoxDialog::drawLines(Surface &s) const {
+    for (uint i = 0; i < _lines.size(); ++i)
+        s.writeStringC(kLeft, _lines[i].row, _lines[i].color, _lines[i].text);
+}
+
+// NameColor: light red when out of action, yellow for the enemy, else cyan.
+int CombatMessageBoxDialog::nameColor(
+        const ::Goldbox::Data::PlayerCharacter *ch, bool activeColor) {
+    if (!ch->enabled && !activeColor)
+        return kDisabledNameColor;
+    if (ch->combatSide == ::Goldbox::Data::CS_ENEMY)
+        return kEnemyNameColor;
+    return kPartyNameColor;
+}
+
 void CombatMessageBoxDialog::showMessage(
         ::Goldbox::Data::PlayerCharacter *speaker,
         const Common::String &text, uint8 row, bool timed) {
     if (!g_engine)
         return;
+    _lines.clear();
 
     GameText &gameText = g_engine->getGameText();
     gameText.showMessage(speaker, text, row, GameText::COMBAT_MESSAGE, timed);
@@ -113,6 +159,7 @@ void CombatMessageBoxDialog::showMessage(
 }
 
 void CombatMessageBoxDialog::clearMessage() {
+    _lines.clear();
     if (g_engine)
         g_engine->getGameText().clearMessageArea();
 }
@@ -124,6 +171,12 @@ bool CombatMessageBoxDialog::isBusy() const {
 void CombatMessageBoxDialog::draw() {
     if (_actor)
         drawActorInfo(_actor);
+    if (!_lines.empty()) {
+        Surface s = getSurface();
+        s.clearBox(kLeft, kDefaultMessageRow, kRight, kBottom,
+            ::Goldbox::Gfx::combatBackgroundColor());
+        drawLines(s);
+    }
 }
 
 // DisplayMessageWindow: word wrap within cols kLeft-kRight; returns the last
@@ -149,6 +202,40 @@ int CombatMessageBoxDialog::drawWrapped(Surface &s, int topRow, int bottomRow,
             s.writeCharC(col++, row, kTextColor, text[i]);
         pos = end;
     }
+    return row;
+}
+
+// drawWrapped's word wrap, collected as panel lines in light green.
+int CombatMessageBoxDialog::wrapLines(int topRow, int bottomRow,
+        const Common::String &text, Common::Array<PanelLine> &out) {
+    const uint width = kRight - kLeft + 1;
+    int row = topRow;
+    Common::String line;
+    uint pos = 0;
+    while (pos < text.size()) {
+        while (line.empty() && pos < text.size() && text[pos] == ' ')
+            ++pos;
+        if (pos >= text.size())
+            break;
+        const uint end = GameText::wordEnd(text, pos, text.size());
+        Common::String word(text.c_str() + pos, end - pos);
+        Common::String bare = word;
+        bare.trim();
+        if (!line.empty() && line.size() + bare.size() > width) {
+            line.trim();
+            out.push_back({ row, (uint8)kTextColor, line });
+            line.clear();
+            if (row == bottomRow)
+                return row;
+            ++row;
+            continue;
+        }
+        line += word;
+        pos = end;
+    }
+    line.trim();
+    if (!line.empty())
+        out.push_back({ row, (uint8)kTextColor, line });
     return row;
 }
 
