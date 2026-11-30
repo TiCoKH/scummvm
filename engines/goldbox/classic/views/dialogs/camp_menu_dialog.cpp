@@ -305,17 +305,29 @@ bool CampMenuDialog::msgKeypress(const KeypressMessage &msg) {
     if (!_isActive)
         return false;
 
+    // The spell book is the deepest dialog; what it leaves goes up to the
+    // view (the party list).
     if (_spellBookDialog && _spellBookDialog->isActive()) {
-        if (_spellBookDialog->msgKeypress(msg)) {
+        const bool handled = _spellBookDialog->msgKeypress(msg);
+        if (handled) {
             resumeAfterSpellBook();
             redraw();
         }
-        return true;
+        return handled;
     }
 
     resumeAfterSpellBook();
     if (!_isActive)
         return true;
+
+    // Home/End pick the character (SelectPrevNextChar) unless the stage
+    // uses them itself: Order's Place mode, or a page covering the party.
+    const bool partyKey = msg.keycode == Common::KEYCODE_HOME
+        || msg.keycode == Common::KEYCODE_END
+        || msg.keycode == Common::KEYCODE_KP7
+        || msg.keycode == Common::KEYCODE_KP1;
+    if (partyKey && !coversScreen() && !(_stage == CAMP_ORDER && _orderPlacing))
+        return false;
 
     switch (_stage) {
     case CAMP_REST:
