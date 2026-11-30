@@ -112,8 +112,8 @@ void InGameMainScreenDialog::drawMap3dIfNeeded(Surface &s) {
 			const int vpX = 3 * FONT_W;
 			const int vpY = 3 * FONT_H;
 			setPalette(picCache.bodyPic() ? ::Goldbox::Gfx::GfxBackend::kPaletteNormal : ::Goldbox::Gfx::GfxBackend::kPalettePicture);
-			if (picCache.headPic())
-				picCache.headPic()->draw(&s, vpX, vpY);
+			if (picCache.currentHeadFrame())
+				picCache.currentHeadFrame()->draw(&s, vpX, vpY);
 			if (picCache.bodyPic())
 				picCache.bodyPic()->draw(&s, vpX, vpY + 5 * FONT_H);
 		}

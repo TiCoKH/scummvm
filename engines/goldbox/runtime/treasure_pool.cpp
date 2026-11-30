@@ -296,10 +296,11 @@ bool TreasurePool::shareMoneyToParty(
         }
     }
 
-    // Pass 1: hand each share-receiver its per-denomination share plus, when
-    // it still fits, one remainder coin. JEWELRY..COPPER order matches the
-    // original. A share that overloads only partially credits what fits and
-    // pushes the rest back into the remainder.
+    // Pass 1: hand each share-receiver its per-denomination share plus one
+    // remainder coin when the whole outstanding remainder would still fit
+    // (CheckOverload(p, rem[i])). JEWELRY..COPPER order matches the original.
+    // A share that overloads only partially credits what fits and pushes the
+    // rest back into the remainder.
     for (Common::List<Data::PlayerCharacter *>::const_iterator it =
             party.begin(); it != party.end(); ++it) {
         Data::ADnDCharacter *ch = asAdnd(*it);
@@ -315,7 +316,7 @@ bool TreasurePool::shareMoneyToParty(
                 ch->recalcCombatStats();
                 if (rem[i] > 0) {
                     uint32 takable2 = 0;
-                    if (!checkOverload(*ch, 1, takable2)) {
+                    if (!checkOverload(*ch, rem[i], takable2)) {
                         ch->valuableItems.values[i] =
                             (uint16)(ch->valuableItems.values[i] + 1);
                         ch->recalcCombatStats();

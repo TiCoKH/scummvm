@@ -96,7 +96,7 @@ Common::String TreasurePoolTakeSource::transfer(ValuableType type,
 
 ValuableTransferConfig::ValuableTransferConfig()
     : windowX1(1), windowY1(1), windowX2(38), windowY2(22),
-      windowTitleColor(28), listX1(2), listY1(2), listX2(38), listY2(8),
+      windowTitleColor(10), listX1(2), listY1(2), listX2(15), listY2(8),
       headColor(13), textColor(10), selectColor(15), maxDigits(5),
       repeatWhileAvailable(true) {
 }
@@ -259,21 +259,10 @@ void ValuableTransferDialog::buildMenuItems() {
         if (balance == 0)
             continue;
 
-        const Common::String amountTxt =
-            Common::String::format("%u", (unsigned)balance);
-        Common::String line = valuableName(i);
-
-        // "Name    Amount" right-aligned in a 30-character field.
-        const int fieldWidth = 30;
-        int padding = fieldWidth - (int)line.size() - (int)amountTxt.size();
-        if (padding < 1)
-            padding = 1;
-        for (int p = 0; p < padding; ++p)
-            line += ' ';
-        line += amountTxt;
-
+        // TakeMoneyMenu: moneyNames[i] + ' ' + amount.
         MenuItem mi;
-        mi.text = line;
+        mi.text = Common::String::format("%s %u", valuableName(i).c_str(),
+            (unsigned)balance);
         mi.shortcut = 0;
         mi.active = true;
         mi.shortcutFirst = false;

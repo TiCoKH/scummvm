@@ -124,6 +124,7 @@ MODULE_OBJS = \
 	classic/spell_preparation.o \
 	classic/rest_operation.o \
 	classic/training_rules.o \
+	classic/treasure_rules.o \
 	classic/exploration_operation.o \
 	poolrad/wilderness_travel.o \
 	poolrad/wilderness_atlas.o \

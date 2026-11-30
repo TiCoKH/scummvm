@@ -100,6 +100,12 @@ public:
     // Reinitialize with new items and title without destroying the widget
     void rebuild(Goldbox::MenuItemList *newItems, const Common::String &newTitle);
 
+    /**
+     * Resync with the current list after items were added or removed in
+     * place, keeping the selection (clamped) and the page where possible.
+     */
+    void refreshItems();
+
     // Move the last list row; takes effect on the next rebuild().
     void setBottomRow(int yEnd);
 };

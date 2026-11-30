@@ -253,8 +253,6 @@ private:
     void appraiseItem(AppraiseType type);
     void buildKeepSellModel();
     void handleKeepSellResult(const MenuResultMessage &result);
-    uint16 rollGemValue();
-    uint16 rollJewelryValue();
     void showPromptMessage(const Common::String &msg);
     static void writeMessageWindow(Surface &s, int &col, int &row,
                                    uint8 color, const Common::String &text);

@@ -193,6 +193,13 @@ public:
 	bool tick() override;
 	void onEnter(GameState state) override;
 
+	/**
+	 * CharHlp.DisplayNoncombatInterface for a view drawn on top of this one:
+	 * the main windows with the map view or picture, the left panel and the
+	 * status line, without the menus.
+	 */
+	void drawNoncombatInterface();
+
 	/** Queue a command for the engine runtime loop. */
 	void queueCommand(InGameCommand cmd) { _pendingCommand = cmd; }
 

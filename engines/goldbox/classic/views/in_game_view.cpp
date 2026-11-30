@@ -301,6 +301,11 @@ void InGameView::syncMainScreenDialog() {
 		break;
 	}
 
+	// The loot menu runs in C_Ifc.LOOT: windows with the inner frame and the
+	// PIC 1 picture, whatever map state the combat left.
+	if (_activeShopDialog && _activeShopDialog == _treasureDialog)
+		mode = Dialogs::InGameMainScreenDialog::kModeAfterCombat;
+
 	_mainScreenDialog->setDrawMode(mode);
 	if (!_mainScreenDialog->isActive())
 		_mainScreenDialog->activate();
@@ -451,6 +456,28 @@ void InGameView::draw() {
 
 	if (_doorDialog && _doorDialog->isActive())
 		_doorDialog->draw();
+}
+
+void InGameView::drawNoncombatInterface() {
+	// The panels are hidden while another view has focus; draw them once
+	// without changing their state.
+	auto drawPanel = [](Dialogs::Dialog *dlg) {
+		if (!dlg)
+			return;
+		const bool wasVisible = dlg->isVisible();
+		dlg->show();
+		dlg->redraw();
+		dlg->draw();
+		if (!wasVisible)
+			dlg->hide();
+	};
+
+	drawPanel(_mainScreenDialog);
+	drawPanel(_activeLeftPanelDialog);
+	if (_showStateArea && _stateAreaDialog) {
+		_stateAreaDialog->setState(_state);
+		drawPanel(_stateAreaDialog);
+	}
 }
 
 // -----------------------------------------------------------------------
@@ -1185,6 +1212,7 @@ void InGameView::enterShop(uint8 shopType) {
 		_activeShopDialog = _shopDialog;
 		break;
 	}
+	syncMainScreenDialog();
 
 	// This is a GENUINE session entry. beginSession() captures the
 	// caller LocationContext + selected character, sets the service interface
@@ -1226,6 +1254,7 @@ void InGameView::exitShop() {
 	if (_activeShopDialog)
 		_activeShopDialog->endSession();
 	_activeShopDialog = nullptr;
+	syncMainScreenDialog();
 
 	// Signal the engine host that the shop interaction is complete.
 	RuntimeExchange *exchange = g_engine

@@ -21,6 +21,7 @@
 
 #include "goldbox/classic/views/dialogs/shop_base_dialog.h"
 #include "common/debug.h"
+#include "goldbox/classic/treasure_rules.h"
 #include "goldbox/classic/views/dialogs/horizontal_menu.h"
 #include "goldbox/classic/views/dialogs/leave_treasure_decision.h"
 #include "goldbox/classic/views/dialogs/horizontal_yesno.h"
@@ -344,7 +345,12 @@ bool ShopBaseDialog::msgKeypress(const KeypressMessage &msg) {
 
     if (wasActive && !_horizontalMenu->isActive()) {
         if (msg.keycode == Common::KEYCODE_ESCAPE) {
-            actionExit();
+            // Only the loot menu treats Escape as Exit; ShopMainMenu and
+            // TempleMainMenu ignore it.
+            if (_shopType == SHOP_TREASURE)
+                actionExit();
+            else if (_isActive && _stage == STAGE_MENU)
+                recreateHorizontalMenu();
             redraw();
             return true;
         }
@@ -710,27 +716,6 @@ void ShopBaseDialog::writeMessageWindow(Surface &s, int &col, int &row,
 
 // --- Appraise action implementation ---
 
-uint16 ShopBaseDialog::rollGemValue() {
-    int roll = VmInterface::rollDice(1, 100);
-    if (roll <= 25)       return 10;
-    else if (roll <= 50)  return 50;
-    else if (roll <= 70)  return 100;
-    else if (roll <= 90)  return 500;
-    else if (roll <= 99)  return 1000;
-    else                  return 5000;
-}
-
-uint16 ShopBaseDialog::rollJewelryValue() {
-    int roll = VmInterface::rollDice(1, 100);
-    if (roll <= 10)       return (uint16)(g_engine->getRandomNumber(899) + 100);
-    else if (roll <= 20)  return (uint16)(g_engine->getRandomNumber(999) + 200);
-    else if (roll <= 40)  return (uint16)(g_engine->getRandomNumber(1499) + 300);
-    else if (roll <= 50)  return (uint16)(g_engine->getRandomNumber(2499) + 500);
-    else if (roll <= 70)  return (uint16)(g_engine->getRandomNumber(4999) + 1000);
-    else if (roll <= 90)  return (uint16)(g_engine->getRandomNumber(5999) + 2000);
-    else                  return (uint16)(g_engine->getRandomNumber(9999) + 2000);
-}
-
 void ShopBaseDialog::openAppraiseScreen() {
     _stage = STAGE_APPRAISE_MENU;
 
@@ -748,7 +733,8 @@ void ShopBaseDialog::openAppraiseScreen() {
     // Draw info screen
     Surface s = getSurface();
     s.clearBox(1, 1, 38, 22, 0);
-    s.writeStringC(1, 1, 15, ch->name);
+    // DisplayCreatureName: light red when disabled, else light cyan.
+    s.writeStringC(1, 1, ch->enabled ? 11 : 12, ch->name);
     s.writeStringC(1, 7, 15, VmInterface::getString("shop.collection"));
 
     if (gems > 0) {
@@ -868,6 +854,7 @@ void ShopBaseDialog::appraiseItem(AppraiseType type) {
     }
 
     _appraiseType = type;
+    Common::RandomSource &rnd = g_engine->getRandomSource();
 
     // Consume one gem or jewelry
     if (type == APPRAISE_GEM) {
@@ -876,14 +863,14 @@ void ShopBaseDialog::appraiseItem(AppraiseType type) {
             return;
         }
         ch->valuableItems.values[Goldbox::Data::VAL_GEMS]--;
-        _appraiseValue = rollGemValue();
+        _appraiseValue = TreasureRules::rollGemValue(rnd);
     } else {
         if (ch->valuableItems.values[Goldbox::Data::VAL_JEWELRY] == 0) {
             openAppraiseScreen();
             return;
         }
         ch->valuableItems.values[Goldbox::Data::VAL_JEWELRY]--;
-        _appraiseValue = rollJewelryValue();
+        _appraiseValue = TreasureRules::rollJewelryValue(rnd);
     }
 
     // Display appraisal result
