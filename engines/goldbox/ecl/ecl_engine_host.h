@@ -406,6 +406,12 @@ public:
     virtual VmResult enterShop() { return VM_OK; }
 
     /**
+     * PostCbt.PostCombat for an encounter (0x24) without monsters, shop or
+     * temple: the summary and the loot menu.
+     */
+    virtual VmResult runPostCombat() { return VM_OK; }
+
+    /**
      * Initialize surprise rolls for an encounter (0x22 PARTY SURPRISE).
      * Checks party for thief/druid presence and writes roll results.
      * @param monsterRollAddr Memory address to store monster surprise roll

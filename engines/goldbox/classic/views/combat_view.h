@@ -125,6 +125,16 @@ public:
     void printCombatMessage(Goldbox::Data::PlayerCharacter *ch,
                             const Common::String &text, uint8 line = 10);
 
+    /**
+     * CbtActs.ProcessAttackResult's text: the attacker and its verb, the
+     * defender and the result, then whether it goes down. mode: 1 from
+     * behind, 2 backstab, 3 slays a helpless target, else a plain attack.
+     */
+    void printAttackResult(Goldbox::Data::PlayerCharacter *attacker,
+                           Goldbox::Data::PlayerCharacter *target,
+                           uint8 mode, uint8 damage, uint8 damageDisplay,
+                           bool hit);
+
     bool msgFocus(const FocusMessage &msg) override;
     bool msgUnfocus(const UnfocusMessage &msg) override;
     bool msgKeypress(const KeypressMessage &msg) override;
@@ -274,6 +284,8 @@ private:
     bool _playerActionPending;
     Combat::CombatSession::PlayerAction _pendingPlayerAction;
     bool _viewingCharacter = false;
+    // Attack text left up for a downed target until its fall is shown.
+    bool _attackTextUp = false;
 
     // --- Autospell toggle (mirrors AUTOSPELL_STATUS) ---
     bool _autoSpell = false;

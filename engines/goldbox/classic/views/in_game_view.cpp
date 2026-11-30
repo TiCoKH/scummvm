@@ -959,6 +959,11 @@ bool InGameView::tick() {
 			&& g_engine->getPictureDisplayCache().isAnimated())
 		redraw();
 
+	if (_activeShopDialog && _activeShopDialog->animatesPicture()
+			&& g_engine
+			&& g_engine->getPictureDisplayCache().tickAnimation())
+		redraw();
+
 	return UIElement::tick();
 }
 

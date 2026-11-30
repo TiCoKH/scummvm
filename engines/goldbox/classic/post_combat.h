@@ -24,6 +24,7 @@
 
 #include "common/array.h"
 #include "common/scummsys.h"
+#include "common/str.h"
 #include "goldbox/data/rules/rules_types.h"
 
 namespace Goldbox {
@@ -141,14 +142,27 @@ struct PostCombatInput {
 	// into the pool and runs the loot pipeline once WITHOUT awarding combat
 	// XP (there is no defeated monster to award from).
 	bool   noCombat;
+	// treasureMoney before the fight (a TREASURE opcode's): the original's
+	// treasureMoney is one total, so it counts for XP and NPC shares too.
 	uint32 scriptedMoney[Goldbox::Data::VALUABLE_COUNT];
+	// Sum of the positive pluses of the items already in the treasure list.
+	uint32 scriptedItemPlus;
 
 	PostCombatInput()
 		: duelFlag(false), mirrorDuel(false), noCombatItems(false),
-		  partySize(0), duelHighestLevel(0), noCombat(false) {
+		  partySize(0), duelHighestLevel(0), noCombat(false),
+		  scriptedItemPlus(0) {
 		for (int i = 0; i < Goldbox::Data::VALUABLE_COUNT; ++i)
 			scriptedMoney[i] = 0;
 	}
+};
+
+/** What PostCombat shows before the loot menu. */
+struct PostCombatSummary {
+	Common::Array<Common::String> npcShares; ///< NpcTreasureShare: who took a cut
+	bool hostileDefeated = false;            ///< "The party has won."
+	bool partyFled = false;                  ///< "The party has fled."
+	uint32 experience = 0;                   ///< 0 after a flight
 };
 
 /** Status transition the host must apply back to a live combatant. */
@@ -184,6 +198,7 @@ struct PostCombatResult {
 	bool  partyDefeated;
 	bool  partyFled;
 	bool  partyWiped;       // defeat path zeroed PARTY_SIZE
+	bool  hostileDefeated;  // nonEscapedHostileFound: "The party has won."
 
 	uint32 expShare;        // per-recipient base share (DetermineLootExp)
 	uint32 treasureMoney[Goldbox::Data::VALUABLE_COUNT]; // pooled currency before shares
@@ -201,7 +216,7 @@ struct PostCombatResult {
 	PostCombatResult()
 		: result(0), monstersDefeated(0), combatWon(false),
 		  partyDefeated(false), partyFled(false), partyWiped(false),
-		  expShare(0), npcShareCount(0) {
+		  hostileDefeated(false), expShare(0), npcShareCount(0) {
 		for (int i = 0; i < Goldbox::Data::VALUABLE_COUNT; ++i) {
 			treasureMoney[i] = 0;
 			npcShareTaken[i] = 0;

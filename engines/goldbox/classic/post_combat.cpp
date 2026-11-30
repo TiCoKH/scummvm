@@ -91,6 +91,7 @@ static void determineLootExp(const PostCombatInput &input,
 	for (uint i = 0; i < input.combatants.size(); ++i) {
 		const PostCombatCombatant &p = input.combatants[i];
 		if (p.hostile == 1 && p.status != Goldbox::Data::S_RUNNING) {
+			result.hostileDefeated = true;
 			for (int d = 0; d < Goldbox::Data::VALUABLE_COUNT; ++d)
 				result.treasureMoney[d] += p.coins[d];
 
@@ -131,6 +132,8 @@ static void determineLootExp(const PostCombatInput &input,
 	expTotal += result.treasureMoney[Goldbox::Data::VAL_PLATINUM] * 5u;
 	expTotal += result.treasureMoney[Goldbox::Data::VAL_GEMS]     * 250u;
 	expTotal += result.treasureMoney[Goldbox::Data::VAL_JEWELRY]  * 2200u;
+
+	expTotal += input.scriptedItemPlus * 400u;
 
 	// Positive item-plus bonuses (postcbt.pas:79-84). The original stops at
 	// lastMissileItem; selected items are in insertion order, so a missile
@@ -421,6 +424,8 @@ PostCombatResult settlePostCombat(const PostCombatInput &input,
 		return result;
 	}
 
+	for (int d = 0; d < Goldbox::Data::VALUABLE_COUNT; ++d)
+		result.treasureMoney[d] = input.scriptedMoney[d];
 	determineCombatResults(input, rng, result);
 	postCombatCreatureCleanup(input, result);
 
