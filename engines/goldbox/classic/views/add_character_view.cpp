@@ -169,16 +169,27 @@ void AddCharacterView::loadCharacter(int selectedIndex) {
         return;
     }
 
+    if (!admitCharacter(*character)) {
+        delete character;
+        return;
+    }
     Classic::g_engine->addPartyMember(character);
 
     // Mark as loaded
     _rosterList->items[selectedIndex].text = "* " + characterName;
     _rosterMenu->redrawLine(selectedIndex);
 
-    // Check party full
-    if (Goldbox::VmInterface::getParty()->size() >= 6) {
+    if (partyComplete())
         replaceView("Mainmenu");
-    }
+}
+
+bool AddCharacterView::admitCharacter(const Data::ADnDCharacter &character) {
+    (void)character;
+    return true;
+}
+
+bool AddCharacterView::partyComplete() const {
+    return Goldbox::VmInterface::getParty()->size() >= MAX_PC_IN_PARTY;
 }
 Goldbox::Data::ADnDCharacter *AddCharacterView::loadEntry(int index,
         const Common::String &name, Common::String &errorMessage) {

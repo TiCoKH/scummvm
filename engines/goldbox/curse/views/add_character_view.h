@@ -26,6 +26,7 @@
 #include "goldbox/classic/views/dialogs/horizontal_menu.h"
 #include "goldbox/core/menu_item.h"
 #include "goldbox/curse/curse_saves.h"
+#include "goldbox/curse/data/curse_party_rules.h"
 
 namespace Goldbox {
 namespace Curse {
@@ -45,14 +46,21 @@ public:
 	bool msgKeypress(const KeypressMessage &msg) override;
 	void handleMenuResult(const MenuResultMessage &result) override;
 	void draw() override;
+	void timeout() override;
 
 protected:
 	Data::ADnDCharacter *loadEntry(int index, const Common::String &name,
 		Common::String &errorMessage) override;
+	bool admitCharacter(const Data::ADnDCharacter &character) override;
+	bool partyComplete() const override;
 
 private:
 	void showSourceMenu();
 	void pickSource(const MenuResultMessage &result);
+
+	PartyJoinState _join;
+	Common::String _message;  ///< a refusal on the bottom line, keys held
+	uint _messageFrames = 0;
 
 	Goldbox::MenuItemList _sourceItems;
 	Classic::Views::Dialogs::HorizontalMenu *_sourceMenu = nullptr;

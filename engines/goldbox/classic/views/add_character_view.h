@@ -64,6 +64,10 @@ protected:
 	 */
 	virtual Data::ADnDCharacter *loadEntry(int index,
 		const Common::String &name, Common::String &errorMessage);
+	/** Whether a loaded character may join; true by default. */
+	virtual bool admitCharacter(const Data::ADnDCharacter &character);
+	/** Whether the menu ends after a character joined. */
+	virtual bool partyComplete() const;
 };
 
 } // namespace Views
