@@ -165,7 +165,8 @@ void PartyList::updateSelectedCharacter() {
 }
 
 void PartyList::draw() {
-    if (!_party || _party->size() == 0)
+    // A redraw reaches hidden lists too (a closed target picker's).
+    if (!isActive() || !_party || _party->size() == 0)
         return;
 
     syncLayoutForGameState();

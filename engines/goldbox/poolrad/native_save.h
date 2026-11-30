@@ -55,8 +55,7 @@ class PoolradCharacter;
  * Section order (single Serializer pass, load and save share one path):
  *   1. header/profile   magic + version + gameId + platform + features + state
  *   2. party            count, selection index, per character its record,
- *                       items and effects (version 2 on; version 1 has the
- *                       record only)
+ *                       items and effects
  *   3. Classic::LocationContext  kind/region/ids/coords/dir/indoorRender (explicit; the
  *                       kind has no VM field so it cannot be rebuilt from VM
  *                       memory alone)
@@ -64,8 +63,7 @@ class PoolradCharacter;
  *                       clock, script/resource ids, dungeon/wilderness pos,
  *                       search/preparation bytes all live here)
  *   5. RNG seed         Common::RandomSource::getSeed()
- *   6. disk set         the game area the DAX blocks come from (version 3
- *                       on; older saves load with none)
+ *   6. disk set         the game area the DAX blocks come from
  *
  * The clock fields live INSIDE the VM memory image,
  * so they are covered by section 4 and are deliberately NOT double-encoded.
@@ -90,7 +88,7 @@ const byte kNativeSaveMagicSize = 8;
  * Schema version. Bump when the layout changes; every optional field is read
  * behind a minVersion so later versions can reject or migrate old saves.
  */
-const Common::Serializer::Version kNativeSaveVersion = 3;
+const Common::Serializer::Version kNativeSaveVersion = 1;
 
 /** Sentinel written in the selection slot when no character is selected. */
 const uint16 kNoSelectionIndex = 0xFFFF;

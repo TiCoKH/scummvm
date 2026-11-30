@@ -31,6 +31,11 @@ namespace Data {
 
 class PoolradVmLayout : public Goldbox::VmLayout {
 public:
+	/** C_Gbvm.DISK_NUM: the disk the scripts select; LoadGame reads it. */
+	static const uint16 kDiskNumberAddr = 0x6E12;
+	/** The disk before a script selects one (CharGen.MainMenu). */
+	static const uint8 kPartyMenuDisk = 3;
+
 	const char *layoutName() const override;
 	Goldbox::VmFieldLocation field(Goldbox::VmFieldId fieldId) const override;
 };

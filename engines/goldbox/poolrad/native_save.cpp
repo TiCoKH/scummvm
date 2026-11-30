@@ -298,10 +298,8 @@ Common::Error readInto(Common::SeekableReadStream &stream, LoadedState &out) {
 			"Goldbox: save has too many party members");
 	}
 	const ::Goldbox::Data::RecordLayout &dos = ::Goldbox::Data::RecordLayout::dos();
-	// Version 1 saved the record only.
-	const uint blockCount = s.getVersion() >= 2 ? 3 : 1;
-	if (blockCount == 1 && count)
-		warning("Goldbox: native save version 1 holds no items or effects");
+	// The record, its items and its effects.
+	const uint blockCount = 3;
 
 	for (uint16 i = 0; i < count; ++i) {
 		Common::ScopedPtr<Data::PoolradCharacter> pc(new Data::PoolradCharacter());
@@ -397,17 +395,15 @@ Common::Error readInto(Common::SeekableReadStream &stream, LoadedState &out) {
 			"Goldbox: native save truncated in RNG section");
 	}
 
-	// Section 6: disk set (version 3 on).
-	if (s.getVersion() >= 3) {
-		s.syncAsByte(out.diskSet);
-		if (stream.eos()) {
-			return Common::Error(Common::kReadingFailed,
-				"Goldbox: native save truncated in disk set section");
-		}
-		if (out.diskSet > 15) {
-			return Common::Error(Common::kReadingFailed,
-				"Goldbox: native save disk set out of range");
-		}
+	// Section 6: disk set.
+	s.syncAsByte(out.diskSet);
+	if (stream.eos()) {
+		return Common::Error(Common::kReadingFailed,
+			"Goldbox: native save truncated in disk set section");
+	}
+	if (out.diskSet > 15) {
+		return Common::Error(Common::kReadingFailed,
+			"Goldbox: native save disk set out of range");
 	}
 
 	return Common::kNoError;

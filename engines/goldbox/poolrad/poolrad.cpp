@@ -547,14 +547,24 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 	}
 
 	// Banks 0-2 hold words; only the low byte is kept (byte-sized fields).
+	// The saved wall sets are signed: an unused one is -1, which LoadGame
+	// skips; 0x00FF would load wall set 255.
+	const uint16 wallBlocks = profile().gameConfig().getVmLayout()
+		.field(kVmFieldSavedWallBlocks).vmAddr;
+	const uint16 wallSlots = profile().gameConfig().getVmLayout()
+		.field(kVmFieldSavedWallSlots).vmAddr;
 	auto writeVmBlockWord = [&](uint16 firstVmAddr, uint16 wordCount) {
 		for (uint16 i = 0; i < wordCount; ++i) {
 			const uint16 addr = static_cast<uint16>(firstVmAddr + i);
+			const uint8 lo = mem->read8(addr);
+			const bool signedWall = (addr >= wallBlocks && addr < wallBlocks + 3)
+				|| (addr >= wallSlots && addr < wallSlots + 3);
+			const uint8 hi = (signedWall && lo == 0xFF) ? 0xFF : 0;
 			if (records.bigEndian)
-				out.writeByte(0);
-			out.writeByte(mem->read8(addr));
+				out.writeByte(hi);
+			out.writeByte(lo);
 			if (!records.bigEndian)
-				out.writeByte(0);
+				out.writeByte(hi);
 		}
 	};
 
@@ -567,8 +577,12 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 	// from; the Amiga has no such byte. Until something sets the area, write
 	// the 3 ScummVM wrote before.
 	if (files.diskByte) {
-		const uint8 diskSet = getDaxManager().getGameArea();
-		out.writeByte(diskSet ? diskSet : 3);
+		// SaveGame: DISK_NUM := virtualDisk, which leads the file too.
+		uint8 disk = mem->read8(Data::PoolradVmLayout::kDiskNumberAddr);
+		if (disk == 0)
+			disk = Data::PoolradVmLayout::kPartyMenuDisk;
+		mem->write8(Data::PoolradVmLayout::kDiskNumberAddr, disk);
+		out.writeByte(disk);
 	}
 
 	// SaveLoad: zone0 settings := monsterPics * 2 + portraitsOn.
