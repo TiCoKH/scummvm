@@ -156,10 +156,10 @@ Goldbox::VmFieldLocation PoolradVmLayout::field(Goldbox::VmFieldId fieldId) cons
 	// Note: VM addresses are word-addressed. Incrementing vmAddr by 1 means
 	// +2 bytes in legacy decompile-style bank offsets.
 	// GEO bank, ordered by VM address / offset
-	case kVmFieldWildernessX:                  return {kVmBankWorld, 0x49C2}; // @ +0x186
+	case kVmFieldWildernessX:                  return {kVmBankWorld, 0x49C3}; // @ +0x186
 	case kVmFieldWildernessY:                  return {kVmBankWorld, 0x49C4}; // @ +0x188
-	case kVmFieldGeoBlockId:                   return {kVmBankWorld, 0x49C6}; // @ +0x18A
-	case kVmFieldClockUnits:                   return {kVmBankWorld, 0x49C5}; // @ +0x18C
+	case kVmFieldGeoBlockId:                   return {kVmBankWorld, 0x49C5}; // @ +0x18A
+	case kVmFieldClockUnits:                   return {kVmBankWorld, 0x49C6}; // @ +0x18C
 	case kVmFieldClockMinuteOnes:              return {kVmBankWorld, 0x49C7}; // @ +0x18E
 	case kVmFieldClockMinuteTens:              return {kVmBankWorld, 0x49C8}; // @ +0x190
 	case kVmFieldClockHour:                    return {kVmBankWorld, 0x49C9}; // @ +0x192

@@ -84,6 +84,21 @@ static uint32 kModalMenuSinkCounter = 0;
 
 static const char *kEffectStatusChangedEventName = "EffectStatusChanged";
 
+// LoadWallSet's wallSetCache, kept in the VM words SaveGame stores: the wall
+// set and symbol slot of a slot, 0xFF (-1) for none.
+void recordWallSet(Goldbox::ECL::AddressSpace *mem, int slot, uint8 blockId,
+        uint8 setSlot) {
+    if (!mem || slot < 1 || slot > 3)
+        return;
+    const Goldbox::ECL::EclLayoutAccess layout = Goldbox::ECL::getOpcodeLayout();
+    const Goldbox::VmFieldLocation blocks = layout.vmField(Goldbox::kVmFieldSavedWallBlocks);
+    const Goldbox::VmFieldLocation slots = layout.vmField(Goldbox::kVmFieldSavedWallSlots);
+    if (!Goldbox::VmLayout::isValid(blocks) || !Goldbox::VmLayout::isValid(slots))
+        return;
+    mem->write8(static_cast<uint16>(blocks.vmAddr + slot - 1), blockId);
+    mem->write8(static_cast<uint16>(slots.vmAddr + slot - 1), setSlot);
+}
+
 class ClassicEffectHostBridge : public Goldbox::Data::Effects::EffectHostBridge {
 public:
     void postEffectMessage(Goldbox::Data::PlayerCharacter *character,
@@ -3207,8 +3222,10 @@ VmResult ClassicEngineHost::loadWallSet(uint8 blockId, uint8 setSlot) {
     // LOADPIECES 255 only invalidates the slot's reload cache entry; the wall
     // graphics and symbols already in the slot (e.g. the second chunk of a
     // two-chunk set loaded into the slot below) stay in use.
-    if (blockId == 0xFF)
+    if (blockId == 0xFF) {
+        recordWallSet(_memory, setSlot, 0xFF, 0xFF);
         return VmResult::VM_OK;
+    }
 
     Goldbox::Data::DaxBlockPtr rawBlock =
             _engine->loadDax(::Goldbox::Data::DaxFamily::kWalldef, blockId);
@@ -3264,6 +3281,7 @@ VmResult ClassicEngineHost::loadWallSet(uint8 blockId, uint8 setSlot) {
         _wallSetStates[slotIdx].walldefBlockId = blockId;
         _wallSetStates[slotIdx].tileBlockId = static_cast<uint8>(tileBlockId);
         _wallSetStates[slotIdx].chunkIndex = static_cast<uint8>(i);
+        recordWallSet(_memory, curSlot, 0xFF, 0xFF);
     }
 
     // Second pass: build wall-region surfaces now that all tile atlases
@@ -3284,6 +3302,8 @@ VmResult ClassicEngineHost::loadWallSet(uint8 blockId, uint8 setSlot) {
             walldefCache.rebuildSlot(slot, tileCache);
     }
 
+    // Only the requested slot names the set; its other chunks stay -1.
+    recordWallSet(_memory, setSlot, blockId, setSlot);
     return VmResult::VM_OK;
 }
 
