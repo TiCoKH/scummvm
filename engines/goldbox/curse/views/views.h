@@ -22,6 +22,7 @@
 #ifndef GOLDBOX_CURSE_VIEWS_VIEWS_H
 #define GOLDBOX_CURSE_VIEWS_VIEWS_H
 
+#include "goldbox/curse/views/add_character_view.h"
 #include "goldbox/curse/views/codewheel_view.h"
 #include "goldbox/curse/views/credits_view.h"
 #include "goldbox/curse/views/start_menu_view.h"
@@ -37,6 +38,7 @@ struct Views {
 	CreditsView _credits;
 	StartMenuView _startMenu;
 	CodewheelView _codewheel;
+	AddCharacterView _addCharacter; ///< replaces the shared one by name
 };
 
 } // namespace Views

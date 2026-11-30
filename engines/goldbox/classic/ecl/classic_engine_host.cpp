@@ -1177,7 +1177,8 @@ int16 ClassicEngineHost::horizontalMenu(
     if (singleItemMode) {
         Common::String promptText = options[0];
         if (promptText.hasPrefix("PRESS <RETURN>") ||
-                promptText.hasPrefix("PRESS <ENTER>")) {
+                promptText.hasPrefix("PRESS <ENTER>") ||
+                promptText == "PRESS BUTTON OR RETURN TO CONTINUE.") {
             promptText = ::Goldbox::VmInterface::getString("prompts.continue");
         }
         cfg.promptTxt = promptText;
@@ -2257,11 +2258,12 @@ VmResult ClassicEngineHost::beginHorizontalMenuAsync(uint16 resultAddr,
 
     if (singleItemMode) {
         // Single-item mode: show option text as prompt, accept any key.
-        // Original replaces "PRESS <RETURN> OR BUTTON TO CONTINUE" with
-        // platform-appropriate text.
+        // Original replaces "PRESS <RETURN> OR BUTTON TO CONTINUE" (Curse:
+        // "PRESS BUTTON OR RETURN TO CONTINUE.") with platform-appropriate text.
         Common::String promptText = options[0];
         if (promptText.hasPrefix("PRESS <RETURN>") ||
-                promptText.hasPrefix("PRESS <ENTER>")) {
+                promptText.hasPrefix("PRESS <ENTER>") ||
+                promptText == "PRESS BUTTON OR RETURN TO CONTINUE.") {
             promptText = ::Goldbox::VmInterface::getString("prompts.continue");
         }
         cfg.promptTxt = promptText;
