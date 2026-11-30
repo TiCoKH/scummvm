@@ -21,6 +21,7 @@ temple:
 	curepa: "pay for cure "
 	curene: "Not enough money."
 	cured: "%s is cured."
+	iscured: "is cured."
 	curedanon: "Is cured."
 	curen0: "is not blind."
 	curen1: "is not Diseased."

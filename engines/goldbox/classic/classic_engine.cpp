@@ -1497,14 +1497,11 @@ public:
 	}
 
 	bool restoreOneHitPoint(Goldbox::Data::ADnDCharacter *member) override {
-		// Ordinary restoration: +1 HP, never above max, never a full heal.
-		// Mirrors FxEngine.RestoreHitPoints(cur, 1, False).
-		if (!member)
+		// FxEngine.RestoreHitPoints(cur, 1, False): +1 HP, and an
+		// unconscious member healed this way wakes up.
+		if (!member || member->hitPoints.current >= member->hitPoints.max)
 			return false;
-		if (member->hitPoints.current >= member->hitPoints.max)
-			return false;
-		++member->hitPoints.current;
-		return true;
+		return member->healHp(1, false);
 	}
 
 	int rollInterruptionPercent() override {
