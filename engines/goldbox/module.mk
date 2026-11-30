@@ -200,6 +200,7 @@ MODULE_OBJS = \
 	curse/data/curse_rules_provider.o \
 	curse/data/curse_tile_props.o \
 	curse/data/curse_import.o \
+	curse/data/curse_party_rules.o \
 	curse/ecl/curse_opcode_handlers.o \
 	curse/curse_frames.o \
 	curse/curse_view3d.o \

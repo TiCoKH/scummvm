@@ -28,6 +28,14 @@ namespace Goldbox {
 namespace Curse {
 namespace Views {
 
+namespace {
+
+const uint8 kMessageColor = 10;
+// TextRend.PauseOnly: the game speed times 100 ms.
+const uint kPauseFrames = FRAME_RATE / 10;
+
+} // namespace
+
 AddCharacterView::AddCharacterView() {
 	Common::Array<Common::String> labels;
 	labels.push_back(VmInterface::getString("addchar.curse"));
@@ -66,6 +74,8 @@ bool AddCharacterView::msgUnfocus(const UnfocusMessage &msg) {
 }
 
 bool AddCharacterView::msgKeypress(const KeypressMessage &msg) {
+	if (!_message.empty())
+		return true;
 	// The hidden roster menu's prompt would take the keys otherwise.
 	if (_source < 0)
 		return _sourceMenu->isActive() ? _sourceMenu->send(msg) : true;
@@ -83,11 +93,26 @@ void AddCharacterView::handleMenuResult(const MenuResultMessage &result) {
 void AddCharacterView::draw() {
 	if (_source >= 0) {
 		Classic::Views::AddCharacterView::draw();
+		if (!_message.empty()) {
+			Surface s = getSurface();
+			s.clearBox(0, 24, 39, 24, 0);
+			s.writeStringC(0, 24, kMessageColor, _message);
+			delayFrames(_messageFrames);
+		}
 		return;
 	}
 	drawWindow(1, 1, 38, 22);
 	_sourceMenu->setRedraw();
 	_sourceMenu->draw();
+}
+
+void AddCharacterView::timeout() {
+	if (_message.empty())
+		return;
+	// PrintBottomLine's pause is over: the menu takes the keys again.
+	_message.clear();
+	_rosterMenu->activate();
+	redraw();
 }
 
 Data::ADnDCharacter *AddCharacterView::loadEntry(int index,
@@ -101,8 +126,42 @@ Data::ADnDCharacter *AddCharacterView::loadEntry(int index,
 		_entries[index].file, errorMessage);
 }
 
+bool AddCharacterView::admitCharacter(const Data::ADnDCharacter &character) {
+	const JoinResult result = checkPartyJoin(*VmInterface::getParty(),
+		character, _join);
+	if (result == kJoinAccepted)
+		return true;
+
+	// PrintBottomLine; the paladin's refusal pauses twice.
+	uint pauses = 1;
+	switch (result) {
+	case kJoinPaladinRefusesEvil:
+		_message = VmInterface::getString("addchar.paladinevil");
+		pauses = 2;
+		break;
+	case kJoinTooManyRangers:
+		_message = VmInterface::getString("addchar.rangers");
+		break;
+	case kJoinPaladinIntolerant:
+		_message = _join.paladinName + VmInterface::getString("addchar.noevil");
+		break;
+	default:
+		return false;
+	}
+	_messageFrames = MAX<uint>(1, pauses * VmInterface::getGameSpeed()
+		* kPauseFrames);
+	redraw();
+	return false;
+}
+
+bool AddCharacterView::partyComplete() const {
+	return isPartyComplete(*VmInterface::getParty(), _join);
+}
+
 void AddCharacterView::showSourceMenu() {
 	_source = -1;
+	_join = PartyJoinState();
+	_message.clear();
 	_entries.clear();
 	_rosterMenu->deactivate();
 	_sourceItems.currentSelection = 0;
