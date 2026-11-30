@@ -28,6 +28,7 @@
 namespace Goldbox {
 namespace Data {
 class ADnDCharacter;
+class PlayerCharacter;
 }
 
 namespace Classic {
@@ -58,6 +59,7 @@ public:
     bool msgKeypress(const KeypressMessage &msg) override;
     void handleMenuResult(const MenuResultMessage &result) override;
     void draw() override;
+    bool tick() override;
 
 protected:
     void actionPrimary() override;
@@ -182,6 +184,18 @@ private:
 
     void showHealMessage(const Common::String &msg);
     void destroyYesNo();
+
+    // The message window (rows 17-22): PrintNameString's name and text, or
+    // the cost text alone. A timed message clears itself (PauseOnly).
+    Common::String _msgName;
+    uint8 _msgNameColor = 11;
+    Common::String _msgText;
+    uint32 _msgClearTime = 0;
+
+    void setMessage(Goldbox::Data::PlayerCharacter *ch,
+        const Common::String &text, bool timed);
+    void clearMessage();
+    void drawMessage(Surface &s) const;
 
     void deductGoldFromCharacter(
         Goldbox::Data::ADnDCharacter *ch, uint32 cost);

@@ -35,6 +35,8 @@
 #include "goldbox/vm_interface.h"
 #include "goldbox/runtime/treasure_pool.h"
 #include "goldbox/events.h"
+#include "common/system.h"
+#include "common/tokenizer.h"
 
 namespace Goldbox {
 namespace Classic {
@@ -277,19 +279,15 @@ void TempleDialog::showNotAffectedPrompt() {
     _healStage = HEAL_NOT_AFFECTED;
     destroyYesNo();
 
-    // Display "<Name> is not <condition>." in the body area
+    // ConfirmCureAnyway: PrintNameString(curChar, "is not ...").
     Goldbox::Data::PlayerCharacter *base = VmInterface::getSelectedCharacter();
-    if (base && kNotAffectedMsg[_healSelectedIndex]) {
-        Surface s = getSurface();
-        Common::String msg = Common::String::format("%s %s",
-            base->name.c_str(), VmInterface::getString(kNotAffectedMsg[_healSelectedIndex]).c_str());
-        s.drawWindow(1, 17, 38, 22, 0);
-        s.writeStringC(2, 18, 28, msg);
-    }
+    if (base && kNotAffectedMsg[_healSelectedIndex])
+        setMessage(base,
+            VmInterface::getString(kNotAffectedMsg[_healSelectedIndex]), false);
 
     HorizontalYesNoConfig cfg;
     cfg.promptTxt = VmInterface::getString("temple.cureaw");
-    cfg.promptColor = 28;
+    cfg.promptColor = 13;
     cfg.textColor = 10;
     cfg.selectColor = 15;
     cfg.backgroundColor = 0;
@@ -310,15 +308,14 @@ void TempleDialog::showPayConfirmPrompt() {
         VmInterface::getString("temple.cost").c_str(),
         serviceName(_healSelectedIndex).c_str(), cost);
 
-    Surface s = getSurface();
-    s.drawWindow(1, 17, 38, 22, 0);
-    s.writeStringC(2, 18, 28, costMsg);
+    setMessage(nullptr, costMsg, false);
 
+    // YesNoMenu('pay for cure ', LightMagenta, White, LightGreen).
     HorizontalYesNoConfig cfg;
     cfg.promptTxt = VmInterface::getString("temple.curepa");
-    cfg.promptColor = 16;
-    cfg.textColor = 10;
-    cfg.selectColor = 15;
+    cfg.promptColor = 13;
+    cfg.textColor = 15;
+    cfg.selectColor = 10;
     cfg.backgroundColor = 0;
 
     _yesNoDialog = new HorizontalYesNo("TemplePayConfirm", cfg);
@@ -329,6 +326,7 @@ void TempleDialog::showPayConfirmPrompt() {
 
 void TempleDialog::handleNotAffectedResult(const MenuResultMessage &result) {
     destroyYesNo();
+    clearMessage();
 
     if (result._keyCode == Common::KEYCODE_y) {
         // ConfirmCureAnyway accepted — record the decision, go to payment.
@@ -358,6 +356,7 @@ TempleDialog::PaymentPlan::FundingSource TempleDialog::resolveFunding(
 
 void TempleDialog::handlePayConfirmResult(const MenuResultMessage &result) {
     destroyYesNo();
+    clearMessage();
 
     if (result._keyCode != Common::KEYCODE_y) {
         // ConfirmCureCost declined — abandon the plan, return to selector.
@@ -415,13 +414,11 @@ void TempleDialog::completeHeal() {
     if (ch)
         applyHealEffect(ch, _healSelectedIndex);
 
-    // Show "is cured" message
-    Common::String msg;
+    // PrintNameString(curChar, 'is cured.', 0, True).
     if (ch)
-        msg = Common::String::format(VmInterface::getString("temple.cured").c_str(), ch->name.c_str());
+        setMessage(ch, VmInterface::getString("temple.iscured"), true);
     else
-        msg = VmInterface::getString("temple.curedanon");
-    showHealMessage(msg);
+        showHealMessage(VmInterface::getString("temple.curedanon"));
 
     // Return to heal selector
     _healStage = HEAL_SELECTOR;
@@ -709,6 +706,55 @@ void TempleDialog::showHealMessage(const Common::String &msg) {
     _healPrompt->activate();
 }
 
+void TempleDialog::setMessage(Goldbox::Data::PlayerCharacter *ch,
+        const Common::String &text, bool timed) {
+    _msgName = ch ? ch->name : Common::String();
+    if (ch)
+        _msgNameColor = !ch->enabled ? 12
+            : ch->combatSide == Goldbox::Data::CS_ENEMY ? 14 : 11;
+    _msgText = text;
+    _msgClearTime = timed ? g_system->getMillis()
+        + static_cast<uint32>(VmInterface::getGameSpeed()) * 225 : 0;
+    redraw();
+}
+
+void TempleDialog::clearMessage() {
+    _msgName.clear();
+    _msgText.clear();
+    _msgClearTime = 0;
+    redraw();
+}
+
+// DisplayMessageWindow in cols 1-38: the name on row 18 and the text from
+// row 19, or the text alone from row 17; word-wrapped in light green.
+void TempleDialog::drawMessage(Surface &s) const {
+    int row = 17;
+    if (!_msgName.empty()) {
+        s.writeStringC(1, 18, _msgNameColor, _msgName);
+        row = 19;
+    }
+    Common::String line;
+    Common::StringTokenizer words(_msgText, " ");
+    while (!words.empty() && row <= 22) {
+        const Common::String word = words.nextToken();
+        if (!line.empty() && line.size() + 1 + word.size() > 38) {
+            s.writeStringC(1, row++, 10, line);
+            line.clear();
+        }
+        if (!line.empty())
+            line += ' ';
+        line += word;
+    }
+    if (!line.empty() && row <= 22)
+        s.writeStringC(1, row, 10, line);
+}
+
+bool TempleDialog::tick() {
+    if (_msgClearTime && g_system->getMillis() >= _msgClearTime)
+        clearMessage();
+    return ShopBaseDialog::tick();
+}
+
 void TempleDialog::destroyYesNo() {
     if (_yesNoDialog) {
         _yesNoDialog->deactivate();
@@ -796,7 +842,7 @@ void TempleDialog::draw() {
                     VmInterface::getString("temple.ask").c_str(), base->name.c_str());
                 if (greeting.size() > 38)
                     greeting = greeting.substr(0, 38);
-                s.writeStringC(1, 1, 28, greeting);
+                s.writeStringC(1, 1, 15, greeting);
             }
 
             if (_healSelector->isActive())
@@ -806,6 +852,7 @@ void TempleDialog::draw() {
             // prevent the menu's embedded HorizontalMenu from
             // overwriting it.
             s.drawWindow(1, 17, 38, 22, 0);
+            drawMessage(s);
         }
 
         if (_yesNoDialog && _yesNoDialog->isActive())
