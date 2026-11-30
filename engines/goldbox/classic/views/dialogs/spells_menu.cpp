@@ -101,6 +101,8 @@ void SpellsMenu::activate() {
 
     if (_verticalMenu) {
         _verticalMenu->setPromptOptions(&_horizontalMenuLabels);
+        // SpellSelection: memorizing leaves rows 17-22 to the spell slots.
+        _verticalMenu->setBottomRow(getWindowBottom());
         _verticalMenu->rebuild(&_spellMenuList, "");
 
         // Restore cursor to previously chosen entry, skipping separators.

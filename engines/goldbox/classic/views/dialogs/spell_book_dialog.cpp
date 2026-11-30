@@ -29,6 +29,7 @@
 #include "goldbox/classic/views/dialogs/spell_target_picker.h"
 #include "goldbox/classic/views/dialogs/spells_menu.h"
 #include "goldbox/classic/views/dialogs/vertical_menu.h"
+#include "goldbox/classic/views/in_game_view.h"
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/ecl/game_config.h"
 #include "goldbox/game_profile.h"
@@ -283,10 +284,23 @@ bool SpellBookDialog::msgKeypress(const KeypressMessage &msg) {
     // list (SpellSelection) keeps them for paging instead.
     if (!_castOnly) {
         switch (msg.keycode) {
-        case Common::KEYCODE_KP_PLUS:
-        case Common::KEYCODE_KP_MINUS:
+        case Common::KEYCODE_HOME:
+        case Common::KEYCODE_END:
+        case Common::KEYCODE_KP7:
+        case Common::KEYCODE_KP1:
+            // The magic menu leaves them to the party list (the caster);
+            // a spell list moves its cursor with them.
+            if (_stage == STAGE_MAIN_MENU)
+                return false;
+            break;
         case Common::KEYCODE_PAGEUP:
         case Common::KEYCODE_PAGEDOWN:
+            // MenuVertical pages a spell list with them.
+            if (_stage != STAGE_MAIN_MENU)
+                break;
+            return false; // let InGameView's PartyList handle cycling
+        case Common::KEYCODE_KP_PLUS:
+        case Common::KEYCODE_KP_MINUS:
             if (_stage != STAGE_MAIN_MENU)
                 returnToMainMenu();
             return false; // let InGameView's PartyList handle cycling
@@ -333,7 +347,7 @@ void SpellBookDialog::handleMainMenuKey(char key) {
 // --- Draw ---
 
 void SpellBookDialog::draw() {
-    if (!isVisible())
+    if (!isVisible() || _stage == STAGE_CAST_EFFECT)
         return;
 
     if (_restDialog && _restDialog->isActive()) {
@@ -405,6 +419,14 @@ void SpellBookDialog::handleMenuResult(const MenuResultMessage &result) {
         break;
     case STAGE_CAST_LOSE_IT:
         handleLoseItResult(result);
+        break;
+    case STAGE_CAST_EFFECT:
+        // The message window is free: CastSpellNC ends, the list returns.
+        if (result._hasStringValue
+                && result._stringValue == InGameView::textBoxDoneEvent()) {
+            _stage = STAGE_CAST;
+            continueCastLoop();
+        }
         break;
     case STAGE_REST:
         // CampMagicMenu leaves its loop (and the camp) on an interruption.
@@ -653,8 +675,22 @@ void SpellBookDialog::handleCastResult(const MenuResultMessage &result) {
     }
 
     showCastsMessage();
-    castMemorizedSpell(legacyIndex);
-    continueCastLoop();
+    if (!castMemorizedSpell(legacyIndex)) {
+        continueCastLoop();
+        return;
+    }
+
+    // castUI showed the game screen for the target; the spell's messages
+    // print in its message window before the spell list returns.
+    InGameView *inGame = g_events
+        ? dynamic_cast<InGameView *>(g_events->findView("InGame")) : nullptr;
+    if (!inGame) {
+        continueCastLoop();
+        return;
+    }
+    _stage = STAGE_CAST_EFFECT;
+    inGame->notifyWhenTextBoxDone(getName());
+    inGame->redraw();
 }
 
 void SpellBookDialog::handleLoseItResult(const MenuResultMessage &result) {
@@ -811,19 +847,23 @@ void SpellBookDialog::drawCastMessage() {
     s.writeStringC(1, 20, 10, spellName);
 }
 
-void SpellBookDialog::castMemorizedSpell(int legacyIndex) {
+bool SpellBookDialog::castMemorizedSpell(int legacyIndex) {
     if (!_character || !Goldbox::Spells::g_spellCasting)
-        return;
+        return false;
     if (SpellPreparation::bookLevel(legacyIndex) == 0)
-        return;
+        return false;
 
     const Goldbox::Data::Spells::Spells spell =
         Goldbox::Data::Spells::spellAtIndex(legacyIndex);
 
     // castSpell spends the memorized slot once a target is chosen; a
     // cancelled pick keeps it, as castUI returning sel = False does.
+    if (_targetPicker)
+        _targetPicker->resetShown();
     NoncombatSpellCast cast(_character, false, _targetPicker);
-    cast.cast(spell);
+    const bool done = cast.cast(spell).status != Goldbox::Spells::CAST_ABORTED;
+    // Only castUI's target pick leaves the game screen up.
+    return done && _targetPicker && _targetPicker->wasShown();
 }
 
 void SpellBookDialog::handleMemorizeResult(const MenuResultMessage &result) {

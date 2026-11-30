@@ -161,14 +161,6 @@ public:
     bool isInterrupted() const { return _isInterrupted; }
 
     /**
-     * Party Order's Place mode takes Home/End to move the character, so the
-     * party list must not use them to change the selection.
-     */
-    bool capturesPartyKeys() const {
-        return (_stage == CAMP_ORDER && _orderPlacing) || coversScreen();
-    }
-
-    /**
      * The icon editor (CharGen.CustomizeIcon) and the save screen use the
      * whole window: no party panel or status area is drawn over them.
      */

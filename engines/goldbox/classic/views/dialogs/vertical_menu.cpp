@@ -429,6 +429,11 @@ void VerticalMenu::fillMenuItemsFromYml(Goldbox::MenuItemList *list,
     }
 }
 
+void VerticalMenu::setBottomRow(int yEnd) {
+    _yEnd = yEnd;
+    setBounds(Window(_xStart, _yStart, _xEnd, _yEnd));
+}
+
 void VerticalMenu::rebuild(Goldbox::MenuItemList *newItems, const String &newTitle) {
     _menuItems = newItems;
     _title = newTitle;
