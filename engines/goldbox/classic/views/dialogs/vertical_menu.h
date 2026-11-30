@@ -99,6 +99,9 @@ public:
 
     // Reinitialize with new items and title without destroying the widget
     void rebuild(Goldbox::MenuItemList *newItems, const Common::String &newTitle);
+
+    // Move the last list row; takes effect on the next rebuild().
+    void setBottomRow(int yEnd);
 };
 
 } // namespace Dialogs

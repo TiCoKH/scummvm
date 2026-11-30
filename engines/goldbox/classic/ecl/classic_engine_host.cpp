@@ -106,6 +106,19 @@ public:
         if (!Goldbox::g_events)
             return;
 
+        // CharHlp.PrintNameString(cr, text, row, True) outside combat: the
+        // name, the text below it, a pause, then the window cleared.
+        if (withDelay && character &&
+                Goldbox::VmInterface::getGameStatus() != Goldbox::GS_COMBAT) {
+            Goldbox::Classic::Views::InGameView *inGame =
+                dynamic_cast<Goldbox::Classic::Views::InGameView *>(
+                    Goldbox::g_events->findView("InGame"));
+            if (inGame) {
+                inGame->printNameMessage(character, text);
+                return;
+            }
+        }
+
         Common::String msg;
         if (character && !character->name.empty())
             msg = character->name + " " + text;

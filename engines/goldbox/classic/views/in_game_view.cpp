@@ -415,8 +415,10 @@ void InGameView::draw() {
 		return;
 	}
 
-	// Map cast menu: the spell list covers the play area.
-	if (_mapCastDialog && _mapCastDialog->isActive()) {
+	// Map cast menu: the spell list covers the play area, except while the
+	// spell's messages show on the game screen.
+	if (_mapCastDialog && _mapCastDialog->isActive()
+			&& !_mapCastDialog->showsGameScreen()) {
 		_mapCastDialog->draw();
 		return;
 	}
@@ -467,21 +469,13 @@ bool InGameView::msgKeypress(const KeypressMessage &msg) {
 		return true;
 	}
 
-	// Camp dialog consumes most keys when active — blocks navigation.
-	// Party list gets first pass at scroll keys.
+	// The camp and its dialogs get the key first; one they leave
+	// unhandled bubbles up to the party list.
 	if (_campMenuDialog && _campMenuDialog->isActive()) {
-		if (_showPartyPanel && _partyList && _partyList->isActive() &&
-				!_campMenuDialog->capturesPartyKeys()) {
-			if (_partyList->msgKeypress(msg)) {
-				redraw();
-				return true;
-			}
-		}
-		if (_campMenuDialog->msgKeypress(msg)) {
-			redraw();
-			return true;
-		}
-		// Camp dialog returned false for passthrough keys — already handled above.
+		if (!_campMenuDialog->msgKeypress(msg) && _showPartyPanel
+				&& _partyList && _partyList->isActive())
+			_partyList->msgKeypress(msg);
+		redraw();
 		return true;
 	}
 
@@ -950,6 +944,13 @@ bool InGameView::tick() {
 	if (!busy)
 		_localTextBoxMessage = false;
 	_textBoxWasBusy = busy;
+
+	if (!_textBoxWaiter.empty() && !busy
+			&& !(_textBoxDialog && _textBoxDialog->isPausing())) {
+		g_events->postMenuResult(_textBoxWaiter, true, Common::KEYCODE_INVALID,
+			0, Common::String(textBoxDoneEvent()), false, true);
+		_textBoxWaiter.clear();
+	}
 
 	finishMapCast();
 

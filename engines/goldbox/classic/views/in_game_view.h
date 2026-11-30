@@ -138,6 +138,8 @@ private:
 	bool _localTextBoxMessage = false;
 	/** The camp ended with an interrupted rest (for kCmdLeaveCamp). */
 	bool _campInterrupted = false;
+	/** A dialog waiting for the message window (notifyWhenTextBoxDone). */
+	Common::String _textBoxWaiter;
 	/** Next command for engine-side map-loop. */
 	InGameCommand _pendingCommand = kCmdNone;
 	// --- Orchestration helpers ---
@@ -249,6 +251,20 @@ public:
 
 	/** Returns true if the text box is still rendering or waiting for key. */
 	bool isTextBoxBusy() const;
+
+	/** PrintNameString with its pause: the name, the text, then cleared. */
+	void printNameMessage(Goldbox::Data::PlayerCharacter *ch,
+		const Common::String &text) { showTimedNameMessage(ch, text); }
+
+	/** The menu result string a waiting dialog gets when the text box is free. */
+	static const char *textBoxDoneEvent() { return "TextBoxDone"; }
+	/**
+	 * Post textBoxDoneEvent() to viewName on the first tick the message
+	 * window neither prints nor pauses.
+	 */
+	void notifyWhenTextBoxDone(const Common::String &viewName) {
+		_textBoxWaiter = viewName;
+	}
 
 	/**
 	 * Handle menu result from InGameMenuDialog.

@@ -45,6 +45,9 @@ public:
 
 	/** NoncombatCastMenu entry: castTarget := nil. */
 	void resetCastTarget() { _castTarget = nullptr; }
+	/** Whether the game screen was shown for a target since the reset. */
+	bool wasShown() const { return _shown; }
+	void resetShown() { _shown = false; }
 
 	bool pickSingleTarget(
 		const Common::Array<Goldbox::Data::PlayerCharacter *> &candidates,
@@ -59,6 +62,7 @@ private:
 	PartySelector *_selector;
 	Goldbox::Data::PlayerCharacter *_castTarget;
 	bool _done;
+	bool _shown = false;
 	bool _picked;
 	int _partyIndex;
 };

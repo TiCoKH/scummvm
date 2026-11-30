@@ -67,7 +67,8 @@ public:
         STAGE_SCRIBE_CONFIRM,
         STAGE_DISPLAY,
         STAGE_REST,
-        STAGE_CAST_LOSE_IT
+        STAGE_CAST_LOSE_IT,
+        STAGE_CAST_EFFECT          // the spell's messages on the game screen
     };
 
     explicit SpellBookDialog(const Common::String &name = "SpellBook");
@@ -90,6 +91,8 @@ public:
 
     /** The cast-only loop ended because nothing is memorized any more. */
     bool castListEmptied() const { return _castListEmptied; }
+    /** The game screen shows instead of the spell list (after a target). */
+    bool showsGameScreen() const { return _stage == STAGE_CAST_EFFECT; }
 
 private:
     Stage _stage;
@@ -176,8 +179,9 @@ private:
     // Back to the cast list after a cast or a refused combat-only spell.
     void continueCastLoop();
 
-    // Immediate noncombat cast through g_spellCasting for the chosen slot.
-    void castMemorizedSpell(int legacyIndex);
+    // Immediate noncombat cast through g_spellCasting for the chosen slot;
+    // true when it went ahead on a target picked on the game screen.
+    bool castMemorizedSpell(int legacyIndex);
     // Collect inventory scrolls carrying scribe payloads for the current
     // character into _scribeScrollItems.
     void collectScribeScrolls();

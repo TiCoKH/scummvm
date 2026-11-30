@@ -62,6 +62,7 @@ bool SpellTargetPicker::pickSingleTarget(
 	if (g_events->focusedView())
 		g_events->focusedView()->redraw();
 
+	_shown = true;
 	activate();
 	_selector->setInitialCharacter(_castTarget);
 	_selector->activate();

@@ -73,6 +73,8 @@ public:
      * Returns true while text is still being rendered or waiting for key.
      */
     bool isBusy() const override;
+    /** A timed message's pause runs; it clears itself after. */
+    bool isPausing() const { return _timedPause; }
 
     // MessageBoxApi
     void showMessage(::Goldbox::Data::PlayerCharacter *speaker,
