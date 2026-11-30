@@ -1216,6 +1216,10 @@ static int handle_0x24_ENCOUNTER(EclVM &vm, AddressSpace &mem,
                 if (r != VM_OK)
                     return r;
             }
+        } else if (host) {
+            VmResult r = host->runPostCombat();
+            if (r != VM_OK)
+                return r;
         }
     }
 

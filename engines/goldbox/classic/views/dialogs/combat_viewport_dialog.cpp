@@ -233,7 +233,8 @@ void CombatViewportDialog::drawCombatants(
         ::Goldbox::Gfx::IconManager *iconMgr = VmInterface::getIconManager();
 
         // Draw the frame first so it does not obscure the character sprite.
-        if (!_aimCursorOn && ch == _session->getCurrentActor() && iconMgr &&
+        if (_selectFrameOn && !_aimCursorOn
+                && ch == _session->getCurrentActor() && iconMgr &&
                 !iconMgr->isSlotEmpty(::Goldbox::Gfx::SLOT_SELECTFRAME)) {
             const ::Goldbox::Gfx::Pic *cursor =
                 iconMgr->getReadyPic(::Goldbox::Gfx::SLOT_SELECTFRAME);

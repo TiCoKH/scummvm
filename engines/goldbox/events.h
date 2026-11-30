@@ -117,6 +117,9 @@ private:
 	 */
 	void drawElements();
 
+	/** Whether an element below this one asks for a redraw. */
+	bool childNeedsRedraw() const;
+
 	/**
 	 * Finds a view globally
 	 */
@@ -460,8 +463,14 @@ public:
 	 * Draws the focused view
 	 */
 	void drawElements() {
-		if (!_views.empty())
-			focusedView()->drawElements();
+		if (_views.empty())
+			return;
+		// A view repaints as a whole, in its own order: a dialog redrawn
+		// alone would cover the dialogs above it.
+		UIElement *view = focusedView();
+		if (view->childNeedsRedraw())
+			view->redraw();
+		view->drawElements();
 	}
 
 	/**

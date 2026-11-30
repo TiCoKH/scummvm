@@ -46,10 +46,14 @@ public:
     TreasureDialog(const Common::String &name = "Treasure");
     ~TreasureDialog() override;
 
+    void activate() override;
     void deactivate() override;
     bool msgKeypress(const KeypressMessage &msg) override;
     void handleMenuResult(const MenuResultMessage &result) override;
     void draw() override;
+
+    // The loot picture animates while a horizontal menu is up.
+    bool animatesPicture() const override;
 
 protected:
     void actionDetect() override;
@@ -86,6 +90,25 @@ private:
     void takeLootItem();
     void returnToLootMenu();
     void clearTakeChildren();
+
+    // PostCombat's pages before the loot menu (NpcTreasureShare, then
+    // PostCombatSummary), each until Enter.
+    struct SummaryLine {
+        uint8 x, y;
+        Common::String text;
+    };
+    Common::Array<Common::Array<SummaryLine> > _summaryPages;
+    uint _summaryPage = 0;
+
+    bool inSummary() const { return _summaryPage < _summaryPages.size(); }
+    void buildSummaryPages();
+    void nextSummaryPage();
+    void drawSummaryPage();
+
+    // DisplayNoncombatInterface in the loot state: PIC 1.
+    bool _lootPictureShown = false;
+    void beginLootMenu();
+    void clearLootPicture();
 
     uint8 _detectSpellType = 0;
     // True once a Detect spell has been confirmed in this treasure session;

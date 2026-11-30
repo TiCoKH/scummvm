@@ -429,6 +429,14 @@ void UIElement::drawElements() {
 		_children[i]->drawElements();
 }
 
+bool UIElement::childNeedsRedraw() const {
+	for (size_t i = 0; i < _children.size(); ++i) {
+		if (_children[i]->_needsRedraw || _children[i]->childNeedsRedraw())
+			return true;
+	}
+	return false;
+}
+
 UIElement *UIElement::findViewGlobally(const Common::String &name) {
 	return g_events->findView(name);
 }

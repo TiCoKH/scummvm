@@ -122,6 +122,12 @@ public:
     void setAimCursor(TilePos tile, uint8 size);
     void clearAimCursor() { _aimCursorOn = false; }
 
+    /**
+     * DisplayMapViewCentered's cursor flag: the frame on the current actor
+     * shows at its turn start and at the combat menu, not during actions.
+     */
+    void setSelectFrame(bool on) { _selectFrameOn = on; }
+
     /** AdvanceAimTarget: fly the aim cursor from one cell to another. */
     void flyAimCursor(TilePos from, TilePos to);
 
@@ -164,6 +170,7 @@ private:
     ::Goldbox::Gfx::CombatRenderer _combatRenderer;
     Common::Array<::Goldbox::Data::PlayerCharacter *> _attackingCharacters;
     bool _aimCursorOn = false;
+    bool _selectFrameOn = false;
     TilePos _aimCursorTile;
     uint8 _aimCursorSize = 1;
 

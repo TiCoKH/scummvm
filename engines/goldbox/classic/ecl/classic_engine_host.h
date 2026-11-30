@@ -29,6 +29,7 @@
 #include "goldbox/ecl/ecl_syscall_impl.h"
 #include "goldbox/ecl/ecl_memory.h"
 #include "goldbox/ecl/pending_operation.h"
+#include "goldbox/classic/post_combat.h"
 
 namespace Goldbox {
 
@@ -155,6 +156,11 @@ public:
     VmResult onMapDataReady() override;
     VmResult enterShop() override;
     VmResult enterTemple() override;
+    VmResult runPostCombat() override;
+    /** PostCombat's loot menu (TreasureDialog), its summary first. */
+    VmResult beginLootMenu();
+    /** The pages the loot menu shows first, once; false when none wait. */
+    bool takePostCombatSummary(Classic::PostCombatSummary &out);
     // PROGRAM 0: yield until the party menu is left with BEGIN.
     VmResult beginPartyMenuAsync();
     // PROGRAM 8: yield until the ending has played.
@@ -343,6 +349,9 @@ private:
     bool _combatSettled = false;
     // The last settled fight was won.
     bool _lastCombatWon = false;
+    // The settled encounter's summary, until the loot menu takes it.
+    Classic::PostCombatSummary _postCombatSummary;
+    bool _postCombatSummaryPending = false;
     mutable bool _asyncCombatWasActivated = false;
 
     // Async VM_YIELD state for DELAY opcode.

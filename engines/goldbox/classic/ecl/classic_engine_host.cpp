@@ -108,11 +108,11 @@ public:
 
         // CharHlp.PrintNameString(cr, text, row, True) outside combat: the
         // name, the text below it, a pause, then the window cleared.
-        if (withDelay && character &&
-                Goldbox::VmInterface::getGameStatus() != Goldbox::GS_COMBAT) {
+        // (The combat view, when it is the one shown, prints its own way.)
+        if (withDelay && character) {
             Goldbox::Classic::Views::InGameView *inGame =
                 dynamic_cast<Goldbox::Classic::Views::InGameView *>(
-                    Goldbox::g_events->findView("InGame"));
+                    Goldbox::g_events->focusedView());
             if (inGame) {
                 inGame->printNameMessage(character, text);
                 return;
@@ -837,20 +837,72 @@ void ClassicEngineHost::settleCombatLoot(bool defeat) {
             ++input.partySize;
     }
 
+    // DetermineLootExp's candidates: each monster's items, in order.
+    Common::Array<Goldbox::Data::Items::CharacterItem> itemCopies;
+    for (uint i = partyBlock; i < order.size(); ++i) {
+        Goldbox::Data::ADnDCharacter *monster =
+            dynamic_cast<Goldbox::Data::ADnDCharacter *>(order[i]);
+        if (!monster)
+            continue;
+        uint32 k = 0;
+        for (const Goldbox::Data::Items::CharacterItem &it :
+                monster->inventory.items()) {
+            Goldbox::Classic::PostCombatItem item;
+            item.value = it.value;
+            item.plus = static_cast<int8>(it.bonus) > 0 ? it.bonus : 0;
+            item.ownerIndex = i;
+            item.sourceIndex = k++;
+            input.items.push_back(item);
+            itemCopies.push_back(it);
+        }
+    }
+
+    // The treasure a script listed before the fight is part of the same
+    // total (GDVars.treasureMoney and treasureItems).
+    Runtime::TreasurePool &pool = _engine->getTreasurePool();
+    for (int d = 0; d < Goldbox::Data::VALUABLE_COUNT; ++d)
+        input.scriptedMoney[d] =
+            pool.coinWide(static_cast<Goldbox::Data::ValuableType>(d));
+    pool.clearMoney();
+    for (const Goldbox::Data::Items::CharacterItem &it : pool.items()) {
+        if (static_cast<int8>(it.bonus) > 0)
+            input.scriptedItemPlus += it.bonus;
+    }
+
     HostPostCombatRng rng;
     Goldbox::Classic::PostCombatResult result =
         Goldbox::Classic::settlePostCombat(input, rng);
     _lastCombatWon = result.combatWon;
 
-    // Apply the pooled battle currency into the shared TreasurePool so the
-    // loot UI (TreasureDialog / GS_AFTER_COMBAT) finds it. Widened pool, so
-    // add in 32-bit without narrowing.
-    Runtime::TreasurePool &pool = _engine->getTreasurePool();
+    // The total, less the NPC cut, goes back to the pool for the loot menu.
     for (int d = 0; d < Goldbox::Data::VALUABLE_COUNT; ++d) {
         if (result.treasureMoney[d] > 0)
             pool.addCoinWide(static_cast<Goldbox::Data::ValuableType>(d),
                 result.treasureMoney[d]);
     }
+    // Picked items, unequipped. The original prepends each one; the loot
+    // list shows the pool newest first.
+    for (uint k = 0; k < result.lootItems.size(); ++k) {
+        Goldbox::Data::Items::CharacterItem item = itemCopies[result.lootItems[k]];
+        item.readied = 0;
+        pool.addItem(item);
+    }
+
+    // PostCombatSummary and NpcTreasureShare's pages.
+    _postCombatSummary = Classic::PostCombatSummary();
+    _postCombatSummary.hostileDefeated = result.hostileDefeated;
+    _postCombatSummary.partyFled = result.partyFled;
+    _postCombatSummary.experience = result.partyFled ? 0 : result.expShare;
+    bool npcTook = false;
+    for (int d = 0; d < Goldbox::Data::VALUABLE_COUNT; ++d)
+        npcTook = npcTook || result.npcShareTaken[d] > 0;
+    for (uint i = 0; npcTook && i < partyBlock; ++i) {
+        const Goldbox::Data::PlayerCharacter *ch = order[i];
+        if ((static_cast<uint8>(ch->npc) & 0x80) && (ch->npc & 0x7f)
+                && ch->healthStatus == Goldbox::Data::S_OKAY)
+            _postCombatSummary.npcShares.push_back(ch->name);
+    }
+    _postCombatSummaryPending = !defeat;
 
     // Apply XP to eligible recipients (experiencePoints is uint32).
     for (uint k = 0; k < result.xpAwards.size(); ++k) {
@@ -3119,7 +3171,12 @@ VmResult ClassicEngineHost::finalizePendingAsync() {
             if (printed == VM_YIELD)
                 return VM_YIELD;
         }
-        return VM_OK;
+        // PostCbt.PostCombat: the summary, then the loot menu.
+        if (arenaFought) {
+            _postCombatSummaryPending = false;
+            return VM_OK;
+        }
+        return beginLootMenu();
     }
 
     return VM_OK;
@@ -3370,6 +3427,33 @@ VmResult ClassicEngineHost::enterShop() {
         static_cast<uint16>(Views::Dialogs::SHOP_STORE),
         EclVmMessage::VT_UINT8);
     return VM_YIELD;
+}
+
+VmResult ClassicEngineHost::runPostCombat() {
+    // PostCombat without a fight: the party wins the listed treasure.
+    _combatSettled = false;
+    settleCombatLoot(false);
+    return beginLootMenu();
+}
+
+VmResult ClassicEngineHost::beginLootMenu() {
+    if (_asyncShopPending || !g_events)
+        return VM_OK;
+
+    _asyncShopPending = true;
+    _asyncShopWasActivated = false;
+    g_events->postEclStateMessage(EclVmMessage::ST_ENTER_SHOP,
+        static_cast<uint16>(Views::Dialogs::SHOP_TREASURE),
+        EclVmMessage::VT_UINT8);
+    return VM_YIELD;
+}
+
+bool ClassicEngineHost::takePostCombatSummary(Classic::PostCombatSummary &out) {
+    if (!_postCombatSummaryPending)
+        return false;
+    out = _postCombatSummary;
+    _postCombatSummaryPending = false;
+    return true;
 }
 
 VmResult ClassicEngineHost::enterTemple() {
