@@ -715,6 +715,10 @@ prompts:
 	nothere: "Not Here"
 addchar:
 	prompt: "Add a character:"
+	from: "Add from where? "
+	curse: "Curse"
+	pool: "Pool"
+	hillsfar: "Hillsfar"
 create:
 	pickrace: "Pick Race"
 	pickgender: "Pick Gender"

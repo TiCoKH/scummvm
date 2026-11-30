@@ -199,6 +199,7 @@ MODULE_OBJS = \
 	curse/curse_profile.o \
 	curse/data/curse_rules_provider.o \
 	curse/data/curse_tile_props.o \
+	curse/data/curse_import.o \
 	curse/ecl/curse_opcode_handlers.o \
 	curse/curse_frames.o \
 	curse/curse_view3d.o \
@@ -206,6 +207,7 @@ MODULE_OBJS = \
 	curse/views/credits_view.o \
 	curse/views/title_view.o \
 	curse/views/start_menu_view.o \
+	curse/views/add_character_view.o \
 	curse/views/codewheel_view.o \
 	curse/copy_protection.o \
 	curse/views/dialogs/curse_character_profile.o \

@@ -664,6 +664,96 @@ void CurseCharacter::rollCreation() {
 	recalcCombatStats();
 }
 
+void CurseCharacter::convertFromPool(const Data::ADnDCharacter &pool) {
+	name = pool.name;
+	race = pool.race;
+	gender = pool.gender;
+	classType = pool.classType;
+	alignment = pool.alignment;
+	age = pool.age;
+
+	// Each ability into the race's limits.
+	const RaceStatMinMax &mm = Rules::getRaceStatMinMaxForRace(race);
+	const bool female = gender == G_FEMALE;
+	struct {
+		Stat *stat;
+		const Stat &from;
+		uint8 min, max;
+	} kAbilities[] = {
+		{ &abilities.strength, pool.abilities.strength,
+		  female ? mm.strengthMinFemale : mm.strengthMinMale,
+		  female ? mm.strengthMaxFemale : mm.strengthMaxMale },
+		{ &abilities.intelligence, pool.abilities.intelligence, mm.intelligenceMin, mm.intelligenceMax },
+		{ &abilities.wisdom, pool.abilities.wisdom, mm.wisdomMin, mm.wisdomMax },
+		{ &abilities.dexterity, pool.abilities.dexterity, mm.dexterityMin, mm.dexterityMax },
+		{ &abilities.constitution, pool.abilities.constitution, mm.constitutionMin, mm.constitutionMax },
+		{ &abilities.charisma, pool.abilities.charisma, mm.charismaMin, mm.charismaMax }
+	};
+	for (uint i = 0; i < ARRAYSIZE(kAbilities); ++i) {
+		const uint8 value = CLIP<uint8>(kAbilities[i].from.base,
+			kAbilities[i].min, kAbilities[i].max);
+		kAbilities[i].stat->base = kAbilities[i].stat->current = value;
+	}
+	// The original raises Strength here instead (its own slip); the
+	// exceptional Strength is kept within the race's limit.
+	const uint8 strExMax = female ? mm.extStrengthMaxFemale : mm.extStrengthMaxMale;
+	abilities.strException.base = abilities.strException.current =
+		MIN(pool.abilities.strException.base, strExMax);
+
+	thac0 = pool.thac0;
+	armorClass = pool.armorClass;
+	hitPoints = pool.hitPoints;
+	hitPointsRolled = pool.hitPointsRolled;
+	movement = pool.movement;
+	encumbrance = pool.encumbrance;
+	experiencePoints = pool.experiencePoints;
+	healthStatus = pool.healthStatus;
+	enabled = pool.enabled;
+	npc = pool.npc;
+	modified = pool.modified;
+	portrait = pool.portrait;
+	iconData = pool.iconData;
+	iconDimension = pool.iconDimension;
+	strengthBonusAllowed = pool.strengthBonusAllowed;
+
+	// Pool's 56 spell flags; spell 36 is never known.
+	spells.knownSpells.clear();
+	spells.knownSpells.resize(kKnownSize);
+	for (uint i = 0; i < pool.spells.knownSpells.size() && i < 56; ++i)
+		spells.knownSpells[i] = pool.spells.knownSpells[i];
+	spells.knownSpells[kClericSpellNotKnown - 1] = 0;
+	spells.memorizedSpells.clear();
+	spells.memorizedSpells.resize(kMemorizedSize);
+	spellSlots = pool.spellSlots;
+	savingThrows = pool.savingThrows;
+	thiefSkills = pool.thiefSkills;
+
+	levels = pool.levels;
+	highestLevel = pool.highestLevel;
+	levelAtChange = (int8)highestLevel;
+	attackLevel = pool.attackLevel;
+	drainedLevels = pool.drainedLevels;
+	drainedHPs = pool.drainedHPs;
+	levelUndead = pool.levelUndead;
+	xpForDefeating = pool.xpForDefeating;
+	bonusXpPerHp = pool.bonusXpPerHp;
+	saveBonus = pool.saveBonus;
+	basePrimaryRoll = pool.basePrimaryRoll;
+	baseSecondaryRoll = pool.baseSecondaryRoll;
+	curPrimaryRoll = pool.curPrimaryRoll;
+	curSecondaryRoll = pool.curSecondaryRoll;
+	classMask = Rules::computeItemLimitMask(levels.levels);
+
+	for (uint i = 0; i < VALUABLE_COUNT; ++i)
+		valuableItems.values[i] = 0;
+	valuableItems.values[VAL_PLATINUM] = kStartingPlatinum;
+}
+
+void CurseCharacter::finishImport() {
+	recalcCombatStats();
+	recalcClassStats();
+}
+
 void CurseCharacter::finishCreation() {
 	abilities.strength.base = abilities.strength.current;
 	abilities.intelligence.base = abilities.intelligence.current;

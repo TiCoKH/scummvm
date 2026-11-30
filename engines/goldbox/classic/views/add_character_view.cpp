@@ -90,10 +90,7 @@ void AddCharacterView::draw() {
 
 bool AddCharacterView::msgFocus(const FocusMessage &msg) {
     loadRosterList();
-    if (_rosterMenu) {
-		_rosterMenu->rebuild(_rosterList, "");
-        _rosterMenu->activate();
-    }
+    showRosterMenu();
 	return true;
 }
 
@@ -106,6 +103,14 @@ bool AddCharacterView::msgUnfocus(const UnfocusMessage &msg) {
 
 void AddCharacterView::timeout() {
 //	replaceView("Codewheel");
+}
+
+void AddCharacterView::showRosterMenu() {
+    if (!_rosterMenu)
+        return;
+    _rosterMenu->rebuild(_rosterList, "");
+    _rosterMenu->activate();
+    redraw();
 }
 
 void AddCharacterView::handleMenuResult(const MenuResultMessage &result) {
@@ -152,15 +157,12 @@ void AddCharacterView::loadCharacter(int selectedIndex) {
         return;
     }
 
-    Common::String baseFilename = formatFilename(characterName);
-    Common::Path savePath = _characterDataPath;
-    if (savePath.empty())
-        savePath = getCharacterSavePath();
+    if (_characterDataPath.empty())
+        _characterDataPath = getCharacterSavePath();
 
     Common::String errorMessage;
     Goldbox::Data::ADnDCharacter *character =
-        Classic::g_engine->loadRosterCharacter(savePath, baseFilename,
-            errorMessage);
+        loadEntry(selectedIndex, characterName, errorMessage);
     if (!character) {
         warning("Cannot add %s: %s", characterName.c_str(), errorMessage.c_str());
         g_system->displayMessageOnOSD(Common::U32String(errorMessage));
@@ -178,6 +180,13 @@ void AddCharacterView::loadCharacter(int selectedIndex) {
         replaceView("Mainmenu");
     }
 }
+Goldbox::Data::ADnDCharacter *AddCharacterView::loadEntry(int index,
+        const Common::String &name, Common::String &errorMessage) {
+    (void)index;
+    return Classic::g_engine->loadRosterCharacter(_characterDataPath,
+        formatFilename(name), errorMessage);
+}
+
 void AddCharacterView::loadRosterList() {
     _rosterList->items.clear();
 

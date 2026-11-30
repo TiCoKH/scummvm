@@ -27,18 +27,15 @@
 #include "goldbox/classic/views/dialogs/vertical_menu.h"
 
 namespace Goldbox {
+
+namespace Data {
+class ADnDCharacter;
+}
+
 namespace Classic {
 namespace Views {
 
 class AddCharacterView : public View {
-private:
-	Goldbox::MenuItemList *_rosterList;
-	Dialogs::VerticalMenu *_rosterMenu;
-	Common::Array<Common::String> _promptOptions;
-	Common::Path _characterDataPath;
-	Common::String formatFilename(const Common::String &name);
-	void loadCharacter(int index);
-
 public:
 	AddCharacterView();
 	virtual ~AddCharacterView();
@@ -49,6 +46,24 @@ public:
 	void draw() override;
 	void timeout() override;
 	void loadRosterList();
+
+protected:
+	Goldbox::MenuItemList *_rosterList;
+	Dialogs::VerticalMenu *_rosterMenu;
+	Common::Array<Common::String> _promptOptions;
+	Common::Path _characterDataPath;
+
+	Common::String formatFilename(const Common::String &name);
+	void loadCharacter(int index);
+	/** Show the roster list and give it the keys. */
+	void showRosterMenu();
+
+	/**
+	 * Load the character of a roster line; nullptr and a message on failure.
+	 * The game's own roster file by default.
+	 */
+	virtual Data::ADnDCharacter *loadEntry(int index,
+		const Common::String &name, Common::String &errorMessage);
 };
 
 } // namespace Views

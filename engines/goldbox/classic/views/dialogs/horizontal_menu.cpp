@@ -213,7 +213,11 @@ void HorizontalMenu::drawText() {
         _redraw = false;
         return;
     }
-    s.writeStringC(0, 0, _promptColor, _promptTxt);
+    // A single option is the chosen one: inverse where the game shows it so.
+    if (_singleItemMode && inverseHighlight())
+        s.writeStringInverse(0, 0, _selectColor, _promptTxt);
+    else
+        s.writeStringC(0, 0, _promptColor, _promptTxt);
 
 	s.setTextPos(_promptTxt.size(), 0);
     for (int i = 0; i < (int)_menuItems->items.size(); i++) {

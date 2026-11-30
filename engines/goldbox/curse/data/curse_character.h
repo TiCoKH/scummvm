@@ -68,6 +68,16 @@ public:
 	void clearMemorizedSpellState() override;
 	void addEffect(uint8 type, uint16 durationMin, uint8 power, bool immediate) override;
 
+	/**
+	 * SaveLoad.LoadChar's ConvertPoolRecord: a Pool character's record,
+	 * without its items, effects or money; it gets 300 platinum.
+	 */
+	void convertFromPool(const Data::ADnDCharacter &pool);
+	/** TrainingMenu in automatic mode, as importing a Hillsfar character does. */
+	void trainImported() { trainAutomatically(); }
+	/** RecalcStats and RecalcClassStats, the end of loading an imported character. */
+	void finishImport();
+
 	const char *getRaceName() const override { return "RaceName"; }
 	const char *getClassName() const override { return "ClassName"; }
 	const char *getGenderName() const override { return "GenderName"; }
