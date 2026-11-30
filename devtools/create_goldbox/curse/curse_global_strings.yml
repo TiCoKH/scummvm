@@ -719,6 +719,9 @@ addchar:
 	curse: "Curse"
 	pool: "Pool"
 	hillsfar: "Hillsfar"
+	paladinevil: "paladins do not join with evil scum"
+	rangers: "too many rangers in party"
+	noevil: " will tolerate no evil!"
 create:
 	pickrace: "Pick Race"
 	pickgender: "Pick Gender"
