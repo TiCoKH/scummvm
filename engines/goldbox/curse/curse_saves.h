@@ -55,6 +55,31 @@ bool saveCharacterFiles(const Common::Path &dir, const Common::String &base,
 /** The roster: the base names of the .GUY files in dir. */
 void listRoster(const Common::Path &dir, Common::StringArray &names);
 
+/** The places AddCharacterMenu loads from (GDVars.importMode). */
+enum ImportSource {
+	kImportCurse = 0,
+	kImportPool = 1,
+	kImportHillsfar = 2,
+	kImportSourceCount
+};
+
+/** A character file LoadCharlist lists: its menu label and its file name. */
+struct ImportEntry {
+	Common::String label;
+	Common::String file;
+};
+
+/**
+ * LoadCharlist: the files of a source with its record size, leaving out
+ * NPCs and the characters named in party.
+ */
+void listImportSource(ImportSource source, const Common::Path &dir,
+	const Common::StringArray &party, Common::Array<ImportEntry> &entries);
+
+/** LoadChar: load or convert a listed file; nullptr and a message on failure. */
+CurseCharacter *loadImportFile(ImportSource source, const Common::Path &dir,
+	const Common::String &file, Common::String &errorMessage);
+
 } // namespace Curse
 } // namespace Goldbox
 
