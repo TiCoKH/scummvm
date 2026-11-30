@@ -33,6 +33,8 @@
 #include "goldbox/classic/noncombat_spell_cast.h"
 #include "goldbox/classic/ecl/classic_engine_host.h"
 #include "goldbox/classic/views/dialogs/vertical_menu.h"
+#include "goldbox/classic/views/in_game_view.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/classic/views/dialogs/prompt_message.h"
 #include "goldbox/vm_interface.h"
 #include "goldbox/spells/spell_casting.h"
@@ -185,6 +187,19 @@ void ItemsMenu::draw() {
 		return;
 	}
 
+	// ItemTradeMenu: DisplayNoncombatInterface, then SelectChar on the
+	// party list of the game screen.
+	if (_stage == STAGE_SELECT_TRADE_TARGET && _partySelector) {
+		InGameView *inGame = ::Goldbox::Classic::g_engine && !isCharacterInCombat()
+			? dynamic_cast<InGameView *>(
+				::Goldbox::Classic::g_engine->findView("InGame"))
+			: nullptr;
+		if (inGame)
+			inGame->drawNoncombatInterface();
+		_partySelector->draw();
+		return;
+	}
+
 	Surface s = getSurface();
 
 	drawWindow(1, 1, 38, 22);
@@ -217,6 +232,11 @@ bool ItemsMenu::msgKeypress(const KeypressMessage &msg) {
 	if (_removeConfirm && _removeConfirm->isActive()) {
 		return View::msgKeypress(msg);
 	}
+
+	// SelectChar owns the keyboard; the hidden item list must not move.
+	if (_stage == STAGE_SELECT_TRADE_TARGET && _partySelector
+			&& _partySelector->isActive())
+		return _partySelector->send(msg);
 
 	// Let child menus handle keypress and bubble valid actions through
 	// handleMenuResult().
@@ -437,6 +457,10 @@ void ItemsMenu::buildItemsListMenu() {
 	} else {
 		_itemsMenuList.currentSelection = previousSelection;
 	}
+
+	// The list menu caches the item count; resync it with the new list.
+	if (_verticalMenu)
+		_verticalMenu->refreshItems();
 }
 
 void ItemsMenu::handleReadyItem(Goldbox::Data::Items::CharacterItem *item) {
@@ -1027,6 +1051,12 @@ void ItemsMenu::handleTradeSelectionResult(const MenuResultMessage &result) {
 	// CHARACTER_recalcCombatStats for recipient only (original does not recalc source here).
 	tradeTarget->recalcCombatStats();
 
+	// The item menu loop ends when no items remain.
+	if (!_character->hasItems()) {
+		handleExit();
+		return;
+	}
+
 	buildItemList();
 	buildItemsListMenu();
 	redraw();
@@ -1092,6 +1122,8 @@ void ItemsMenu::setStage(ItemsMenuStage stage) {
 			_partySelector = nullptr;
 		}
 		// Main vertical menu should already be active from activate()
+		if (_verticalMenu)
+			_verticalMenu->show();
 		redraw();
 		break;
 	}
@@ -1141,6 +1173,10 @@ void ItemsMenu::setStage(ItemsMenuStage stage) {
 		}
 
 		prepareTradeSelectionBackdrop();
+
+		// The item list stays active but must not draw over the game screen.
+		if (_verticalMenu)
+			_verticalMenu->hide();
 
 		// Create and show party selector
 		PartySelectorConfig config;

@@ -30,6 +30,7 @@
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/runtime/treasure_pool.h"
 #include "goldbox/classic/noncombat_spell_cast.h"
+#include "goldbox/gfx/encounter_sprite_cache.h"
 #include "goldbox/gfx/picture_display_cache.h"
 #include "goldbox/spells/spell_casting.h"
 #include "goldbox/spells/spell_context.h"
@@ -86,6 +87,9 @@ void TreasureDialog::beginLootMenu() {
         pic.load(0xFF, kLootPicId);
         pic.setAnimInterval(
             static_cast<uint16>(VmInterface::getGameSpeed()) * 500);
+        // LoadAnimation('PIC', 1) replaces the animation buffer the
+        // encounter sprite was drawn from.
+        Classic::g_engine->getEncounterSpriteCache().clear();
         _lootPictureShown = true;
     }
     ShopBaseDialog::activate();

@@ -136,7 +136,7 @@ void VerticalMenu::deactivate() {
 }
 
 void VerticalMenu::draw() {
-    if (!isActive()) {
+    if (!isActive() || !isVisible()) {
         debug(7, "VerticalMenu::draw() - NOT ACTIVE, skipping");
         return;
     }
@@ -461,6 +461,36 @@ void VerticalMenu::rebuild(Goldbox::MenuItemList *newItems, const String &newTit
         _menuItems->currentSelection = 0;
     _redraw = true;
     updateHorizontalMenu();
+}
+
+void VerticalMenu::refreshItems() {
+    _itemNums = _menuItems ? (int)_menuItems->items.size() : 0;
+    _selectMin = 0;
+    for (int i = 0; i < _itemNums; ++i) {
+        if (!_menuItems->items[i].active)
+            _selectMin++;
+        else
+            break;
+    }
+
+    if (_itemNums == 0 || _menuHeight <= 0) {
+        _linesAbove = 0;
+        _linesBelow = 0;
+        _currentVisibleIndex = 0;
+        if (_menuItems)
+            _menuItems->currentSelection = 0;
+        _redraw = true;
+        return;
+    }
+
+    const int sel = CLIP(_menuItems->currentSelection, 0, _itemNums - 1);
+    if (sel < _linesAbove || sel >= _linesAbove + _menuHeight)
+        _linesAbove = sel;
+    _linesAbove = CLIP(_linesAbove, 0, MAX(0, _itemNums - _menuHeight));
+    _linesBelow = MAX(0, _itemNums - _menuHeight - _linesAbove);
+    _currentVisibleIndex = sel - _linesAbove;
+    _menuItems->currentSelection = sel;
+    _redraw = true;
 }
 
 void VerticalMenu::setPromptOptions(Common::Array<Common::String> *options) {
