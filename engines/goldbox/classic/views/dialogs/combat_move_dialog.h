@@ -74,6 +74,12 @@ public:
     void deactivate() override;
     void draw() override;
     bool msgKeypress(const KeypressMessage &msg) override;
+    /**
+     * DIALOG_CombatMove: a click on a band around the map steps that way
+     * (MOUSE_clickToWayKey), the right button cancels like Escape.
+     */
+    bool msgMouseDown(const MouseDownMessage &msg) override;
+    bool msgMouseUp(const MouseUpMessage &msg) override;
     void handleMenuResult(const MenuResultMessage &result) override;
 
 private:

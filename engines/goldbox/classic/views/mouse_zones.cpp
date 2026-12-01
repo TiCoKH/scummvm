@@ -75,6 +75,57 @@ Gfx::PointerId MouseZones::pointerWilderness(const Common::Point &cell) {
 	}
 }
 
+char MouseZones::combatZone(const Common::Point &cell) {
+	const int x = cell.x;
+	const int y = cell.y;
+	// Tested in this order, as the original; overlaps go to the first.
+	if (x < 7 && y >= 6 && y <= 16)
+		return '4';
+	if (x >= 6 && x <= 16 && y <= 6)
+		return '8';
+	if (x >= 16 && x <= 22 && y >= 6 && y <= 16)
+		return '6';
+	if (x >= 6 && x <= 16 && y >= 16 && y <= 22)
+		return '2';
+	if (x >= 16 && x <= 22 && y <= 6)
+		return '9';
+	if (x < 7 && y < 7)
+		return '7';
+	if (x < 7 && y >= 16 && y <= 22)
+		return '1';
+	if (x >= 16 && x <= 22 && y >= 16 && y <= 22)
+		return '3';
+	return 0;
+}
+
+Gfx::PointerId MouseZones::pointerCombat(const Common::Point &cell) {
+	switch (combatZone(cell)) {
+	case '4':
+		return Gfx::kPointerLeft;
+	case '8':
+		return Gfx::kPointerUp;
+	case '6':
+		return Gfx::kPointerRight;
+	case '2':
+		return Gfx::kPointerDown;
+	case '9':
+		return Gfx::kPointerUpRight;
+	case '7':
+		return Gfx::kPointerUpLeft;
+	case '1':
+		return Gfx::kPointerDownLeft;
+	case '3':
+		return Gfx::kPointerDownRight;
+	default:
+		return Gfx::kPointerDefault;
+	}
+}
+
+Common::KeyState MouseZones::numpadKey(char digit) {
+	return Common::KeyState((Common::KeyCode)(Common::KEYCODE_KP0 + (digit - '0')),
+		(uint16)digit);
+}
+
 } // namespace Views
 } // namespace Classic
 } // namespace Goldbox

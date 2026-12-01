@@ -22,6 +22,7 @@
 #ifndef GOLDBOX_CLASSIC_VIEWS_MOUSE_ZONES_H
 #define GOLDBOX_CLASSIC_VIEWS_MOUSE_ZONES_H
 
+#include "common/keyboard.h"
 #include "common/rect.h"
 #include "goldbox/gfx/mouse_pointer.h"
 
@@ -50,6 +51,18 @@ public:
 
 	/** MOUSE_updatePointer4way: the arrow for a cell of the wilderness map. */
 	static Gfx::PointerId pointerWilderness(const Common::Point &cell);
+
+	/**
+	 * MOUSE_clickToWayKey: the eight bands around the combat map, as the
+	 * numpad digit of their direction ('1'..'9' without '5'), 0 for none.
+	 */
+	static char combatZone(const Common::Point &cell);
+
+	/** MOUSE_updatePointerBy8WayZone: the arrow for a cell in combat. */
+	static Gfx::PointerId pointerCombat(const Common::Point &cell);
+
+	/** The keypad key of a numpad digit zone. */
+	static Common::KeyState numpadKey(char digit);
 };
 
 } // namespace Views

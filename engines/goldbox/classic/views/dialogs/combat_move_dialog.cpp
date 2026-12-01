@@ -20,6 +20,7 @@
  */
 
 #include "goldbox/classic/views/dialogs/combat_move_dialog.h"
+#include "goldbox/classic/views/mouse_zones.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/classic/views/dialogs/prompt_message.h"
 #include "goldbox/combat/combat_session.h"
@@ -59,6 +60,7 @@ CombatMoveDialog::CombatMoveDialog()
 
     cfg.promptTxt = VmInterface::getString("combat.attackally2");
     _allyConfirm = new HorizontalYesNo("CombatMoveAllyConfirm", cfg);
+    setMouseOwner(true);
 }
 
 CombatMoveDialog::~CombatMoveDialog() {
@@ -146,6 +148,25 @@ bool CombatMoveDialog::msgKeypress(const KeypressMessage &msg) {
         return false;
 
     handleDirectionInput(dir);
+    return true;
+}
+
+bool CombatMoveDialog::msgMouseDown(const MouseDownMessage &msg) {
+    return _isActive && _state == STATE_MOVE;
+}
+
+bool CombatMoveDialog::msgMouseUp(const MouseUpMessage &msg) {
+    if (!_isActive || _state != STATE_MOVE)
+        return false;
+    if (msg._button == MouseMessage::MB_RIGHT) {
+        g_events->queueKey(Common::KeyState(Common::KEYCODE_ESCAPE, Common::ASCII_ESCAPE));
+        return true;
+    }
+    if (msg._button == MouseMessage::MB_LEFT) {
+        const char zone = MouseZones::combatZone(MouseZones::cellAt(msg._pos));
+        if (zone)
+            g_events->queueKey(MouseZones::numpadKey(zone));
+    }
     return true;
 }
 

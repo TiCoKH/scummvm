@@ -100,6 +100,11 @@ public:
      */
     bool msgMouseDown(const MouseDownMessage &msg) override;
     bool msgMouseUp(const MouseUpMessage &msg) override;
+    /**
+     * INPUT_VerticalMenu sets the game state to 200 while it runs, so its
+     * menu shows the default pointer, also in combat or on the map.
+     */
+    bool msgMouseMove(const MouseMoveMessage &msg) override;
     void activateHorizontalMenu();
     void deactivateHorizontalMenu();
 

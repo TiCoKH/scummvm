@@ -391,38 +391,56 @@ void Events::queueKey(const Common::KeyState &key) {
 }
 
 UIElement *Events::mouseTarget() const {
-	UIElement *view = focusedView();
-	for (int i = (int)_mouseOwners.size() - 1; i >= 0; --i) {
+	const int index = ownerIndexBelow((int)_mouseOwners.size(), focusedView());
+	return index >= 0 ? _mouseOwners[index]._owner : focusedView();
+}
+
+int Events::ownerIndexBelow(int end, const UIElement *view) const {
+	for (int i = end - 1; i >= 0; --i) {
 		if (_mouseOwners[i]._view == view)
-			return _mouseOwners[i]._owner;
-		for (UIElement *e = _mouseOwners[i]._owner; e; e = e->getParent()) {
+			return i;
+		for (const UIElement *e = _mouseOwners[i]._owner; e; e = e->getParent()) {
 			if (e == view)
-				return _mouseOwners[i]._owner;
+				return i;
 		}
 	}
-	return view;
+	return -1;
 }
 
 template<class T>
 bool Events::routeMouse(const T &msg, const char *kind) {
 	UIElement *view = focusedView();
-	bool viewTried = false;
-	UIElement *e = mouseTarget();
+	if (!view)
+		return false;
+
+	// The newest owner, up its parents. A chain that ends before the view
+	// (a menu its dialog drives unparented) goes on with the next older
+	// owner, normally that dialog; at last the view.
+	Common::Array<UIElement *> tried;
+	int index = ownerIndexBelow((int)_mouseOwners.size(), view);
+	UIElement *e = index >= 0 ? _mouseOwners[index]._owner : view;
 	while (e) {
+		bool seen = false;
+		for (uint i = 0; i < tried.size(); ++i)
+			seen = seen || tried[i] == e;
+		if (!seen) {
+			tried.push_back(e);
+			const bool handled = e->send(msg);
+			if (kind)
+				debugC(1, kDebugInput, "Mouse %s (%d,%d): %s by %s", kind,
+					msg._pos.x, msg._pos.y, handled ? "handled" : "not handled",
+					e->getName().c_str());
+			if (handled)
+				return true;
+		}
 		if (e == view)
-			viewTried = true;
-		const bool handled = e->send(msg);
-		if (kind)
-			debugC(1, kDebugInput, "Mouse %s (%d,%d): %s by %s", kind,
-				msg._pos.x, msg._pos.y, handled ? "handled" : "not handled",
-				e->getName().c_str());
-		if (handled)
-			return true;
+			return false;
+
 		e = e->getParent();
-		// A menu driven by its dialog without a parent (or below the event
-		// manager itself) still ends at the view.
-		if (!e || e == this)
-			e = viewTried ? nullptr : view;
+		if (!e || e == this) {
+			index = index >= 0 ? ownerIndexBelow(index, view) : -1;
+			e = index >= 0 ? _mouseOwners[index]._owner : view;
+		}
 	}
 	return false;
 }

@@ -21,6 +21,7 @@
 
 #include "common/util.h"
 #include "goldbox/classic/views/dialogs/vertical_menu.h"
+#include "goldbox/gfx/mouse_pointer.h"
 #include "vertical_menu.h"
 #include "goldbox/events.h"
 #include "goldbox/vm_interface.h"
@@ -362,6 +363,13 @@ bool VerticalMenu::msgMouseUp(const MouseUpMessage &msg) {
     _currentVisibleIndex = line - _linesAbove;
     redrawLine(oldLine);
     redrawLine(line);
+    return true;
+}
+
+bool VerticalMenu::msgMouseMove(const MouseMoveMessage &msg) {
+    if (!_isActive)
+        return false;
+    g_events->setCursor(Gfx::kPointerDefault);
     return true;
 }
 

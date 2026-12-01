@@ -20,6 +20,8 @@
  */
 
 #include "goldbox/classic/views/dialogs/combat_manual_aim_dialog.h"
+#include "goldbox/classic/views/mouse_zones.h"
+#include "goldbox/events.h"
 #include "goldbox/combat/combat_session.h"
 #include "goldbox/vm_interface.h"
 #include "common/util.h"
@@ -44,6 +46,7 @@ CombatManualAimDialog::CombatManualAimDialog()
     : Dialog("CombatManualAim"), _listener(nullptr), _session(nullptr),
       _range(1), _cursor(0, 0), _horizontalMenu(nullptr) {
     setBounds(Window(0, 24, 39, 24));
+    setMouseOwner(true);
 }
 
 CombatManualAimDialog::~CombatManualAimDialog() {
@@ -118,6 +121,15 @@ bool CombatManualAimDialog::msgKeypress(const KeypressMessage &msg) {
     } else {
         finish(false);
     }
+    return true;
+}
+
+bool CombatManualAimDialog::msgMouseUp(const MouseUpMessage &msg) {
+    if (!_isActive || msg._button != MouseMessage::MB_LEFT)
+        return false;
+    const char zone = MouseZones::combatZone(MouseZones::cellAt(msg._pos));
+    if (zone)
+        g_events->queueKey(MouseZones::numpadKey(zone));
     return true;
 }
 
