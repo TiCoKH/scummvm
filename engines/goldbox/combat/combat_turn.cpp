@@ -455,8 +455,18 @@ void resolveAttackSequence(Data::PlayerCharacter *attacker,
         ++globals.attackDisplayCount[cs.attackId];
 
         VmInterface::soundPlay(kSfxImpact);
+
+        // ProcessAttackResult(att, def, 3, hpCur + 5, 1, True): one cruel
+        // blow of hp + 5 damage.
+        const uint8 slayDamage = (uint8)MIN<int>(
+            (int)target->hitPoints.current + 5, 255);
+        globals.damage = slayDamage;
+        applyDamage(*ctx, target, slayDamage, DAMAGE_NORMAL, false,
+            effectRuntime);
         if (view)
-            view->drawAttackResult(attacker, target, 3, 0, 0, 0);
+            view->drawAttackResult(attacker, target, 3, slayDamage, 1, 1);
+        if (!target->enabled && g_combatSession)
+            g_combatSession->handleCharacterDown(target);
 
         if (Data::Effects::CharacterEffects *fx = attacker->getEffects()) {
             uint8 blurId = Data::Rules::getBlurEffectId();
@@ -497,10 +507,12 @@ void resolveAttackSequence(Data::PlayerCharacter *attacker,
         // Backstab check.
         bool backstab = ctx->checkBackstab(attacker, target);
 
-        // AC selection.
-        if (!backstab && cs.attackCount > 1) {
+        // DoAttack: from behind when the defender was attacked more than
+        // once, the attacker is at its back and its flank spread is above 4.
+        const Data::CombatAction &tcs = *target->combatState;
+        if (!backstab && tcs.attackCount > 1) {
             Direction facing = ctx->getFacingToward(attacker, target);
-            if (facing == (Direction)cs.direction && cs.directionChange > 4)
+            if (facing == (Direction)tcs.direction && tcs.directionChange > 4)
                 useBehindAC = true;
         }
 
@@ -641,31 +653,24 @@ void adjustAcForFacingAndRange(Data::PlayerCharacter *attacker,
     if (!ctx || !targetAC || !target->combatState)
         return;
 
-    // facingValue: arc distance of attacker relative to target's facing.
-    // 0 = front, 1 = side, 2 = rear. Mirrors COMBAT_FindTargetFacing.
-    Direction attackerDir = ctx->getFacingToward(target, attacker);
-    int diff = (int)attackerDir - (int)target->combatState->direction;
-    if (diff < 0) diff += 8;
-    if (diff > 4) diff = 8 - diff;
-    int8 facingValue = (int8)(diff >> 1); // 0, 1, or 2
+    // ModifyDefenseForDistance: a ranged weapon's subrange is
+    // (range - 1) div 3; defense rises by 2 beyond one subrange and by 3 more
+    // beyond two. Melee (subrange = distance) adds nothing.
+    int dist = ctx->getTargetRange(attacker, target);
+    int subrange = dist;
 
-    int8 effectiveValue = facingValue;
-
-    // For ranged weapons, effectiveValue = (weaponRange - 1) / 3.
     Data::ADnDCharacter *adnd = dynamic_cast<Data::ADnDCharacter *>(attacker);
     const Data::Items::CharacterItem *weapon =
         adnd ? adnd->getEquippedItem(Data::Items::Slot::S_MAIN_HAND) : nullptr;
-    if (weapon && weapon->prop().missileType != 0) {
-        uint8 range = weapon->prop().range;
-        effectiveValue = (int8)((range - 1) / 3);
-    }
+    if (weapon && weapon->prop().missileType != 0)
+        subrange = ((int)weapon->prop().range - 1) / 3;
 
-    if (effectiveValue < facingValue) {
-        facingValue -= effectiveValue;
+    if (dist - subrange > 0) {
+        dist -= subrange;
         *targetAC += 2;
     }
 
-    if (effectiveValue < facingValue)
+    if (dist - subrange > 0)
         *targetAC += 3;
 }
 
@@ -734,24 +739,27 @@ bool executeMultiAttack(Data::PlayerCharacter *attacker,
         return false;
 
     Data::CombatAction &cs = *attacker->combatState;
-
-    // Initial eligibility: attacker must not have reached max target count,
-    // and the selected target must be a valid living combatant.
-    if (cs.attackCount >= cs.maxTargets)
+    Data::ADnDCharacter *adnd = dynamic_cast<Data::ADnDCharacter *>(attacker);
+    const Data::ADnDCharacter *selectedAdnd =
+        dynamic_cast<const Data::ADnDCharacter *>(selectedTarget);
+    if (!adnd || !selectedAdnd)
         return false;
 
-    if (!selectedTarget->enabled)
+    // SweepAttempt: only against foes under 1 HD (levelHighest 0), when the
+    // sweep budget (attack level) exceeds the current attacks.
+    if (adnd->curPrimaryRoll.attacks >= cs.maxTargets)
         return false;
 
-    // Multi-attack is specifically a range-1 melee sweep.
+    if (!selectedTarget->enabled || selectedAdnd->highestLevel != 0)
+        return false;
+
     if (ctx.getTargetRange(attacker, selectedTarget) != 1)
         return false;
 
     ctx.buildTargetList(attacker, 1);
     const uint8 targetCount = (uint8)ctx.targetList.targetOrder.size();
 
-    // Scan the target list: find the selected target's position and count
-    // eligible (enabled) targets.
+    // Find the selected target's position and count the level-0 enemies.
     uint8 selectedIdx    = 0;
     uint8 eligibleCount  = 0;
 
@@ -764,21 +772,21 @@ bool executeMultiAttack(Data::PlayerCharacter *attacker,
         if (candidate == selectedTarget)
             selectedIdx = i;
 
-        if (candidate->enabled)
+        const Data::ADnDCharacter *candAdnd =
+            dynamic_cast<const Data::ADnDCharacter *>(candidate);
+        if (candAdnd && candAdnd->highestLevel == 0)
             ++eligibleCount;
     }
 
-    // Multi-attack only fires when eligible targets exceed current attack count.
-    if (cs.attackCount >= eligibleCount)
+    // More weak foes around than current attacks.
+    if (eligibleCount <= adnd->curPrimaryRoll.attacks)
         return false;
 
-    // Cap by max_target.
     if (eligibleCount > cs.maxTargets)
         eligibleCount = cs.maxTargets;
 
-    // Presentation: notify the player that the attacker sweeps.
     if (view)
-        view->drawCombatInfo(attacker);
+        view->showSweep(attacker);
 
     // Move the selected target to the front of the target order so it is
     // always attacked first. This is a swap, not a shift.
@@ -800,13 +808,15 @@ bool executeMultiAttack(Data::PlayerCharacter *attacker,
 
         Data::PlayerCharacter *currentTarget =
             ctx.table.getCharacter(ctx.targetList.targetOrder[i]);
-        if (!currentTarget || !currentTarget->enabled)
+        const Data::ADnDCharacter *curAdnd =
+            dynamic_cast<const Data::ADnDCharacter *>(currentTarget);
+        if (!curAdnd || curAdnd->highestLevel != 0)
             continue;
 
         ctx.applyAttackFacingChange(attacker, currentTarget);
 
-        // Force one primary attack per target.
-        cs.attackCount = 1;
+        // One primary attack per target (curAttacks := 1).
+        adnd->curPrimaryRoll.attacks = 1;
 
         bool attackResult = false;
         resolveAttack(attacker, currentTarget, false, nullptr, &attackResult, view);

@@ -132,6 +132,13 @@ struct CombatViewAttackDelegate : public Combat::CombatViewDelegate {
         }
     }
 
+    void showSweep(::Goldbox::Data::PlayerCharacter *attacker) override {
+        _view->printCombatMessage(attacker,
+            VmInterface::getString("combat.sweeps"), 10);
+        g_system->delayMillis(
+            static_cast<uint32>(VmInterface::getGameSpeed()) * 225);
+    }
+
     void animateRangedAttack(::Goldbox::Data::PlayerCharacter *attacker,
                              ::Goldbox::Data::PlayerCharacter *target,
                              ::Goldbox::Data::Items::CharacterItem *item) override {

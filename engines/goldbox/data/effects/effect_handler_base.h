@@ -106,6 +106,9 @@ public:
     // Effects removed when a creature drops to 0 HP or is put out of play.
     virtual const uint8 *getHpZeroEffects(uint &count) const;
 
+    // Effects that leave a creature helpless (Pool: CharHlp.IsHelpless).
+    virtual const uint8 *getHelplessEffects(uint &count) const;
+
     // Game rules the shared combat and spell code reaches through the handler.
 
     // UTIL_CheckCloudEffect: the stinking-cloud check for ch's square.

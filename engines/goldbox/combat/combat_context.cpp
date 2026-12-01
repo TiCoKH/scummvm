@@ -744,34 +744,21 @@ void CombatContext::handleDisengagementReactions(
 
         bool attackResolved = false;
 
-        // The character is disengaging from this enemy (was at range 1 before
-        // the advance, no longer at range 1 after). The enemy gets a reaction
-        // attack as the character turns their back to move away.
-        //
-        // The exact back-to-enemy condition is: character and enemy face the
-        // same direction (enemy->direction == character->direction), meaning
-        // the character's back is directly toward the enemy.
-        // The scan facing+6..+10 mod 8 = facing-2..+2 mod 8 is a 5-direction
-        // tolerance arc centered on that exact case (facing+8 mod 8 = same
-        // direction), allowing the strike when the character is roughly
-        // showing their back rather than requiring a perfect alignment.
+        // MoveOpportunityAttacks: the enemy strikes when it still has
+        // initiative, or has not been attacked this round, or the mover is in
+        // its 5-direction front cone (facing - 2 .. facing + 2).
         const int baseFacing = (int)enemy->combatState->direction;
+        const TilePos enemyPos = table.getTilePos((uint8)oldOrder[targetIdx]);
+        const TilePos moverPos = table.getTilePos(charIdx);
         for (int scan = baseFacing + 6; scan <= baseFacing + 10; ++scan) {
             if (attackResolved)
                 break;
 
-            if (enemy->combatState->initiative < 1 &&
-                enemy->combatState->attackCount != 0) {
-                Direction arcDir = static_cast<Direction>(scan % 8);
-                const TilePos enemyPos    = table.getTilePos((uint8)oldOrder[targetIdx]);
-                const TilePos attackerPos = table.getTilePos(charIdx);
-                // Is the departing character within this slice of the arc?
-                // The center case (arcDir == enemy facing) is when character
-                // and enemy face the same direction — character's back is
-                // directly toward the enemy.
-                if (!isTargetInArc(arcDir, enemyPos, attackerPos))
-                    continue;
-
+            const Direction arcDir = static_cast<Direction>(scan % 8);
+            // isTargetInArc(dir, tested, origin): the mover seen from the enemy.
+            if ((int8)enemy->combatState->initiative > 0 ||
+                    enemy->combatState->attackCount == 0 ||
+                    isTargetInArc(arcDir, moverPos, enemyPos)) {
                 enemy->combatState->attackId = selectEngagementAttack(enemy);
 
                 Data::PlayerCharacter *savedTarget = enemy->combatState->target;
@@ -810,8 +797,10 @@ bool CombatContext::checkBackstab(const Data::PlayerCharacter *attacker,
     if (!target->combatState || target->combatState->attackCount <= 1)
         return false;
 
+    // IsBackstab: DirTowardTarget(att, def) = def's facing, i.e. the target
+    // faces away from the attacker.
     return static_cast<Direction>(target->combatState->direction) ==
-           getFacingToward(target, attacker);
+           getFacingToward(attacker, target);
 }
 
 void CombatContext::applyAttackFacingChange(Data::PlayerCharacter *attacker,
