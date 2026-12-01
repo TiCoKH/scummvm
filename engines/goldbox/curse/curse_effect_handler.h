@@ -23,6 +23,7 @@
 #define GOLDBOX_CURSE_CURSE_EFFECT_HANDLER_H
 
 #include "goldbox/data/effects/effect_handler_base.h"
+#include "goldbox/data/effects/effect_ids.h"
 
 namespace Goldbox {
 namespace Curse {
@@ -68,6 +69,28 @@ public:
 	void wakeUnconscious(Data::PlayerCharacter &ch, Combat::CombatGlobals *combat,
 			Data::Effects::EffectHostBridge *bridge) const override {
 		(void)ch; (void)combat; (void)bridge;
+	}
+
+	// GDConsts.deathEffects
+	const uint8 *getHpZeroEffects(uint &count) const override {
+		using namespace Data::Effects;
+		static const uint8 kHpZeroEffects[] = {
+			7, E_CHARM, E_REDUCE, E_SILENCE, E_SPIRIT_HAMMER,
+			E_STINK_COUGH, E_HELPLESS, E_ANIMATE_DEAD, E_SNAKE_CHARM,
+			E_PARALYSIS, E_SLEEP, E_IMMOBILE, 59, 95, 98, 136, 137, 139, 144
+		};
+		count = ARRAYSIZE(kHpZeroEffects);
+		return kHpZeroEffects;
+	}
+
+	// GDConsts.statusEffects
+	const uint8 *getHelplessEffects(uint &count) const override {
+		using namespace Data::Effects;
+		static const uint8 kHelplessEffects[] = {
+			E_SNAKE_CHARM, E_PARALYSIS, E_SLEEP, E_HELPLESS
+		};
+		count = ARRAYSIZE(kHelplessEffects);
+		return kHelplessEffects;
 	}
 
 protected:
