@@ -143,6 +143,7 @@ MODULE_OBJS = \
 	poolrad/data/poolrad_vm_layout.o \
 	classic/views/view.o \
 	classic/views/mouse_hotspots.o \
+	classic/views/mouse_zones.o \
 	poolrad/views/title_view.o \
 	poolrad/views/amiga/amiga_intro_view.o \
 	poolrad/views/credits_view.o \

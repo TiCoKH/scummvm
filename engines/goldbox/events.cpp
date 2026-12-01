@@ -25,6 +25,7 @@
 #include "graphics/screen.h"
 #include "goldbox/events.h"
 #include "goldbox/detection.h"
+#include "goldbox/gfx/mouse_pointer.h"
 #include "goldbox/gfx/surface.h"
 #include "goldbox/engine.h"
 
@@ -69,6 +70,7 @@ void Events::runGame() {
 
 		dispatchPendingMenuResults();
 		dispatchPendingEclVmMessages();
+		refreshPointer();
 
 		if (_views.empty())
 			break;
@@ -216,7 +218,7 @@ void Events::processEvent(Common::Event &ev) {
 		if (!_mouseEnabled)
 			break;
 		SHOW_CURSOR
-		routeMouse(MouseMoveMessage(ev.type, ev.mouse), nullptr);
+		updatePointer(ev.mouse);
 		break;
 	default:
 		break;
@@ -342,6 +344,7 @@ bool Events::pumpModalInputFrame() {
 
 	dispatchPendingMenuResults();
 	dispatchPendingEclVmMessages();
+	refreshPointer();
 
 	if (_views.empty() || shouldQuit())
 		return false;
@@ -357,6 +360,7 @@ bool Events::pumpModalInputFrame() {
 void Events::addMouseOwner(UIElement *owner) {
 	debugC(2, kDebugInput, "Mouse owner added: %s", owner->getName().c_str());
 	removeMouseOwner(owner);
+	_pointerDirty = true;
 	MouseOwner entry;
 	entry._owner = owner;
 	entry._view = focusedView();
@@ -368,6 +372,7 @@ void Events::removeMouseOwner(UIElement *owner) {
 		if (_mouseOwners[i]._owner == owner) {
 			debugC(2, kDebugInput, "Mouse owner removed: %s", owner->getName().c_str());
 			_mouseOwners.remove_at(i);
+			_pointerDirty = true;
 			return;
 		}
 	}
@@ -422,8 +427,20 @@ bool Events::routeMouse(const T &msg, const char *kind) {
 	return false;
 }
 
+void Events::updatePointer(const Common::Point &pos) {
+	_pointerDirty = false;
+	_pointerView = focusedView();
+	if (!routeMouse(MouseMoveMessage(Common::EVENT_MOUSEMOVE, pos), nullptr))
+		setCursor(Gfx::kPointerDefault);
+}
+
+void Events::refreshPointer() {
+	if (_mouseEnabled && (_pointerDirty || _pointerView != focusedView()))
+		updatePointer(g_system->getEventManager()->getMousePos());
+}
+
 void Events::setCursor(int cursorNum) {
-	if (cursorNum < 0 || cursorNum >= (int)_cursors.size())
+	if (cursorNum < 0 || cursorNum >= (int)_cursors.size() || cursorNum == _cursorNum)
 		return;
 	_cursorNum = cursorNum;
 	const Cursor &curs = _cursors[cursorNum];
