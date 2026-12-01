@@ -20,6 +20,7 @@
  */
 
 #include "goldbox/classic/views/dialogs/camp_menu_dialog.h"
+#include "goldbox/classic/views/mouse_zones.h"
 #include "goldbox/classic/views/dialogs/game_speed_dialog.h"
 #include "goldbox/classic/views/dialogs/horizontal_menu.h"
 #include "goldbox/classic/views/dialogs/horizontal_yesno.h"
@@ -87,6 +88,8 @@ CampMenuDialog::CampMenuDialog(const Common::String &name)
     _speedDialog->deactivate();
     _restDialog = new RestDialog("CampRest");
     _restDialog->deactivate();
+    // Gets the clicks its unparented menus leave (Order's Place mode).
+    setMouseOwner(true);
 }
 
 CampMenuDialog::~CampMenuDialog() {
@@ -432,6 +435,35 @@ bool CampMenuDialog::msgKeypress(const KeypressMessage &msg) {
     return true;
 }
 
+bool CampMenuDialog::msgMouseUp(const MouseUpMessage &msg) {
+    // UI_ConfirmOrder: in Place mode a click on a party row moves the
+    // selected member there, one row at a time.
+    if (!_isActive || _stage != CAMP_ORDER || !_orderPlacing
+            || msg._button != MouseMessage::MB_LEFT)
+        return false;
+    Common::List<Goldbox::Data::PlayerCharacter *> *party = VmInterface::getParty();
+    Goldbox::Data::PlayerCharacter *selected = selectedCharacter();
+    if (!party || !selected)
+        return false;
+
+    const Common::Point cell = MouseZones::cellAt(msg._pos);
+    if (cell.x <= 0x10 || cell.y < 4 || cell.y > (int)party->size() + 3)
+        return false;
+
+    int current = 0;
+    for (Goldbox::Data::PlayerCharacter *member : *party) {
+        if (member == selected)
+            break;
+        ++current;
+    }
+    const int target = cell.y - 4;
+    for (; current > target; --current)
+        handleOrderMoveKey(true);
+    for (; current < target; ++current)
+        handleOrderMoveKey(false);
+    return true;
+}
+
 void CampMenuDialog::handleMenuKey(char key) {
     switch (key) {
     case 'S':
@@ -574,8 +606,9 @@ void CampMenuDialog::openSubMenu(CampStage stage, const Common::String &prompt,
     cfg.singleItemMode = false;
 
     _subMenu = new HorizontalMenu("CampSubMenu", cfg);
-    // DIALOG_Options (Alter) and CampOrderMenu
-    _subMenu->setPartySelect(stage == CAMP_ALTER || stage == CAMP_ORDER);
+    // DIALOG_Options (Alter) and CampOrderMenu's Select mode; in Place mode
+    // a party click moves the member instead (UI_ConfirmOrder).
+    _subMenu->setPartySelect(stage == CAMP_ALTER || (stage == CAMP_ORDER && !_orderPlacing));
     _subMenu->activate();
     redraw();
 }
