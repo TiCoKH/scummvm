@@ -154,6 +154,8 @@ public:
     void deactivate() override;
     void draw() override;
     bool msgKeypress(const KeypressMessage &msg) override;
+    /** CampOrderMenu Place mode: a click on a party row (UI_ConfirmOrder). */
+    bool msgMouseUp(const MouseUpMessage &msg) override;
     void handleMenuResult(const MenuResultMessage &result) override;
     bool tick() override;
     void timeout() override;

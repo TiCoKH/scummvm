@@ -288,15 +288,30 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
     return true;
 }
 
-bool MainmenuView::msgMouseUp(const MouseUpMessage &msg) {
+bool MainmenuView::msgMouseDown(const MouseDownMessage &msg) {
     // Only while the main menu itself waits (no load/save or other dialog).
-    if (msg._button != MouseMessage::MB_LEFT || g_events->mouseOwner()
-            || !_partyList || !_partyList->selectAt(msg._pos))
+    if (msg._button != MouseMessage::MB_LEFT || g_events->mouseOwner())
         return false;
-    _party = Goldbox::VmInterface::getParty();
-    updateMenuState();
-    redraw();
-    return true;
+    return _hotspots.press(Common::Point(msg._pos.x - _bounds.left, msg._pos.y - _bounds.top));
+}
+
+bool MainmenuView::msgMouseUp(const MouseUpMessage &msg) {
+    if (msg._button != MouseMessage::MB_LEFT || g_events->mouseOwner()) {
+        _hotspots.cancel();
+        return false;
+    }
+    if (_partyList && _partyList->selectAt(msg._pos)) {
+        _party = Goldbox::VmInterface::getParty();
+        updateMenuState();
+        redraw();
+        return true;
+    }
+    Common::KeyState key;
+    if (_hotspots.release(Common::Point(msg._pos.x - _bounds.left, msg._pos.y - _bounds.top), key)) {
+        g_events->queueKey(key);
+        return true;
+    }
+    return false;
 }
 
 void MainmenuView::handleMenuResult(const MenuResultMessage &result) {
@@ -419,10 +434,14 @@ void MainmenuView::drawMenu() {
     Surface s = getSurface();
     s.clearBox(1, 12, 28, 22, 0);
 
+    _hotspots.clear();
     int line_off = 0;
     for (uint i = 0; i < _menuItemList.items.size(); i++) {
         if (_menuItemList.items[i].active) {
             const MenuItem &item = _menuItemList.items[i];
+            // VIEW_MainMenu takes a click anywhere on the line's row.
+            _hotspots.add(Common::Rect(0, (12 + line_off) * FONT_H, s.w, (13 + line_off) * FONT_H),
+                MouseHotspots::keyForChar(item.shortcut));
             s.writeCharC(2, 12 + line_off, 15, item.shortcut);
             // PC-98 Japanese: the option's text from japanese_global_strings.yml.
             const String key = String("japanese.mainmenu.") + item.shortcut;
