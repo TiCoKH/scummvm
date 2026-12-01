@@ -30,16 +30,25 @@ namespace Views {
 namespace Dialogs {
 
 class Dialog : public View {
+private:
+	bool _ownsMouse = false;
+
 protected:
 	bool _isActive = false;
 	bool _isVisible = true;
 
+	/**
+	 * Mark an input-loop dialog (a menu, prompt or text input): while active
+	 * it gets the mouse input of its view (Events::addMouseOwner).
+	 */
+	void setMouseOwner(bool owner) { _ownsMouse = owner; }
+
 public:
 	Dialog(const Common::String &name) : View(name) {}
-	virtual ~Dialog() {}
+	~Dialog() override;
 
-	virtual void activate() { _isActive = true; _isVisible = true; }
-	virtual void deactivate() { _isActive = false; _isVisible = false; }
+	virtual void activate();
+	virtual void deactivate();
     bool isActive() const { return _isActive; }
     bool isVisible() const { return _isVisible; }
 	bool handleKeypress(const KeypressMessage &msg) { return msgKeypress(msg); }

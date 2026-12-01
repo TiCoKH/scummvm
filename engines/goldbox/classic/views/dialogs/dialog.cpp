@@ -26,6 +26,25 @@ namespace Classic {
 namespace Views {
 namespace Dialogs {
 
+Dialog::~Dialog() {
+	if (g_events)
+		g_events->removeMouseOwner(this);
+}
+
+void Dialog::activate() {
+	_isActive = true;
+	_isVisible = true;
+	if (_ownsMouse && g_events)
+		g_events->addMouseOwner(this);
+}
+
+void Dialog::deactivate() {
+	_isActive = false;
+	_isVisible = false;
+	if (g_events)
+		g_events->removeMouseOwner(this);
+}
+
 void Dialog::draw() {
 	if (!_isVisible)
 		return;

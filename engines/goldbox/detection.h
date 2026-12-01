@@ -36,6 +36,7 @@ enum GoldboxDebugChannels {
 	kDebugScan,
 	kDebugFilePath,
 	kDebugScript,
+	kDebugInput,
 };
 
 struct GoldboxGameDescription {

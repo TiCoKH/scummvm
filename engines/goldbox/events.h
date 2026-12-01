@@ -210,6 +210,11 @@ public:
 	Common::String getName() const { return _name; }
 
 	/**
+	 * Return the parent element, if any
+	 */
+	UIElement *getParent() const { return _parent; }
+
+	/**
 	 * Return the child elements
 	 */
 	Array<UIElement *> getChildren() { return _children; }
@@ -350,6 +355,24 @@ private:
 	int _cursorNum = -1;
 	Common::Array<MenuResultMessage> _pendingMenuResults;
 	Common::Array<EclVmMessage> _pendingEclVmMessages;
+	/** An active input-loop dialog and the view focused when it started. */
+	struct MouseOwner {
+		UIElement *_owner;
+		UIElement *_view;
+	};
+	/** Newest last (see addMouseOwner). */
+	Common::Array<MouseOwner> _mouseOwners;
+
+	/**
+	 * The newest mouse owner of the focused view: started in it or inside
+	 * its element tree. Menus a dialog drives without parenting them only
+	 * have the first.
+	 */
+	UIElement *mouseTarget() const;
+
+	/** Send a mouse message to the target, bubbling up its parents. */
+	template<class T>
+	bool routeMouse(const T &msg, const char *kind);
 
 protected:
 	CursorArray _cursors;
@@ -558,6 +581,14 @@ public:
 	 */
 	void setMouseEnabled(bool enabled) { _mouseEnabled = enabled; }
 	bool isMouseEnabled() const { return _mouseEnabled; }
+
+	/**
+	 * Register an active input-loop dialog. As in the original, where only
+	 * the running menu loop reads the mouse, clicks go to the newest one of
+	 * the focused view, then up its parents, then to the view.
+	 */
+	void addMouseOwner(UIElement *owner);
+	void removeMouseOwner(UIElement *owner);
 };
 
 extern Events *g_events;
