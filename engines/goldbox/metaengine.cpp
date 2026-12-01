@@ -92,6 +92,17 @@ static const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	{
+		GAMEOPTION_MOUSE,
+		{
+			_s("Mouse support"),
+			_s("Use the mouse as in the Amiga version: click menu words, list lines, party members and the movement areas"),
+			"mouse",
+			true,
+			0,
+			0
+		}
+	},
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 

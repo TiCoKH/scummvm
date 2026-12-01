@@ -114,12 +114,11 @@ public:
 
 	/**
 	 * Screen palette indices for the mouse pointer's colors 1-3, given as
-	 * Amiga 0RGB values.
+	 * Amiga 0RGB values. By default the nearest of screen colors 1-15
+	 * (color 0 is the pointer's transparent color).
 	 * @return false if the platform can't show the game's pointers
 	 */
-	virtual bool pointerColors(const uint16 rgb[3], uint8 indices[3]) const {
-		return false;
-	}
+	virtual bool pointerColors(const uint16 rgb[3], uint8 indices[3]) const;
 
 	/** Glyph of the game font for a character of a game string, 0xFF for none. */
 	virtual uint8 mapChar(uint8 chr) const = 0;

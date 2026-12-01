@@ -26,11 +26,14 @@
 #include "goldbox/combat/combat_session.h"
 #include "goldbox/console.h"
 #include "common/config-manager.h"
+#include "common/gui_options.h"
 #include "common/debug-channels.h"
 #include "common/events.h"
 #include "common/path.h"
 #include "engines/util.h"
+#include "graphics/cursorman.h"
 #include "graphics/palette.h"
+#include "graphics/wincursor.h"
 #include "goldbox/data/format/dax_format.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/dax_tile.h"
@@ -219,12 +222,32 @@ void Engine::initMouseCursors() {
 
 	const Gfx::PointerSet *pointers = mousePointers();
 	uint8 indices[3];
-	if (!pointers || !getGfx().pointerColors(pointers->colors, indices))
+	if (!pointers || !getGfx().pointerColors(pointers->colors, indices)) {
+		// No game pointers: ScummVM's own arrow, without shape changes.
+		Graphics::Cursor *cursor = Graphics::makeDefaultWinCursor();
+		CursorMan.replaceCursor(cursor);
+		delete cursor;
 		return;
+	}
 
+	// The pointers are lores sprites: twice the size on the PC-98's
+	// double-resolution screen.
+	const int scale = getGfx().cellSize() / 8;
 	_cursors.resize(Gfx::kPointerCount);
-	for (int i = 0; i < Gfx::kPointerCount; ++i)
-		Gfx::decodePointer(pointers->pointers[i], 0, indices, _cursors[i]._image);
+	for (int i = 0; i < Gfx::kPointerCount; ++i) {
+		Graphics::ManagedSurface pointer;
+		Gfx::decodePointer(pointers->pointers[i], 0, indices, pointer);
+		if (scale <= 1) {
+			_cursors[i]._image.copyFrom(pointer);
+			continue;
+		}
+		Graphics::ManagedSurface &image = _cursors[i]._image;
+		image.create(pointer.w * scale, pointer.h * scale, pointer.format);
+		for (int y = 0; y < image.h; ++y) {
+			for (int x = 0; x < image.w; ++x)
+				image.setPixel(x, y, pointer.getPixel(x / scale, y / scale));
+		}
+	}
 	setCursor(Gfx::kPointerDefault);
 }
 
@@ -283,7 +306,11 @@ void Engine::setGameState(GameState state, bool reenter) {
 
 Common::Error Engine::run() {
 	_gfx->initScreen();
-	setMouseEnabled(_gfx->hasMouse());
+	// The Amiga original has a mouse; the DOS and PC-98 games offer it as
+	// an option.
+	setMouseEnabled(_gfx->hasMouse()
+		|| (checkGameGUIOption(GAMEOPTION_MOUSE, ConfMan.get("guioptions"))
+			&& ConfMan.getBool("mouse")));
 
 	// Set the engine's debugger console
 	setDebugger(getConsole());
