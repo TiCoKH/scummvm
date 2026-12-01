@@ -27,6 +27,7 @@
 #include "common/list.h"
 #include "goldbox/vm_interface.h"
 #include "goldbox/core/menu_item.h"
+#include "goldbox/classic/views/mouse_hotspots.h"
 #include "goldbox/classic/views/view.h"
 #include "goldbox/classic/views/dialogs/party_list.h"
 #include "goldbox/classic/views/dialogs/load_save_dialog.h"
@@ -44,7 +45,11 @@ public:
     virtual ~MainmenuView();
 
     bool msgKeypress(const KeypressMessage &msg) override;
-    /** MainMenu: a click on a party row selects that member. */
+    /**
+     * MainMenu: a click on a party row selects that member, one on a line
+     * of the function list (rows 12 and down, enabled lines only) chooses it.
+     */
+    bool msgMouseDown(const MouseDownMessage &msg) override;
     bool msgMouseUp(const MouseUpMessage &msg) override;
     bool msgFocus(const FocusMessage &msg) override;
     bool msgUnfocus(const UnfocusMessage &msg) override;
@@ -85,6 +90,8 @@ private:
     };
 
     Goldbox::MenuItemList _menuItemList;
+    /** The shown function lines; a click on one types its letter. */
+    MouseHotspots _hotspots;
     Common::List<Goldbox::Data::PlayerCharacter *> *_party = nullptr;
     Dialogs::PartyList *_partyList = nullptr;
     Dialogs::LoadSaveDialog *_loadSaveDialog = nullptr;
