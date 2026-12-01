@@ -36,29 +36,11 @@ class Dialog;
 
 /**
  * Base view class for screens and dialogs that appear on-screen.
- * The View class takes care of two important things:
- * 1) By default events get sent to all controls on a view until one
- * handles it. For mouse events, we instead want only the control the
- * mouse cursor is over to receive the events, saving the individual
- * controls from having to check if the mouse is within their bounds.
- * 2) Individual elements will get a Focus/Unfocus message as the
- * mouse enters and leaves them. This allows, for example, buttons
- * that have been pressed to de-select if the mouse leaves their bounds.
+ * Mouse messages are not passed to children by position: Events sends them
+ * to the active input-loop dialog and up its parents (see
+ * Events::addMouseOwner), so a view or dialog only handles what reaches it.
  */
 class View : public UIElement {
-private:
-	UIElement *_focusedElement = nullptr;
-
-	/**
-	 * Checks if a control is entered or left
-	 */
-	void checkFocusedControl(const Common::Point &mousePos);
-
-	/**
-	 * Check for an element at the given position
-	 */
-	UIElement *getElementAtPos(const Common::Point &pos) const;
-
 protected:
 	void drawFrame(const Common::Rect &r, uint32 bgColor = 0, uint32 tpColorIndex = 0);
 	void drawWindow(uint8 left, uint8 top, uint8 right, uint8 bottom);

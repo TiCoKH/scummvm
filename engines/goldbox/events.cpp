@@ -20,9 +20,11 @@
  */
 
 #include "common/config-manager.h"
+#include "common/debug.h"
 #include "graphics/cursorman.h"
 #include "graphics/screen.h"
 #include "goldbox/events.h"
+#include "goldbox/detection.h"
 #include "goldbox/gfx/surface.h"
 #include "goldbox/engine.h"
 
@@ -198,20 +200,20 @@ void Events::processEvent(Common::Event &ev) {
 		if (!_mouseEnabled)
 			break;
 		SHOW_CURSOR
-		msgMouseDown(MouseDownMessage(ev.type, ev.mouse));
+		routeMouse(MouseDownMessage(ev.type, ev.mouse), "down");
 		break;
 	case Common::EVENT_LBUTTONUP:
 	case Common::EVENT_RBUTTONUP:
 		if (!_mouseEnabled)
 			break;
 		SHOW_CURSOR
-		msgMouseUp(MouseUpMessage(ev.type, ev.mouse));
+		routeMouse(MouseUpMessage(ev.type, ev.mouse), "up");
 		break;
 	case Common::EVENT_MOUSEMOVE:
 		if (!_mouseEnabled)
 			break;
 		SHOW_CURSOR
-		msgMouseMove(MouseMoveMessage(ev.type, ev.mouse));
+		routeMouse(MouseMoveMessage(ev.type, ev.mouse), nullptr);
 		break;
 	default:
 		break;
@@ -347,6 +349,61 @@ bool Events::pumpModalInputFrame() {
 
 	g_system->delayMillis(10);
 	return true;
+}
+
+void Events::addMouseOwner(UIElement *owner) {
+	debugC(2, kDebugInput, "Mouse owner added: %s", owner->getName().c_str());
+	removeMouseOwner(owner);
+	MouseOwner entry;
+	entry._owner = owner;
+	entry._view = focusedView();
+	_mouseOwners.push_back(entry);
+}
+
+void Events::removeMouseOwner(UIElement *owner) {
+	for (uint i = 0; i < _mouseOwners.size(); ++i) {
+		if (_mouseOwners[i]._owner == owner) {
+			debugC(2, kDebugInput, "Mouse owner removed: %s", owner->getName().c_str());
+			_mouseOwners.remove_at(i);
+			return;
+		}
+	}
+}
+
+UIElement *Events::mouseTarget() const {
+	UIElement *view = focusedView();
+	for (int i = (int)_mouseOwners.size() - 1; i >= 0; --i) {
+		if (_mouseOwners[i]._view == view)
+			return _mouseOwners[i]._owner;
+		for (UIElement *e = _mouseOwners[i]._owner; e; e = e->getParent()) {
+			if (e == view)
+				return _mouseOwners[i]._owner;
+		}
+	}
+	return view;
+}
+
+template<class T>
+bool Events::routeMouse(const T &msg, const char *kind) {
+	UIElement *view = focusedView();
+	bool viewTried = false;
+	UIElement *e = mouseTarget();
+	while (e && e != this) {
+		if (e == view)
+			viewTried = true;
+		const bool handled = e->send(msg);
+		if (kind)
+			debugC(1, kDebugInput, "Mouse %s (%d,%d): %s by %s", kind,
+				msg._pos.x, msg._pos.y, handled ? "handled" : "not handled",
+				e->getName().c_str());
+		if (handled)
+			return true;
+		// A menu its dialog drives unparented falls through to the view.
+		e = e->getParent();
+		if (!e && !viewTried)
+			e = view;
+	}
+	return false;
 }
 
 void Events::setCursor(int cursorNum) {

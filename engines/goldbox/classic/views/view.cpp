@@ -28,33 +28,6 @@ namespace Goldbox {
 namespace Classic {
 namespace Views {
 
-void View::checkFocusedControl(const Common::Point &mousePos) {
-	if (_focusedElement) {
-		if (!_focusedElement->getBounds().contains(mousePos)) {
-			_focusedElement->send(UnfocusMessage());
-			_focusedElement = nullptr;
-		}
-
-	} else {
-		for (UIElement *child : _children) {
-			if (child->getBounds().contains(mousePos)) {
-				_focusedElement = child;
-				child->send(FocusMessage());
-				break;
-			}
-		}
-	}
-}
-
-UIElement *View::getElementAtPos(const Common::Point &pos) const {
-	for (UIElement *child : _children) {
-		if (child->getBounds().contains(pos))
-			return child;
-	}
-
-	return nullptr;
-}
-
 void View::drawFrame(const Common::Rect &r, uint32 bgColor, uint32 tpColorIndex) {
 	// r is the outer rect (corners at r.left/r.top/r.right/r.bottom).
 	// Frame style: tile-cache IDs from the symbols block with t_offs=0.
@@ -120,41 +93,31 @@ void View::attachDialog(Dialogs::Dialog *dialog) {
 }
 
 void View::detachDialog(Dialogs::Dialog *dialog) {
-	if (_focusedElement == dialog)
-		_focusedElement = nullptr;
 	setDialogParent(dialog, nullptr);
 }
 
 bool View::msgFocus(const FocusMessage &msg) {
-	_focusedElement = nullptr;
-	// Views that show another kind of screen switch after this. Child
-	// dialogs also get focus when the mouse moves over them; they keep the
-	// palette of the screen they are on.
+	// Views that show another kind of screen switch after this; child
+	// dialogs keep the palette of the screen they are on.
 	if (!_parent || _parent == g_events)
 		::Goldbox::g_engine->getGfx().setPaletteMode(::Goldbox::Gfx::GfxBackend::kPaletteNormal);
 	return UIElement::msgFocus(msg);
 }
 
 bool View::msgUnfocus(const UnfocusMessage &msg) {
-	if (_focusedElement)
-		_focusedElement->send(UnfocusMessage());
-
 	return UIElement::msgUnfocus(msg);
 }
 
 bool View::msgMouseMove(const MouseMoveMessage &msg) {
-	checkFocusedControl(msg._pos);
-	return true;
+	return false;
 }
 
 bool View::msgMouseDown(const MouseDownMessage &msg) {
-	UIElement *child = getElementAtPos(msg._pos);
-	return child ? child->send(msg) : false;
+	return false;
 }
 
 bool View::msgMouseUp(const MouseUpMessage &msg) {
-	UIElement *child = getElementAtPos(msg._pos);
-	return child ? child->send(msg) : false;
+	return false;
 }
 
 } // namespace Views
