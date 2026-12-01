@@ -156,6 +156,8 @@ private:
 	void syncDialogs();
 
 	// --- Mode-specific input ---
+	/** Whether the map menu (MapMainMenu) gets the mouse. */
+	bool mapMenuOwnsMouse() const;
 	bool handleDungeonKeypress(const KeypressMessage &msg);
 	/** Wilderness arrow: set the compass facing and queue a travel step. */
 	void travelWilderness(char key);
@@ -189,8 +191,13 @@ public:
 	bool msgFocus(const FocusMessage &msg) override;
 	bool msgUnfocus(const UnfocusMessage &msg) override;
 	bool msgKeypress(const KeypressMessage &msg) override;
-	/** A click its menus leave unhandled: a party row (PARTY_iterator). */
+	/**
+	 * A click its menus leave unhandled: a party row (PARTY_iterator), else
+	 * on the map menu a band around the view (MOUSE_toNumPadKeyPress).
+	 */
 	bool msgMouseUp(const MouseUpMessage &msg) override;
+	/** On the map menu, the arrow of the band under the pointer. */
+	bool msgMouseMove(const MouseMoveMessage &msg) override;
 	void draw() override;
 	bool tick() override;
 	void onEnter(GameState state) override;
