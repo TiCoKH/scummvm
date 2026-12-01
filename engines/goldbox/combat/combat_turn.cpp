@@ -471,7 +471,8 @@ void resolveAttackSequence(Data::PlayerCharacter *attacker,
         if (Data::Effects::CharacterEffects *fx = attacker->getEffects()) {
             uint8 blurId = Data::Rules::getBlurEffectId();
             if (blurId != Data::Rules::EFFECT_ID_NONE)
-                fx->eraseEffectById(blurId);
+                while (fx->hasEffect(blurId))
+                    fx->eraseEffectById(blurId);
         }
 
         adnd->curPrimaryRoll.attacks   = 0;
@@ -687,7 +688,8 @@ bool rollToHit(Data::PlayerCharacter *attacker,
     if (Data::Effects::CharacterEffects *fx = attacker->getEffects()) {
         uint8 blurId = Data::Rules::getBlurEffectId();
         if (blurId != Data::Rules::EFFECT_ID_NONE)
-            fx->eraseEffectById(blurId);
+            while (fx->hasEffect(blurId))
+                fx->eraseEffectById(blurId);
     }
 
     globals.attackRoll = (uint8)VmInterface::rollDice(1, 20);

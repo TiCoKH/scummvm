@@ -310,7 +310,8 @@ SpellCastResult SpellCastingService::castSpell(SpellContext &context,
                 context.caster->getEffects()) {
             const uint8 blurId = Goldbox::Data::Rules::getBlurEffectId();
             if (blurId != Goldbox::Data::Rules::EFFECT_ID_NONE)
-                fx->eraseEffectById(blurId);
+                while (fx->hasEffect(blurId))
+                    fx->eraseEffectById(blurId);
         }
     }
 
