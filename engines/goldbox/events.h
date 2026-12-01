@@ -374,6 +374,8 @@ private:
 	 * have the first.
 	 */
 	UIElement *mouseTarget() const;
+	/** Index of the newest owner of the view below index end, -1 for none. */
+	int ownerIndexBelow(int end, const UIElement *view) const;
 
 	/** Send a mouse message to the target, bubbling up its parents. */
 	template<class T>

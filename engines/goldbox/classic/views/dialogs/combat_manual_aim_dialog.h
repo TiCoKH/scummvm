@@ -56,6 +56,11 @@ public:
     void deactivate() override;
     void draw() override;
     bool msgKeypress(const KeypressMessage &msg) override;
+    /**
+     * COMBAT_manualAim: a click off the menu words on a band around the
+     * map moves the cursor that way (MOUSE_clickToWayKey).
+     */
+    bool msgMouseUp(const MouseUpMessage &msg) override;
 
 private:
     CombatAimListener *_listener;

@@ -20,6 +20,7 @@
  */
 
 #include "goldbox/classic/views/combat_view.h"
+#include "goldbox/classic/views/mouse_zones.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/classic/views/dialogs/combat_move_dialog.h"
 #include "goldbox/classic/views/dialogs/combat_attack_dialog.h"
@@ -332,6 +333,13 @@ bool CombatView::msgKeypress(const KeypressMessage &msg) {
 
     _needsFullRedraw = true;
     redraw();
+    return true;
+}
+
+bool CombatView::msgMouseMove(const MouseMoveMessage &msg) {
+    if (!g_events->mouseOwner())
+        return false;
+    g_events->setCursor(MouseZones::pointerCombat(MouseZones::cellAt(msg._pos)));
     return true;
 }
 

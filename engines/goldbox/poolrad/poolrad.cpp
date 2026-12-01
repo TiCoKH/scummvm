@@ -256,17 +256,7 @@ const Gfx::PointerSet *PoolradEngine::mousePointers() const {
 }
 
 void PoolradEngine::loadWildernessAtlas() {
-	// The overworld tables live in the game program.
-	static const char *const kPrograms[] = { "START.EXE", "data/program" };
-	for (uint i = 0; i < ARRAYSIZE(kPrograms); ++i) {
-		Common::File program;
-		if (!program.open(Common::Path(kPrograms[i])))
-			continue;
-		if (_wildernessAtlas.load(program,
-				Data::legacyRecordLayout().bigEndian))
-			return;
-	}
-	warning("PoolradEngine: no overworld map, the wilderness stays empty");
+	_wildernessAtlas.load();
 }
 
 void PoolradEngine::loadEnglishScripts() {

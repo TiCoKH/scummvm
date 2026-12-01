@@ -137,6 +137,7 @@ MODULE_OBJS = \
 	classic/ecl/classic_engine_host.o \
 	poolrad/data/poolrad_character.o \
 	poolrad/data/poolrad_mouse_pointers.o \
+	poolrad/data/poolrad_wilderness_map.o \
 	poolrad/data/poolrad_tile_props.o \
 	poolrad/data/poolrad_rules_provider.o \
 	poolrad/data/legacy_save_utils.o \

@@ -23,10 +23,7 @@
 #define GOLDBOX_POOLRAD_WILDERNESS_ATLAS_H
 
 #include "common/scummsys.h"
-
-namespace Common {
-class SeekableReadStream;
-}
+#include "goldbox/poolrad/data/poolrad_wilderness_map.h"
 
 namespace Goldbox {
 namespace Poolrad {
@@ -37,27 +34,19 @@ namespace Poolrad {
  * region columns (0/13/26), plus nine special squares that show another icon
  * while their quest condition holds.
  *
- * The tables live in the game program (START.EXE, the Amiga "program"). Their
- * offsets differ between releases, so load() finds them by their layout: the
- * map is directly followed by the three region columns, and the special
- * squares are nine (x, y, icon) words on the map that differ from the map's
- * own icon.
+ * The tables are kept in poolrad/data/poolrad_wilderness_map.cpp.
  */
 class WildernessAtlas {
 public:
-	static const int kCols = 44;
-	static const int kRows = 36;
-	static const int kRegions = 3;
-	static const int kSpecialCount = 9;
+	static const int kCols = kWildernessCols;
+	static const int kRows = kWildernessRows;
+	static const int kRegions = kWildernessRegions;
+	static const int kSpecialCount = kWildernessSpecialCount;
 
 	WildernessAtlas();
 
-	/**
-	 * Read the tables from the game program. @p bigEndian selects the word
-	 * order of the special squares (Amiga). Returns false, and stays empty,
-	 * when the map is not found.
-	 */
-	bool load(Common::SeekableReadStream &program, bool bigEndian);
+	/** Take the overworld tables (BuildWildernessMap). */
+	void load();
 	void clear();
 
 	bool isLoaded() const { return _loaded; }
@@ -76,14 +65,7 @@ public:
 	int specialAt(int atlasX, int atlasY, uint16 &icon) const;
 
 private:
-	struct Special {
-		uint8 col;
-		uint8 row;
-		uint16 icon;
-	};
-
-	bool findMap(const byte *data, uint32 size);
-	bool findSpecials(const byte *data, uint32 size, bool bigEndian);
+	typedef WildernessSpecial Special;
 
 	bool _loaded;
 	bool _hasSpecials;
