@@ -50,6 +50,12 @@ public:
     HorizontalInput(const Common::String &name, const HorizontalInputConfig &config);
 
     bool msgKeypress(const KeypressMessage &msg) override;
+    /**
+     * PromptLine_TextInput is an Intuition string gadget with no game mouse
+     * logic: clicks neither end nor cancel the input, nor reach other dialogs.
+     */
+    bool msgMouseDown(const MouseDownMessage &msg) override;
+    bool msgMouseUp(const MouseUpMessage &msg) override;
     void draw() override;
     void clear();
 

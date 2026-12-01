@@ -41,6 +41,12 @@ public:
     ~SetPortrait() override;
 
     bool msgKeypress(const KeypressMessage &msg) override;
+    /**
+     * Clicks go to the menu the same way keys do, also while it is closed
+     * after a choice (the dialog keeps using it).
+     */
+    bool msgMouseDown(const MouseDownMessage &msg) override;
+    bool msgMouseUp(const MouseUpMessage &msg) override;
     void draw() override;
     void handleMenuResult(const MenuResultMessage &result) override;
     void clear();
