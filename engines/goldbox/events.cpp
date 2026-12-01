@@ -195,15 +195,21 @@ void Events::processEvent(Common::Event &ev) {
 		break;
 	case Common::EVENT_LBUTTONDOWN:
 	case Common::EVENT_RBUTTONDOWN:
+		if (!_mouseEnabled)
+			break;
 		SHOW_CURSOR
 		msgMouseDown(MouseDownMessage(ev.type, ev.mouse));
 		break;
 	case Common::EVENT_LBUTTONUP:
 	case Common::EVENT_RBUTTONUP:
+		if (!_mouseEnabled)
+			break;
 		SHOW_CURSOR
 		msgMouseUp(MouseUpMessage(ev.type, ev.mouse));
 		break;
 	case Common::EVENT_MOUSEMOVE:
+		if (!_mouseEnabled)
+			break;
 		SHOW_CURSOR
 		msgMouseMove(MouseMoveMessage(ev.type, ev.mouse));
 		break;
@@ -344,12 +350,16 @@ bool Events::pumpModalInputFrame() {
 }
 
 void Events::setCursor(int cursorNum) {
+	if (cursorNum < 0 || cursorNum >= (int)_cursors.size())
+		return;
 	_cursorNum = cursorNum;
 	const Cursor &curs = _cursors[cursorNum];
 
+	const bool masked = curs._mask.w != 0;
 	CursorMan.replaceCursor(curs._image.getPixels(),
 		curs._image.w, curs._image.h, curs._hotspotX, curs._hotspotY,
-		(uint32)-1, nullptr, (const byte *)curs._mask.getPixels()
+		masked ? (uint32)-1 : curs._keyColor, nullptr,
+		masked ? (const byte *)curs._mask.getPixels() : nullptr
 	);
 }
 

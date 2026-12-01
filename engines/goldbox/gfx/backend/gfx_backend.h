@@ -109,6 +109,18 @@ public:
 	/** Load platform artwork that isn't in the DAX files. */
 	virtual void loadArtwork() {}
 
+	/** Whether the original version of this platform has a mouse. */
+	virtual bool hasMouse() const { return false; }
+
+	/**
+	 * Screen palette indices for the mouse pointer's colors 1-3, given as
+	 * Amiga 0RGB values.
+	 * @return false if the platform can't show the game's pointers
+	 */
+	virtual bool pointerColors(const uint16 rgb[3], uint8 indices[3]) const {
+		return false;
+	}
+
 	/** Glyph of the game font for a character of a game string, 0xFF for none. */
 	virtual uint8 mapChar(uint8 chr) const = 0;
 

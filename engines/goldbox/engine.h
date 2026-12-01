@@ -58,7 +58,7 @@ namespace Runtime { class TreasurePool; }
 namespace Data { namespace Effects { class EffectHandlerBase; } }
 namespace Spells { class SpellCastingService; }
 namespace Combat { struct CombatContext; }
-namespace Gfx { class GfxBackend; class IconManager; }
+namespace Gfx { class GfxBackend; class IconManager; struct PointerSet; }
 struct RuntimeMapSnapshot;
 class AmigaMusic;
 class AmigaSfx;
@@ -111,6 +111,11 @@ protected:
 	}
 	virtual bool initializeRuntimeSystems() {
 		return true;
+	}
+
+	/** The game's mouse pointers, nullptr if it has none. */
+	virtual const Gfx::PointerSet *mousePointers() const {
+		return nullptr;
 	}
 
 	/**
@@ -468,6 +473,12 @@ public:
 	 */
 	void initFixedTileCacheSlots(uint8 symbolsBlockId = 202,
 			uint8 slot0BlockId = 203, uint16 lastSymbolId = 286);
+
+	/**
+	 * Build the cursors from the game's mouse pointers in the platform's
+	 * colors and show the default one.
+	 */
+	void initMouseCursors();
 
 	/**
 	 * Uses a serializer to allow implementing savegame
