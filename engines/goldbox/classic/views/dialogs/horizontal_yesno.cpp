@@ -57,6 +57,11 @@ void HorizontalYesNo::activate() {
     _redraw = true;
 }
 
+void HorizontalYesNo::deactivate() {
+    Dialog::deactivate();
+    _hotspots.cancel();
+}
+
 bool HorizontalYesNo::msgKeypress(const KeypressMessage &msg) {
     char asciiValue = msg.ascii;
     KeyCode keyCode = msg.keycode;
@@ -140,10 +145,11 @@ void HorizontalYesNo::drawText() {
     if (HorizontalMenu::isPc98()) {
         _menuItems.assignPc98Keys();
         HorizontalMenu::drawPc98Line(s, _promptTxt, _promptColor, _menuItems,
-            _selectColor, _textColor);
+            _selectColor, _textColor, &_hotspots);
         _redraw = false;
         return;
     }
+    _hotspots.clear();
     // Show the prompt text; caller should include any punctuation like '?' if desired
 	s.writeStringC(0, 0, _promptColor, _promptTxt);
     s.setTextPos(_promptTxt.size(), 0);
@@ -151,8 +157,9 @@ void HorizontalYesNo::drawText() {
     for (uint i = 0; i < _menuItems.items.size(); i++) {
         const MenuItem &item = _menuItems.items[i];
         s.writeChar(' ');
-        if (i == (uint)_menuItems.currentSelection
-                && HorizontalMenu::inverseHighlight()) {
+        const int wordLeft = s.getTextX();
+        if ((int)i == _hotspots.pressed() || (i == (uint)_menuItems.currentSelection
+                && HorizontalMenu::inverseHighlight())) {
             s.writeStringInverse(HorizontalMenu::optionText(item), _selectColor);
         } else if (i == (uint)_menuItems.currentSelection) {
             s.writeCharC(item.shortcut, _selectColor);
@@ -166,8 +173,49 @@ void HorizontalYesNo::drawText() {
                 s.writeCharC(item.shortcut, _selectColor);
             }
         }
+        _hotspots.add(Common::Rect(wordLeft * FONT_W, 0, s.getTextX() * FONT_W, FONT_H),
+            MouseHotspots::keyForChar(i == 0 ? 'Y' : 'N'));
     }
     _redraw = false;
+}
+
+bool HorizontalYesNo::msgMouseDown(const MouseDownMessage &msg) {
+    if (!_isActive)
+        return false;
+    if (msg._button == MouseMessage::MB_LEFT) {
+        const Common::Point pos(msg._pos.x - _bounds.left, msg._pos.y - _bounds.top);
+        if (_hotspots.press(pos)) {
+            _redraw = true;
+            drawText();
+        }
+    }
+    return true;
+}
+
+bool HorizontalYesNo::msgMouseUp(const MouseUpMessage &msg) {
+    if (!_isActive)
+        return false;
+    if (msg._button != MouseMessage::MB_LEFT)
+        return true;
+
+    const bool wasPressed = _hotspots.pressed() != -1;
+    const Common::Point pos(msg._pos.x - _bounds.left, msg._pos.y - _bounds.top);
+    Common::KeyState key;
+    const bool onWord = _hotspots.release(pos, key);
+    if (wasPressed) {
+        _redraw = true;
+        drawText();
+    }
+    if (onWord) {
+        // The PC-98 prompt answers f.1 (yes) and f.10 (no) only.
+        if (HorizontalMenu::isPc98()) {
+            const bool yes = !_menuItems.items.empty() &&
+                HorizontalMenu::pc98KeyState(_menuItems.items[0].pc98Key) == key;
+            key = HorizontalMenu::pc98KeyState(yes ? 'A' : 'J');
+        }
+        g_events->queueKey(key);
+    }
+    return true;
 }
 
 } // namespace Dialogs
