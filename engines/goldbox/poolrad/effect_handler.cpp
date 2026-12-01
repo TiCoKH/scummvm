@@ -35,6 +35,7 @@
 #include "goldbox/combat/combat_context.h"
 #include "goldbox/combat/combat_params.h"
 #include "goldbox/combat/combat_session.h"
+#include "goldbox/combat/combat_turn.h"
 #include "goldbox/data/effects/character_effects.h"
 #include "goldbox/data/effects/effect_runtime.h"
 #include "goldbox/data/effects/effect_system.h"
@@ -245,7 +246,8 @@ static uint8 calcDistance(PlayerCharacter &from, PlayerCharacter &to) {
     Combat::CombatContext *ctx = combatContext();
     if (!ctx)
         return 0xFF;
-    return ctx->getTargetRange(&from, &to) >> 1;
+    // getTargetRange already halves the doubled path distance.
+    return ctx->getTargetRange(&from, &to);
 }
 
 // Every creature in play (GDVars.creatureList): the combat roster during
@@ -403,7 +405,8 @@ static void avoidRanged(const EffectCall &c, uint8 percent) {
     say(c, &c.character, VmInterface::getString("effects.avoids2"));
     c.combat->damage = 0;
     c.combat->attackRoll = 0xFF;
-    --c.combat->hitsMade[0];
+    // gHitsRound[0] aliases hitsMade[1], the primary-attack hits.
+    --c.combat->hitsMade[1];
 }
 
 static bool nameIn(const Common::String &name, const char *const *list,
@@ -1137,30 +1140,36 @@ static void handleCamouflage(const EffectCall &c) {
         c.character.addEffect(E_INVISIBLE, 1, 12, false);
 }
 
-// CbtActs attack helper: run a temporary attack profile through the real
-// attack resolver, then restore the creature's own profile.
+// CbtActs.CombatAttack with a temporary attack profile: only `slot` attacks,
+// with its dice replaced and its damage modifier kept. The dice are restored
+// afterwards; the creature's actions end, so no attacks are left.
 static bool executeTemporaryAttack(PlayerCharacter &attacker,
-        PlayerCharacter *target, uint8 attacks, uint8 diceNum,
-        uint8 diceSides) {
+        PlayerCharacter *target, uint8 slot, uint8 attacks, uint8 diceNum,
+        uint8 diceSides, bool fromBehind) {
     Combat::CombatSession *session = Combat::g_combatSession;
     if (!target || !session || !attacker.combatState)
         return false;
 
     Goldbox::Data::ADnDCharacter &adnd = asAdnd(attacker);
-    Goldbox::Data::CombatRoll saved = adnd.getCurRoll(1);
-    const uint8 savedAttackId = attacker.combatState->attackId;
+    const Goldbox::Data::CombatRoll saved1 = adnd.getCurRoll(1);
+    const Goldbox::Data::CombatRoll saved2 = adnd.getCurRoll(2);
 
-    Goldbox::Data::CombatRoll &roll = adnd.getCurRoll(1);
+    adnd.getCurRoll(1).attacks = 0;
+    adnd.getCurRoll(2).attacks = 0;
+    Goldbox::Data::CombatRoll &roll = adnd.getCurRoll(slot);
     roll.attacks = attacks;
     roll.action.roll.diceNum = diceNum;
     roll.action.roll.diceSides = diceSides;
-    roll.action.modifier = 0;
-    attacker.combatState->attackId = 1;
+    attacker.combatState->attackId = slot;
 
-    session->executeAttackOnTarget(&attacker, target, true);
+    bool done = false;
+    Combat::resolveAttack(&attacker, target, fromBehind, nullptr, &done,
+        session->attackDelegate());
 
-    adnd.getCurRoll(1) = saved;
-    attacker.combatState->attackId = savedAttackId;
+    adnd.getCurRoll(1) = saved1;
+    adnd.getCurRoll(2) = saved2;
+    adnd.getCurRoll(1).attacks = 0;
+    adnd.getCurRoll(2).attacks = 0;
     return true;
 }
 
@@ -1172,7 +1181,8 @@ static void handleRearClawRake(const EffectCall &c) {
     if (!target || !target->enabled)
         return;
     say(c, &c.character, VmInterface::getString("effects.rakes"));
-    executeTemporaryAttack(c.character, target, 2, 2, 4);
+    // Two 2d4 secondary attacks (attackPhase 2, curAttacks 0).
+    executeTemporaryAttack(c.character, target, 2, 2, 2, 4, false);
     c.character.resetCombatAction();
 }
 
@@ -1190,7 +1200,8 @@ static void handleBiteHold(const EffectCall &c) {
         return;
     }
 
-    executeTemporaryAttack(c.character, victim, 1, 3, 4);
+    // One 3d4 primary bite, as from behind.
+    executeTemporaryAttack(c.character, victim, 1, 1, 3, 4, true);
     c.character.resetCombatAction();
     if (!victim->enabled)
         removeEffect(c, c.character, E_POOLRAD_BITE_HOLD, &c.effect);
@@ -1362,11 +1373,13 @@ static void handlePetrifyGaze(const EffectCall &c) {
 // Effect 84: Charm Person by gaze (save vs. spell at -2), no action used.
 static void handleCharmGaze(const EffectCall &c) {
     PlayerCharacter *target = combatTarget(c.character);
-    if (!target || !target->enabled ||
-            target->combatSide == c.character.combatSide)
+    if (!target)
         return;
     Combat::CombatContext *ctx = combatContext();
     if (ctx) {
+        // CbtActs.CanAttackTarget: the target's and gazer's veto effects.
+        if (!ctx->canEngageTarget(&c.character, target))
+            return;
         const TilePos from(ctx->table.getCharacterCol(&c.character),
             ctx->table.getCharacterRow(&c.character));
         const TilePos to(ctx->table.getCharacterCol(target),
@@ -1398,8 +1411,10 @@ static uint8 classToDrain(const Data::PoolradCharacter &ch, int32 &xp) {
     uint8 bestLevel = 0;
     for (uint8 j = 0; j < BASE_CLASS_NUM; ++j) {
         const uint8 level = ch.levels.levels[j];
+        // xp[level]: the XP floor of the level. xpForClassAtLevel(c, L)
+        // returns the XP needed for L + 1.
         const int32 xpTry = level > 1 ?
-            Goldbox::Data::Rules::xpForClassAtLevel(j, level) : 0;
+            Goldbox::Data::Rules::xpForClassAtLevel(j, level - 1) : 0;
         if (level >= bestLevel && (xpTry >= xp || xpTry == -1)) {
             xp = xpTry;
             best = j;
@@ -1500,15 +1515,26 @@ static void handleDragonBreath(const EffectCall &c) {
         const TilePos from(ctx->table.getCharacterCol(&c.character),
             ctx->table.getCharacterRow(&c.character));
         PlayerCharacter *target = combatTarget(c.character);
-        const TilePos to = target ?
-            TilePos(ctx->table.getCharacterCol(target),
-                ctx->table.getCharacterRow(target)) : from;
-        const uint8 damage = c.character.hitPoints.max;
-        (void)Goldbox::Spells::resolveAoEHitAtTile(*ctx, to, damage,
-            Goldbox::Data::Spells::SVS_BREATH, 19, nullptr);
-        ctx->globals.targetPos = to;
-        Goldbox::Spells::traceSpellPath(*ctx, from, 10, damage,
-            Goldbox::Data::Spells::SVS_BREATH, false, 19, nullptr);
+        if (target) {
+            // The bolt starts one step from the dragon toward the aim, a
+            // further step on each axis where that step is +1 (past its
+            // 2x2 icon), and runs 10 cells away from the dragon.
+            const int tx = ctx->table.getCharacterCol(target);
+            const int ty = ctx->table.getCharacterRow(target);
+            int ax = from.col + (tx > from.col ? 1 : (tx < from.col ? -1 : 0));
+            int ay = from.row + (ty > from.row ? 1 : (ty < from.row ? -1 : 0));
+            if (ax == from.col + 1)
+                ++ax;
+            if (ay == from.row + 1)
+                ++ay;
+            const TilePos to(static_cast<uint8>(ax), static_cast<uint8>(ay));
+            const uint8 damage = c.character.hitPoints.max;
+            (void)Goldbox::Spells::resolveAoEHitAtTile(*ctx, to, damage,
+                Goldbox::Data::Spells::SVS_BREATH, 19, nullptr);
+            ctx->globals.targetPos = to;
+            Goldbox::Spells::traceSpellPath(*ctx, from, 10, damage,
+                Goldbox::Data::Spells::SVS_BREATH, false, 19, nullptr);
+        }
     }
 
     // Remaining breath charges

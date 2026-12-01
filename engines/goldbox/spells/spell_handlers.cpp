@@ -794,10 +794,9 @@ SpellCastResult AnimateDeadHandler::execute(const SpellContext &context,
     if (!context.caster || !context.effectSystem)
         return SpellCastResult(CAST_ERROR);
 
-    Goldbox::Combat::CombatContext *ctx =
-        Goldbox::g_engine ? Goldbox::g_engine->getCombatContext() : nullptr;
-    if (!ctx)
-        return SpellCastResult(CAST_ERROR);
+    // GDVars.creatureList: the combat roster, or the party outside combat.
+    Goldbox::Combat::CombatContext *ctx = context.inCombat && Goldbox::g_engine
+        ? Goldbox::g_engine->getCombatContext() : nullptr;
 
     Goldbox::Data::Effects::EffectHostBridge *bridge =
         context.effectSystem->getHostBridge();
@@ -808,7 +807,7 @@ SpellCastResult AnimateDeadHandler::execute(const SpellContext &context,
 
     uint8 remaining = context.casterLevel;
     const Common::Array<Goldbox::Data::PlayerCharacter *> &roster =
-        ctx->params.roster;
+        ctx ? ctx->params.roster : context.allies;
 
     for (uint i = 0; i < roster.size() && remaining > 0; ++i) {
         Goldbox::Data::PlayerCharacter *ch = roster[i];

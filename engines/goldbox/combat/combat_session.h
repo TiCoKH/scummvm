@@ -573,6 +573,8 @@ public:
      *
      * Called by DIALOG_CombatAttack after the player confirms a target.
      */
+    CombatViewDelegate *attackDelegate() const { return _attackDelegate; }
+
     bool executeAttackOnTarget(Data::PlayerCharacter *attacker,
                                Data::PlayerCharacter *target,
                                bool immediateAttack,
