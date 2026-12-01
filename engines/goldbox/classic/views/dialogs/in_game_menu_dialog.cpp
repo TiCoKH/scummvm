@@ -102,6 +102,7 @@ void InGameMenuDialog::activate() {
     cfg.singleItemMode = false;
 
     _horizontalMenu = new HorizontalMenu("InGameHMenu", cfg);
+    _horizontalMenu->setPartySelect(true);   // MapMainMenu
     _horizontalMenu->activate();
 }
 

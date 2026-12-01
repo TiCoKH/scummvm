@@ -57,6 +57,15 @@ public:
     void nextChar();
     void prevChar();
 
+    /**
+     * PARTY_iterator: select the member on the clicked row, pos in screen
+     * pixels. True if pos is on a member's row, even an excluded one.
+     */
+    bool selectAt(const Common::Point &pos);
+
+    /** Whether the running menu lets a click select a member. */
+    static bool clickAllowed();
+
 private:
     uint _xName, _xAC, _yStart;
     uint _selectedCharIndex;

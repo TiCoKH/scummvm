@@ -58,6 +58,7 @@ private:
     bool _suppressUnhandledKeys;
     bool _singleItemMode;
     bool _postUnmatchedKeys = false;
+    bool _partySelect = false;
     bool _redraw = true;
     /** The option words, as the Amiga version's gadgets. */
     MouseHotspots _hotspots;
@@ -71,6 +72,13 @@ public:
      * with selection 255 (used by ECL HORIZONTAL MENU only).
      */
     void setPostUnmatchedKeys(bool post) { _postUnmatchedKeys = post; }
+
+    /**
+     * Whether a click off the words may select a party member: the menus
+     * whose callers run PARTY_iterator after a click.
+     */
+    void setPartySelect(bool select) { _partySelect = select; }
+    bool partySelect() const { return _partySelect; }
 
     HorizontalMenu(const Common::String &name, const HorizontalMenuConfig &config);
 

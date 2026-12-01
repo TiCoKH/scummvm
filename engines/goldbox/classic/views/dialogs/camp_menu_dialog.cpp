@@ -180,6 +180,7 @@ void CampMenuDialog::activate() {
     cfg.singleItemMode = false;
 
     _horizontalMenu = new HorizontalMenu("CampHMenu", cfg);
+    _horizontalMenu->setPartySelect(true);   // CampMainMenu
     _horizontalMenu->activate();
 }
 
@@ -573,6 +574,8 @@ void CampMenuDialog::openSubMenu(CampStage stage, const Common::String &prompt,
     cfg.singleItemMode = false;
 
     _subMenu = new HorizontalMenu("CampSubMenu", cfg);
+    // DIALOG_Options (Alter) and CampOrderMenu
+    _subMenu->setPartySelect(stage == CAMP_ALTER || stage == CAMP_ORDER);
     _subMenu->activate();
     redraw();
 }

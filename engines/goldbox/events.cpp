@@ -403,7 +403,7 @@ bool Events::routeMouse(const T &msg, const char *kind) {
 	UIElement *view = focusedView();
 	bool viewTried = false;
 	UIElement *e = mouseTarget();
-	while (e && e != this) {
+	while (e) {
 		if (e == view)
 			viewTried = true;
 		const bool handled = e->send(msg);
@@ -413,10 +413,11 @@ bool Events::routeMouse(const T &msg, const char *kind) {
 				e->getName().c_str());
 		if (handled)
 			return true;
-		// A menu its dialog drives unparented falls through to the view.
 		e = e->getParent();
-		if (!e && !viewTried)
-			e = view;
+		// A menu driven by its dialog without a parent (or below the event
+		// manager itself) still ends at the view.
+		if (!e || e == this)
+			e = viewTried ? nullptr : view;
 	}
 	return false;
 }

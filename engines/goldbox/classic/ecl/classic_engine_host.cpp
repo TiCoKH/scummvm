@@ -2363,6 +2363,7 @@ VmResult ClassicEngineHost::beginHorizontalMenuAsync(uint16 resultAddr,
     _asyncHorizontalMenu = new Views::Dialogs::HorizontalMenu(
         "EclAsyncHorizontalMenu", cfg);
     _asyncHorizontalMenu->setPostUnmatchedKeys(!singleItemMode);
+    _asyncHorizontalMenu->setPartySelect(true);   // MenuHorizontalCS
     _asyncMenuSink->subView(_asyncHorizontalMenu);
     _asyncHorizontalMenu->activate();
     _asyncHorizontalMenu->redraw();

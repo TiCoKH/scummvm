@@ -591,6 +591,11 @@ public:
 	 */
 	void addMouseOwner(UIElement *owner);
 	void removeMouseOwner(UIElement *owner);
+	/** The owner that gets the next click, nullptr when it's the view. */
+	UIElement *mouseOwner() const {
+		UIElement *target = mouseTarget();
+		return target == focusedView() ? nullptr : target;
+	}
 
 	/**
 	 * Queue a key press, handled on the next poll like a typed key. Used

@@ -20,6 +20,7 @@
  */
 
 #include "goldbox/classic/views/dialogs/party_list.h"
+#include "goldbox/classic/views/dialogs/horizontal_menu.h"
 #include "goldbox/vm_interface.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "common/keyboard.h"
@@ -275,6 +276,31 @@ bool PartyList::handleKeypressDirect(const KeypressMessage &msg) {
     }
 
     return false;
+}
+
+bool PartyList::selectAt(const Common::Point &pos) {
+    if (!isActive() || !_party || _party->empty())
+        return false;
+
+    syncLayoutForGameState();
+    const int col = (pos.x - _bounds.left) / FONT_W;
+    const int row = (pos.y - _bounds.top) / FONT_H;
+    const int firstRow = (int)_yStart + 2;
+    if (col < (int)_xName || row < firstRow || row >= firstRow + (int)_party->size())
+        return false;
+
+    const uint index = (uint)(row - firstRow + 1);
+    if (isSelectableIndex(index) && index != _selectedCharIndex) {
+        _selectedCharIndex = index;
+        updateSelectedCharacter();
+        draw();
+    }
+    return true;
+}
+
+bool PartyList::clickAllowed() {
+    const HorizontalMenu *menu = dynamic_cast<const HorizontalMenu *>(g_events->mouseOwner());
+    return menu && menu->partySelect();
 }
 
 bool PartyList::msgKeypress(const KeypressMessage &msg) {

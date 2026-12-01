@@ -189,6 +189,8 @@ public:
 	bool msgFocus(const FocusMessage &msg) override;
 	bool msgUnfocus(const UnfocusMessage &msg) override;
 	bool msgKeypress(const KeypressMessage &msg) override;
+	/** A click its menus leave unhandled: a party row (PARTY_iterator). */
+	bool msgMouseUp(const MouseUpMessage &msg) override;
 	void draw() override;
 	bool tick() override;
 	void onEnter(GameState state) override;
