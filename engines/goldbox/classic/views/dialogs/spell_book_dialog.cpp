@@ -80,6 +80,7 @@ SpellBookDialog::SpellBookDialog(const Common::String &name)
     cfg.singleItemMode = false;
 
     _horizontalMenu = new HorizontalMenu(name + "HMenu", cfg);
+    _horizontalMenu->setPartySelect(true);   // CampMagicMenu
     _horizontalMenu->setParent(this);
     subView(_horizontalMenu);
     _horizontalMenu->deactivate();

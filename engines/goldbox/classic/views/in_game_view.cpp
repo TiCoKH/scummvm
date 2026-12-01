@@ -577,6 +577,15 @@ bool InGameView::msgKeypress(const KeypressMessage &msg) {
 	return false;
 }
 
+bool InGameView::msgMouseUp(const MouseUpMessage &msg) {
+	if (msg._button == MouseMessage::MB_LEFT && _showPartyPanel && _partyList
+			&& Dialogs::PartyList::clickAllowed() && _partyList->selectAt(msg._pos)) {
+		redraw();
+		return true;
+	}
+	return false;
+}
+
 bool InGameView::handleDungeonKeypress(const KeypressMessage &msg) {
 	char key;
 	switch (msg.keycode) {

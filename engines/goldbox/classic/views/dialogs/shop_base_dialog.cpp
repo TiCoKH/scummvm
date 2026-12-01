@@ -263,6 +263,8 @@ void ShopBaseDialog::recreateHorizontalMenu() {
     cfg.singleItemMode = false;
 
     _horizontalMenu = new HorizontalMenu("ShopHMenu", cfg);
+    // ShopMainMenu, TempleMainMenu, LootMenu
+    _horizontalMenu->setPartySelect(true);
     _horizontalMenu->activate();
 }
 

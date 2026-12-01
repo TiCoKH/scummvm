@@ -288,6 +288,17 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
     return true;
 }
 
+bool MainmenuView::msgMouseUp(const MouseUpMessage &msg) {
+    // Only while the main menu itself waits (no load/save or other dialog).
+    if (msg._button != MouseMessage::MB_LEFT || g_events->mouseOwner()
+            || !_partyList || !_partyList->selectAt(msg._pos))
+        return false;
+    _party = Goldbox::VmInterface::getParty();
+    updateMenuState();
+    redraw();
+    return true;
+}
+
 void MainmenuView::handleMenuResult(const MenuResultMessage &result) {
     if (_state == MM_STATE_TRAIN_CONFIRM || _state == MM_STATE_TRAIN_LEARN) {
         handleTrainingResult(result);
