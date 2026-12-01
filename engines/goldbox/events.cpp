@@ -177,7 +177,10 @@ void Events::postEclStateMessage(EclVmMessage::StateTag stateTag,
 void Events::processEvent(Common::Event &ev) {
 	switch (ev.type) {
 	case Common::EVENT_KEYDOWN:
-		if (_cursorVisible) {
+		// A key queued for a click keeps the pointer shown.
+		if (_queuedKeys > 0) {
+			--_queuedKeys;
+		} else if (_cursorVisible) {
 			CursorMan.showMouse(false);
 			_cursorVisible = false;
 		}
@@ -368,6 +371,18 @@ void Events::removeMouseOwner(UIElement *owner) {
 			return;
 		}
 	}
+}
+
+void Events::queueKey(const Common::KeyState &key) {
+	Common::Event ev;
+	ev.type = Common::EVENT_KEYDOWN;
+	ev.kbd = key;
+	g_system->getEventManager()->pushEvent(ev);
+	ev.type = Common::EVENT_KEYUP;
+	g_system->getEventManager()->pushEvent(ev);
+	++_queuedKeys;
+	debugC(1, kDebugInput, "Mouse queued key %d '%c'", (int)key.keycode,
+		key.ascii >= 32 && key.ascii < 127 ? (char)key.ascii : '?');
 }
 
 UIElement *Events::mouseTarget() const {

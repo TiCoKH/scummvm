@@ -24,6 +24,7 @@
 
 #include "goldbox/gfx/surface.h"
 #include "goldbox/classic/views/dialogs/dialog.h"
+#include "goldbox/classic/views/mouse_hotspots.h"
 #include "goldbox/core/menu_item.h"
 
 namespace Goldbox {
@@ -54,6 +55,8 @@ protected:
     // Internal YES/NO menu items; index 0 => YES, index 1 => NO
     Goldbox::MenuItemList _menuItems;
     bool _redraw = true;
+    /** The Yes and No words. */
+    MouseHotspots _hotspots;
 
     void drawText();
 
@@ -61,7 +64,14 @@ public:
     HorizontalYesNo(const Common::String &name, const HorizontalYesNoConfig &config);
 
     void activate() override;
+    void deactivate() override;
     bool msgKeypress(const KeypressMessage &msg) override;
+    /**
+     * DIALOG_InputYesNo: a click on Yes or No types its key; other clicks
+     * and the right button are ignored, as the original loops on them.
+     */
+    bool msgMouseDown(const MouseDownMessage &msg) override;
+    bool msgMouseUp(const MouseUpMessage &msg) override;
     void draw() override;
     void clear();
     void setRedraw() { _redraw = true; }

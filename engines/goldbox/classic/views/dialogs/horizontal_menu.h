@@ -23,6 +23,7 @@
 #define GOLDBOX_CLASSIC_VIEWS_DIALOGS_HORIZONTAL_MENU_H
 
 #include "goldbox/classic/views/dialogs/dialog.h"
+#include "goldbox/classic/views/mouse_hotspots.h"
 #include "goldbox/core/menu_item.h"
 
 namespace Goldbox {
@@ -58,6 +59,8 @@ private:
     bool _singleItemMode;
     bool _postUnmatchedKeys = false;
     bool _redraw = true;
+    /** The option words, as the Amiga version's gadgets. */
+    MouseHotspots _hotspots;
 
     void drawText();
     static Common::KeyCode keypadToNavigation(Common::KeyCode keyCode);
@@ -93,8 +96,18 @@ public:
      * keyColor and its word in textColor.
      */
     static void drawPc98Line(Surface &s, const Common::String &prompt, int promptColor,
-        const Goldbox::MenuItemList &items, int keyColor, int textColor);
+        const Goldbox::MenuItemList &items, int keyColor, int textColor,
+        MouseHotspots *hotspots = nullptr);
+    /** The function key of a PC-98 menu key letter (see pc98MenuKey()). */
+    static Common::KeyState pc98KeyState(char pc98Key);
     bool msgKeypress(const KeypressMessage &msg) override;
+    /**
+     * DIALOG_HorizontalMenu's gadgets: releasing the left button on the
+     * word it was pressed on types the word's hotkey; the right button
+     * (MENUUP) is Escape. Clicks elsewhere go on to the parent.
+     */
+    bool msgMouseDown(const MouseDownMessage &msg) override;
+    bool msgMouseUp(const MouseUpMessage &msg) override;
     void setRedraw() { _redraw = true; }
     void setBackgroundColor(int color) { _backgroundColor = color; }
     void draw() override;

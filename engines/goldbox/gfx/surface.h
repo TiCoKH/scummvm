@@ -163,6 +163,8 @@ public:
 	/** Draw a rune at a cell, see GfxBackend::drawRune(). */
 	void writeRune(int x, int y, int color, unsigned char glyph);
 	void setTextPos(int x, int y);
+	/** Text cursor column, after the last character written. */
+	int getTextX() const { return _textX; }
 	void setTextColor(int color);
 
 	/**
