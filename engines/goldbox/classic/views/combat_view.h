@@ -138,6 +138,11 @@ public:
     bool msgFocus(const FocusMessage &msg) override;
     bool msgUnfocus(const UnfocusMessage &msg) override;
     bool msgKeypress(const KeypressMessage &msg) override;
+    /**
+     * While a combat menu runs, the arrow of the band under the pointer
+     * (MOUSE_updatePointerBy8WayZone).
+     */
+    bool msgMouseMove(const MouseMoveMessage &msg) override;
     void draw() override;
     void onUpdate() override;
     void handleMenuResult(const MenuResultMessage &result) override;
