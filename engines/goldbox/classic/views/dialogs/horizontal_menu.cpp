@@ -60,6 +60,7 @@ void HorizontalMenu::activate() {
 
 void HorizontalMenu::deactivate() {
     Dialog::deactivate();
+    _hotspots.cancel();
     _redraw = false;
 }
 
@@ -94,7 +95,10 @@ char HorizontalMenu::pc98MenuKey(const KeypressMessage &msg) {
 }
 
 void HorizontalMenu::drawPc98Line(Surface &s, const String &prompt, int promptColor,
-        const Goldbox::MenuItemList &items, int keyColor, int textColor) {
+        const Goldbox::MenuItemList &items, int keyColor, int textColor,
+        MouseHotspots *hotspots) {
+    if (hotspots)
+        hotspots->clear();
     Graphics::Font *font = g_engine->_font;
     if (!font)
         return;
@@ -171,6 +175,7 @@ void HorizontalMenu::drawPc98Line(Surface &s, const String &prompt, int promptCo
     });
     for (const MenuItem *itemPtr : ordered) {
         const MenuItem &item = *itemPtr;
+        const int wordLeft = px;
         if (gfx.kanjiForAll() || gfx.halfWidthText()) {
             px += half;
             drawKanji(MenuItemList::pc98KeyLabel(item.pc98Key), keyColor, true);
@@ -184,6 +189,9 @@ void HorizontalMenu::drawPc98Line(Surface &s, const String &prompt, int promptCo
         if (g_engine->_strings.contains(key))
             text = g_engine->_strings.getVal(key);
         drawString(text, textColor);
+        // The key label and the word answer the option's function key.
+        if (hotspots && item.pc98Key)
+            hotspots->add(Common::Rect(wordLeft, 0, px, s.h), pc98KeyState(item.pc98Key));
     }
     s.addDirtyRect(Common::Rect(0, 0, s.w, s.h));
 }
@@ -210,10 +218,12 @@ void HorizontalMenu::drawText() {
     s.clearBox(0, 0, 39, 0, _backgroundColor);
     if (isPc98()) {
         _menuItems->assignPc98Keys();
-        drawPc98Line(s, _promptTxt, _promptColor, *_menuItems, _selectColor, _textColor);
+        drawPc98Line(s, _promptTxt, _promptColor, *_menuItems, _selectColor, _textColor,
+            &_hotspots);
         _redraw = false;
         return;
     }
+    _hotspots.clear();
     // A single option is the chosen one: inverse where the game shows it so.
     if (_singleItemMode && inverseHighlight())
         s.writeStringInverse(0, 0, _selectColor, _promptTxt);
@@ -223,8 +233,10 @@ void HorizontalMenu::drawText() {
 	s.setTextPos(_promptTxt.size(), 0);
     for (int i = 0; i < (int)_menuItems->items.size(); i++) {
         const MenuItem &item = _menuItems->items[i];
+        const int wordLeft = s.getTextX();
 
-        if (i == _menuItems->currentSelection && inverseHighlight()) {
+        // A pressed word shows inverse, as the gadgets' GADGHCOMP.
+        if (i == _hotspots.pressed() || (i == _menuItems->currentSelection && inverseHighlight())) {
             s.writeStringInverse(optionText(item), _selectColor);
         } else if (i == _menuItems->currentSelection) {
             if (item.shortcutFirst) {
@@ -243,9 +255,59 @@ void HorizontalMenu::drawText() {
                 s.writeCharC(item.shortcut, _selectColor);
             }
         }
+        _hotspots.add(Common::Rect(wordLeft * FONT_W, 0, s.getTextX() * FONT_W, FONT_H),
+            MouseHotspots::keyForChar(item.shortcut));
         s.writeChar(' ');
     }
     _redraw = false;
+}
+
+Common::KeyState HorizontalMenu::pc98KeyState(char pc98Key) {
+    if (pc98Key >= 'A' && pc98Key <= 'J')
+        return Common::KeyState((KeyCode)(Common::KEYCODE_F1 + (pc98Key - 'A')));
+    if (pc98Key >= 'K' && pc98Key <= 'T')
+        return Common::KeyState((KeyCode)(Common::KEYCODE_F1 + (pc98Key - 'K')), 0,
+            Common::KBD_SHIFT);
+    if (pc98Key == 'U')
+        return Common::KeyState(Common::KEYCODE_PAGEDOWN);
+    if (pc98Key == 'V')
+        return Common::KeyState(Common::KEYCODE_PAGEUP);
+    return Common::KeyState();
+}
+
+bool HorizontalMenu::msgMouseDown(const MouseDownMessage &msg) {
+    if (!_isActive || msg._button != MouseMessage::MB_LEFT)
+        return false;
+    const Common::Point pos(msg._pos.x - _bounds.left, msg._pos.y - _bounds.top);
+    if (!_hotspots.press(pos))
+        return false;
+    _redraw = true;
+    drawText();
+    return true;
+}
+
+bool HorizontalMenu::msgMouseUp(const MouseUpMessage &msg) {
+    if (!_isActive)
+        return false;
+    if (msg._button == MouseMessage::MB_RIGHT) {
+        g_events->queueKey(Common::KeyState(Common::KEYCODE_ESCAPE, Common::ASCII_ESCAPE));
+        return true;
+    }
+    if (msg._button != MouseMessage::MB_LEFT)
+        return false;
+
+    const bool wasPressed = _hotspots.pressed() != -1;
+    const Common::Point pos(msg._pos.x - _bounds.left, msg._pos.y - _bounds.top);
+    Common::KeyState key;
+    const bool onWord = _hotspots.release(pos, key);
+    if (wasPressed) {
+        _redraw = true;
+        drawText();
+    }
+    if (onWord)
+        g_events->queueKey(key);
+    // A press that left its word is cancelled; a click off the words goes on.
+    return wasPressed;
 }
 
 bool HorizontalMenu::msgKeypress(const KeypressMessage &msg) {

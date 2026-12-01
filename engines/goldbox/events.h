@@ -352,6 +352,8 @@ private:
 	Common::Stack<UIElement *> _views;
 	bool _cursorVisible = false;
 	bool _mouseEnabled = false;
+	/** Key presses queued by queueKey() and not yet processed. */
+	int _queuedKeys = 0;
 	int _cursorNum = -1;
 	Common::Array<MenuResultMessage> _pendingMenuResults;
 	Common::Array<EclVmMessage> _pendingEclVmMessages;
@@ -589,6 +591,12 @@ public:
 	 */
 	void addMouseOwner(UIElement *owner);
 	void removeMouseOwner(UIElement *owner);
+
+	/**
+	 * Queue a key press, handled on the next poll like a typed key. Used
+	 * for clicks, so a click and its key share one code path.
+	 */
+	void queueKey(const Common::KeyState &key);
 };
 
 extern Events *g_events;
