@@ -50,6 +50,7 @@ HorizontalMenu::HorizontalMenu(const String &name, const HorizontalMenuConfig &c
 
 	// Restrict drawing to bottom prompt row.
 	setBounds(Window(0, 24, 39, 24));
+	setMouseOwner(true);
 }
 
 void HorizontalMenu::activate() {

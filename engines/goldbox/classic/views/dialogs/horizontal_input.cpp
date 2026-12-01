@@ -40,6 +40,7 @@ HorizontalInput::HorizontalInput(const String &name, const HorizontalInputConfig
 
 	// Restrict drawing to bottom prompt row.
 	setBounds(Window(0, 24, 39, 24));
+	setMouseOwner(true);
 }
 
 bool HorizontalInput::msgKeypress(const KeypressMessage &msg) {

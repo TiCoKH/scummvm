@@ -35,6 +35,7 @@ const DebugChannelDef GoldboxMetaEngineDetection::debugFlagList[] = {
 	{ Goldbox::kDebugFilePath, "FilePath", "File path debug level" },
 	{ Goldbox::kDebugScan, "Scan", "Scan for unrecognised games" },
 	{ Goldbox::kDebugScript, "Script", "Enable debug script dump" },
+	{ Goldbox::kDebugInput, "Input", "Mouse input routing" },
 	DEBUG_CHANNEL_END
 };
 
