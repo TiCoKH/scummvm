@@ -44,6 +44,8 @@ public:
 	}
 	Graphics::Font *createFont(Data::DaxFileManager &dax) override;
 	void loadArtwork() override;
+	bool hasMouse() const override { return true; }
+	bool pointerColors(const uint16 rgb[3], uint8 indices[3]) const override;
 	uint8 mapChar(uint8 chr) const override;
 	void drawText(Graphics::ManagedSurface &dst, const Graphics::Font &font,
 		const Common::String &glyphs, int x, int y, int maxWidth,

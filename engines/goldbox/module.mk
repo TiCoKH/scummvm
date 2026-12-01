@@ -69,6 +69,7 @@ MODULE_OBJS = \
 	spells/spell_targeter.o \
 	spells/spell_generic_handler.o \
 	gfx/backend/amiga_borders.o \
+	gfx/backend/amiga_gfx_file.o \
 	gfx/backend/amiga_intro.o \
 	gfx/backend/amiga_gfx_backend.o \
 	gfx/backend/dos_gfx_backend.o \
@@ -76,6 +77,7 @@ MODULE_OBJS = \
 	gfx/backend/pc98_gfx_backend.o \
 	gfx/dax_font.o \
 	gfx/dax_tile.o \
+	gfx/mouse_pointer.o \
 	gfx/dax_renderer.o \
 	gfx/dax_anim_decoder.o \
 	gfx/first_person_renderer.o \
@@ -134,6 +136,7 @@ MODULE_OBJS = \
 	classic/console.o \
 	classic/ecl/classic_engine_host.o \
 	poolrad/data/poolrad_character.o \
+	poolrad/data/poolrad_mouse_pointers.o \
 	poolrad/data/poolrad_tile_props.o \
 	poolrad/data/poolrad_rules_provider.o \
 	poolrad/data/legacy_save_utils.o \

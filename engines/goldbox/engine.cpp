@@ -34,6 +34,7 @@
 #include "goldbox/data/format/dax_format.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/dax_tile.h"
+#include "goldbox/gfx/mouse_pointer.h"
 #include "goldbox/data/daxblock.h"
 #include "goldbox/data/rules/rules.h"
 #include "goldbox/game_profile.h"
@@ -173,6 +174,7 @@ void Engine::setup() {
 
 	if (!loadGameAssets())
 		return;
+	initMouseCursors();
 
 	if (!initializeRuntimeSystems())
 		return;
@@ -208,6 +210,22 @@ void Engine::initFixedTileCacheSlots(uint8 symbolsBlockId,
 	delete _fixedTileCacheSlot0;
 	_fixedTileCacheSlot0 = new Gfx::DaxTile(slot08x8);
 	_tileCache.setSlot(0, _fixedTileCacheSlot0);
+}
+
+void Engine::initMouseCursors() {
+	_cursors.clear();
+	if (!isMouseEnabled())
+		return;
+
+	const Gfx::PointerSet *pointers = mousePointers();
+	uint8 indices[3];
+	if (!pointers || !getGfx().pointerColors(pointers->colors, indices))
+		return;
+
+	_cursors.resize(Gfx::kPointerCount);
+	for (int i = 0; i < Gfx::kPointerCount; ++i)
+		Gfx::decodePointer(pointers->pointers[i], 0, indices, _cursors[i]._image);
+	setCursor(Gfx::kPointerDefault);
 }
 
 uint32 Engine::getFeatures() const {
@@ -265,6 +283,7 @@ void Engine::setGameState(GameState state, bool reenter) {
 
 Common::Error Engine::run() {
 	_gfx->initScreen();
+	setMouseEnabled(_gfx->hasMouse());
 
 	// Set the engine's debugger console
 	setDebugger(getConsole());

@@ -329,6 +329,8 @@ struct Cursor {
 	Graphics::ManagedSurface _mask;
 	int _hotspotX = 0;
 	int _hotspotY = 0;
+	/** Transparent color of _image, used when there is no _mask. */
+	uint32 _keyColor = 0;
 };
 typedef Common::Array<Cursor> CursorArray;
 
@@ -344,6 +346,7 @@ private:
 	Graphics::Screen *_screen = nullptr;
 	Common::Stack<UIElement *> _views;
 	bool _cursorVisible = false;
+	bool _mouseEnabled = false;
 	int _cursorNum = -1;
 	Common::Array<MenuResultMessage> _pendingMenuResults;
 	Common::Array<EclVmMessage> _pendingEclVmMessages;
@@ -548,6 +551,13 @@ public:
 	 * Set the cursor
 	 */
 	void setCursor(int cursorNum);
+
+	/**
+	 * Whether mouse events reach the views; the cursor stays hidden while
+	 * they don't (the versions without a mouse).
+	 */
+	void setMouseEnabled(bool enabled) { _mouseEnabled = enabled; }
+	bool isMouseEnabled() const { return _mouseEnabled; }
 };
 
 extern Events *g_events;

@@ -102,6 +102,7 @@ public:
 protected:
 	bool initializeGameData() override;
 	bool loadGameAssets() override;
+	const Gfx::PointerSet *mousePointers() const override;
 	void loadDaxFiles();
 	/** PC-98 Japanese: japanese_global_strings.yml over the English strings. */
 	void loadJapaneseStrings();

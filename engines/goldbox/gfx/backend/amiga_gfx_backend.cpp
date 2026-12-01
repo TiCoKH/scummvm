@@ -110,6 +110,14 @@ void AmigaGfxBackend::loadArtwork() {
 		warning("poolradamigagfx.dat not found; using the common frame tiles");
 }
 
+bool AmigaGfxBackend::pointerColors(const uint16 rgb[3], uint8 indices[3]) const {
+	// The pointer is hardware sprite 0: its colors are entries 17-19.
+	(void)rgb;
+	for (int i = 0; i < 3; ++i)
+		indices[i] = (uint8)(17 + i);
+	return true;
+}
+
 const GfxBackend::ArtColors &AmigaGfxBackend::artColors() const {
 	// Walls see through color 0. Combat screens are cleared to color 0, the
 	// palette has no combat swap and icons are loaded unchanged. Icon keys
