@@ -20,63 +20,14 @@
  */
 
 #include "goldbox/gfx/backend/amiga_borders.h"
-#include "common/file.h"
-#include "common/textconsole.h"
+#include "goldbox/gfx/backend/amiga_gfx_file.h"
 
 namespace Goldbox {
 namespace Gfx {
 
-static const uint32 kAmigaGfxMagic = MKTAG('G', 'B', 'G', 'X');
-static const uint16 kAmigaGfxVersion = 1;
-
 bool AmigaBorders::load(const Common::Path &fileName) {
-	_loaded = false;
-
-	Common::File f;
-	if (!f.open(fileName))
-		return false;
-
-	if (f.readUint32BE() != kAmigaGfxMagic || f.readUint16LE() != kAmigaGfxVersion) {
-		warning("AmigaBorders: %s is not a supported graphics file",
-			fileName.toString().c_str());
-		return false;
-	}
-
-	const uint16 count = f.readUint16LE();
-	bool found[kImageCount] = {};
-	for (uint16 i = 0; i < count; ++i) {
-		const uint16 id = f.readUint16LE();
-		const uint16 width = f.readUint16LE();
-		const uint16 height = f.readUint16LE();
-		if (f.eos() || width == 0 || height == 0) {
-			warning("AmigaBorders: %s is truncated", fileName.toString().c_str());
-			return false;
-		}
-		if (id >= kImageCount) {
-			f.skip((uint32)width * height);
-			continue;
-		}
-
-		Graphics::ManagedSurface &image = _images[id];
-		image.create(width, height);
-		for (uint16 y = 0; y < height; ++y)
-			f.read(image.getBasePtr(0, y), width);
-		found[id] = true;
-	}
-
-	if (f.err() || f.eos()) {
-		warning("AmigaBorders: %s is truncated", fileName.toString().c_str());
-		return false;
-	}
-	for (int id = 0; id < kImageCount; ++id) {
-		if (!found[id]) {
-			warning("AmigaBorders: %s lacks image %d", fileName.toString().c_str(), id);
-			return false;
-		}
-	}
-
-	_loaded = true;
-	return true;
+	_loaded = loadAmigaGfxImages(fileName, 0, kImageCount, _images);
+	return _loaded;
 }
 
 void AmigaBorders::drawFrame(Graphics::ManagedSurface &dst, int startX,

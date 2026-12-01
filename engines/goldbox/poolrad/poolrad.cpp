@@ -32,6 +32,7 @@
 #include "goldbox/data/format/dax_format.h"
 #include "goldbox/data/strings_data.h"
 #include "goldbox/poolrad/data/poolrad_character.h"
+#include "goldbox/poolrad/data/poolrad_mouse_pointers.h"
 #include "common/tokenizer.h"
 #include "goldbox/poolrad/data/legacy_save_utils.h"
 #include "goldbox/poolrad/data/poolrad_vm_layout.h"
@@ -248,6 +249,10 @@ bool PoolradEngine::loadGameAssets() {
 	loadWildernessAtlas();
 
 	return true;
+}
+
+const Gfx::PointerSet *PoolradEngine::mousePointers() const {
+	return &kMousePointers;
 }
 
 void PoolradEngine::loadWildernessAtlas() {
