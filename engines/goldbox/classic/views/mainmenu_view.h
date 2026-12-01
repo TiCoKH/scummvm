@@ -44,6 +44,8 @@ public:
     virtual ~MainmenuView();
 
     bool msgKeypress(const KeypressMessage &msg) override;
+    /** MainMenu: a click on a party row selects that member. */
+    bool msgMouseUp(const MouseUpMessage &msg) override;
     bool msgFocus(const FocusMessage &msg) override;
     bool msgUnfocus(const UnfocusMessage &msg) override;
     void handleMenuResult(const MenuResultMessage &result) override;

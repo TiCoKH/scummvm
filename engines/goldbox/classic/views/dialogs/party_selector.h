@@ -60,6 +60,8 @@ public:
     void deactivate() override;
     void draw() override;
     bool msgKeypress(const KeypressMessage &msg) override;
+    /** SelectChar: a click on a party row selects that member. */
+    bool msgMouseUp(const MouseUpMessage &msg) override;
     void handleMenuResult(const MenuResultMessage &result) override;
 
 private:

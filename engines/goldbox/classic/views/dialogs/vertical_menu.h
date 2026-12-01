@@ -76,6 +76,8 @@ private:
     void nextPage();
     void prevPage();
     void drawText();
+    /** The list index of the line at a screen position, -1 for none. */
+    int lineAt(const Common::Point &pos) const;
     /** The chosen line, inverse in games that show it so. */
     void drawSelectedLine(Surface &s, int x, int y, const Common::String &text);
     void updateHorizontalMenu();
@@ -91,6 +93,13 @@ public:
     void draw() override;
     void redrawLine(int lineNum);
 	void handleMenuResult(const MenuResultMessage &result) override;
+    /**
+     * INPUT_VerticalMenu: a click on a line selects it, a click on the
+     * selected line confirms it (Return). Other clicks are ignored, also
+     * on the party list.
+     */
+    bool msgMouseDown(const MouseDownMessage &msg) override;
+    bool msgMouseUp(const MouseUpMessage &msg) override;
     void activateHorizontalMenu();
     void deactivateHorizontalMenu();
 

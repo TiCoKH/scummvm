@@ -61,6 +61,7 @@ PartySelector::PartySelector(const Common::String &name,
     };
 
     _horizontalMenu = new HorizontalMenu(name + "_Menu", menuConfig);
+    _horizontalMenu->setPartySelect(true);   // SelectChar
     subView(_horizontalMenu);
 
     _partyList->deactivate();
@@ -183,6 +184,15 @@ void PartySelector::postSelectionResult(bool success, Common::KeyCode keyCode) {
 
     g_events->postMenuResult(_parent->getName(), success, keyCode,
         selectedIndex, Common::String(), true, false);
+}
+
+bool PartySelector::msgMouseUp(const MouseUpMessage &msg) {
+    if (!_isActive || msg._button != MouseMessage::MB_LEFT || !_partyList)
+        return false;
+    if (!_partyList->selectAt(msg._pos))
+        return false;
+    redraw();
+    return true;
 }
 
 void PartySelector::handleMenuResult(const MenuResultMessage &result) {

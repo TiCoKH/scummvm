@@ -92,6 +92,9 @@ VerticalMenu::VerticalMenu(const String &name, const VerticalMenuConfig &config)
 
     _horizontalMenu = new HorizontalMenu(name + "_Horizontal", hMenuConfig);
     subView(_horizontalMenu);
+    // Its menu closes on an action and is reopened only on navigation, but
+    // keys still reach it through this dialog; clicks must as well.
+    setMouseOwner(true);
 }
 
 VerticalMenu::~VerticalMenu() {
@@ -185,6 +188,17 @@ void VerticalMenu::drawText() {
         else
             s.writeStringC(itemX, titleOffset + i, color, item.text);
     }
+}
+
+int VerticalMenu::lineAt(const Common::Point &pos) const {
+    if (!_menuItems || !_bounds.contains(pos))
+        return -1;
+    const int titleOffset = _title.empty() ? 0 : 1;
+    const int row = (pos.y - _bounds.top) / FONT_H - titleOffset;
+    const int linesShown = MIN(_menuHeight, _itemNums - _linesAbove);
+    if (row < 0 || row >= linesShown)
+        return -1;
+    return _linesAbove + row;
 }
 
 void VerticalMenu::redrawLine(int index) {
@@ -315,6 +329,40 @@ void VerticalMenu::handleMenuResult(const MenuResultMessage &result) {
     if (_redraw) {
         drawText();
     }
+}
+
+bool VerticalMenu::msgMouseDown(const MouseDownMessage &msg) {
+    if (!_isActive)
+        return false;
+    if (_horizontalMenu && !_horizontalMenu->isActive())
+        _horizontalMenu->send(msg);
+    return true;
+}
+
+bool VerticalMenu::msgMouseUp(const MouseUpMessage &msg) {
+    if (!_isActive)
+        return false;
+    // An active menu got the click first; an inactive one only through here.
+    if (_horizontalMenu && !_horizontalMenu->isActive() && _horizontalMenu->send(msg))
+        return true;
+    if (msg._button != MouseMessage::MB_LEFT)
+        return true;
+
+    const int line = lineAt(msg._pos);
+    if (line < 0 || !_menuItems->items[line].active)
+        return true;
+
+    if (line == _menuItems->currentSelection) {
+        g_events->queueKey(Common::KeyState(Common::KEYCODE_RETURN, Common::ASCII_RETURN));
+        return true;
+    }
+
+    const int oldLine = _menuItems->currentSelection;
+    _menuItems->currentSelection = line;
+    _currentVisibleIndex = line - _linesAbove;
+    redrawLine(oldLine);
+    redrawLine(line);
+    return true;
 }
 
 void VerticalMenu::nextPage() {

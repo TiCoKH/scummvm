@@ -276,7 +276,9 @@ Common::KeyState HorizontalMenu::pc98KeyState(char pc98Key) {
 }
 
 bool HorizontalMenu::msgMouseDown(const MouseDownMessage &msg) {
-    if (!_isActive || msg._button != MouseMessage::MB_LEFT)
+    // No active check: like keys, a parent may forward clicks to a menu
+    // that closed itself on its last choice (VerticalMenu does).
+    if (msg._button != MouseMessage::MB_LEFT)
         return false;
     const Common::Point pos(msg._pos.x - _bounds.left, msg._pos.y - _bounds.top);
     if (!_hotspots.press(pos))
@@ -287,8 +289,6 @@ bool HorizontalMenu::msgMouseDown(const MouseDownMessage &msg) {
 }
 
 bool HorizontalMenu::msgMouseUp(const MouseUpMessage &msg) {
-    if (!_isActive)
-        return false;
     if (msg._button == MouseMessage::MB_RIGHT) {
         g_events->queueKey(Common::KeyState(Common::KEYCODE_ESCAPE, Common::ASCII_ESCAPE));
         return true;
