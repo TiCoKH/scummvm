@@ -24,6 +24,8 @@
 #include "goldbox/gfx/backend/amiga_gfx_backend.h"
 #include "goldbox/gfx/backend/dos_gfx_backend.h"
 #include "goldbox/gfx/backend/pc98_gfx_backend.h"
+#include "common/system.h"
+#include "graphics/paletteman.h"
 
 namespace Goldbox {
 namespace Gfx {
@@ -37,6 +39,31 @@ GfxBackend *GfxBackend::create(Common::Platform platform) {
 	default:
 		return new DosGfxBackend();
 	}
+}
+
+bool GfxBackend::pointerColors(const uint16 rgb[3], uint8 indices[3]) const {
+	static const int kColors = 16;
+	byte palette[kColors * 3];
+	g_system->getPaletteManager()->grabPalette(palette, 0, kColors);
+	for (int c = 0; c < 3; ++c) {
+		const int r = ((rgb[c] >> 8) & 0xF) * 17;
+		const int g = ((rgb[c] >> 4) & 0xF) * 17;
+		const int b = (rgb[c] & 0xF) * 17;
+		int best = 1;
+		int bestDist = -1;
+		for (int i = 1; i < kColors; ++i) {
+			const int dr = palette[i * 3] - r;
+			const int dg = palette[i * 3 + 1] - g;
+			const int db = palette[i * 3 + 2] - b;
+			const int dist = dr * dr + dg * dg + db * db;
+			if (bestDist < 0 || dist < bestDist) {
+				best = i;
+				bestDist = dist;
+			}
+		}
+		indices[c] = (uint8)best;
+	}
+	return true;
 }
 
 uint8 combatBackgroundColor() {
