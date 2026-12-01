@@ -1121,6 +1121,7 @@ combat:
 	andmisses: "and Misses"
 	goesdown: "goes down"
 	andisdying: "and is Dying"
+	sweeps: "sweeps"
 	dying: "Goes Down and is Dying"
 	down: "Goes Down"
 encounter:

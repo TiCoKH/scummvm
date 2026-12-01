@@ -2038,6 +2038,11 @@ static const uint8 kHpZeroEffects[] = {
     E_POOLRAD_BLOOD_DRAIN
 };
 
+// GDConsts.helplessFx
+static const uint8 kHelplessEffects[] = {
+    E_SNAKE_CHARM, E_PARALYSIS, E_SLEEP, E_HELPLESS
+};
+
 } // namespace
 
 // --- FxEngine.ConsiderStinkingCloud ---
@@ -2315,6 +2320,11 @@ bool EffectHandler::isGroupRadiatingEffect(uint8 rawId, uint8 &range) const {
 const uint8 *EffectHandler::getHpZeroEffects(uint &count) const {
     count = ARRAYSIZE(kHpZeroEffects);
     return kHpZeroEffects;
+}
+
+const uint8 *EffectHandler::getHelplessEffects(uint &count) const {
+    count = ARRAYSIZE(kHelplessEffects);
+    return kHelplessEffects;
 }
 
 void EffectHandler::checkCloudEffect(Goldbox::Data::PlayerCharacter &ch,

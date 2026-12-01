@@ -74,6 +74,11 @@ const uint8 *EffectHandlerBase::getHpZeroEffects(uint &count) const {
     return nullptr;
 }
 
+const uint8 *EffectHandlerBase::getHelplessEffects(uint &count) const {
+    count = 0;
+    return nullptr;
+}
+
 void EffectHandlerBase::clearHandlers() {
     _rawHandlers.clear();
 }

@@ -250,6 +250,9 @@ struct CombatViewDelegate {
      * panel) and hold it for delayMs. Mirrors COMBAT_RedrawViewport.
      */
     virtual void presentViewport(uint32 delayMs) {}
+
+    /** SweepAttempt's PrintNameString(att, 'sweeps', 10, True). */
+    virtual void showSweep(Data::PlayerCharacter *attacker) {}
 };
 
 /**

@@ -22,19 +22,12 @@
 #include "goldbox/data/player_character.h"
 #include "goldbox/data/effects/character_effects.h"
 #include "goldbox/data/effects/effect.h"
+#include "goldbox/data/effects/effect_handler_base.h"
 #include "goldbox/data/rules/rules.h"
 #include "goldbox/data/rules/rules_types.h"
 
 namespace Goldbox {
 namespace Data {
-
-namespace {
-
-static const uint8 kStatusEffects[] = {
-    7, 11, 30, 31, 32, 51, 52, 53, 54, 58, 59, 95, 98, 137, 74, 75
-};
-
-} // namespace
 
 PlayerCharacter::~PlayerCharacter() {
     delete combatState;
@@ -89,29 +82,41 @@ void PlayerCharacter::damage(uint8 amount) {
 		combatState->initiative = 0;
 }
 
+// The effect lists are game rules; the active game's effect handler
+// supplies them.
 void PlayerCharacter::clearStatusEffects() {
     Effects::CharacterEffects *fx = getEffects();
-    if (!fx)
+    if (!fx || !Effects::g_effectHandler)
         return;
 
-    for (uint i = 0; i < ARRAYSIZE(kStatusEffects); ++i)
-        fx->eraseEffectById(kStatusEffects[i]);
+    uint count = 0;
+    const uint8 *ids = Effects::g_effectHandler->getHpZeroEffects(count);
+    for (uint i = 0; ids && i < count; ++i)
+        fx->eraseEffectById(ids[i]);
 }
 
 bool PlayerCharacter::hasNegativeEffect() const {
     const Effects::CharacterEffects *fx =
         const_cast<PlayerCharacter *>(this)->getEffects();
-    if (!fx)
+    if (!fx || !Effects::g_effectHandler)
         return false;
-    for (uint i = 0; i < ARRAYSIZE(kStatusEffects); ++i)
-        if (fx->hasEffect(kStatusEffects[i]))
+
+    uint count = 0;
+    const uint8 *ids = Effects::g_effectHandler->getHelplessEffects(count);
+    for (uint i = 0; ids && i < count; ++i)
+        if (fx->hasEffect(ids[i]))
             return true;
     return false;
 }
 
 bool PlayerCharacter::isStatusEffectId(uint8 effectId) {
-    for (uint i = 0; i < ARRAYSIZE(kStatusEffects); ++i)
-        if (kStatusEffects[i] == effectId)
+    if (!Effects::g_effectHandler)
+        return false;
+
+    uint count = 0;
+    const uint8 *ids = Effects::g_effectHandler->getHelplessEffects(count);
+    for (uint i = 0; ids && i < count; ++i)
+        if (ids[i] == effectId)
             return true;
     return false;
 }

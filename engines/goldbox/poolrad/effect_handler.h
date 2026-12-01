@@ -127,6 +127,7 @@ public:
     const uint8 *getTriggerSet(uint8 setId, uint &count) const override;
     bool isGroupRadiatingEffect(uint8 rawId, uint8 &range) const override;
     const uint8 *getHpZeroEffects(uint &count) const override;
+    const uint8 *getHelplessEffects(uint &count) const override;
 
     void checkCloudEffect(Goldbox::Data::PlayerCharacter &ch,
             Goldbox::Data::Effects::EffectHostBridge *bridge) const override;
