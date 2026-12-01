@@ -64,6 +64,7 @@ SetPortrait::SetPortrait(const String &name,
     _menu = new HorizontalMenu(name + "_Menu", cfg);
     _menu->setParent(this);
     _menu->activate();
+    setMouseOwner(true);
 }
 
 SetPortrait::~SetPortrait() {
@@ -79,6 +80,14 @@ bool SetPortrait::msgKeypress(const KeypressMessage &msg) {
         return _menu->msgKeypress(msg);
     }
     return true;
+}
+
+bool SetPortrait::msgMouseDown(const MouseDownMessage &msg) {
+    return _menu && _menu->send(msg);
+}
+
+bool SetPortrait::msgMouseUp(const MouseUpMessage &msg) {
+    return _menu && _menu->send(msg);
 }
 
 void SetPortrait::draw() {
