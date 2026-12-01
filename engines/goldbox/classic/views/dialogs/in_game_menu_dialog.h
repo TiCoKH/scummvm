@@ -66,6 +66,8 @@ public:
     ~InGameMenuDialog() override;
 
     void setMode(MapMode mode);
+    /** The map menu (MapMainMenu's DIALOG_HorizontalMenu). */
+    HorizontalMenu *menu() const { return _horizontalMenu; }
     void activate() override;
     void deactivate() override;
     void draw() override;

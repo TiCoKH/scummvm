@@ -354,6 +354,9 @@ private:
 	bool _mouseEnabled = false;
 	/** Key presses queued by queueKey() and not yet processed. */
 	int _queuedKeys = 0;
+	/** The pointer shape must be chosen again (see updatePointer). */
+	bool _pointerDirty = true;
+	UIElement *_pointerView = nullptr;
 	int _cursorNum = -1;
 	Common::Array<MenuResultMessage> _pendingMenuResults;
 	Common::Array<EclVmMessage> _pendingEclVmMessages;
@@ -375,6 +378,14 @@ private:
 	/** Send a mouse message to the target, bubbling up its parents. */
 	template<class T>
 	bool routeMouse(const T &msg, const char *kind);
+
+	/**
+	 * Choose the pointer shape for the current position: a move nobody
+	 * claims shows the default pointer. Done on each move and, as the
+	 * original does when a menu opens, when the mouse owner or view changes.
+	 */
+	void updatePointer(const Common::Point &pos);
+	void refreshPointer();
 
 protected:
 	CursorArray _cursors;

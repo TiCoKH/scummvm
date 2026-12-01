@@ -28,6 +28,7 @@
 #include "goldbox/classic/views/dialogs/in_game_menu_dialog.h"
 #include "goldbox/classic/views/dialogs/camp_menu_dialog.h"
 #include "goldbox/classic/views/dialogs/door_dialog.h"
+#include "goldbox/classic/views/dialogs/horizontal_menu.h"
 #include "goldbox/classic/views/dialogs/prompt_message.h"
 #include "goldbox/classic/views/dialogs/shop_base_dialog.h"
 #include "goldbox/classic/views/dialogs/spell_book_dialog.h"
@@ -35,6 +36,7 @@
 #include "goldbox/classic/views/dialogs/temple_dialog.h"
 #include "goldbox/classic/views/dialogs/treasure_dialog.h"
 #include "goldbox/classic/views/in_game_view.h"
+#include "goldbox/classic/views/mouse_zones.h"
 #include "goldbox/classic/classic_engine.h"
 #include "goldbox/classic/spell_preparation.h"
 #include "goldbox/data/adnd_character.h"
@@ -578,12 +580,51 @@ bool InGameView::msgKeypress(const KeypressMessage &msg) {
 }
 
 bool InGameView::msgMouseUp(const MouseUpMessage &msg) {
-	if (msg._button == MouseMessage::MB_LEFT && _showPartyPanel && _partyList
-			&& Dialogs::PartyList::clickAllowed() && _partyList->selectAt(msg._pos)) {
+	if (msg._button != MouseMessage::MB_LEFT)
+		return false;
+	if (_showPartyPanel && _partyList && Dialogs::PartyList::clickAllowed()
+			&& _partyList->selectAt(msg._pos)) {
 		redraw();
 		return true;
 	}
-	return false;
+	if (!mapMenuOwnsMouse())
+		return false;
+
+	// The keys MapMainMenu reads for the numpad directions.
+	Common::KeyCode key;
+	switch (MouseZones::viewZone(MouseZones::cellAt(msg._pos))) {
+	case '8':
+		key = Common::KEYCODE_UP;
+		break;
+	case '2':
+		key = Common::KEYCODE_DOWN;
+		break;
+	case '4':
+		key = Common::KEYCODE_LEFT;
+		break;
+	case '6':
+		key = Common::KEYCODE_RIGHT;
+		break;
+	default:
+		return false;
+	}
+	g_events->queueKey(Common::KeyState(key));
+	return true;
+}
+
+bool InGameView::msgMouseMove(const MouseMoveMessage &msg) {
+	if (!mapMenuOwnsMouse())
+		return false;
+	const Common::Point cell = MouseZones::cellAt(msg._pos);
+	g_events->setCursor(_state == GS_DUNGEON_MAP ? MouseZones::pointer3D(cell)
+		: MouseZones::pointerWilderness(cell));
+	return true;
+}
+
+bool InGameView::mapMenuOwnsMouse() const {
+	return (_state == GS_DUNGEON_MAP || _state == GS_WILDERNESS_MAP)
+		&& _inGameMenuDialog && _inGameMenuDialog->menu()
+		&& g_events->mouseOwner() == _inGameMenuDialog->menu();
 }
 
 bool InGameView::handleDungeonKeypress(const KeypressMessage &msg) {
