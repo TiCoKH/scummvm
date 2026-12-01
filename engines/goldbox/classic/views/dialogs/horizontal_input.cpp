@@ -69,6 +69,14 @@ bool HorizontalInput::msgKeypress(const KeypressMessage &msg) {
     return true;
 }
 
+bool HorizontalInput::msgMouseDown(const MouseDownMessage &msg) {
+    return _isActive;
+}
+
+bool HorizontalInput::msgMouseUp(const MouseUpMessage &msg) {
+    return _isActive;
+}
+
 void HorizontalInput::draw() {
     if (_isActive) {
         drawText();

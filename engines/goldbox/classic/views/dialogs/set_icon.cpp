@@ -53,6 +53,7 @@ static Common::Array<String> tokenizeString(const Common::String &str) {
 
 SetIcon::SetIcon(const String &name, ADnDCharacter *pc)
     : Dialog(name), _pc(pc) {
+    setMouseOwner(true);
     if (_pc) {
         _pc->iconData.iconBody = 0;
         _pc->iconData.iconHead = 0;
@@ -456,6 +457,18 @@ bool SetIcon::msgKeypress(const KeypressMessage &msg) {
     }
 
     return true;
+}
+
+bool SetIcon::msgMouseDown(const MouseDownMessage &msg) {
+    if (_menu)
+        return _menu->send(msg);
+    return _yesNoPrompt && _yesNoPrompt->send(msg);
+}
+
+bool SetIcon::msgMouseUp(const MouseUpMessage &msg) {
+    if (_menu)
+        return _menu->send(msg);
+    return _yesNoPrompt && _yesNoPrompt->send(msg);
 }
 
 void SetIcon::draw() {
