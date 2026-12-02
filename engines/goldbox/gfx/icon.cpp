@@ -234,6 +234,9 @@ Icon::Icon(uint16 blockId, IconKind kind)
 	// Get the blocks
 	Data::DaxBlockPtr readyBlock = daxMgr.load(family, readyBlockId);
 	Data::DaxBlockPtr actionBlock = daxMgr.load(family, actionBlockId);
+	// The Amiga COMSPR has no action half of the dying icon (block 139).
+	if (!actionBlock)
+		actionBlock = readyBlock;
 
 	if (!readyBlock || !actionBlock) {
 		warning("Icon::Icon(blockId): Block not found readyBlock=%p actionBlock=%p", (void *)readyBlock.get(), (void *)actionBlock.get());

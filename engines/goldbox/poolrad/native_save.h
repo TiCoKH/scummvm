@@ -64,6 +64,8 @@ class PoolradCharacter;
  *                       search/preparation bytes all live here)
  *   5. RNG seed         Common::RandomSource::getSeed()
  *   6. disk set         the game area the DAX blocks come from
+ *   7. word cell highs  (version 2) address and high byte of each VM word
+ *                       cell above 255; section 4 has the low bytes
  *
  * The clock fields live INSIDE the VM memory image,
  * so they are covered by section 4 and are deliberately NOT double-encoded.
@@ -88,7 +90,7 @@ const byte kNativeSaveMagicSize = 8;
  * Schema version. Bump when the layout changes; every optional field is read
  * behind a minVersion so later versions can reject or migrate old saves.
  */
-const Common::Serializer::Version kNativeSaveVersion = 1;
+const Common::Serializer::Version kNativeSaveVersion = 2;
 
 /** Sentinel written in the selection slot when no character is selected. */
 const uint16 kNoSelectionIndex = 0xFFFF;
@@ -166,6 +168,11 @@ struct LoadedState {
 
 	// Section 6: disk set (game area), 0 for none.
 	uint8 diskSet;
+
+	// Section 7 (version 2): the high bytes of the VM word cells that have
+	// one, by address.
+	Common::Array<uint16> wordHighAddrs;
+	Common::Array<uint8> wordHighs;
 
 	LoadedState()
 		: profileGameId(), profilePlatform(0), profileFeatures(0),

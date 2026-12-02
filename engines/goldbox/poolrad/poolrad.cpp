@@ -541,9 +541,8 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 		return false;
 	}
 
-	// Banks 0-2 hold words; only the low byte is kept (byte-sized fields).
-	// The saved wall sets are signed: an unused one is -1, which LoadGame
-	// skips; 0x00FF would load wall set 255.
+	// Banks 0-2 hold words. The saved wall sets are signed: an unused one is
+	// -1, which LoadGame skips; 0x00FF would load wall set 255.
 	const uint16 wallBlocks = profile().gameConfig().getVmLayout()
 		.field(kVmFieldSavedWallBlocks).vmAddr;
 	const uint16 wallSlots = profile().gameConfig().getVmLayout()
@@ -551,10 +550,12 @@ bool PoolradEngine::saveLegacyGame(char slotLetter, const Common::Path &savePath
 	auto writeVmBlockWord = [&](uint16 firstVmAddr, uint16 wordCount) {
 		for (uint16 i = 0; i < wordCount; ++i) {
 			const uint16 addr = static_cast<uint16>(firstVmAddr + i);
-			const uint8 lo = mem->read8(addr);
+			const uint16 cell = mem->readCell(addr);
+			const uint8 lo = static_cast<uint8>(cell & 0xFF);
 			const bool signedWall = (addr >= wallBlocks && addr < wallBlocks + 3)
 				|| (addr >= wallSlots && addr < wallSlots + 3);
-			const uint8 hi = (signedWall && lo == 0xFF) ? 0xFF : 0;
+			const uint8 hi = (signedWall && lo == 0xFF) ? 0xFF
+				: static_cast<uint8>(cell >> 8);
 			if (records.bigEndian)
 				out.writeByte(hi);
 			out.writeByte(lo);
@@ -763,6 +764,7 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	};
 	static const uint kLegacyBankCount = ARRAYSIZE(kLegacyBanks);
 	Common::Array<uint8> bankData[kLegacyBankCount];
+	Common::Array<uint16> bankWords[kLegacyBankCount];
 
 	// BYTE_FAVAIL: the disk set (game area) the numbered DAX files come
 	// from (DOS only).
@@ -784,6 +786,7 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 				const uint16 word = records.bigEndian ? in->readUint16BE()
 					: in->readUint16LE();
 				bankData[b][i] = static_cast<uint8>(word & 0xFF);
+				bankWords[b].push_back(word);
 			}
 		} else {
 			in->read(bankData[b].data(), bank.count);
@@ -958,6 +961,9 @@ bool PoolradEngine::loadGameSlotX86(char slotLetter,
 	for (uint b = 0; b < kLegacyBankCount; ++b) {
 		mem->loadBytes(kLegacyBanks[b].vmAddr, Common::Span<const uint8>(
 			bankData[b].data(), bankData[b].size()));
+		for (uint i = 0; i < bankWords[b].size(); ++i)
+			mem->writeCell(static_cast<uint16>(kLegacyBanks[b].vmAddr + i),
+				bankWords[b][i]);
 	}
 
 	// SaveLoad: monsterPics := settings div 2, portraitsOn := settings and 1.

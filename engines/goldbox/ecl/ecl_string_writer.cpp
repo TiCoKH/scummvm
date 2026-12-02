@@ -51,34 +51,19 @@ NumberInputResult validateNumberInput(const Common::String &typed,
     return result;
 }
 
-uint16 writeVmString(AddressSpace &mem, uint16 destAddr,
-        const Common::String &text, uint8 cellWidth, uint8 maxChars) {
-    // Empty input substitutes a single space (original EclInputStr behavior).
-    Common::String value = text.empty() ? Common::String(" ") : text;
+Common::String inputStringValue(const Common::String &typed, uint8 maxChars) {
+    const Common::String value = typed.empty() ? Common::String(" ") : typed;
+    return value.size() > maxChars ? Common::String(value.c_str(), maxChars)
+        : value;
+}
 
-    uint16 len = static_cast<uint16>(value.size());
-    if (len > maxChars)
-        len = maxChars;
-
-    const uint8 width = (cellWidth == 0) ? 1 : cellWidth;
-
-    for (uint16 i = 0; i < len; ++i) {
-        const uint16 cellAddr = static_cast<uint16>(destAddr + i * width);
-        const uint8 ch = static_cast<uint8>(value[i]);
-        if (width == 1)
-            mem.write8(cellAddr, ch);
-        else
-            mem.write16LE(cellAddr, ch);
-    }
-
-    // Zero terminator in the cell following the last character.
-    const uint16 termAddr = static_cast<uint16>(destAddr + len * width);
-    if (width == 1)
-        mem.write8(termAddr, 0);
-    else
-        mem.write16LE(termAddr, 0);
-
-    return len;
+void writeVmString(AddressSpace &mem, uint16 destAddr,
+        const Common::String &text) {
+    // One character per cell in every bank: the VM addresses cells, not
+    // bytes, so a word bank's characters sit at consecutive addresses too.
+    for (uint i = 0; i < text.size(); ++i)
+        mem.write8(static_cast<uint16>(destAddr + i), static_cast<uint8>(text[i]));
+    mem.write8(static_cast<uint16>(destAddr + text.size()), 0);
 }
 
 } // namespace ECL

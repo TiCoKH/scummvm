@@ -2093,7 +2093,7 @@ void ClassicEngineHost::_writeVmValue(uint16 vmAddr, uint16 value) {
     if (vm)
         vm->writeVmMemory(vmAddr, value, this);
     else if (_memory)
-        _memory->write8(vmAddr, static_cast<uint8>(value & 0xFF));
+        _memory->writeCell(vmAddr, value);
 }
 
 bool ClassicEngineHost::_hideInGameMenu() {
@@ -2844,13 +2844,11 @@ VmResult ClassicEngineHost::finalizePendingAsync() {
                 if (delivered.tag == ECL::Completion::kPayloadNumber)
                     _writeVmValue(resultAddr, delivered.number);
             } else if (kind == kInputString) {
-                // The script bank is byte-addressed; the other banks use
-                // 2-byte cells.
                 // Empty input -> single space; the name capped at 15 chars.
-                const uint8 width = _memory->isScriptAddr(resultAddr) ? 1 : 2;
                 const uint8 cap = (resultAddr == ECL::getOpcodeCharacterBase())
                     ? ECL::kCharacterNameMaxLength : ECL::kInputStringMaxLength;
-                ECL::writeVmString(*_memory, resultAddr, typed, width, cap);
+                ECL::writeGbvmString(*_memory, resultAddr,
+                    ECL::inputStringValue(typed, cap));
             }
         }
 
