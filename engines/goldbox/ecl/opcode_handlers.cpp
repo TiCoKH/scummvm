@@ -96,6 +96,29 @@ static uint16 getCharacterBlockBase(uint8 index) {
     return static_cast<uint16>(g_characterBase + index * g_characterSize);
 }
 
+// The selection LOAD CHARACTER replaced (savedChar/restoreChar); EXIT and
+// PROGRAM restore it.
+static Data::PlayerCharacter *g_savedSelection = nullptr;
+static bool g_restoreSelection = false;
+
+static void restoreSavedSelection() {
+    if (!g_restoreSelection)
+        return;
+    g_restoreSelection = false;
+    Data::PlayerCharacter *saved = g_savedSelection;
+    g_savedSelection = nullptr;
+    // Only a character still in the creature list.
+    Common::List<Data::PlayerCharacter *> *party = VmInterface::getParty();
+    if (!party || !saved)
+        return;
+    for (Data::PlayerCharacter *pc : *party) {
+        if (pc == saved) {
+            VmInterface::setSelectedCharacter(saved);
+            return;
+        }
+    }
+}
+
 // Static state for FOR loop (not nested; matches Java VirtualMachine behavior).
 static uint16 g_forLoopBodyStart = 0;
 static uint16 g_forLoopCount = 0;
@@ -137,14 +160,17 @@ static bool hasEffectInParty(uint8 effectId) {
     return false;
 }
 
-static void writeLegacyStringVar(AddressSpace &mem, uint16 destAddr,
+void writeGbvmString(AddressSpace &mem, uint16 destAddr,
         const Common::String &text) {
-    // x86 VM_WriteStringVar behavior: copy bytes and append null terminator.
-    const uint maxLen = MIN<uint>(text.size(), 0xFF);
-    for (uint i = 0; i < maxLen; ++i)
-        mem.write8(static_cast<uint16>(destAddr + i),
-            static_cast<uint8>(text[i]));
-    mem.write8(static_cast<uint16>(destAddr + maxLen), 0);
+    // The first cell of the character block is the selected character's name.
+    if (g_characterBase != 0 && destAddr == g_characterBase) {
+        if (Data::PlayerCharacter *pc = VmInterface::getSelectedCharacter())
+            pc->name = Common::String(text.c_str(),
+                MIN<uint>(text.size(), kCharacterNameMaxLength));
+        return;
+    }
+    writeVmString(mem, destAddr, Common::String(text.c_str(),
+        MIN<uint>(text.size(), 0xFF)));
 }
 
 static Common::String getLegacyPrintText(EclVM &vm) {
@@ -200,13 +226,7 @@ static int handle_0x00_EXIT(EclVM &vm, AddressSpace &mem,
     // EXIT ends the script; drop the transient rune presentation
     // cursor/box/redraw state so a later script starts from a clean box.
     getRunePresentation().reset();
-    // Inst_EXIT restores the SAVED selection when a temporary
-    // LOAD CHARACTER selection is active (BOOL_CHARACTER_INLOAD -> curChar :=
-    // savedChar). The engine has no saved-selection pointer modeled yet, and
-    // the current selection is already kept coherent (never dangling) by the
-    // LOAD CHARACTER removal path. Wiring the savedChar/restoreChar restore
-    // belongs with the WHO temporary-selection owner and PROGRAM
-    // selection restore; do not guess a saved pointer here.
+    restoreSavedSelection();
     return VM_HALTED;
 }
 
@@ -330,31 +350,12 @@ static int handle_0x09_SAVE(EclVM &vm, AddressSpace &mem,
         return VM_ERROR;
     const uint16 addr = vm.getOpWord(2);
 
-    // x86 Inst_WRITE_MEM:
-    // - type < 0x80: numeric write using low byte of operand value
-    // - type >= 0x80: write decoded string operand to destination
-    if (vm.getOpType(1) < 0x80) {
-        const uint16 val = static_cast<uint16>(vm.readVar(1) & 0xFF);
-        vm.writeVmMemory(addr, val, syscalls);
-    } else {
-        writeLegacyStringVar(mem, addr, vm.readString(1));
-    }
-    return VM_OK;
-}
-
-// m68k EclSave: numbers are written as a whole word; strings go through
-// WriteGbvmString as on DOS.
-static int handle_0x09_SAVE_M68K(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)nextPc; (void)callStack;
-    vm.getOperand(2);
-    if (vm.decodeFailed())
-        return VM_ERROR;
-    const uint16 addr = vm.getOpWord(2);
+    // EclSave (DOS and m68k): a number is written as a whole word, a string
+    // through WriteGbvmString.
     if (vm.getOpType(1) < 0x80)
         vm.writeVmMemory(addr, vm.readVar(1), syscalls);
     else
-        writeLegacyStringVar(mem, addr, vm.readString(1));
+        writeGbvmString(mem, addr, vm.readString(1));
     return VM_OK;
 }
 
@@ -422,13 +423,6 @@ static int handle_0x08_RANDOM(EclVM &vm, AddressSpace &mem,
     return VM_OK;
 }
 
-// Bank cell width for a VM destination address: region 3 (ECL script bank)
-// is byte-addressed; all other word banks store one char per word
-// cell. INPUT STRING / WriteGbvmString routing depends on this.
-static uint8 vmCellWidthForAddr(EclVM &vm, uint16 addr) {
-    return (vm.getMemoryRegion(addr) == 3) ? 1 : 2;
-}
-
 static int handle_0x0F_INPUT_NUMBER(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
     (void)mem; (void)nextPc; (void)callStack;
@@ -478,14 +472,11 @@ static int handle_0x10_INPUT_STRING(EclVM &vm, AddressSpace &mem,
             return asyncStart;
     }
 
-    // Synchronous fallback: write through the bank-aware VM string writer
-    // (NOT a flat byte memcpy). Cell width follows the destination bank, the
-    // length cap honors the character-name 15-char limit, and empty
-    // input becomes a single space.
+    // Synchronous fallback.
     const Common::String result = syscalls->inputString(maxLength);
     const uint8 cap = (addr == g_characterBase)
         ? kCharacterNameMaxLength : kInputStringMaxLength;
-    writeVmString(mem, addr, result, vmCellWidthForAddr(vm, addr), cap);
+    writeGbvmString(mem, addr, inputStringValue(result, cap));
     return VM_OK;
 }
 
@@ -497,42 +488,32 @@ static int handle_0x0A_LOAD_CHARACTER(EclVM &vm, AddressSpace &mem,
     if (vm.decodeFailed())
         return VM_ERROR;
     const uint8 rawSel = static_cast<uint8>(vm.readVar(1));
-    const uint8 selectCount = static_cast<uint8>(rawSel & 0x7F);
+    const uint8 selectedIndex = static_cast<uint8>(rawSel & 0x7F);
     const bool npcFlag = ((rawSel & 0x80) != 0);
     const uint8 partySize = mem.read8(
         getOpcodeLayout().vmGlobalField(kVmGlobalFieldPartyCount).vmAddr);
 
-    // Legacy behavior uses PTR_NEXT_CHARACTER as the traversal start.
-    // In the flat VM model, use runtime next-char pointer when valid;
-    // otherwise default to party head (index 0).
-    uint8 startIndex = 0;
-    const uint16 nextCharAddr = mem.read16LE(
-        getOpcodeLayout().runtimeField(kEclRuntimeNextCharPtr));
-    if (nextCharAddr >= g_characterBase && g_characterSize != 0) {
-        const uint16 rel = static_cast<uint16>(nextCharAddr - g_characterBase);
-        const uint8 idx = static_cast<uint8>(rel / g_characterSize);
-        if (idx < partySize && getCharacterBlockBase(idx) == nextCharAddr)
-            startIndex = idx;
+    // EXIT and PROGRAM bring back the selection a script started with.
+    if (!g_restoreSelection) {
+        g_savedSelection = VmInterface::getSelectedCharacter();
+        g_restoreSelection = true;
     }
 
-    // Walk selectCount entries from startIndex; if out of bounds, leave current
-    // selection unchanged (matching original null-pointer guard).
-    const uint16 resolvedIndex = static_cast<uint16>(startIndex + selectCount);
-    if (resolvedIndex < partySize) {
-        const uint8 selectedIndex = static_cast<uint8>(resolvedIndex);
-        const uint8 selectedIndexWithFlags = static_cast<uint8>(selectedIndex |
-            (npcFlag ? 0x80 : 0x00));
-        mem.write8(getOpcodeLayout().vmGlobalField(
-            kVmGlobalFieldSelectedPcIndex).vmAddr, selectedIndexWithFlags);
-        mem.write16LE(getOpcodeLayout().runtimeField(
-            kEclRuntimeSelectedCharPtr), getCharacterBlockBase(selectedIndex));
+    // Count from the head of the creature list, loaded monsters included; a
+    // number past its end keeps the current selection.
+    Common::List<Data::PlayerCharacter *> *party = VmInterface::getParty();
+    if (party && selectedIndex < party->size()) {
+        Common::List<Data::PlayerCharacter *>::const_iterator it = party->begin();
+        for (uint8 k = 0; k < selectedIndex; ++k)
+            ++it;
+        VmInterface::setSelectedCharacter(*it);
 
-        Common::List<Data::PlayerCharacter *> *party =
-            VmInterface::getParty();
-        if (party && selectedIndex < (uint8)party->size()) {
-            Common::List<Data::PlayerCharacter *>::const_iterator it = party->begin();
-            for (uint8 k = 0; k < selectedIndex; ++k) ++it;
-            VmInterface::setSelectedCharacter(*it);
+        if (selectedIndex < partySize) {
+            mem.write8(getOpcodeLayout().vmGlobalField(
+                kVmGlobalFieldSelectedPcIndex).vmAddr,
+                static_cast<uint8>(selectedIndex | (npcFlag ? 0x80 : 0x00)));
+            mem.write16LE(getOpcodeLayout().runtimeField(
+                kEclRuntimeSelectedCharPtr), getCharacterBlockBase(selectedIndex));
         }
     }
 
@@ -556,6 +537,10 @@ static int handle_0x0A_LOAD_CHARACTER(EclVM &vm, AddressSpace &mem,
         if (EclEngineHost *host = getEngineHost(syscalls)) {
             Data::PlayerCharacter *departing =
                 VmInterface::getSelectedCharacter();
+            if (departing == g_savedSelection) {
+                g_restoreSelection = false;
+                g_savedSelection = nullptr;
+            }
             if (departing)
                 host->removeLoadedCharacter(departing);
         }
@@ -729,6 +714,7 @@ static int handle_0x38_PROGRAM(EclVM &vm, AddressSpace &mem,
     (void)nextPc; (void)callStack;
     if (!syscalls)
         return VM_ERROR;
+    restoreSavedSelection();
     vm.getOperand(1);
     if (vm.decodeFailed())
         return VM_ERROR;
@@ -2240,6 +2226,8 @@ void registerOpcodeHandler(uint8 opcode, OpcodeHandler handler) {
 
 void registerBaselineOpcodeHandlers() {
     clearOpcodeHandlers();
+    g_savedSelection = nullptr;
+    g_restoreSelection = false;
     registerOpcodeHandler(0x00, handle_0x00_EXIT);
     registerOpcodeHandler(0x01, handle_0x01_GOTO);
     registerOpcodeHandler(0x02, handle_0x02_GOSUB);
@@ -2317,10 +2305,6 @@ void registerBaselineOpcodeHandlers() {
     registerOpcodeHandler(0x4A, handle_0x4A_UNKNOWN);
     registerOpcodeHandler(0x4B, handle_0x4B_UNKNOWN);
     registerOpcodeHandler(0x4C, handle_0x4C_PICTURE2);
-}
-
-void registerM68kOpcodeHandlers() {
-    registerOpcodeHandler(0x09, handle_0x09_SAVE_M68K);
 }
 
 OpcodeHandler getOpcodeHandler(uint8 opcode) {

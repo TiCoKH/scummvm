@@ -652,6 +652,13 @@ Common::String EclVM::readString(uint8 index) const {
             case 0x03: {
                 const uint8 hi = _memory.read8(pos);
                 const uint16 addr = static_cast<uint16>(lo | (hi << 8));
+                // DerefGbString: the character block's first cell is the
+                // selected character's name.
+                if (_config && addr == _config->getCharacterBase()) {
+                    const Data::PlayerCharacter *pc =
+                        VmInterface::getSelectedCharacter();
+                    return pc ? pc->name : Common::String();
+                }
                 Common::String text;
                 uint16 a = addr;
                 for (;;) {
@@ -751,12 +758,9 @@ uint16 EclVM::readVmMemory(uint16 vmAddr) const {
     if (readDatBankValue(vmAddr, value))
         return value;
 
-    // All word-addressed banks (regions 0-4, including System) store one
-    // logical value per VM address in the low byte. The original VM treats
-    // these as 16-bit words but only the low byte carries meaningful data
-    // for flag/state variables. Read as byte to avoid contamination from
-    // adjacent addresses in our flat byte-addressed memory layout.
-    return static_cast<uint16>(_memory.read8(vmAddr));
+    // ReadGbvm: one value per VM address, a 16-bit word in the world, DAT
+    // and heap banks, a byte elsewhere.
+    return _memory.readCell(vmAddr);
 }
 
 uint16 EclVM::readMemory(uint16 vmAddr) const {
@@ -1014,7 +1018,7 @@ void EclVM::writeVmMemory(uint16 vmAddr, uint16 value,
         }
     }
 
-    _memory.write8(vmAddr, static_cast<uint8>(writeValue & 0xFF));
+    _memory.writeCell(vmAddr, writeValue);
     if (g_events)
         g_events->postEclVmMessage(vmAddr, writeValue);
 

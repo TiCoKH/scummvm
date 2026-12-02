@@ -32,9 +32,9 @@ namespace ECL {
 /**
  * Numeric and string result helpers for INPUT NUMBER / INPUT STRING.
  *
- * These are pure, engine-independent helpers so the bank-aware string writer
- * and the InputUint16 validation can be unit-tested without a live dialog or
- * engine. The opcode handlers and the Poolrad host call through them.
+ * These are pure, engine-independent helpers so the string writer and the
+ * InputUint16 validation can be unit-tested without a live dialog or engine.
+ * The opcode handlers and the Poolrad host call through them.
  */
 
 /** Maximum characters INPUT STRING accepts (original EclInputStr limit). */
@@ -74,22 +74,18 @@ NumberInputResult validateNumberInput(const Common::String &typed,
         uint8 maxDigits);
 
 /**
- * Write an INPUT STRING result into VM memory the way WriteGbvmString /
- * VM_WriteStringVar does, honoring bank cell width and the zero terminator.
- *
- * Rules:
- *  - Empty input is replaced by a single space before writing.
- *  - The text is capped at @p maxChars (40 for a general INPUT STRING; the
- *    caller passes 15 when the destination is the $6B00 character name).
- *  - When @p cellWidth is 1 (ECL script bank, region 3) each character is one
- *    byte at consecutive addresses, terminator byte at addr + len.
- *  - When @p cellWidth is 2 (world/dat/heap word banks) each character is the
- *    low byte of a word cell, terminator word at addr + len * 2.
- *
- * Returns the number of characters written (excluding the terminator).
+ * The text INPUT STRING stores (EclInputStr): an empty answer becomes one
+ * space, and the text is capped at @p maxChars (40, or 15 for the character
+ * name).
  */
-uint16 writeVmString(AddressSpace &mem, uint16 destAddr,
-        const Common::String &text, uint8 cellWidth, uint8 maxChars);
+Common::String inputStringValue(const Common::String &typed, uint8 maxChars);
+
+/**
+ * Write a zero-terminated string into VM memory, one character per cell
+ * (WriteGbvmString for every bank but the character name).
+ */
+void writeVmString(AddressSpace &mem, uint16 destAddr,
+        const Common::String &text);
 
 } // namespace ECL
 } // namespace Goldbox

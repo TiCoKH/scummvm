@@ -142,6 +142,7 @@ MODULE_OBJS = \
 	poolrad/data/poolrad_rules_provider.o \
 	poolrad/data/legacy_save_utils.o \
 	poolrad/data/poolrad_vm_layout.o \
+	poolrad/ecl/poolrad_gbvm.o \
 	classic/views/view.o \
 	classic/views/mouse_hotspots.o \
 	classic/views/mouse_zones.o \

@@ -28,6 +28,7 @@
 #include "goldbox/ecl/opcode_table.h"
 #include "goldbox/ecl/ecl_memory.h"
 #include "goldbox/poolrad/data/poolrad_vm_layout.h"
+#include "goldbox/poolrad/ecl/poolrad_gbvm.h"
 #include "common/debug.h"
 
 namespace Goldbox {
@@ -120,9 +121,15 @@ public:
         // Poolrad-specific behavior is injected via EclEngineHost callbacks
         // (loadGeoBlock/loadWallSet/loadMonster/etc.) in ClassicEngineHost.
         ECL::registerBaselineOpcodeHandlers();
-        if (::Goldbox::g_engine
-                && ::Goldbox::g_engine->getPlatform() == Common::kPlatformAmiga)
-            ECL::registerM68kOpcodeHandlers();
+    }
+
+    /** SpecialReadZ1: DAT bank cells that read the selected character. */
+    bool onReadVmMemory(const ECL::AddressSpace &memory, uint16 vmAddr,
+            uint16 &outValue) const override {
+        (void)memory;
+        if (vmAddr < kDatBankFirst || vmAddr > kDatBankLast)
+            return false;
+        return readSpecialDatCell(vmAddr - kDatBankFirst, outValue);
     }
 
     /**
@@ -144,6 +151,9 @@ public:
         static const uint16 kWalldefSlot2Addr = 0x6C92; // DAT+0x324
         static const uint16 kWalldefSlot3Addr = 0x6C93; // DAT+0x326
         static const uint16 kSoundEffectAddr = 0x03DE;  // sndEffect
+
+        if (vmAddr >= kDatBankFirst && vmAddr <= kDatBankLast)
+            writeSpecialDatCell(vmAddr - kDatBankFirst, ioValue);
 
         if (vmAddr == kSoundEffectAddr) {
             // Selects the $BA03 sound; not the driver auto-stop setting.

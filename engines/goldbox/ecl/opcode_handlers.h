@@ -70,18 +70,20 @@ void setOpcodeLayout(const Goldbox::VmLayout &vmLayout,
 uint16 getOpcodeCharacterBase();
 
 /**
+ * WriteGbvmString: store a string in VM memory, one character per cell. A
+ * string written to the character block's first cell renames the selected
+ * character instead.
+ */
+void writeGbvmString(AddressSpace &mem, uint16 destAddr,
+    const Common::String &text);
+
+/**
  * Register the baseline opcode handler table.
  *
  * This registers handlers for all baseline opcodes (0x00-0x3D).
  * Game-specific handlers are registered separately by dialect configuration.
  */
 void registerBaselineOpcodeHandlers();
-
-/**
- * Override the baseline handlers that the m68k (Amiga) interpreter runs
- * differently. Call after registerBaselineOpcodeHandlers().
- */
-void registerM68kOpcodeHandlers();
 
 /**
  * Get handler for an opcode.
