@@ -49,6 +49,12 @@ static const char *vmBankName(VmBankId bankId) {
 } // namespace
 
 AddressSpace::AddressSpace(const GameConfig *config) {
+    _wordHigh.resize(MEMORY_SIZE);
+    for (int i = 0; i < kMaxWordBanks; ++i) {
+        _wordFirst[i] = 0;
+        _wordLast[i] = 0;
+    }
+
     // Without a config everything is one untyped range.
     if (!config)
         return;
@@ -72,6 +78,11 @@ AddressSpace::AddressSpace(const GameConfig *config) {
         if (bankId == kVmBankEcl) {
             _scriptBankStart = firstAddr;
             _scriptBankEnd = static_cast<uint32>(lastAddr) + 1;
+        } else if ((bankId == kVmBankWorld || bankId == kVmBankDat
+                || bankId == kVmBankHeap) && _wordBankCount < kMaxWordBanks) {
+            _wordFirst[_wordBankCount] = firstAddr;
+            _wordLast[_wordBankCount] = lastAddr;
+            ++_wordBankCount;
         }
     }
     _scriptEnd = _scriptBankEnd;
@@ -92,6 +103,7 @@ uint8 AddressSpace::read8(uint16 addr) const {
 
 void AddressSpace::write8(uint16 addr, uint8 val) {
     _memory.writeByte(addr, val);
+    _wordHigh[addr] = 0;
 }
 
 uint16 AddressSpace::read16LE(uint16 addr) const {
@@ -100,16 +112,42 @@ uint16 AddressSpace::read16LE(uint16 addr) const {
 
 void AddressSpace::write16LE(uint16 addr, uint16 val) {
     _memory.writeWordLE(addr, val);
+    clearHigh(addr, 2);
+}
+
+bool AddressSpace::isWordCell(uint16 addr) const {
+    for (int i = 0; i < _wordBankCount; ++i) {
+        if (addr >= _wordFirst[i] && addr <= _wordLast[i])
+            return true;
+    }
+    return false;
+}
+
+uint16 AddressSpace::readCell(uint16 addr) const {
+    return static_cast<uint16>(_memory.readByte(addr) | (_wordHigh[addr] << 8));
+}
+
+void AddressSpace::writeCell(uint16 addr, uint16 val) {
+    _memory.writeByte(addr, static_cast<uint8>(val & 0xFF));
+    _wordHigh[addr] = isWordCell(addr) ? static_cast<uint8>(val >> 8) : 0;
+}
+
+void AddressSpace::clearHigh(uint16 addr, uint32 length) {
+    const uint32 end = MIN<uint32>(static_cast<uint32>(addr) + length, MEMORY_SIZE);
+    for (uint32 a = addr; a < end; ++a)
+        _wordHigh[a] = 0;
 }
 
 void AddressSpace::clear() {
     _memory.clear(0);
+    clearHigh(0, MEMORY_SIZE);
 }
 
 void AddressSpace::clearTransientFlags(uint16 flagBase, uint16 transientCount) {
     for (uint16 i = 0; i < transientCount; ++i) {
         _memory.writeWordLE(static_cast<uint16>(flagBase + i * 2), 0);
     }
+    clearHigh(flagBase, static_cast<uint32>(transientCount) * 2);
 }
 
 void AddressSpace::loadBytes(uint16 destAddr, Common::Span<const uint8> src) {
@@ -120,6 +158,7 @@ void AddressSpace::loadBytes(uint16 destAddr, Common::Span<const uint8> src) {
     const uint32 copyLen = MIN<uint32>(static_cast<uint32>(src.size()),
         available);
     memcpy(_memory.getData() + destAddr, src.data(), copyLen);
+    clearHigh(destAddr, copyLen);
 }
 
 Common::MemorySeekableReadWriteStream *AddressSpace::openReadWriteStream() {

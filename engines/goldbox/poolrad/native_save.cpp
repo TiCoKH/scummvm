@@ -77,6 +77,8 @@ void LoadedState::reset() {
 	delete[] vmImage;
 	vmImage = nullptr;
 	vmImageLength = 0;
+	wordHighAddrs.clear();
+	wordHighs.clear();
 }
 
 // ---------------------------------------------------------------------------
@@ -216,6 +218,25 @@ void saveDiskSet(Common::Serializer &s, PoolradEngine &engine) {
 	s.syncAsByte(diskSet);
 }
 
+// Section 7: the high bytes of the VM word cells; Section 4 holds the low
+// bytes only.
+void saveWordHighs(Common::Serializer &s, PoolradEngine &engine) {
+	ECL::AddressSpace *mem = engine.getEclMemory();
+	Common::Array<uint16> addrs;
+	for (uint32 a = 0; mem && a < ECL::AddressSpace::MEMORY_SIZE; ++a) {
+		if ((mem->readCell(static_cast<uint16>(a)) >> 8) != 0)
+			addrs.push_back(static_cast<uint16>(a));
+	}
+	uint16 count = static_cast<uint16>(addrs.size());
+	s.syncAsUint16LE(count);
+	for (uint i = 0; i < addrs.size(); ++i) {
+		uint16 addr = addrs[i];
+		uint8 high = static_cast<uint8>(mem->readCell(addr) >> 8);
+		s.syncAsUint16LE(addr);
+		s.syncAsByte(high);
+	}
+}
+
 Common::Error saveAll(Common::Serializer &s, PoolradEngine &engine) {
 	s.matchBytes(kNativeSaveMagic, kNativeSaveMagicSize);
 	s.syncVersion(kNativeSaveVersion);
@@ -234,6 +255,7 @@ Common::Error saveAll(Common::Serializer &s, PoolradEngine &engine) {
 
 	saveRng(s, engine);
 	saveDiskSet(s, engine);
+	saveWordHighs(s, engine);
 
 	if (s.err()) {
 		// Read-only / full / failed game-data write surfaces here truthfully
@@ -406,6 +428,24 @@ Common::Error readInto(Common::SeekableReadStream &stream, LoadedState &out) {
 			"Goldbox: native save disk set out of range");
 	}
 
+	// Section 7: word cell high bytes (version 2).
+	if (s.getVersion() >= 2) {
+		uint16 highCount = 0;
+		s.syncAsUint16LE(highCount);
+		for (uint i = 0; i < highCount && !stream.eos(); ++i) {
+			uint16 addr = 0;
+			uint8 high = 0;
+			s.syncAsUint16LE(addr);
+			s.syncAsByte(high);
+			out.wordHighAddrs.push_back(addr);
+			out.wordHighs.push_back(high);
+		}
+		if (stream.eos()) {
+			return Common::Error(Common::kReadingFailed,
+				"Goldbox: native save truncated in word cell section");
+		}
+	}
+
 	return Common::kNoError;
 }
 
@@ -502,6 +542,11 @@ void commit(LoadedState &in, PoolradEngine &engine) {
 	ECL::AddressSpace *mem = engine.getEclMemory();
 	if (mem && in.vmImage && in.vmImageLength == ECL::AddressSpace::MEMORY_SIZE) {
 		mem->loadBytes(0, Common::Span<const uint8>(in.vmImage, in.vmImageLength));
+		for (uint i = 0; i < in.wordHighAddrs.size(); ++i) {
+			const uint16 addr = in.wordHighAddrs[i];
+			mem->writeCell(addr, static_cast<uint16>(mem->read8(addr)
+				| (in.wordHighs[i] << 8)));
+		}
 		mem->resetScriptEnd();
 	}
 

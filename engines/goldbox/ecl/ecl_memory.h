@@ -23,6 +23,7 @@
 #define GOLDBOX_ECL_ECL_MEMORY_H
 
 #include "common/scummsys.h"
+#include "common/array.h"
 #include "common/memstream.h"
 #include "common/span.h"
 #include "goldbox/core/vm_bank.h"
@@ -73,6 +74,22 @@ public:
     void write16LE(uint16 addr, uint16 val);
 
     /**
+     * Whether the address is a word cell: the world, DAT and heap banks hold
+     * one 16-bit value per address (GBVM zones 0-2); the script bank holds
+     * bytes.
+     */
+    bool isWordCell(uint16 addr) const;
+
+    /**
+     * Read the value of one VM cell: 16 bits in a word bank, else the byte.
+     * The low byte is the one read8() returns.
+     */
+    uint16 readCell(uint16 addr) const;
+
+    /** Write one VM cell; a byte cell keeps only the low byte. */
+    void writeCell(uint16 addr, uint16 val);
+
+    /**
      * Clear all memory (reset to 0).
      */
     void clear();
@@ -121,7 +138,17 @@ public:
     void resetScriptEnd() { _scriptEnd = _scriptBankEnd; }
 
 private:
+    static const int kMaxWordBanks = 3;
+
+    void clearHigh(uint16 addr, uint32 length);
+
     VmFlatMemory _memory;
+    // High bytes of the word cells, by address; read8()/write8() see only
+    // the low byte, and write8() clears the high one.
+    Common::Array<uint8> _wordHigh;
+    uint16 _wordFirst[kMaxWordBanks];
+    uint16 _wordLast[kMaxWordBanks];
+    int _wordBankCount = 0;
     uint16 _scriptBankStart = 0;
     uint32 _scriptBankEnd = MEMORY_SIZE;
     uint32 _scriptEnd = MEMORY_SIZE;
