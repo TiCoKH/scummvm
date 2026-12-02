@@ -23,6 +23,7 @@
 #include "goldbox/classic/views/dialogs/horizontal_menu.h"
 #include "goldbox/engine.h"
 #include "goldbox/events.h"
+#include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
@@ -107,7 +108,8 @@ void GameSpeedDialog::rebuild() {
 void GameSpeedDialog::activate() {
     Dialog::activate();
     _backgroundColor =
-        (VmInterface::getGameStatus() == GS_COMBAT) ? 8 : 0;
+        (VmInterface::getGameStatus() == GS_COMBAT)
+            ? ::Goldbox::Gfx::combatBackgroundColor() : 0;
     _speed = textDelayToSpeed(g_engine ? g_engine->getTextDelay() : 1);
     rebuild();
 }

@@ -20,6 +20,7 @@
  */
 
 #include "goldbox/classic/views/dialogs/combat_target_command_dialog.h"
+#include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
@@ -81,7 +82,7 @@ void CombatTargetCommandDialog::buildMenu() {
     cfg.promptColor           = 13;
     cfg.allowNumPad           = false;
     cfg.suppressUnhandledKeys = true;
-    cfg.backgroundColor       = 8;
+    cfg.backgroundColor       = ::Goldbox::Gfx::combatBackgroundColor();
     cfg.singleItemMode        = false;
 
     _horizontalMenu = new HorizontalMenu("AimMenu", cfg);

@@ -244,7 +244,8 @@ void GameText::showMessage(Data::PlayerCharacter *character,
 	_cursorX = lineStart();
 	_cursorY = _startY;
 	_textColor = _combat ? 28 : kTextColor;
-	_backgroundColor = _combat ? 8 : 0;
+	_backgroundColor = _combat && _engine
+		? _engine->getGfx().artColors().combatBackground : 0;
 	_waitingForKey = false;
 	_active = true;
 	(void)withDelay;

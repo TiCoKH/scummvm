@@ -100,7 +100,7 @@ void CombatSubmenuDialog::rebuild() {
     cfg.promptColor           = 15;
     cfg.allowNumPad           = false;
     cfg.suppressUnhandledKeys = false;
-    cfg.backgroundColor       = 8;
+    cfg.backgroundColor       = ::Goldbox::Gfx::combatBackgroundColor();
     cfg.singleItemMode        = false;
 
     _horizontalMenu = new HorizontalMenu("CombatSubHMenu", cfg);

@@ -342,14 +342,19 @@ static int handle_0x09_SAVE(EclVM &vm, AddressSpace &mem,
     return VM_OK;
 }
 
-// m68k INSTR_WriteMem: always numeric, no string branch.
+// m68k EclSave: numbers are written as a whole word; strings go through
+// WriteGbvmString as on DOS.
 static int handle_0x09_SAVE_M68K(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)mem; (void)nextPc; (void)callStack;
+    (void)nextPc; (void)callStack;
     vm.getOperand(2);
     if (vm.decodeFailed())
         return VM_ERROR;
-    vm.writeVmMemory(vm.getOpWord(2), vm.readVar(1), syscalls);
+    const uint16 addr = vm.getOpWord(2);
+    if (vm.getOpType(1) < 0x80)
+        vm.writeVmMemory(addr, vm.readVar(1), syscalls);
+    else
+        writeLegacyStringVar(mem, addr, vm.readString(1));
     return VM_OK;
 }
 

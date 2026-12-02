@@ -55,7 +55,7 @@ CombatMoveDialog::CombatMoveDialog()
     cfg.promptColor     = 15;
     cfg.textColor       = 10;
     cfg.selectColor     = 15;
-    cfg.backgroundColor = 8;
+    cfg.backgroundColor = ::Goldbox::Gfx::combatBackgroundColor();
     _fleeYesNo = new HorizontalYesNo("CombatMoveFleeYesNo", cfg);
 
     cfg.promptTxt = VmInterface::getString("combat.attackally2");
@@ -326,7 +326,7 @@ void CombatMoveDialog::handleActionSelect(int occupantIndex) {
         PromptMessageConfig cfg;
         cfg.message = VmInterface::getString("combat.equipranged");
         cfg.textColor = 15;
-        cfg.backgroundColor = 8;
+        cfg.backgroundColor = ::Goldbox::Gfx::combatBackgroundColor();
         attachDialog(new PromptMessage("CombatMoveEquipRanged", cfg));
         return;
     }
@@ -393,7 +393,7 @@ void CombatMoveDialog::showBlockedMessage() {
     PromptMessageConfig cfg;
     cfg.message = VmInterface::getString("combat.blocked");
     cfg.textColor = 15;
-    cfg.backgroundColor = 8;
+    cfg.backgroundColor = ::Goldbox::Gfx::combatBackgroundColor();
     attachDialog(new PromptMessage("CombatMoveBlocked", cfg));
 }
 
