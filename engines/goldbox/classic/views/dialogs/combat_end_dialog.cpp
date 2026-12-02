@@ -21,6 +21,7 @@
 
 #include "goldbox/classic/views/dialogs/combat_end_dialog.h"
 #include "goldbox/events.h"
+#include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
@@ -37,7 +38,7 @@ CombatEndDialog::CombatEndDialog()
     cfg.promptColor     = 15;
     cfg.textColor       = 10;
     cfg.selectColor     = 15;
-    cfg.backgroundColor = 8;
+    cfg.backgroundColor = ::Goldbox::Gfx::combatBackgroundColor();
     _continueYesNo = new HorizontalYesNo("CombatEndYesNo", cfg);
     _continueYesNo->setParent(this);
 }

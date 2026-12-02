@@ -178,7 +178,7 @@ void CombatMenuDialog::activate() {
     cfg.promptColor           = 15;
     cfg.allowNumPad           = true;
     cfg.suppressUnhandledKeys = false;
-    cfg.backgroundColor       = 8;
+    cfg.backgroundColor       = ::Goldbox::Gfx::combatBackgroundColor();
     cfg.singleItemMode        = false;
 
     _horizontalMenu = new HorizontalMenu("CombatHMenu", cfg);

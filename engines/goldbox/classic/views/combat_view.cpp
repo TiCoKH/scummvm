@@ -217,7 +217,7 @@ CombatView::CombatView()
         cfg.promptColor     = 15;
         cfg.textColor       = 10;
         cfg.selectColor     = 15;
-        cfg.backgroundColor = 8;
+        cfg.backgroundColor = ::Goldbox::Gfx::combatBackgroundColor();
         _abortYesNo = new Dialogs::HorizontalYesNo("CombatAbortSpell", cfg);
     }
     _combatSpell   = new Dialogs::CombatSpellDialog();

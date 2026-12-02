@@ -22,6 +22,7 @@
 #include "goldbox/classic/views/dialogs/combat_manual_aim_dialog.h"
 #include "goldbox/classic/views/mouse_zones.h"
 #include "goldbox/events.h"
+#include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/combat/combat_session.h"
 #include "goldbox/vm_interface.h"
 #include "common/util.h"
@@ -161,7 +162,7 @@ void CombatManualAimDialog::buildCommandMenu() {
     cfg.promptColor           = 13;
     cfg.allowNumPad           = false;
     cfg.suppressUnhandledKeys = true;
-    cfg.backgroundColor       = 8;
+    cfg.backgroundColor       = ::Goldbox::Gfx::combatBackgroundColor();
     cfg.singleItemMode        = false;
 
     _horizontalMenu = new HorizontalMenu("ManualAimMenu", cfg);
