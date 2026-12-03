@@ -41,16 +41,6 @@ const char *const MONSTER_FLAGS[] = {
 	"STONE", "POISON", "PARALYZE", "CRITICAL", "SLEEPS", "RUNS", "CALLS"
 };
 
-const char *const WALLS[] = { "OPEN", "WALL", "DOOR", "HIDDEN DOOR" };
-
-const char *const SQUARE_NAMES[] = {
-	"NORMAL", "STAIRS", "PIT", "CHUTE", "SPINNER", "DARK", "TRANSFER",
-	"DAMAGE", "ELEVATOR", "ROCK", "FIZZLE", "SPECIAL", "ENCOUNTER"
-};
-
-/** The character for each kind of square on the map */
-const char SQUARE_CHARS[] = ".SPCODTHERF!M";
-
 /** The classes by their first letters, in the order of the class bits */
 const char CLASS_LETTERS[] = "FMPTBSLN";
 
@@ -190,52 +180,6 @@ void DataPages::drawSpells(TextWindow &window, const MessageFile &messages, int 
 		window.PRINTSTR((i / rows) * columnWidth, 2 + i % rows,
 			Common::String(line.c_str(), MIN<uint>(line.size(), columnWidth)));
 	}
-}
-
-void DataPages::drawMaze(TextWindow &window, const MazeLevel &maze, int level, int levels, int x, int y) {
-	window.printCentered(0, Common::String::format("MAZE LEVEL %d OF %d", level, levels));
-
-	// The map, north at the top: a room with guardians shows '*'
-	for (int my = 0; my < MazeLevel::kSize; ++my) {
-		Common::String row;
-		for (int mx = 0; mx < MazeLevel::kSize; ++mx) {
-			const uint type = maze.squareTypeAt(mx, my);
-			char c = (type < sizeof(SQUARE_CHARS) - 1) ? SQUARE_CHARS[type] : '?';
-			if (c == '.' && maze.isFightSquare(mx, my))
-				c = '*';
-			if (mx == x && my == y)
-				c = '@';
-			row += c;
-		}
-		window.PRINTSTR(0, 1 + (MazeLevel::kSize - 1 - my), row);
-	}
-
-	// The square at the cursor
-	const int col = MazeLevel::kSize + 1;
-	const uint index = maze.squareIndex(x, y);
-	const uint type = maze.squareType(index);
-	Common::Array<Common::String> lines;
-	lines.push_back(Common::String::format("%d EAST %d NORTH", x, y));
-	lines.push_back(Common::String::format("%u ", index) + named(SQUARE_NAMES, ARRAYSIZE(SQUARE_NAMES), type));
-	lines.push_back(Common::String::format("AUX %d %d %d", maze.aux(0, index), maze.aux(1, index), maze.aux(2, index)));
-	static const char SIDES[] = "NESW";
-	for (int side = 0; side < 4; ++side)
-		lines.push_back(Common::String::format("%c ", SIDES[side]) +
-			named(WALLS, ARRAYSIZE(WALLS), maze.wall(x, y, side)));
-	lines.push_back(maze.isFightSquare(x, y) ? "ROOM" : "");
-
-	// The kinds of square, two to a line
-	for (uint t = 0; t + 1 < sizeof(SQUARE_CHARS); t += 2) {
-		Common::String line = Common::String::format("%c %-6.6s", SQUARE_CHARS[t], SQUARE_NAMES[t]);
-		if (t + 2 < sizeof(SQUARE_CHARS))
-			line += Common::String::format(" %c %-6.6s", SQUARE_CHARS[t + 1], SQUARE_NAMES[t + 1]);
-		lines.push_back(line);
-	}
-	lines.push_back("* ROOM   @ HERE");
-
-	const int width = window.width() - col;
-	for (uint i = 0; i < lines.size() && (int)i + 1 < window.height() - 1; ++i)
-		window.PRINTSTR(col, 1 + i, Common::String(lines[i].c_str(), MIN<uint>(lines[i].size(), MAX(width, 0))));
 }
 
 } // End of namespace Wizardry
