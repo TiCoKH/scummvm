@@ -138,6 +138,33 @@ public:
 	void clearRoom(const MazeLevel &level, int x, int y);
 };
 
+/**
+ * The squares of each level the party has stood on, for the automap of
+ * Llylgamyn Saga: one bit per square, square (x, y) at bit x + 20 * y.
+ * Kept for the whole game, not for a party.
+ */
+class ExploredMap {
+public:
+	enum {
+		kMaxLevels = 64,
+		kBytesPerLevel = (MazeLevel::kSize * MazeLevel::kSize + 7) / 8
+	};
+
+	ExploredMap() { clear(); }
+
+	void clear();
+
+	/** Level from 1; other levels, as the castle, are not kept */
+	void mark(int level, int x, int y);
+	bool isKnown(int level, int x, int y) const;
+
+	/** The bits of the first levelCount levels */
+	void synchronize(Common::Serializer &s, uint levelCount);
+
+private:
+	byte _bits[kMaxLevels][kBytesPerLevel];
+};
+
 enum EncounterKind {
 	kEncounterNone = -1,
 	kEncounterCorridor = 0,   ///< wandering monsters

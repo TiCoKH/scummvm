@@ -43,6 +43,7 @@ private:
 		kPageMonsters,
 		kPageSpells,
 		kPageMaze,
+		kPageAutomap,   ///< the whole level in the tiles of the automap
 		kPageCount
 	};
 
@@ -54,10 +55,12 @@ private:
 	int _firstSpell = 1;
 	int _mazeLevel = 1;
 	int _mazeX = 0, _mazeY = 0;
+	int _mazeFacing = kNorth;
 	Common::Array<MazeLevel> _levels;   ///< the levels as the scenario has them, when no game has loaded them
 
 	const Common::Array<MazeLevel> &levels();
 	void drawMaze(TextWindow &window);
+	void drawAutomap(TextWindow &window);
 
 	/** Moves an index by a step, wrapping round within a count */
 	static uint step(uint value, int by, uint count);

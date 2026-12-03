@@ -76,6 +76,10 @@ void TileRenderer::setCgaPalette(int which) {
 	}
 }
 
+byte TileRenderer::inkColour() const {
+	return (_layout == kPixelsCGA2bpp) ? 3 : 1;
+}
+
 const byte *TileRenderer::palette() const {
 	switch (_layout) {
 	case kPixelsCGA2bpp:
@@ -120,7 +124,7 @@ void TileRenderer::drawTile(const TileScreen &screen, int col, int row, byte *ds
 
 	case TileScreen::kSolid:
 		// All bits set: the last colour of the CGA, the text colour elsewhere
-		fill = (_layout == kPixelsCGA2bpp) ? 3 : 1;
+		fill = inkColour();
 		break;
 
 	case TileScreen::kImage: {

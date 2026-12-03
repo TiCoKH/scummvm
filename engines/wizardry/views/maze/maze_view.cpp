@@ -19,6 +19,7 @@
  *
  */
 
+#include "common/config-manager.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/game/equip.h"
 #include "wizardry/game/inn.h"
@@ -146,6 +147,16 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 	return TownView::msgFocus(msg);
 }
 
+bool MazeView::msgKeypress(const KeypressMessage &msg) {
+	// Tab shows the automap, only while the party waits for a command
+	if (msg.keycode == Common::KEYCODE_TAB) {
+		if (_state == kWalking && ConfMan.getBool("automap"))
+			addView("Maze.Map");
+		return true;
+	}
+	return TownView::msgKeypress(msg);
+}
+
 void MazeView::loadLevel() {
 	const int level = _G(mazeState).level;
 	Common::Array<MazeLevel> &levels = _G(mazeLevels);
@@ -197,6 +208,9 @@ void MazeView::drawBackground(TownScreens &screens) {
 
 void MazeView::drawTown(TownScreens &screens) {
 	MazeState &state = _G(mazeState);
+
+	// Wherever the party is shown is a square it stands on
+	_G(explored).mark(state.level, state.x, state.y);
 
 	screens.drawMaze(_G(mazeLevel), state, _windows, _windows && _partyShown);
 
@@ -414,6 +428,7 @@ void MazeView::enterSquare() {
 	EngineDice dice;
 
 	const uint index = level.squareIndex(state.x, state.y);
+	_G(explored).mark(state.level, state.x, state.y);
 
 	switch (level.squareType(index)) {
 	case kSquareStairs:
