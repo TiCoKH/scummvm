@@ -32,7 +32,7 @@ namespace Wizardry {
 
 /**
  * Pages of the debug gallery that show the data of the scenario: one
- * item, one monster, the list of spells, and a map of a maze level. They
+ * item, one monster and the list of spells. They
  * only draw; the first row of the window is the heading, and the last
  * row is left free for the gallery's line of keys.
  */
@@ -49,15 +49,6 @@ public:
 
 	/** How many spells drawSpells() shows at a time */
 	static int spellsPerPage(const TextWindow &window);
-
-	/**
-	 * A map of a level: a character for each kind of square, north at the
-	 * top, '@' at the cursor, and beside it what there is to know of the
-	 * square at the cursor
-	 * @param level   Level number, from 1
-	 * @param levels  Number of levels
-	 */
-	static void drawMaze(TextWindow &window, const MazeLevel &maze, int level, int levels, int x, int y);
 };
 
 } // End of namespace Wizardry

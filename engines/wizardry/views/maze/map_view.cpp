@@ -33,7 +33,7 @@ enum {
 	kFrameCol = 0,
 	kFrameSize = MazeLevel::kSize + 2,
 	kPanelCol = 23,
-	kLegendOffset = 6   ///< rows below the top of the frame
+	kLegendOffset = 7   ///< rows below the top of the frame
 };
 
 struct LegendEntry {
@@ -65,7 +65,6 @@ void MapView::drawTiles(TextWindow &window) {
 
 	_G(tiles).clear();
 	window.clear();
-	window.PRINTSTR(1, 0, Common::String::format("MAP OF LEVEL %d", state.level));
 	drawMap(window, _G(mazeLevel), state.level, &_G(explored), state, 1);
 	window.PRINTSTR(1, window.height() - 1, "PRESS ANY KEY");
 }
@@ -116,9 +115,9 @@ void MapView::drawMap(TextWindow &window, const MazeLevel &level, int levelNumbe
 
 	window.showImage(image, 0, 0, true);
 
-	window.PRINTSTR(kPanelCol, frameRow + 1, Common::String::format("%2d EAST", party.x));
-	window.PRINTSTR(kPanelCol, frameRow + 2, Common::String::format("%2d NORTH", party.y));
-	window.PRINTSTR(kPanelCol, frameRow + 3, Common::String::format("FACING %c", "NESW"[party.facing & 3]));
+	window.PRINTSTR(kPanelCol, frameRow + 1, Common::String::format("LEVEL %d", levelNumber));
+	window.PRINTSTR(kPanelCol, frameRow + 3, Common::String::format("X %d / Y %d", party.x, party.y));
+	window.PRINTSTR(kPanelCol, frameRow + 4, Common::String::format("FACING %c", "NESW"[party.facing & 3]));
 	for (uint i = 0; i < ARRAYSIZE(LEGEND); ++i)
 		window.PRINTSTR(kPanelCol + 2, legendRow + i, LEGEND[i].text);
 }

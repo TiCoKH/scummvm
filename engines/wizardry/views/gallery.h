@@ -42,8 +42,7 @@ private:
 		kPageItems,
 		kPageMonsters,
 		kPageSpells,
-		kPageMaze,
-		kPageAutomap,   ///< the whole level in the tiles of the automap
+		kPageMaze,      ///< the whole level in the tiles of the automap
 		kPageCount
 	};
 
@@ -60,7 +59,6 @@ private:
 
 	const Common::Array<MazeLevel> &levels();
 	void drawMaze(TextWindow &window);
-	void drawAutomap(TextWindow &window);
 
 	/** Moves an index by a step, wrapping round within a count */
 	static uint step(uint value, int by, uint count);
