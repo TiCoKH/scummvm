@@ -49,6 +49,7 @@ MODULE_OBJS = \
 	views/title.o \
 	views/maze/battle_view.o \
 	views/maze/camp_view.o \
+	views/maze/map_view.o \
 	views/maze/maze_view.o \
 	views/maze/rewards_view.o \
 	views/town/castle.o \
@@ -63,6 +64,7 @@ MODULE_OBJS = \
 	views/town/training.o \
 	views/town/utilities.o \
 	views/town/town_view.o \
+	ui/automap.o \
 	ui/maze_view.o \
 	ui/data_pages.o \
 	ui/menu.o \

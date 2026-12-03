@@ -51,6 +51,18 @@ const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	{
+		GAMEOPTION_AUTOMAP,
+		{
+			_s("Automap"),
+			_s("A map of the squares the party has walked on, as in Llylgamyn Saga. "
+				"Tab shows it in the maze."),
+			"automap",
+			false,
+			0,
+			0
+		}
+	},
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 

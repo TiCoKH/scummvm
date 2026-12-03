@@ -115,6 +115,15 @@ public:
 	}
 
 	/**
+	 * True for the releases whose items, monsters and maze the gallery can
+	 * show: those of hasTown(), and Wizardry II and III on the same machines
+	 */
+	bool hasScenarioData() const {
+		return getGameType() >= kWizardry1 && getGameType() <= kWizardry3 &&
+			(getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98);
+	}
+
+	/**
 	 * Returns the game Id
 	 */
 	Common::String getGameId() const;

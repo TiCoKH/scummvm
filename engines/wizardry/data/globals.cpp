@@ -86,6 +86,11 @@ void Globals::setup() {
 			if (!_party.loadRoster(_scenario) || !_items.load(_scenario) || !_monsters.load(_scenario) ||
 					!_rewards.load(_scenario))
 				error("%s does not have the expected character, item and monster records", profile.scenario);
+		} else if (hasScenario && g_engine->hasScenarioData()) {
+			// Only for the gallery. A list whose records are not of the
+			// expected size stays empty.
+			_items.load(_scenario);
+			_monsters.load(_scenario);
 		}
 	}
 

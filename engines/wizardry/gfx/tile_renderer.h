@@ -73,6 +73,9 @@ public:
 
 	const CharSet &charset() const { return _charset; }
 
+	/** The colour of text: the last colour of the CGA, colour 1 elsewhere */
+	byte inkColour() const;
+
 	/**
 	 * The font of kanji and full-width symbols, or nullptr: then they show
 	 * as '?'. The caller keeps it.

@@ -93,6 +93,7 @@ public:
 	MazeView() : TownView("Maze") {}
 
 	bool msgFocus(const FocusMessage &msg) override;
+	bool msgKeypress(const KeypressMessage &msg) override;
 
 	/**
 	 * Sends the party into the maze

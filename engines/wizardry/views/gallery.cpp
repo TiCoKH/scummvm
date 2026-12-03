@@ -22,6 +22,7 @@
 #include "wizardry/views/gallery.h"
 #include "wizardry/game/spells.h"
 #include "wizardry/ui/data_pages.h"
+#include "wizardry/views/maze/map_view.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -49,12 +50,15 @@ void Gallery::drawTiles(TextWindow &window) {
 	case kPageMaze:
 		drawMaze(window);
 		break;
+	case kPageAutomap:
+		drawAutomap(window);
+		break;
 	default:
 		drawPictures(window);
 		break;
 	}
 
-	window.printCentered(window.height() - 1, _page == kPageMaze ?
+	window.printCentered(window.height() - 1, (_page == kPageMaze || _page == kPageAutomap) ?
 		"ARROWS MOVE  PGUP/PGDN LEVEL  TAB  ESC" : "ARROWS:CHANGE  TAB:PAGE  ESC:QUIT");
 }
 
@@ -63,7 +67,7 @@ const Common::Array<MazeLevel> &Gallery::levels() {
 	if (!_G(mazeLevels).empty())
 		return _G(mazeLevels);
 
-	if (_levels.empty() && g_engine->hasTown()) {
+	if (_levels.empty() && g_engine->hasScenarioData()) {
 		for (int n = 1; n <= 64; ++n) {
 			MazeLevel one;
 			if (!one.load(_G(scenario), n))
@@ -82,6 +86,22 @@ void Gallery::drawMaze(TextWindow &window) {
 	}
 	_mazeLevel = CLIP<int>(_mazeLevel, 1, all.size());
 	DataPages::drawMaze(window, all[_mazeLevel - 1], _mazeLevel, all.size(), _mazeX, _mazeY);
+}
+
+void Gallery::drawAutomap(TextWindow &window) {
+	const Common::Array<MazeLevel> &all = levels();
+	if (all.empty()) {
+		window.printCentered(1, "NO MAZE IN THIS SCENARIO");
+		return;
+	}
+	_mazeLevel = CLIP<int>(_mazeLevel, 1, all.size());
+
+	MazeState party;
+	party.level = _mazeLevel;
+	party.x = _mazeX;
+	party.y = _mazeY;
+	party.facing = _mazeFacing;
+	InMaze::MapView::drawMap(window, all[_mazeLevel - 1], _mazeLevel, nullptr, party, 0);
 }
 
 uint Gallery::step(uint value, int by, uint count) {
@@ -146,7 +166,7 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 
 	case Common::KEYCODE_PAGEUP:
 	case Common::KEYCODE_PAGEDOWN:
-		if (_page != kPageMaze || levels().empty())
+		if ((_page != kPageMaze && _page != kPageAutomap) || levels().empty())
 			return true;
 		_mazeLevel = 1 + step(_mazeLevel - 1, msg.keycode == Common::KEYCODE_PAGEUP ? -1 : 1, levels().size());
 		break;
@@ -174,7 +194,9 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 				break;
 			}
 			case kPageMaze:
-				// North is up on the map
+			case kPageAutomap:
+				// North is up on the map; the party faces the way it moved
+				_mazeFacing = vertical ? (back ? kNorth : kSouth) : (back ? kWest : kEast);
 				if (vertical)
 					_mazeY = step(_mazeY, back ? 1 : -1, MazeLevel::kSize);
 				else

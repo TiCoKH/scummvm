@@ -215,6 +215,37 @@ void RoomFights::clearRoom(const MazeLevel &level, int x, int y) {
 	visit(level, x, y, kOpen);
 }
 
+void ExploredMap::clear() {
+	memset(_bits, 0, sizeof(_bits));
+}
+
+void ExploredMap::mark(int level, int x, int y) {
+	if (level < 1 || level > kMaxLevels || x < 0 || x >= MazeLevel::kSize || y < 0 || y >= MazeLevel::kSize)
+		return;
+	const int bit = x + MazeLevel::kSize * y;
+	_bits[level - 1][bit / 8] |= 1 << (bit % 8);
+}
+
+bool ExploredMap::isKnown(int level, int x, int y) const {
+	if (level < 1 || level > kMaxLevels || x < 0 || x >= MazeLevel::kSize || y < 0 || y >= MazeLevel::kSize)
+		return false;
+	const int bit = x + MazeLevel::kSize * y;
+	return (_bits[level - 1][bit / 8] >> (bit % 8)) & 1;
+}
+
+void ExploredMap::synchronize(Common::Serializer &s, uint levelCount) {
+	if (s.isLoading())
+		clear();
+	for (uint i = 0; i < levelCount; ++i) {
+		if (i < kMaxLevels) {
+			s.syncBytes(_bits[i], kBytesPerLevel);
+		} else {
+			byte skip[kBytesPerLevel] = {};
+			s.syncBytes(skip, kBytesPerLevel);
+		}
+	}
+}
+
 void Maze::offset(int &x, int &y, int facing, int right, int forward) {
 	switch (facing & 3) {
 	case kNorth:
