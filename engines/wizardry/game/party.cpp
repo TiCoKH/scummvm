@@ -199,6 +199,23 @@ int Party::freeSlot() const {
 	return -1;
 }
 
+bool Party::canMove(const Character &c) {
+	return !c.isFree() && !c.inMaze && c.lostLevel == 0;
+}
+
+Party::ReceiveAnswer Party::receive(const Character &c, bool otherScenario) {
+	if (nameInUse(c.name))
+		return kReceiveNameInUse;
+	const int slot = freeSlot();
+	if (slot < 0)
+		return kReceiveRosterFull;
+
+	_roster[slot] = c;
+	if (otherScenario)
+		_roster[slot].itemCount = 0;
+	return kReceived;
+}
+
 bool Party::nameInUse(const Common::String &name) const {
 	for (uint i = 0; i < _roster.size(); ++i) {
 		if (!_roster[i].isFree() && _roster[i].name == name)

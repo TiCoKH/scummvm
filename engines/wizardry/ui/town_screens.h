@@ -278,6 +278,14 @@ public:
 	void drawRestart(const Common::Array<uint> &out);
 
 	/**
+	 * Move characters: lines of explanation, and a list lettered from A,
+	 * in one column, or in two of ten when the entries are short. A
+	 * marked entry shows a '*' after its letter.
+	 */
+	void drawMoveCharacters(const Common::Array<Common::String> &prompt,
+		const Common::Array<Common::String> &listed, const Common::Array<bool> &marked);
+
+	/**
 	 * The search of a room for those lying there
 	 * @param found     Roster numbers, kNobody where one was picked up
 	 * @param menu      The menu below, or nullptr while asking who

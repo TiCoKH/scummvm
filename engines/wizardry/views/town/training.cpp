@@ -361,6 +361,10 @@ void TrainingView::choose(int result, uint16 ascii) {
 
 	switch (_state) {
 	case kMenu:
+		// Wizardry II's menu has no C)REATE: its options start one later
+		if (result >= 0 && !g_engine->canCreateCharacters())
+			++result;
+
 		switch (result) {
 		case kCreate:
 			startCreate();

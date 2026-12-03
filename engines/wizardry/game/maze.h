@@ -323,10 +323,12 @@ public:
 	/**
 	 * The party comes back to the castle. Those who cannot walk leave the
 	 * party, to wait for the temple.
-	 * @returns true if the amulet was brought back; it is taken away, and
+	 * @param winningItem  The item that wins the game (the amulet in
+	 *                     Wizardry I), or -1 for none
+	 * @returns true if it was brought back; it is taken away, and
 	 * everyone is rewarded
 	 */
-	static bool returnToTown(Party &party);
+	static bool returnToTown(Party &party, int winningItem);
 
 	/**
 	 * Picks the monster of an encounter from the level's tables: the

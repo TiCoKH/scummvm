@@ -449,16 +449,13 @@ Maze::MalorResult Maze::malor(const MessageFile &messages, Party &party, MazeSta
 	return kMalorMoat;
 }
 
-bool Maze::returnToTown(Party &party) {
-	enum {
-		kAmulet = 94
-	};
+bool Maze::returnToTown(Party &party, int winningItem) {
 	bool won = false;
 
 	for (uint i = 0; i < party.size(); ++i) {
 		Character &c = party.member(i);
 		for (int item = c.itemCount - 1; item >= 0; --item) {
-			if (c.items[item].id == kAmulet) {
+			if (winningItem >= 0 && c.items[item].id == winningItem) {
 				c.removeItem(item);
 				won = true;
 			}

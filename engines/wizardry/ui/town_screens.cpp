@@ -903,6 +903,39 @@ void TownScreens::drawRename(const Common::Array<uint> &listed, const Character 
 	}
 }
 
+void TownScreens::drawMoveCharacters(const Common::Array<Common::String> &prompt,
+		const Common::Array<Common::String> &listed, const Common::Array<bool> &marked) {
+	enum {
+		kMsgTitle = 1227
+	};
+
+	drawTrainingBackground();
+
+	const Common::String &title = _messages.get(kMsgTitle);
+	TextWindow heading(_screen, TextWindow::centeredBounds(_screen.textWidth(title) - 1, 0, 3), true);
+	heading.clear();
+	heading.PRINTSTR(title);
+
+	TextWindow lines = openWindow(2, 5, 36, 5);
+	for (uint i = 0; i < prompt.size() && i < 4; ++i)
+		lines.printCenteredLine(prompt[i]);
+
+	// Names fit two columns of ten; longer entries get the whole width
+	bool wide = false;
+	for (const Common::String &entry : listed)
+		wide |= entry.size() > 15;
+	const uint perColumn = wide ? 12 : 10;
+	const uint width = wide ? 36 : 15;
+
+	TextWindow list = openWindow(0, 9, 40, 12);
+	for (uint i = 0; i < listed.size() && i < perColumn * (wide ? 1 : 2); ++i) {
+		list.MVCURSOR((i / perColumn) * 19, i % perColumn);
+		list.PRINTCHR('A' + i);
+		list.PRINTSTR(i < marked.size() && marked[i] ? ")*" : ") ");
+		list.PRINTSTR(Common::String(listed[i].c_str(), MIN<uint>(listed[i].size(), width)));
+	}
+}
+
 void TownScreens::drawUtilities(Menu &menu) {
 	enum {
 		kMsgTitle = 1250,
