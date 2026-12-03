@@ -133,6 +133,25 @@ public:
 	bool nameInUse(const Common::String &name) const;
 
 	/**
+	 * True if a character can be moved to another scenario: not lost, not
+	 * out with a party and not lying in the maze
+	 */
+	static bool canMove(const Character &c);
+
+	enum ReceiveAnswer {
+		kReceived,
+		kReceiveNameInUse,
+		kReceiveRosterFull
+	};
+
+	/**
+	 * Takes a character moved from another roster into a free place
+	 * @param otherScenario  True if it comes from another scenario: its
+	 *                       items stay behind, as in the original
+	 */
+	ReceiveAnswer receive(const Character &c, bool otherScenario);
+
+	/**
 	 * Returns the place of a roster entry in the party, or -1
 	 */
 	int memberIndexOf(uint rosterIndex) const;

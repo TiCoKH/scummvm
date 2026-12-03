@@ -19,6 +19,10 @@
  *
  */
 
+#include "common/config-manager.h"
+#include "common/savefile.h"
+#include "common/serializer.h"
+#include "engines/metaengine.h"
 #include "wizardry/views/town/utilities.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/wizardry.h"
@@ -29,7 +33,14 @@ namespace Town {
 enum {
 	kMsgNameUsed = 1205,
 	kMsgNameChanged = 1206,
-	kMaxName = 15
+	kMsgNotMoved = 1214,        // '^' stands for the name
+	kMsgSameName = 1215,
+	kMsgNoRoom = 1216,
+	kMsgHasBeenMoved = 1217,
+	kMsgSelectChars = 1228,     // and the two after it
+	kMaxName = 15,
+	kMaxSources = 12,
+	kSaveVersion = 3            // the newest the engine writes
 };
 
 // Results of "C)HANGE NAME/M)OVE CHARACTERS/R)ESTART AN "OUT" PARTY/l)EAVE UTILITIES"
@@ -60,6 +71,39 @@ void Utilities::drawTown(TownScreens &screens) {
 	case kRenameSaid:
 		screens.drawRename(_named, nullptr, "", _said);
 		break;
+	case kMoveSource: {
+		Common::Array<Common::String> prompt, listed;
+		if (_sources.empty()) {
+			prompt.push_back("NO SAVED GAME HAS CHARACTERS");
+			prompt.push_back("TO MOVE. PRESS ~");
+		} else {
+			prompt.push_back("SELECT THE SAVED GAME");
+			prompt.push_back("TO MOVE CHARACTERS FROM");
+			prompt.push_back("BY (LETTER), OR ~ TO LEAVE");
+		}
+		for (const MoveSource &source : _sources)
+			listed.push_back(source.label);
+		screens.drawMoveCharacters(prompt, listed, Common::Array<bool>());
+		break;
+	}
+	case kMoveChoose: {
+		Common::Array<Common::String> prompt, listed;
+		for (uint i = 0; i < 3; ++i)
+			prompt.push_back(_G(messages).get(kMsgSelectChars + i));
+		for (uint index : _movable)
+			listed.push_back(_sourceRoster.rosterEntry(index).name);
+		screens.drawMoveCharacters(prompt, listed, _marked);
+		break;
+	}
+	case kMoveSaid: {
+		Common::Array<Common::String> prompt;
+		prompt.push_back("");
+		prompt.push_back(_moveSaid.empty() ? Common::String() : _moveSaid[0]);
+		if (_moveSaid.size() > 1)
+			prompt.push_back(_moveSaid[1]);
+		screens.drawMoveCharacters(prompt, Common::Array<Common::String>(), Common::Array<bool>());
+		break;
+	}
 	default:
 		screens.drawUtilities(_menu);
 		break;
@@ -70,6 +114,8 @@ void Utilities::timeout() {
 	if (_state == kRenameSaid) {
 		_state = kMenu;
 		redraw();
+	} else if (_state == kMoveSaid) {
+		nextMoveSaid();
 	} else {
 		TownView::timeout();
 	}
@@ -132,6 +178,11 @@ void Utilities::choose(int result, uint16 ascii) {
 	if (_state == kRenameSaid)
 		return;
 
+	if (_state == kMoveSource || _state == kMoveChoose || _state == kMoveSaid) {
+		chooseMove(ascii);
+		return;
+	}
+
 	switch (result) {
 	case kChangeName:
 		_named = party.namedCharacters();
@@ -139,8 +190,11 @@ void Utilities::choose(int result, uint16 ascii) {
 		break;
 
 	case kMoveCharacters:
-		notice("NOT IN THIS VERSION YET");   // TODO
-		return;
+		// The original moved characters between scenario disks. Here they
+		// come from a saved game, of this scenario or another
+		_sources = findSources();
+		_state = kMoveSource;
+		break;
 
 	case kRestartParty:
 		_out = Maze::outCharacters(party);
@@ -155,6 +209,157 @@ void Utilities::choose(int result, uint16 ascii) {
 		return;
 	}
 
+	redraw();
+}
+
+Common::Array<Utilities::MoveSource> Utilities::findSources() {
+	Common::Array<MoveSource> sources;
+	const MetaEngine *meta = g_engine->getMetaEngine();
+	if (!meta)
+		return sources;
+
+	const Common::String &current = ConfMan.getActiveDomainName();
+	const Common::String &currentGame = ConfMan.get("gameid");
+
+	for (const auto &domain : ConfMan.getGameDomains()) {
+		const Common::String &gameId = domain._value.getValOrDefault("gameid");
+		if (domain._value.getValOrDefault("engineid") != "wizardry" ||
+				(gameId != "wizardry1" && gameId != "wizardry2"))
+			continue;
+
+		const SaveStateList saves = meta->listSaves(domain._key.c_str());
+		for (const SaveStateDescriptor &save : saves) {
+			MoveSource source;
+			source.target = domain._key;
+			source.slot = save.getSaveSlot();
+			source.otherScenario = gameId != currentGame;
+
+			Common::String label = Common::String::format("%s %d ", source.target.c_str(), source.slot) +
+				save.getDescription();
+			label.toUppercase();
+			source.label = (source.target == current) ? "* " + label : label;
+			sources.push_back(source);
+			if (sources.size() >= kMaxSources)
+				return sources;
+		}
+	}
+
+	return sources;
+}
+
+bool Utilities::readRoster(const MoveSource &source, Party &roster) {
+	const MetaEngine *meta = g_engine->getMetaEngine();
+	if (!meta)
+		return false;
+
+	Common::InSaveFile *in = g_system->getSavefileManager()->openForLoading(
+		meta->getSavegameFile(source.slot, source.target.c_str()));
+	if (!in)
+		return false;
+
+	// The start of the engine's save: a version, then the roster
+	Common::Serializer s(in, nullptr);
+	const bool ok = s.syncVersion(kSaveVersion) && s.getVersion() >= 1 && roster.synchronize(s) && !s.err();
+	delete in;
+	return ok;
+}
+
+void Utilities::chooseMove(uint16 ascii) {
+	if (_state == kMoveSaid) {
+		nextMoveSaid();
+		return;
+	}
+
+	if (_state == kMoveSource) {
+		if (ascii == kKeyReturn || ascii == kKeyEscape) {
+			_state = kMenu;
+		} else if (ascii >= 'A' && ascii < 'A' + (int)_sources.size()) {
+			_source = ascii - 'A';
+			_sourceRoster = Party();
+			_movable.clear();
+			_marked.clear();
+			if (readRoster(_sources[_source], _sourceRoster)) {
+				for (uint i = 0; i < _sourceRoster.rosterSize() && _movable.size() < Party::kMaxListed; ++i) {
+					if (Party::canMove(_sourceRoster.rosterEntry(i)))
+						_movable.push_back(i);
+				}
+				_marked.resize(_movable.size());
+				for (uint i = 0; i < _marked.size(); ++i)
+					_marked[i] = false;
+				_state = kMoveChoose;
+			} else {
+				_moveSaid.clear();
+				_moveSaid.push_back("THAT SAVED GAME CANNOT BE READ");
+				_state = kMoveSaid;
+				delayFrames(kPauseFrames);
+			}
+		} else {
+			return;
+		}
+		redraw();
+		return;
+	}
+
+	// Marking: a letter marks or unmarks, RETURN moves, ESC leaves
+	if (ascii == kKeyEscape) {
+		_state = kMenu;
+	} else if (ascii == kKeyReturn) {
+		moveMarked();
+		return;
+	} else if (ascii >= 'A' && ascii < 'A' + (int)_movable.size()) {
+		_marked[ascii - 'A'] = !_marked[ascii - 'A'];
+	} else {
+		return;
+	}
+	redraw();
+}
+
+void Utilities::moveMarked() {
+	const MessageFile &messages = _G(messages);
+	const bool otherScenario = _sources[_source].otherScenario;
+	_moveSaid.clear();
+
+	// The saved game is only read: the characters are copied from it
+	for (uint i = 0; i < _movable.size(); ++i) {
+		if (!_marked[i])
+			continue;
+
+		const Character &c = _sourceRoster.rosterEntry(_movable[i]);
+		const Party::ReceiveAnswer answer = _G(party).receive(c, otherScenario);
+		if (answer == Party::kReceived) {
+			_moveSaid.push_back(c.name + " " + messages.get(kMsgHasBeenMoved));
+			_moveSaid.push_back("");
+		} else {
+			Common::String notMoved = messages.get(kMsgNotMoved);
+			const size_t caret = notMoved.findFirstOf('^');
+			if (caret != Common::String::npos)
+				notMoved = Common::String(notMoved.c_str(), caret) + c.name + (notMoved.c_str() + caret + 1);
+			_moveSaid.push_back(notMoved);
+			_moveSaid.push_back(messages.get(answer == Party::kReceiveNameInUse ? kMsgSameName : kMsgNoRoom));
+		}
+	}
+
+	if (_moveSaid.empty()) {
+		_state = kMenu;
+		redraw();
+		return;
+	}
+
+	_state = kMoveSaid;
+	delayFrames(kPauseFrames);
+	redraw();
+}
+
+void Utilities::nextMoveSaid() {
+	// Each answer is two lines
+	if (_moveSaid.size() > 2) {
+		_moveSaid.remove_at(0);
+		_moveSaid.remove_at(0);
+		delayFrames(kPauseFrames);
+	} else {
+		_moveSaid.clear();
+		_state = kMenu;
+	}
 	redraw();
 }
 

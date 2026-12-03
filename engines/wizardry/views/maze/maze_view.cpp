@@ -297,7 +297,7 @@ void MazeView::timeout() {
 void MazeView::backToTown() {
 	const MessageFile &messages = _G(messages);
 
-	if (Maze::returnToTown(_G(party))) {
+	if (Maze::returnToTown(_G(party), g_engine->winningItem())) {
 		// The amulet was brought back: the text ends with a line "!END!"
 		_mainText.clear();
 		for (uint id = kMsgCongratulations; messages.contains(id) && messages.get(id) != "!END!"; ++id)

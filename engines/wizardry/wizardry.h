@@ -107,11 +107,28 @@ public:
 
 	/**
 	 * True for the releases whose town can be entered so far: Wizardry I
-	 * on the IBM-PC and the PC-98
+	 * on the IBM-PC and the PC-98, and Wizardry II on the IBM-PC
 	 */
 	bool hasTown() const {
-		return getGameType() == kWizardry1 &&
-			(getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98);
+		if (getGameType() == kWizardry1)
+			return getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98;
+		return getGameType() == kWizardry2 && getFamily() == kFamilyIBM;
+	}
+
+	/**
+	 * False for Wizardry II, whose characters all come from another
+	 * scenario: its training grounds have no C)REATE
+	 */
+	bool canCreateCharacters() const {
+		return getGameType() != kWizardry2;
+	}
+
+	/**
+	 * The item that wins the game when it is brought back to town, or -1
+	 * where that is not known yet. Wizardry I: the amulet of Werdna.
+	 */
+	int winningItem() const {
+		return getGameType() == kWizardry1 ? 94 : -1;
 	}
 
 	/**
