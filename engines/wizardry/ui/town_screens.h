@@ -383,6 +383,12 @@ public:
 	void drawElevator(int floors);
 
 	/**
+	 * Wizardry IV: the monsters of a pentagram, a page of twelve lettered
+	 * A to L, the chosen marked with '+'
+	 */
+	void drawSummon(const Common::Array<uint> &chosen, uint page, uint pages, uint monsterCount);
+
+	/**
 	 * The screen of a party that is no more, or of one that won: lines
 	 * centred in the main window
 	 */

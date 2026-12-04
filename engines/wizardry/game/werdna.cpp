@@ -111,4 +111,93 @@ MazeState Werdna::startPosition() {
 	return state;
 }
 
+Werdna::Pentagram Werdna::pentagram(int kind, uint monsterCount) {
+	// From 275 a fight may come first, with the character group in aux 0;
+	// without battles yet, always the way without it
+	if (kind >= 275)
+		kind -= 75;
+
+	Pentagram p;
+	p.strong = kind >= 250;
+	p.empty = !p.strong && kind >= 225;
+	if (p.strong)
+		kind -= 50;
+	else if (p.empty)
+		kind -= 25;
+
+	const uint lastPage = MAX<uint>((monsterCount + kMonstersPerPage - 1) / kMonstersPerPage, 1);
+	p.pages = CLIP<int>(kind - 199, 1, lastPage);
+	return p;
+}
+
+void Werdna::restore(Character &werdna, int mazeLevel) {
+	enum {
+		kSlotsPerLevel = 9
+	};
+
+	const int power = 12 - mazeLevel;
+	if (power != 0 && power > werdna.maxLevel) {
+		werdna.maxLevel = power;
+		int hpMax = 10 * power;
+		if (hpMax <= werdna.hpMax)
+			hpMax = werdna.hpMax + 1;
+		if (8 + power <= 18) {
+			for (uint i = 0; i < ARRAYSIZE(werdna.attributes); ++i)
+				werdna.attributes[i] = 8 + power;
+			for (uint i = 0; i < ARRAYSIZE(werdna.savingThrows); ++i)
+				werdna.savingThrows[i] = 16 - power;
+		}
+		werdna.hpMax = hpMax;
+	}
+	if (werdna.maxLevel > werdna.level)
+		werdna.level = werdna.maxLevel;
+
+	const int spellLevels = MIN<int>(werdna.level, ARRAYSIZE(werdna.mageSlots));
+	for (int i = 0; i < (int)ARRAYSIZE(werdna.mageSlots); ++i) {
+		werdna.mageSlots[i] = (i < spellLevels) ? kSlotsPerLevel : 0;
+		werdna.priestSlots[i] = 0;
+	}
+	werdna.hp = werdna.hpMax;
+}
+
+Common::Array<SummonedGroup> Werdna::summon(const Common::Array<uint> &chosen,
+		const Pentagram &pentagram, const MonsterList &monsters, const MessageFile &messages,
+		Dice &dice) {
+	enum {
+		kMostInGroup = 9,
+		kNameLength = 15
+	};
+
+	Common::Array<SummonedGroup> groups;
+	for (uint i = 0; i < chosen.size(); ++i) {
+		const Dice3 &size = monsters[chosen[i]].groupSize;
+		SummonedGroup g;
+		g.monster = chosen[i];
+		g.count = size.bonus;
+		for (int d = 0; d < size.count; ++d) {
+			if (size.sides > 0)
+				g.count += 1 + dice.roll(size.sides);
+		}
+		g.count = MIN<int16>(g.count, kMostInGroup);
+		g.name = messages.get(MonsterList::nameMessage(g.monster, true, g.count != 1));
+		if (g.name.size() > kNameLength)
+			g.name = Common::String(g.name.c_str(), kNameLength);
+
+		if (pentagram.empty) {
+			g.monster = 0;
+			g.count = 0;
+		} else if (pentagram.strong) {
+			g.count += g.count / 2;
+		}
+		groups.push_back(g);
+	}
+
+	for (int swap = 0; swap < 4 && !groups.empty(); ++swap) {
+		const uint a = dice.roll(groups.size());
+		const uint b = dice.roll(groups.size());
+		SWAP(groups[a], groups[b]);
+	}
+	return groups;
+}
+
 } // End of namespace Wizardry

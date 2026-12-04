@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/game/inn.h"
+#include "wizardry/game/monsters.h"
 #include "wizardry/game/training.h"
 #include "wizardry/ui/maze_view.h"
 #include "wizardry/ui/town_screens.h"
@@ -122,7 +123,13 @@ enum {
 	kMsgTavernMenu = 416,
 	kMsgAlignmentNames = 10009,  // + alignment
 	kMsgClassNames = 10030,      // + class
-	kMsgStatusNames = 10040      // + status
+	kMsgStatusNames = 10040,     // + status
+	kMsgPentagramGlows = 120,
+	kMsgGateOpens = 121,
+	kMsgMaySummon = 122,
+	kMsgSelectGroups = 123,
+	kMsgNextPage = 124,
+	kMsgCallForth = 126          // + groups chosen
 };
 
 TextWindow TownScreens::openWindow(int x, int y, int width, int height) {
@@ -191,6 +198,22 @@ void TownScreens::drawParty() {
 
 	for (uint i = 0; i < _party.size(); ++i)
 		printPartyLine(window, i);
+
+	// Wizardry IV: Werdna's monsters under him (RUNNER 55)
+	const Common::Array<SummonedGroup> &groups = _party.summoned();
+	for (uint i = 0; i < groups.size(); ++i) {
+		if (groups[i].count == 0)
+			continue;
+		window.MVCURSOR(0, i + 3);
+		window.PRINTCHR('A' + i);
+		window.PRINTCHR(' ');
+		window.PRINTSTR(groups[i].name);
+		while (window.cursorX() < 18)
+			window.PRINTCHR(' ');
+		window.PRINTCHR('(');
+		window.printInt(groups[i].count, 1);
+		window.PRINTCHR(')');
+	}
 }
 
 void TownScreens::printPartyLine(TextWindow &window, uint index) {
@@ -1208,6 +1231,42 @@ void TownScreens::drawElevator(int floors) {
 	window.printCenteredLine(_messages.get(kMsgButtonsHere));
 	window.printCenteredLine(substCaret(_messages.get(kMsgMarkedThrough), Common::String((char)('A' + floors - 1))));
 	window.printCenteredLine(_messages.get(kMsgPressOne));
+}
+
+void TownScreens::drawSummon(const Common::Array<uint> &chosen, uint page, uint pages, uint monsterCount) {
+	// SPECIALS 27 and 29
+	enum {
+		kListRow = 5,
+		kPromptRow = 12,
+		kGroups = 3,
+		kPerPage = 12
+	};
+
+	TextWindow window = openWindow(0, 0, 40, kPromptRow + 4);
+	window.printCenteredLine(_messages.get(kMsgPentagramGlows));
+	window.printCenteredLine(_messages.get(kMsgGateOpens));
+	window.MVCURSOR(0, 3);
+	window.printCenteredLine(_messages.get(kMsgCallForth + MIN<uint>(chosen.size(), kGroups)));
+
+	for (uint i = 0; i < kPerPage; ++i) {
+		const uint id = page * kPerPage + i;
+		if (id >= monsterCount)
+			break;
+		window.MVCURSOR(19 * (i / 6), kListRow + i % 6);
+		window.PRINTCHR('A' + i);
+		bool isChosen = false;
+		for (uint c = 0; c < chosen.size(); ++c)
+			isChosen |= chosen[c] == id;
+		window.PRINTSTR(isChosen ? "+ " : ") ");
+		window.PRINTSTR(_messages.get(MonsterList::nameMessage(id, true, true)));
+	}
+
+	window.MVCURSOR(0, kPromptRow);
+	window.printCenteredLine(_messages.get(kMsgSelectGroups));
+	if (chosen.size() >= kGroups)
+		window.printCenteredLine(_messages.get(kMsgMaySummon));
+	else if (pages > 1)
+		window.printCenteredLine(_messages.get(kMsgNextPage));
 }
 
 void TownScreens::drawMainText(const Common::Array<Common::String> &lines) {

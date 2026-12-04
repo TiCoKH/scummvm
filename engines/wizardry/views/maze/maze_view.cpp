@@ -19,6 +19,7 @@
  *
  */
 
+#include "common/algorithm.h"
 #include "common/config-manager.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/game/equip.h"
@@ -29,6 +30,18 @@
 
 namespace Wizardry {
 namespace InMaze {
+
+// Wizardry IV's specials: what happens is aux 2 (SPECIALS proc 3)
+enum {
+	kWerdnaFloorItem = 100,   ///< to 199: item aux 2 - 99 lies here
+	kWerdnaPentagram = 200,   ///< to 299
+	kWerdnaGuards = 600,      ///< the adventurers of character aux 1 wait here
+	kTextPentagram = 90
+};
+
+static bool isPentagram(int kind) {
+	return kind >= kWerdnaPentagram && kind < kWerdnaPentagram + 100;
+}
 
 enum {
 	kMsgYesNo = 100,
@@ -60,6 +73,7 @@ enum {
 	kMsgGodsPraised = 1610,
 	kMsgGuardianOfBalance = 1850,   // to 1852
 	kMsgWerdnaObtained = 19300,
+	kMsgSummonKeys = 125,   // next page, previous page, summon
 	kMsgStairsDown = 703,
 	kMsgStairsUp = 704,
 	kMsgTakeThem = 705,
@@ -316,6 +330,9 @@ void MazeView::drawTown(TownScreens &screens) {
 		screens.drawEventPrompt(lines, 0);
 		break;
 	}
+	case kEventSummon:
+		screens.drawSummon(_summonChosen, _summonPage, _pentagram.pages, _G(monsters).size());
+		break;
 	case kEventSphinx: {
 		Common::Array<Common::String> lines;
 		for (uint i = 0; i < 4; ++i)
@@ -642,14 +659,6 @@ void MazeView::startEvent(uint index) {
 }
 
 void MazeView::startWerdnaEvent(uint index) {
-	// SPECIALS proc 3: what happens is aux2, the text aux1
-	enum {
-		kFirstFloorItem = 100,   ///< to 199: item aux2 - 99 lies here
-		kFirstPentagram = 200,   ///< to 299
-		kGuards = 600,           ///< the adventurers of character aux1 wait here
-		kTextPentagram = 90
-	};
-
 	MazeState &state = _G(mazeState);
 	MazeLevel &level = _G(mazeLevel);
 	const int kind = level.aux(2, index);
@@ -662,7 +671,7 @@ void MazeView::startWerdnaEvent(uint index) {
 	_event.param = 0;
 	_event.happens = true;
 
-	if (kind == kGuards) {
+	if (kind == kWerdnaGuards) {
 		// No battles in Wizardry IV yet: the guards turn Werdna back
 		Specials::pushBack(state);
 		say(_G(messages).get(kMsgEncounter));
@@ -671,14 +680,60 @@ void MazeView::startWerdnaEvent(uint index) {
 		storeLevel();
 		if (_event.happens)
 			showEventText(_event.text);
-	} else if (kind >= kFirstFloorItem && kind < kFirstPentagram) {
+	} else if (kind >= kWerdnaFloorItem && kind < kWerdnaPentagram) {
 		_event.kind = Specials::kGiveItem;
-		_event.param = kind - kFirstFloorItem + 1;
+		_event.param = kind - kWerdnaFloorItem + 1;
 		showEventText(text > 0 ? text : -1);
-	} else if (kind >= kFirstPentagram && kind < kFirstPentagram + 100) {
-		// Summoning is still to come: only its text
+	} else if (isPentagram(kind)) {
+		_event.kind = kind;
 		showEventText(kTextPentagram);
 	}
+}
+
+void MazeView::startSummon() {
+	Werdna::restore(_G(party).member(0), _G(mazeState).level);
+	_pentagram = Werdna::pentagram(_event.kind, _G(monsters).size());
+	_summonPage = 0;
+	_summonChosen.clear();
+	_state = kEventSummon;
+	redraw();
+}
+
+void MazeView::chooseSummon(uint16 ascii) {
+	Common::String keys = _G(messages).get(kMsgSummonKeys);
+	if (keys.size() < 3)
+		keys = "NPS";
+
+	if (ascii == (byte)keys[1]) {
+		if (_summonPage > 0)
+			--_summonPage;
+	} else if (ascii == kKeyReturn || ascii == (byte)keys[0]) {
+		if (_summonPage + 1 < _pentagram.pages)
+			++_summonPage;
+	} else if (ascii >= 'A' && ascii < 'A' + Werdna::kMonstersPerPage) {
+		const uint id = _summonPage * Werdna::kMonstersPerPage + (ascii - 'A');
+		if (id >= _G(monsters).size())
+			return;
+		bool wasChosen = false;
+		for (uint i = 0; i < _summonChosen.size() && !wasChosen; ++i) {
+			if (_summonChosen[i] == id) {
+				_summonChosen.remove_at(i);
+				wasChosen = true;
+			}
+		}
+		if (!wasChosen && _summonChosen.size() < Werdna::kGroupCount)
+			_summonChosen.push_back(id);
+	} else if (ascii == (byte)keys[2] && _summonChosen.size() == Werdna::kGroupCount) {
+		// The groups are made in the order of the monsters
+		Common::sort(_summonChosen.begin(), _summonChosen.end());
+		EngineDice dice;
+		_G(party).setSummoned(Werdna::summon(_summonChosen, _pentagram, _G(monsters),
+			_G(messages), dice));
+		_state = kWalking;
+	} else {
+		return;
+	}
+	redraw();
 }
 
 void MazeView::eventGive(int item) {
@@ -808,6 +863,11 @@ void MazeView::eventAfterText() {
 
 	if (_eventRefusal) {
 		redraw();
+		return;
+	}
+
+	if (state.scenario == 4 && isPentagram(_event.kind)) {
+		startSummon();
 		return;
 	}
 
@@ -1169,6 +1229,10 @@ void MazeView::choose(int result, uint16 ascii) {
 	case kEventFee:
 	case kEventSphinx:
 		chooseEvent(ascii);
+		return;
+
+	case kEventSummon:
+		chooseSummon(ascii);
 		return;
 
 	case kQuit:

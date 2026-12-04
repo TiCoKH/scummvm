@@ -23,6 +23,7 @@
 #define WIZARDRY_VIEWS_MAZE_MAZE_VIEW_H
 
 #include "wizardry/game/specials.h"
+#include "wizardry/game/werdna.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -51,6 +52,7 @@ private:
 		kEventRiddle, ///< typing the answer
 		kEventFee,    ///< pay, yes or no
 		kEventSphinx, ///< typing the answer to the sphinx
+		kEventSummon, ///< Wizardry IV: choosing the monsters of a pentagram
 		kMainText,    ///< the party wiped out, or the game won: until RETURN
 		kKnights,     ///< Wizardry II won: make this one a knight, yes or no;
 		              ///< Wizardry III: award a star
@@ -94,9 +96,14 @@ private:
 	MazeState _arrowFrom;       ///< where the party was, shown under the arrow
 	uint16 _arrow = 0;          ///< glyph of the arrow
 	bool _arrowStep = false;    ///< a step, whose square acts once the arrow is gone
+	Werdna::Pentagram _pentagram = { 1, false, false };
+	uint _summonPage = 0;
+	Common::Array<uint> _summonChosen;   ///< monsters, at most three
 
 	void startEvent(uint index);
 	void startWerdnaEvent(uint index);
+	void startSummon();
+	void chooseSummon(uint16 ascii);
 	void showEventText(int text);
 	void eventAfterText();
 	void eventGive(int item);
