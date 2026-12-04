@@ -40,6 +40,10 @@ private:
 		kAnnounce,        ///< who surprised whom, for a moment
 		kOptions,         ///< Werdna's choices
 		kWhichEnemy,      ///< which adventurer to fight
+		kSpellName,       ///< typing the name of a spell
+		kSpellPick,       ///< several known spells fit the name typed: which one
+		kRefusal,         ///< why the spell cannot be cast, until a key
+		kBoon,            ///< HAMAN or MAHAMAN: which boon of the gods
 		kConfirm,         ///< fight, or take the order back
 		kTelling,         ///< the round, a line at a time
 		kOver             ///< how it ended, until RETURN
@@ -56,6 +60,9 @@ private:
 	State _state = kAnnounce;
 	Common::Array<Common::String> _partyLines;
 	Common::String _options;
+	Common::String _typed;
+	Common::String _refusal;
+	Common::Array<int> _matches;   ///< the spells of the pick list
 	Common::Array<Common::String> _lines;
 	uint _line = 0;
 	Common::Array<Common::String> _ending;
@@ -65,8 +72,13 @@ private:
 	void announce();
 	void nextRound();
 	void askWerdna();
+	void orderSpell(int spell);
+	void typeSpell(uint16 ascii);
 	void confirm();
 	void playRound();
+	void tellRound();
+	/** After the telling: a boon to choose, or the next round */
+	void roundTold();
 	/** How long a line of the fight stays: the delay set with T in the maze */
 	uint lineFrames() const;
 	void finish();

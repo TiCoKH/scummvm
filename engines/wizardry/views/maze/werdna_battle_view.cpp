@@ -35,6 +35,9 @@ enum {
 	kMsgOptSpell = 1024,       // "S)PELL/"
 	kMsgOptRest = 1025,        // "U)SE ITEM/p)ARRY/R)UN"
 	kMsgFightWhich = 1030,
+	kMsgSpellName = 1019,
+	kMsgWhichSpell = 1080,
+	kMsgNotCast = 1081,
 	kMsgPressToFight = 1035,
 	kMsgTakeBackOrders = 1036,
 	kMsgTakeBackKey = 1037,
@@ -135,6 +138,24 @@ void WerdnaBattleView::drawTown(TownScreens &screens) {
 		window.PRINTSTR(messages.get(kMsgFightWhich));
 		break;
 
+	case kSpellName:
+		window.PRINTSTR(messages.get(kMsgSpellName));
+		window.PRINTSTR(_typed);
+		break;
+
+	case kSpellPick:
+		window.PRINTSTR(messages.get(kMsgSpellName));
+		screens.drawSpellPick(_G(party).member(0), _matches, kMsgWhichSpell, kMsgNotCast);
+		break;
+
+	case kRefusal:
+		window.printCenteredLine("** " + _refusal + " **");
+		break;
+
+	case kBoon:
+		screens.drawBoons(_battle->boons());
+		break;
+
 	case kConfirm:
 		window.printCenteredLine(messages.get(kMsgPressToFight));
 		window.printCenteredLine(messages.get(kMsgTakeBackOrders));
@@ -157,6 +178,7 @@ void WerdnaBattleView::drawTown(TownScreens &screens) {
 }
 
 void WerdnaBattleView::nextRound() {
+	_battle->prepareRound();
 	if (_battle->outcome() != WerdnaBattle::kUndecided) {
 		finish();
 		return;
@@ -185,6 +207,46 @@ void WerdnaBattleView::askWerdna() {
 	redraw();
 }
 
+void WerdnaBattleView::orderSpell(int spell) {
+	// CUTIL 8: a refusal stays until a key, then the choices again
+	const uint refusal = _battle->orderSpell(spell);
+	if (refusal) {
+		_refusal = _G(messages).get(refusal);
+		_state = kRefusal;
+		redraw();
+	} else {
+		confirm();
+	}
+}
+
+void WerdnaBattleView::typeSpell(uint16 ascii) {
+	if (ascii == kKeyBackspace) {
+		if (!_typed.empty())
+			_typed.deleteLastChar();
+	} else if (ascii == kKeyEscape) {
+		_typed.clear();
+	} else if (ascii != kKeyReturn) {
+		if (ascii >= 'A' && ascii <= 'Z' && _typed.size() < 12)
+			_typed += (char)ascii;
+	} else {
+		// CUTIL 12: no spell known by the name, back to the choices; when
+		// several begin alike, a list to pick from
+		const Common::Array<int> found = _battle->findSpells(_typed);
+		_typed.clear();
+		if (found.empty()) {
+			askWerdna();
+		} else if (found.size() == 1) {
+			orderSpell(found[0]);
+		} else {
+			_matches = found;
+			_state = kSpellPick;
+			redraw();
+		}
+		return;
+	}
+	redraw();
+}
+
 void WerdnaBattleView::confirm() {
 	_state = kConfirm;
 	redraw();
@@ -193,12 +255,24 @@ void WerdnaBattleView::confirm() {
 void WerdnaBattleView::playRound() {
 	_lines.clear();
 	_battle->runRound(_lines);
-	_line = 0;
+	tellRound();
+}
 
+void WerdnaBattleView::tellRound() {
 	// Even a round in which nothing is told takes a moment
+	_line = 0;
 	_state = kTelling;
 	delayFrames(_lines.empty() ? 1 : lineFrames());
 	redraw();
+}
+
+void WerdnaBattleView::roundTold() {
+	if (_battle->boonPending()) {
+		_state = kBoon;
+		redraw();
+	} else {
+		nextRound();
+	}
 }
 
 uint WerdnaBattleView::lineFrames() const {
@@ -237,7 +311,7 @@ void WerdnaBattleView::timeout() {
 			delayFrames(lineFrames());
 			redraw();
 		} else {
-			nextRound();
+			roundTold();
 		}
 		break;
 
@@ -279,10 +353,48 @@ void WerdnaBattleView::choose(int result, uint16 ascii) {
 				playRound();
 			return;
 
+		case 'S':
+			// Not in a round when either side was surprised
+			if (_battle->surprise() != WerdnaBattle::kNoSurprise)
+				return;
+			_typed.clear();
+			_state = kSpellName;
+			redraw();
+			return;
+
 		default:
-			// Spells and items are still to come
+			// Items are still to come
 			return;
 		}
+	}
+
+	case kSpellName:
+		typeSpell(ascii);
+		return;
+
+	case kSpellPick: {
+		if (ascii == kKeyReturn) {
+			askWerdna();
+			return;
+		}
+		const int which = ascii - 'A';
+		if (which >= 0 && which < (int)_matches.size())
+			orderSpell(_matches[which]);
+		return;
+	}
+
+	case kRefusal:
+		askWerdna();
+		return;
+
+	case kBoon: {
+		const int number = ascii - '0';
+		if (number < 1 || number > (int)_battle->boons().size())
+			return;
+		_lines.clear();
+		_battle->chooseBoon(number - 1, _lines);
+		tellRound();
+		return;
 	}
 
 	case kWhichEnemy: {
