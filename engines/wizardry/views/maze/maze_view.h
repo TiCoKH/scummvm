@@ -50,7 +50,12 @@ private:
 		kMainText,    ///< the party wiped out, or the game won: until RETURN
 		kInspect,     ///< those lying in the room: get one, or leave
 		kInspectWho,  ///< which of them
-		kDelay        ///< typing the delay of the lines of a fight
+		kDelay,       ///< typing the delay of the lines of a fight
+		kArrow        ///< the arrow of a move over the view before it, for a moment
+	};
+
+	enum {
+		kArrowFrames = 3   ///< how long the arrow shows, unless a key comes first
 	};
 
 	State _state = kWalking;
@@ -70,6 +75,9 @@ private:
 	Common::Array<Common::String> _mainText;
 	Common::Array<uint> _found;   ///< those lying in the room; TownScreens::kNobody once picked up
 	Common::String _typed;
+	MazeState _arrowFrom;       ///< where the party was, shown under the arrow
+	uint16 _arrow = 0;          ///< glyph of the arrow
+	bool _arrowStep = false;    ///< a step, whose square acts once the arrow is gone
 
 	void startEvent(uint index);
 	void showEventText(int text);
@@ -83,6 +91,9 @@ private:
 	void enterSquare();
 	void transfer(uint index);
 	void backToTown();
+	void showArrow(const MazeState &from, uint16 glyph, bool step);
+	void arrowDone();
+	void afterStep();
 
 protected:
 	void drawBackground(TownScreens &screens) override;

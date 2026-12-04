@@ -687,12 +687,22 @@ void TownScreens::drawSheetNotice(const Common::String &text) {
 	window.printCenteredLine("* " + text + " *");
 }
 
-void TownScreens::drawMaze(const MazeLevel &level, const MazeState &state, bool windows, bool party) {
+void TownScreens::drawMaze(const MazeLevel &level, const MazeState &state, bool windows, bool party,
+		uint16 arrow) {
 	_screen.clear();
 
 	TextWindow view = openWindow(1, 1, 38, 22);
 	MazeViewDrawer drawer(view, level, state, state.lightDuration > 0, _japanese, _dice);
 	drawer.draw();
+
+	// Two by two glyphs in the middle, as the original shows a move
+	if (arrow) {
+		for (int row = 9; row <= 10; ++row) {
+			view.MVCURSOR(17, row);
+			view.PRINTCHR(arrow);
+			view.PRINTCHR(arrow);
+		}
+	}
 
 	if (windows) {
 		TextWindow title = openWindow(0, 0, 40, 3);
