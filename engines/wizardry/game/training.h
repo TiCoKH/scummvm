@@ -77,6 +77,20 @@ public:
 	 * as they were shared out
 	 */
 	static void finish(Character &c, int classType, const int16 *attributes, Dice &dice);
+
+	enum {
+		kLegateGood = 1 << 0,
+		kLegateNeutral = 1 << 1,
+		kLegateEvil = 1 << 2
+	};
+
+	/**
+	 * Wizardry III, the Rite of Passage: the character becomes its own
+	 * descendant, of level 1 with what it learned turned into IQ and piety
+	 * @returns the alignments it may choose (kLegateGood...), or 0 where
+	 * the class decides
+	 */
+	static uint legate(Character &c, Dice &dice);
 };
 
 } // End of namespace Wizardry

@@ -84,7 +84,9 @@ void Globals::setup() {
 			error("Could not read %s: it is missing, or not a scenario file of the kind expected", profile.scenario);
 		const bool keptExperience = g_engine->getGameType() == kWizardry2 || g_engine->getGameType() == kWizardry3;
 		if (hasScenario && g_engine->hasTown()) {
-			if (!_party.loadRoster(_scenario) || !_items.load(_scenario) || !_monsters.load(_scenario, keptExperience) ||
+			// Wizardry III keeps the items carried as their number plus 1000
+			const int16 itemBase = (g_engine->getGameType() == kWizardry3) ? 1000 : 0;
+			if (!_party.loadRoster(_scenario, itemBase) || !_items.load(_scenario) || !_monsters.load(_scenario, keptExperience) ||
 					!_rewards.load(_scenario))
 				error("%s does not have the expected character, item and monster records", profile.scenario);
 		} else if (hasScenario && g_engine->hasScenarioData()) {

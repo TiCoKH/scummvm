@@ -114,6 +114,114 @@ void Training::setClass(Character &c, int classType, Dice &dice) {
 	}
 }
 
+// An attribute changed by so much, or by 0 to -by at random for a negative
+// amount, and kept within 6 to 15 (ROLLER proc 21 of Wizardry III)
+static void changeAttribute(Character &c, int attribute, int by, Dice &dice) {
+	if (by < 0)
+		by = -(int)dice.roll(-by + 1);
+	c.attributes[attribute] = CLIP<int16>(c.attributes[attribute] + by, 6, 15);
+}
+
+uint Training::legate(Character &c, Dice &dice) {
+	enum {
+		kLastMageSpell = 21,
+		kLastSpell = 50
+	};
+
+	c.honors |= 1 << kHonorLegacy;
+	c.age = 20 * 52;
+	c.experience = 0;
+	c.gold = MIN<int64>(c.gold, 500);
+	c.level = c.maxLevel = 1;
+	c.itemCount = 0;
+	c.hitBonus = 1;
+	c.armorClass = 10;
+	c.healPoints = 0;
+	c.criticalHits = false;
+	c.swingCount = 0;
+	c.poison = c.lostPosition = c.lostLevel = 0;
+
+	for (int a = 0; a < kAttributeCount; ++a)
+		changeAttribute(c, a, -3, dice);
+
+	// Every seven mage spells known are a point of IQ, every ten priest
+	// spells (rounded) one of piety; then all are forgotten
+	int mage = 0, priest = 0;
+	for (int spell = 1; spell <= kLastSpell; ++spell) {
+		if (c.knowsSpell(spell)) {
+			if (spell <= kLastMageSpell)
+				++mage;
+			else
+				++priest;
+		}
+		c.forgetSpell(spell);
+	}
+	changeAttribute(c, kIQ, mage / 7, dice);
+	changeAttribute(c, kPiety, (priest + 1) / 10, dice);
+	for (int i = 0; i < 7; ++i)
+		c.mageSlots[i] = c.priestSlots[i] = 0;
+
+	// The class gives two points of one attribute, perhaps the first
+	// spells, and the alignments to choose from
+	uint choices = 0;
+	bool mageSpells = false, priestSpells = false;
+	switch (c.classType) {
+	case kClassFighter:
+		choices = kLegateGood | kLegateNeutral | kLegateEvil;
+		changeAttribute(c, kStrength, 2, dice);
+		break;
+	case kClassMage:
+		choices = kLegateGood | kLegateNeutral | kLegateEvil;
+		changeAttribute(c, kAgility, 2, dice);
+		mageSpells = true;
+		break;
+	case kClassPriest:
+		choices = kLegateGood | kLegateEvil;
+		changeAttribute(c, kVitality, 2, dice);
+		priestSpells = true;
+		break;
+	case kClassThief:
+		choices = kLegateNeutral | kLegateEvil;
+		changeAttribute(c, kAgility, 2, dice);
+		break;
+	case kClassBishop:
+		choices = kLegateGood | kLegateEvil;
+		changeAttribute(c, kVitality, 2, dice);
+		mageSpells = priestSpells = true;
+		break;
+	case kClassSamurai:
+		choices = kLegateGood | kLegateNeutral;
+		changeAttribute(c, kStrength, 2, dice);
+		mageSpells = true;
+		break;
+	case kClassLord:
+		c.alignment = kAlignGood;
+		changeAttribute(c, kStrength, 2, dice);
+		priestSpells = true;
+		break;
+	case kClassNinja:
+		c.alignment = kAlignEvil;
+		changeAttribute(c, kAgility, 2, dice);
+		break;
+	default:
+		break;
+	}
+
+	if (mageSpells) {
+		c.learnSpell(1);
+		c.learnSpell(3);
+		c.mageSlots[0] = 2;
+	}
+	if (priestSpells) {
+		c.learnSpell(23);
+		c.learnSpell(24);
+		c.priestSlots[0] = 2;
+	}
+
+	c.hp = c.hpMax = 8;
+	return choices;
+}
+
 void Training::finish(Character &c, int classType, const int16 *attributes, Dice &dice) {
 	setClass(c, classType, dice);
 	c.maxLevel = 1;

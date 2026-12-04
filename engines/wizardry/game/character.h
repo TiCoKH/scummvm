@@ -54,6 +54,7 @@ enum Alignment {
 enum Honor {
 	kHonorChevron = 0,   ///< Wizardry I: the amulet brought back
 	kHonorKnight = 11,   ///< Wizardry II: made a knight of the city
+	kHonorLegacy = 13,   ///< Wizardry III: went through the Rite of Passage
 	kHonorGnilda = 14    ///< Wizardry II: the staff brought back
 };
 
@@ -128,7 +129,11 @@ struct Character {
 
 	byte record[kRecordSize] = {};
 
-	void load(const byte *src);
+	/**
+	 * @param itemBase  What the record adds to the id of each item carried:
+	 *                  1000 in the scenario file of Wizardry III
+	 */
+	void load(const byte *src, int16 itemBase = 0);
 	void save(byte *dst);
 
 	bool isFree() const { return status == kStatusLost; }

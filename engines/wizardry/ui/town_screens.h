@@ -361,7 +361,8 @@ public:
 	 * @returns the line the next page starts with, or the number of lines
 	 *          if this was the last page
 	 */
-	uint drawEventText(const Common::Array<Common::String> &lines, uint first);
+	uint drawEventText(const Common::Array<Common::String> &lines, uint first,
+		const TileImage *picture = nullptr);
 
 	/**
 	 * One line in that window, and a second if it is not empty
