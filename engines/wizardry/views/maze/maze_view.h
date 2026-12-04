@@ -76,6 +76,7 @@ private:
 	Common::Array<Common::String> _eventLines;
 	uint _eventPage = 0, _eventNext = 0;
 	bool _eventRefusal = false;      ///< the text shown is that of being turned back
+	TileImage _eventPicture;         ///< shown with the text, if not empty
 	bool _canRun = true;
 	Common::Array<Common::String> _mainText;
 	bool _knightsNext = false;  ///< after the text, the choice of knights

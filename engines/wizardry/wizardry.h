@@ -107,20 +107,20 @@ public:
 
 	/**
 	 * True for the releases whose town can be entered so far: Wizardry I
-	 * on the IBM-PC and the PC-98, and Wizardry II on the IBM-PC
+	 * on the IBM-PC and the PC-98, and Wizardry II and III on the IBM-PC
 	 */
 	bool hasTown() const {
 		if (getGameType() == kWizardry1)
 			return getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98;
-		return getGameType() == kWizardry2 && getFamily() == kFamilyIBM;
+		return (getGameType() == kWizardry2 || getGameType() == kWizardry3) && getFamily() == kFamilyIBM;
 	}
 
 	/**
-	 * False for Wizardry II, whose characters all come from another
-	 * scenario: its training grounds have no C)REATE
+	 * False for Wizardry II and III, whose characters all come from another
+	 * scenario: their training grounds have no C)REATE
 	 */
 	bool canCreateCharacters() const {
-		return getGameType() != kWizardry2;
+		return getGameType() != kWizardry2 && getGameType() != kWizardry3;
 	}
 
 	/**

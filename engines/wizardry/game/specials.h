@@ -48,7 +48,11 @@ public:
 		kArmRooms,       ///< the rooms around are guarded again
 		kRiddle,         ///< the answer is typed; wrong: back a square
 		kPayFee,         ///< pay, and perhaps be taken elsewhere
-		kSphinx          ///< Wizardry II: the riddle for the Staff of Gnilda
+		kSphinx,         ///< Wizardry II: the riddle for the Staff of Gnilda
+		kPictureText,    ///< Wizardry III: a picture, then the text
+		kSendAway,       ///< Wizardry III: elsewhere on the level, unless an item is carried
+		kGuardEvil,      ///< Wizardry III: the guardian of the Crystal of Evil
+		kGuardGood       ///< Wizardry III: the guardian of the Crystal of Good
 	};
 
 	// Wizardry II's sphinx
@@ -57,6 +61,14 @@ public:
 		kFirstKnightPiece = 125,   ///< the five pieces of the Knight of Diamonds
 		kLastKnightPiece = 129,
 		kFirstGuardian = 73        ///< monster guarding the first piece; 74 the next...
+	};
+
+	// Wizardry III's special objects
+	enum {
+		kOrbOfEarithin = 1,
+		kNeutralCrystal = 2,
+		kEvilCrystal = 3,
+		kGoodCrystal = 4
 	};
 
 	struct Fee {
@@ -89,6 +101,16 @@ public:
 	static int searchMonster(const Event &event);
 	static int searchItem(const Event &event);
 
+	/** Wizardry III: a search that trades one item for another */
+	static bool isTrade(const Event &event);
+
+	/**
+	 * The first member carrying the item asked for gets the other in
+	 * its place, neither equipped nor cursed
+	 * @returns that member's place in the party, or -1
+	 */
+	static int trade(Party &party, const Event &event);
+
 	/**
 	 * Gives an item to the first member who has room and does not carry
 	 * one already
@@ -97,6 +119,20 @@ public:
 	static int giveItem(Party &party, int item);
 
 	static bool anyoneCarries(const Party &party, int item);
+
+	/** Someone in the roster carries it, the lost apart */
+	static bool rosterCarries(const Party &party, int item);
+
+	/** Wizardry III: items given only if nobody has one yet */
+	static bool isOneOfAKind(int item) {
+		return item == 6 || item == 8 || item == 10 || item == 11;
+	}
+
+	/**
+	 * Wizardry III: the guardian of a crystal waits while nobody in the
+	 * roster has the orb, the neutral crystal or the crystal guarded
+	 */
+	static bool crystalGuarded(const Party &party, int kind);
 
 	/**
 	 * True if everyone in the party is of an alignment the gate lets by:

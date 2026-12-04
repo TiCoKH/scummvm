@@ -33,6 +33,8 @@ namespace InMaze {
 enum {
 	kMsgYesNo = 100,
 	kMsgGotAnItem = 102,
+	kMsgTraded = 105,
+	kMsgNotWithoutPayment = 106,
 	kMsgWillYouSearch = 107,
 	kMsgEventYes = 115,
 	kMsgEventNo = 116,
@@ -262,7 +264,8 @@ void MazeView::drawTown(TownScreens &screens) {
 		break;
 	}
 	case kEventText:
-		_eventNext = screens.drawEventText(_eventLines, _eventPage);
+		_eventNext = screens.drawEventText(_eventLines, _eventPage,
+			_eventPicture.empty() ? nullptr : &_eventPicture);
 		break;
 	case kEventSearch:
 		screens.drawEventLine("", _G(messages).get(kMsgWillYouSearch) + _G(messages).get(kMsgYesNo));
@@ -496,8 +499,37 @@ void MazeView::startEvent(uint index) {
 	_event = Specials::begin(_G(mazeLevel), index);
 	storeLevel();
 	_eventRefusal = false;
+	_eventPicture = TileImage();
 	if (!_event.happens)
 		return;
+
+	// The kinds of Wizardry III; only the picture comes with its text
+	switch (_event.kind) {
+	case Specials::kPictureText:
+		_G(pictures).load(_event.param, _eventPicture);
+		showEventText(_event.text);
+		return;
+
+	case Specials::kSendAway:
+		if (!Specials::anyoneCarries(_G(party), _event.text)) {
+			state.x = _event.param / 100;
+			state.y = _event.param % 100;
+		}
+		return;
+
+	case Specials::kGuardEvil:
+	case Specials::kGuardGood:
+		if (Specials::crystalGuarded(_G(party), _event.kind)) {
+			_encounter = _event.text;
+			_encounterKind = kEncounterCorridor;
+			_canRun = false;
+			say(_G(messages).get(kMsgEncounter));
+		}
+		return;
+
+	default:
+		break;
+	}
 
 	// Two kinds say nothing if the party may pass
 	if (_event.kind == Specials::kRequireItem || _event.kind == Specials::kAlignmentGate) {
@@ -529,6 +561,13 @@ void MazeView::startEvent(uint index) {
 }
 
 void MazeView::eventGive(int item) {
+	if (_G(mazeState).scenario == 3 && Specials::isOneOfAKind(item) &&
+			Specials::rosterCarries(_G(party), item)) {
+		_state = kWalking;
+		redraw();
+		return;
+	}
+
 	const int member = Specials::giveItem(_G(party), item);
 	if (member < 0) {
 		_state = kWalking;
@@ -930,6 +969,16 @@ void MazeView::choose(int result, uint16 ascii) {
 				_encounterKind = kEncounterCorridor;
 				_canRun = false;
 				say(messages.get(kMsgEncounter));
+			} else if (Specials::isTrade(_event)) {
+				const int member = Specials::trade(party, _event);
+				if (member < 0) {
+					_said = messages.get(kMsgNotWithoutPayment);
+				} else {
+					Equip::recalc(party.member(member), _G(items));
+					_said = substCaret(messages.get(kMsgTraded), party.member(member).name);
+				}
+				_state = kEventFound;
+				redraw();
 			} else if (Specials::searchItem(_event) >= 0) {
 				eventGive(Specials::searchItem(_event));
 			} else {

@@ -23,7 +23,7 @@
 
 namespace Wizardry {
 
-bool Party::loadRoster(const ScenarioFile &scenario) {
+bool Party::loadRoster(const ScenarioFile &scenario, int16 itemBase) {
 	_roster.clear();
 	_members.clear();
 
@@ -37,7 +37,7 @@ bool Party::loadRoster(const ScenarioFile &scenario) {
 			break;
 
 		Character c;
-		c.load(record);
+		c.load(record, itemBase);
 		// Nobody is out with a party when a game starts from the file
 		c.inMaze = false;
 		_roster.push_back(c);

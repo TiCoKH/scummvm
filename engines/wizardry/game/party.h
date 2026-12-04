@@ -50,7 +50,7 @@ public:
 	 * @returns false if the character records are not the kind this
 	 * class knows (IBM-PC Wizardry I)
 	 */
-	bool loadRoster(const ScenarioFile &scenario);
+	bool loadRoster(const ScenarioFile &scenario, int16 itemBase = 0);
 
 	/**
 	 * Saves or loads the roster and the party. The characters are kept

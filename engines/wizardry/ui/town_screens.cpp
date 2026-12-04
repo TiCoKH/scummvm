@@ -1139,7 +1139,12 @@ void TownScreens::drawTitle(const TileImage *logo, const Common::Array<TileImage
 	choices.printCenteredLine(titleText(kMsgChoices + 1));
 }
 
-uint TownScreens::drawEventText(const Common::Array<Common::String> &lines, uint first) {
+uint TownScreens::drawEventText(const Common::Array<Common::String> &lines, uint first,
+		const TileImage *picture) {
+	// Where a fight shows the monsters
+	if (picture)
+		_screen.addImage(*picture, 2 + 15, 2 + 9);
+
 	// The page ends before a line that starts with '@', or after 13 lines
 	uint end = first;
 	while (end < lines.size() && end - first < 13 && !(end > first && lines[end].hasPrefix("@")))

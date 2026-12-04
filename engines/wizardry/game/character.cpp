@@ -127,7 +127,7 @@ void Character::forgetSpell(uint spell) {
 	record[kOfsSpellsKnown + spell / 8] &= ~(1 << (spell % 8));
 }
 
-void Character::load(const byte *src) {
+void Character::load(const byte *src, int16 itemBase) {
 	memcpy(record, src, kRecordSize);
 
 	name = readPascalString(src + kOfsName);
@@ -175,6 +175,8 @@ void Character::load(const byte *src) {
 		items[i].cursed = (READ_LE_UINT16(p + 2) & 1) != 0;
 		items[i].identified = (READ_LE_UINT16(p + 4) & 1) != 0;
 		items[i].id = READ_LE_INT16(p + 6);
+		if (itemBase && items[i].id >= itemBase)
+			items[i].id -= itemBase;
 	}
 }
 

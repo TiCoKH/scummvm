@@ -56,6 +56,9 @@ private:
 		kEditNewPassword,
 		kEditNewPasswordAgain,
 		kEditPasswordResult,  ///< until RETURN
+		kLegateNotice,    ///< Wizardry III: why there is no Rite of Passage, until RETURN
+		kLegateRite,      ///< the ceremony, until RETURN
+		kLegateAlignment, ///< the descendant's alignment
 
 		// Japanese Wizardry I starts with a name instead of the menu
 		kJapaneseName,      ///< the name of a character to look after or create
@@ -79,6 +82,8 @@ private:
 	uint _edited = 0;                 ///< roster number of the character looked after
 	uint _marks2 = 0;                 ///< marks of the second password typed
 	bool _passwordChanged = false;
+	Common::Array<Common::String> _legateLines;
+	uint _legateChoices = 0;          ///< Training::kLegateGood...
 
 	Common::String _japaneseName;     ///< the name typed for a new character
 
@@ -97,6 +102,7 @@ private:
 
 	void startCreate();
 	void startEdit();
+	void startLegate();
 	void openClasses(bool *open) const;
 	void typeInto(uint16 ascii, bool hidden);
 	void adjust(int by);

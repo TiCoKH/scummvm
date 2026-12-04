@@ -68,9 +68,35 @@ int Specials::searchMonster(const Event &event) {
 }
 
 int Specials::searchItem(const Event &event) {
-	if (event.param >= 0 || -event.param >= 20000)
-		return -1;   // TODO: from 20000 on, one item is taken and another given
+	if (event.param >= 0 || isTrade(event))
+		return -1;
 	return (-event.param >= 1000) ? -event.param - 1000 : -event.param;
+}
+
+bool Specials::isTrade(const Event &event) {
+	return event.param <= -20000;
+}
+
+int Specials::trade(Party &party, const Event &event) {
+	// 20000, then the item asked for times 100, then the one given
+	const int both = -event.param - 20000;
+	const int16 asked = both / 100;
+	const int16 given = both % 100;
+
+	for (uint i = 0; i < party.size(); ++i) {
+		Character &c = party.member(i);
+		for (int slot = 0; slot < c.itemCount; ++slot) {
+			ItemSlot &item = c.items[slot];
+			if (item.id != asked)
+				continue;
+			item.id = given;
+			item.equipped = false;
+			item.cursed = false;
+			return i;
+		}
+	}
+
+	return -1;
 }
 
 int Specials::giveItem(Party &party, int item) {
@@ -92,6 +118,21 @@ bool Specials::anyoneCarries(const Party &party, int item) {
 			return true;
 	}
 	return false;
+}
+
+bool Specials::rosterCarries(const Party &party, int item) {
+	for (uint r = 0; r < party.rosterSize(); ++r) {
+		const Character &c = party.rosterEntry(r);
+		if (c.status != kStatusLost && c.carries(item))
+			return true;
+	}
+	return false;
+}
+
+bool Specials::crystalGuarded(const Party &party, int kind) {
+	const int crystal = (kind == kGuardEvil) ? kEvilCrystal : kGoodCrystal;
+	return !rosterCarries(party, kOrbOfEarithin) && !rosterCarries(party, kNeutralCrystal) &&
+		!rosterCarries(party, crystal);
 }
 
 bool Specials::gateLetsBy(const Party &party, int allowed) {

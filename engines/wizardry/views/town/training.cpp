@@ -60,6 +60,14 @@ enum {
 	kMsgCreateNo = 328,
 	kMsgFirstRace = 10000,
 	kMsgFirstAlignment = 10010,
+	kMsgLegateAlignment = 1870,
+	kMsgLegateGood = 1871,     // neutral and evil after it
+	kMsgLegatePrompt = 1874,
+	kMsgLegateKeys = 1875,
+	kMsgLegatePress = 1876,
+	kMsgAlreadyLegacy = 1877,
+	kMsgMustBeAlive = 1878,    // to 1880
+	kMsgRiteBegins = 1881,     // to 1885
 
 	kMaxName = 15
 };
@@ -163,6 +171,31 @@ void TrainingView::startEdit() {
 	_state = kEditChoose;
 }
 
+void TrainingView::startLegate() {
+	const MessageFile &messages = _G(messages);
+	const Character &c = _G(party).rosterEntry(_edited);
+
+	// Once only, and for one alive and in the castle
+	_legateLines.clear();
+	if (c.honors & (1 << kHonorLegacy)) {
+		_legateLines.push_back(messages.get(kMsgAlreadyLegacy));
+		_state = kLegateNotice;
+	} else if (c.inMaze || c.lostLevel != 0 || c.status >= kStatusDead) {
+		for (uint i = 0; i < 3; ++i)
+			_legateLines.push_back(messages.get(kMsgMustBeAlive + i));
+		_state = kLegateNotice;
+	} else {
+		for (uint i = 0; i < 5; ++i) {
+			if (i == 2)
+				_legateLines.push_back("");
+			_legateLines.push_back(messages.get(kMsgRiteBegins + i));
+		}
+		_state = kLegateRite;
+	}
+	_legateLines.push_back("");
+	_legateLines.push_back(messages.get(kMsgLegatePress));
+}
+
 void TrainingView::openClasses(bool *open) const {
 	// Any class the attributes and alignment allow, but the present one
 	const Character &c = _G(party).rosterEntry(_edited);
@@ -258,6 +291,13 @@ void TrainingView::drawTown(TownScreens &screens) {
 		case kEditNoClass:
 			screens.drawCharacterHeader(c, 4);
 			screens.drawNoClassOpen();
+			break;
+
+		case kLegateNotice:
+		case kLegateRite:
+		case kLegateAlignment:
+			for (uint i = 0; i < _legateLines.size(); ++i)
+				screens.drawMainLine(10 + i, _legateLines[i], true);
 			break;
 
 		default:
@@ -389,7 +429,7 @@ void TrainingView::choose(int result, uint16 ascii) {
 
 	switch (_state) {
 	case kMenu:
-		// Wizardry II's menu has no C)REATE: its options start one later
+		// The menus of Wizardry II and III have no C)REATE: their options start one later
 		if (result >= 0 && !g_engine->canCreateCharacters())
 			++result;
 
@@ -622,9 +662,19 @@ void TrainingView::choose(int result, uint16 ascii) {
 		}
 		break;
 
-	case kEditMenu:
-		// Results of "I)NSPECT/D)ELETE/C)HANGE CLASS/A)LTER PASSWORD/l)EAVE"
-		switch (result) {
+	case kEditMenu: {
+		// Results of "I)NSPECT/D)ELETE/C)HANGE CLASS/A)LTER PASSWORD/l)EAVE";
+		// Wizardry III has L)EGATE in front
+		int choice = result;
+		if (g_engine->getGameType() == kWizardry3) {
+			if (choice == 0) {
+				startLegate();
+				break;
+			}
+			--choice;
+		}
+
+		switch (choice) {
 		case 0:
 			SheetView::open(_edited, SheetView::kFromTraining);
 			return;
@@ -651,6 +701,51 @@ void TrainingView::choose(int result, uint16 ascii) {
 			return;
 		}
 		break;
+	}
+
+	case kLegateNotice:
+		if (ascii != kKeyReturn)
+			return;
+		_state = kEditMenu;
+		break;
+
+	case kLegateRite: {
+		if (ascii != kKeyReturn)
+			return;
+		EngineDice dice;
+		_legateChoices = Training::legate(party.rosterEntry(_edited), dice);
+		if (!_legateChoices) {
+			_state = kEditMenu;
+			break;
+		}
+
+		_legateLines.clear();
+		_legateLines.push_back(messages.get(kMsgLegateAlignment));
+		_legateLines.push_back("");
+		for (int i = 0; i < 3; ++i) {
+			if (_legateChoices & (1 << i))
+				_legateLines.push_back(messages.get(kMsgLegateGood + i));
+		}
+		_legateLines.push_back("");
+		_legateLines.push_back(messages.get(kMsgLegatePrompt));
+		_state = kLegateAlignment;
+		break;
+	}
+
+	case kLegateAlignment: {
+		// A, B or C for good, neutral or evil, if the class allows it
+		const Common::String &keys = messages.get(kMsgLegateKeys);
+		int chosen = -1;
+		for (uint i = 0; i < 3 && i < keys.size(); ++i) {
+			if (ascii == (byte)keys[i] && (_legateChoices & (1 << i)))
+				chosen = i;
+		}
+		if (chosen < 0)
+			return;
+		party.rosterEntry(_edited).alignment = kAlignGood + chosen;
+		_state = kEditMenu;
+		break;
+	}
 
 	case kEditDelete:
 		if (ascii == (byte)messages.get(kMsgEditYes)[0]) {
