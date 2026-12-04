@@ -87,7 +87,9 @@ bool MonsterList::loadWizardry4(const ScenarioFile &scenario) {
 			break;
 
 		Monster m;
-		m.pictureId = i;
+		// No picture: IV draws the adventurers (character word 28) and the
+		// pictures special squares name, never a monster's
+		m.pictureId = 0;
 		m.groupSize = readDice(src);
 		m.hitDice = readDice(src + 6);
 		m.monsterClass = READ_LE_INT16(src + 12);

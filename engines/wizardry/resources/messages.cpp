@@ -84,10 +84,14 @@ void MessageFile::loadPlain(const Common::Array<byte> &data) {
 			const uint length = MIN<uint>(data[offset], data.size() - offset - 1);
 			const uint key = 67 * (id % 51);
 
+			// Built in one go: some messages hold data with zero bytes
+			char text[256];
+			for (uint j = 0; j < length; ++j)
+				text[j] = (char)(data[offset + 1 + j] - key - 23 * (j + 1));
+
 			Entry e;
 			e.id = id;
-			for (uint j = 0; j < length; ++j)
-				e.text += (char)(data[offset + 1 + j] - key - 23 * (j + 1));
+			e.text = Common::String(text, length);
 			_entries.push_back(e);
 		}
 	}
@@ -124,12 +128,15 @@ void MessageFile::loadHuffman(const Common::Array<byte> &data, const Common::Arr
 				const uint length = data[dir--];
 
 				HuffmanReader reader(&table[0], &data[0], data.size(), pos);
+				// Built in one go: some messages hold data with zero bytes
+				char text[256];
+				const uint size = reader.symbol();
+				for (uint n = 0; n < size && !reader.failed(); ++n)
+					text[n] = (char)reader.symbol();
+
 				Entry e;
 				e.id = id + i;
-				for (uint n = reader.symbol(); n > 0 && !reader.failed(); --n)
-					e.text += (char)reader.symbol();
-				if (reader.failed())
-					e.text = "?";
+				e.text = reader.failed() ? Common::String("?") : Common::String(text, size);
 				_entries.push_back(e);
 
 				pos += length;

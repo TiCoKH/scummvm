@@ -137,7 +137,8 @@ void DataPages::drawMonster(TextWindow &window, const MessageFile &messages, con
 	lines.push_back(messages.get(MonsterList::nameMessage(id, false, false)) + " / " +
 		messages.get(MonsterList::nameMessage(id, false, true)));
 	lines.push_back("CLASS     " + named(MONSTER_CLASSES, ARRAYSIZE(MONSTER_CLASSES), m.monsterClass) +
-		Common::String::format("   PICTURE %d", m.pictureId & 0xff));
+		(m.pictureId ? Common::String::format("   PICTURE %d", m.pictureId & 0xff) :
+			Common::String("   PICTURE -")));
 	lines.push_back("GROUP     " + dice(m.groupSize) + "   HIT DICE " + dice(m.hitDice));
 	lines.push_back(Common::String::format("AC        %d   EXP %lld", m.armorClass, (long long)m.experience()));
 	lines.push_back("ATTACKS   " + (attacks.empty() ? Common::String("-") : attacks));
