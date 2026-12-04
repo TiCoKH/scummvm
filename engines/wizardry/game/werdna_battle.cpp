@@ -43,9 +43,71 @@ enum {
 	kMsgPartyVerbs = 1155,     // five of them
 	kMsgAttack = 1160,
 
+	// Spells: where two are given, the second is for Werdna ("YOU ...")
+	kMsgYouAre = 1044,
+	kMsgYouAreNot = 1047,
+	kMsgYouCannotSpeak = 1048,
+	kMsgYouFizzle = 1049,
+	kMsgYouCast = 1050,
+	kMsgYouTake = 1054,
+	kMsgYouAreHealed = 1055,
+	kMsgYouAreCured = 1056,
+	kMsgYouAreNotCured = 1057,
+	kMsgExhausted = 1015,
+	kMsgUnknownSpell = 1016,
+	kMsgTooWeak = 1060,
+	kMsgGodsDoNotHear = 1063,
+	kMsgResists = 1118,
+	kMsgSpellKilled = 1119,
+	kMsgTakesDamage = 1120,
+	kMsgIs = 1121,             // "^ IS &"
+	kMsgIsNot = 1122,
+	kMsgRestored = 1123,
+	kMsgHealed = 1124,
+	kMsgHeld = 1125,
+	kMsgSilenced = 1126,
+	kMsgDoesNotWork = 1127,
+	kMsgSlain = 1128,
+	kMsgSlept = 1129,
+	kMsgCured = 1131,
+	kMsgNotCured = 1132,
+	kMsgCannotSpeak = 1133,
+	kMsgFizzles = 1134,
+	kMsgCasts = 1136,
+	kMsgRestoredOne = 1140,
+
 	// Words of an adventurer's record that the fight reads besides the character
 	kWordPicture = 28,
 	kWordNext = 62
+};
+
+enum {
+	kClassUndead = 10,
+	kResistSpells = 6,   // spells aimed at this one are wasted
+	kElementFire = 1,
+	kElementCold = 2,
+	kNoTarget = -32767,  // also: a status spell that never works
+
+	kEffectSleep = 0,
+	kEffectSilence = 1,
+	kEffectDeath = 2,
+
+	// What an adventurer aims a spell or a blow at (CUTIL 31)
+	kAimFront = 0,       // groups 1 to 3
+	kAimUndead = 1,
+	kAimLiving = 2,
+	kAimAny = 3
+};
+
+enum Boon {
+	kBoonCure,
+	kBoonSilence,
+	kBoonAugment,
+	kBoonTeleport,
+	kBoonHeal,
+	kBoonProtect,
+	kBoonRaise,
+	kBoonCount
 };
 
 } // End of anonymous namespace
@@ -63,7 +125,7 @@ WerdnaBattle::WerdnaBattle(Party &party, const MonsterList &monsters, const Mess
 			f.target = 0;
 			f.action = kNotChosen;
 			f.initiative = -1;
-			f.hp = f.acModifier = f.level = 0;
+			f.hp = f.acModifier = f.level = f.silenced = 0;
 			f.status = kStatusLost;
 		}
 	}
@@ -306,6 +368,27 @@ void WerdnaBattle::orderParry() {
 	werdnaFighter().action = kParry;
 }
 
+Common::Array<int> WerdnaBattle::findSpells(const Common::String &typed) const {
+	return Spells::find(_messages, werdna(), typed);
+}
+
+uint WerdnaBattle::orderSpell(int spell) {
+	const Character &w = werdna();
+	const int level = Spells::level(spell);
+	if (!level || !w.knowsSpell(spell))
+		return kMsgUnknownSpell;
+
+	// Out of castings: too low a level to have any, or used up
+	const int left = Spells::isMage(spell) ? w.mageSlots[level - 1] : w.priestSlots[level - 1];
+	if (left <= 0)
+		return w.level < level ? kMsgTooWeak : kMsgExhausted;
+
+	Fighter &f = werdnaFighter();
+	f.action = spell;
+	f.target = (Spells::target(spell) == Spells::kTargetMember) ? kWerdnaPlace : -1;
+	return 0;
+}
+
 bool WerdnaBattle::tryRun() {
 	// The strength of each side: Werdna's level three times and the levels
 	// of his monsters able to fight, against the levels of the adventurers
@@ -335,8 +418,7 @@ bool WerdnaBattle::tryRun() {
 }
 
 void WerdnaBattle::adventurersChoose() {
-	// CUTIL 28 and 29: the first three fight, the others parry. Thieves
-	// stealing, spells and dispelling are still to come.
+	// CUTIL 28
 	for (uint i = 0; i < _adventurers.size(); ++i) {
 		Fighter &f = _groups[0].members[i];
 		if (_surprise == kWerdnaSurprises) {
@@ -344,29 +426,152 @@ void WerdnaBattle::adventurersChoose() {
 			continue;
 		}
 
+		f.action = kNotChosen;
 		f.initiative = initiative(_adventurers[i].c);
-		f.action = kParry;
-		if (f.status != kStatusOk || i >= 3)
-			continue;
+		if (f.status == kStatusOk)
+			adventurerChooses(i);
+	}
+}
 
-		const int target = adventurerTarget();
-		if (target > 0) {
+void WerdnaBattle::adventurerChooses(int index) {
+	// CUTIL 29. A spell of the highest level first, from pairs by level;
+	// then the first three fight. Thieves stealing and priests dispelling
+	// are still to come.
+	static const uint8 MAGE[7][2] = {
+		{ HALITO, KATINO }, { HALITO, KATINO }, { MAHALITO, MOLITO }, { DALTO, LAHALITO },
+		{ MAKANITO, MADALTO }, { LAKANITO, ZILWAN }, { TILTOWAIT, TILTOWAIT }
+	};
+	static const uint8 PRIEST[7][2] = {
+		{ DIOS, BADIOS }, { MONTINO, MONTINO }, { MONTINO, DIOS }, { DIAL, BADIAL },
+		{ LITOKAN, DIALMA }, { LORTO, MADI }, { MALIKTO, MADI }
+	};
+
+	const Character &c = _adventurers[index].c;
+	Fighter &f = _groups[0].members[index];
+
+	// Having surprised Werdna, they only fight
+	if (_surprise != kAdventurersSurprise) {
+		for (int level = 7; level >= 1; --level) {
+			if (!chance(90))
+				continue;
+			if (c.classType == kClassSamurai || c.classType == kClassLord) {
+				if (!chance(50))
+					continue;
+			}
+			if (tryPair(index, MAGE[level - 1][0], MAGE[level - 1][1]) ||
+					tryPair(index, PRIEST[level - 1][0], PRIEST[level - 1][1]))
+				return;
+		}
+	}
+
+	f.action = kParry;
+	f.target = 0;
+	if (index < 3) {
+		const int target = adventurerTarget(kAimFront);
+		if (target != kNoTarget) {
 			f.action = kFight;
 			f.target = target;
 		}
 	}
 }
 
-int WerdnaBattle::adventurerTarget() {
-	// CUTIL 31: a group from 1 to 3 at random, the next if it is empty
+int WerdnaBattle::adventurerTarget(int kind) {
+	// CUTIL 31: a group at random, or the next one that will do
 	int g = _dice.roll(4) + 1;
 	for (int tries = 0; tries < 4; ++tries) {
-		if (_groups[g].aliveCount > 0 && g < 4)
-			return g;
+		const Group &group = _groups[g];
+		if (group.aliveCount > 0) {
+			const int monsterClass = group.enemy.monsterClass;
+			switch (kind) {
+			case kAimFront:
+				if (g < 4)
+					return g;
+				break;
+			case kAimUndead:
+				if (monsterClass == kClassUndead)
+					return g;
+				break;
+			case kAimLiving:
+				if (monsterClass < kClassUndead && monsterClass != 6)
+					return g;
+				break;
+			default:
+				return g;
+			}
+		}
 		if (++g == kGroupCount)
 			g = 1;
 	}
-	return -1;
+	return kNoTarget;
+}
+
+bool WerdnaBattle::chance(int percent) {
+	// CUTIL 32
+	return (int)_dice.roll(10000) < 100 * percent;
+}
+
+bool WerdnaBattle::tryPair(int index, int first, int second) {
+	// CUTIL 35: either one first
+	if (chance(50))
+		return trySpell(index, first) || trySpell(index, second);
+	return trySpell(index, second) || trySpell(index, first);
+}
+
+bool WerdnaBattle::trySpell(int index, int spell) {
+	// CUTIL 36: a casting of the spell's level left, and someone to aim at
+	Character &c = _adventurers[index].c;
+	const int level = Spells::level(spell);
+	if (!level)
+		return false;
+	int16 &left = Spells::isMage(spell) ? c.mageSlots[level - 1] : c.priestSlots[level - 1];
+	if (left <= 0)
+		return false;
+
+	int target;
+	if (spell == MAKANITO || spell == LAKANITO) {
+		target = adventurerTarget(kAimLiving);
+	} else if (spell == ZILWAN) {
+		target = adventurerTarget(kAimUndead);
+	} else {
+		switch (Spells::target(spell)) {
+		case Spells::kTargetNone:
+			target = -1;
+			break;
+		case Spells::kTargetMember:
+			target = spellPerson(spell);
+			break;
+		default:
+			target = adventurerTarget(kAimAny);
+			break;
+		}
+	}
+	if (target == kNoTarget)
+		return false;
+
+	--left;
+	Fighter &f = _groups[0].members[index];
+	f.action = spell;
+	f.target = target;
+	return true;
+}
+
+int WerdnaBattle::spellPerson(int spell) {
+	// CUTIL 33, 34: healing for one badly hurt, KADORTO for one dead;
+	// the other spells for one person are never cast
+	const bool raise = spell == KADORTO;
+	if (spell != DIOS && spell != DIAL && !raise)
+		return kNoTarget;
+
+	const int count = _adventurers.size();
+	int m = _dice.roll(count);
+	for (int n = 0; n < count; ++n) {
+		const Fighter &f = _groups[0].members[m];
+		if (raise ? f.status >= kStatusDead :
+				(f.status == kStatusOk && f.hp < _adventurers[m].c.hpMax / 2))
+			return m;
+		m = (m + 1) % count;
+	}
+	return kNoTarget;
 }
 
 bool WerdnaBattle::mayAffect(int group, int target) {
@@ -376,7 +581,7 @@ bool WerdnaBattle::mayAffect(int group, int target) {
 }
 
 void WerdnaBattle::monstersChoose() {
-	// CINIT 2. Spells, breath, calls for help and running are still to come.
+	// CINIT 2. Breath, calls for help and running are still to come.
 	for (int g = 1; g < kGroupCount; ++g) {
 		for (int i = 0; i < kMaxInGroup; ++i)
 			_groups[g].members[i].initiative = -1;
@@ -408,57 +613,326 @@ void WerdnaBattle::monstersChoose() {
 				target = pick;
 				taken[target] = true;
 			}
-
-			f.action = kParry;
 			f.target = target;
-			if (i <= 4 - g || (int)_dice.roll(100) <= 60 - 10 * g) {
-				target %= 3;
-				if (target < count && mayAffect(g, target)) {
-					f.action = kFight;
-					f.target = target;
-				} else {
+
+			int action = kParry;
+			if (mayAffect(g, target)) {
+				if (_surprise == kNoSurprise)
+					action = monsterSpell(g);
+
+				// A spell at one who withstands spells is not cast
+				if (action > 0 && ((_adventurers[target].c.resist >> kResistSpells) & 1))
 					f.initiative = -1;
+
+				if (action == kParry && (i <= 4 - g || (int)_dice.roll(100) >= 60 - 10 * g)) {
+					target %= 3;
+					if (target < count && mayAffect(g, target)) {
+						action = kFight;
+						f.target = target;
+					} else {
+						f.initiative = -1;
+					}
 				}
 			}
+			f.action = action;
 		}
 	}
 }
 
+int WerdnaBattle::monsterSpell(int group) {
+	// CINIT 4: a mage's spell, or else a priest's
+	const Monster &m = _groups[group].enemy;
+	int action = kParry;
+	if (m.mageSpellLevel > 0 && (m.monsterClass == 1 || (int)_dice.roll(100) < 75))
+		action = pickMage(group, m.mageSpellLevel);
+	if (action == kParry && m.priestSpellLevel > 0 && (m.monsterClass == 2 || (int)_dice.roll(100) < 75))
+		action = pickPriest(group, m.priestSpellLevel);
+	return action;
+}
+
+int WerdnaBattle::pickMage(int group, int level) {
+	// CINIT 8: often a lower level; now and then the group loses its
+	// highest. Then the first of four that comes up.
+	static const uint8 LISTS[7][4] = {
+		{ KATINO, HALITO, HALITO, MOGREF },
+		{ DILTO, DILTO, SOPIC, SOPIC },
+		{ MAHALITO, MOLITO, MAHALITO, MAHALITO },
+		{ LAHALITO, DALTO, MORLIS, DALTO },
+		{ MADALTO, MAKANITO, MADALTO, MAMORLIS },
+		{ LAKANITO, MASOPIC, MASOPIC, MASOPIC },
+		{ TILTOWAIT, TILTOWAIT, TILTOWAIT, TILTOWAIT }
+	};
+	static const uint8 CHANCES[7] = { 50, 50, 50, 60, 60, 90, 100 };
+
+	Group &g = _groups[group];
+	while (level > 1 && (int)_dice.roll(100) > 70)
+		--level;
+	if ((int)_dice.roll(g.aliveCount + 9) == 4)
+		--g.enemy.mageSpellLevel;
+
+	if (level < 1 || level > 7)
+		return kParry;
+	for (int i = 0; i < 4; ++i) {
+		if ((int)_dice.roll(100) <= CHANCES[level - 1])
+			return LISTS[level - 1][i];
+	}
+	return kParry;
+}
+
+int WerdnaBattle::pickPriest(int group, int level) {
+	// CINIT 9: as for mages, but some spells only when Werdna needs them
+	static const uint8 CHANCES[7] = { 50, 50, 60, 50, 60, 55, 100 };
+
+	Group &g = _groups[group];
+	while (level > 1 && (int)_dice.roll(100) > 70)
+		--level;
+	if ((int)_dice.roll(g.aliveCount + 9) == 4)
+		--g.enemy.priestSpellLevel;
+	if (level < 1 || level > 7)
+		return kParry;
+
+	const Fighter &w = werdnaFighter();
+	const bool hurt = werdnaNeedsHealing(level);
+	const int light = _maze.lightDuration;
+	const bool bright = _maze.level == 8;
+	int spells[4];
+	bool usable[4] = { true, true, true, true };
+
+	switch (level) {
+	case 1:
+		spells[0] = DIOS;
+		usable[0] = hurt;
+		spells[1] = MILWA;
+		usable[1] = light < 15 && !bright;
+		spells[2] = BADIOS;
+		spells[3] = KALKI;
+		break;
+	case 2:
+		spells[0] = DIOS;
+		usable[0] = hurt;
+		spells[1] = MONTINO;
+		spells[2] = MATU;
+		spells[3] = MONTINO;
+		break;
+	case 3:
+		spells[0] = DIOS;
+		usable[0] = hurt;
+		spells[1] = DIALKO;
+		usable[1] = w.status == kStatusAsleep || w.status == kStatusParalysed;
+		spells[2] = BAMATU;
+		spells[3] = LOMILWA;
+		usable[3] = light < 100 && !bright;
+		break;
+	case 4:
+		spells[0] = DIAL;
+		usable[0] = hurt;
+		spells[1] = LATUMOFIS;
+		usable[1] = werdna().poison > 0;
+		spells[2] = BADIAL;
+		spells[3] = MAPORFIC;
+		usable[3] = _maze.acBonus == 0;
+		break;
+	case 5:
+		spells[0] = DIALMA;
+		usable[0] = hurt;
+		spells[1] = BADI;
+		spells[2] = LITOKAN;
+		spells[3] = BADIALMA;
+		break;
+	case 6:
+		spells[0] = MADI;
+		usable[0] = hurt;
+		spells[1] = MABADI;
+		spells[2] = LORTO;
+		spells[3] = LORTO;
+		break;
+	default:
+		spells[0] = spells[1] = spells[2] = spells[3] = MALIKTO;
+		break;
+	}
+
+	for (int i = 0; i < 4; ++i) {
+		if ((int)_dice.roll(100) <= CHANCES[level - 1] && usable[i])
+			return spells[i];
+	}
+	return kParry;
+}
+
+bool WerdnaBattle::werdnaNeedsHealing(int level) {
+	// CINIT 10
+	const int hp = werdnaFighter().hp, hpMax = werdna().hpMax;
+	return hp != hpMax && (hp < 30 || hpMax - hp > level || _dice.roll(4) == 3);
+}
+
+void WerdnaBattle::prepareRound() {
+	// CINIT 19: poison, Werdna's healing and waking up
+	for (int i = 0; i <= kWerdnaPlace; ++i) {
+		if (i != kWerdnaPlace && i >= (int)_adventurers.size())
+			continue;
+		Fighter &f = _groups[0].members[i];
+		if (f.status >= kStatusDead)
+			continue;
+
+		const Character &c = (i == kWerdnaPlace) ? werdna() : _adventurers[i].c;
+		if (c.poison > 0)
+			f.hp -= (f.hp > 50) ? f.hp / 10 : c.poison;
+		if (i == kWerdnaPlace)
+			f.hp += c.healPoints;
+		f.hp = MIN<int>(f.hp, c.hpMax);
+
+		int wake = 0;
+		if (f.hp <= 0) {
+			f.hp = 0;
+			f.status = kStatusDead;
+		} else if (f.status == kStatusAfraid) {
+			wake = 5 * c.level;
+		} else if (f.status == kStatusAsleep) {
+			wake = 10 * c.level;
+		}
+
+		// CINIT 17: Werdna wakes more easily
+		if (wake) {
+			if (i == kWerdnaPlace)
+				wake += 25;
+			if ((int)_dice.roll(100) <= MIN(wake, 50))
+				f.status = kStatusOk;
+		}
+	}
+
+	// CINIT 25: silence wears off
+	for (int g = 0; g < kGroupCount - 1; ++g) {
+		const int count = (g == 0) ? (int)_adventurers.size() : _groups[g].aliveCount;
+		for (int i = 0; i < count; ++i) {
+			if (_groups[g].members[i].silenced > 0)
+				--_groups[g].members[i].silenced;
+		}
+	}
+	if (werdnaFighter().silenced > 0)
+		--werdnaFighter().silenced;
+
+	mirrorWerdna();
+	sortAdventurers();
+	decide();
+}
+
 void WerdnaBattle::runRound(Common::Array<Common::String> &lines) {
 	_lines = &lines;
+
+	// Werdna's spell is paid for now, cast or not
+	const Fighter &w = werdnaFighter();
+	if (w.action > 0 && w.initiative > 0)
+		Spells::spend(werdna(), w.action);
+
 	adventurersChoose();
 	monstersChoose();
 
-	// COMBAT 7: ten steps; the adventurers and Werdna first, then the monsters
-	for (int step = 1; step <= 10; ++step) {
-		for (int i = 0; i <= kWerdnaPlace; ++i) {
-			if (i != kWerdnaPlace && i >= _groups[0].aliveCount)
-				continue;
-			const Fighter &f = _groups[0].members[i];
-			if (f.status != kStatusOk || f.initiative != step || f.action != kFight)
-				continue;
-			if (i == kWerdnaPlace)
-				werdnaAttacks();
-			else
-				adventurerAttacks(i);
-		}
+	_step = 1;
+	_stepGroup = 0;
+	_stepIndex = 0;
+	continueRound();
+	_lines = nullptr;
+}
 
-		for (int g = 1; g < kGroupCount; ++g) {
-			if (_groups[g].monsterId < 0)
+void WerdnaBattle::continueRound() {
+	// COMBAT 7: ten steps; the adventurers and Werdna first, then the monsters
+	for (; _step <= 10; ++_step, _stepGroup = 0) {
+		for (; _stepGroup < kGroupCount; ++_stepGroup, _stepIndex = 0) {
+			const int gi = _stepGroup;
+			if (gi > 0 && _groups[gi].monsterId < 0)
 				continue;
-			for (int i = 0; i < _groups[g].aliveCount; ++i) {
-				const Fighter &f = _groups[g].members[i];
-				if (f.status == kStatusOk && f.initiative == step && f.action == kFight)
-					monsterAttacks(g, i);
+
+			for (; _stepIndex < kMaxInGroup; ++_stepIndex) {
+				const int i = _stepIndex;
+				if (gi == 0 ? (i != kWerdnaPlace && i >= _groups[0].aliveCount) : i >= _groups[gi].aliveCount)
+					continue;
+				const Fighter &f = _groups[gi].members[i];
+				if (f.status != kStatusOk || f.initiative != _step)
+					continue;
+
+				if (f.action > 0)
+					castSpell(gi, i);
+				else if (f.action == kFight && gi > 0)
+					monsterAttacks(gi, i);
+				else if (f.action == kFight && i == kWerdnaPlace)
+					werdnaAttacks();
+				else if (f.action == kFight)
+					adventurerAttacks(i);
+
+				// The gods offer their boons: the round waits for the choice
+				if (!_boons.empty()) {
+					++_stepIndex;
+					return;
+				}
 			}
 		}
 	}
 
+	endRound();
+}
+
+void WerdnaBattle::endRound() {
 	// A surprise lasts one round
 	_surprise = kNoSurprise;
 	updateGroups();
 	sortAdventurers();
 	decide();
+}
+
+void WerdnaBattle::chooseBoon(uint which, Common::Array<Common::String> &lines) {
+	if (_boons.empty())
+		return;
+	const int boon = _boons[MIN<uint>(which, _boons.size() - 1)];
+	_boons.clear();
+	_lines = &lines;
+
+	// CASTASPE 10-16: for Werdna's side, or against the adventurers
+	Group &adventurers = _groups[0];
+	switch (boon) {
+	case kBoonCure:
+		for (int g = 1; g < kGroupCount; ++g) {
+			for (int i = 0; i < _groups[g].aliveCount; ++i) {
+				if (_groups[g].members[i].status < kStatusDead)
+					_groups[g].members[i].status = kStatusOk;
+			}
+		}
+		werdnaFighter().status = kStatusOk;
+		break;
+	case kBoonSilence:
+		for (int i = 0; i < adventurers.aliveCount; ++i)
+			adventurers.members[i].silenced += 5 + _dice.roll(5);
+		break;
+	case kBoonAugment:
+		for (int i = 0; i < adventurers.aliveCount; ++i)
+			adventurers.members[i].level = 1;
+		adventurers.enemy.magicResistance = 0;
+		break;
+	case kBoonTeleport:
+		for (int i = 0; i < adventurers.aliveCount; ++i) {
+			adventurers.members[i].status = kStatusDead;
+			adventurers.members[i].hp = 0;
+		}
+		break;
+	case kBoonProtect:
+		for (int g = 1; g < kGroupCount; ++g)
+			_groups[g].enemy.armorClass = -10;
+		werdna().armorClass = -10;
+		break;
+	case kBoonRaise:
+		for (int g = 1; g < kGroupCount; ++g) {
+			for (int i = 0; i < _groups[g].aliveCount; ++i) {
+				if (_groups[g].members[i].status != kStatusLost)
+					_groups[g].members[i].status = kStatusOk;
+			}
+		}
+		// fall through: and Werdna is healed
+	case kBoonHeal:
+		werdnaFighter().hp = werdna().hpMax;
+		break;
+	default:
+		break;
+	}
+
+	continueRound();
 	_lines = nullptr;
 }
 
@@ -615,7 +1089,540 @@ void WerdnaBattle::monsterAttacks(int gi, int index) {
 	}
 }
 
-void WerdnaBattle::updateGroups() {
+bool WerdnaBattle::validTarget(int group, int index) const {
+	return group >= 0 && group < kGroupCount && index >= 0 && index < kMaxInGroup;
+}
+
+int WerdnaBattle::aliveIn(int group) const {
+	return (group >= 0 && group < kGroupCount) ? _groups[group].aliveCount : 0;
+}
+
+Common::String WerdnaBattle::fighterName(int group, int index) const {
+	if (group != 0)
+		return monsterName(group);
+	if (index == kWerdnaPlace)
+		return _messages.get(kMsgYou);
+	return (index >= 0 && index < (int)_adventurers.size()) ? _adventurers[index].c.name : Common::String();
+}
+
+Common::String WerdnaBattle::about(uint other, uint werdnaMessage, int group, int index,
+		const Common::String &what, int number) const {
+	return format(isWerdna(group, index) ? werdnaMessage : other, fighterName(group, index), what,
+		Common::String(), number);
+}
+
+int16 *WerdnaBattle::poisonOf(int index) {
+	if (index == kWerdnaPlace)
+		return &werdna().poison;
+	return (index >= 0 && index < (int)_adventurers.size()) ? &_adventurers[index].c.poison : nullptr;
+}
+
+int WerdnaBattle::hpMaxOf(int index) const {
+	if (index == kWerdnaPlace)
+		return werdna().hpMax;
+	return (index >= 0 && index < (int)_adventurers.size()) ? _adventurers[index].c.hpMax : 0;
+}
+
+int WerdnaBattle::levelOf(int index) const {
+	if (index == kWerdnaPlace)
+		return werdna().level;
+	return (index >= 0 && index < (int)_adventurers.size()) ? _adventurers[index].c.level : 0;
+}
+
+void WerdnaBattle::castSpell(int gi, int index) {
+	// CASTASPE 1
+	const Fighter &f = _groups[gi].members[index];
+	const int spell = f.action;
+	if (spell < 1 || spell > kSpellCount)
+		return;
+	const Common::String what = Spells::name(_messages, spell);
+
+	if (f.silenced > 0) {
+		say(about(kMsgCannotSpeak, kMsgYouCannotSpeak, gi, index, what));
+		return;
+	}
+	if (_maze.spellsFizzle) {
+		say(about(kMsgFizzles, kMsgYouFizzle, gi, index, what));
+		return;
+	}
+	say(about(kMsgCasts, kMsgYouCast, gi, index, what));
+
+	// An adventurer aims at a group, and at the monster of it opposite;
+	// Werdna and the monsters at an adventurer, or at all of them
+	_casterGroup = gi;
+	_casterIndex = index;
+	int targetGroup = 0, targetIndex = f.target;
+	if (gi == 0 && index != kWerdnaPlace) {
+		_casterLevel = _adventurers[index].c.level;
+		targetGroup = f.target;
+		targetIndex = 0;
+		if (aliveIn(targetGroup) > 0)
+			targetIndex = index % aliveIn(targetGroup);
+	} else if (gi == 0) {
+		// Werdna: an adventurer at random, past the dead, if none was named
+		_casterLevel = werdna().level;
+		const int count = _adventurers.size();
+		if (targetIndex != kWerdnaPlace && (targetIndex < 0 || targetIndex >= count) && count > 0) {
+			targetIndex = _dice.roll(count);
+			for (int n = 0; n < count; ++n) {
+				if (_groups[0].members[targetIndex].status >= kStatusDead)
+					targetIndex = (targetIndex + 1) % count;
+			}
+		}
+	} else {
+		_casterLevel = f.level;
+	}
+
+	castPriest(spell, targetGroup, targetIndex);
+	castMage(spell, targetGroup, targetIndex);
+}
+
+void WerdnaBattle::castMage(int spell, int tg, int tm) {
+	// CASTASPE 33
+	const int last = (int)_adventurers.size() - 1;
+	const bool byAdventurer = _casterGroup == 0 && _casterIndex != kWerdnaPlace;
+
+	switch (spell) {
+	case HALITO:
+		spellDamageDice(tg, tm, 1, 8);
+		break;
+	case MOGREF:
+		adjustAC(0, 2, _casterIndex, _casterIndex);
+		break;
+	case KATINO:
+		katino(tg);
+		break;
+	case DILTO:
+		adjustAC(tg, -2, 0, aliveIn(tg) - 1);
+		break;
+	case SOPIC:
+		adjustAC(0, 4, _casterIndex, _casterIndex);
+		break;
+	case MAHALITO:
+		spellDamageGroup(tg, 4, 6, kElementFire);
+		break;
+	case MOLITO:
+		spellDamageGroup(tg, 3, 6, 0);
+		break;
+	case MORLIS:
+		adjustAC(tg, -3, 0, aliveIn(tg) - 1);
+		break;
+	case DALTO:
+		spellDamageGroup(tg, 6, 6, kElementCold);
+		break;
+	case LAHALITO:
+		spellDamageGroup(tg, 6, 6, kElementFire);
+		break;
+	case MAMORLIS:
+		if (byAdventurer) {
+			for (int g = 1; g < kGroupCount; ++g)
+				adjustAC(g, -4, 0, aliveIn(g) - 1);
+		} else {
+			adjustAC(0, -4, 0, aliveIn(0) - 1);
+		}
+		break;
+	case MAKANITO:
+		deathSpell(false, tg);
+		break;
+	case MADALTO:
+		spellDamageGroup(tg, 8, 8, kElementCold);
+		break;
+	case LAKANITO:
+		deathSpell(true, tg);
+		break;
+	case ZILWAN:
+		if (tg >= 0 && tg < kGroupCount && _groups[tg].enemy.monsterClass == kClassUndead)
+			spellDamageDice(tg, tm, 10, 200);
+		break;
+	case MASOPIC:
+		if (_casterIndex != kWerdnaPlace)
+			adjustAC(0, 4, 0, last);
+		else
+			adjustAC(0, 4, kWerdnaPlace, kWerdnaPlace);
+		break;
+	case HAMAN:
+	case MAHAMAN:
+		castWish(spell);
+		break;
+	case MALOR:
+		banish();
+		break;
+	case TILTOWAIT:
+		if (byAdventurer) {
+			for (int g = 1; g < kGroupCount; ++g)
+				spellDamageGroup(g, 10, 15, 0);
+		} else {
+			spellDamageGroup(0, 10, 15, 0);
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+void WerdnaBattle::castPriest(int spell, int tg, int tm) {
+	// CASTASPE 32. A spell for one person carries the adventurer in the
+	// place of the group.
+	const int last = (int)_adventurers.size() - 1;
+	const bool byAdventurer = _casterGroup == 0 && _casterIndex != kWerdnaPlace;
+
+	switch (spell) {
+	case KALKI:
+		adjustAC(0, 1, 0, last);
+		break;
+	case DIOS:
+		heal(0, tg, 1, 8);
+		break;
+	case BADIOS:
+		spellDamageDice(tg, tm, 1, 8);
+		break;
+	case MILWA:
+		_maze.lightDuration += 30 + _dice.roll(15);
+		break;
+	case PORFIC:
+		adjustAC(0, 4, _casterIndex, _casterIndex);
+		break;
+	case MATU:
+		adjustAC(0, 2, 0, last);
+		break;
+	case MANIFO:
+		for (int i = 0; i < aliveIn(tg); ++i) {
+			const Fighter &f = _groups[tg].members[i];
+			if (f.status < kStatusAsleep)
+				statusAttack(tg, i, 50 - 5 * (f.level - _casterLevel), kMsgHeld, kEffectSleep);
+		}
+		break;
+	case MONTINO:
+		for (int i = 0; i < aliveIn(tg); ++i)
+			statusAttack(tg, i, 40 - 5 * (_groups[tg].members[i].level - _casterLevel), kMsgSilenced, kEffectSilence);
+		break;
+	case LOMILWA:
+		_maze.lightDuration = 10000;
+		break;
+	case DIALKO: {
+		// The monsters cure Werdna
+		const int m = (_casterGroup != 0) ? (int)kWerdnaPlace : tg;
+		if (!validTarget(0, m))
+			break;
+		Fighter &f = _groups[0].members[m];
+		const bool cured = f.status == kStatusParalysed || f.status == kStatusAsleep;
+		if (cured)
+			f.status = kStatusOk;
+		say(cured ? about(kMsgCured, kMsgYouAreCured, 0, m) : about(kMsgNotCured, kMsgYouAreNotCured, 0, m));
+		break;
+	}
+	case LATUMAPIC:
+		for (int g = 1; g < kGroupCount; ++g)
+			_groups[g].identified = true;
+		_maze.monstersIdentified = 0x7fff;
+		break;
+	case BAMATU:
+		adjustAC(0, 4, 0, last);
+		break;
+	case DIAL:
+		heal(0, tg, 2, 8);
+		break;
+	case BADIAL:
+		spellDamageDice(tg, tm, 2, 8);
+		break;
+	case LATUMOFIS: {
+		const int m = (_casterGroup != 0) ? (int)kWerdnaPlace : tg;
+		int16 *poison = poisonOf(m);
+		if (!poison)
+			break;
+		say(about(kMsgCured, kMsgYouAreCured, 0, m));
+		*poison = 0;
+		break;
+	}
+	case MAPORFIC:
+		_maze.acBonus = 2;
+		break;
+	case DIALMA:
+		heal(0, tg, 3, 8);
+		break;
+	case BADIALMA:
+		spellDamageDice(tg, tm, 3, 8);
+		break;
+	case LITOKAN:
+		spellDamageGroup(tg, 3, 8, kElementFire);
+		break;
+	case KANDI:
+	case DI:
+	case KADORTO:
+		say(_messages.get(kMsgDoesNotWork));
+		break;
+	case BADI:
+		badi(tg, tm);
+		break;
+	case LORTO:
+		spellDamageGroup(tg, 6, 6, 0);
+		break;
+	case MADI: {
+		// The monsters, and Werdna himself, heal Werdna
+		const int m = (_casterGroup != 0 || _casterIndex == kWerdnaPlace) ? (int)kWerdnaPlace : tg;
+		if (!validTarget(0, m) || !hpMaxOf(m))
+			break;
+		Fighter &f = _groups[0].members[m];
+		if (f.status < kStatusDead) {
+			f.hp = hpMaxOf(m);
+			f.status = kStatusOk;
+			*poisonOf(m) = 0;
+			heal(0, m, 1, 1);
+		}
+		break;
+	}
+	case MABADI:
+		// Leaves the victim with one to eight hit points
+		if (validTarget(tg, tm))
+			spellDamage(tg, tm, _groups[tg].members[tm].hp - (int)_dice.roll(8) - 1);
+		break;
+	case LOKTOFEIT:
+		banish();
+		break;
+	case MALIKTO:
+		if (byAdventurer) {
+			for (int g = 1; g < kGroupCount; ++g)
+				spellDamageGroup(g, 12, 6, 0);
+		} else {
+			spellDamageGroup(0, 12, 6, 0);
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+void WerdnaBattle::redirect(int &group, int &index, bool keep) const {
+	// CASTASPE 5: what an adventurer aims at Werdna's group, and what the
+	// monsters cast for their own side unless it is kept, goes to Werdna
+	if (_casterGroup == 0 && (_casterIndex == kWerdnaPlace ||
+			(group >= 0 && group < kGroupCount && (group == 0 || _groups[group].monsterId >= 0))))
+		return;
+	if (_casterGroup != 0 && keep)
+		return;
+	group = 0;
+	index = kWerdnaPlace;
+}
+
+bool WerdnaBattle::spellMisses(int group, int index) {
+	// CASTASPE 6: nothing more befalls the dead; monsters may resist
+	if (_groups[group].members[index].status >= kStatusDead)
+		return true;
+	if (group >= 1 && (int)_dice.roll(100) < _groups[group].enemy.magicResistance) {
+		say(format(kMsgResists, fighterName(group, index)));
+		return true;
+	}
+	return false;
+}
+
+void WerdnaBattle::spellKill(int group, int index) {
+	Fighter &f = _groups[group].members[index];
+	f.hp = 0;
+	if (f.status < kStatusDead)
+		f.status = kStatusDead;
+}
+
+void WerdnaBattle::spellDamage(int group, int index, int damage) {
+	// CASTASPE 7
+	redirect(group, index, true);
+	if (!validTarget(group, index) || spellMisses(group, index))
+		return;
+
+	Fighter &f = _groups[group].members[index];
+	f.hp -= MAX(damage, 0);
+	if (f.hp <= 0) {
+		spellKill(group, index);
+		say(about(kMsgSpellKilled, kMsgYouAreKilled, group, index));
+	} else {
+		say(about(kMsgTakesDamage, kMsgYouTake, group, index, Common::String(), MAX(damage, 0)));
+	}
+}
+
+void WerdnaBattle::spellDamageDice(int group, int index, int count, int sides) {
+	// CASTASPE 18, 21
+	const Dice3 dice = { (int16)count, (int16)sides, 0 };
+	spellDamage(group, index, rollDice(dice));
+}
+
+void WerdnaBattle::spellDamageGroup(int group, int count, int sides, int element) {
+	// CASTASPE 26: half the dice against one who withstands the kind
+	for (int i = 0; i < aliveIn(group); ++i) {
+		uint resist = _groups[group].enemy.elementResist;
+		if (group == 0)
+			resist = (i < (int)_adventurers.size()) ? _adventurers[i].c.resist : 0;
+		if ((resist >> element) & 1)
+			spellDamageDice(group, i, count / 2 + 1, sides);
+		else
+			spellDamageDice(group, i, count, sides);
+	}
+}
+
+void WerdnaBattle::statusAttack(int group, int index, int chance, uint word, int effect) {
+	// CASTASPE 17: unlike the earlier games, the chance is that it works
+	redirect(group, index, true);
+	if (!validTarget(group, index) || spellMisses(group, index))
+		return;
+
+	chance = (chance == kNoTarget) ? 0 : MAX(chance, 5);
+	const bool werdnaHit = isWerdna(group, index);
+	Common::String text = _messages.get(werdnaHit ? kMsgYouAreNot : kMsgIsNot);
+	if ((int)_dice.roll(100) < chance) {
+		Fighter &f = _groups[group].members[index];
+		switch (effect) {
+		case kEffectSleep:
+			if (f.status >= kStatusAsleep)
+				return;
+			f.status = kStatusAsleep;
+			break;
+		case kEffectSilence:
+			f.silenced = _dice.roll(4) + 2;
+			break;
+		default:
+			if (f.status >= kStatusDead)
+				return;
+			spellKill(group, index);
+			break;
+		}
+		text = _messages.get(werdnaHit ? kMsgYouAre : kMsgIs);
+	}
+
+	// ^ who, & what befalls them
+	Common::String line;
+	for (uint i = 0; i < text.size(); ++i) {
+		if (text[i] == '^')
+			line += fighterName(group, index);
+		else if (text[i] == '&')
+			line += _messages.get(word);
+		else
+			line += text[i];
+	}
+	say(line);
+}
+
+void WerdnaBattle::adjustAC(int group, int by, int first, int last) {
+	// CASTASPE 19: what helps, the monsters cast for Werdna
+	redirect(group, first, by < 0);
+	if (group < 0 || group >= kGroupCount || first < 0)
+		return;
+	if (first > last)
+		last = first;
+	for (int i = first; i <= last && i < kMaxInGroup; ++i)
+		_groups[group].members[i].acModifier += by;
+}
+
+void WerdnaBattle::heal(int group, int index, int count, int sides) {
+	// CASTASPE 20: Werdna heals himself, the monsters heal Werdna
+	if (isWerdna(_casterGroup, _casterIndex)) {
+		group = 0;
+		index = kWerdnaPlace;
+	} else {
+		redirect(group, index, false);
+	}
+	if (group != 0 || !validTarget(group, index) || !hpMaxOf(index))
+		return;
+
+	Fighter &f = _groups[0].members[index];
+	if (f.status >= kStatusDead || f.hp <= 0)
+		return;
+
+	const Dice3 dice = { (int16)count, (int16)sides, 0 };
+	const int amount = rollDice(dice);
+	const int hpMax = hpMaxOf(index);
+	f.hp = MIN(f.hp + amount, hpMax);
+	if (f.hp == hpMax)
+		say(about(kMsgHealed, kMsgYouAreHealed, 0, index));
+	else
+		say(format(amount == 1 ? kMsgRestoredOne : kMsgRestored, fighterName(0, index),
+			Common::String(), Common::String(), amount));
+}
+
+void WerdnaBattle::katino(int group) {
+	// CASTASPE 25: monsters that cannot sleep hardly ever do
+	for (int i = 0; i < aliveIn(group); ++i) {
+		const Fighter &f = _groups[group].members[i];
+		if (f.status >= kStatusAsleep)
+			continue;
+		int chance = 50 - 5 * (f.level - _casterLevel);
+		if (group != 0 && !(_groups[group].enemy.flags & Monster::kCanSleep))
+			chance -= 100;
+		statusAttack(group, i, chance, kMsgSlept, kEffectSleep);
+	}
+}
+
+void WerdnaBattle::badi(int group, int index) {
+	// CASTASPE 24: Werdna's is surer, up to three times in four
+	redirect(group, index, true);
+	if (!validTarget(group, index) || _groups[group].members[index].status >= kStatusDead)
+		return;
+
+	int chance = 50 - 5 * (_groups[group].members[index].level - _casterLevel);
+	if (isWerdna(_casterGroup, _casterIndex))
+		chance += 50;
+	statusAttack(group, index, MIN(chance, 75), kMsgSlain, kEffectDeath);
+}
+
+void WerdnaBattle::deathSpell(bool lakanito, int targetGroup) {
+	// CASTASPE 27: an adventurer's MAKANITO strikes every group
+	if (_casterGroup == 0 && _casterIndex != kWerdnaPlace) {
+		if (lakanito) {
+			deathSpellGroup(targetGroup, true);
+		} else {
+			for (int g = 1; g < kGroupCount; ++g)
+				deathSpellGroup(g, false);
+		}
+	} else {
+		deathSpellGroup(0, lakanito);
+	}
+}
+
+void WerdnaBattle::deathSpellGroup(int group, bool lakanito) {
+	// CASTASPE 28-30: the living below level 8 (16 for LAKANITO) die,
+	// the others one time in twenty
+	for (int i = 0; i < aliveIn(group); ++i) {
+		int g = group, m = i;
+		redirect(g, m, true);
+		if (!validTarget(g, m) || (g != 0 && _groups[g].enemy.monsterClass == kClassUndead))
+			continue;
+		const int level = (g == 0) ? levelOf(m) : _groups[g].enemy.hitDice.count;
+		statusAttack(g, m, level < (lakanito ? 16 : 8) ? 100 : 5, kMsgSlain, kEffectDeath);
+	}
+}
+
+void WerdnaBattle::banish() {
+	// CASTASPE 31: MALOR and LOKTOFEIT, whoever casts them, take all the
+	// adventurers away one time in four
+	if ((int)_dice.roll(100) > 25)
+		return;
+	for (uint i = 0; i < _adventurers.size(); ++i)
+		_groups[0].members[i].status = kStatusLost;
+}
+
+void WerdnaBattle::castWish(int spell) {
+	// CASTASPE 9: it costs Werdna a level, which the pentagram gives back
+	Character &w = werdna();
+	if (!isWerdna(_casterGroup, _casterIndex) || w.level < 13) {
+		say(_messages.get(kMsgGodsDoNotHear));
+		return;
+	}
+	--w.level;
+
+	// Three boons; HAMAN draws from the first four, though one already
+	// drawn moves on to the next free one, past them if need be
+	bool drawn[kBoonCount] = {};
+	for (int n = 0; n < 3; ++n) {
+		int b = _dice.roll(spell == MAHAMAN ? 7 : 4);
+		while (drawn[b])
+			b = (b + 1) % kBoonCount;
+		drawn[b] = true;
+	}
+	_boons.clear();
+	for (int b = 0; b < kBoonCount; ++b) {
+		if (drawn[b])
+			_boons.push_back(b);
+	}
+}
+
+void WerdnaBattle::mirrorWerdna() {
 	// Werdna's group shows him as he is
 	for (int g = 1; g < kGroupCount; ++g) {
 		if (_groups[g].monsterId < 0 && _groups[g].aliveCount > 0) {
@@ -623,6 +1630,10 @@ void WerdnaBattle::updateGroups() {
 			_groups[g].members[0].status = werdnaFighter().status;
 		}
 	}
+}
+
+void WerdnaBattle::updateGroups() {
+	mirrorWerdna();
 
 	for (int gi = 1; gi < kGroupCount; ++gi) {
 		Group &g = _groups[gi];

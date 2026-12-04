@@ -28,6 +28,7 @@
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/party.h"
 #include "wizardry/game/random.h"
+#include "wizardry/game/spells.h"
 #include "wizardry/resources/messages.h"
 #include "wizardry/resources/scenario_file.h"
 
@@ -43,7 +44,7 @@ namespace Wizardry {
  * Werdna's monsters and, after the last of them, Werdna himself as a group
  * of one that the adventurers can reach. Only Werdna is given orders.
  *
- * So far only blows are dealt: spells, breath, items, dispelling, calls
+ * Blows and spells are dealt; breath, items, dispelling, stealing, calls
  * for help and monsters running are still to come.
  */
 class WerdnaBattle {
@@ -55,6 +56,7 @@ public:
 		kMaxAdventurers = 6
 	};
 
+	/** Besides these, an action above 0 is a spell */
 	enum Action {
 		kParry = 0,
 		kFight = -1,
@@ -82,6 +84,7 @@ public:
 		int16 acModifier;
 		int16 level;
 		int16 status;
+		int16 silenced;     ///< rounds left unable to cast
 	};
 
 	struct Group {
@@ -113,6 +116,9 @@ private:
 	Outcome _outcome = kUndecided;
 	bool _runFailed = false;
 	Common::Array<Common::String> *_lines = nullptr;
+	int _step = 11, _stepGroup = 0, _stepIndex = 0;   ///< where the round goes on
+	Common::Array<int> _boons;   ///< offered by HAMAN or MAHAMAN; empty if none is asked for
+	int _casterGroup = 0, _casterIndex = 0, _casterLevel = 0;
 
 	Character &werdna() { return _party.member(0); }
 	const Character &werdna() const { return _party.member(0); }
@@ -130,7 +136,8 @@ private:
 	void loadMonsterGroups();
 	void addWerdnaGroup(int group);
 	void adventurersChoose();
-	int adventurerTarget();
+	int adventurerTarget(int kind);
+	void adventurerChooses(int index);
 	void monstersChoose();
 	bool mayAffect(int group, int target);
 
@@ -138,6 +145,50 @@ private:
 	void werdnaAttacks();
 	void monsterAttacks(int group, int index);
 
+	// The adventurers' spells (CUTIL 29, 31-38)
+	bool chance(int percent);
+	bool tryPair(int index, int first, int second);
+	bool trySpell(int index, int spell);
+	int spellPerson(int spell);
+
+	// The monsters' spells (CINIT 4, 8-10)
+	int monsterSpell(int group);
+	int pickMage(int group, int level);
+	int pickPriest(int group, int level);
+	bool werdnaNeedsHealing(int level);
+
+	// Casting (CASTASPE)
+	bool isWerdna(int group, int index) const { return group == 0 && index == kWerdnaPlace; }
+	bool validTarget(int group, int index) const;
+	int aliveIn(int group) const;
+	Common::String fighterName(int group, int index) const;
+	Common::String about(uint other, uint werdnaMessage, int group, int index,
+		const Common::String &what = Common::String(), int number = 0) const;
+	int16 *poisonOf(int index);
+	int hpMaxOf(int index) const;
+	int levelOf(int index) const;
+	void castSpell(int group, int index);
+	void castMage(int spell, int targetGroup, int targetIndex);
+	void castPriest(int spell, int targetGroup, int targetIndex);
+	void redirect(int &group, int &index, bool keep) const;
+	bool spellMisses(int group, int index);
+	void spellKill(int group, int index);
+	void spellDamage(int group, int index, int damage);
+	void spellDamageDice(int group, int index, int count, int sides);
+	void spellDamageGroup(int group, int count, int sides, int element);
+	void statusAttack(int group, int index, int chance, uint word, int effect);
+	void adjustAC(int group, int by, int first, int last);
+	void heal(int group, int index, int count, int sides);
+	void katino(int group);
+	void badi(int group, int index);
+	void deathSpell(bool lakanito, int targetGroup);
+	void deathSpellGroup(int group, bool lakanito);
+	void banish();
+	void castWish(int spell);
+
+	void continueRound();
+	void endRound();
+	void mirrorWerdna();
 	void updateGroups();
 	void sortAdventurers();
 	bool anyAdventurerStanding() const;
@@ -179,11 +230,27 @@ public:
 	/** True if Werdna gets to give an order this round */
 	bool werdnaMayAct() const;
 
+	/**
+	 * Before the orders (CINIT 19, 25): poison, Werdna's healing, waking
+	 * up, and silence wearing off
+	 */
+	void prepareRound();
+
 	/** Clears the orders and rolls Werdna's initiative */
 	void startOrders();
 	/** @param target  An adventurer, from 0 */
 	void orderFight(int target);
 	void orderParry();
+
+	/** The spells Werdna knows that a name typed can mean */
+	Common::Array<int> findSpells(const Common::String &typed) const;
+
+	/**
+	 * Orders a spell (CUTIL 8). Spells for one person are for Werdna
+	 * himself; the others are aimed at the adventurers.
+	 * @returns 0, or the message telling why it cannot be cast
+	 */
+	uint orderSpell(int spell);
 
 	/**
 	 * Tries to run (CUTIL 43). If it fails Werdna and his monsters do
@@ -191,8 +258,17 @@ public:
 	 */
 	bool tryRun();
 
-	/** The adventurers and the monsters choose, and the round is played (COMBAT 7) */
+	/**
+	 * The adventurers and the monsters choose, and the round is played
+	 * (COMBAT 7). It stops when HAMAN or MAHAMAN offers boons.
+	 */
 	void runRound(Common::Array<Common::String> &lines);
+
+	bool boonPending() const { return !_boons.empty(); }
+	const Common::Array<int> &boons() const { return _boons; }
+
+	/** Grants one of the boons offered (CASTASPE 10-16), and the round goes on */
+	void chooseBoon(uint which, Common::Array<Common::String> &lines);
 
 	/** Werdna's hit points and his monsters, as the fight left them (CINIT 27) */
 	void writeBack();

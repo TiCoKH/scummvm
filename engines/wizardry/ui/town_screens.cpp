@@ -814,16 +814,15 @@ void TownScreens::drawBoons(const Common::Array<int> &boons) {
 	}
 }
 
-void TownScreens::drawSpellPick(const Character &c, const Common::Array<int> &spells) {
+void TownScreens::drawSpellPick(const Character &c, const Common::Array<int> &spells,
+		uint title, uint leave) {
 	enum {
-		kMsgWhichSpell = 1040,
-		kMsgPickLeave = 1041,
 		kCountColumn = 21
 	};
 
 	const int n = spells.size();
 	TextWindow window = openWindow(7, 9 - (n + 1) / 2, 26, n + 6);
-	window.printCenteredLine(_messages.get(kMsgWhichSpell));
+	window.printCenteredLine(_messages.get(title));
 
 	for (int i = 0; i < n; ++i) {
 		const int spell = spells[i];
@@ -838,7 +837,7 @@ void TownScreens::drawSpellPick(const Character &c, const Common::Array<int> &sp
 	}
 
 	window.PRINTSTR(0, n + 3, "");
-	window.printCenteredLine(_messages.get(kMsgPickLeave));
+	window.printCenteredLine(_messages.get(leave));
 }
 
 void TownScreens::drawBattle(const Battle &battle, const TileImage *picture) {

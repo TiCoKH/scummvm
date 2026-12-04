@@ -242,7 +242,8 @@ public:
 	 * The known spells a typed name fits, lettered from A, each with the
 	 * castings left of its level
 	 */
-	void drawSpellPick(const Character &c, const Common::Array<int> &spells);
+	void drawSpellPick(const Character &c, const Common::Array<int> &spells,
+		uint title = 1040, uint leave = 1041);
 
 	/** The boons the gods offer for HAMAN or MAHAMAN, numbered from 1 */
 	void drawBoons(const Common::Array<int> &boons);
