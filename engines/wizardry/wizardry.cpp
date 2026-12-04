@@ -176,12 +176,18 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	// characters, who is in the party, the stock of the trading post, and
 	// (from version 2) the maze levels as they are after what happened on
 	// them. Version 1 saves have no levels; the levels then start afresh.
-	// Version 3 adds the squares of each level the party has stood on.
+	// Version 3 adds the squares of each level the party has stood on,
+	// version 4 the game the save belongs to.
 	enum {
-		kSaveVersion = 3,
+		kSaveVersion = 4,
 		kMaxLevels = 64
 	};
 	if (!s.syncVersion(kSaveVersion))
+		return Common::kReadingFailed;
+
+	uint16 game = getGameType();
+	s.syncAsUint16LE(game, 4);
+	if (s.isLoading() && s.getVersion() >= 4 && game != getGameType())
 		return Common::kReadingFailed;
 
 	if (s.isSaving()) {

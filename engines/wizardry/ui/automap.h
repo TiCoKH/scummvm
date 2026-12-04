@@ -75,7 +75,7 @@ public:
 		const ExploredMap *explored, const MazeState &party);
 
 	/** The icon of a square's kind */
-	static int iconFor(const MazeLevel &level, int levelNumber, int x, int y);
+	static int iconFor(const MazeLevel &level, int levelNumber, int x, int y, const MazeState &party);
 
 private:
 	TileImage &_image;

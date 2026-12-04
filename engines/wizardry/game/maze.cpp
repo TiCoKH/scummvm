@@ -402,7 +402,8 @@ Maze::MalorResult Maze::malor(const MessageFile &messages, Party &party, MazeSta
 		kMsgRock = 200,
 		kMsgAboveGround = 201,   // and the two after it
 		kMsgMoat = 204,          // and the one after it
-		kMsgBounced = 206
+		kMsgBounced = 206,
+		kMsgForbidden = 1802,    // and the one after it
 	};
 
 	// Wizardry III climbs: up is a higher level number
@@ -415,10 +416,15 @@ Maze::MalorResult Maze::malor(const MessageFile &messages, Party &party, MazeSta
 	}
 
 	const int x = state.x + east, y = state.y + north;
+	// Wizardry III: more than four levels over the top is the volcano,
+	// and below the ground is rock
+	const bool climbs = state.scenario == 3;
+	const bool volcano = climbs && level > state.lastLevel + 4;
 
 	// Outside the maze. The original lets a place west of the edge
 	// through; here it is rock, like the other sides.
-	if (level > 0 && (x < 0 || x >= MazeLevel::kSize || y < 0 || y >= MazeLevel::kSize || level > state.lastLevel)) {
+	const bool outside = x < 0 || x >= MazeLevel::kSize || y < 0 || y >= MazeLevel::kSize || level > state.lastLevel;
+	if ((level > 0 && outside && !volcano) || (climbs && level < 0)) {
 		lines.push_back(messages.get(kMsgRock));
 		for (uint i = 0; i < party.size(); ++i) {
 			party.member(i).inMaze = false;
@@ -430,15 +436,21 @@ Maze::MalorResult Maze::malor(const MessageFile &messages, Party &party, MazeSta
 	state.x = x;
 	state.y = y;
 	state.level = level;
-	if (level > 0)
-		return kMalorMoved;
+	if (level > 0 && !volcano) {
+		if (mayEnter(party, state))
+			return kMalorMoved;
+		lines.push_back(messages.get(kMsgForbidden));
+		lines.push_back(messages.get(kMsgForbidden + 1));
+		state.x = state.y = state.level = 0;
+		return kMalorForbidden;
+	}
 
 	state.x = state.y = state.level = 0;
-	if (level < 0) {
+	if (level < 0 || volcano) {
 		for (int i = 0; i < 3; ++i)
 			lines.push_back(messages.get(kMsgAboveGround + i));
 		for (uint i = 0; i < party.size(); ++i)
-			party.member(i).status = kStatusDead;
+			party.member(i).status = volcano ? kStatusLost : kStatusDead;
 		return kMalorAboveGround;
 	}
 

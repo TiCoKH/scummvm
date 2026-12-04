@@ -122,17 +122,17 @@ void AutomapDrawer::drawLevel(int col, int row, const MazeLevel &level, int leve
 
 			const bool here = (x == party.x && y == party.y && levelNumber == party.level);
 			drawSquare(col + x, row + MazeLevel::kSize - 1 - y, walls,
-				here ? kIconParty : iconFor(level, levelNumber, x, y), here ? party.facing : kNorth);
+				here ? kIconParty : iconFor(level, levelNumber, x, y, party), here ? party.facing : kNorth);
 		}
 	}
 }
 
-int AutomapDrawer::iconFor(const MazeLevel &level, int levelNumber, int x, int y) {
+int AutomapDrawer::iconFor(const MazeLevel &level, int levelNumber, int x, int y, const MazeState &party) {
 	const uint index = level.squareIndex(x, y);
 
 	switch (level.squareType(index)) {
 	case kSquareStairs:
-		return level.aux(0, index) < levelNumber ? kIconStairsUp : kIconStairsDown;
+		return party.isAbove(level.aux(0, index), levelNumber) ? kIconStairsUp : kIconStairsDown;
 	case kSquarePit:
 		return kIconPit;
 	case kSquareChute:

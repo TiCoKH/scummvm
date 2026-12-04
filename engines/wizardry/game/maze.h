@@ -207,6 +207,11 @@ struct MazeState {
 	/** The game whose rules apply where they differ: 1, 2 or 3 */
 	int16 scenario = 1;
 
+	/** Wizardry III numbers its levels from the bottom up */
+	bool isAbove(int first, int second) const {
+		return scenario == 3 ? first > second : first < second;
+	}
+
 	/** DOS Wizardry II and III: spells pass over the dead without a word */
 	bool spellsSkipDead = false;
 
@@ -314,8 +319,10 @@ public:
 		kMalorBounced,      ///< not to the last level: back where the party was
 		kMalorToCastle,     ///< level 0 at the stairs: home
 		kMalorMoat,         ///< level 0 elsewhere: those who fail an agility roll drown
-		kMalorAboveGround,  ///< above the city: everyone dies, and is home
-		kMalorRock          ///< outside the maze: everyone is lost
+		kMalorAboveGround,  ///< above the city (III: the volcano): everyone dies
+		                    ///< (III: is lost), and is home
+		kMalorRock,         ///< outside the maze: everyone is lost
+		kMalorForbidden     ///< Wizardry III: a level the party may not enter; home
 	};
 
 	/**

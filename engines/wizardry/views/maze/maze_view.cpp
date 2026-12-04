@@ -838,7 +838,7 @@ void MazeView::enterSquare() {
 	switch (level.squareType(index)) {
 	case kSquareStairs:
 		// Up if they lead to a level above this one
-		_said = messages.get(level.aux(0, index) < state.level ? kMsgStairsUp : kMsgStairsDown);
+		_said = messages.get(state.isAbove(level.aux(0, index), state.level) ? kMsgStairsUp : kMsgStairsDown);
 		_state = kStairs;
 		break;
 
