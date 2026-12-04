@@ -131,7 +131,7 @@ void Utilities::choose(int result, uint16 ascii) {
 
 		MazeState start;
 		Maze::restartParty(party, _out[ascii - 'A'], start);
-		InMaze::MazeView::enter(&start);
+		InMaze::MazeView::enter(&start, true);
 		return;
 	}
 
