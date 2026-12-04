@@ -140,11 +140,11 @@ public:
 	}
 
 	/**
-	 * True for the releases whose items, monsters and maze the gallery can
-	 * show: the same as hasTown()
+	 * True for the releases whose items and monsters the gallery can show:
+	 * those of hasTown(), and Wizardry IV
 	 */
 	bool hasScenarioData() const {
-		return getGameType() >= kWizardry1 && getGameType() <= kWizardry3 &&
+		return getGameType() >= kWizardry1 && getGameType() <= kWizardry4 &&
 			(getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98);
 	}
 

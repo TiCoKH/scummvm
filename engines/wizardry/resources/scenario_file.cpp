@@ -21,11 +21,12 @@
 
 #include "common/endian.h"
 #include "wizardry/resources/files.h"
+#include "wizardry/resources/huffman.h"
 #include "wizardry/resources/scenario_file.h"
 
 namespace Wizardry {
 
-bool ScenarioFile::open(const char *name) {
+bool ScenarioFile::open(const char *name, const char *huffmanTable) {
 	// The title is a Pascal string of up to 40 characters. Then come four
 	// arrays with one word for each record type.
 	const uint ARRAYS = 0x2A;
@@ -33,6 +34,8 @@ bool ScenarioFile::open(const char *name) {
 	_title.clear();
 	for (Type &t : _types)
 		t = Type();
+	for (Common::Array<byte> &u : _unpacked)
+		u.clear();
 
 	if (!name || !readFile(name, _data) || _data.size() < ARRAYS + 4 * 2 * kRecordTypeCount)
 		return false;
@@ -62,7 +65,48 @@ bool ScenarioFile::open(const char *name) {
 			t.recordSize = APPLE_SIZES[i];
 	}
 
+	if (huffmanTable && !unpack(huffmanTable))
+		return false;
+
 	_title = Common::String((const char *)&_data[1], _data[0]);
+	return true;
+}
+
+bool ScenarioFile::unpack(const char *huffmanTable) {
+	Common::Array<byte> table;
+	if (!readFile(huffmanTable, table) || table.size() < 768)
+		return false;
+
+	// The maze levels and the experience table are not compressed
+	static const RecordType PACKED[] = { kRecordMonster, kRecordReward, kRecordItem, kRecordCharacter };
+	for (RecordType t : PACKED) {
+		Type &type = _types[t];
+		Common::Array<byte> &out = _unpacked[t];
+		uint unpackedSize = 0;
+
+		// Each record starts with its decoded length
+		for (uint i = 0; i < type.count; ++i) {
+			const uint offset = type.firstBlock * BLOCK_SIZE + i * type.recordSize;
+			const uint end = offset + type.recordSize;
+			if (end > _data.size())
+				return false;
+
+			HuffmanReader reader(&table[0], &_data[0], end, offset);
+			const uint size = reader.symbol();
+			if (i == 0)
+				unpackedSize = size;
+			if (reader.failed() || !size || size != unpackedSize)
+				return false;
+			for (uint n = 0; n < size; ++n)
+				out.push_back(reader.symbol());
+			if (reader.failed())
+				return false;
+		}
+
+		if (unpackedSize)
+			type.recordSize = unpackedSize;
+	}
+
 	return true;
 }
 
@@ -70,6 +114,8 @@ const byte *ScenarioFile::record(RecordType t, uint index) const {
 	const Type &type = _types[t];
 	if (!type.perPair || index >= type.count)
 		return nullptr;
+	if (!_unpacked[t].empty())
+		return &_unpacked[t][index * type.recordSize];
 
 	const uint offset = (type.firstBlock + 2 * (index / type.perPair)) * BLOCK_SIZE +
 		(index % type.perPair) * type.recordSize;

@@ -22,6 +22,7 @@
 #include "common/algorithm.h"
 #include "common/endian.h"
 #include "wizardry/resources/files.h"
+#include "wizardry/resources/huffman.h"
 #include "wizardry/resources/messages.h"
 
 namespace Wizardry {
@@ -92,56 +93,6 @@ void MessageFile::loadPlain(const Common::Array<byte> &data) {
 	}
 }
 
-namespace {
-
-/**
- * Decoder for the text of Wizardry IV and V, which the original does in the
- * native driver. The table is three arrays of 256 bytes: flags, the branch
- * for a 1 bit and the branch for a 0 bit. Bits are taken from the low end
- * of each byte. Flag bit 0 (for a 1 bit) or bit 1 (for a 0 bit) says that
- * the value reached is a decoded byte and not the next node.
- */
-class HuffmanReader {
-private:
-	const byte *_table;
-	const byte *_data;
-	uint _size, _pos;
-	uint _bits = 0, _bitCount = 0;
-
-public:
-	bool _failed = false;
-
-	HuffmanReader(const byte *table, const byte *data, uint size, uint pos) :
-		_table(table), _data(data), _size(size), _pos(pos) {}
-
-	byte symbol() {
-		uint node = 0;
-
-		for (int depth = 0; depth < 256; ++depth) {
-			if (!_bitCount) {
-				if (_pos >= _size)
-					break;
-				_bits = _data[_pos++];
-				_bitCount = 8;
-			}
-
-			const bool one = (_bits & 1) != 0;
-			_bits >>= 1;
-			--_bitCount;
-
-			const bool leaf = (_table[node] & (one ? 1 : 2)) != 0;
-			node = _table[(one ? 256 : 512) + node];
-			if (leaf)
-				return node;
-		}
-
-		_failed = true;
-		return 0;
-	}
-};
-
-} // End of anonymous namespace
-
 /**
  * Wizardry IV and V. Header: block and byte count of the index, which has
  * one word per data block: the number of its first message. Messages are
@@ -175,9 +126,9 @@ void MessageFile::loadHuffman(const Common::Array<byte> &data, const Common::Arr
 				HuffmanReader reader(&table[0], &data[0], data.size(), pos);
 				Entry e;
 				e.id = id + i;
-				for (uint n = reader.symbol(); n > 0 && !reader._failed; --n)
+				for (uint n = reader.symbol(); n > 0 && !reader.failed(); --n)
 					e.text += (char)reader.symbol();
-				if (reader._failed)
+				if (reader.failed())
 					e.text = "?";
 				_entries.push_back(e);
 
