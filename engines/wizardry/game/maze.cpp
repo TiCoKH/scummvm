@@ -405,13 +405,16 @@ Maze::MalorResult Maze::malor(const MessageFile &messages, Party &party, MazeSta
 		kMsgBounced = 206
 	};
 
+	// Wizardry III climbs: up is a higher level number
+	const int level = (state.scenario == 3) ? state.level + up : state.level - up;
+
 	// Never to the level of the last fight; in Wizardry II nor to level 2
-	if (state.level - up == state.lastLevel || (state.scenario == 2 && state.level - up == 2)) {
+	if (level == state.lastLevel || (state.scenario == 2 && level == 2)) {
 		lines.push_back(messages.get(kMsgBounced));
 		return kMalorBounced;
 	}
 
-	const int x = state.x + east, y = state.y + north, level = state.level - up;
+	const int x = state.x + east, y = state.y + north;
 
 	// Outside the maze. The original lets a place west of the edge
 	// through; here it is rock, like the other sides.
@@ -703,9 +706,10 @@ Common::Array<Common::String> Maze::position(const MessageFile &messages, const 
 	return lines;
 }
 
-bool Maze::anyoneAlive(const Party &party) {
+bool Maze::anyoneAlive(const Party &party, const MazeState &state) {
+	const int highest = state.asleepStillStand ? kStatusAsleep : kStatusOk;
 	for (uint i = 0; i < party.size(); ++i) {
-		if (party.member(i).status == kStatusOk)
+		if (party.member(i).status <= highest)
 			return true;
 	}
 

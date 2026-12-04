@@ -1183,8 +1183,8 @@ void Battle::cast(int gi, int index) {
 }
 
 bool Battle::groupResists(int group, int index) {
-	// Wizardry II: nothing more befalls the dead, without a word
-	if (_maze.scenario == 2 && _groups[group].members[index].status >= kStatusDead)
+	// DOS Wizardry II and III: nothing more befalls the dead, without a word
+	if (_maze.spellsSkipDead && _groups[group].members[index].status >= kStatusDead)
 		return true;
 	if (group < 1)
 		return false;
@@ -1270,8 +1270,8 @@ void Battle::adjustAC(int group, int by, int first, int last) {
 void Battle::heal(int member, int count, int sides) {
 	if (member < 0 || member >= (int)_party.size())
 		return;
-	// Wizardry II heals nobody dead
-	if (_maze.scenario == 2 && _groups[0].members[member].status >= kStatusDead)
+	// DOS Wizardry II and III heal nobody dead
+	if (_maze.spellsSkipDead && _groups[0].members[member].status >= kStatusDead)
 		return;
 
 	const Dice3 dice = { (int16)count, (int16)sides, 0 };

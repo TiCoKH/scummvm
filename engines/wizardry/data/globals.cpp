@@ -143,7 +143,8 @@ void Globals::loadMessages() {
 	for (int i = 0; i < 5; ++i)
 		_titleLines[i] = source->get(2018 + i);   // TownScreens::kTitleFirst
 
-	_tiles.setTwoByteText(hasJapaneseRules(&profile));
+	// The PC-98 driver of every game reads two-byte characters
+	_tiles.setTwoByteText(profile.platform == Common::kPlatformPC98);
 }
 
 void Globals::applyPalette() {
