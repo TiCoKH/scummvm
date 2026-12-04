@@ -218,7 +218,7 @@ void MazeViewDrawer::featureAt(const FeatureShape &shape, int col, int row, int 
 	switch (_level.squareType(index)) {
 	case kSquareStairs:
 		// Down into the floor, or up through the ceiling
-		if (_state.level < _level.aux(0, index))
+		if (_state.isAbove(_state.level, _level.aux(0, index)))
 			featureRows(shape, col, row, rows, shape.downLeft, kHole, shape.downRight);
 		else
 			featureRows(shape, col, ceiling, rows, shape.upLeft, kHole, shape.upRight);
