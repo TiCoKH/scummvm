@@ -22,6 +22,7 @@
 #ifndef WIZARDRY_VIEWS_TOWN_UTILITIES_H
 #define WIZARDRY_VIEWS_TOWN_UTILITIES_H
 
+#include "wizardry/game/transfer.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -29,7 +30,8 @@ namespace Town {
 
 /**
  * The Wizardry utilities, from the edge of town: changing a name, moving
- * characters to another scenario, and restarting a party left in the maze.
+ * characters to another scenario (through the transfer file), and
+ * restarting a party left in the maze.
  * The party is sent home on the way here.
  */
 class Utilities : public TownView {
@@ -40,24 +42,17 @@ private:
 		kRenameWho,    ///< choosing whose name to change
 		kRenameTyping, ///< typing the new name
 		kRenameSaid,   ///< what came of it, for a moment
-		kMoveSource,   ///< choosing the saved game to move characters from
-		kMoveChoose,   ///< marking the characters to move
+		kMoveMenu,     ///< send characters away, or receive those waiting
+		kMoveSend,     ///< marking characters of this roster to send
+		kMoveReceive,  ///< marking characters of the transfer file to take in
 		kMoveSaid      ///< what came of each, one after the other
 	};
 
-	/** A saved game of a Wizardry scenario, where characters can come from */
-	struct MoveSource {
-		Common::String target;
-		int slot;
-		Common::String label;
-		bool otherScenario;   ///< not the scenario of this game
-	};
-
 	State _state = kMenu;
-	Common::Array<MoveSource> _sources;
-	int _source = -1;
-	Party _sourceRoster;
-	Common::Array<uint> _movable;   ///< roster places in the saved game
+	TransferFile _transfer;
+	bool _transferRead = true;      ///< false if the file is there but cannot be read
+	bool _moved = false;            ///< characters came or went: worth an autosave
+	Common::Array<uint> _movable;   ///< roster places, or places in the transfer file
 	Common::Array<bool> _marked;
 	Common::Array<Common::String> _moveSaid;
 	Common::Array<uint> _out;
@@ -72,14 +67,12 @@ protected:
 	void timeout() override;
 
 private:
-	/** The saved games of the Wizardry scenarios this one can take characters from */
-	static Common::Array<MoveSource> findSources();
-
-	/** Reads the roster of a saved game; false if it cannot be read */
-	static bool readRoster(const MoveSource &source, Party &roster);
-
 	void chooseMove(uint16 ascii);
-	void moveMarked();
+	void startMarking(State state);
+	void sendMarked();
+	void receiveMarked();
+	void sayMoved(const Common::String &name);
+	void sayNotMoved(const Common::String &name, const Common::String &why);
 	void nextMoveSaid();
 
 public:
