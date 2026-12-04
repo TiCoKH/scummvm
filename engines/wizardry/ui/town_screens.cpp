@@ -1258,6 +1258,17 @@ void TownScreens::drawInvokePower(const Character &c, uint slot) {
 	window.printCenteredLine(_messages.get(kMsgInvokeYesNo));
 }
 
+void TownScreens::drawPowerText(const Common::Array<Common::String> &lines) {
+	enum {
+		kMsgPress = 250
+	};
+
+	TextWindow window = openWindow(4, 12, 32, 8);
+	for (uint i = 0; i < lines.size(); ++i)
+		window.printCenteredLine(lines[i]);
+	window.printCenteredLine(_messages.get(kMsgPress));
+}
+
 void TownScreens::drawSpellBooks(const Character &c, Menu &menu) {
 	TextWindow window = openWindow(0, 7, 40, 17);
 

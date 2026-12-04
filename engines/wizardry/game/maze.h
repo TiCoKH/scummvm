@@ -336,7 +336,8 @@ public:
 	enum Goal {
 		kGoalNone,
 		kGoalAmulet,   ///< Wizardry I: Werdna's amulet, item 94
-		kGoalStaff     ///< Wizardry II: the Staff of Gnilda, item 124, by one alone
+		kGoalStaff,    ///< Wizardry II: the Staff of Gnilda, item 124, by one alone
+		kGoalOrb       ///< Wizardry III: the Orb of Earithin, item 1, if it is given up
 	};
 
 	/**
@@ -346,6 +347,19 @@ public:
 	 * and the party rewarded
 	 */
 	static bool returnToTown(Party &party, Goal goal);
+
+	/** Wizardry III: the orb is given up; a broken item is left in its place */
+	static void surrenderOrb(Party &party);
+
+	/** Wizardry III: the Star of Llylgamyn, with a point of piety */
+	static void awardStar(Character &c);
+
+	/**
+	 * Wizardry III: whether the party may come to the level it is on.
+	 * Levels 2 and 4 are closed to evil, 3 and 5 to good; level 6 wants
+	 * someone not neutral and the orb or a crystal.
+	 */
+	static bool mayEnter(const Party &party, const MazeState &state);
 
 	/**
 	 * Picks the monster of an encounter from the level's tables: the

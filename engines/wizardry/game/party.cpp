@@ -108,10 +108,12 @@ bool Party::isAvailable(uint rosterIndex) const {
 		!alignmentClashes(rosterIndex);
 }
 
-Common::Array<uint> Party::available() const {
+Common::Array<uint> Party::available(bool legaciesOnly) const {
 	Common::Array<uint> result;
 
 	for (uint i = 0; i < _roster.size() && result.size() < kMaxListed; ++i) {
+		if (legaciesOnly && !(_roster[i].honors & (1 << kHonorLegacy)))
+			continue;
 		if (isAvailable(i))
 			result.push_back(i);
 	}

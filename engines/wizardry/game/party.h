@@ -84,8 +84,10 @@ public:
 
 	/**
 	 * The roster numbers the tavern offers, at most 20
+	 * @param legaciesOnly  Only those who passed the Rite of Passage, as
+	 *                      in Wizardry III
 	 */
-	Common::Array<uint> available() const;
+	Common::Array<uint> available(bool legaciesOnly = false) const;
 
 	/**
 	 * True if good and evil would meet

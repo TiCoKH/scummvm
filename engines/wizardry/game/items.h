@@ -43,7 +43,7 @@ struct Item {
 	int16 kind = 0;       ///< 0 weapon, 1 armour, 2 shield, 3 helmet, 4 gauntlets, 5 special, 6 other
 	int16 alignment = 0;  ///< 0 for anyone; otherwise it turns on a wearer of another alignment
 	bool cursed = false;
-	int16 specialPower = 0;   ///< 1 to 27: what invoking it does; see Equip::invokePower()
+	int16 specialPower = 0;   ///< 1 to 30: what invoking it does; see Equip::invokePower()
 	int16 changeTo = 0;       ///< the item it becomes when it breaks
 	int16 changeChance = 0;   ///< how likely that is, in percent
 	int16 healPoints = 0;

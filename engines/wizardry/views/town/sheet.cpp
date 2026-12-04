@@ -124,6 +124,11 @@ void SheetView::castSpell(uint target) {
 		_state = kMalor;
 		redraw();
 		break;
+	case CampSpells::kToCastle:
+		_state = kMenu;
+		_G(mazeState).toTown = true;
+		g_events->replaceView("Maze", true);
+		break;
 	case CampSpells::kLocateBody:
 		_input.clear();
 		_state = kKandiName;

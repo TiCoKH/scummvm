@@ -57,12 +57,17 @@ enum {
 	kMsgCongratulations = 1600,
 	kMsgMakeKnight = 1800,
 	kMsgKnightKeys = 1801,
+	kMsgGodsPraised = 1610,
+	kMsgGuardianOfBalance = 1850,   // to 1852
 	kMsgStairsDown = 703,
 	kMsgStairsUp = 704,
 	kMsgTakeThem = 705,
 	kMsgYes = 706,
 	kMsgNo = 707,
 	kMsgRock = 709,
+	kMsgDrown = 1890,
+	kMsgForbidden = 1802,
+	kMsgBegone = 1803,
 	kMsgOuch = 713,
 	kMsgChute = 714,
 	kMsgWall = 715,
@@ -142,7 +147,8 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 		return TownView::msgFocus(msg);
 	}
 
-	loadLevel();
+	if (!loadLevel())
+		return TownView::msgFocus(msg);
 
 	// After a teleporter the party comes down on a plain square
 	if (state.randomPosition) {
@@ -189,7 +195,7 @@ bool MazeView::msgKeypress(const KeypressMessage &msg) {
 	return TownView::msgKeypress(msg);
 }
 
-void MazeView::loadLevel() {
+bool MazeView::loadLevel() {
 	const int level = _G(mazeState).level;
 	Common::Array<MazeLevel> &levels = _G(mazeLevels);
 
@@ -210,10 +216,23 @@ void MazeView::loadLevel() {
 	// and a field where spells fizzle is left behind
 	if (_loadedLevel != level) {
 		EngineDice dice;
+		const bool arriving = _loadedLevel >= 0;
 		_loadedLevel = level;
 		_G(roomFights).reset(_G(mazeLevel), dice);
 		_G(mazeState).spellsFizzle = false;
+
+		if (arriving && !Maze::mayEnter(_G(party), _G(mazeState))) {
+			_said = _G(messages).get(kMsgForbidden);
+			_said2 = _G(messages).get(kMsgBegone);
+			_leaveAfterSaid = true;
+			_state = kSaid;
+			delayFrames(kPauseFrames);
+			redraw();
+			return false;
+		}
 	}
+
+	return true;
 }
 
 void MazeView::storeLevel() {
@@ -250,6 +269,7 @@ void MazeView::drawTown(TownScreens &screens) {
 
 	switch (_state) {
 	case kMainText:
+	case kOrbAsk:
 		screens.drawMainText(_mainText);
 		break;
 	case kKnights: {
@@ -419,6 +439,23 @@ void MazeView::timeout() {
 		const int monster = _encounter;
 		_encounter = -1;
 		_state = kWalking;
+
+		// Wizardry III: L'Kbreth, the last monster, lets a party with
+		// the neutral crystal or the orb pass
+		if (_G(mazeState).scenario == 3 && monster == (int)_G(monsters).size() - 1 &&
+				(Specials::anyoneCarries(_G(party), Specials::kNeutralCrystal) ||
+				 Specials::anyoneCarries(_G(party), Specials::kOrbOfEarithin))) {
+			_eventLines.clear();
+			for (uint id = kMsgGuardianOfBalance; id < kMsgGuardianOfBalance + 3; ++id)
+				_eventLines.push_back(_G(messages).get(id));
+			_eventPage = 0;
+			_eventRefusal = true;
+			_eventPicture = TileImage();
+			_state = kEventText;
+			redraw();
+			return;
+		}
+
 		BattleView::start(monster, _canRun, _encounterKind);
 		return;
 	}
@@ -434,8 +471,6 @@ void MazeView::timeout() {
 }
 
 void MazeView::backToTown() {
-	const MessageFile &messages = _G(messages);
-
 	Party &party = _G(party);
 	const Maze::Goal goal = g_engine->goal();
 
@@ -446,17 +481,24 @@ void MazeView::backToTown() {
 			_winner = r;
 	}
 
+	// Wizardry III: all of the party get a star, those who cannot walk too
+	_starParty.clear();
+	for (uint r = 0; r < party.rosterSize(); ++r) {
+		if (party.memberIndexOf(r) >= 0)
+			_starParty.push_back(r);
+	}
+
 	if (Maze::returnToTown(party, goal)) {
-		// The text ends with a line "!END!"; the one after asks for RETURN
-		_mainText.clear();
-		uint id = kMsgCongratulations;
-		for (; messages.contains(id) && messages.get(id) != "!END!"; ++id)
-			_mainText.push_back(messages.get(id));
-		if (messages.contains(id + 1)) {
-			_mainText.push_back("");
-			_mainText.push_back(messages.get(id + 1));
+		if (goal == Maze::kGoalOrb) {
+			// The question ends the text; the keys follow "!END!"
+			_orbKeys = endingText(kMsgCongratulations, false);
+			_state = kOrbAsk;
+			redraw();
+			return;
 		}
+		endingText(kMsgCongratulations, true);
 		_knightsNext = goal == Maze::kGoalStaff;
+		_stars = false;
 		_state = kMainText;
 		redraw();
 		return;
@@ -465,12 +507,38 @@ void MazeView::backToTown() {
 	g_events->replaceView("Town.Castle", true);
 }
 
+Common::String MazeView::endingText(uint first, bool withLast) {
+	const MessageFile &messages = _G(messages);
+
+	// The text ends with a line "!END!"; the one after asks for RETURN
+	_mainText.clear();
+	uint id = first;
+	for (; messages.contains(id) && messages.get(id) != "!END!"; ++id)
+		_mainText.push_back(messages.get(id));
+	if (!messages.contains(id + 1))
+		return Common::String();
+	if (withLast) {
+		_mainText.push_back("");
+		_mainText.push_back(messages.get(id + 1));
+	}
+	return messages.get(id + 1);
+}
+
+bool MazeView::inStarParty(uint rosterIndex) const {
+	for (uint i = 0; i < _starParty.size(); ++i) {
+		if (_starParty[i] == rosterIndex)
+			return true;
+	}
+	return false;
+}
+
 void MazeView::nextKnight(uint from) {
 	const Party &party = _G(party);
 
-	// Up to five of the others in the roster
+	// Up to five knights, or six stars, of the others in the roster
 	for (uint r = from; _knightsLeft > 0 && r < party.rosterSize(); ++r) {
-		if ((int)r != _winner && party.rosterEntry(r).status != kStatusLost) {
+		const bool other = _stars ? !inStarParty(r) : (int)r != _winner;
+		if (other && party.rosterEntry(r).status != kStatusLost) {
 			_knight = r;
 			_state = kKnights;
 			redraw();
@@ -776,7 +844,7 @@ void MazeView::enterSquare() {
 
 	case kSquareChute:
 		transfer(index);
-		if (g_events->focusedView() == this && _state != kMainText)
+		if (g_events->focusedView() == this && _state != kMainText && !_leaveAfterSaid)
 			say(messages.get(kMsgChute));
 		break;
 
@@ -799,6 +867,17 @@ void MazeView::enterSquare() {
 		break;
 
 	case kSquareRock:
+		// Wizardry III: on level 1 the rock is the lake. The ship in a
+		// bottle carries the party; without it, all drown.
+		if (state.scenario == 3 && state.level == 1) {
+			if (Specials::anyoneCarries(party, Specials::kShipInBottle))
+				break;
+			for (uint i = 0; i < party.size(); ++i)
+				party.member(i).status = kStatusDead;
+			_leaveAfterSaid = true;
+			say(messages.get(kMsgDrown));
+			break;
+		}
 		// Solid rock: everyone is lost
 		for (uint i = 0; i < party.size(); ++i)
 			party.member(i).status = kStatusLost;
@@ -895,11 +974,34 @@ void MazeView::choose(int result, uint16 ascii) {
 			return;
 		if (_knightsNext) {
 			_knightsNext = false;
-			_knightsLeft = 5;
+			if (_stars) {
+				for (uint i = 0; i < _starParty.size(); ++i) {
+					Character &c = _G(party).rosterEntry(_starParty[i]);
+					if (c.status != kStatusLost)
+						Maze::awardStar(c);
+				}
+			}
+			_knightsLeft = _stars ? 6 : 5;
 			nextKnight(0);
 			return;
 		}
 		g_events->replaceView("Town.Castle", true);
+		return;
+
+	case kOrbAsk:
+		if (_orbKeys.size() < 2 || (ascii != (byte)_orbKeys[0] && ascii != (byte)_orbKeys[1]))
+			return;
+		// Kept: nothing more comes of it
+		if (ascii == (byte)_orbKeys[1]) {
+			g_events->replaceView("Town.Castle", true);
+			return;
+		}
+		Maze::surrenderOrb(_G(party));
+		endingText(kMsgGodsPraised, true);
+		_knightsNext = true;
+		_stars = true;
+		_state = kMainText;
+		redraw();
 		return;
 
 	case kKnights: {
@@ -907,7 +1009,11 @@ void MazeView::choose(int result, uint16 ascii) {
 		if (keys.size() < 2 || (ascii != (byte)keys[0] && ascii != (byte)keys[1]))
 			return;
 		if (ascii == (byte)keys[0]) {
-			_G(party).rosterEntry(_knight).honors |= 1 << kHonorKnight;
+			Character &c = _G(party).rosterEntry(_knight);
+			if (_stars)
+				Maze::awardStar(c);
+			else
+				c.honors |= 1 << kHonorKnight;
 			--_knightsLeft;
 		}
 		nextKnight(_knight + 1);
@@ -940,7 +1046,8 @@ void MazeView::choose(int result, uint16 ascii) {
 			backToTown();
 			return;
 		}
-		loadLevel();
+		if (!loadLevel())
+			return;
 		_G(roomFights).clearRoom(_G(mazeLevel), state.x, state.y);
 		redraw();
 		return;

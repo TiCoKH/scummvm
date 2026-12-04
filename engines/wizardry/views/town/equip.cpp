@@ -28,7 +28,14 @@ namespace Town {
 
 enum {
 	kMsgYes = 254,
-	kMsgNo = 255
+	kMsgNo = 255,
+	kMsgBalance = 1810,   // four lines each
+	kMsgPerish = 1820,
+	kMsgExtremes = 1830,
+	kMsgScrying = 1840,
+	kMsgScryDot = 1841,
+	kMsgScryCastle = 1842,
+	kMsgScryNothing = 1843
 };
 
 namespace {
@@ -77,6 +84,9 @@ void EquipView::drawTown(TownScreens &screens) {
 		break;
 	case kPower:
 		screens.drawInvokePower(c, _powerSlot);
+		break;
+	case kPowerText:
+		screens.drawPowerText(_powerLines);
 		break;
 	}
 }
@@ -158,6 +168,28 @@ void EquipView::nextPower() {
 	finish();
 }
 
+void EquipView::showPowerText(int text) {
+	const MessageFile &messages = _G(messages);
+	_powerLines.clear();
+
+	if (text == Equip::kPowerScrying) {
+		Common::String line = messages.get(kMsgScrying);
+		for (int i = 0; i < 8; ++i)
+			line += messages.get(kMsgScryDot);
+		_powerLines.push_back(line);
+		_powerLines.push_back("");
+		_powerLines.push_back(messages.get(g_events->isPresent("Maze") ? kMsgScryNothing : kMsgScryCastle));
+	} else {
+		const int first = (text == Equip::kPowerBalance) ? kMsgBalance :
+			(text == Equip::kPowerPerish ? kMsgPerish : kMsgExtremes);
+		for (int i = 0; i < 4; ++i)
+			_powerLines.push_back(messages.get(first + i));
+	}
+
+	_state = kPowerText;
+	redraw();
+}
+
 void EquipView::finish() {
 	Equip::end(character(), _anyApplied);
 	close();
@@ -187,12 +219,22 @@ void EquipView::choose(int result, uint16 ascii) {
 		if (ascii == (byte)messages.get(kMsgYes)[0]) {
 			EngineDice dice;
 			const int member = _G(party).memberIndexOf(_rosterIndex);
-			if (member >= 0)
-				Equip::invokePower(_G(party), member, _powerSlot, _G(items), dice);
+			if (member >= 0) {
+				const Equip::PowerText text = Equip::invokePower(_G(party), member, _powerSlot, _G(items), dice);
+				if (text != Equip::kPowerSilent) {
+					showPowerText(text);
+					return;
+				}
+			}
 		} else if (ascii != (byte)messages.get(kMsgNo)[0]) {
 			return;
 		}
 		nextPower();
+		return;
+
+	case kPowerText:
+		if (ascii == kKeyReturn)
+			nextPower();
 		return;
 
 	default:

@@ -38,7 +38,7 @@ class Equip {
 public:
 	enum {
 		kKindCount = 6,
-		kPowerCount = 27
+		kPowerCount = 30
 	};
 
 	/** The kinds of equipment, in the order they are asked for */
@@ -80,12 +80,21 @@ public:
 	 */
 	static bool hasPower(const Character &c, uint slot, const ItemList &items);
 
+	/** What invoking a power has to say afterwards */
+	enum PowerText {
+		kPowerSilent,
+		kPowerBalance,    ///< messages 1810-1813: a crystal alone breaks
+		kPowerPerish,     ///< 1820-1823: a crystal of the other side
+		kPowerExtremes,   ///< 1830-1833: a crystal for the neutral
+		kPowerScrying     ///< 1840 on: the orb
+	};
+
 	/**
 	 * Invokes the special power of an item: it may break into another
 	 * item first, then the power takes effect.
 	 * @param member  Place of the character in the party
 	 */
-	static void invokePower(Party &party, uint member, uint slot, const ItemList &items, Dice &dice);
+	static PowerText invokePower(Party &party, uint member, uint slot, const ItemList &items, Dice &dice);
 
 	enum IdentifyResult {
 		kAlreadyKnown,   ///< nothing happens

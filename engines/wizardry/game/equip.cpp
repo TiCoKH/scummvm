@@ -180,7 +180,27 @@ Equip::IdentifyResult Equip::identify(Character &c, uint slot, const ItemList &i
 	return result;
 }
 
-void Equip::invokePower(Party &party, uint member, uint slot, const ItemList &items, Dice &dice) {
+namespace {
+
+// Wizardry III's crystals, by item number
+enum {
+	kNeutralCrystal = 2,
+	kEvilCrystal = 3,
+	kGoodCrystal = 4
+};
+
+/** Hit points lost in proportion to the levels; none left: ashes */
+void drainHitPoints(Character &c, int levels) {
+	if (c.maxLevel > 0)
+		c.hpMax -= levels * c.hpMax / c.maxLevel;
+	c.hp = MIN(c.hp, c.hpMax);
+	if (c.hp < 1)
+		c.status = kStatusAshes;
+}
+
+} // End of anonymous namespace
+
+Equip::PowerText Equip::invokePower(Party &party, uint member, uint slot, const ItemList &items, Dice &dice) {
 	Character &c = party.member(member);
 	const Item &item = items[c.items[slot].id];
 
@@ -195,7 +215,7 @@ void Equip::invokePower(Party &party, uint member, uint slot, const ItemList &it
 		const int value = c.attributes[attribute] + (power <= 6 ? 1 : -1);
 		if (value > 2 && value < 19)
 			c.attributes[attribute] = value;
-		return;
+		return kPowerSilent;
 	}
 
 	switch (power) {
@@ -257,9 +277,56 @@ void Equip::invokePower(Party &party, uint member, uint slot, const ItemList &it
 				c.forgetSpell(spell);
 		}
 		break;
+	case 28:
+	case 29: {
+		// Wizardry III: the crystal of good (28) or of evil (29). Either
+		// way, every crystal of good and evil in the party breaks.
+		bool good = false, evil = false;
+		for (uint i = 0; i < party.size(); ++i) {
+			Character &m = party.member(i);
+			for (int s = 0; s < m.itemCount; ++s) {
+				good |= m.items[s].id == kGoodCrystal;
+				evil |= m.items[s].id == kEvilCrystal;
+				if (m.items[s].id == kGoodCrystal || m.items[s].id == kEvilCrystal)
+					m.items[s].id = 0;
+			}
+		}
+
+		const int own = (power == 28) ? kAlignGood : kAlignEvil;
+		if (c.alignment == own) {
+			if (!good || !evil)
+				return kPowerBalance;
+			// Both together become the neutral crystal
+			for (int s = 0; s < c.itemCount; ++s) {
+				if (c.items[s].id == 0) {
+					c.items[s].id = kNeutralCrystal;
+					c.items[s].equipped = c.items[s].cursed = c.items[s].identified = false;
+					break;
+				}
+			}
+			return kPowerSilent;
+		}
+
+		if (c.alignment == kAlignNeutral) {
+			drainHitPoints(c, 1);
+			return kPowerExtremes;
+		}
+
+		for (uint i = 0; i < party.size(); ++i)
+			drainHitPoints(party.member(i), 1);
+		drainHitPoints(c, 3);
+		if (c.status < kStatusLost)
+			c.status = (c.level < 5) ? kStatusLost : kStatusAshes;
+		return kPowerPerish;
+	}
+	case 30:
+		// Wizardry III: the orb shows nothing
+		return kPowerScrying;
 	default:
 		break;
 	}
+
+	return kPowerSilent;
 }
 
 } // End of namespace Wizardry

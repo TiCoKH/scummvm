@@ -21,6 +21,7 @@
 
 #include "common/endian.h"
 #include "wizardry/game/maze.h"
+#include "wizardry/game/specials.h"
 
 namespace Wizardry {
 
@@ -374,9 +375,11 @@ void Maze::wipedOut(Party &party, const MazeState &state, Dice &dice) {
 		c.hp = 0;
 		c.gold /= 2;
 
-		// Each item not cursed is lost unless luck holds
+		// Each item not cursed is lost unless luck holds; in Wizardry III
+		// the special objects always
 		for (int item = c.itemCount - 1; item >= 0; --item) {
-			if (!c.items[item].cursed && (int)dice.roll(21) > c.attributes[kLuck])
+			const bool special = state.scenario == 3 && c.items[item].id <= Specials::kShipInBottle;
+			if (!c.items[item].cursed && ((int)dice.roll(21) > c.attributes[kLuck] || special))
 				c.removeItem(item);
 		}
 
@@ -449,6 +452,53 @@ Maze::MalorResult Maze::malor(const MessageFile &messages, Party &party, MazeSta
 	return kMalorMoat;
 }
 
+void Maze::surrenderOrb(Party &party) {
+	for (uint i = 0; i < party.size(); ++i) {
+		Character &c = party.member(i);
+		for (int s = 0; s < c.itemCount; ++s) {
+			if (c.items[s].id == Specials::kOrbOfEarithin)
+				c.items[s].id = 0;
+		}
+	}
+}
+
+void Maze::awardStar(Character &c) {
+	// SHOPS 42 adds 15 in the highest word of the experience
+	c.experience = MIN<int64>(c.experience + 1500000000LL, 999999999999LL);
+	if (c.attributes[kPiety] < 18)
+		++c.attributes[kPiety];
+	c.honors |= 1 << kHonorStar;
+}
+
+bool Maze::mayEnter(const Party &party, const MazeState &state) {
+	if (state.scenario != 3)
+		return true;
+
+	// The last one who is not neutral decides
+	int outlook = kAlignNeutral;
+	for (uint i = 0; i < party.size(); ++i) {
+		if (party.member(i).alignment != kAlignNeutral)
+			outlook = party.member(i).alignment;
+	}
+
+	switch (state.level) {
+	case 2:
+	case 4:
+		return outlook != kAlignEvil;
+	case 3:
+	case 5:
+		return outlook != kAlignGood;
+	case 6:
+		return outlook != kAlignNeutral &&
+			(Specials::anyoneCarries(party, Specials::kOrbOfEarithin) ||
+			 Specials::anyoneCarries(party, Specials::kNeutralCrystal) ||
+			 Specials::anyoneCarries(party, Specials::kEvilCrystal) ||
+			 Specials::anyoneCarries(party, Specials::kGoodCrystal));
+	default:
+		return true;
+	}
+}
+
 bool Maze::returnToTown(Party &party, Goal goal) {
 	const int winningItem = (goal == kGoalAmulet) ? 94 : (goal == kGoalStaff ? 124 : -1);
 	bool won = false;
@@ -461,6 +511,9 @@ bool Maze::returnToTown(Party &party, Goal goal) {
 				won = true;
 			}
 		}
+		// The orb stays until it is given up
+		if (goal == kGoalOrb && c.carries(Specials::kOrbOfEarithin))
+			won = true;
 		c.poison = 0;
 		c.lostPosition = 0;
 		c.lostLevel = 0;
@@ -476,7 +529,7 @@ bool Maze::returnToTown(Party &party, Goal goal) {
 			c.experience = MIN<int64>(c.experience + 300000, 999999999999LL);
 			c.honors |= 1 << kHonorGnilda;
 		}
-	} else if (won) {
+	} else if (won && goal == kGoalAmulet) {
 		for (uint i = 0; i < party.size(); ++i) {
 			Character &c = party.member(i);
 			c.experience = MIN<int64>(c.experience + 50000, 999999999999LL);

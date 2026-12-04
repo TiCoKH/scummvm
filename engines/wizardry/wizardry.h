@@ -133,6 +133,8 @@ public:
 			return Maze::kGoalAmulet;
 		case kWizardry2:
 			return Maze::kGoalStaff;
+		case kWizardry3:
+			return Maze::kGoalOrb;
 		default:
 			return Maze::kGoalNone;
 		}
