@@ -223,9 +223,13 @@ public:
 
 	/**
 	 * A fight of Wizardry IV: Werdna's groups and Werdna himself above,
-	 * the adventurers below (CUTIL 49, 50)
+	 * the pictures of up to four adventurers side by side, the adventurers
+	 * below (CUTIL 49, 50, CINIT 19)
+	 * @param ordersChosen  The adventurers' orders are shown; until then
+	 *                      those able to act show question marks (CUTIL 39)
 	 */
-	void drawWerdnaBattle(const WerdnaBattle &battle, const TileImage *picture);
+	void drawWerdnaBattle(const WerdnaBattle &battle, const Common::Array<TileImage> &pictures,
+		bool ordersChosen);
 
 	/**
 	 * The window in which the fight is told, as it is, to print into

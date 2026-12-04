@@ -34,6 +34,8 @@ enum {
 	kMsgOptFight = 1022,       // "f)IGHT/"
 	kMsgOptSpell = 1024,       // "S)PELL/"
 	kMsgOptRest = 1025,        // "U)SE ITEM/p)ARRY/R)UN"
+	kMsgUseWhich = 1013,
+	kMsgUseLeave = 1014,
 	kMsgFightWhich = 1030,
 	kMsgSpellName = 1019,
 	kMsgWhichSpell = 1080,
@@ -41,7 +43,10 @@ enum {
 	kMsgPressToFight = 1035,
 	kMsgTakeBackOrders = 1036,
 	kMsgTakeBackKey = 1037,
-	kMsgAboutToBattle = 1040
+	kMsgAboutToBattle = 1040,
+	kMsgHerald = 1007,         // two lines
+	kMsgInquisition = 1075,    // two lines
+	kMsgSacrifice = 25150      // four lines
 };
 
 uint WerdnaBattleView::EngineDice::roll(uint count) {
@@ -60,7 +65,8 @@ bool WerdnaBattleView::start(int firstAdventurer) {
 
 	WerdnaBattleView *view = static_cast<WerdnaBattleView *>(g_events->findView("WerdnaBattle"));
 	delete view->_battle;
-	view->_battle = new WerdnaBattle(_G(party), _G(monsters), _G(messages), _G(mazeState), view->_dice);
+	view->_battle = new WerdnaBattle(_G(party), _G(monsters), _G(items), _G(messages), _G(mazeState),
+		view->_dice);
 	view->_battle->begin(adventurers);
 
 	// CINIT 36: the name they go by, a backslash starting a new line
@@ -78,10 +84,10 @@ bool WerdnaBattleView::start(int firstAdventurer) {
 	if (!line.empty())
 		view->_partyLines.push_back(line);
 
-	view->loadPicture();
+	view->loadPictures();
 	view->addView();
 	if (view->_partyLines.empty()) {
-		view->announce();
+		view->partyNamed();
 	} else {
 		view->_state = kAnnounceParty;
 		view->delayFrames(kPauseFrames * 2);
@@ -90,11 +96,35 @@ bool WerdnaBattleView::start(int firstAdventurer) {
 	return true;
 }
 
-void WerdnaBattleView::loadPicture() {
+void WerdnaBattleView::loadPictures() {
 	// The pictures are counted from 0 in the records
-	_picture = TileImage();
-	if (_battle->standingAdventurers() > 0 && _battle->adventurer(0).picture >= 0)
-		_G(pictures).load(_battle->adventurer(0).picture + 1, _picture);
+	_pictures.clear();
+	for (uint i = 0; i < MIN<uint>(_battle->adventurerCount(), 4); ++i) {
+		const WerdnaBattle::Adventurer &a = _battle->adventurer(i);
+		if (_battle->adventurerFighter(i).status != kStatusOk)
+			continue;
+		TileImage image;
+		if (a.picture >= 0)
+			_G(pictures).load(a.picture + 1, image);
+		_pictures.push_back(image);
+	}
+}
+
+void WerdnaBattleView::partyNamed() {
+	// CINIT 35, 41
+	if (_battle->inquisition())
+		showLines(kInquisition, kMsgInquisition, 2, kPauseFrames * 2);
+	else
+		announce();
+}
+
+void WerdnaBattleView::showLines(State state, uint first, uint count, uint frames) {
+	_ending.clear();
+	for (uint i = 0; i < count; ++i)
+		_ending.push_back(_G(messages).get(first + i));
+	_state = state;
+	delayFrames(frames);
+	redraw();
 }
 
 void WerdnaBattleView::announce() {
@@ -115,7 +145,8 @@ void WerdnaBattleView::drawBackground(TownScreens &screens) {
 void WerdnaBattleView::drawTown(TownScreens &screens) {
 	const MessageFile &messages = _G(messages);
 
-	screens.drawWerdnaBattle(*_battle, _picture.empty() ? nullptr : &_picture);
+	screens.drawWerdnaBattle(*_battle, _pictures,
+		_state == kTelling || _state == kBoon);
 	TextWindow window = screens.battleWindow();
 
 	switch (_state) {
@@ -156,6 +187,13 @@ void WerdnaBattleView::drawTown(TownScreens &screens) {
 		screens.drawBoons(_battle->boons());
 		break;
 
+	case kUseWhich:
+		window.PRINTSTR(messages.get(kMsgUseWhich));
+		window.newLine();
+		window.PRINTSTR(messages.get(kMsgUseLeave));
+		screens.drawUsableItems(_G(party).member(0), _usable);
+		break;
+
 	case kConfirm:
 		window.printCenteredLine(messages.get(kMsgPressToFight));
 		window.printCenteredLine(messages.get(kMsgTakeBackOrders));
@@ -170,6 +208,9 @@ void WerdnaBattleView::drawTown(TownScreens &screens) {
 		}
 		break;
 
+	case kInquisition:
+	case kSacrifice:
+	case kHerald:
 	case kOver:
 		for (uint i = 0; i < _ending.size(); ++i)
 			window.printCenteredLine(_ending[i]);
@@ -184,7 +225,7 @@ void WerdnaBattleView::nextRound() {
 		return;
 	}
 
-	loadPicture();
+	loadPictures();
 	askWerdna();
 }
 
@@ -283,11 +324,22 @@ void WerdnaBattleView::finish() {
 	// CINIT 27: Werdna's hit points and what is left of his monsters
 	_battle->writeBack();
 
+	if (_battle->heraldCalls()) {
+		showLines(kHerald, kMsgHerald, 2, kPauseFrames * 3);
+		return;
+	}
 	if (_battle->outcome() != WerdnaBattle::kDefeat) {
 		close();
 		return;
 	}
+	if (_battle->sacrificed()) {
+		showLines(kSacrifice, kMsgSacrifice, 4, kPauseFrames * 5);
+		return;
+	}
+	showNightmares();
+}
 
+void WerdnaBattleView::showNightmares() {
 	const MessageFile &messages = _G(messages);
 	_ending.clear();
 	for (uint id = kMsgNightmares; id <= kMsgBeginAnew; ++id)
@@ -299,7 +351,21 @@ void WerdnaBattleView::finish() {
 void WerdnaBattleView::timeout() {
 	switch (_state) {
 	case kAnnounceParty:
+		partyNamed();
+		break;
+
+	case kInquisition:
 		announce();
+		break;
+
+	case kSacrifice:
+		showNightmares();
+		break;
+
+	case kHerald:
+		// CINIT 28: the party the trumpet calls comes at once
+		close();
+		start(WerdnaBattle::kCharHeraldParty);
 		break;
 
 	case kAnnounce:
@@ -362,10 +428,34 @@ void WerdnaBattleView::choose(int result, uint16 ascii) {
 			redraw();
 			return;
 
+		case 'U':
+			// CUTIL 19: back to the choices if there is nothing to use
+			_usable = _battle->usableItems();
+			if (_usable.empty())
+				return;
+			_state = kUseWhich;
+			redraw();
+			return;
+
 		default:
-			// Items are still to come
 			return;
 		}
+	}
+
+	case kUseWhich: {
+		if (ascii == kKeyReturn) {
+			askWerdna();
+			return;
+		}
+		const uint number = ascii - '0';
+		for (uint i = 0; i < _usable.size(); ++i) {
+			if (_usable[i] + 1 == number) {
+				_battle->orderUseItem(_usable[i]);
+				confirm();
+				return;
+			}
+		}
+		return;
 	}
 
 	case kSpellName:
@@ -414,8 +504,11 @@ void WerdnaBattleView::choose(int result, uint16 ascii) {
 		return;
 
 	case kAnnounceParty:
+	case kInquisition:
 	case kAnnounce:
 	case kTelling:
+	case kSacrifice:
+	case kHerald:
 		// A key hurries the telling along
 		cancelDelay();
 		timeout();

@@ -24,6 +24,7 @@
 
 #include "common/array.h"
 #include "wizardry/game/character.h"
+#include "wizardry/game/items.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/party.h"
@@ -44,8 +45,13 @@ namespace Wizardry {
  * Werdna's monsters and, after the last of them, Werdna himself as a group
  * of one that the adventurers can reach. Only Werdna is given orders.
  *
- * Blows and spells are dealt; breath, items, dispelling, stealing, calls
- * for help and monsters running are still to come.
+ * Besides blows and spells, monsters breathe, call for help and run
+ * away; adventurer priests dispel the undead and thieves steal from
+ * Werdna, who may use the spells of his items.
+ *
+ * Some adventurers are special: Lord Hawkwind cannot be harmed but by a
+ * dink and offers Werdna up after 25 rounds; the herald's dying call
+ * brings another party; the Inquisition is announced.
  */
 class WerdnaBattle {
 public:
@@ -56,10 +62,25 @@ public:
 		kMaxAdventurers = 6
 	};
 
+	/** Character records of special adventurers */
+	enum {
+		kCharHerald = 473,
+		kCharHeraldParty = 474,     ///< whom the herald's trumpet calls
+		kCharInquisitionFirst = 493,
+		kCharInquisitionLast = 498,
+		kCharHawkwind = 499
+	};
+
 	/** Besides these, an action above 0 is a spell */
 	enum Action {
 		kParry = 0,
 		kFight = -1,
+		kRun = -2,
+		kBreathe = -3,
+		kCallHelp = -4,
+		kDispel = -5,
+		kSteal = -6,
+		kHawkwindActs = -7,
 		kNotChosen = -999
 	};
 
@@ -101,11 +122,13 @@ public:
 		Character c;
 		int16 picture;   ///< word 28, counted from 0
 		int16 next;      ///< word 62: the next character of the party
+		int16 number;    ///< the character record
 	};
 
 private:
 	Party &_party;
 	const MonsterList &_monsters;
+	const ItemList &_items;
 	const MessageFile &_messages;
 	MazeState &_maze;
 	Dice &_dice;
@@ -119,6 +142,10 @@ private:
 	int _step = 11, _stepGroup = 0, _stepIndex = 0;   ///< where the round goes on
 	Common::Array<int> _boons;   ///< offered by HAMAN or MAHAMAN; empty if none is asked for
 	int _casterGroup = 0, _casterIndex = 0, _casterLevel = 0;
+	int _itemSlot = -1;       ///< the item of Werdna's that is used this round
+	int _itemBreaksTo = -1;   ///< and what it turns into, if it does
+	int _hawkwindTurn = -1;   ///< Lord Hawkwind's rounds; below zero if he is not here
+	bool _inquisition = false;
 
 	Character &werdna() { return _party.member(0); }
 	const Character &werdna() const { return _party.member(0); }
@@ -129,6 +156,8 @@ private:
 	Common::String format(uint message, const Common::String &name, const Common::String &verb = Common::String(),
 		const Common::String &victim = Common::String(), int hits = 0, int damage = 0) const;
 	Common::String monsterName(int group) const;
+	/** The name after "AN" or "A" (message base or the one after it) */
+	Common::String withArticle(uint base, const Common::String &name) const;
 	int agilityBonus(const Character &c);
 	int initiative(const Character &c);
 
@@ -140,10 +169,24 @@ private:
 	void adventurerChooses(int index);
 	void monstersChoose();
 	bool mayAffect(int group, int target);
+	int werdnaStrength() const;
+	int adventurerStrength() const;
 
 	void adventurerAttacks(int index);
 	void werdnaAttacks();
 	void monsterAttacks(int group, int index);
+
+	// What a monster's blow may bring besides the damage (SWINGASW 12-14)
+	void hitEffects(int group, int target);
+	void touch(int group, int target, int effect, int save, int resistBit, uint word);
+	void drainLevels(int group, int target);
+
+	// The other actions (SWINGASW 20, 22-26, CASTASPE 35)
+	void breathe(int group, int index);
+	void callForHelp(int group, int index);
+	void runAway(int group, int index);
+	void dispel(int index);
+	void steal(int index);
 
 	// The adventurers' spells (CUTIL 29, 31-38)
 	bool chance(int percent);
@@ -159,11 +202,17 @@ private:
 
 	// Casting (CASTASPE)
 	bool isWerdna(int group, int index) const { return group == 0 && index == kWerdnaPlace; }
+	bool isHawkwind(int index) const {
+		return index >= 0 && index < (int)_adventurers.size() && _adventurers[index].number == kCharHawkwind;
+	}
+	void hawkwindActs();
 	bool validTarget(int group, int index) const;
 	int aliveIn(int group) const;
 	Common::String fighterName(int group, int index) const;
 	Common::String about(uint other, uint werdnaMessage, int group, int index,
 		const Common::String &what = Common::String(), int number = 0) const;
+	/** A message with ^ for the one it is about and & for a word */
+	Common::String aboutWord(uint other, uint werdnaMessage, int group, int index, uint word) const;
 	int16 *poisonOf(int index);
 	int hpMaxOf(int index) const;
 	int levelOf(int index) const;
@@ -195,8 +244,8 @@ private:
 	void decide();
 
 public:
-	WerdnaBattle(Party &party, const MonsterList &monsters, const MessageFile &messages,
-		MazeState &maze, Dice &dice);
+	WerdnaBattle(Party &party, const MonsterList &monsters, const ItemList &items,
+		const MessageFile &messages, MazeState &maze, Dice &dice);
 
 	/**
 	 * The party of adventurers starting with a character: each record names
@@ -224,10 +273,13 @@ public:
 	 */
 	Common::String adventurersName() const;
 
+	/** The word for what an adventurer is to do this round (CUTIL 4) */
+	Common::String orderText(uint index) const;
+
 	/** Adventurers who can still be fought, at the front of the party */
 	uint standingAdventurers() const { return _groups[0].aliveCount; }
 
-	/** True if Werdna gets to give an order this round */
+	/** True if Werdna gets to give an order this round: not once Hawkwind has bound him */
 	bool werdnaMayAct() const;
 
 	/**
@@ -253,6 +305,15 @@ public:
 	uint orderSpell(int spell);
 
 	/**
+	 * Werdna's items that hold a spell he can use in a fight, as places in
+	 * his pack (CUTIL 22)
+	 */
+	Common::Array<uint> usableItems() const;
+
+	/** Orders the spell of an item; it may break when used (CUTIL 19, 24) */
+	void orderUseItem(uint slot);
+
+	/**
 	 * Tries to run (CUTIL 43). If it fails Werdna and his monsters do
 	 * nothing this round.
 	 */
@@ -269,6 +330,15 @@ public:
 
 	/** Grants one of the boons offered (CASTASPE 10-16), and the round goes on */
 	void chooseBoon(uint which, Common::Array<Common::String> &lines);
+
+	/** The party is the Inquisition, whom no one expects (CINIT 35) */
+	bool inquisition() const { return _inquisition; }
+
+	/** Lord Hawkwind has offered Werdna up (CINIT 27) */
+	bool sacrificed() const { return _hawkwindTurn >= 0 && _outcome == kDefeat; }
+
+	/** The herald was among the defeated: his trumpet calls the next party (CINIT 27, 28) */
+	bool heraldCalls() const;
 
 	/** Werdna's hit points and his monsters, as the fight left them (CINIT 27) */
 	void writeBack();
