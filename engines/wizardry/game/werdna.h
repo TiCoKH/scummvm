@@ -22,22 +22,52 @@
 #ifndef WIZARDRY_GAME_WERDNA_H
 #define WIZARDRY_GAME_WERDNA_H
 
+#include "common/array.h"
 #include "wizardry/game/character.h"
 #include "wizardry/game/maze.h"
+#include "wizardry/game/monsters.h"
+#include "wizardry/game/party.h"
+#include "wizardry/game/random.h"
+#include "wizardry/resources/messages.h"
 
 namespace Wizardry {
 
 /**
- * Wizardry IV: a new game, as SHOPS 6 of the original sets it up. Werdna
- * goes alone for now; the monsters he summons are still to come.
+ * Wizardry IV: a new game, as SHOPS 6 of the original sets it up, and the
+ * pentagrams where Werdna summons his monsters (SPECIALS 27 and 28)
  */
 class Werdna {
 public:
+	enum {
+		kGroupCount = 3,
+		kMonstersPerPage = 12   ///< lettered A to L
+	};
+
+	/** What the aux 2 of a pentagram's square says about the summoning */
+	struct Pentagram {
+		uint pages;    ///< of twelve monsters each, from monster 0
+		bool empty;    ///< the monsters do not come
+		bool strong;   ///< half as many again
+	};
+
 	/** Werdna as he wakes in his tomb, a mage of level 0 */
 	static Character create();
 
 	/** Where he wakes: level 11, square 10/9, facing west */
 	static MazeState startPosition();
+
+	static Pentagram pentagram(int kind, uint monsterCount);
+
+	/**
+	 * At a pentagram Werdna gets back the power of the level he is on:
+	 * level 12 - maze level, his hit points and his mage spells
+	 */
+	static void restore(Character &werdna, int mazeLevel);
+
+	/** The groups of the monsters chosen, in an order left to chance */
+	static Common::Array<SummonedGroup> summon(const Common::Array<uint> &chosen,
+		const Pentagram &pentagram, const MonsterList &monsters, const MessageFile &messages,
+		Dice &dice);
 };
 
 } // End of namespace Wizardry

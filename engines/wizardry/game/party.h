@@ -30,6 +30,15 @@
 namespace Wizardry {
 
 /**
+ * Wizardry IV: a group of monsters Werdna summoned
+ */
+struct SummonedGroup {
+	int16 monster = 0;
+	int16 count = 0;   ///< none: the group is gone
+	Common::String name;
+};
+
+/**
  * The roster (all characters of the scenario, at most 20) and the party
  * (up to six of them, in marching order).
  */
@@ -43,6 +52,7 @@ public:
 private:
 	Common::Array<Character> _roster;
 	Common::Array<uint> _members;   ///< roster numbers
+	Common::Array<SummonedGroup> _summoned;
 
 public:
 	/**
@@ -66,6 +76,10 @@ public:
 	uint rosterSize() const { return _roster.size(); }
 	Character &rosterEntry(uint index) { return _roster[index]; }
 	const Character &rosterEntry(uint index) const { return _roster[index]; }
+
+	/** Wizardry IV: Werdna's monsters, three groups once summoned */
+	const Common::Array<SummonedGroup> &summoned() const { return _summoned; }
+	void setSummoned(const Common::Array<SummonedGroup> &groups) { _summoned = groups; }
 
 	uint size() const { return _members.size(); }
 	bool isFull() const { return _members.size() >= kMaxMembers; }

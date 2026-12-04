@@ -49,6 +49,7 @@ bool Party::loadRoster(const ScenarioFile &scenario, int16 itemBase) {
 void Party::setRoster(const Common::Array<Character> &roster) {
 	_roster = roster;
 	_members.clear();
+	_summoned.clear();
 }
 
 bool Party::synchronize(Common::Serializer &s) {
