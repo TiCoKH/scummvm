@@ -37,6 +37,7 @@ class WerdnaBattleView : public Town::TownView {
 private:
 	enum State {
 		kAnnounceParty,   ///< who the adventurers are, for a moment
+		kInquisition,     ///< no one expects it, for a moment
 		kAnnounce,        ///< who surprised whom, for a moment
 		kOptions,         ///< Werdna's choices
 		kWhichEnemy,      ///< which adventurer to fight
@@ -44,8 +45,11 @@ private:
 		kSpellPick,       ///< several known spells fit the name typed: which one
 		kRefusal,         ///< why the spell cannot be cast, until a key
 		kBoon,            ///< HAMAN or MAHAMAN: which boon of the gods
+		kUseWhich,        ///< which of Werdna's items to use
 		kConfirm,         ///< fight, or take the order back
 		kTelling,         ///< the round, a line at a time
+		kSacrifice,       ///< Kadorto's verdict on Hawkwind's offering, for a moment
+		kHerald,          ///< the herald's trumpet, for a moment, then another fight
 		kOver             ///< how it ended, until RETURN
 	};
 
@@ -56,20 +60,26 @@ private:
 
 	EngineDice _dice;
 	WerdnaBattle *_battle = nullptr;
-	TileImage _picture;
+	Common::Array<TileImage> _pictures;
 	State _state = kAnnounce;
 	Common::Array<Common::String> _partyLines;
 	Common::String _options;
 	Common::String _typed;
 	Common::String _refusal;
 	Common::Array<int> _matches;   ///< the spells of the pick list
+	Common::Array<uint> _usable;   ///< Werdna's items that can be used
 	Common::Array<Common::String> _lines;
 	uint _line = 0;
 	Common::Array<Common::String> _ending;
 
-	/** The picture of the adventurer in front */
-	void loadPicture();
+	/** The pictures of the able adventurers among the first four (CINIT 19) */
+	void loadPictures();
+	/** After the party is named: the Inquisition, or straight on */
+	void partyNamed();
 	void announce();
+	/** Text lines that stay a while */
+	void showLines(State state, uint first, uint count, uint frames);
+	void showNightmares();
 	void nextRound();
 	void askWerdna();
 	void orderSpell(int spell);

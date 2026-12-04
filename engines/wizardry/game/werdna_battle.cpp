@@ -42,6 +42,40 @@ enum {
 	kMsgMonsterVerbs = 1150,   // five of them
 	kMsgPartyVerbs = 1155,     // five of them
 	kMsgAttack = 1160,
+	kMsgAttacker = 1330,       // "AN ^", or "A ^" after it
+
+	// The other actions
+	kMsgDrainedOne = 1100,
+	kMsgDrained = 1101,
+	kMsgIsWord = 1102,         // "^ IS &"
+	kMsgPoisoned = 1103,
+	kMsgParalysed = 1104,
+	kMsgStoned = 1105,
+	kMsgDecapitatedWord = 1106,
+	kMsgNoHelpComes = 1112,
+	kMsgHelpComes = 1113,
+	kMsgRunsAway = 1114,
+	kMsgDispelFails = 1115,
+	kMsgDispelsOne = 1116,
+	kMsgDispels = 1117,
+	kMsgBreathes = 1135,
+	kMsgSteals = 1138,
+	kMsgStealFails = 1139,
+	kMsgCaller = 1390,
+	kMsgRunner = 1400,
+	kMsgCaster = 1500,
+	kMsgBreather = 1510,
+
+	// Lord Hawkwind
+	kMsgHawkwindDoes = 25050,  // "LORD HAWKWIND ^!", and what he does after it
+	kMsgNoticethNot = 25040,
+	kMsgHawkwindFalls = 90,    // four lines
+	kMsgOrderHawkwind = 25079, // and his round: BIND, PLACE, ANOINT, SACRIF
+	kMsgOrderHawkwindWaits = 25100,
+	kMsgOrderDispel = 1029,
+	kMsgOrderFight = 1031,
+	kMsgOrderParry = 1032,
+	kMsgOrderSteal = 1038,
 
 	// Spells: where two are given, the second is for Werdna ("YOU ...")
 	kMsgYouAre = 1044,
@@ -96,7 +130,25 @@ enum {
 	kAimFront = 0,       // groups 1 to 3
 	kAimUndead = 1,
 	kAimLiving = 2,
-	kAimAny = 3
+	kAimAny = 3,
+
+	// What a monster's blow may do (SWINGASW 14)
+	kTouchStone = 0,
+	kTouchPoison = 1,
+	kTouchParalyse = 2,
+	kTouchDecapitate = 3,
+
+	kResistPoison = 3,
+	kResistDrain = 4,
+	kResistStone = 5,
+	kSaveBreath = 3,
+	kItemAlwaysChanges = 4,   // this item changes whenever it is used
+	kItemMaxSpell = 50,
+
+	kHawkwindBinds = 22,      // from then on Werdna gives no orders
+	kHawkwindLastTurn = 25,   // he sacrifices Werdna
+	kNeverHits = 100,
+	kDinkStab = 1313          // the damage of a dink's blow at Hawkwind
 };
 
 enum Boon {
@@ -112,9 +164,9 @@ enum Boon {
 
 } // End of anonymous namespace
 
-WerdnaBattle::WerdnaBattle(Party &party, const MonsterList &monsters, const MessageFile &messages,
-		MazeState &maze, Dice &dice) :
-		_party(party), _monsters(monsters), _messages(messages), _maze(maze), _dice(dice) {
+WerdnaBattle::WerdnaBattle(Party &party, const MonsterList &monsters, const ItemList &items,
+		const MessageFile &messages, MazeState &maze, Dice &dice) :
+		_party(party), _monsters(monsters), _items(items), _messages(messages), _maze(maze), _dice(dice) {
 	for (int g = 0; g < kGroupCount; ++g) {
 		Group &group = _groups[g];
 		group.identified = true;
@@ -147,6 +199,7 @@ Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::adventurerParty(const Scen
 		a.c.load(record);
 		a.picture = READ_LE_INT16(record + kWordPicture * 2);
 		a.next = READ_LE_INT16(record + kWordNext * 2);
+		a.number = id;
 		// What earlier fights did to them is not kept yet: all come fresh
 		a.c.status = kStatusOk;
 		party.push_back(a);
@@ -225,6 +278,13 @@ Common::String WerdnaBattle::monsterName(int group) const {
 	if (g.monsterId < 0)
 		return _messages.get(kMsgYou);
 	return _messages.get(MonsterList::nameMessage(g.monsterId, g.identified, false));
+}
+
+Common::String WerdnaBattle::withArticle(uint base, const Common::String &name) const {
+	// WIZARDRY 29: "AN" before a vowel
+	const char first = name.empty() ? ' ' : name[0];
+	const bool vowel = first == 'A' || first == 'E' || first == 'I' || first == 'O' || first == 'U';
+	return format(vowel ? base : base + 1, name);
 }
 
 int WerdnaBattle::agilityBonus(const Character &c) {
@@ -322,9 +382,15 @@ void WerdnaBattle::begin(const Common::Array<Adventurer> &adventurers) {
 	_adventurers = adventurers;
 	_outcome = kUndecided;
 	_runFailed = false;
+	const int first = _adventurers.empty() ? -1 : _adventurers[0].number;
+	_hawkwindTurn = (first == kCharHawkwind) ? 0 : -1;
+	_inquisition = first >= kCharInquisitionFirst && first <= kCharInquisitionLast;
 
-	// CINIT 30: one side may catch the other unawares
-	if ((int)_dice.roll(100) > 80)
+	// CINIT 30: one side may catch the other unawares, but not Hawkwind.
+	// The Inquisition is announced as a surprise, but that is rolled anew.
+	if (_hawkwindTurn >= 0)
+		_surprise = kNoSurprise;
+	else if ((int)_dice.roll(100) > 80)
 		_surprise = kAdventurersSurprise;
 	else if ((int)_dice.roll(100) > 80)
 		_surprise = kWerdnaSurprises;
@@ -349,11 +415,42 @@ void WerdnaBattle::begin(const Common::Array<Adventurer> &adventurers) {
 }
 
 bool WerdnaBattle::werdnaMayAct() const {
-	return _groups[0].members[kWerdnaPlace].status == kStatusOk && _surprise != kAdventurersSurprise;
+	return _groups[0].members[kWerdnaPlace].status == kStatusOk && _surprise != kAdventurersSurprise &&
+		_hawkwindTurn < kHawkwindBinds;
+}
+
+Common::String WerdnaBattle::orderText(uint index) const {
+	const int action = _groups[0].members[index].action;
+	if (action > 0)
+		return Spells::name(_messages, action);
+
+	uint message;
+	switch (action) {
+	case kFight:
+		message = kMsgOrderFight;
+		break;
+	case kParry:
+		message = kMsgOrderParry;
+		break;
+	case kDispel:
+		message = kMsgOrderDispel;
+		break;
+	case kSteal:
+		message = kMsgOrderSteal;
+		break;
+	case kHawkwindActs:
+		message = (_hawkwindTurn < kHawkwindBinds) ? (uint)kMsgOrderHawkwindWaits :
+			kMsgOrderHawkwind + MIN<int>(_hawkwindTurn, kHawkwindLastTurn);
+		break;
+	default:
+		return Common::String();
+	}
+	return _messages.get(message);
 }
 
 void WerdnaBattle::startOrders() {
 	_runFailed = false;
+	_itemSlot = _itemBreaksTo = -1;
 	Fighter &w = werdnaFighter();
 	w.action = kParry;
 	w.initiative = werdnaMayAct() ? initiative(werdna()) : -1;
@@ -389,23 +486,64 @@ uint WerdnaBattle::orderSpell(int spell) {
 	return 0;
 }
 
-bool WerdnaBattle::tryRun() {
-	// The strength of each side: Werdna's level three times and the levels
-	// of his monsters able to fight, against the levels of the adventurers
-	int werdnaSide = werdna().level * 3, adventurerSide = 0;
+Common::Array<uint> WerdnaBattle::usableItems() const {
+	// A spell, and equipped unless a special item or another thing
+	Common::Array<uint> usable;
+	const Character &w = werdna();
+	for (int i = 0; i < w.itemCount; ++i) {
+		const ItemSlot &slot = w.items[i];
+		if (slot.id < 0 || slot.id >= (int)_items.size())
+			continue;
+		const Item &item = _items[slot.id];
+		if (item.usableInFight(slot) && item.spellPower < kItemMaxSpell)
+			usable.push_back(i);
+	}
+	return usable;
+}
+
+void WerdnaBattle::orderUseItem(uint slot) {
+	const Character &w = werdna();
+	if ((int)slot >= w.itemCount || w.items[slot].id < 0 || w.items[slot].id >= (int)_items.size())
+		return;
+	const int16 id = w.items[slot].id;
+	const Item &item = _items[id];
+
+	// As for a spell of his own, but no casting is spent
+	Fighter &f = werdnaFighter();
+	f.action = item.spellPower;
+	f.target = (Spells::target(item.spellPower) == Spells::kTargetMember) ? kWerdnaPlace : -1;
+	_itemSlot = slot;
+	_itemBreaksTo = -1;
+	if (id == kItemAlwaysChanges || (int)_dice.roll(4000) < 40 * item.changeChance)
+		_itemBreaksTo = item.changeTo;
+}
+
+int WerdnaBattle::werdnaStrength() const {
+	// CUTIL 49: Werdna's level three times and the levels of his monsters
+	// able to fight
+	int strength = werdna().level * 3;
 	for (int g = 1; g < kGroupCount; ++g) {
 		for (int i = 0; i < _groups[g].aliveCount; ++i) {
 			if (_groups[g].members[i].status == kStatusOk)
-				werdnaSide += _groups[g].enemy.hitDice.count;
+				strength += _groups[g].enemy.hitDice.count;
 		}
 	}
+	return strength;
+}
+
+int WerdnaBattle::adventurerStrength() const {
+	// CUTIL 50
+	int strength = 0;
 	for (uint i = 0; i < _adventurers.size(); ++i) {
 		if (_groups[0].members[i].status == kStatusOk)
-			adventurerSide += _adventurers[i].c.level;
+			strength += _adventurers[i].c.level;
 	}
+	return strength;
+}
 
+bool WerdnaBattle::tryRun() {
 	// The guards of a square hold on to him six times in nine
-	const int chance = 75 + (adventurerSide < werdnaSide ? 20 : 0);
+	const int chance = 75 + (adventurerStrength() < werdnaStrength() ? 20 : 0);
 	if ((int)_dice.roll(9) >= 6 && (int)_dice.roll(100) <= chance) {
 		_outcome = kRanAway;
 		return true;
@@ -421,6 +559,12 @@ void WerdnaBattle::adventurersChoose() {
 	// CUTIL 28
 	for (uint i = 0; i < _adventurers.size(); ++i) {
 		Fighter &f = _groups[0].members[i];
+		if (isHawkwind(i)) {
+			++_hawkwindTurn;
+			f.action = kHawkwindActs;
+			f.initiative = 10;
+			continue;
+		}
 		if (_surprise == kWerdnaSurprises) {
 			f.initiative = -1;
 			continue;
@@ -434,9 +578,8 @@ void WerdnaBattle::adventurersChoose() {
 }
 
 void WerdnaBattle::adventurerChooses(int index) {
-	// CUTIL 29. A spell of the highest level first, from pairs by level;
-	// then the first three fight. Thieves stealing and priests dispelling
-	// are still to come.
+	// CUTIL 29. A thief may steal; then a spell of the highest level, from
+	// pairs by level; a priest dispels the undead; the first three fight.
 	static const uint8 MAGE[7][2] = {
 		{ HALITO, KATINO }, { HALITO, KATINO }, { MAHALITO, MOLITO }, { DALTO, LAHALITO },
 		{ MAKANITO, MADALTO }, { LAKANITO, ZILWAN }, { TILTOWAIT, TILTOWAIT }
@@ -449,7 +592,13 @@ void WerdnaBattle::adventurerChooses(int index) {
 	const Character &c = _adventurers[index].c;
 	Fighter &f = _groups[0].members[index];
 
-	// Having surprised Werdna, they only fight
+	if (c.classType == kClassThief && werdna().itemCount > 0 && (int)_dice.roll(100) < 75) {
+		f.action = kSteal;
+		f.target = 0;
+		return;
+	}
+
+	// Having surprised Werdna, they cast nothing
 	if (_surprise != kAdventurersSurprise) {
 		for (int level = 7; level >= 1; --level) {
 			if (!chance(90))
@@ -461,6 +610,15 @@ void WerdnaBattle::adventurerChooses(int index) {
 			if (tryPair(index, MAGE[level - 1][0], MAGE[level - 1][1]) ||
 					tryPair(index, PRIEST[level - 1][0], PRIEST[level - 1][1]))
 				return;
+		}
+	}
+
+	if (c.classType == kClassPriest) {
+		const int target = adventurerTarget(kAimUndead);
+		if (target != kNoTarget) {
+			f.action = kDispel;
+			f.target = target;
+			return;
 		}
 	}
 
@@ -581,7 +739,7 @@ bool WerdnaBattle::mayAffect(int group, int target) {
 }
 
 void WerdnaBattle::monstersChoose() {
-	// CINIT 2. Breath, calls for help and running are still to come.
+	// CINIT 2
 	for (int g = 1; g < kGroupCount; ++g) {
 		for (int i = 0; i < kMaxInGroup; ++i)
 			_groups[g].members[i].initiative = -1;
@@ -619,6 +777,19 @@ void WerdnaBattle::monstersChoose() {
 			if (mayAffect(g, target)) {
 				if (_surprise == kNoSurprise)
 					action = monsterSpell(g);
+
+				// CINIT 13, 11, 12: breath, a call for help, running away
+				const Monster &m = group.enemy;
+				if (action == kParry && m.breathType > 0 && (int)_dice.roll(100) < 60)
+					action = kBreathe;
+				if (action == kParry && (m.flags & Monster::kMayCallHelp) && group.aliveCount < 8 &&
+						(int)_dice.roll(100) < 75)
+					action = kCallHelp;
+				if (action == kParry && (m.flags & Monster::kMayRun)) {
+					const bool outmatched = (int)_dice.roll(100) > 95;
+					if ((outmatched || adventurerStrength() > werdnaStrength()) && (int)_dice.roll(100) < 30)
+						action = kRun;
+				}
 
 				// A spell at one who withstands spells is not cast
 				if (action > 0 && ((_adventurers[target].c.resist >> kResistSpells) & 1))
@@ -818,10 +989,16 @@ void WerdnaBattle::prepareRound() {
 void WerdnaBattle::runRound(Common::Array<Common::String> &lines) {
 	_lines = &lines;
 
-	// Werdna's spell is paid for now, cast or not
+	// Werdna's spell is paid for now, cast or not; an item may change
+	// (CUTIL 47)
 	const Fighter &w = werdnaFighter();
-	if (w.action > 0 && w.initiative > 0)
+	if (w.action > 0 && w.initiative > 0 && _itemSlot < 0)
 		Spells::spend(werdna(), w.action);
+	if (_itemSlot >= 0 && _itemSlot < werdna().itemCount && _itemBreaksTo >= 0) {
+		ItemSlot &slot = werdna().items[_itemSlot];
+		slot.id = _itemBreaksTo;
+		slot.identified = false;
+	}
 
 	adventurersChoose();
 	monstersChoose();
@@ -857,6 +1034,18 @@ void WerdnaBattle::continueRound() {
 					werdnaAttacks();
 				else if (f.action == kFight)
 					adventurerAttacks(i);
+				else if (gi > 0 && f.action == kBreathe)
+					breathe(gi, i);
+				else if (gi > 0 && f.action == kCallHelp)
+					callForHelp(gi, i);
+				else if (gi > 0 && f.action == kRun)
+					runAway(gi, i);
+				else if (gi == 0 && f.action == kDispel)
+					dispel(i);
+				else if (gi == 0 && f.action == kSteal)
+					steal(i);
+				else if (gi == 0 && f.action == kHawkwindActs)
+					hawkwindActs();
 
 				// The gods offer their boons: the round waits for the choice
 				if (!_boons.empty()) {
@@ -1002,7 +1191,7 @@ void WerdnaBattle::werdnaAttacks() {
 	int need = 21 - c.age - w.hitBonus + victim.acModifier;
 	if (victim.action == kParry)
 		need += 2;
-	need = CLIP(need, 1, 19);
+	need = isHawkwind(target) ? kNeverHits : CLIP(need, 1, 19);
 
 	int hits = 0, damage = 0;
 	for (int i = 0; i < w.swingCount; ++i) {
@@ -1064,6 +1253,10 @@ void WerdnaBattle::monsterAttacks(int gi, int index) {
 	if (victim.action == kParry)
 		need += 2;
 	need = CLIP(need, 1, 19);
+	// Only a dink can reach Lord Hawkwind, and its stab is his end
+	const bool hawkwind = isHawkwind(target);
+	if (hawkwind && g.monsterId != 0)
+		need = kNeverHits;
 
 	int hits = 0, damage = 0;
 	for (int i = 0; i < MIN<int>(g.enemy.attackCount, Monster::kMaxAttacks); ++i) {
@@ -1074,19 +1267,208 @@ void WerdnaBattle::monsterAttacks(int gi, int index) {
 	}
 	if (victim.status == kStatusAsleep)
 		damage *= 2;
+	if (hawkwind && damage > 0)
+		damage = kDinkStab;
 
 	const uint message = !hits ? kMsgMisses : (hits == 1 ? kMsgHitsOnce : kMsgHitsTimes);
-	say(format(message, monsterName(gi), verb, c.name, hits, damage));
+	say(format(message, withArticle(kMsgAttacker, monsterName(gi)), verb, c.name, hits, damage));
 
-	// What a blow may bring besides the damage is still to come
 	if (damage > 0) {
+		hitEffects(gi, target);
 		victim.hp -= damage;
 		if (victim.hp <= 0) {
 			victim.hp = 0;
 			victim.status = kStatusDead;
 			say(format(kMsgIsKilled, c.name));
+			if (damage == kDinkStab) {
+				for (uint line = 0; line < 4; ++line)
+					say(_messages.get(kMsgHawkwindFalls + line));
+			}
 		}
 	}
+}
+
+void WerdnaBattle::hawkwindActs() {
+	// SWINGASW 27: a line for each round, the last one Werdna's end
+	const int turn = CLIP(_hawkwindTurn, 1, (int)kHawkwindLastTurn);
+	say(format(kMsgHawkwindDoes, _messages.get(kMsgHawkwindDoes + turn)));
+	if (turn == kHawkwindLastTurn)
+		spellKill(0, kWerdnaPlace);
+}
+
+bool WerdnaBattle::heraldCalls() const {
+	if (_outcome != kVictory)
+		return false;
+	for (uint i = 0; i < _adventurers.size(); ++i) {
+		if (_adventurers[i].number == kCharHerald)
+			return true;
+	}
+	return false;
+}
+
+void WerdnaBattle::hitEffects(int gi, int target) {
+	// SWINGASW 12
+	const Monster &m = _groups[gi].enemy;
+	if (m.flags & Monster::kPoisons)
+		touch(gi, target, kTouchPoison, 0, kResistPoison, kMsgPoisoned);
+	if (m.flags & Monster::kParalyses)
+		touch(gi, target, kTouchParalyse, 0, 0, kMsgParalysed);
+	if (m.flags & Monster::kStones)
+		touch(gi, target, kTouchStone, 1, kResistStone, kMsgStoned);
+	if (m.levelDrain > 0)
+		drainLevels(gi, target);
+	if (m.flags & Monster::kKillsOutright)
+		touch(gi, target, kTouchDecapitate, 0, 0, kMsgDecapitatedWord);
+}
+
+void WerdnaBattle::touch(int gi, int target, int effect, int save, int resistBit, uint word) {
+	// SWINGASW 14: a saving throw, then a chance by level for the
+	// beheading, and what the adventurer withstands
+	const Character &c = _adventurers[target].c;
+	Fighter &victim = _groups[0].members[target];
+	if ((int)_dice.roll(20) > c.savingThrows[save])
+		return;
+	if (effect == kTouchDecapitate &&
+			(int)_dice.roll(100) > MIN(_groups[gi].enemy.hitDice.count * 2, 50))
+		return;
+	if (resistBit > 0 && ((c.resist >> resistBit) & 1))
+		return;
+	if (victim.status >= kStatusDead)
+		return;
+
+	say(aboutWord(kMsgIsWord, kMsgYouAre, 0, target, word));
+	switch (effect) {
+	case kTouchStone:
+		victim.status = MAX<int16>(victim.status, kStatusStoned);
+		break;
+	case kTouchPoison:
+		*poisonOf(target) = 1;
+		break;
+	case kTouchParalyse:
+		victim.status = MAX<int16>(victim.status, kStatusParalysed);
+		break;
+	default:
+		spellKill(0, target);
+		break;
+	}
+}
+
+void WerdnaBattle::drainLevels(int gi, int target) {
+	// SWINGASW 13: the levels are not taken, but half the hit points are
+	const Character &c = _adventurers[target].c;
+	if ((c.resist >> kResistDrain) & 1)
+		return;
+	Fighter &victim = _groups[0].members[target];
+	victim.hp = 1 + victim.hp / 2;
+
+	const int levels = _groups[gi].enemy.levelDrain;
+	say(format(levels == 1 ? kMsgDrainedOne : kMsgDrained, c.name, Common::String(), Common::String(), levels));
+}
+
+void WerdnaBattle::breathe(int gi, int index) {
+	// CASTASPE 35: half the breather's hit points at each adventurer,
+	// halved by a saving throw and again by withstanding the element
+	const Monster &m = _groups[gi].enemy;
+	const int hp = _groups[gi].members[index].hp;
+	say(format(kMsgBreathes, withArticle(kMsgBreather, monsterName(gi))));
+
+	_casterGroup = gi;
+	_casterIndex = index;
+	for (uint i = 0; i < _adventurers.size(); ++i) {
+		if (_groups[0].members[i].status >= kStatusDead)
+			continue;
+		const Character &c = _adventurers[i].c;
+		int damage = hp / 2;
+		if ((int)_dice.roll(20) >= c.savingThrows[kSaveBreath])
+			damage /= 2;
+		if ((c.resist >> m.breathType) & 1)
+			damage /= 2;
+		spellDamage(0, i, isHawkwind(i) ? 0 : MAX(damage, 1));
+	}
+}
+
+void WerdnaBattle::callForHelp(int gi, int index) {
+	// SWINGASW 20, 21: the stronger the monster, the likelier
+	Group &g = _groups[gi];
+	const Common::String caller = withArticle(kMsgCaller, monsterName(gi));
+	if (g.aliveCount >= kMaxInGroup || (int)_dice.roll(200) > 50 + 6 * g.enemy.hitDice.count) {
+		say(format(kMsgNoHelpComes, caller));
+		return;
+	}
+
+	// The group is as new, but keeps some of the spell levels it used up
+	const int mage = g.enemy.mageSpellLevel, priest = g.enemy.priestSpellLevel;
+	g.enemy = _monsters[g.monsterId];
+	if (priest < g.enemy.priestSpellLevel)
+		g.enemy.priestSpellLevel = 1 + (g.enemy.priestSpellLevel + priest) / 2;
+	if (mage < g.enemy.mageSpellLevel)
+		g.enemy.mageSpellLevel = 1 + (g.enemy.mageSpellLevel + mage) / 2;
+
+	Fighter &f = g.members[g.aliveCount];
+	f.target = 0;
+	f.action = kParry;
+	f.initiative = -1;
+	f.hp = rollDice(g.enemy.hitDice);
+	f.acModifier = 0;
+	f.level = g.enemy.hitDice.count;
+	f.status = kStatusOk;
+	f.silenced = g.members[index].silenced;
+	++g.aliveCount;
+	++g.startCount;
+	say(format(kMsgHelpComes, caller));
+}
+
+void WerdnaBattle::runAway(int gi, int index) {
+	// SWINGASW 22
+	say(format(kMsgRunsAway, withArticle(kMsgRunner, monsterName(gi))));
+	Fighter &f = _groups[gi].members[index];
+	f.hp = 0;
+	f.status = kStatusLost;
+}
+
+void WerdnaBattle::dispel(int index) {
+	// SWINGASW 23: harder against high levels, and for bishops and lords
+	const Character &c = _adventurers[index].c;
+	const int gi = _groups[0].members[index].target;
+	if (gi < 1 || gi >= kGroupCount || _groups[gi].monsterId < 0)
+		return;
+	Group &g = _groups[gi];
+
+	int chance = 50 + 5 * c.level - 10 * g.enemy.hitDice.count;
+	if (c.classType == kClassBishop)
+		chance -= 20;
+	else if (c.classType == kClassLord)
+		chance -= 40;
+	chance = MAX(chance, 5);
+
+	int count = 0;
+	for (int i = 0; i < g.aliveCount; ++i) {
+		if (g.members[i].status == kStatusOk && (int)_dice.roll(100) < chance &&
+				g.enemy.monsterClass == kClassUndead) {
+			++count;
+			spellKill(gi, i);
+		}
+	}
+	const uint message = !count ? kMsgDispelFails : (count == 1 ? kMsgDispelsOne : kMsgDispels);
+	say(format(message, c.name, Common::String(), Common::String(), count));
+}
+
+void WerdnaBattle::steal(int index) {
+	// SWINGASW 24, 26: an item Werdna does not wear, and the thief is off.
+	// The original leaves item 0 in its place; here the place is freed.
+	Character &w = werdna();
+	Adventurer &thief = _adventurers[index];
+	if (w.itemCount > 0) {
+		const int slot = _dice.roll(w.itemCount);
+		if (w.items[slot].id != 0 && !w.items[slot].equipped) {
+			w.removeItem(slot);
+			_groups[0].members[index].status = kStatusLost;
+			thief.c.status = kStatusLost;
+			say(format(kMsgSteals, thief.c.name));
+			return;
+		}
+	}
+	say(format(kMsgStealFails, thief.c.name));
 }
 
 bool WerdnaBattle::validTarget(int group, int index) const {
@@ -1109,6 +1491,20 @@ Common::String WerdnaBattle::about(uint other, uint werdnaMessage, int group, in
 		const Common::String &what, int number) const {
 	return format(isWerdna(group, index) ? werdnaMessage : other, fighterName(group, index), what,
 		Common::String(), number);
+}
+
+Common::String WerdnaBattle::aboutWord(uint other, uint werdnaMessage, int group, int index, uint word) const {
+	const Common::String &text = _messages.get(isWerdna(group, index) ? werdnaMessage : other);
+	Common::String line;
+	for (uint i = 0; i < text.size(); ++i) {
+		if (text[i] == '^')
+			line += fighterName(group, index);
+		else if (text[i] == '&')
+			line += _messages.get(word);
+		else
+			line += text[i];
+	}
+	return line;
 }
 
 int16 *WerdnaBattle::poisonOf(int index) {
@@ -1145,7 +1541,10 @@ void WerdnaBattle::castSpell(int gi, int index) {
 		say(about(kMsgFizzles, kMsgYouFizzle, gi, index, what));
 		return;
 	}
-	say(about(kMsgCasts, kMsgYouCast, gi, index, what));
+	if (gi == 0)
+		say(about(kMsgCasts, kMsgYouCast, gi, index, what));
+	else
+		say(format(kMsgCasts, withArticle(kMsgCaster, monsterName(gi)), what));
 
 	// An adventurer aims at a group, and at the monster of it opposite;
 	// Werdna and the monsters at an adventurer, or at all of them
@@ -1168,6 +1567,11 @@ void WerdnaBattle::castSpell(int gi, int index) {
 				if (_groups[0].members[targetIndex].status >= kStatusDead)
 					targetIndex = (targetIndex + 1) % count;
 			}
+		}
+		// CASTASPE 36
+		if (isHawkwind(targetIndex)) {
+			say(_messages.get(kMsgNoticethNot));
+			return;
 		}
 	} else {
 		_casterLevel = f.level;
@@ -1464,8 +1868,7 @@ void WerdnaBattle::statusAttack(int group, int index, int chance, uint word, int
 		return;
 
 	chance = (chance == kNoTarget) ? 0 : MAX(chance, 5);
-	const bool werdnaHit = isWerdna(group, index);
-	Common::String text = _messages.get(werdnaHit ? kMsgYouAreNot : kMsgIsNot);
+	bool works = false;
 	if ((int)_dice.roll(100) < chance) {
 		Fighter &f = _groups[group].members[index];
 		switch (effect) {
@@ -1483,20 +1886,10 @@ void WerdnaBattle::statusAttack(int group, int index, int chance, uint word, int
 			spellKill(group, index);
 			break;
 		}
-		text = _messages.get(werdnaHit ? kMsgYouAre : kMsgIs);
+		works = true;
 	}
-
-	// ^ who, & what befalls them
-	Common::String line;
-	for (uint i = 0; i < text.size(); ++i) {
-		if (text[i] == '^')
-			line += fighterName(group, index);
-		else if (text[i] == '&')
-			line += _messages.get(word);
-		else
-			line += text[i];
-	}
-	say(line);
+	say(works ? aboutWord(kMsgIs, kMsgYouAre, group, index, word) :
+		aboutWord(kMsgIsNot, kMsgYouAreNot, group, index, word));
 }
 
 void WerdnaBattle::adjustAC(int group, int by, int first, int last) {

@@ -869,17 +869,25 @@ void TownScreens::drawBattle(const Battle &battle, const TileImage *picture) {
 	drawParty();
 }
 
-void TownScreens::drawWerdnaBattle(const WerdnaBattle &battle, const TileImage *picture) {
+void TownScreens::drawWerdnaBattle(const WerdnaBattle &battle, const Common::Array<TileImage> &pictures,
+		bool ordersChosen) {
 	enum {
 		kMsgArmorClass = 1039,
 		kMsgWerdnaName = 1041,
-		kMsgWerdnaArmorClassLow = 1006
+		kMsgWerdnaArmorClassLow = 1006,
+		kMsgPoison = 1005,
+		kMsgHawkwindArmorClass = 25154,
+		kOrderColumn = 32
 	};
 
 	_screen.clear();
 	openWindow(1, 1, 38, 22);
-	if (picture && !picture->empty())
-		_screen.addImage(*picture, 2 + 15, 2 + 9);
+	// CINIT 21: the same places as the title's creatures
+	const int count = MIN<int>(pictures.size(), 4);
+	for (int i = 0; i < count; ++i) {
+		if (!pictures[i].empty())
+			_screen.addImage(pictures[i], 2 + titlePictureColumn(count, i), 2 + 9);
+	}
 
 	TextWindow enemies = openWindow(2, 0, 36, 6);
 	for (int g = 1; g < WerdnaBattle::kGroupCount; ++g) {
@@ -930,8 +938,12 @@ void TownScreens::drawWerdnaBattle(const WerdnaBattle &battle, const TileImage *
 	TextWindow window = openWindow(0, 16, 40, 9);
 	window.PRINTSTR(0, 0, _messages.get(kMsgPartyHeader));
 	for (uint i = 0; i < battle.adventurerCount(); ++i) {
-		const Character &c = battle.adventurer(i).c;
+		const WerdnaBattle::Adventurer &a = battle.adventurer(i);
+		const Character &c = a.c;
 		const WerdnaBattle::Fighter &f = battle.adventurerFighter(i);
+		// Those who got away leave an empty line
+		if (f.status == kStatusLost)
+			continue;
 
 		window.MVCURSOR(0, i + 1);
 		window.printInt(i + 1, 1);
@@ -945,17 +957,34 @@ void TownScreens::drawWerdnaBattle(const WerdnaBattle &battle, const TileImage *
 		window.PRINTCHR(' ');
 
 		const int ac = c.age - f.acModifier;
-		if (ac < -9)
+		if (a.number == WerdnaBattle::kCharHawkwind)
+			window.PRINTSTR(_messages.get(kMsgHawkwindArmorClass));
+		else if (ac < -9)
 			window.PRINTSTR(_messages.get(kMsgArmorClassLow));
 		else
 			window.printInt(ac, 2);
 
+		// CUTIL 51: a minus when poison outweighs healing
 		window.printInt(MAX<int>(f.hp, 0), 5);
-		window.PRINTCHR(' ');
+		window.PRINTCHR(c.healPoints - c.poison < 0 && f.status < kStatusDead ? '-' : ' ');
 		if (f.status != kStatusOk)
 			window.PRINTSTR(_messages.get(kMsgStatusNames + f.status).substr(0, 6));
+		else if (c.poison != 0)
+			window.PRINTSTR(_messages.get(kMsgPoison));
 		else
 			window.printInt(c.hpMax, 4);
+
+		// CUTIL 4, 39: over the last column, for the round
+		Common::String order;
+		if (ordersChosen)
+			order = battle.orderText(i);
+		else if (f.status == kStatusOk)
+			order = "??????";
+		if (!order.empty()) {
+			while (order.size() < 6)
+				order += ' ';
+			window.PRINTSTR(kOrderColumn, i + 1, order.substr(0, window.width() - kOrderColumn));
+		}
 	}
 }
 
