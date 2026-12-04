@@ -243,4 +243,30 @@ bool Specials::sphinxMayTry(const Party &party) {
 	return pieces == kLastKnightPiece - kFirstKnightPiece + 1;
 }
 
+int16 Specials::knightPiecesOwned(const Party &party) {
+	int16 owned = 0;
+	for (uint r = 0; r < party.rosterSize(); ++r) {
+		const Character &c = party.rosterEntry(r);
+		if (c.status == kStatusLost)
+			continue;
+		for (int i = 0; i < c.itemCount; ++i) {
+			const int id = c.items[i].id;
+			if (id >= kFirstKnightPiece && id <= kLastKnightPiece)
+				owned |= 1 << (id - kFirstKnightPiece);
+		}
+	}
+	return owned;
+}
+
+void Specials::pieceFound(MazeState &state, int item) {
+	if (state.knightPieces >= 0 && item >= kFirstKnightPiece && item <= kLastKnightPiece)
+		state.knightPieces |= 1 << (item - kFirstKnightPiece);
+}
+
+bool Specials::guardianGone(const MazeState &state, int monster) {
+	const int piece = monster - kFirstGuardian;
+	return state.knightPieces >= 0 && piece >= 0 && piece <= kLastKnightPiece - kFirstKnightPiece &&
+		(state.knightPieces & (1 << piece));
+}
+
 } // End of namespace Wizardry

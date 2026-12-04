@@ -63,6 +63,8 @@ enum {
 	kOfsHonors = 206
 };
 
+const char *const kHonorMarks = ">!$#&*<?BCPKODG@";
+
 static Common::String readPascalString(const byte *src) {
 	return Common::String((const char *)src + 1, MIN<uint>(src[0], 15));
 }

@@ -55,7 +55,8 @@ public:
 	enum {
 		kStaffOfGnilda = 124,
 		kFirstKnightPiece = 125,   ///< the five pieces of the Knight of Diamonds
-		kLastKnightPiece = 129
+		kLastKnightPiece = 129,
+		kFirstGuardian = 73        ///< monster guarding the first piece; 74 the next...
 	};
 
 	struct Fee {
@@ -133,6 +134,15 @@ public:
 
 	/** One character alone, with the five pieces equipped */
 	static bool sphinxMayTry(const Party &party);
+
+	/** A bit for each piece someone in the roster has, the lost apart */
+	static int16 knightPiecesOwned(const Party &party);
+
+	/** Notes a piece found in a chest */
+	static void pieceFound(MazeState &state, int item);
+
+	/** True for the guardian of a piece someone has already */
+	static bool guardianGone(const MazeState &state, int monster);
 };
 
 } // End of namespace Wizardry

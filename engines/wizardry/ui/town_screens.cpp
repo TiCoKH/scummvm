@@ -582,7 +582,11 @@ void TownScreens::drawSheet(const Character &c) {
 	window.PRINTSTR(_messages.get(kMsgClassNames + c.classType).substr(0, 3));
 	window.PRINTCHR(' ');
 	window.PRINTSTR(_messages.get(kMsgRaceNames + c.race));
-	// TODO: the marks of honour after the race
+	window.PRINTCHR(' ');
+	for (int bit = 0; bit < 16; ++bit) {
+		if (c.honors & (1 << bit))
+			window.PRINTCHR(kHonorMarks[bit]);
+	}
 
 	// Three columns: an attribute, then gold, experience, hit points and
 	// status, then level, age and armour class. The original prints this

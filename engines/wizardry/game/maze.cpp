@@ -449,7 +449,8 @@ Maze::MalorResult Maze::malor(const MessageFile &messages, Party &party, MazeSta
 	return kMalorMoat;
 }
 
-bool Maze::returnToTown(Party &party, int winningItem) {
+bool Maze::returnToTown(Party &party, Goal goal) {
+	const int winningItem = (goal == kGoalAmulet) ? 94 : (goal == kGoalStaff ? 124 : -1);
 	bool won = false;
 
 	for (uint i = 0; i < party.size(); ++i) {
@@ -465,12 +466,22 @@ bool Maze::returnToTown(Party &party, int winningItem) {
 		c.lostLevel = 0;
 	}
 
-	if (won) {
+	// The staff counts only if one brought it back alone; that one gives
+	// up everything else as well
+	if (won && goal == kGoalStaff) {
+		won = party.size() == 1;
+		if (won) {
+			Character &c = party.member(0);
+			c.itemCount = 0;
+			c.experience = MIN<int64>(c.experience + 300000, 999999999999LL);
+			c.honors |= 1 << kHonorGnilda;
+		}
+	} else if (won) {
 		for (uint i = 0; i < party.size(); ++i) {
 			Character &c = party.member(i);
 			c.experience = MIN<int64>(c.experience + 50000, 999999999999LL);
 			c.gold = MIN<int64>(c.gold + 50000, 999999999999LL);
-			c.honors |= 1;
+			c.honors |= 1 << kHonorChevron;
 		}
 	}
 

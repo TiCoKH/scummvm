@@ -126,7 +126,8 @@ void RewardsView::handOut() {
 		return;
 
 	Common::Array<Common::String> found;
-	const int64 share = Treasure::collect(_G(party), *_reward, _G(items), _goldFactor, messages, _dice, found);
+	const int64 share = Treasure::collect(_G(party), *_reward, _G(items), _goldFactor, _G(mazeState),
+		messages, _dice, found);
 	for (uint i = 0; i < found.size(); ++i)
 		tell(found[i]);
 	tell(messages.get(kMsgEachSurvivorGets) + Common::String::format("%lld", (long long)share) +
