@@ -34,12 +34,17 @@ namespace Town {
  */
 class Edge : public TownView {
 private:
-	bool _entering = false;
+	enum {
+		kEnteringFrames = FRAME_RATE    ///< how long "ENTERING" shows
+	};
+
+	bool _entering = false;   ///< "ENTERING" is shown, the maze comes next
 
 protected:
 	void drawTown(TownScreens &screens) override;
 	void choose(int result, uint16 ascii) override;
 	void noticeDone() override;
+	void timeout() override;
 
 public:
 	Edge() : TownView("Town.Edge") {}

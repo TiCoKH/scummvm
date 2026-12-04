@@ -61,6 +61,7 @@ private:
 	int _encounter = -1;        ///< monster of a fight about to start
 	int _encounterKind = 0;     ///< its EncounterKind
 	int _loadedLevel = -1;      ///< level whose rooms are being kept track of
+	bool _campFirst = false;    ///< camp opens as soon as the party is in
 	Specials::Event _event;
 	Common::Array<Common::String> _eventLines;
 	uint _eventPage = 0, _eventNext = 0;
@@ -100,8 +101,10 @@ public:
 	 * @param start  Where it comes back in, for a party restarted where it
 	 *               was left; nullptr to go down the stairs from the castle,
 	 *               with all spells
+	 * @param inCamp  Start in camp, as from the castle or for a restarted
+	 *               party; not after MALOR
 	 */
-	static void enter(const MazeState *start = nullptr);
+	static void enter(const MazeState *start = nullptr, bool inCamp = false);
 };
 
 } // End of namespace InMaze

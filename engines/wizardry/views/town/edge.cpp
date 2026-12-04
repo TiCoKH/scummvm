@@ -50,6 +50,10 @@ void Edge::drawTown(TownScreens &screens) {
 void Edge::choose(int result, uint16 ascii) {
 	Party &party = _G(party);
 
+	// On the way into the maze
+	if (_entering)
+		return;
+
 	switch (result) {
 	case kTraining:
 		party.disband();
@@ -61,7 +65,10 @@ void Edge::choose(int result, uint16 ascii) {
 		if (!party.size())
 			break;
 
-		InMaze::MazeView::enter();
+		// "ENTERING", shown while the original saved the party
+		_entering = true;
+		delayFrames(kEnteringFrames);
+		redraw();
 		break;
 
 	case kCastle:
@@ -85,6 +92,17 @@ void Edge::choose(int result, uint16 ascii) {
 
 void Edge::noticeDone() {
 	_entering = false;
+}
+
+void Edge::timeout() {
+	if (!_entering) {
+		TownView::timeout();
+		return;
+	}
+
+	// The party goes down into camp, as in the original
+	_entering = false;
+	InMaze::MazeView::enter(nullptr, true);
 }
 
 } // End of namespace Town

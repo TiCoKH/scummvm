@@ -32,7 +32,20 @@ enum {
 	kSlantA = 13,       // the two slanting edges
 	kSlantB = 14,
 	kDarkness = 0x67,
-	kJapaneseDarkness = 0x60
+	kJapaneseDarkness = 0x60,
+	kHole = 0x62        // the hatching of a hole in floor or ceiling
+};
+
+// The marks of stairs, elevators and special squares, as the original
+// draws them on the left, on the right and straight ahead
+const MazeViewDrawer::FeatureShape kFeatureLeft = {
+	0x6b, 0x65, 0x6f, 0x63, 0x73, 0x6a, 1, 0, -2, 1
+};
+const MazeViewDrawer::FeatureShape kFeatureRight = {
+	0x64, 0x6d, 0x61, 0x71, 0x69, 0x75, 0, 1, 1, 1
+};
+const MazeViewDrawer::FeatureShape kFeatureAhead = {
+	0x61, 0x63, 0x64, 0x65, 0x66, 0x68, 0, 0, -1, 2
 };
 
 MazeViewDrawer::MazeViewDrawer(TextWindow &window, const MazeLevel &level, const MazeState &state, bool lit,
@@ -173,7 +186,89 @@ void MazeViewDrawer::advance() {
 	scanWalls();
 }
 
+void MazeViewDrawer::featureRows(const FeatureShape &shape, int col, int row, int rows, uint16 left,
+		uint16 fill, uint16 right) {
+	// From the row nearest the middle outward, each wider than the last
+	int width = rows * 2 + 2;
+	const int step = (row < 10) ? -1 : 1;
+
+	for (; rows > 0; --rows) {
+		if (row >= kHeight)
+			return;
+
+		if (row >= 0) {
+			for (int i = 0; i <= shape.leftCells; ++i)
+				tile(col + i, row, left + i);
+			for (int i = 0; i < width; ++i)
+				tile(col + shape.leftCells + 1 + i, row, fill);
+			for (int i = 0; i <= shape.rightCells; ++i)
+				tile(col + width + 1 + i, row, right + i);
+		}
+
+		col += shape.colStep;
+		width += shape.widthStep;
+		row += step;
+	}
+}
+
+void MazeViewDrawer::featureAt(const FeatureShape &shape, int col, int row, int rows, int x, int y) {
+	const uint index = _level.squareIndex(x, y);
+	const int ceiling = kHeight - 1 - row;
+
+	switch (_level.squareType(index)) {
+	case kSquareStairs:
+		// Down into the floor, or up through the ceiling
+		if (_state.level < _level.aux(0, index))
+			featureRows(shape, col, row, rows, shape.downLeft, kHole, shape.downRight);
+		else
+			featureRows(shape, col, ceiling, rows, shape.upLeft, kHole, shape.upRight);
+		break;
+
+	case kSquareElevator:
+		// A shaft goes on down, or up, or both
+		if (_state.level < _level.aux(1, index))
+			featureRows(shape, col, row, rows, shape.downLeft, kHole, shape.downRight);
+		if (_level.aux(2, index) < _state.level)
+			featureRows(shape, col, ceiling, rows, shape.upLeft, kHole, shape.upRight);
+		break;
+
+	case kSquareSpecial:
+		featureRows(shape, col, row, rows, shape.markLeft, kDarkness, shape.markRight);
+		break;
+
+	default:
+		break;
+	}
+}
+
+void MazeViewDrawer::drawFeatures(int col, int row, int spacing, int clipLeft, int clipRight) {
+	// Drawn within the limits the depth began with: the marks reach
+	// past the walls just drawn
+	const int savedLeft = _clipLeft, savedRight = _clipRight;
+	_clipLeft = clipLeft;
+	_clipRight = clipRight;
+
+	const int rows = 16 - col;
+	int x = _x, y = _y;
+	if (!_leftWall) {
+		Maze::offset(x, y, _state.facing, -1, 0);
+		featureAt(kFeatureLeft, col - spacing - 1, row, rows, x, y);
+	}
+	if (!_rightWall) {
+		x = _x;
+		y = _y;
+		Maze::offset(x, y, _state.facing, 1, 0);
+		featureAt(kFeatureRight, col + spacing, row, rows, x, y);
+	}
+	featureAt(kFeatureAhead, col, row, rows, _x, _y);
+
+	_clipLeft = savedLeft;
+	_clipRight = savedRight;
+}
+
 void MazeViewDrawer::depth0() {
+	const int clipLeft = _clipLeft, clipRight = _clipRight;
+
 	// The left side
 	if (_leftWall) {
 		run(1, 0, 0, 1, 20, kLeftEdge);
@@ -252,11 +347,15 @@ void MazeViewDrawer::depth0() {
 		}
 	}
 
+	drawFeatures(10, 19, 18, clipLeft, clipRight);
+
 	if (_front != kOpen || !_aheadVisible)
 		_done = true;
 }
 
 void MazeViewDrawer::depth1() {
+	const int clipLeft = _clipLeft, clipRight = _clipRight;
+
 	if (_leftWall) {
 		run(9, 2, 0, 1, 16, kLeftEdge);
 		run(10, 2, 1, 1, 4, kSlantB);
@@ -333,6 +432,8 @@ void MazeViewDrawer::depth1() {
 			run(21, 7, 0, 1, 7, kRightEdge);
 		}
 	}
+
+	drawFeatures(14, 15, 10, clipLeft, clipRight);
 
 	if (_front != kOpen || !_aheadVisible)
 		_done = true;

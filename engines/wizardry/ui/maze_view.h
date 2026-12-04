@@ -42,14 +42,28 @@ namespace Wizardry {
  * of the view with glyph 96 and ends it. A hidden door there shows as a
  * door in a lit square with light, or one time in six without.
  *
- * Not drawn yet: the marks on floor and ceiling for stairs, elevators
- * and special squares.
+ * Stairs, elevators and special squares show as marks on the floor or
+ * the ceiling of the party's square, the square ahead, and the squares
+ * beside them that no wall hides. The Japanese character sets have the
+ * same glyphs for them.
  */
 class MazeViewDrawer {
 public:
 	enum {
 		kWidth = 36,
 		kHeight = 20
+	};
+
+	/**
+	 * The glyphs and the shape of a mark, for a square on the left, on the
+	 * right or straight ahead
+	 */
+	struct FeatureShape {
+		uint16 downLeft, downRight;   ///< edges of a hole in the floor
+		uint16 upLeft, upRight;       ///< edges of a hole in the ceiling
+		uint16 markLeft, markRight;   ///< edges of the mark of a special square
+		int leftCells, rightCells;    ///< edge glyphs beyond the first
+		int colStep, widthStep;       ///< from one row to the next
 	};
 
 private:
@@ -86,6 +100,11 @@ private:
 	uint showHidden(uint wall) const;
 	void advance();
 	void scanWalls();
+
+	void featureRows(const FeatureShape &shape, int col, int row, int rows, uint16 left, uint16 fill,
+		uint16 right);
+	void featureAt(const FeatureShape &shape, int col, int row, int rows, int x, int y);
+	void drawFeatures(int col, int row, int spacing, int clipLeft, int clipRight);
 
 	void depth0();
 	void depth1();

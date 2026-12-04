@@ -81,14 +81,16 @@ public:
 
 } // End of anonymous namespace
 
-void MazeView::enter(const MazeState *start) {
+void MazeView::enter(const MazeState *start, bool inCamp) {
 	Party &party = _G(party);
 	MazeState &state = _G(mazeState);
 
 	state = start ? *start : MazeState();
 	state.lastLevel = _G(scenario).type(kRecordMaze).count;
 	state.japanese = hasJapaneseRules(g_engine->getProfile());
-	static_cast<MazeView *>(g_events->findView("Maze"))->_loadedLevel = -1;
+	MazeView *view = static_cast<MazeView *>(g_events->findView("Maze"));
+	view->_loadedLevel = -1;
+	view->_campFirst = inCamp;
 
 	// Everyone goes in with figures worked out afresh; from the castle
 	// also with all spells
@@ -142,6 +144,15 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 		_said2.clear();
 		_state = kSaid;
 		delayFrames(kPauseFrames);
+	}
+
+	// The original went in by way of the camp menu; it opens once the
+	// view has its focus
+	if (_campFirst) {
+		if (_encounter < 0)
+			delayFrames(1);
+		else
+			_campFirst = false;
 	}
 
 	return TownView::msgFocus(msg);
@@ -265,6 +276,12 @@ void MazeView::say(const Common::String &text) {
 }
 
 void MazeView::timeout() {
+	if (_campFirst) {
+		_campFirst = false;
+		addView("Camp");
+		return;
+	}
+
 	if (_state != kSaid) {
 		TownView::timeout();
 		return;
