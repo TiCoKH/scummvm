@@ -24,6 +24,7 @@ MODULE_OBJS = \
 	game/spells.o \
 	game/temple.o \
 	game/training.o \
+	game/transfer.o \
 	game/treasure.o \
 	libs/memory.o \
 	libs/wizardry_archive.o \
