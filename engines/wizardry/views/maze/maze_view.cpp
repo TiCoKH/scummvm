@@ -221,9 +221,11 @@ void MazeView::drawTown(TownScreens &screens) {
 	MazeState &state = _G(mazeState);
 
 	// Wherever the party is shown is a square it stands on
-	_G(explored).mark(state.level, state.x, state.y);
+	const MazeState &shown = (_state == kArrow) ? _arrowFrom : state;
+	_G(explored).mark(shown.level, shown.x, shown.y);
 
-	screens.drawMaze(_G(mazeLevel), state, _windows, _windows && _partyShown);
+	screens.drawMaze(_G(mazeLevel), shown, _windows, _windows && _partyShown,
+		(_state == kArrow) ? _arrow : 0);
 
 	switch (_state) {
 	case kMainText:
@@ -267,6 +269,69 @@ void MazeView::drawTown(TownScreens &screens) {
 	}
 }
 
+// The glyphs of the arrow of a move
+enum {
+	kArrowLeft = 0x7a,
+	kArrowForward = 0x7b,
+	kArrowRight = 0x7c,
+	kArrowAround = 0x7d
+};
+
+void MazeView::showArrow(const MazeState &from, uint16 glyph, bool step) {
+	// The original drew the arrow over the view it was leaving, and it
+	// stayed until the next view was drawn: a sign of the move to see
+	// without sound
+	_arrowFrom = from;
+	_arrow = glyph;
+	_arrowStep = step;
+	_state = kArrow;
+	delayFrames(kArrowFrames);
+	redraw();
+}
+
+void MazeView::arrowDone() {
+	_state = kWalking;
+	_arrow = 0;
+	if (_arrowStep) {
+		_arrowStep = false;
+		afterStep();
+	} else {
+		redraw();
+	}
+}
+
+void MazeView::afterStep() {
+	MazeState &state = _G(mazeState);
+	Party &party = _G(party);
+
+	// A step taken: the square acts, poison and healing items work
+	enterSquare();
+	if (g_events->focusedView() != this)
+		return;
+
+	EngineDice dice;
+	Maze::poisonAndRegen(party, dice);
+
+	// The step may have been the party's last
+	if (!Maze::anyoneAlive(party) && _state != kSaid) {
+		partyWipedOut();
+		return;
+	}
+
+	// A fight: the guardians of a room for certain, others now and then
+	if (_state == kWalking) {
+		_encounterKind = Maze::encounter(_G(mazeLevel), state, _G(roomFights), dice);
+		if (_encounterKind != kEncounterNone) {
+			_encounter = Maze::pickMonster(_G(mazeLevel), dice);
+			_canRun = true;
+			say(_G(messages).get(kMsgEncounter));
+			return;
+		}
+	}
+
+	redraw();
+}
+
 void MazeView::say(const Common::String &text) {
 	_said = text;
 	_said2.clear();
@@ -279,6 +344,11 @@ void MazeView::timeout() {
 	if (_campFirst) {
 		_campFirst = false;
 		addView("Camp");
+		return;
+	}
+
+	if (_state == kArrow) {
+		arrowDone();
 		return;
 	}
 
@@ -666,6 +736,15 @@ void MazeView::choose(int result, uint16 ascii) {
 	case kSaid:
 		return;
 
+	case kArrow:
+		// A key cuts the arrow short and is taken at once, as the
+		// original's keyboard buffer kept walking going
+		cancelDelay();
+		arrowDone();
+		if (_state != kWalking || g_events->focusedView() != this)
+			return;
+		break;
+
 	case kDelay:
 		if (ascii == kKeyBackspace) {
 			if (!_typed.empty())
@@ -704,6 +783,9 @@ void MazeView::choose(int result, uint16 ascii) {
 	if (command < 0)
 		return;
 
+	// Shown under the arrow of a move
+	const MazeState from = state;
+
 	// The lights burn down with every drawing of the view, turning included
 	if (command < kCmdWindows) {
 		if (state.lightDuration > 0)
@@ -719,37 +801,20 @@ void MazeView::choose(int result, uint16 ascii) {
 			return;
 		}
 		g_engine->speakerCue(WizardryEngine::kCueStep);
-
-		// A step taken: the square acts, poison and healing items work
-		enterSquare();
-		if (g_events->focusedView() != this)
-			return;
-
-		EngineDice dice;
-		Maze::poisonAndRegen(party, dice);
-
-		// The step may have been the party's last
-		if (!Maze::anyoneAlive(party) && _state != kSaid) {
-			partyWipedOut();
-			return;
-		}
-
-		// A fight: the guardians of a room for certain, others now and then
-		if (_state == kWalking) {
-			_encounterKind = Maze::encounter(_G(mazeLevel), state, _G(roomFights), dice);
-			if (_encounterKind != kEncounterNone) {
-				_encounter = Maze::pickMonster(_G(mazeLevel), dice);
-				_canRun = true;
-				say(messages.get(kMsgEncounter));
-				return;
-			}
-		}
+		showArrow(from, kArrowForward, true);
+		return;
 	} else if (command < kCmdRight) {
 		Maze::turn(state, 3);
+		showArrow(from, kArrowLeft, false);
+		return;
 	} else if (command < kCmdAbout) {
 		Maze::turn(state, 1);
+		showArrow(from, kArrowRight, false);
+		return;
 	} else if (command < kCmdWindows) {
 		Maze::turn(state, 2);
+		showArrow(from, kArrowAround, false);
+		return;
 	} else if (command == kCmdWindows) {
 		_windows = !_windows;
 	} else if (command == kCmdParty) {

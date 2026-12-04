@@ -199,7 +199,12 @@ public:
 	 * @param windows  Whether the line of commands shows
 	 * @param party    Whether the party shows
 	 */
-	void drawMaze(const MazeLevel &level, const MazeState &state, bool windows, bool party);
+	/**
+	 * @param arrow  Glyph of the arrow of a move, shown in the middle of
+	 *               the view; 0 for none
+	 */
+	void drawMaze(const MazeLevel &level, const MazeState &state, bool windows, bool party,
+		uint16 arrow = 0);
 
 	/**
 	 * A box in the middle of the view with one line, or two
