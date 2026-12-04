@@ -164,7 +164,7 @@ private:
 	void applyMage(int spell, int group, int index, int targetGroup, int targetMember, int casterLevel);
 	void applyPriest(int spell, int group, int index, int targetGroup, int targetMember, int casterLevel);
 	Common::String fighterName(int group, int index) const;
-	bool groupResists(int group);
+	bool groupResists(int group, int index);
 	void spellKill(int group, int index);
 	void spellDamage(int group, int index, int damage);
 	void spellDamageDice(int group, int index, int count, int sides);

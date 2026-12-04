@@ -21,6 +21,7 @@
 
 #include "wizardry/game/battle.h"
 #include "wizardry/game/inn.h"
+#include "wizardry/game/specials.h"
 
 namespace Wizardry {
 
@@ -62,6 +63,7 @@ enum {
 	kMsgFizzles = 1134,
 	kMsgCasts = 1136,
 	kMsgBreathes = 1135,
+	kMsgDivineSnicker = 1072,
 	kMsgMonsterVerbs = 1150,   // five of them
 	kMsgPartyVerbs = 1155,     // five of them
 	kMsgCountAndName = 1300,   // "# ^"
@@ -184,8 +186,8 @@ void Battle::loadEnemyGroup(int monsterId, int group) {
 
 	// A monster may bring another kind along, and that one another;
 	// the deeper the level, the more groups there can be
-	// Japanese Wizardry I lets one group fewer come along
-	const int deepEnough = _maze.japanese ? group : group - 1;
+	// Japanese Wizardry I and Wizardry II let one group fewer come along
+	const int deepEnough = (_maze.japanese || _maze.scenario == 2) ? group : group - 1;
 	if (group < 4 && deepEnough < _maze.level && g.enemy.partnerId > 0 &&
 			(int)_dice.roll(100) < g.enemy.partnerChance)
 		loadEnemyGroup(g.enemy.partnerId, group + 1);
@@ -245,7 +247,8 @@ void Battle::begin(int monsterId, bool canRun) {
 	if (_maze.level == _maze.lastLevel || _groups[1].monsterId < 0)
 		return;
 
-	// Not for those whose resistances have bit 0 set, nor for monster 96;
+	// Not for those whose resistances have bit 0 set, nor for monster 96
+	// (in Wizardry II the guardians of the pieces);
 	// and only for a party with someone good or evil in it
 	enum {
 		kNeverFriendly = 96
@@ -256,7 +259,9 @@ void Battle::begin(int monsterId, bool canRun) {
 		good |= _party.member(i).alignment == kAlignGood;
 		evil |= _party.member(i).alignment == kAlignEvil;
 	}
-	if ((first.elementResist & 1) || _groups[1].monsterId == kNeverFriendly || (!good && !evil))
+	const bool never = (_maze.scenario == 2) ? Specials::isGuardian(_groups[1].monsterId) :
+		_groups[1].monsterId == kNeverFriendly;
+	if ((first.elementResist & 1) || never || (!good && !evil))
 		return;
 
 	// The chance in percent by the kind of monster
@@ -930,6 +935,12 @@ void Battle::chooseBoon(uint which, Common::Array<Common::String> &lines) {
 	_boons.clear();
 	_lines = &lines;
 
+	// Wizardry II: nothing against the guardian of a piece
+	if (_maze.scenario == 2 && Specials::isGuardian(_groups[1].monsterId)) {
+		say(_messages.get(kMsgDivineSnicker));
+		return;
+	}
+
 	switch (boon) {
 	case kBoonCure:
 		for (uint i = 0; i < _party.size(); ++i) {
@@ -1128,7 +1139,10 @@ void Battle::cast(int gi, int index) {
 	applyPriest(spell, gi, index, targetGroup, targetMember, f.level);
 }
 
-bool Battle::groupResists(int group) {
+bool Battle::groupResists(int group, int index) {
+	// Wizardry II: nothing more befalls the dead, without a word
+	if (_maze.scenario == 2 && _groups[group].members[index].status >= kStatusDead)
+		return true;
 	if (group < 1)
 		return false;
 
@@ -1150,7 +1164,7 @@ void Battle::spellDamage(int group, int index, int damage) {
 	Fighter &f = _groups[group].members[index];
 
 	damage = (damage < 0) ? 0 : MAX(damage, 1);
-	if (f.status >= kStatusDead || groupResists(group))
+	if (f.status >= kStatusDead || groupResists(group, index))
 		return;
 
 	f.hp -= damage;
@@ -1180,7 +1194,7 @@ void Battle::spellDamageGroup(int group, int count, int sides, int element) {
 }
 
 void Battle::statusAttack(int group, int index, int resistChance, uint word, int effect) {
-	if (groupResists(group))
+	if (groupResists(group, index))
 		return;
 
 	Fighter &f = _groups[group].members[index];
@@ -1212,6 +1226,9 @@ void Battle::adjustAC(int group, int by, int first, int last) {
 
 void Battle::heal(int member, int count, int sides) {
 	if (member < 0 || member >= (int)_party.size())
+		return;
+	// Wizardry II heals nobody dead
+	if (_maze.scenario == 2 && _groups[0].members[member].status >= kStatusDead)
 		return;
 
 	const Dice3 dice = { (int16)count, (int16)sides, 0 };

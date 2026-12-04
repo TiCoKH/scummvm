@@ -82,15 +82,16 @@ void Globals::setup() {
 		const bool hasScenario = _scenario.open(profile.scenario);
 		if (g_engine->hasTown() && !hasScenario)
 			error("Could not read %s: it is missing, or not a scenario file of the kind expected", profile.scenario);
+		const bool keptExperience = g_engine->getGameType() == kWizardry2 || g_engine->getGameType() == kWizardry3;
 		if (hasScenario && g_engine->hasTown()) {
-			if (!_party.loadRoster(_scenario) || !_items.load(_scenario) || !_monsters.load(_scenario) ||
+			if (!_party.loadRoster(_scenario) || !_items.load(_scenario) || !_monsters.load(_scenario, keptExperience) ||
 					!_rewards.load(_scenario))
 				error("%s does not have the expected character, item and monster records", profile.scenario);
 		} else if (hasScenario && g_engine->hasScenarioData()) {
 			// Only for the gallery. A list whose records are not of the
 			// expected size stays empty.
 			_items.load(_scenario);
-			_monsters.load(_scenario);
+			_monsters.load(_scenario, keptExperience);
 		}
 	}
 

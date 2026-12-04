@@ -482,7 +482,8 @@ void MazeViewDrawer::depth2() {
 		if (_right == kDoor) {
 			tile(21, 7, 0x1e);
 			tile(20, 7, 0x1f);
-			run(20, 8, 0, 1, 4, 0x80);
+			// Wizardry I has a stray glyph here, which II puts right
+			run(20, 8, 0, 1, 4, _state.scenario == 2 ? 0 : 0x80);
 			run(21, 8, 0, 1, 5, 0x13);
 			tile(20, 12, 0x1d);
 			tile(21, 13, 0x1d);

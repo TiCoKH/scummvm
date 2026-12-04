@@ -155,8 +155,7 @@ void Chest::spring(Party &party, uint member, MazeState &maze, const MessageFile
 		break;
 
 	case kMechanical: {
-		// Japanese Wizardry I rolls seven dice more than the level
-		const int count = maze.level + (maze.japanese ? 7 : 0);
+		const int count = maze.level + maze.trapDice;
 		if (_variant == kCrossbowBolt) {
 			int amount = 0;
 			for (int d = 0; d < count; ++d)

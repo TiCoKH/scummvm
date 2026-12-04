@@ -68,6 +68,7 @@ struct Monster {
 	int16 magicResistance = 0;
 	uint16 elementResist = 0;
 	uint16 flags = 0;
+	int64 keptExperience = -1;     ///< Wizardry II and III: from the record; else below zero
 
 	/**
 	 * What defeating one of them is worth
@@ -80,7 +81,11 @@ private:
 	Common::Array<Monster> _monsters;
 
 public:
-	bool load(const ScenarioFile &scenario);
+	/**
+	 * @param keptExperience  The records give what each monster is worth,
+	 *                        as in Wizardry II and III
+	 */
+	bool load(const ScenarioFile &scenario, bool keptExperience = false);
 
 	uint size() const { return _monsters.size(); }
 	const Monster &operator[](uint id) const { return _monsters[id]; }
