@@ -112,7 +112,7 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 	state.japanese = hasJapaneseRules(g_engine->getProfile());
 	// Japanese Wizardry I and Wizardry II roll seven dice more than the level
 	state.trapDice = (state.japanese || g_engine->getGameType() == kWizardry2) ? 7 : 0;
-	state.scenario = (g_engine->getGameType() == kWizardry2) ? 2 : (g_engine->getGameType() == kWizardry3 ? 3 : 1);
+	state.scenario = g_engine->getGameType() - kWizardry1 + 1;
 	// PC-98 Wizardry II and III keep some of Wizardry I's ways
 	const bool pc98 = g_engine->getPlatform() == Common::kPlatformPC98;
 	state.spellsSkipDead = state.scenario >= 2 && !pc98;
@@ -395,8 +395,9 @@ void MazeView::afterStep() {
 		return;
 	}
 
-	// A fight: the guardians of a room for certain, others now and then
-	if (_state == kWalking) {
+	// A fight: the guardians of a room for certain, others now and then.
+	// Not yet in Wizardry IV, whose encounters are its own.
+	if (_state == kWalking && state.scenario != 4) {
 		_encounterKind = Maze::encounter(_G(mazeLevel), state, _G(roomFights), dice);
 		if (_encounterKind != kEncounterNone) {
 			_encounter = Maze::pickMonster(_G(mazeLevel), dice);
@@ -477,6 +478,12 @@ void MazeView::timeout() {
 
 void MazeView::backToTown() {
 	Party &party = _G(party);
+
+	// Wizardry IV has no town: the game is over
+	if (_G(mazeState).scenario == 4) {
+		g_events->replaceView("Title", true);
+		return;
+	}
 	const Maze::Goal goal = g_engine->goal();
 
 	// Who goes first, before those who cannot walk leave the party
@@ -901,10 +908,14 @@ void MazeView::enterSquare() {
 		break;
 
 	case kSquareSpecial:
-		startEvent(index);
+		// Wizardry IV's specials are still to come
+		if (state.scenario != 4)
+			startEvent(index);
 		break;
 
 	case kSquareEncounter: {
+		if (state.scenario == 4)
+			break;
 		MazeLevel &changing = _G(mazeLevel);
 		const int monster = Maze::fixedEncounter(changing, state, _G(roomFights), dice);
 		storeLevel();
@@ -990,7 +1001,7 @@ void MazeView::choose(int result, uint16 ascii) {
 			nextKnight(0);
 			return;
 		}
-		g_events->replaceView("Town.Castle", true);
+		g_events->replaceView(_G(mazeState).scenario == 4 ? "Title" : "Town.Castle", true);
 		return;
 
 	case kOrbAsk:

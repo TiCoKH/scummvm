@@ -52,6 +52,9 @@ public:
 	 */
 	bool loadRoster(const ScenarioFile &scenario, int16 itemBase = 0);
 
+	/** A roster of these characters only, and nobody in the party */
+	void setRoster(const Common::Array<Character> &roster);
+
 	/**
 	 * Saves or loads the roster and the party. The characters are kept
 	 * as the records of the scenario file, so a saved roster can be told
