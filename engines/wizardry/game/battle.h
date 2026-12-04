@@ -119,6 +119,7 @@ private:
 	int _surprise = kNoSurprise;
 	Outcome _outcome = kUndecided;
 	bool _canRun = true;
+	int _kind = kEncounterCorridor;
 	int16 _itemSlot[kMaxInGroup];   ///< the pack place of the item a member uses, or -1
 	int16 _breakTo[kMaxInGroup];    ///< what that item turns into, or -1 if it holds
 	bool _friendly = false;
@@ -180,8 +181,15 @@ public:
 	/**
 	 * Sets up the fight
 	 * @param canRun  False for the fixed encounters, which hold the party
+	 * @param kind    The EncounterKind
 	 */
-	void begin(int monsterId, bool canRun);
+	void begin(int monsterId, bool canRun, int kind = kEncounterCorridor);
+
+	/**
+	 * Wizardry III: the last monster of the list, L'Kbreth, can be
+	 * neither hit nor touched by spells
+	 */
+	bool isLastMonster(int group) const;
 
 	/**
 	 * What happens before the orders of a round: the fallen are cleared

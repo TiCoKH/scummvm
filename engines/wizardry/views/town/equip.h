@@ -36,7 +36,8 @@ private:
 	enum State {
 		kChoose,   ///< which item of the kind
 		kCursed,   ///< a cursed item puts itself on: a notice and a pause
-		kPower     ///< invoke the power of an item, yes or no
+		kPower,    ///< invoke the power of an item, yes or no
+		kPowerText ///< what the power had to say, until RETURN
 	};
 
 	State _state = kChoose;
@@ -44,6 +45,7 @@ private:
 	int _kind = 0;                 ///< index into Equip::KINDS
 	Common::Array<uint> _slots;    ///< the items of the kind
 	int _powerSlot = 0;            ///< place in the pack whose power is offered
+	Common::Array<Common::String> _powerLines;
 	bool _anyApplied = false;
 
 	Character &character();
@@ -53,6 +55,8 @@ private:
 	/** After a choice: a cursed item among those of the kind puts itself on */
 	void afterChoice();
 	void nextPower();
+	/** @param text  An Equip::PowerText */
+	void showPowerText(int text);
 	void finish();
 
 protected:

@@ -68,7 +68,8 @@ public:
 		kOrbOfEarithin = 1,
 		kNeutralCrystal = 2,
 		kEvilCrystal = 3,
-		kGoodCrystal = 4
+		kGoodCrystal = 4,
+		kShipInBottle = 5
 	};
 
 	struct Fee {

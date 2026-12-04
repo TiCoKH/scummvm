@@ -53,6 +53,7 @@ enum Alignment {
  */
 enum Honor {
 	kHonorChevron = 0,   ///< Wizardry I: the amulet brought back
+	kHonorStar = 5,      ///< Wizardry III: the Star of Llylgamyn
 	kHonorKnight = 11,   ///< Wizardry II: made a knight of the city
 	kHonorLegacy = 13,   ///< Wizardry III: went through the Rite of Passage
 	kHonorGnilda = 14    ///< Wizardry II: the staff brought back

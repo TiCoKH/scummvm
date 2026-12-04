@@ -71,7 +71,7 @@ void BattleView::start(int monsterId, bool canRun, int kind) {
 
 	delete view->_battle;
 	view->_battle = new Battle(_G(party), _G(monsters), _G(messages), _G(mazeState), view->_dice);
-	view->_battle->begin(monsterId, canRun);
+	view->_battle->begin(monsterId, canRun, kind);
 
 	// The picture of the first group. The number in the monster record
 	// is the picture's number as the game counts them, from 1.

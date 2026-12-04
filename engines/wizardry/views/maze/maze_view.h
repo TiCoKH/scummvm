@@ -52,7 +52,9 @@ private:
 		kEventFee,    ///< pay, yes or no
 		kEventSphinx, ///< typing the answer to the sphinx
 		kMainText,    ///< the party wiped out, or the game won: until RETURN
-		kKnights,     ///< Wizardry II won: make this one a knight, yes or no
+		kKnights,     ///< Wizardry II won: make this one a knight, yes or no;
+		              ///< Wizardry III: award a star
+		kOrbAsk,      ///< Wizardry III: give up the orb, yes or no
 		kInspect,     ///< those lying in the room: get one, or leave
 		kInspectWho,  ///< which of them
 		kDelay,       ///< typing the delay of the lines of a fight
@@ -83,6 +85,9 @@ private:
 	int _winner = -1;           ///< roster place of who brought the staff
 	uint _knight = 0;           ///< roster place asked about
 	int _knightsLeft = 0;
+	bool _stars = false;        ///< the choice is of stars, not knights
+	Common::Array<uint> _starParty;   ///< roster places of the party that brought the orb
+	Common::String _orbKeys;          ///< yes and no to giving it up
 	Common::Array<uint> _found;   ///< those lying in the room; TownScreens::kNobody once picked up
 	Common::String _typed;
 	Specials::Fee _fee;
@@ -100,11 +105,19 @@ private:
 	void partyWipedOut();
 
 	void say(const Common::String &text);
-	void loadLevel();
+	/** @returns false if the party is turned away, back to the castle */
+	bool loadLevel();
 	void enterSquare();
 	void transfer(uint index);
 	void backToTown();
 	void nextKnight(uint from);
+	/**
+	 * Puts an ending text from @p first up to "!END!" in _mainText
+	 * @param withLast  Adds the line after "!END!" below a gap
+	 * @returns the line after "!END!"
+	 */
+	Common::String endingText(uint first, bool withLast);
+	bool inStarParty(uint rosterIndex) const;
 	void showArrow(const MazeState &from, uint16 glyph, bool step);
 	void arrowDone();
 	void afterStep();

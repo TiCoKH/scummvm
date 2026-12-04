@@ -404,6 +404,9 @@ public:
 	void drawEquipCursed();
 	void drawInvokePower(const Character &c, uint slot);
 
+	/** In the same window, what an invoked power has to say */
+	void drawPowerText(const Common::Array<Common::String> &lines);
+
 	// ---- the spell books
 
 	void drawSpellBooks(const Character &c, Menu &menu);

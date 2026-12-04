@@ -62,6 +62,7 @@ enum {
 	kMsgCannotSpeak = 1133,
 	kMsgFizzles = 1134,
 	kMsgCasts = 1136,
+	kMsgNeutralized = 1137,
 	kMsgBreathes = 1135,
 	kMsgDivineSnicker = 1072,
 	kMsgMonsterVerbs = 1150,   // five of them
@@ -188,13 +189,27 @@ void Battle::loadEnemyGroup(int monsterId, int group) {
 	// the deeper the level, the more groups there can be
 	// Japanese Wizardry I and Wizardry II let one group fewer come along
 	const int deepEnough = (_maze.japanese || _maze.scenario == 2) ? group : group - 1;
-	if (group < 4 && deepEnough < _maze.level && g.enemy.partnerId > 0 &&
-			(int)_dice.roll(100) < g.enemy.partnerChance)
-		loadEnemyGroup(g.enemy.partnerId, group + 1);
+	if (group < 4 && deepEnough < _maze.level && g.enemy.partnerId > 0) {
+		bool comes = (int)_dice.roll(100) < g.enemy.partnerChance;
+		// Wizardry III: the guardians of a room always come with theirs,
+		// and the last monster with nobody
+		if (_maze.scenario == 3) {
+			comes = (comes || (group == 1 && _kind == kEncounterGuardians)) &&
+				monsterId != (int)_monsters.size() - 1;
+		}
+		if (comes)
+			loadEnemyGroup(g.enemy.partnerId, group + 1);
+	}
 }
 
-void Battle::begin(int monsterId, bool canRun) {
+bool Battle::isLastMonster(int group) const {
+	return _maze.scenario == 3 && group >= 1 && group < kGroupCount &&
+		_groups[group].monsterId == (int)_monsters.size() - 1;
+}
+
+void Battle::begin(int monsterId, bool canRun, int kind) {
 	_canRun = canRun;
+	_kind = kind;
 	_outcome = kUndecided;
 
 	loadEnemyGroup(monsterId, 1);
@@ -564,6 +579,28 @@ void Battle::orderUseItem(uint member, uint slot, const Item &item, int target) 
 }
 
 bool Battle::tryRun() {
+	// Wizardry III: from the last monster the party always gets away, to
+	// a level of its outlook; a neutral one to the castle
+	if (isLastMonster(1)) {
+		_maze.level = 0;
+		_maze.x = _maze.y = 0;
+		for (uint i = 0; i < _party.size(); ++i) {
+			if (_party.member(i).alignment == kAlignEvil) {
+				_maze.y = 14;
+				_maze.level = 5;
+			} else if (_party.member(i).alignment == kAlignGood) {
+				_maze.x = 19;
+				_maze.y = 15;
+				_maze.level = 4;
+			}
+		}
+		_maze.toTown = _maze.level == 0;
+		for (int g = 1; g < kGroupCount; ++g)
+			_groups[g].aliveCount = 0;
+		_outcome = kRanAway;
+		return true;
+	}
+
 	int chance = 75;
 	if (_party.size() < 4)
 		chance = 95 - 5 * _party.size();
@@ -662,6 +699,8 @@ void Battle::memberAttacks(int member) {
 	// Groups further back are harder to reach
 	int need = 21 - g.enemy.armorClass - c.hitBonus + victim.acModifier - 3 * gi;
 	need = CLIP(need, 1, 19);
+	if (isLastMonster(gi))
+		need = 99;
 
 	int hits = 0, damage = 0;
 	for (int i = 0; i < c.swingCount; ++i) {
@@ -1124,6 +1163,10 @@ void Battle::cast(int gi, int index) {
 		return;
 	}
 	say(format(kMsgCasts, who, what));
+	if (gi == 0 && isLastMonster(1)) {
+		say(_messages.get(kMsgNeutralized));
+		return;
+	}
 
 	// The party aims at a group, and each member at the monster of it
 	// that stands opposite; a monster aims at one of the party
