@@ -74,6 +74,8 @@ private:
 	bool _leaveAfterSaid = false;
 	int _encounter = -1;        ///< monster of a fight about to start
 	int _encounterKind = 0;     ///< its EncounterKind
+	int _adventurers = -1;      ///< Wizardry IV: first character of a party about to fight
+	Common::Array<uint> _guardsMet;   ///< Wizardry IV: guard specials of this level met
 	int _loadedLevel = -1;      ///< level whose rooms are being kept track of
 	bool _campFirst = false;    ///< camp opens as soon as the party is in
 	Specials::Event _event;

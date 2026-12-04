@@ -26,6 +26,7 @@
 #include "wizardry/game/inn.h"
 #include "wizardry/game/specials.h"
 #include "wizardry/views/maze/battle_view.h"
+#include "wizardry/views/maze/werdna_battle_view.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -155,6 +156,7 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 
 	_state = kWalking;
 	_encounter = -1;
+	_adventurers = -1;
 
 	// MALOR in camp came out at the castle
 	if (state.toTown) {
@@ -240,6 +242,7 @@ bool MazeView::loadLevel() {
 		_loadedLevel = level;
 		_G(roomFights).reset(_G(mazeLevel), dice);
 		_G(mazeState).spellsFizzle = false;
+		_guardsMet.clear();
 
 		if (arriving && !Maze::mayEnter(_G(party), _G(mazeState))) {
 			_said = _G(messages).get(kMsgForbidden);
@@ -484,6 +487,15 @@ void MazeView::timeout() {
 		return;
 	}
 
+	if (_adventurers >= 0) {
+		const int first = _adventurers;
+		_adventurers = -1;
+		_state = kWalking;
+		if (!WerdnaBattleView::start(first))
+			redraw();
+		return;
+	}
+
 	// A pit or a trap may have finished the party
 	if (!Maze::anyoneAlive(_G(party), _G(mazeState))) {
 		partyWipedOut();
@@ -659,7 +671,6 @@ void MazeView::startEvent(uint index) {
 }
 
 void MazeView::startWerdnaEvent(uint index) {
-	MazeState &state = _G(mazeState);
 	MazeLevel &level = _G(mazeLevel);
 	const int kind = level.aux(2, index);
 	const int text = level.aux(1, index);
@@ -672,8 +683,12 @@ void MazeView::startWerdnaEvent(uint index) {
 	_event.happens = true;
 
 	if (kind == kWerdnaGuards) {
-		// No battles in Wizardry IV yet: the guards turn Werdna back
-		Specials::pushBack(state);
+		// RUNNER 72: guards wait once each time the level is entered, and
+		// leave their square as soon as the fight begins (RUNNER 53)
+		if (Common::find(_guardsMet.begin(), _guardsMet.end(), index) != _guardsMet.end())
+			return;
+		_guardsMet.push_back(index);
+		_adventurers = text;   // aux 1: the first of them
 		say(_G(messages).get(kMsgEncounter));
 	} else if (kind == Specials::kTextOnly) {
 		_event = Specials::begin(level, index);

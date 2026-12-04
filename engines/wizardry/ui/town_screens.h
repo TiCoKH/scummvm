@@ -26,6 +26,7 @@
 #include "wizardry/game/maze.h"
 #include "wizardry/game/party.h"
 #include "wizardry/game/shop.h"
+#include "wizardry/game/werdna_battle.h"
 #include "wizardry/gfx/tile_screen.h"
 #include "wizardry/resources/messages.h"
 #include "wizardry/ui/menu.h"
@@ -219,6 +220,12 @@ public:
 	 * @param picture  Picture of the monsters, or nullptr
 	 */
 	void drawBattle(const Battle &battle, const TileImage *picture);
+
+	/**
+	 * A fight of Wizardry IV: Werdna's groups and Werdna himself above,
+	 * the adventurers below (CUTIL 49, 50)
+	 */
+	void drawWerdnaBattle(const WerdnaBattle &battle, const TileImage *picture);
 
 	/**
 	 * The window in which the fight is told, as it is, to print into

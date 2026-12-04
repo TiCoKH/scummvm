@@ -1,0 +1,203 @@
+/* ScummVM - Graphic Adventure Engine
+ *
+ * ScummVM is the legal property of its developers, whose names
+ * are too numerous to list here. Please refer to the COPYRIGHT
+ * file distributed with this source distribution.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+#ifndef WIZARDRY_GAME_WERDNA_BATTLE_H
+#define WIZARDRY_GAME_WERDNA_BATTLE_H
+
+#include "common/array.h"
+#include "wizardry/game/character.h"
+#include "wizardry/game/maze.h"
+#include "wizardry/game/monsters.h"
+#include "wizardry/game/party.h"
+#include "wizardry/game/random.h"
+#include "wizardry/resources/messages.h"
+#include "wizardry/resources/scenario_file.h"
+
+namespace Wizardry {
+
+/**
+ * A fight of Wizardry IV (COMBAT, CINIT, CUTIL, SWINGASW): Werdna and his
+ * summoned monsters against a party of adventurers.
+ *
+ * As in the earlier games group 0 is a party of characters and groups 1
+ * to 4 are monsters, but the sides are turned round: group 0 holds the
+ * adventurers, run by the game, with Werdna in place 6; groups 1 to 4 hold
+ * Werdna's monsters and, after the last of them, Werdna himself as a group
+ * of one that the adventurers can reach. Only Werdna is given orders.
+ *
+ * So far only blows are dealt: spells, breath, items, dispelling, calls
+ * for help and monsters running are still to come.
+ */
+class WerdnaBattle {
+public:
+	enum {
+		kGroupCount = 5,
+		kMaxInGroup = 9,
+		kWerdnaPlace = 6,     ///< Werdna's place in group 0
+		kMaxAdventurers = 6
+	};
+
+	enum Action {
+		kParry = 0,
+		kFight = -1,
+		kNotChosen = -999
+	};
+
+	enum Surprise {
+		kNoSurprise,
+		kAdventurersSurprise,   ///< Werdna and his monsters do nothing in the first round
+		kWerdnaSurprises        ///< the adventurers do nothing in the first round
+	};
+
+	enum Outcome {
+		kUndecided,
+		kVictory,
+		kRanAway,
+		kDefeat
+	};
+
+	struct Fighter {
+		int16 target;
+		int16 action;
+		int16 initiative;   ///< step of the round, or below zero for nothing
+		int16 hp;
+		int16 acModifier;
+		int16 level;
+		int16 status;
+	};
+
+	struct Group {
+		bool identified;
+		int16 aliveCount;
+		int16 startCount;
+		int16 monsterId;    ///< -1: Werdna himself
+		Fighter members[kMaxInGroup];
+		Monster enemy;
+	};
+
+	/** What an adventurer's record holds besides the character */
+	struct Adventurer {
+		Character c;
+		int16 picture;   ///< word 28, counted from 0
+		int16 next;      ///< word 62: the next character of the party
+	};
+
+private:
+	Party &_party;
+	const MonsterList &_monsters;
+	const MessageFile &_messages;
+	MazeState &_maze;
+	Dice &_dice;
+
+	Common::Array<Adventurer> _adventurers;
+	Group _groups[kGroupCount];   ///< group 0: the adventurers, and Werdna in place 6
+	int _surprise = kNoSurprise;
+	Outcome _outcome = kUndecided;
+	bool _runFailed = false;
+	Common::Array<Common::String> *_lines = nullptr;
+
+	Character &werdna() { return _party.member(0); }
+	const Character &werdna() const { return _party.member(0); }
+	Fighter &werdnaFighter() { return _groups[0].members[kWerdnaPlace]; }
+
+	int rollDice(const Dice3 &dice);
+	void say(const Common::String &line);
+	Common::String format(uint message, const Common::String &name, const Common::String &verb = Common::String(),
+		const Common::String &victim = Common::String(), int hits = 0, int damage = 0) const;
+	Common::String monsterName(int group) const;
+	int agilityBonus(const Character &c);
+	int initiative(const Character &c);
+
+	void setUpAdventurer(uint place);
+	void loadMonsterGroups();
+	void addWerdnaGroup(int group);
+	void adventurersChoose();
+	int adventurerTarget();
+	void monstersChoose();
+	bool mayAffect(int group, int target);
+
+	void adventurerAttacks(int index);
+	void werdnaAttacks();
+	void monsterAttacks(int group, int index);
+
+	void updateGroups();
+	void sortAdventurers();
+	bool anyAdventurerStanding() const;
+	void decide();
+
+public:
+	WerdnaBattle(Party &party, const MonsterList &monsters, const MessageFile &messages,
+		MazeState &maze, Dice &dice);
+
+	/**
+	 * The party of adventurers starting with a character: each record names
+	 * the next one (word 62), six at most, until one comes again (CINIT 37)
+	 */
+	static Common::Array<Adventurer> adventurerParty(const ScenarioFile &scenario, int first);
+
+	/** Sets up the fight (CINIT 30, 31, 35) */
+	void begin(const Common::Array<Adventurer> &adventurers);
+
+	int surprise() const { return _surprise; }
+	Outcome outcome() const { return _outcome; }
+	const Group &group(int index) const { return _groups[index]; }
+	const Adventurer &adventurer(uint index) const { return _adventurers[index]; }
+	uint adventurerCount() const { return _adventurers.size(); }
+	const Fighter &adventurerFighter(uint index) const { return _groups[0].members[index]; }
+	const Fighter &werdnaFighter() const { return _groups[0].members[kWerdnaPlace]; }
+
+	/** The count and name of a group of monsters, and how many of them can act */
+	Common::String groupLine(int group, int &able) const;
+
+	/**
+	 * What the adventurers call themselves: the passwords of their records
+	 * run together, a backslash starting a new line (CINIT 37)
+	 */
+	Common::String adventurersName() const;
+
+	/** Adventurers who can still be fought, at the front of the party */
+	uint standingAdventurers() const { return _groups[0].aliveCount; }
+
+	/** True if Werdna gets to give an order this round */
+	bool werdnaMayAct() const;
+
+	/** Clears the orders and rolls Werdna's initiative */
+	void startOrders();
+	/** @param target  An adventurer, from 0 */
+	void orderFight(int target);
+	void orderParry();
+
+	/**
+	 * Tries to run (CUTIL 43). If it fails Werdna and his monsters do
+	 * nothing this round.
+	 */
+	bool tryRun();
+
+	/** The adventurers and the monsters choose, and the round is played (COMBAT 7) */
+	void runRound(Common::Array<Common::String> &lines);
+
+	/** Werdna's hit points and his monsters, as the fight left them (CINIT 27) */
+	void writeBack();
+};
+
+} // End of namespace Wizardry
+
+#endif

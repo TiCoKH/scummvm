@@ -27,6 +27,7 @@ MODULE_OBJS = \
 	game/transfer.o \
 	game/treasure.o \
 	game/werdna.o \
+	game/werdna_battle.o \
 	libs/memory.o \
 	libs/wizardry_archive.o \
 	resources/tile_image.o \
@@ -54,6 +55,7 @@ MODULE_OBJS = \
 	views/maze/map_view.o \
 	views/maze/maze_view.o \
 	views/maze/rewards_view.o \
+	views/maze/werdna_battle_view.o \
 	views/town/castle.o \
 	views/town/edge.o \
 	views/town/equip.o \
