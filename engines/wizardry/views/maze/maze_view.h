@@ -47,6 +47,10 @@ private:
 		kEventText,   ///< the text of a special square, page by page
 		kEventSearch, ///< search, yes or no
 		kEventFound,  ///< who got the item, until RETURN
+		kEventPool,   ///< who wades in
+		kEventRiddle, ///< typing the answer
+		kEventFee,    ///< pay, yes or no
+		kEventSphinx, ///< typing the answer to the sphinx
 		kMainText,    ///< the party wiped out, or the game won: until RETURN
 		kInspect,     ///< those lying in the room: get one, or leave
 		kInspectWho,  ///< which of them
@@ -75,6 +79,7 @@ private:
 	Common::Array<Common::String> _mainText;
 	Common::Array<uint> _found;   ///< those lying in the room; TownScreens::kNobody once picked up
 	Common::String _typed;
+	Specials::Fee _fee;
 	MazeState _arrowFrom;       ///< where the party was, shown under the arrow
 	uint16 _arrow = 0;          ///< glyph of the arrow
 	bool _arrowStep = false;    ///< a step, whose square acts once the arrow is gone
@@ -83,6 +88,8 @@ private:
 	void showEventText(int text);
 	void eventAfterText();
 	void eventGive(int item);
+	bool typeAnswer(uint16 ascii, uint maxLength);
+	void chooseEvent(uint16 ascii);
 	void storeLevel();
 	void partyWipedOut();
 

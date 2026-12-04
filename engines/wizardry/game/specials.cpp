@@ -119,4 +119,128 @@ void Specials::lightOrArmor(MazeState &state, int param) {
 		state.acBonus = param;
 }
 
+void Specials::wade(Character &c, int effect, Dice &dice) {
+	enum {
+		kIQ = 1,
+		kPiety = 2
+	};
+
+	if (effect == -1)
+		effect = dice.roll(7);
+
+	switch (effect) {
+	case 0:
+		// Healed, at the cost of 8 hit points for good
+		if (c.status < kStatusDead) {
+			c.status = kStatusOk;
+			c.hpMax -= 8;
+			c.hp = c.hpMax;
+			if (c.hpMax < 1)
+				c.status = MAX<int16>(c.status, kStatusDead);
+		}
+		break;
+	case 1:
+		// A year younger, and one point less of IQ and piety
+		if (c.attributes[kIQ] == 3 || c.attributes[kPiety] == 3) {
+			c.status = MAX<int16>(c.status, kStatusDead);
+		} else {
+			c.age -= 52;
+			--c.attributes[kIQ];
+			--c.attributes[kPiety];
+		}
+		break;
+	case 2:
+		c.poison = 1;
+		break;
+	case 3:
+		c.status = MAX<int16>(c.status, kStatusAsleep);
+		break;
+	case 4:
+		c.status = MAX<int16>(c.status, kStatusParalysed);
+		break;
+	case 5:
+		c.status = MAX<int16>(c.status, kStatusStoned);
+		break;
+	case 6:
+		// The dead come back three times in ten; else they are ashes
+		if (c.status == kStatusDead) {
+			if (dice.roll(10) < 3) {
+				c.status = kStatusOk;
+				c.hp = c.hpMax;
+			} else {
+				c.status = kStatusAshes;
+			}
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+bool Specials::riddleSolved(const MessageFile &messages, int text, const Common::String &answer) {
+	// The answers follow one another until a number with no message
+	for (uint id = 15000 + text * 50; messages.contains(id); ++id) {
+		const Common::String &line = messages.get(id);
+		if (line.hasPrefix("$")) {
+			if (answer.contains(line.c_str() + 1))
+				return true;
+		} else if (line == answer) {
+			return true;
+		}
+	}
+	return false;
+}
+
+Specials::Fee Specials::fee(const MessageFile &messages, int text) {
+	Fee f;
+	f.amount = 0;
+	f.destination = 0;
+	f.shown = messages.get(15000 + text * 50);
+
+	if (!f.shown.empty() && (byte)f.shown[0] >= '@') {
+		f.destination = (byte)f.shown[0] - '@';
+		f.shown.deleteChar(0);
+	}
+
+	// The digits, as the original reads them, unchecked
+	for (uint i = 0; i < f.shown.size(); ++i)
+		f.amount = f.amount * 10 + ((byte)f.shown[i] - '0');
+	return f;
+}
+
+int64 Specials::partyGold(const Party &party) {
+	int64 gold = 0;
+	for (uint i = 0; i < party.size(); ++i)
+		gold += party.member(i).gold;
+	return gold;
+}
+
+void Specials::payFee(Party &party, int64 amount) {
+	for (uint i = 0; i < party.size() && amount > 0; ++i) {
+		Character &c = party.member(i);
+		if (amount > c.gold) {
+			amount -= c.gold;
+			c.gold = 0;
+		} else {
+			c.gold -= amount;
+			amount = 0;
+		}
+	}
+}
+
+bool Specials::sphinxMayTry(const Party &party) {
+	if (party.size() != 1)
+		return false;
+
+	const Character &c = party.member(0);
+	int pieces = 0;
+	for (int item = kFirstKnightPiece; item <= kLastKnightPiece; ++item) {
+		for (int i = 0; i < c.itemCount; ++i) {
+			if (c.items[i].id == item && c.items[i].equipped)
+				++pieces;
+		}
+	}
+	return pieces == kLastKnightPiece - kFirstKnightPiece + 1;
+}
+
 } // End of namespace Wizardry

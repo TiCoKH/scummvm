@@ -23,6 +23,7 @@
 #define WIZARDRY_GAME_SPECIALS_H
 
 #include "wizardry/game/maze.h"
+#include "wizardry/game/random.h"
 #include "wizardry/resources/messages.h"
 
 namespace Wizardry {
@@ -38,15 +39,29 @@ public:
 		kNothing,
 		kTextOnly,       ///< so many times, or for ever
 		kGiveItem,
-		kPool,           ///< someone steps in (not in yet)
+		kPool,           ///< someone wades in
 		kSearch,         ///< asked first: a fight, or something to find
 		kRequireItem,    ///< nobody has it: back a square
 		kAlignmentGate,
 		kLightOrArmor,
 		kToCastle,
 		kArmRooms,       ///< the rooms around are guarded again
-		kRiddle,         ///< (not in yet)
-		kPayFee          ///< (not in yet)
+		kRiddle,         ///< the answer is typed; wrong: back a square
+		kPayFee,         ///< pay, and perhaps be taken elsewhere
+		kSphinx          ///< Wizardry II: the riddle for the Staff of Gnilda
+	};
+
+	// Wizardry II's sphinx
+	enum {
+		kStaffOfGnilda = 124,
+		kFirstKnightPiece = 125,   ///< the five pieces of the Knight of Diamonds
+		kLastKnightPiece = 129
+	};
+
+	struct Fee {
+		int64 amount;
+		Common::String shown;   ///< the amount as the text gives it
+		int destination;        ///< a square whose numbers say where to; 0 for none
 	};
 
 	struct Event {
@@ -92,6 +107,32 @@ public:
 	static void pushBack(MazeState &state);
 
 	static void lightOrArmor(MazeState &state, int param);
+
+	/**
+	 * What a pool does to whoever wades in: effect 0 to 6, or -1 for one
+	 * of them at random
+	 */
+	static void wade(Character &c, int effect, Dice &dice);
+
+	/**
+	 * True if the answer is one of those of a text. An answer starting
+	 * with '$' needs only to be part of what was typed.
+	 */
+	static bool riddleSolved(const MessageFile &messages, int text, const Common::String &answer);
+
+	/**
+	 * The fee in the first line of a text: the amount, after a letter
+	 * from 'A' on that names the destination
+	 */
+	static Fee fee(const MessageFile &messages, int text);
+
+	static int64 partyGold(const Party &party);
+
+	/** Takes the amount from the members, one after the other */
+	static void payFee(Party &party, int64 amount);
+
+	/** One character alone, with the five pieces equipped */
+	static bool sphinxMayTry(const Party &party);
 };
 
 } // End of namespace Wizardry

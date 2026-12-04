@@ -36,6 +36,19 @@ enum {
 	kMsgWillYouSearch = 107,
 	kMsgEventYes = 115,
 	kMsgEventNo = 116,
+	kMsgWhoWillWade = 103,
+	kMsgToLeave = 104,
+	kMsgYourAnswer = 108,
+	kMsgWrong = 109,
+	kMsgCorrect = 110,
+	kMsgMoreGold = 111,
+	kMsgThankYou = 112,
+	kMsgFeeIs = 113,
+	kMsgWillYouPay = 114,
+	kMsgSphinxFirst = 1810,   // to 1813
+	kMsgSphinxPrompt = 1814,
+	kMsgSphinxAnswer = 1815,
+	kMsgSphinxFalse = 1816,
 	kMsgSlaughtered = 510,
 	kMsgLeaveCemetery = 511,
 	kMsgEncounter = 702,
@@ -245,6 +258,30 @@ void MazeView::drawTown(TownScreens &screens) {
 	case kEventFound:
 		screens.drawEventLine(_said);
 		break;
+	case kEventPool:
+		screens.drawEventLine(_G(messages).get(kMsgWhoWillWade), _G(messages).get(kMsgToLeave));
+		break;
+	case kEventRiddle: {
+		Common::Array<Common::String> lines;
+		lines.push_back(_G(messages).get(kMsgYourAnswer));
+		screens.drawEventPrompt(lines, 0, 4, _typed);
+		break;
+	}
+	case kEventFee: {
+		Common::Array<Common::String> lines;
+		lines.push_back(_G(messages).get(kMsgFeeIs) + _fee.shown);
+		lines.push_back("");
+		lines.push_back(_G(messages).get(kMsgWillYouPay) + _G(messages).get(kMsgYesNo));
+		screens.drawEventPrompt(lines, 0);
+		break;
+	}
+	case kEventSphinx: {
+		Common::Array<Common::String> lines;
+		for (uint i = 0; i < 4; ++i)
+			lines.push_back(_G(messages).get(kMsgSphinxFirst + i));
+		screens.drawEventPrompt(lines, 8, 0, _G(messages).get(kMsgSphinxPrompt) + _typed);
+		break;
+	}
 	case kInspect:
 		screens.drawInspect(_found, &_menu);
 		break;
@@ -431,6 +468,19 @@ void MazeView::startEvent(uint index) {
 		return;
 	}
 
+	// Wizardry II's sphinx: without the one who may answer, only its text
+	if (_event.kind == Specials::kSphinx) {
+		if (!Specials::sphinxMayTry(_G(party))) {
+			_eventRefusal = true;
+			showEventText(_event.text);
+			return;
+		}
+		_typed.clear();
+		_state = kEventSphinx;
+		redraw();
+		return;
+	}
+
 	showEventText(_event.text);
 }
 
@@ -443,6 +493,105 @@ void MazeView::eventGive(int item) {
 		_state = kEventFound;
 	}
 	redraw();
+}
+
+bool MazeView::typeAnswer(uint16 ascii, uint maxLength) {
+	if (ascii == kKeyReturn)
+		return true;
+	if (ascii == kKeyBackspace) {
+		if (!_typed.empty())
+			_typed.deleteLastChar();
+	} else if (ascii >= ' ' && ascii < 127 && _typed.size() < maxLength) {
+		_typed += (char)ascii;
+	}
+	redraw();
+	return false;
+}
+
+void MazeView::chooseEvent(uint16 ascii) {
+	MazeState &state = _G(mazeState);
+	Party &party = _G(party);
+	const MessageFile &messages = _G(messages);
+
+	switch (_state) {
+	case kEventPool: {
+		if (ascii == kKeyReturn || ascii == kKeyEscape) {
+			_state = kWalking;
+			redraw();
+			return;
+		}
+		if (ascii < '1' || ascii >= '1' + (int)party.size())
+			return;
+
+		EngineDice dice;
+		Specials::wade(party.member(ascii - '1'), _event.param, dice);
+		if (!Maze::anyoneAlive(party)) {
+			partyWipedOut();
+			return;
+		}
+		_state = kWalking;
+		redraw();
+		return;
+	}
+
+	case kEventRiddle:
+		if (!typeAnswer(ascii, 38))
+			return;
+		if (Specials::riddleSolved(messages, _event.param, _typed)) {
+			say(messages.get(kMsgCorrect));
+		} else {
+			Specials::pushBack(state);
+			say(messages.get(kMsgWrong));
+		}
+		return;
+
+	case kEventFee:
+		if (ascii == (byte)messages.get(kMsgEventNo)[0]) {
+			if (!_fee.destination)
+				Specials::pushBack(state);
+			_state = kWalking;
+			redraw();
+		} else if (ascii == (byte)messages.get(kMsgEventYes)[0]) {
+			if (Specials::partyGold(party) < _fee.amount) {
+				if (!_fee.destination)
+					Specials::pushBack(state);
+				say(messages.get(kMsgMoreGold));
+				return;
+			}
+
+			Specials::payFee(party, _fee.amount);
+			if (_fee.destination) {
+				// Taken where the numbers of that square say
+				transfer(_fee.destination);
+				if (g_events->focusedView() != this)
+					return;
+			}
+			say(messages.get(kMsgThankYou));
+		}
+		return;
+
+	case kEventSphinx: {
+		const Common::String &prompt = messages.get(kMsgSphinxPrompt);
+		if (!typeAnswer(ascii, 38 - MIN<uint>(prompt.size(), 38)))
+			return;
+
+		// Right or wrong, the equipment is gone
+		Character &c = party.member(0);
+		c.itemCount = 0;
+		Equip::recalc(c, _G(items));
+
+		if (_typed == messages.get(kMsgSphinxAnswer)) {
+			_eventRefusal = false;
+			showEventText(_event.param);
+		} else {
+			say(messages.get(kMsgSphinxFalse));
+		}
+		return;
+	}
+
+	default:
+		return;
+	}
 }
 
 void MazeView::eventAfterText() {
@@ -476,10 +625,23 @@ void MazeView::eventAfterText() {
 		break;
 
 	case Specials::kPool:
-	case Specials::kRiddle:
-	case Specials::kPayFee:
-		// TODO: none of these is used by the first scenario
+		_state = kEventPool;
 		break;
+
+	case Specials::kRiddle:
+		_typed.clear();
+		_state = kEventRiddle;
+		break;
+
+	case Specials::kPayFee:
+		_fee = Specials::fee(_G(messages), _event.param);
+		_state = kEventFee;
+		break;
+
+	case Specials::kSphinx:
+		// The answer was right: after the text, the staff
+		eventGive(Specials::kStaffOfGnilda);
+		return;
 
 	default:
 		break;
@@ -719,6 +881,13 @@ void MazeView::choose(int result, uint16 ascii) {
 			return;
 		_state = kWalking;
 		redraw();
+		return;
+
+	case kEventPool:
+	case kEventRiddle:
+	case kEventFee:
+	case kEventSphinx:
+		chooseEvent(ascii);
 		return;
 
 	case kQuit:
