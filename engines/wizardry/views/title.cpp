@@ -51,16 +51,16 @@ enum {
 uint16 Title::titleKey(uint id) const {
 	// The first letter of a choice, from the title's own lines: on the
 	// PC-98 those of its ASCII text, whatever text the game shows
-	const Common::String &line = hasJapaneseRules(g_engine->getProfile()) ?
+	const Common::String &line = (g_engine->getPlatform() == Common::kPlatformPC98) ?
 		_G(titleLines)[id - TownScreens::kTitleFirst] : _G(messages).get(id);
 	return line.empty() ? 0 : (byte)line[0];
 }
 
 bool Title::isOriginal() const {
 	const Profile *profile = g_engine->getProfile();
-	// Japanese Wizardry I builds its title the same way
-	return profile && ((profile->platform == Common::kPlatformDOS && profile->game <= kWizardry3) ||
-		hasJapaneseRules(profile));
+	// The PC-98 releases build their title the same way
+	return profile && profile->game <= kWizardry3 &&
+		(profile->platform == Common::kPlatformDOS || profile->platform == Common::kPlatformPC98);
 }
 
 bool Title::msgFocus(const FocusMessage &msg) {

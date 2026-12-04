@@ -39,9 +39,9 @@ bool loadTitleImage(const Profile &profile, const GfxSet &gfx, TileImage &image)
 	const uint bitsPerPixel = (gfx.layout == kPixelsCGA2bpp) ? 2 : 1;
 
 	// The PC-98 driver copies the rows into the red plane alone (segment
-	// B000h, driver offset 0x1930), so a set bit is colour 2: red
-	// (read in the Wizardry I driver only)
-	const byte ink = hasJapaneseRules(&profile) ? 2 : 1;
+	// B000h, driver offset 0x1930), so a set bit is colour 2: red. II and
+	// III have the same driver code, moved.
+	const byte ink = (profile.platform == Common::kPlatformPC98) ? 2 : 1;
 
 	// The 640x400 title of the PC-98 has 112 rows; all others have 56
 	uint height = (data.size() > 5120) ? 112 : 56;

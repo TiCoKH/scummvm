@@ -113,6 +113,11 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 	// Japanese Wizardry I and Wizardry II roll seven dice more than the level
 	state.trapDice = (state.japanese || g_engine->getGameType() == kWizardry2) ? 7 : 0;
 	state.scenario = (g_engine->getGameType() == kWizardry2) ? 2 : (g_engine->getGameType() == kWizardry3 ? 3 : 1);
+	// PC-98 Wizardry II and III keep some of Wizardry I's ways
+	const bool pc98 = g_engine->getPlatform() == Common::kPlatformPC98;
+	state.spellsSkipDead = state.scenario >= 2 && !pc98;
+	state.asleepStillStand = state.scenario >= 2 && pc98;
+	state.doorEdgeGlyph = state.spellsSkipDead ? 0 : 0x80;
 	state.knightPieces = (g_engine->getGameType() == kWizardry2) ? Specials::knightPiecesOwned(party) : -1;
 	MazeView *view = static_cast<MazeView *>(g_events->findView("Maze"));
 	view->_loadedLevel = -1;
@@ -385,7 +390,7 @@ void MazeView::afterStep() {
 	Maze::poisonAndRegen(party, dice);
 
 	// The step may have been the party's last
-	if (!Maze::anyoneAlive(party) && _state != kSaid) {
+	if (!Maze::anyoneAlive(party, _G(mazeState)) && _state != kSaid) {
 		partyWipedOut();
 		return;
 	}
@@ -461,7 +466,7 @@ void MazeView::timeout() {
 	}
 
 	// A pit or a trap may have finished the party
-	if (!Maze::anyoneAlive(_G(party))) {
+	if (!Maze::anyoneAlive(_G(party), _G(mazeState))) {
 		partyWipedOut();
 		return;
 	}
@@ -676,7 +681,7 @@ void MazeView::chooseEvent(uint16 ascii) {
 
 		EngineDice dice;
 		Specials::wade(party.member(ascii - '1'), _event.param, dice);
-		if (!Maze::anyoneAlive(party)) {
+		if (!Maze::anyoneAlive(party, state)) {
 			partyWipedOut();
 			return;
 		}

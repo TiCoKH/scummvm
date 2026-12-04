@@ -207,6 +207,15 @@ struct MazeState {
 	/** The game whose rules apply where they differ: 1, 2 or 3 */
 	int16 scenario = 1;
 
+	/** DOS Wizardry II and III: spells pass over the dead without a word */
+	bool spellsSkipDead = false;
+
+	/** PC-98 Wizardry II and III: the afraid and the asleep keep a party going */
+	bool asleepStillStand = false;
+
+	/** Door edge at depth 2 on the right: Wizardry I's stray 0x80, 0 in DOS II and III */
+	uint16 doorEdgeGlyph = 0x80;
+
 	/**
 	 * Wizardry II: a bit for each piece of the Knight of Diamonds some
 	 * character has; the guardian of such a piece no longer comes. Below
@@ -257,8 +266,8 @@ public:
 	 */
 	static void quitHere(Party &party, const MazeState &state);
 
-	/** True if anyone in the party can still walk */
-	static bool anyoneAlive(const Party &party);
+	/** True if anyone in the party can still walk, or sleeps or cowers where that counts */
+	static bool anyoneAlive(const Party &party, const MazeState &state);
 
 	// ---- a party left in the maze
 

@@ -107,12 +107,11 @@ public:
 
 	/**
 	 * True for the releases whose town can be entered so far: Wizardry I
-	 * on the IBM-PC and the PC-98, and Wizardry II and III on the IBM-PC
+	 * to III on the IBM-PC and the PC-98
 	 */
 	bool hasTown() const {
-		if (getGameType() == kWizardry1)
-			return getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98;
-		return (getGameType() == kWizardry2 || getGameType() == kWizardry3) && getFamily() == kFamilyIBM;
+		return getGameType() >= kWizardry1 && getGameType() <= kWizardry3 &&
+			(getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98);
 	}
 
 	/**
@@ -142,7 +141,7 @@ public:
 
 	/**
 	 * True for the releases whose items, monsters and maze the gallery can
-	 * show: those of hasTown(), and Wizardry II and III on the same machines
+	 * show: the same as hasTown()
 	 */
 	bool hasScenarioData() const {
 		return getGameType() >= kWizardry1 && getGameType() <= kWizardry3 &&

@@ -135,7 +135,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			Common::EN_ANY,
 			Common::kPlatformDOS,
 			ADGF_UNSTABLE,
-			GUIO3(GUIO_RENDERCGA, GUIO_RENDERCGABW, GAMEOPTION_CGA_PALETTE)
+			GUIO4(GUIO_RENDERCGA, GUIO_RENDERCGABW, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP)
 		},
 		kWizardry3, kFamilyIBM, 0
 	},
@@ -193,7 +193,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			Common::JA_JPN,
 			Common::kPlatformPC98,
 			ADGF_UNSTABLE,
-			GUIO2(GUIO_RENDERPC98_8C, GAMEOPTION_HIRES)
+			GUIO4(GUIO_RENDERPC98_8C, GAMEOPTION_HIRES, GAMEOPTION_TEXT_LANGUAGE, GAMEOPTION_AUTOMAP)
 		},
 		kWizardry2, kFamilyJapanese, 0
 	},
@@ -207,7 +207,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			Common::JA_JPN,
 			Common::kPlatformPC98,
 			ADGF_UNSTABLE,
-			GUIO2(GUIO_RENDERPC98_8C, GAMEOPTION_HIRES)
+			GUIO4(GUIO_RENDERPC98_8C, GAMEOPTION_HIRES, GAMEOPTION_TEXT_LANGUAGE, GAMEOPTION_AUTOMAP)
 		},
 		kWizardry3, kFamilyJapanese, 0
 	},
