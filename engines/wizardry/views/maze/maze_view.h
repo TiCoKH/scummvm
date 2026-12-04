@@ -96,6 +96,7 @@ private:
 	bool _arrowStep = false;    ///< a step, whose square acts once the arrow is gone
 
 	void startEvent(uint index);
+	void startWerdnaEvent(uint index);
 	void showEventText(int text);
 	void eventAfterText();
 	void eventGive(int item);

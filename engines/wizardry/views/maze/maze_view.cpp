@@ -59,6 +59,7 @@ enum {
 	kMsgKnightKeys = 1801,
 	kMsgGodsPraised = 1610,
 	kMsgGuardianOfBalance = 1850,   // to 1852
+	kMsgWerdnaObtained = 19300,
 	kMsgStairsDown = 703,
 	kMsgStairsUp = 704,
 	kMsgTakeThem = 705,
@@ -640,6 +641,46 @@ void MazeView::startEvent(uint index) {
 	showEventText(_event.text);
 }
 
+void MazeView::startWerdnaEvent(uint index) {
+	// SPECIALS proc 3: what happens is aux2, the text aux1
+	enum {
+		kFirstFloorItem = 100,   ///< to 199: item aux2 - 99 lies here
+		kFirstPentagram = 200,   ///< to 299
+		kGuards = 600,           ///< the adventurers of character aux1 wait here
+		kTextPentagram = 90
+	};
+
+	MazeState &state = _G(mazeState);
+	MazeLevel &level = _G(mazeLevel);
+	const int kind = level.aux(2, index);
+	const int text = level.aux(1, index);
+
+	_eventRefusal = false;
+	_eventPicture = TileImage();
+	_event.kind = Specials::kNothing;
+	_event.text = -1;
+	_event.param = 0;
+	_event.happens = true;
+
+	if (kind == kGuards) {
+		// No battles in Wizardry IV yet: the guards turn Werdna back
+		Specials::pushBack(state);
+		say(_G(messages).get(kMsgEncounter));
+	} else if (kind == Specials::kTextOnly) {
+		_event = Specials::begin(level, index);
+		storeLevel();
+		if (_event.happens)
+			showEventText(_event.text);
+	} else if (kind >= kFirstFloorItem && kind < kFirstPentagram) {
+		_event.kind = Specials::kGiveItem;
+		_event.param = kind - kFirstFloorItem + 1;
+		showEventText(text > 0 ? text : -1);
+	} else if (kind >= kFirstPentagram && kind < kFirstPentagram + 100) {
+		// Summoning is still to come: only its text
+		showEventText(kTextPentagram);
+	}
+}
+
 void MazeView::eventGive(int item) {
 	if (_G(mazeState).scenario == 3 && Specials::isOneOfAKind(item) &&
 			Specials::rosterCarries(_G(party), item)) {
@@ -651,6 +692,10 @@ void MazeView::eventGive(int item) {
 	const int member = Specials::giveItem(_G(party), item);
 	if (member < 0) {
 		_state = kWalking;
+	} else if (_G(mazeState).scenario == 4) {
+		_said = substCaret(_G(messages).get(kMsgWerdnaObtained),
+			_G(messages).get(ItemList::nameMessage(item, false)));
+		_state = kEventFound;
 	} else {
 		_said = substCaret(_G(messages).get(kMsgGotAnItem), _G(party).member(member).name);
 		_state = kEventFound;
@@ -908,8 +953,9 @@ void MazeView::enterSquare() {
 		break;
 
 	case kSquareSpecial:
-		// Wizardry IV's specials are still to come
-		if (state.scenario != 4)
+		if (state.scenario == 4)
+			startWerdnaEvent(index);
+		else
 			startEvent(index);
 		break;
 
