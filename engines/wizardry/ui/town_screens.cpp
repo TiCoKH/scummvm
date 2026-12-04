@@ -1184,6 +1184,16 @@ void TownScreens::drawEventLine(const Common::String &line, const Common::String
 		window.printCenteredLine(second);
 }
 
+void TownScreens::drawEventPrompt(const Common::Array<Common::String> &lines, int y, int inputX,
+		const Common::String &input) {
+	const int rows = lines.size() + (inputX >= 0 ? 1 : 0);
+	TextWindow window = openWindow(0, y, 40, rows + 2);
+	for (uint i = 0; i < lines.size(); ++i)
+		window.printCenteredLine(lines[i]);
+	if (inputX >= 0)
+		window.PRINTSTR(inputX, lines.size(), input);
+}
+
 void TownScreens::drawElevator(int floors) {
 	TextWindow window = openWindow(0, 0, 40, 5);
 	window.printCenteredLine(_messages.get(kMsgButtonsHere));

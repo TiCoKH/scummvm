@@ -369,6 +369,13 @@ public:
 	void drawEventLine(const Common::String &line, const Common::String &second = Common::String());
 
 	/**
+	 * Centred lines in a window from row @p y, and below them a line
+	 * being typed, from column @p inputX; none if it is below zero
+	 */
+	void drawEventPrompt(const Common::Array<Common::String> &lines, int y, int inputX = -1,
+		const Common::String &input = Common::String());
+
+	/**
 	 * The buttons of an elevator
 	 * @param floors  How many there are, lettered from A
 	 */
