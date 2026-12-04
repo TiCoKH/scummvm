@@ -52,6 +52,7 @@ private:
 		kEventFee,    ///< pay, yes or no
 		kEventSphinx, ///< typing the answer to the sphinx
 		kMainText,    ///< the party wiped out, or the game won: until RETURN
+		kKnights,     ///< Wizardry II won: make this one a knight, yes or no
 		kInspect,     ///< those lying in the room: get one, or leave
 		kInspectWho,  ///< which of them
 		kDelay,       ///< typing the delay of the lines of a fight
@@ -77,6 +78,10 @@ private:
 	bool _eventRefusal = false;      ///< the text shown is that of being turned back
 	bool _canRun = true;
 	Common::Array<Common::String> _mainText;
+	bool _knightsNext = false;  ///< after the text, the choice of knights
+	int _winner = -1;           ///< roster place of who brought the staff
+	uint _knight = 0;           ///< roster place asked about
+	int _knightsLeft = 0;
 	Common::Array<uint> _found;   ///< those lying in the room; TownScreens::kNobody once picked up
 	Common::String _typed;
 	Specials::Fee _fee;
@@ -98,6 +103,7 @@ private:
 	void enterSquare();
 	void transfer(uint index);
 	void backToTown();
+	void nextKnight(uint from);
 	void showArrow(const MazeState &from, uint16 glyph, bool step);
 	void arrowDone();
 	void afterStep();

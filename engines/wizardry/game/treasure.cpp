@@ -21,6 +21,7 @@
 
 #include "common/endian.h"
 #include "wizardry/game/treasure.h"
+#include "wizardry/game/specials.h"
 #include "wizardry/game/spells.h"
 
 namespace Wizardry {
@@ -285,7 +286,7 @@ static int rollDice(Dice &dice, int count, int sides, int bonus) {
 }
 
 int64 Treasure::collect(Party &party, const Reward &reward, const ItemList &items, int goldFactor,
-		const MessageFile &messages, Dice &dice, Common::Array<Common::String> &lines) {
+		MazeState &maze, const MessageFile &messages, Dice &dice, Common::Array<Common::String> &lines) {
 	int64 gold = 0;
 
 	for (int e = 0; e < reward.count; ++e) {
@@ -317,6 +318,7 @@ int64 Treasure::collect(Party &party, const Reward &reward, const ItemList &item
 				continue;
 
 			c.addItem(id, false);
+			Specials::pieceFound(maze, id);
 
 			Common::String line = messages.get(kMsgFound);
 			size_t pos = line.findFirstOf('^');

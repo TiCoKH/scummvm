@@ -200,6 +200,13 @@ struct MazeState {
 	 * re-release: fewer partner groups, harder mechanical traps
 	 */
 	bool japanese = false;
+
+	/**
+	 * Wizardry II: a bit for each piece of the Knight of Diamonds some
+	 * character has; the guardian of such a piece no longer comes. Below
+	 * zero in the other games.
+	 */
+	int16 knightPieces = -1;
 };
 
 /**
@@ -320,15 +327,19 @@ public:
 	 */
 	static void wipedOut(Party &party, const MazeState &state, Dice &dice);
 
+	enum Goal {
+		kGoalNone,
+		kGoalAmulet,   ///< Wizardry I: Werdna's amulet, item 94
+		kGoalStaff     ///< Wizardry II: the Staff of Gnilda, item 124, by one alone
+	};
+
 	/**
 	 * The party comes back to the castle. Those who cannot walk leave the
 	 * party, to wait for the temple.
-	 * @param winningItem  The item that wins the game (the amulet in
-	 *                     Wizardry I), or -1 for none
-	 * @returns true if it was brought back; it is taken away, and
-	 * everyone is rewarded
+	 * @returns true if the goal was brought back; the item is taken away,
+	 * and the party rewarded
 	 */
-	static bool returnToTown(Party &party, int winningItem);
+	static bool returnToTown(Party &party, Goal goal);
 
 	/**
 	 * Picks the monster of an encounter from the level's tables: the

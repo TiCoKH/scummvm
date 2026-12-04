@@ -48,6 +48,18 @@ enum Alignment {
 };
 
 /**
+ * Bits of the marks of honour; the sheet shows each as the letter at its
+ * place in kHonorMarks
+ */
+enum Honor {
+	kHonorChevron = 0,   ///< Wizardry I: the amulet brought back
+	kHonorKnight = 11,   ///< Wizardry II: made a knight of the city
+	kHonorGnilda = 14    ///< Wizardry II: the staff brought back
+};
+
+extern const char *const kHonorMarks;
+
+/**
  * Dice: so many of so many sides, and something added
  */
 struct Dice3 {
@@ -110,7 +122,7 @@ struct Character {
 	int16 poison = 0;
 	int16 lostPosition = 0;    ///< where in the maze the body lies; 0 in town
 	int16 lostLevel = 0;       ///< maze level where the body lies; 0 in town
-	uint16 honors = 0;         ///< marks of honour; bit 0 for bringing back the amulet
+	uint16 honors = 0;         ///< marks of honour, a bit each (Honor)
 	int16 itemCount = 0;
 	ItemSlot items[kMaxItems] = {};
 

@@ -124,11 +124,18 @@ public:
 	}
 
 	/**
-	 * The item that wins the game when it is brought back to town, or -1
-	 * where that is not known yet. Wizardry I: the amulet of Werdna.
+	 * What wins the game when it is brought back to town; none where
+	 * that is not known yet
 	 */
-	int winningItem() const {
-		return getGameType() == kWizardry1 ? 94 : -1;
+	Maze::Goal goal() const {
+		switch (getGameType()) {
+		case kWizardry1:
+			return Maze::kGoalAmulet;
+		case kWizardry2:
+			return Maze::kGoalStaff;
+		default:
+			return Maze::kGoalNone;
+		}
 	}
 
 	/**

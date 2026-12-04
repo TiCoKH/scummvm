@@ -154,11 +154,12 @@ public:
 	 * with a member at random, and the gold in equal shares to those
 	 * still standing.
 	 * @param goldFactor  2 for a fight in a room already cleared
+	 * @param maze        Notes the pieces of the Knight of Diamonds found
 	 * @param lines       Receives what is found
 	 * @returns the gold each survivor got
 	 */
 	static int64 collect(Party &party, const Reward &reward, const ItemList &items, int goldFactor,
-		const MessageFile &messages, Dice &dice, Common::Array<Common::String> &lines);
+		MazeState &maze, const MessageFile &messages, Dice &dice, Common::Array<Common::String> &lines);
 };
 
 } // End of namespace Wizardry

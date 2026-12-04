@@ -53,6 +53,8 @@ enum {
 	kMsgLeaveCemetery = 511,
 	kMsgEncounter = 702,
 	kMsgCongratulations = 1600,
+	kMsgMakeKnight = 1800,
+	kMsgKnightKeys = 1801,
 	kMsgStairsDown = 703,
 	kMsgStairsUp = 704,
 	kMsgTakeThem = 705,
@@ -101,6 +103,7 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 	state = start ? *start : MazeState();
 	state.lastLevel = _G(scenario).type(kRecordMaze).count;
 	state.japanese = hasJapaneseRules(g_engine->getProfile());
+	state.knightPieces = (g_engine->getGameType() == kWizardry2) ? Specials::knightPiecesOwned(party) : -1;
 	MazeView *view = static_cast<MazeView *>(g_events->findView("Maze"));
 	view->_loadedLevel = -1;
 	view->_campFirst = inCamp;
@@ -244,6 +247,12 @@ void MazeView::drawTown(TownScreens &screens) {
 	case kMainText:
 		screens.drawMainText(_mainText);
 		break;
+	case kKnights: {
+		Common::Array<Common::String> lines;
+		lines.push_back(substCaret(_G(messages).get(kMsgMakeKnight), _G(party).rosterEntry(_knight).name));
+		screens.drawMainText(lines);
+		break;
+	}
 	case kElevator: {
 		const uint index = _G(mazeLevel).squareIndex(state.x, state.y);
 		screens.drawElevator(_G(mazeLevel).aux(1, index) - _G(mazeLevel).aux(2, index) + 1);
@@ -421,14 +430,46 @@ void MazeView::timeout() {
 void MazeView::backToTown() {
 	const MessageFile &messages = _G(messages);
 
-	if (Maze::returnToTown(_G(party), g_engine->winningItem())) {
-		// The amulet was brought back: the text ends with a line "!END!"
+	Party &party = _G(party);
+	const Maze::Goal goal = g_engine->goal();
+
+	// Who goes first, before those who cannot walk leave the party
+	_winner = -1;
+	for (uint r = 0; r < party.rosterSize() && party.size() > 0; ++r) {
+		if (&party.rosterEntry(r) == &party.member(0))
+			_winner = r;
+	}
+
+	if (Maze::returnToTown(party, goal)) {
+		// The text ends with a line "!END!"; the one after asks for RETURN
 		_mainText.clear();
-		for (uint id = kMsgCongratulations; messages.contains(id) && messages.get(id) != "!END!"; ++id)
+		uint id = kMsgCongratulations;
+		for (; messages.contains(id) && messages.get(id) != "!END!"; ++id)
 			_mainText.push_back(messages.get(id));
+		if (messages.contains(id + 1)) {
+			_mainText.push_back("");
+			_mainText.push_back(messages.get(id + 1));
+		}
+		_knightsNext = goal == Maze::kGoalStaff;
 		_state = kMainText;
 		redraw();
 		return;
+	}
+
+	g_events->replaceView("Town.Castle", true);
+}
+
+void MazeView::nextKnight(uint from) {
+	const Party &party = _G(party);
+
+	// Up to five of the others in the roster
+	for (uint r = from; _knightsLeft > 0 && r < party.rosterSize(); ++r) {
+		if ((int)r != _winner && party.rosterEntry(r).status != kStatusLost) {
+			_knight = r;
+			_state = kKnights;
+			redraw();
+			return;
+		}
 	}
 
 	g_events->replaceView("Town.Castle", true);
@@ -741,7 +782,8 @@ void MazeView::enterSquare() {
 		MazeLevel &changing = _G(mazeLevel);
 		const int monster = Maze::fixedEncounter(changing, state, _G(roomFights), dice);
 		storeLevel();
-		if (monster >= 0) {
+		// Wizardry II: a piece is found once only
+		if (monster >= 0 && !Specials::guardianGone(state, monster)) {
 			// No running from these
 			_encounter = monster;
 			_encounterKind = kEncounterGuardians;
@@ -809,8 +851,26 @@ void MazeView::choose(int result, uint16 ascii) {
 	case kMainText:
 		if (ascii != kKeyReturn)
 			return;
+		if (_knightsNext) {
+			_knightsNext = false;
+			_knightsLeft = 5;
+			nextKnight(0);
+			return;
+		}
 		g_events->replaceView("Town.Castle", true);
 		return;
+
+	case kKnights: {
+		const Common::String &keys = _G(messages).get(kMsgKnightKeys);
+		if (keys.size() < 2 || (ascii != (byte)keys[0] && ascii != (byte)keys[1]))
+			return;
+		if (ascii == (byte)keys[0]) {
+			_G(party).rosterEntry(_knight).honors |= 1 << kHonorKnight;
+			--_knightsLeft;
+		}
+		nextKnight(_knight + 1);
+		return;
+	}
 
 	case kElevator: {
 		const MazeLevel &level = _G(mazeLevel);
