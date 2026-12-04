@@ -20,8 +20,10 @@
  */
 
 #include "wizardry/views/title.h"
+#include "wizardry/game/werdna.h"
 #include "wizardry/resources/title_image.h"
 #include "wizardry/ui/town_screens.h"
+#include "wizardry/views/maze/maze_view.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -165,14 +167,30 @@ void Title::drawTiles(TextWindow &window) {
 
 void Title::leave() {
 	cancelDelay();
-	if (g_engine->hasTown())
+	if (g_engine->hasTown()) {
 		replaceView("Town.Castle");
-	else
+	} else if (g_engine->hasWerdna()) {
+		// A new game: Werdna wakes in his tomb
+		Common::Array<Character> roster;
+		roster.push_back(Werdna::create());
+		_G(party).setRoster(roster);
+		_G(party).add(0);
+		_G(mazeLevels).clear();
+		_G(explored).clear();
+		const MazeState start = Werdna::startPosition();
+		InMaze::MazeView::enter(&start);
+	} else {
 		replaceView("Gallery");
+	}
 }
 
 bool Title::msgKeypress(const KeypressMessage &msg) {
 	if (_state == kStatic) {
+		// Wizardry IV: G opens the gallery, a feature for debugging
+		if (g_engine->hasWerdna() && (msg.ascii == 'g' || msg.ascii == 'G')) {
+			addView("Gallery");
+			return true;
+		}
 		leave();
 		return true;
 	}

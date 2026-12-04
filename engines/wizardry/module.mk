@@ -26,6 +26,7 @@ MODULE_OBJS = \
 	game/training.o \
 	game/transfer.o \
 	game/treasure.o \
+	game/werdna.o \
 	libs/memory.o \
 	libs/wizardry_archive.o \
 	resources/tile_image.o \

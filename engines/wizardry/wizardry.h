@@ -115,6 +115,15 @@ public:
 	}
 
 	/**
+	 * True for Wizardry IV on the IBM-PC and the PC-98, which starts in the
+	 * maze with Werdna and has no town
+	 */
+	bool hasWerdna() const {
+		return getGameType() == kWizardry4 &&
+			(getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98);
+	}
+
+	/**
 	 * False for Wizardry II and III, whose characters all come from another
 	 * scenario: their training grounds have no C)REATE
 	 */
