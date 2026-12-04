@@ -143,6 +143,11 @@ public:
 
 	/** True for the guardian of a piece someone has already */
 	static bool guardianGone(const MazeState &state, int monster);
+
+	/** True for one of the five guardians of the pieces */
+	static bool isGuardian(int monster) {
+		return monster >= kFirstGuardian && monster <= kFirstGuardian + kLastKnightPiece - kFirstKnightPiece;
+	}
 };
 
 } // End of namespace Wizardry

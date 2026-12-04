@@ -201,6 +201,12 @@ struct MazeState {
 	 */
 	bool japanese = false;
 
+	/** Added to the level for the dice of the crossbow bolt and the exploding box */
+	int16 trapDice = 0;
+
+	/** The game whose rules apply where they differ: 1, 2 or 3 */
+	int16 scenario = 1;
+
 	/**
 	 * Wizardry II: a bit for each piece of the Knight of Diamonds some
 	 * character has; the guardian of such a piece no longer comes. Below

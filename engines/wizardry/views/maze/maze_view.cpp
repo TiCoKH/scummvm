@@ -103,6 +103,9 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 	state = start ? *start : MazeState();
 	state.lastLevel = _G(scenario).type(kRecordMaze).count;
 	state.japanese = hasJapaneseRules(g_engine->getProfile());
+	// Japanese Wizardry I and Wizardry II roll seven dice more than the level
+	state.trapDice = (state.japanese || g_engine->getGameType() == kWizardry2) ? 7 : 0;
+	state.scenario = (g_engine->getGameType() == kWizardry2) ? 2 : (g_engine->getGameType() == kWizardry3 ? 3 : 1);
 	state.knightPieces = (g_engine->getGameType() == kWizardry2) ? Specials::knightPiecesOwned(party) : -1;
 	MazeView *view = static_cast<MazeView *>(g_events->findView("Maze"));
 	view->_loadedLevel = -1;

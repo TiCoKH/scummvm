@@ -402,8 +402,8 @@ Maze::MalorResult Maze::malor(const MessageFile &messages, Party &party, MazeSta
 		kMsgBounced = 206
 	};
 
-	// Never to the level of the last fight
-	if (state.level - up == state.lastLevel) {
+	// Never to the level of the last fight; in Wizardry II nor to level 2
+	if (state.level - up == state.lastLevel || (state.scenario == 2 && state.level - up == 2)) {
 		lines.push_back(messages.get(kMsgBounced));
 		return kMalorBounced;
 	}

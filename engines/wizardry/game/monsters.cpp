@@ -29,7 +29,7 @@ static Dice3 readDice(const byte *src) {
 	return d;
 }
 
-bool MonsterList::load(const ScenarioFile &scenario) {
+bool MonsterList::load(const ScenarioFile &scenario, bool keptExperience) {
 	_monsters.clear();
 
 	const ScenarioFile::Type &type = scenario.type(kRecordMonster);
@@ -66,6 +66,10 @@ bool MonsterList::load(const ScenarioFile &scenario) {
 		m.magicResistance = READ_LE_INT16(src + 88);
 		m.elementResist = READ_LE_UINT16(src + 90);
 		m.flags = READ_LE_UINT16(src + 92);
+		// Three words of four decimal digits, lowest first
+		if (keptExperience)
+			m.keptExperience = READ_LE_INT16(src + 62) + READ_LE_INT16(src + 64) * 10000LL +
+				READ_LE_INT16(src + 66) * 100000000LL;
 		_monsters.push_back(m);
 	}
 
@@ -87,6 +91,9 @@ static int bitsSet(uint value, int first, int last) {
 }
 
 int64 Monster::experience() const {
+	if (keptExperience >= 0)
+		return keptExperience;
+
 	int64 x = (int64)hitDice.count * hitDice.sides * (breathType > 0 ? 40 : 20);
 	x += doubled(mageSpellLevel, 35);
 	x += doubled(priestSpellLevel, 35);
