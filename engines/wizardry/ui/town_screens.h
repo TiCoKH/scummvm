@@ -104,7 +104,7 @@ public:
 	// ---- the training grounds, which show neither heading nor party
 
 	void drawTrainingBackground();
-	void drawTrainingMenu(Menu &menu);
+	void drawTrainingMenu(Menu &menu, const Common::String &options);
 
 	/**
 	 * Japanese Wizardry I: the grounds start with the name of a character

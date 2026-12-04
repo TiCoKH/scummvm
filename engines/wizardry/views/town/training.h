@@ -86,6 +86,12 @@ private:
 	void goHome();
 	bool isJapanese() const;
 
+	/** Japanese Wizardry I as the original: the name first, no menu */
+	bool nameFirst() const;
+
+	/** A text of the menu and of the making of a character */
+	Common::String text(uint id) const;
+
 	/** Attributes back at the race's starting values and a new bonus */
 	void startPoints(int bonus);
 

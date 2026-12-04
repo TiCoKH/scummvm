@@ -75,6 +75,20 @@ uint16 TownView::keyToAscii(const KeypressMessage &msg) {
 		ascii = kKeyLeft;
 	else if (msg.keycode == Common::KEYCODE_RIGHT)
 		ascii = kKeyRight;
+	else if (msg.keycode == Common::KEYCODE_KP_MULTIPLY)
+		ascii = '*';
+	else if (msg.keycode == Common::KEYCODE_KP_DIVIDE)
+		ascii = '/';
+	else if (msg.keycode == Common::KEYCODE_KP_MINUS)
+		ascii = '-';
+	else if (msg.keycode == Common::KEYCODE_KP_PLUS)
+		ascii = '+';
+	else if (msg.keycode == Common::KEYCODE_KP_EQUALS)
+		ascii = '=';
+	else if (msg.keycode >= Common::KEYCODE_KP0 && msg.keycode <= Common::KEYCODE_KP9 && (msg.flags & Common::KBD_NUM))
+		ascii = '0' + (msg.keycode - Common::KEYCODE_KP0);
+	else if (msg.keycode == Common::KEYCODE_KP_PERIOD && (msg.flags & Common::KBD_NUM))
+		ascii = '.';
 	else if (ascii >= 'a' && ascii <= 'z')
 		ascii -= 0x20;
 
