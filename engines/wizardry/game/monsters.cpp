@@ -33,6 +33,9 @@ bool MonsterList::load(const ScenarioFile &scenario, bool keptExperience) {
 	_monsters.clear();
 
 	const ScenarioFile::Type &type = scenario.type(kRecordMonster);
+	if (type.recordSize == Monster::kRecordSizeWizardry4)
+		return loadWizardry4(scenario);
+
 	// Japanese Wizardry I keeps the four names in front, as on the Apple II;
 	// the game takes them from its messages all the same
 	const uint names = (type.recordSize == Monster::kRecordSize + Monster::kNameBytes) ? Monster::kNameBytes : 0;
@@ -70,6 +73,36 @@ bool MonsterList::load(const ScenarioFile &scenario, bool keptExperience) {
 		if (keptExperience)
 			m.keptExperience = READ_LE_INT16(src + 62) + READ_LE_INT16(src + 64) * 10000LL +
 				READ_LE_INT16(src + 66) * 100000000LL;
+		_monsters.push_back(m);
+	}
+
+	return true;
+}
+
+bool MonsterList::loadWizardry4(const ScenarioFile &scenario) {
+	const uint count = scenario.type(kRecordMonster).count;
+	for (uint i = 0; i < count; ++i) {
+		const byte *src = scenario.record(kRecordMonster, i);
+		if (!src)
+			break;
+
+		Monster m;
+		m.pictureId = i;
+		m.groupSize = readDice(src);
+		m.hitDice = readDice(src + 6);
+		m.monsterClass = READ_LE_INT16(src + 12);
+		m.armorClass = READ_LE_INT16(src + 14);
+		m.attackCount = READ_LE_INT16(src + 16);
+		for (uint a = 0; a < Monster::kMaxAttacks; ++a)
+			m.attackDamage[a] = readDice(src + 18 + a * 6);
+		m.levelDrain = READ_LE_INT16(src + 60);
+		m.regeneration = READ_LE_INT16(src + 62);
+		m.mageSpellLevel = READ_LE_INT16(src + 64);
+		m.priestSpellLevel = READ_LE_INT16(src + 66);
+		m.breathType = READ_LE_INT16(src + 68);
+		m.magicResistance = READ_LE_INT16(src + 70);
+		m.elementResist = READ_LE_UINT16(src + 72);
+		m.flags = READ_LE_UINT16(src + 74);
 		_monsters.push_back(m);
 	}
 

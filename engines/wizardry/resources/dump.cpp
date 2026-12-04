@@ -25,6 +25,7 @@
 #include "wizardry/resources/picture_file.h"
 #include "wizardry/resources/scenario_file.h"
 #include "wizardry/resources/title_image.h"
+#include "wizardry/wizardry.h"
 
 namespace Wizardry {
 
@@ -105,9 +106,9 @@ static void dumpMessages(const char *label, const char *name, const char *huffma
 	summary.writeString(Common::String::format("%s: %u messages\n", name, messages.size()));
 }
 
-static void dumpScenario(const char *name, DumpTarget &target, Common::WriteStream &summary) {
+static void dumpScenario(const char *name, const char *huffman, DumpTarget &target, Common::WriteStream &summary) {
 	ScenarioFile scenario;
-	if (!scenario.open(name)) {
+	if (!scenario.open(name, huffman)) {
 		summary.writeString(Common::String::format("%s: no table of contents of the known kind\n", name));
 		return;
 	}
@@ -150,7 +151,8 @@ void dumpResources(const Profile &profile, DumpTarget &target) {
 	dumpMessages("ascii", profile.asciiText, profile.huffman, target, *summary);
 	dumpMessages("kana", profile.kanaText, profile.huffman, target, *summary);
 	dumpMessages("kanji", profile.kanjiText, profile.huffman, target, *summary);
-	dumpScenario(profile.scenario, target, *summary);
+	dumpScenario(profile.scenario, g_engine->getGameType() == kWizardry4 ? profile.huffman : nullptr,
+		target, *summary);
 
 	delete summary;
 }

@@ -79,7 +79,8 @@ void Globals::setup() {
 
 		// The releases that can be played cannot do without their scenario.
 		// (Wizardry V keeps its data in a file this class cannot read yet.)
-		const bool hasScenario = _scenario.open(profile.scenario);
+		const char *packed = (g_engine->getGameType() == kWizardry4) ? profile.huffman : nullptr;
+		const bool hasScenario = _scenario.open(profile.scenario, packed);
 		if (g_engine->hasTown() && !hasScenario)
 			error("Could not read %s: it is missing, or not a scenario file of the kind expected", profile.scenario);
 		const bool keptExperience = g_engine->getGameType() == kWizardry2 || g_engine->getGameType() == kWizardry3;

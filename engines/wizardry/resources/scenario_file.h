@@ -44,6 +44,10 @@ enum RecordType {
  * eight types. Records are packed into pairs of blocks (1024 bytes) and
  * never cross from one pair into the next.
  *
+ * Wizardry IV compresses its monster, item and character records with the
+ * table of its text and stores them one after the other from the first
+ * block. They are decoded when the file is opened.
+ *
  * This class finds records. What is inside a record depends on the type
  * and on whether the release is an IBM-PC or a Japanese one.
  */
@@ -54,16 +58,23 @@ public:
 		uint16 count;        ///< number of records
 		uint16 third;        ///< IBM-PC: record size. Japanese releases: blocks used.
 		uint16 firstBlock;
-		uint16 recordSize;   ///< bytes from one record to the next
+		uint16 recordSize;   ///< bytes from one record to the next, or of a decoded one
 	};
 
 private:
 	Common::Array<byte> _data;
 	Common::String _title;
 	Type _types[kRecordTypeCount];
+	Common::Array<byte> _unpacked[kRecordTypeCount];
+
+	bool unpack(const char *huffmanTable);
 
 public:
-	bool open(const char *name);
+	/**
+	 * @param huffmanTable  Decoding table of the records (Wizardry IV), or
+	 *                      nullptr where they are stored as they are
+	 */
+	bool open(const char *name, const char *huffmanTable = nullptr);
 
 	/**
 	 * The game title on the IBM-PC, a build mark on the Japanese machines

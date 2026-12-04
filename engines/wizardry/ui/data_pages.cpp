@@ -21,6 +21,7 @@
 
 #include "wizardry/ui/data_pages.h"
 #include "wizardry/game/spells.h"
+#include "wizardry/wizardry.h"
 
 namespace Wizardry {
 
@@ -145,6 +146,11 @@ void DataPages::drawMonster(TextWindow &window, const MessageFile &messages, con
 	lines.push_back(Common::String::format("BREATH    %d   MAGIC RES %d%%", m.breathType, m.magicResistance));
 	lines.push_back("RESISTS   " + bits(m.elementResist));
 	lines.push_back("FLAGS     " + (flags.empty() ? Common::String("-") : flags));
+	// Wizardry IV's records have no rewards and no partner
+	if (g_engine->getGameType() == kWizardry4) {
+		printLines(window, lines);
+		return;
+	}
 	lines.push_back(Common::String::format("REWARDS   %d / %d IN A ROOM", m.rewardWandering, m.rewardLair));
 	if (m.partnerId > 0)
 		lines.push_back(Common::String::format("PARTNER   %d (%d%%) ", m.partnerId, m.partnerChance) +

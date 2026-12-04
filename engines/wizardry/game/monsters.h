@@ -35,6 +35,7 @@ namespace Wizardry {
 struct Monster {
 	enum {
 		kRecordSize = 94,
+		kRecordSizeWizardry4 = 76,   ///< without picture, experience, rewards, partner and unique count
 		kNameBytes = 64,     ///< four names of 16 bytes before the record in Japanese Wizardry I
 		kMaxAttacks = 7
 	};
@@ -79,6 +80,8 @@ struct Monster {
 class MonsterList {
 private:
 	Common::Array<Monster> _monsters;
+
+	bool loadWizardry4(const ScenarioFile &scenario);
 
 public:
 	/**

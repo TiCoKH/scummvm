@@ -53,7 +53,8 @@ bool MazeLevel::load(const ScenarioFile &scenario, int level) {
 	// The first record is level 1
 	const ScenarioFile::Type &type = scenario.type(kRecordMaze);
 	const byte *src = (level >= 1) ? scenario.record(kRecordMaze, level - 1) : nullptr;
-	if (!src || type.recordSize < kRecordSize)
+	// Not the levels of Wizardry IV, which have another size and layout
+	if (!src || type.recordSize != kRecordSize)
 		return false;
 
 	memcpy(_data, src, kRecordSize);
