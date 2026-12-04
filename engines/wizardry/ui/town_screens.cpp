@@ -870,6 +870,96 @@ void TownScreens::drawBattle(const Battle &battle, const TileImage *picture) {
 	drawParty();
 }
 
+void TownScreens::drawWerdnaBattle(const WerdnaBattle &battle, const TileImage *picture) {
+	enum {
+		kMsgArmorClass = 1039,
+		kMsgWerdnaName = 1041,
+		kMsgWerdnaArmorClassLow = 1006
+	};
+
+	_screen.clear();
+	openWindow(1, 1, 38, 22);
+	if (picture && !picture->empty())
+		_screen.addImage(*picture, 2 + 15, 2 + 9);
+
+	TextWindow enemies = openWindow(2, 0, 36, 6);
+	for (int g = 1; g < WerdnaBattle::kGroupCount; ++g) {
+		const WerdnaBattle::Group &group = battle.group(g);
+		if (group.aliveCount <= 0)
+			continue;
+
+		enemies.printInt(g, 1);
+		enemies.PRINTSTR(") ");
+
+		if (group.monsterId >= 0) {
+			int able = 0;
+			enemies.PRINTSTR(battle.groupLine(g, able));
+			enemies.MVCURSOR(enemies.width() - 6, enemies.cursorY());
+			enemies.PRINTSTR(" (");
+			enemies.printInt(able, 1);
+			enemies.PRINTCHR(')');
+			enemies.newLine();
+			continue;
+		}
+
+		// Werdna himself, with his armour class and hit points
+		const Character &w = _party.member(0);
+		const WerdnaBattle::Fighter &f = battle.werdnaFighter();
+		enemies.PRINTSTR(_messages.get(kMsgWerdnaName));
+		while (enemies.cursorX() < enemies.width() - 17)
+			enemies.PRINTCHR('.');
+		enemies.PRINTSTR(_messages.get(kMsgArmorClass));
+		const int ac = w.armorClass - f.acModifier;
+		if (ac > -10)
+			enemies.printInt(ac, 2);
+		else
+			enemies.PRINTSTR(_messages.get(kMsgWerdnaArmorClassLow));
+		enemies.PRINTSTR("  ");
+		if (f.status == kStatusOk) {
+			enemies.printInt(MAX<int>(f.hp, 0), 3);
+			enemies.PRINTCHR(w.poison > 0 ? '-' : (w.poison < 0 ? '+' : '/'));
+			enemies.printInt(w.hpMax, 3);
+		} else {
+			enemies.PRINTSTR(_messages.get(kMsgStatusNames + f.status).substr(0, 6));
+		}
+		enemies.newLine();
+	}
+
+	battleWindow().clear();
+
+	// The adventurers, with the armour class they fight with
+	TextWindow window = openWindow(0, 16, 40, 9);
+	window.PRINTSTR(0, 0, _messages.get(kMsgPartyHeader));
+	for (uint i = 0; i < battle.adventurerCount(); ++i) {
+		const Character &c = battle.adventurer(i).c;
+		const WerdnaBattle::Fighter &f = battle.adventurerFighter(i);
+
+		window.MVCURSOR(0, i + 1);
+		window.printInt(i + 1, 1);
+		window.PRINTCHR(' ');
+		window.PRINTSTR(c.name);
+		while (window.cursorX() < 18)
+			window.PRINTCHR(' ');
+		window.PRINTSTR(_messages.get(kMsgAlignmentNames + c.alignment).substr(0, 1));
+		window.PRINTCHR('-');
+		window.PRINTSTR(_messages.get(kMsgClassNames + c.classType).substr(0, 3));
+		window.PRINTCHR(' ');
+
+		const int ac = c.age - f.acModifier;
+		if (ac < -9)
+			window.PRINTSTR(_messages.get(kMsgArmorClassLow));
+		else
+			window.printInt(ac, 2);
+
+		window.printInt(MAX<int>(f.hp, 0), 5);
+		window.PRINTCHR(' ');
+		if (f.status != kStatusOk)
+			window.PRINTSTR(_messages.get(kMsgStatusNames + f.status).substr(0, 6));
+		else
+			window.printInt(c.hpMax, 4);
+	}
+}
+
 void TownScreens::drawBattleOptions(const Character &c, const Common::String &options, Menu &menu) {
 	int rows = 1;
 	for (uint i = 0; i < options.size(); ++i)

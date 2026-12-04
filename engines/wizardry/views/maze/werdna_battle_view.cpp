@@ -1,0 +1,324 @@
+/* ScummVM - Graphic Adventure Engine
+ *
+ * ScummVM is the legal property of its developers, whose names
+ * are too numerous to list here. Please refer to the COPYRIGHT
+ * file distributed with this source distribution.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+
+#include "wizardry/views/maze/werdna_battle_view.h"
+#include "wizardry/wizardry.h"
+
+namespace Wizardry {
+namespace InMaze {
+
+enum {
+	kMsgNightmares = 510,      // "OH NO!!!  THE NIGHTMARES AND THE"
+	kMsgBeginAnew = 514,       // "PRESS ~ TO BEGIN ANEW"
+	kMsgWerdnaSurprises = 1020,
+	kMsgAdventurersSurprise = 1021,
+	kMsgOptFight = 1022,       // "f)IGHT/"
+	kMsgOptSpell = 1024,       // "S)PELL/"
+	kMsgOptRest = 1025,        // "U)SE ITEM/p)ARRY/R)UN"
+	kMsgFightWhich = 1030,
+	kMsgPressToFight = 1035,
+	kMsgTakeBackOrders = 1036,
+	kMsgTakeBackKey = 1037,
+	kMsgAboutToBattle = 1040
+};
+
+uint WerdnaBattleView::EngineDice::roll(uint count) {
+	return g_engine->getRandomNumber(count - 1);
+}
+
+WerdnaBattleView::~WerdnaBattleView() {
+	delete _battle;
+}
+
+bool WerdnaBattleView::start(int firstAdventurer) {
+	const Common::Array<WerdnaBattle::Adventurer> adventurers =
+		WerdnaBattle::adventurerParty(_G(scenario), firstAdventurer);
+	if (adventurers.empty())
+		return false;
+
+	WerdnaBattleView *view = static_cast<WerdnaBattleView *>(g_events->findView("WerdnaBattle"));
+	delete view->_battle;
+	view->_battle = new WerdnaBattle(_G(party), _G(monsters), _G(messages), _G(mazeState), view->_dice);
+	view->_battle->begin(adventurers);
+
+	// CINIT 36: the name they go by, a backslash starting a new line
+	const Common::String name = view->_battle->adventurersName();
+	view->_partyLines.clear();
+	Common::String line;
+	for (uint i = 0; i < name.size(); ++i) {
+		if (name[i] == '\\') {
+			view->_partyLines.push_back(line);
+			line.clear();
+		} else {
+			line += name[i];
+		}
+	}
+	if (!line.empty())
+		view->_partyLines.push_back(line);
+
+	view->loadPicture();
+	view->addView();
+	if (view->_partyLines.empty()) {
+		view->announce();
+	} else {
+		view->_state = kAnnounceParty;
+		view->delayFrames(kPauseFrames * 2);
+		view->redraw();
+	}
+	return true;
+}
+
+void WerdnaBattleView::loadPicture() {
+	// The pictures are counted from 0 in the records
+	_picture = TileImage();
+	if (_battle->standingAdventurers() > 0 && _battle->adventurer(0).picture >= 0)
+		_G(pictures).load(_battle->adventurer(0).picture + 1, _picture);
+}
+
+void WerdnaBattleView::announce() {
+	if (_battle->surprise() == WerdnaBattle::kNoSurprise) {
+		nextRound();
+		return;
+	}
+
+	_state = kAnnounce;
+	delayFrames(kPauseFrames);
+	redraw();
+}
+
+void WerdnaBattleView::drawBackground(TownScreens &screens) {
+	// Everything is drawn in drawTown()
+}
+
+void WerdnaBattleView::drawTown(TownScreens &screens) {
+	const MessageFile &messages = _G(messages);
+
+	screens.drawWerdnaBattle(*_battle, _picture.empty() ? nullptr : &_picture);
+	TextWindow window = screens.battleWindow();
+
+	switch (_state) {
+	case kAnnounceParty:
+		window.printCenteredLine(messages.get(kMsgAboutToBattle));
+		for (uint i = 0; i < _partyLines.size(); ++i)
+			window.printCenteredLine(_partyLines[i]);
+		break;
+
+	case kAnnounce:
+		window.printCenteredLine(messages.get(_battle->surprise() == WerdnaBattle::kWerdnaSurprises ?
+			kMsgWerdnaSurprises : kMsgAdventurersSurprise));
+		break;
+
+	case kOptions:
+		screens.drawBattleOptions(_G(party).member(0), _options, _menu);
+		break;
+
+	case kWhichEnemy:
+		window.PRINTSTR(messages.get(kMsgFightWhich));
+		break;
+
+	case kConfirm:
+		window.printCenteredLine(messages.get(kMsgPressToFight));
+		window.printCenteredLine(messages.get(kMsgTakeBackOrders));
+		break;
+
+	case kTelling:
+		if (_line < _lines.size()) {
+			// A line may be longer than the window: it goes on below
+			const Common::String &line = _lines[_line];
+			for (uint i = 0, row = 0; i < line.size(); i += window.width(), ++row)
+				window.PRINTSTR(0, row, line.substr(i, window.width()));
+		}
+		break;
+
+	case kOver:
+		for (uint i = 0; i < _ending.size(); ++i)
+			window.printCenteredLine(_ending[i]);
+		break;
+	}
+}
+
+void WerdnaBattleView::nextRound() {
+	if (_battle->outcome() != WerdnaBattle::kUndecided) {
+		finish();
+		return;
+	}
+
+	loadPicture();
+	askWerdna();
+}
+
+void WerdnaBattleView::askWerdna() {
+	_battle->startOrders();
+
+	// Asleep, or caught unawares: the round just runs
+	if (!_battle->werdnaMayAct()) {
+		playRound();
+		return;
+	}
+
+	// Spells cannot be cast when either side was surprised
+	_options = _G(messages).get(kMsgOptFight);
+	if (_battle->surprise() == WerdnaBattle::kNoSurprise)
+		_options += _G(messages).get(kMsgOptSpell);
+	_options += _G(messages).get(kMsgOptRest);
+
+	_state = kOptions;
+	redraw();
+}
+
+void WerdnaBattleView::confirm() {
+	_state = kConfirm;
+	redraw();
+}
+
+void WerdnaBattleView::playRound() {
+	_lines.clear();
+	_battle->runRound(_lines);
+	_line = 0;
+
+	// Even a round in which nothing is told takes a moment
+	_state = kTelling;
+	delayFrames(_lines.empty() ? 1 : lineFrames());
+	redraw();
+}
+
+uint WerdnaBattleView::lineFrames() const {
+	return MAX<uint>(1, kPauseFrames * _G(messageDelay) / 20);
+}
+
+void WerdnaBattleView::finish() {
+	// CINIT 27: Werdna's hit points and what is left of his monsters
+	_battle->writeBack();
+
+	if (_battle->outcome() != WerdnaBattle::kDefeat) {
+		close();
+		return;
+	}
+
+	const MessageFile &messages = _G(messages);
+	_ending.clear();
+	for (uint id = kMsgNightmares; id <= kMsgBeginAnew; ++id)
+		_ending.push_back(messages.get(id));
+	_state = kOver;
+	redraw();
+}
+
+void WerdnaBattleView::timeout() {
+	switch (_state) {
+	case kAnnounceParty:
+		announce();
+		break;
+
+	case kAnnounce:
+		nextRound();
+		break;
+
+	case kTelling:
+		if (++_line < _lines.size()) {
+			delayFrames(lineFrames());
+			redraw();
+		} else {
+			nextRound();
+		}
+		break;
+
+	default:
+		TownView::timeout();
+		break;
+	}
+}
+
+void WerdnaBattleView::choose(int result, uint16 ascii) {
+	switch (_state) {
+	case kOptions: {
+		const uint16 key = (ascii == kKeyReturn) ? 'F' : ascii;
+		switch (key) {
+		case 'F': {
+			const uint standing = _battle->standingAdventurers();
+			if (standing == 0)
+				return;
+			// With one adventurer there is nothing to ask
+			if (standing == 1) {
+				_battle->orderFight(0);
+				confirm();
+			} else {
+				_state = kWhichEnemy;
+				redraw();
+			}
+			return;
+		}
+
+		case 'P':
+			_battle->orderParry();
+			confirm();
+			return;
+
+		case 'R':
+			if (_battle->tryRun())
+				finish();
+			else
+				playRound();
+			return;
+
+		default:
+			// Spells and items are still to come
+			return;
+		}
+	}
+
+	case kWhichEnemy: {
+		const int number = ascii - '0';
+		if (number < 1 || number > (int)_battle->standingAdventurers())
+			return;
+		_battle->orderFight(number - 1);
+		confirm();
+		return;
+	}
+
+	case kConfirm:
+		if (ascii == kKeyReturn)
+			playRound();
+		else if (ascii == (byte)_G(messages).get(kMsgTakeBackKey)[0])
+			askWerdna();
+		return;
+
+	case kAnnounceParty:
+	case kAnnounce:
+	case kTelling:
+		// A key hurries the telling along
+		cancelDelay();
+		timeout();
+		return;
+
+	case kOver:
+		// Werdna is dead: the game begins anew
+		if (ascii == kKeyReturn)
+			g_events->replaceView("Title", true);
+		return;
+
+	default:
+		return;
+	}
+}
+
+} // End of namespace InMaze
+} // End of namespace Wizardry
