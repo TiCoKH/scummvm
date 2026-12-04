@@ -381,13 +381,12 @@ void TownScreens::drawTrainingBackground() {
 	openWindow(1, 1, 38, 22);
 }
 
-void TownScreens::drawTrainingMenu(Menu &menu) {
+void TownScreens::drawTrainingMenu(Menu &menu, const Common::String &options) {
 	const Common::String &title = _messages.get(kMsgTrainingGrounds);
 	TextWindow heading(_screen, TextWindow::centeredBounds(_screen.textWidth(title) - 1, 0, 3), true);
 	heading.clear();
 	heading.PRINTSTR(title);
 
-	const Common::String &options = _messages.get(kMsgTrainingMenu);
 	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(options), 8, 6), true);
 	window.clear();
 	menu.print(window, options);

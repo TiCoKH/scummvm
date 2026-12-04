@@ -63,6 +63,18 @@ const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	{
+		GAMEOPTION_DOS_TRAINING,
+		{
+			_s("Training grounds menu as on DOS"),
+			_s("The menu C)REATE/I)NSPECT/R)OSTER/L)EAVE of the IBM-PC release, "
+				"instead of typing the name of the character first"),
+			"dos_training",
+			true,
+			0,
+			0
+		}
+	},
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 

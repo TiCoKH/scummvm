@@ -19,6 +19,7 @@
  *
  */
 
+#include "common/config-manager.h"
 #include "wizardry/views/town/training.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/game/training.h"
@@ -48,6 +49,7 @@ enum {
 	kMsgEnterAgain = 330,
 	kMsgChooseRace = 331,
 	kMsgChooseAlignment = 332,
+	kMsgTrainingMenu = 334,
 	kMsgRosterFull = 335,
 	kMsgJapanesePassword = 317,
 	kMsgJapaneseRosterFull = 339,
@@ -113,10 +115,36 @@ bool TrainingView::isJapanese() const {
 	return hasJapaneseRules(g_engine->getProfile());
 }
 
+bool TrainingView::nameFirst() const {
+	return isJapanese() && !ConfMan.getBool("dos_training");
+}
+
+Common::String TrainingView::text(uint id) const {
+	const MessageFile &messages = _G(messages);
+
+	// Japanese Wizardry I has no texts of its own for the menu: these
+	// are those of the IBM-PC release
+	if (isJapanese()) {
+		switch (id) {
+		case kMsgTrainingMenu:
+			return "C)REATE A CHARACTER/I)NSPECT A CHARACTER/R)OSTER OF CHARACTERS/l)EAVE";
+		case kMsgRosterFull:
+			return messages.get(kMsgJapaneseRosterFull);
+		case kMsgNameInUse:
+			return "NAME ALREADY IN USE - PRESS ~";
+		case kMsgEnterName:
+			return "ENTER A NAME FOR YOUR CHARACTER:";
+		default:
+			break;
+		}
+	}
+	return messages.get(id);
+}
+
 void TrainingView::goHome() {
 	_input.clear();
 	_marks = 0;
-	_state = isJapanese() ? kJapaneseName : kMenu;
+	_state = nameFirst() ? kJapaneseName : kMenu;
 }
 
 void TrainingView::noticeDone() {
@@ -160,19 +188,19 @@ void TrainingView::drawTown(TownScreens &screens) {
 
 	switch (_state) {
 	case kMenu:
-		screens.drawTrainingMenu(_menu);
+		screens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
 		return;
 	case kRoster:
 		screens.drawRoster();
 		return;
 	case kRosterFull:
-		if (isJapanese()) {
+		if (nameFirst()) {
 			screens.drawTrainingName(_japaneseName);
 			screens.drawPopup(messages.get(kMsgJapaneseRosterFull), 12);
 			return;
 		}
-		screens.drawTrainingMenu(_menu);
-		screens.drawPopup(messages.get(kMsgRosterFull), 12);
+		screens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
+		screens.drawPopup(text(kMsgRosterFull), 12);
 		return;
 	case kJapaneseName:
 		screens.drawTrainingName(_input);
@@ -199,7 +227,7 @@ void TrainingView::drawTown(TownScreens &screens) {
 
 		switch (_state) {
 		case kEditChoose:
-			screens.drawTrainingMenu(_menu);
+			screens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
 			_menu = Menu();
 			screens.drawTavernAdd(_listed);
 			break;
@@ -267,10 +295,10 @@ void TrainingView::drawTown(TownScreens &screens) {
 	switch (_state) {
 	case kName:
 	case kNameInUse:
-		screens.drawTrainingPrompt(messages.get(kMsgEnterName));
+		screens.drawTrainingPrompt(text(kMsgEnterName));
 		screens.drawTrainingInput(_input);
 		if (_state == kNameInUse)
-			screens.drawPopup(messages.get(kMsgNameInUse), 14);
+			screens.drawPopup(text(kMsgNameInUse), 14);
 		break;
 
 	case kPassword:
