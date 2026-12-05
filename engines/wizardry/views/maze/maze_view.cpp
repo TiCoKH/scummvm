@@ -211,7 +211,6 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 	_state = kWalking;
 	_encounter = -1;
 	_adventurers = -1;
-	_encounterAfterSaid = -1;
 	_killedBySaid = false;
 	_grenadeAfterSaid = false;
 	_ghostSaid.clear();
@@ -263,6 +262,10 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 	}
 	if (_squareFirst && _state == kWalking)
 		delayFrames(1);
+
+	// CUTIL 43 armed the square again before RUNNER 60 starts again
+	if (state.scenario == 4 && WerdnaBattleView::takeRearm())
+		_patrols.armed[state.x][state.y] = true;
 
 	// RUNNER 60 starts again after camp or a fight, with a pass of its loop
 	if (_grenadeOnFocus) {
@@ -568,7 +571,7 @@ void MazeView::arrowDone() {
 	if (_arrowStep) {
 		_arrowStep = false;
 		afterStep();
-	} else if (_G(mazeState).scenario != 4 || (!werdnaGrenade(false) && !werdnaEncounter(false))) {
+	} else if (_G(mazeState).scenario != 4 || (!werdnaEncounter(false) && !werdnaGrenade())) {
 		redraw();
 	}
 }
@@ -597,7 +600,7 @@ void MazeView::afterStep() {
 
 	// A fight: the guardians of a room for certain, others now and then
 	if (_state == kWalking && state.scenario == 4) {
-		if (werdnaGrenade(true) || werdnaEncounter(true))
+		if (werdnaEncounter(true) || werdnaGrenade())
 			return;
 	} else if (_state == kWalking) {
 		_encounterKind = Maze::encounter(_G(mazeLevel), state, _G(roomFights), dice);
@@ -620,7 +623,7 @@ bool MazeView::werdnaEncounter(bool stepped) {
 		return false;
 
 	const Werdna::Encounter met = Werdna::meetAdventurers(_patrols, _G(mazeLevel), state, stepped,
-		_arrowFrom.x, _arrowFrom.y, _G(adventurerFates), _G(werdnaGame).noPatrols(), dice);
+		state.previousX, state.previousY, _G(adventurerFates), _G(werdnaGame).noPatrols(), dice);
 	if (met.first < 0)
 		return false;
 	_adventurers = met.first;
@@ -630,7 +633,7 @@ bool MazeView::werdnaEncounter(bool stepped) {
 	return true;
 }
 
-bool MazeView::werdnaGrenade(bool stepped) {
+bool MazeView::werdnaGrenade() {
 	const Werdna::Grenade grenade = Werdna::tickGrenade(_G(mazeState), _G(werdnaGame));
 	if (!grenade.message)
 		return false;
@@ -642,8 +645,6 @@ bool MazeView::werdnaGrenade(bool stepped) {
 		werdna.hp = 0;
 		werdna.status = kStatusDead;
 		_killedBySaid = true;
-	} else {
-		_encounterAfterSaid = stepped ? 1 : 0;
 	}
 	say(_G(messages).get(grenade.message));
 	return true;
@@ -701,9 +702,9 @@ void MazeView::werdnaHarm(uint index, uint type) {
 }
 
 void MazeView::commandDone() {
-	// Every pass of RUNNER 60's loop tests for adventurers and counts the fruit
+	// Every pass of RUNNER 60's loop tests for adventurers, then counts the fruit
 	_state = kWalking;
-	if (_G(mazeState).scenario == 4 && (werdnaGrenade(false) || werdnaEncounter(false)))
+	if (_G(mazeState).scenario == 4 && (werdnaEncounter(false) || werdnaGrenade()))
 		return;
 	redraw();
 }
@@ -810,14 +811,6 @@ void MazeView::timeout() {
 	if (_grenadeAfterSaid) {
 		_grenadeAfterSaid = false;
 		commandDone();
-		return;
-	}
-	if (_encounterAfterSaid >= 0) {
-		const bool stepped = _encounterAfterSaid == 1;
-		_encounterAfterSaid = -1;
-		_state = kWalking;
-		if (!werdnaEncounter(stepped))
-			redraw();
 		return;
 	}
 
@@ -1628,6 +1621,10 @@ void MazeView::transfer(uint index) {
 	const MazeLevel &level = _G(mazeLevel);
 	const int target = level.aux(0, index);
 
+	// RUNNER 65
+	state.previousX = state.x;
+	state.previousY = state.y;
+	state.previousLevel = state.level;
 	state.x = level.aux(2, index);
 	state.y = level.aux(1, index);
 
@@ -2104,6 +2101,10 @@ void MazeView::choose(int result, uint16 ascii) {
 			_grenadeAfterSaid = state.scenario == 4;
 			return;
 		}
+		// RUNNER 79
+		state.previousX = from.x;
+		state.previousY = from.y;
+		state.previousLevel = from.level;
 		g_engine->speakerCue(WizardryEngine::kCueStep);
 		showArrow(from, kArrowForward, true);
 		return;

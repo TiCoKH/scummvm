@@ -69,6 +69,7 @@ bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 
 	view->_kind = kind;
 	view->_wandering = wandering;
+	view->_rearm = false;
 	delete view->_battle;
 	view->_battle = new WerdnaBattle(_G(party), _G(monsters), _G(items), _G(messages), _G(mazeState),
 		view->_dice);
@@ -99,6 +100,14 @@ bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 		view->redraw();
 	}
 	return true;
+}
+
+bool WerdnaBattleView::takeRearm() {
+	WerdnaBattleView *view = static_cast<WerdnaBattleView *>(g_events->findView("WerdnaBattle"));
+	const bool rearm = view && view->_rearm;
+	if (view)
+		view->_rearm = false;
+	return rearm;
 }
 
 void WerdnaBattleView::loadPictures() {
@@ -333,6 +342,8 @@ void WerdnaBattleView::finish() {
 		_G(adventurerFates).record(_battle->adventurer(i).number, _battle->adventurerFighter(i).status,
 			_kind == Werdna::kPartyForgotten);
 	}
+
+	_rearm = _battle->outcome() == WerdnaBattle::kRanAway && _kind == Werdna::kPartyForgotten;
 
 	if (_battle->heraldCalls()) {
 		showLines(kHerald, kMsgHerald, 2, kPauseFrames * 3);

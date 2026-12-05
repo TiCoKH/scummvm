@@ -96,7 +96,6 @@ private:
 	int _adventurerKind = Werdna::kPartyFixed;   ///< its PartyKind
 	bool _adventurersWander = false;             ///< global 20: met by a patrol
 	Werdna::Patrols _patrols;   ///< Wizardry IV: where adventurers lie in wait on the level
-	int _encounterAfterSaid = -1;   ///< Wizardry IV: after the fruit's count, the test for adventurers (1 stepped)
 	bool _killedBySaid = false;     ///< Wizardry IV: the fruit went off under Werdna
 	bool _grenadeAfterSaid = false; ///< Wizardry IV: the message ends a command: a pass of RUNNER 60
 	int _fallAfterSaid = 0;         ///< Wizardry IV: the level a pit drops Werdna to, after its message
@@ -208,10 +207,11 @@ private:
 	bool werdnaEncounter(bool stepped);
 
 	/**
-	 * RUNNER 77 after a command: the jeweled fruit's count. When there is
-	 * one to show, the test for adventurers follows it.
+	 * RUNNER 77 after a command, once the test for adventurers brought
+	 * nobody: the jeweled fruit's count
+	 * @returns true if there is one to show
 	 */
-	bool werdnaGrenade(bool stepped);
+	bool werdnaGrenade();
 
 	/** RUNNER 62: a pit (type 2) or a damage square (type 7) in Wizardry IV */
 	void werdnaHarm(uint index, uint type);

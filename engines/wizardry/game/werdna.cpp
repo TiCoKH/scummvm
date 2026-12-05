@@ -178,6 +178,9 @@ MazeState Werdna::startPosition() {
 	state.x = kStartX;
 	state.y = kStartY;
 	state.facing = kWest;
+	state.previousX = kStartX;
+	state.previousY = kStartY;
+	state.previousLevel = kStartLevel;
 	return state;
 }
 
@@ -448,12 +451,23 @@ bool Werdna::encounterChance(const Patrols &patrols, const MazeLevel &level,
 
 void Werdna::Fates::reset(int level) {
 	memset(_status, kStatusOk, sizeof(_status));
-	if (level == 1 || level >= 12)
+	memset(_slain, 0, sizeof(_slain));
+	if (level == 1 || level >= 12) {
 		_status[0] = kStatusDead;
+		_slain[0] = true;
+	}
+}
+
+bool Werdna::Fates::isSlain(int record) const {
+	return record >= 0 && record < kRecordCount && _slain[record];
 }
 
 int Werdna::Fates::status(int record) const {
 	return (record >= 0 && record < kRecordCount) ? _status[record] : kStatusOk;
+}
+
+int Werdna::Fates::partyStatus(int record, bool first) const {
+	return (first || isSlain(record)) ? status(record) : kStatusOk;
 }
 
 void Werdna::Fates::record(int record, int status, bool forget) {
@@ -463,11 +477,12 @@ void Werdna::Fates::record(int record, int status, bool forget) {
 	if (forget || status < kStatusDead || status == kStatusLost)
 		status = kStatusOk;
 	_status[record] = status;
+	_slain[record] = status >= kStatusDead;
 }
 
 void Werdna::Fates::revive(int record) {
 	if (record >= 0 && record < kRecordCount)
-		_status[record] = kStatusOk;
+		_slain[record] = false;
 }
 
 Werdna::Encounter Werdna::meetAdventurers(Patrols &patrols, const MazeLevel &level,
@@ -793,8 +808,19 @@ int Werdna::malor(MazeState &state, int east, int north, int up, bool wallBlown,
 	if (!open)
 		return kMalorBounces;
 
+	// CAMP 20: the square before is the old one up to the top level,
+	// else the new one as it was before level 1 put it at 0/0
 	int x = state.x + east;
 	int y = state.y + north;
+	if (to == kTopLevel) {
+		state.previousX = state.x;
+		state.previousY = state.y;
+		state.previousLevel = state.level;
+	} else {
+		state.previousX = x;
+		state.previousY = y;
+		state.previousLevel = to;
+	}
 	if (to == 1)
 		x = y = 0;
 	state.x = x;

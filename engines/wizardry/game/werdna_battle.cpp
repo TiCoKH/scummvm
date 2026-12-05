@@ -201,7 +201,7 @@ Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::adventurerParty(const Scen
 		a.picture = READ_LE_INT16(record + kWordPicture * 2);
 		a.next = READ_LE_INT16(record + kWordNext * 2);
 		a.number = id;
-		a.c.status = fates.status(id);
+		a.c.status = fates.partyStatus(id, party.empty());
 		party.push_back(a);
 		ids.push_back(id);
 		id = a.next;

@@ -141,15 +141,26 @@ public:
 		/** UTILITIE 8: all alive; Werdna's own record dead on levels 1 and from 12 */
 		void reset(int level);
 
-		bool isSlain(int record) const { return status(record) >= kStatusDead; }
+		/** Global 2171 */
+		bool isSlain(int record) const;
+		/** Global 2068: dead, ashes or lost, else OK */
 		int status(int record) const;
+
+		/**
+		 * CINIT 37: the status a member of a fixed party comes with; the
+		 * first keeps his whatever 2171 says
+		 */
+		int partyStatus(int record, bool first) const;
 
 		/** CINIT 27: the status after a fight; nothing kept when forget is set */
 		void record(int record, int status, bool forget);
+
+		/** RUNNER 72: the guards' leader may be met again, his status kept */
 		void revive(int record);
 
 	private:
 		int8 _status[kRecordCount];
+		bool _slain[kRecordCount];
 	};
 
 	/** Global 31: the kind of party met */

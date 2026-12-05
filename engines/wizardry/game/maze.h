@@ -199,6 +199,9 @@ struct MazeState {
 	bool randomPosition = false;   ///< after a teleporter: put down on a plain square
 	bool alarm = false;            ///< an alarm rang: a fight follows at once
 
+	/** Wizardry IV, globals 42, 41, 40: the square the party came from */
+	int16 previousX = 0, previousY = 0, previousLevel = 1;
+
 	/**
 	 * The deepest level, where the last fight of the scenario is: no
 	 * friendly monsters there, and MALOR cannot go to it. It is the
