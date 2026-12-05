@@ -81,6 +81,8 @@ private:
 		kArrowFrames = 3,   ///< how long the arrow shows, unless a key comes first
 		/** RUNNER 52: the ghost moves after 90 timer ticks without a key */
 		kGhostIdleFrames = FRAME_RATE * 90 * 10 / 182,
+		/** SPECIALS 9: PRESS shows and hides every 20 timer ticks */
+		kPressBlinkFrames = FRAME_RATE * 20 * 10 / 182,
 		// UTILITIE 4 as long as on the PC-98: 0.37 and 0.2 seconds
 		kPatrolFrames = FRAME_RATE * 37 / 100,
 		kGuardianFrames = FRAME_RATE * 20 / 100,   // not measured
@@ -133,6 +135,8 @@ private:
 	Common::String _ghostSaid;   ///< his call, shown until a key
 	bool _ghostAfterKey = false; ///< he moves once the command is done
 	uint _idleFrames = 0;
+	uint _pressFrames = 0;
+	bool _pressHidden = false;
 	bool _caughtWindow = false;  ///< his call shown, then how he kills
 	bool _squareFirst = false;   ///< Wizardry IV: the special of the square acts on arrival
 
@@ -143,7 +147,10 @@ private:
 		kNextAltar,
 		kNextLeave,
 		kNextDies,
-		kNextWade
+		kNextWade,
+		kNextFight,   ///< adventurer _storyFighter
+		kNextBack,    ///< SPECIALS 24, without a text
+		kNextFeePaid  ///< SPECIALS 90: to square _fee.destination's aux
 	};
 	enum {
 		kQueueObtained = -1   ///< in _werdnaTexts: "YOU HAVE OBTAINED ^." for _werdnaItem
@@ -161,8 +168,15 @@ private:
 	void startEvent(uint index);
 	void startWerdnaEvent(uint index);
 	int _werdnaPool = 0;   ///< the kind of pool waded into, aux 0
+	bool _pressAtBottom = false;  ///< SPECIALS 9 with local 7: PRESS at row 22
+	int _storyFighter = -1;       ///< SPECIALS 22: who fights after the story
+	/** SPECIALS 22: pictures and a text (kind 12 or 13), then perhaps a fight */
+	void werdnaStory(int kind, int aux0, int text);
 	/** SPECIALS 24: back to the square before, then text @p text unless -1 */
 	void werdnaGoBack(int text);
+	void werdnaRiddle(int answers, int text);
+	void werdnaAnswer();
+	void werdnaFee(uint16 ascii);
 	void startWerdnaEncounter(uint index);
 	/** RUNNER 70, 72: insect fumes on level 6 keep adventurers away */
 	bool fumesKeepAway();
