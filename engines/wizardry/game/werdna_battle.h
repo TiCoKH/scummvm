@@ -30,6 +30,7 @@
 #include "wizardry/game/party.h"
 #include "wizardry/game/random.h"
 #include "wizardry/game/spells.h"
+#include "wizardry/game/werdna.h"
 #include "wizardry/resources/messages.h"
 #include "wizardry/resources/scenario_file.h"
 
@@ -249,9 +250,18 @@ public:
 
 	/**
 	 * The party of adventurers starting with a character: each record names
-	 * the next one (word 62), six at most, until one comes again (CINIT 37)
+	 * the next one (word 62), six at most, until one comes again (CINIT 37).
+	 * Those slain on this visit to the level come dead.
 	 */
-	static Common::Array<Adventurer> adventurerParty(const ScenarioFile &scenario, int first);
+	static Common::Array<Adventurer> adventurerParty(const ScenarioFile &scenario, int first,
+		const Werdna::Fates &fates);
+
+	/**
+	 * CINIT 38 and 39: a party of characters drawn one by one from a table
+	 * of the level, the first given, leaving out the slain and the unset
+	 */
+	static Common::Array<Adventurer> randomParty(const ScenarioFile &scenario, const MazeLevel &level,
+		int kind, int first, const Werdna::Fates &fates, Dice &dice);
 
 	/** Sets up the fight (CINIT 30, 31, 35) */
 	void begin(const Common::Array<Adventurer> &adventurers);

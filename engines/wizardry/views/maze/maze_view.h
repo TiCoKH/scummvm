@@ -61,13 +61,20 @@ private:
 		kInspectWho,  ///< which of them
 		kDelay,       ///< typing the delay of the lines of a fight
 		kArrow,       ///< the arrow of a move over the view before it, for a moment
-		kCaught       ///< Wizardry IV: the ghost of Trebor has Werdna
+		kCaught,      ///< Wizardry IV: the ghost of Trebor has Werdna
+		kGuardians,   ///< Wizardry IV: SUMMONING THE GUARDIANS, as a level loads
+		kPatrols,     ///< then LAYING OUT PATROL AREAS!
+		kTraps        ///< then SETTING UP THE TRAPS!
 	};
 
 	enum {
 		kArrowFrames = 3,   ///< how long the arrow shows, unless a key comes first
 		/** RUNNER 52: the ghost moves after 90 timer ticks without a key */
-		kGhostIdleFrames = FRAME_RATE * 90 * 10 / 182
+		kGhostIdleFrames = FRAME_RATE * 90 * 10 / 182,
+		// UTILITIE 4 as long as on the PC-98: 0.37 and 0.2 seconds
+		kPatrolFrames = FRAME_RATE * 37 / 100,
+		kGuardianFrames = FRAME_RATE * 20 / 100,   // not measured
+		kTrapFrames = FRAME_RATE * 20 / 100
 	};
 
 	State _state = kWalking;
@@ -78,7 +85,8 @@ private:
 	int _encounter = -1;        ///< monster of a fight about to start
 	int _encounterKind = 0;     ///< its EncounterKind
 	int _adventurers = -1;      ///< Wizardry IV: first character of a party about to fight
-	Common::Array<uint> _guardsMet;   ///< Wizardry IV: guard specials of this level met
+	int _adventurerKind = Werdna::kPartyFixed;   ///< its PartyKind
+	Werdna::Patrols _patrols;   ///< Wizardry IV: where adventurers lie in wait on the level
 	int _loadedLevel = -1;      ///< level whose rooms are being kept track of
 	bool _campFirst = false;    ///< camp opens as soon as the party is in
 	Specials::Event _event;
@@ -110,6 +118,7 @@ private:
 	bool _ghostAfterKey = false; ///< he moves once the command is done
 	uint _idleFrames = 0;
 	bool _caughtWindow = false;  ///< his call shown, then how he kills
+	bool _squareFirst = false;   ///< Wizardry IV: the special of the square acts on arrival
 
 	void startEvent(uint index);
 	void startWerdnaEvent(uint index);
@@ -140,6 +149,11 @@ private:
 	void showArrow(const MazeState &from, uint16 glyph, bool step);
 	void arrowDone();
 	void afterStep();
+	/**
+	 * Wizardry IV: adventurers may come after a command
+	 * @returns true if they do
+	 */
+	bool werdnaEncounter(bool stepped);
 	void moveGhost();
 
 protected:
@@ -164,6 +178,15 @@ public:
 	 *               party; not after MALOR
 	 */
 	static void enter(const MazeState *start = nullptr, bool inCamp = false);
+
+	/**
+	 * Wizardry IV: Werdna back in the maze as saved, with the windows of
+	 * O)FF and S)TATUS. The special of his square acts at once (RUNNER 85).
+	 */
+	static void enterWerdna(const MazeState &place, bool windows, bool party);
+
+	bool windowsShown() const { return _windows; }
+	bool partyShown() const { return _partyShown; }
 };
 
 } // End of namespace InMaze

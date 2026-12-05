@@ -1408,6 +1408,16 @@ void TownScreens::drawWerdnaCaught() {
 		window.PRINTSTR(0, i, _messages.get(kMsgGhost + i));
 }
 
+void TownScreens::drawWerdnaLoading(uint message, int row) {
+	_screen.clear();
+	openWindow(1, 1, 38, 22);
+
+	const Common::String &text = _messages.get(message);
+	const int width = _screen.textWidth(text) + 4;
+	TextWindow window = openWindow((40 - width) / 2, row, width, 3);
+	window.printCentered(0, text);
+}
+
 void TownScreens::drawWerdnaEntering() {
 	enum {
 		kMsgEntering = 500

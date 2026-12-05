@@ -45,8 +45,8 @@ enum {
 	// The ghost shows for four pauses of 40 timer ticks
 	kGhostFrames = FRAME_RATE * 4 * 40 / 18,
 
-	// ENTERING shows while the level loads; a second here
-	kEnteringFrames = FRAME_RATE,
+	// ENTERING shows while the level loads: 2.4 seconds on the PC-98
+	kEnteringFrames = FRAME_RATE * 24 / 10,
 
 	kKeyReturn = 13,
 	kKeyEscape = 27,
@@ -162,6 +162,8 @@ void WerdnaStart::save(int slot) {
 		game.setWerdna(party.member(0));
 	game.setPlace(_G(mazeState));
 	game.setGroups(party.summoned());
+	const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(g_events->findView("Maze"));
+	game.setWindows(maze->windowsShown(), maze->partyShown());
 
 	WerdnaSaveFile file;
 	file.open();
@@ -188,8 +190,7 @@ void WerdnaStart::enterMaze() {
 	_G(mazeLevels).clear();
 	_G(explored).clear();
 	_G(werdnaGame) = _game;
-	const MazeState start = _game.place();
-	InMaze::MazeView::enter(&start);
+	InMaze::MazeView::enterWerdna(_game.place(), _game.windowsShown(), _game.partyShown());
 }
 
 void WerdnaStart::drawTiles(TextWindow &window) {
@@ -272,8 +273,9 @@ bool WerdnaStart::msgKeypress(const KeypressMessage &msg) {
 		} else if (ascii == kKeyReturn) {
 			showMenu();
 		} else if (ascii == kKeyEscape) {
-			const MazeState place = _G(mazeState);
-			InMaze::MazeView::enter(&place);
+			// 19 = 5: RUNNER starts again, as it was left
+			const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(g_events->findView("Maze"));
+			InMaze::MazeView::enterWerdna(_G(mazeState), maze->windowsShown(), maze->partyShown());
 		}
 		break;
 

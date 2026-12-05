@@ -60,6 +60,7 @@ private:
 
 	EngineDice _dice;
 	WerdnaBattle *_battle = nullptr;
+	int _kind = Werdna::kPartyFixed;   ///< global 31
 	Common::Array<TileImage> _pictures;
 	State _state = kAnnounce;
 	Common::Array<Common::String> _partyLines;
@@ -106,9 +107,11 @@ public:
 	/**
 	 * Starts a fight against a party of adventurers over the current view
 	 * @param firstAdventurer  The character record of the first of them
+	 * @param kind  A Werdna::PartyKind: below kPartyFixed the others
+	 *              are drawn from the tables of the level
 	 * @returns false if there is nobody to fight
 	 */
-	static bool start(int firstAdventurer);
+	static bool start(int firstAdventurer, int kind = Werdna::kPartyFixed);
 };
 
 } // End of namespace InMaze
