@@ -162,6 +162,7 @@ void WerdnaStart::save(int slot) {
 		game.setWerdna(party.member(0));
 	game.setPlace(_G(mazeState));
 	game.setGroups(party.summoned());
+	game.setLevelState(InMaze::WerdnaMazeView::levelState());
 	const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(g_events->findView("Werdna.Maze"));
 	game.setWindows(maze->windowsShown(), maze->partyShown());
 

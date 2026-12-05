@@ -77,6 +77,10 @@ public:
 	 */
 	void synchronize(Common::Serializer &s);
 
+	/** The record bytes, in the scenario file's layout */
+	const byte *data() const { return _data; }
+	void setData(const byte *src) { memcpy(_data, src, kRecordSize); }
+
 	/**
 	 * The wall of a square on one side, as a Wall value
 	 */

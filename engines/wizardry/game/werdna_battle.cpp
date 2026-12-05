@@ -165,8 +165,9 @@ enum Boon {
 } // End of anonymous namespace
 
 WerdnaBattle::WerdnaBattle(Party &party, const MonsterList &monsters, const ItemList &items,
-		const MessageFile &messages, MazeState &maze, Dice &dice) :
-		_party(party), _monsters(monsters), _items(items), _messages(messages), _maze(maze), _dice(dice) {
+		const MessageFile &messages, MazeState &maze, const WerdnaSaveGame &game, Dice &dice) :
+		_party(party), _monsters(monsters), _items(items), _messages(messages), _maze(maze),
+		_game(game), _dice(dice) {
 	for (int g = 0; g < kGroupCount; ++g) {
 		Group &group = _groups[g];
 		group.identified = true;
@@ -376,7 +377,9 @@ void WerdnaBattle::loadMonsterGroups() {
 		Group &group = _groups[g];
 		group.monsterId = summoned[g - 1].monster;
 		group.enemy = _monsters[group.monsterId];
-		group.identified = true;
+		// CINIT 31/32 leave word 0 as it was; the adventurers learn the
+		// names round by round (CUTIL 50)
+		group.identified = false;
 		group.aliveCount = group.startCount = MIN<int>(summoned[g - 1].count, kMaxInGroup);
 		for (int i = 0; i < group.aliveCount; ++i) {
 			Fighter &f = group.members[i];
@@ -1020,9 +1023,22 @@ void WerdnaBattle::prepareRound() {
 	if (werdnaFighter().silenced > 0)
 		--werdnaFighter().silenced;
 
+	identifyGroups();
 	mirrorWerdna();
 	sortAdventurers();
 	decide();
+}
+
+void WerdnaBattle::identifyGroups() {
+	// CUTIL 50: each adventurer not lost may tell one of groups 1 to 4,
+	// rand % 99 < IQ + piety + level
+	for (uint i = 0; i < _adventurers.size(); ++i) {
+		if (_groups[0].members[i].status == kStatusLost)
+			continue;
+		const Character &c = _adventurers[i].c;
+		if ((int)_dice.roll(99) < c.attributes[kIQ] + c.attributes[kPiety] + c.level)
+			_groups[1 + _dice.roll(4)].identified = true;
+	}
 }
 
 void WerdnaBattle::runRound(Common::Array<Common::String> &lines) {
@@ -1195,9 +1211,13 @@ void WerdnaBattle::adventurerAttacks(int index) {
 		damage *= 2;
 	if (!atWerdna && ((c.doubleDamageVs >> g.enemy.monsterClass) & 1))
 		damage *= 2;
+	// Global 70, from Werdna's items, cuts the blows at him by that much
+	// in a hundred; what comes to nothing reads as a miss
+	if (atWerdna)
+		damage = damage * (100 - _game.global(70)) / 100;
 
 	const Common::String verb = _messages.get(kMsgPartyVerbs + _dice.roll(5));
-	const uint message = !hits ? kMsgMisses : (hits == 1 ? kMsgHitsOnce : kMsgHitsTimes);
+	const uint message = !damage ? kMsgMisses : (hits == 1 ? kMsgHitsOnce : kMsgHitsTimes);
 	const Common::String victimName = monsterName(gi);
 	say(format(message, c.name, verb, victimName, hits, damage));
 
@@ -1871,13 +1891,21 @@ void WerdnaBattle::spellDamage(int group, int index, int damage) {
 	if (!validTarget(group, index) || spellMisses(group, index))
 		return;
 
+	// Werdna's items: global 69 cuts what hits him by that much in a
+	// hundred, 2036[19] adds to what he casts
+	damage = MAX(damage, 0);
+	if (group == 0 && index == kWerdnaPlace && _game.global(69) > 0)
+		damage = damage * (100 - _game.global(69)) / 100;
+	if (_casterGroup == 0 && _casterIndex == kWerdnaPlace && _game.flag(19) != 0)
+		damage = damage * (100 + _game.flag(19)) / 100;
+
 	Fighter &f = _groups[group].members[index];
-	f.hp -= MAX(damage, 0);
+	f.hp -= damage;
 	if (f.hp <= 0) {
 		spellKill(group, index);
 		say(about(kMsgSpellKilled, kMsgYouAreKilled, group, index));
 	} else {
-		say(about(kMsgTakesDamage, kMsgYouTake, group, index, Common::String(), MAX(damage, 0)));
+		say(about(kMsgTakesDamage, kMsgYouTake, group, index, Common::String(), damage));
 	}
 }
 

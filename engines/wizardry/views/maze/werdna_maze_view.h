@@ -220,6 +220,12 @@ public:
 	 * S)TATUS. The special of his square acts at once (RUNNER 85).
 	 */
 	static void enterWerdna(const MazeState &place, bool windows, bool party);
+
+	/**
+	 * SHOPS 7: saving on level 5, that level's record as play left it
+	 * (CXP 1,4: 1024 bytes); elsewhere empty
+	 */
+	static Common::Array<byte> levelState();
 };
 
 } // End of namespace InMaze
