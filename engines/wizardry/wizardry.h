@@ -51,6 +51,7 @@ private:
 	Globals _globals;
 	const Profile *_profile = nullptr;
 	Audio::PCSpeaker *_speaker = nullptr;
+	int64 _keyExperience = 0;   ///< Wizardry IV: the experience keys took
 
 protected:
 	// Engine APIs
@@ -62,6 +63,13 @@ protected:
 	bool shouldQuit() const override {
 		return Engine::shouldQuit();
 	}
+
+	/**
+	 * Wizardry IV: WIZARDRY 12, the key reader, takes a point of
+	 * Werdna's experience for every key it reads while he has any,
+	 * unless the "key_experience" option is off
+	 */
+	bool msgKeypress(const KeypressMessage &msg) override;
 
 public:
 	WizardryEngine(OSystem *syst, const WizardryGameDescription *gameDesc);
@@ -122,6 +130,10 @@ public:
 		return getGameType() == kWizardry4 &&
 			(getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98);
 	}
+
+	/** Wizardry IV: the experience keys took since the game started */
+	int64 keyExperience() const { return _keyExperience; }
+	void clearKeyExperience() { _keyExperience = 0; }
 
 	/**
 	 * False for Wizardry II and III, whose characters all come from another

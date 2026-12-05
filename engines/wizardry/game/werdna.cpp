@@ -190,11 +190,6 @@ bool Werdna::linesOf24() {
 }
 
 Werdna::Pentagram Werdna::pentagram(int kind, uint monsterCount) {
-	// From 275 a fight may come first, with the character group in aux 0;
-	// without battles yet, always the way without it
-	if (kind >= 275)
-		kind -= 75;
-
 	Pentagram p;
 	p.strong = kind >= 250;
 	p.empty = !p.strong && kind >= 225;

@@ -75,6 +75,19 @@ const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	{
+		GAMEOPTION_KEY_EXPERIENCE,
+		{
+			_s("Keys cost experience"),
+			_s("As in the original, every key pressed takes one point of Werdna's "
+				"experience, to keep him from being built up by endless fighting. "
+				"Turn it off for an easier game."),
+			"key_experience",
+			true,
+			0,
+			0
+		}
+	},
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 
