@@ -211,6 +211,38 @@ public:
 	 */
 	static void itemDropped(int id, const MazeState &state, WerdnaSaveGame &game);
 
+	/** RUNNER 77: what the jeweled fruit did after a command */
+	struct Grenade {
+		int message = 0;            ///< the count, 384 down to 380, or 0
+		bool wallBlown = false;     ///< the wall on level 2 is open now
+		bool werdnaKilled = false;  ///< he stood where it lay
+	};
+
+	/**
+	 * RUNNER 77: once dropped live, the fruit counts down a command at a
+	 * time, wherever Werdna is, and goes off at the fifth
+	 */
+	static Grenade tickGrenade(const MazeState &state, WerdnaSaveGame &game);
+
+	/** RUNNER 77 and 1: the wall between 15/15 and 15/16 of level 2 is gone */
+	static void blowWall(MazeLevel &level);
+
+	enum MalorOutcome {
+		kMalorLands,     ///< Werdna is where the steps took him
+		kMalorBounces,   ///< 206: back where he was
+		kMalorRock,      ///< 200: he dies
+		kMalorOblivion   ///< below level 12: CAMP 24 asks first
+	};
+
+	/**
+	 * CAMP 20: MALOR in Werdna's camp. Levels 13 and 14 count as 0 and -1.
+	 * Only some routes are open, more once the wall on level 2 is blown
+	 * (global 2059); between 11 and 12 only by the stairs' squares.
+	 * @param levelCount  Global 1148[1], the maze records of the scenario
+	 */
+	static int malor(MazeState &state, int east, int north, int up, bool wallBlown,
+		int levelCount);
+
 	enum UseKind {
 		kUseSpell,     ///< the item's spell is cast
 		kUseMessage,   ///< only a message

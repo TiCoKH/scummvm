@@ -51,6 +51,7 @@ enum {
 	kWordG30 = 147,
 	kWordG69 = 148,
 	kWordG70 = 149,
+	kWordWallBlown = 150,      // 2059
 	kWordItemFound = 153,      // 2012[1-5] at 154-158
 	kWordBox = 164,            // 2017[1-19] at 165-183: the black box
 	kWordGhostGone = 189,      // 2036[5]: RUNNER 51 lets Werdna be
@@ -158,6 +159,14 @@ void WerdnaSaveGame::setWindows(bool windows, bool party) {
 
 bool WerdnaSaveGame::ghostGone() const {
 	return word(kWordGhostGone) != 0;
+}
+
+bool WerdnaSaveGame::wallBlown() const {
+	return word(kWordWallBlown) == 1;
+}
+
+void WerdnaSaveGame::setWallBlown() {
+	setWord(kWordWallBlown, 1);
 }
 
 bool WerdnaSaveGame::noPatrols() const {
@@ -340,6 +349,13 @@ bool WerdnaSaveFile::move(int from, int to) {
 	const uint size = WerdnaSaveGame::kBlockSize;
 	memmove(_data.data() + (to - 1) * size, _data.data() + (from - 1) * size, size);
 	memmove(_data.data() + (6 + 2 * to) * size, _data.data() + (6 + 2 * from) * size, 2 * size);
+	return flush();
+}
+
+bool WerdnaSaveFile::wipeGames() {
+	if (_data.empty())
+		return false;
+	memset(_data.data(), 0, kSlots * WerdnaSaveGame::kBlockSize);
 	return flush();
 }
 

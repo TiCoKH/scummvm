@@ -713,6 +713,56 @@ void TownScreens::drawSheetNotice(const Common::String &text) {
 	window.printCenteredLine("* " + text + " *");
 }
 
+void TownScreens::drawBlackBox(const Character &werdna, const WerdnaSaveGame &game) {
+	enum {
+		kMsgPutIn = 280,
+		kMsgTakeOut = 283,
+		kMsgClose = 286,
+		kHelpRow = 9,
+		kPlacesColumn = 19
+	};
+	const Common::String blank(' ', 16);
+
+	TextWindow window = openWindow(0, 4, 40, 21);
+	for (int slot = 0; slot < Werdna::kBoxSlots; ++slot) {
+		const ItemSlot &s = werdna.items[slot];
+		window.MVCURSOR(0, slot);
+		window.PRINTSTR(Common::String::format("%d)", slot + 1));
+		if (s.id == 0) {
+			window.PRINTSTR(blank);
+			continue;
+		}
+		window.PRINTSTR(s.cursed ? "-" : (s.equipped ? "*" : " "));
+		window.PRINTSTR(_messages.get(ItemList::nameMessage(s.id, true)));
+	}
+
+	static const uint HELP[][2] = {
+		{ kMsgPutIn, kMsgPutIn + 2 }, { kMsgTakeOut, kMsgTakeOut + 2 }, { kMsgClose, kMsgClose + 1 }
+	};
+	window.MVCURSOR(0, kHelpRow);
+	for (uint i = 0; i < ARRAYSIZE(HELP); ++i) {
+		for (uint msg = HELP[i][0]; msg <= HELP[i][1]; ++msg) {
+			window.PRINTSTR(_messages.get(msg));
+			window.newLine();
+		}
+	}
+
+	for (uint place = 1; place <= WerdnaSaveGame::kBoxPlaces; ++place) {
+		window.MVCURSOR(kPlacesColumn, place - 1);
+		window.PRINTSTR(Common::String::format("%c) ", 'A' + place - 1));
+		const int id = game.boxItem(place);
+		window.PRINTSTR(id == 0 ? blank : _messages.get(ItemList::nameMessage(id, true)));
+	}
+}
+
+void TownScreens::drawTextPages(uint firstMessage, int y, int height) {
+	TextWindow window = openWindow(0, y, 40, height);
+	for (uint msg = firstMessage; _messages.contains(msg); ++msg) {
+		window.PRINTSTR(_messages.get(msg));
+		window.newLine();
+	}
+}
+
 void TownScreens::drawMaze(const MazeLevel &level, const MazeState &state, bool windows, bool party,
 		uint16 arrow) {
 	_screen.clear();

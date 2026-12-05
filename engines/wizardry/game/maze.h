@@ -79,6 +79,7 @@ public:
 	 * The wall of a square on one side, as a Wall value
 	 */
 	uint wall(int x, int y, int side) const;
+	void setWall(int x, int y, int side, uint value);
 
 	/** True for a square of a room with guardians */
 	bool isFightSquare(int x, int y) const;

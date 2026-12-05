@@ -193,6 +193,18 @@ public:
 	 */
 	void drawSheetNotice(const Common::String &text);
 
+	/**
+	 * Wizardry IV, CAMP 61: Werdna's eight item places at the left, the
+	 * nineteen of the black box at the right, and how to use it
+	 */
+	void drawBlackBox(const Character &werdna, const WerdnaSaveGame &game);
+
+	/**
+	 * Wizardry IV, CAMP 60 and 25: the lines of a text from its first to
+	 * the first missing message, in a window across the screen
+	 */
+	void drawTextPages(uint firstMessage, int y = 3, int height = 20);
+
 	// ---- the maze
 
 	/**
