@@ -379,6 +379,8 @@ void WerdnaMazeView::startWerdnaEvent(uint index) {
 		werdnaContinue();
 	} else if (isPentagram(kind)) {
 		_event.kind = kind;
+		_pentagramGroup = level.aux(0, index);
+		_pentagramChance = level.aux(1, index);
 		showEventText(kTextPentagram);
 	} else if (kind == kWerdnaVoidDoor) {
 		_event.text = text;
@@ -596,8 +598,33 @@ bool WerdnaMazeView::fumesKeepAway() {
 }
 
 void WerdnaMazeView::startSummon() {
-	Werdna::restore(_G(party).member(0), _G(mazeState).level);
-	_pentagram = Werdna::pentagram(_event.kind, _G(monsters).size());
+	enum {
+		kFightFrom = 275,
+		kForgottenRoll = 57
+	};
+
+	// SPECIALS 27: on levels 2-4 one time in a hundred the forgotten party
+	// comes instead
+	EngineDice dice;
+	const int level = _G(mazeState).level;
+	if (level >= 2 && level <= 4 && (int)dice.roll(100) == kForgottenRoll) {
+		sceneFight(kForgottenFighter);
+		return;
+	}
+
+	// From 275 aux 1 in 100 a fight with aux 0 after the summoning, the
+	// kind kept; otherwise 75 less
+	int kind = _event.kind;
+	_pentagramFighter = -1;
+	if (kind >= kFightFrom) {
+		if ((int)dice.roll(100) < _pentagramChance)
+			_pentagramFighter = _pentagramGroup;
+		else
+			kind -= 75;
+	}
+
+	Werdna::restore(_G(party).member(0), level);
+	_pentagram = Werdna::pentagram(kind, _G(monsters).size());
 	_summonPage = 0;
 	_summonChosen.clear();
 	_state = kEventSummon;
@@ -635,6 +662,14 @@ void WerdnaMazeView::chooseSummon(uint16 ascii) {
 		_G(party).setSummoned(Werdna::summon(_summonChosen, _pentagram, _G(monsters),
 			_G(messages), dice));
 		_state = kWalking;
+		if (_pentagramFighter >= 0) {
+			// SPECIALS 20 had set the fight; RUNNER starts it now
+			const int who = _pentagramFighter;
+			_pentagramFighter = -1;
+			_werdnaTexts.clear();
+			sceneFight(who);
+			return;
+		}
 	} else {
 		return;
 	}

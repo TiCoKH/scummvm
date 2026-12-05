@@ -32,6 +32,7 @@ Console::Console() : GUI::Debugger() {
 	registerCmd("profile", WRAP_METHOD(Console, Cmd_profile));
 	registerCmd("dump",   WRAP_METHOD(Console, Cmd_dump));
 	registerCmd("roster", WRAP_METHOD(Console, Cmd_roster));
+	registerCmd("experience", WRAP_METHOD(Console, Cmd_experience));
 }
 
 Console::~Console() {
@@ -149,6 +150,46 @@ bool Console::Cmd_dump(int argc, const char **argv) {
 	DumpFolder folder;
 	dumpResources(*p, folder);
 	debugPrintf("Resources written to the folder dumps; see summary.txt there\n");
+	return true;
+}
+
+static Common::String decimal(int64 value) {
+	Common::String digits;
+	do {
+		digits.insertChar('0' + (char)(value % 10), 0);
+		value /= 10;
+	} while (value > 0);
+	return digits;
+}
+
+bool Console::Cmd_experience(int argc, const char **argv) {
+	if (!g_engine->hasWerdna() || _G(party).size() == 0) {
+		debugPrintf("Only for Wizardry IV, with Werdna in play\n");
+		return true;
+	}
+	Character &werdna = _G(party).member(0);
+
+	if (argc == 2 && !strcmp(argv[1], "refill")) {
+		// What the keys took is given back
+		werdna.experience += g_engine->keyExperience();
+		g_engine->clearKeyExperience();
+	} else if (argc == 2) {
+		int64 value = 0;
+		for (const char *c = argv[1]; *c; ++c) {
+			if (!Common::isDigit(*c) || value > 99999999999LL) {
+				debugPrintf("Usage: %s [refill | <points>]\n", argv[0]);
+				return true;
+			}
+			value = value * 10 + (*c - '0');
+		}
+		werdna.experience = value;
+	} else if (argc != 1) {
+		debugPrintf("Usage: %s [refill | <points>]\n", argv[0]);
+		return true;
+	}
+
+	debugPrintf("Experience %s; keys took %s since the start\n",
+		decimal(werdna.experience).c_str(), decimal(g_engine->keyExperience()).c_str());
 	return true;
 }
 

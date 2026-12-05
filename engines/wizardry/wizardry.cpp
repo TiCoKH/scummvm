@@ -22,6 +22,7 @@
 #include "wizardry/wizardry.h"
 #include "wizardry/detection.h"
 #include "wizardry/console.h"
+#include "wizardry/views/town/town_view.h"
 #include "common/scummsys.h"
 #include "common/config-manager.h"
 #include "common/debug-channels.h"
@@ -154,6 +155,21 @@ Common::Error WizardryEngine::run() {
 	runGame();
 
 	return Common::kNoError;
+}
+
+bool WizardryEngine::msgKeypress(const KeypressMessage &msg) {
+	// WIZARDRY 12 reads a character, turns lower case to upper, and takes
+	// only those below '[' or above DEL; Tab is the engine's map key
+	if (hasWerdna() && _globals._party.size() > 0 && msg.keycode != Common::KEYCODE_TAB &&
+			(!ConfMan.hasKey("key_experience") || ConfMan.getBool("key_experience"))) {
+		const uint16 ascii = Town::TownView::keyToAscii(msg);
+		Character &werdna = _globals._party.member(0);
+		if (ascii && (ascii < '[' || ascii > 127) && werdna.experience > 0) {
+			--werdna.experience;
+			++_keyExperience;
+		}
+	}
+	return Events::msgKeypress(msg);
 }
 
 void WizardryEngine::applyGameSettings() {

@@ -64,6 +64,10 @@ public:
 	 */
 	static bool linesOf24();
 
+	/**
+	 * SPECIALS 27, kind 200-299 after its fight roll (from 275 less 75
+	 * unless the fight comes)
+	 */
 	static Pentagram pentagram(int kind, uint monsterCount);
 
 	/**

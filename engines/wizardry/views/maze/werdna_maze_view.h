@@ -97,6 +97,9 @@ protected:
 	Werdna::Pentagram _pentagram = { 1, false, false };
 	uint _summonPage = 0;
 	Common::Array<uint> _summonChosen;   ///< monsters, at most three
+	int _pentagramGroup = 0;             ///< SPECIALS 27: aux 0, who may fight
+	int _pentagramChance = 0;            ///< aux 1, the fight's chance in 100
+	int _pentagramFighter = -1;          ///< who fights once the monsters come
 
 	Werdna::Ghost _ghost;
 	Common::String _ghostSaid;   ///< his call, shown until a key
