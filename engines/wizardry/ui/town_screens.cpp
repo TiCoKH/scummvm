@@ -1413,8 +1413,9 @@ void TownScreens::drawWerdnaStory(const Common::Array<TileImage> &pictures, uint
 	_screen.clear();
 	TextWindow main = openWindow(1, 1, 38, 22);
 
-	// SHOPS 3: the pictures stand where the title puts four, then what
-	// shows of each row is pushed together and centred
+	// SHOPS 3: the pictures stand where the title puts four, then each
+	// row is pushed together and centred. Only empty cells and spaces
+	// go; a picture's cells all stay, blank or not, so the four join.
 	const int count = MIN<int>(pictures.size(), 4);
 	for (int i = 0; i < count; ++i) {
 		if (!pictures[i].empty())
@@ -1427,11 +1428,8 @@ void TownScreens::drawWerdnaStory(const Common::Array<TileImage> &pictures, uint
 			const TileScreen::Tile &tile = _screen.tile(col, row);
 			if (tile.type == TileScreen::kBlank)
 				continue;
-			if (tile.type == TileScreen::kImage) {
-				const TileImage &image = _screen.image(tile.slot);
-				if (image.isTileBlank(tile.value % image.cols, tile.value / image.cols))
-					continue;
-			}
+			if (tile.type == TileScreen::kGlyph && (tile.value == 0 || tile.value == ' ' || tile.value >= 128))
+				continue;
 			shown.push_back(tile);
 		}
 

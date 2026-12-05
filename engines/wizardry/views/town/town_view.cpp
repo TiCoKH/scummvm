@@ -21,6 +21,7 @@
 
 #include "wizardry/views/town/town_view.h"
 #include "wizardry/data/globals.h"
+#include "wizardry/game/werdna.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -33,6 +34,7 @@ uint TownView::DrawDice::roll(uint count) {
 void TownView::drawTiles(TextWindow &window) {
 	TownScreens screens(_G(tiles), _G(messages), _G(party), _G(items));
 	screens.setJapanese(hasJapaneseRules(g_engine->getProfile()), &_drawDice);
+	screens.setLinesOf24(g_engine->getGameType() == kWizardry4 && Werdna::linesOf24());
 	drawBackground(screens);
 
 	// The menu is printed again by drawTown() where there is one

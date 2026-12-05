@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/views/title.h"
+#include "wizardry/game/werdna.h"
 #include "wizardry/resources/title_image.h"
 #include "wizardry/ui/town_screens.h"
 #include "wizardry/wizardry.h"
@@ -175,6 +176,7 @@ void Title::drawTiles(TextWindow &window) {
 	TownScreens screens(_G(tiles), _G(messages), _G(party), _G(items));
 	screens.setTitleText(_G(titleLines), _G(kanaText));
 	if (isWerdnaTitle()) {
+		screens.setLinesOf24(Werdna::linesOf24());
 		screens.drawWerdnaTitle(_pictures, _state == kSliding ? _slide : 0);
 		return;
 	}
