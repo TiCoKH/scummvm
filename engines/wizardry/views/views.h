@@ -30,6 +30,7 @@
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/views/maze/rewards_view.h"
 #include "wizardry/views/maze/werdna_battle_view.h"
+#include "wizardry/views/maze/werdna_maze_view.h"
 #include "wizardry/views/title.h"
 #include "wizardry/views/werdna_start.h"
 #include "wizardry/views/town/castle.h"
@@ -63,6 +64,7 @@ struct Views {
 	Town::SpellBooks _townSpellBooks;
 	Town::EquipView _townEquip;
 	InMaze::MazeView _maze;
+	InMaze::WerdnaMazeView _werdnaMaze;
 	InMaze::BattleView _battle;
 	InMaze::WerdnaBattleView _werdnaBattle;
 	InMaze::RewardsView _rewards;

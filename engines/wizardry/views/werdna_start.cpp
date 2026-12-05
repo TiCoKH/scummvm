@@ -22,7 +22,7 @@
 #include "wizardry/views/werdna_start.h"
 #include "wizardry/data/globals.h"
 #include "wizardry/ui/town_screens.h"
-#include "wizardry/views/maze/maze_view.h"
+#include "wizardry/views/maze/werdna_maze_view.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -162,7 +162,7 @@ void WerdnaStart::save(int slot) {
 		game.setWerdna(party.member(0));
 	game.setPlace(_G(mazeState));
 	game.setGroups(party.summoned());
-	const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(g_events->findView("Maze"));
+	const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(g_events->findView("Werdna.Maze"));
 	game.setWindows(maze->windowsShown(), maze->partyShown());
 
 	WerdnaSaveFile file;
@@ -190,7 +190,7 @@ void WerdnaStart::enterMaze() {
 	_G(mazeLevels).clear();
 	_G(explored).clear();
 	_G(werdnaGame) = _game;
-	InMaze::MazeView::enterWerdna(_game.place(), _game.windowsShown(), _game.partyShown());
+	InMaze::WerdnaMazeView::enterWerdna(_game.place(), _game.windowsShown(), _game.partyShown());
 }
 
 void WerdnaStart::drawTiles(TextWindow &window) {
@@ -274,8 +274,8 @@ bool WerdnaStart::msgKeypress(const KeypressMessage &msg) {
 			showMenu();
 		} else if (ascii == kKeyEscape) {
 			// 19 = 5: RUNNER starts again, as it was left
-			const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(g_events->findView("Maze"));
-			InMaze::MazeView::enterWerdna(_G(mazeState), maze->windowsShown(), maze->partyShown());
+			const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(g_events->findView("Werdna.Maze"));
+			InMaze::WerdnaMazeView::enterWerdna(_G(mazeState), maze->windowsShown(), maze->partyShown());
 		}
 		break;
 

@@ -134,7 +134,7 @@ void SheetView::castSpell(uint target) {
 	case CampSpells::kToCastle:
 		_state = kMenu;
 		_G(mazeState).toTown = true;
-		g_events->replaceView("Maze", true);
+		g_events->replaceView(InMaze::MazeView::viewName(), true);
 		break;
 	case CampSpells::kLocateBody:
 		_input.clear();
@@ -285,7 +285,7 @@ void SheetView::malorDone() {
 	default:
 		// Home, whoever is still alive
 		_G(mazeState).toTown = true;
-		g_events->replaceView("Maze", true);
+		g_events->replaceView(InMaze::MazeView::viewName(), true);
 		break;
 	}
 }

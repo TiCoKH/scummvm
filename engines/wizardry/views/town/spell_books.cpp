@@ -21,6 +21,7 @@
 
 #include "wizardry/views/town/spell_books.h"
 #include "wizardry/data/globals.h"
+#include "wizardry/views/maze/maze_view.h"
 
 namespace Wizardry {
 namespace Town {
@@ -41,7 +42,7 @@ void SpellBooks::open(uint rosterIndex, bool inTraining) {
 void SpellBooks::drawBackground(TownScreens &screens) {
 	if (_inTraining)
 		screens.drawTrainingBackground();
-	else if (g_events->isPresent("Maze"))
+	else if (g_events->isPresent(InMaze::MazeView::viewName()))
 		screens.drawCampBackground(false);
 	else
 		screens.drawBackground(false);

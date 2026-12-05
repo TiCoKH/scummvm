@@ -22,6 +22,7 @@
 #include "wizardry/views/town/equip.h"
 #include "wizardry/game/equip.h"
 #include "wizardry/game/werdna.h"
+#include "wizardry/views/maze/maze_view.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -72,7 +73,7 @@ Character &EquipView::character() {
 }
 
 void EquipView::drawBackground(TownScreens &screens) {
-	if (g_events->isPresent("Maze"))
+	if (g_events->isPresent(InMaze::MazeView::viewName()))
 		screens.drawCampBackground(false);
 	else
 		screens.drawBackground(false);
@@ -190,7 +191,7 @@ void EquipView::showPowerText(int text) {
 			line += messages.get(kMsgScryDot);
 		_powerLines.push_back(line);
 		_powerLines.push_back("");
-		_powerLines.push_back(messages.get(g_events->isPresent("Maze") ? kMsgScryNothing : kMsgScryCastle));
+		_powerLines.push_back(messages.get(g_events->isPresent(InMaze::MazeView::viewName()) ? kMsgScryNothing : kMsgScryCastle));
 	} else {
 		const int first = (text == Equip::kPowerBalance) ? kMsgBalance :
 			(text == Equip::kPowerPerish ? kMsgPerish : kMsgExtremes);
