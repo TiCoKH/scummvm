@@ -73,8 +73,36 @@ public:
 	/** The ghost of Trebor no longer hunts Werdna */
 	bool ghostGone() const;
 
-	/** Global 2036[16]: no adventurers come at random (what sets it is not known yet) */
+	/** Global 2036[17]: no adventurers come (item power 41) */
 	bool noPatrols() const;
+
+	/**
+	 * Global 2036[18]: how many more guard and encounter squares the
+	 * insect fumes keep empty on level 6 (item power 40)
+	 */
+	int insectFumes() const;
+	void setInsectFumes(int count);
+
+	enum {
+		kFlagCount = 19,
+		kFoundItemCount = 5,
+		kBoxPlaces = 19
+	};
+
+	/** Global 2036, elements 1 to 19: what Werdna's items and the maze have set */
+	int flag(uint element) const;
+	void setFlag(uint element, int value);
+
+	/** Global 2017: the item in a place (1 to 19) of the black box, or 0 */
+	int boxItem(uint place) const;
+	void setBoxItem(uint place, int id);
+
+	/** Global 2012: which of the items 1 to 5 Werdna has */
+	void setItemFound(uint item, bool found);
+
+	/** The other globals the record keeps that items change: 30, 69 and 70 */
+	int global(uint number) const;
+	void setGlobal(uint number, int value);
 
 	Common::Array<SummonedGroup> groups() const;
 	void setGroups(const Common::Array<SummonedGroup> &groups);

@@ -96,6 +96,9 @@ public:
 	 */
 	static PowerText invokePower(Party &party, uint member, uint slot, const ItemList &items, Dice &dice);
 
+	/** What a power does, once the item is invoked */
+	static PowerText applyPower(Party &party, uint member, int power, Dice &dice);
+
 	enum IdentifyResult {
 		kAlreadyKnown,   ///< nothing happens
 		kIdentified,

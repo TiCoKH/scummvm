@@ -24,10 +24,12 @@
 
 #include "common/array.h"
 #include "wizardry/game/character.h"
+#include "wizardry/game/items.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/party.h"
 #include "wizardry/game/random.h"
+#include "wizardry/game/werdna_save.h"
 #include "wizardry/resources/messages.h"
 
 namespace Wizardry {
@@ -177,6 +179,77 @@ public:
 
 	/** RUNNER 59, CINIT 39: a character drawn from a table of the level */
 	static int pickAdventurer(const MazeLevel &level, int table, Dice &dice);
+
+	/**
+	 * UTILITIE 10: what Werdna's items did is undone when he equips; the
+	 * powers then work again only if invoked anew
+	 */
+	static void resetItemPowers(WerdnaSaveGame &game);
+
+	/**
+	 * UTILITIE 11: after equipping, Werdna is asked about each item with a
+	 * power his class can use that is equipped, special (kind 5) or item 5
+	 */
+	static bool hasItemPower(const Character &c, uint slot, const ItemList &items);
+
+	enum {
+		kPowerNoText = -1,
+		kPowerScrying = -2   ///< the orb's lines, as in Wizardry III
+	};
+
+	/**
+	 * UTILITIE 12: an item already identified may fall apart instead;
+	 * otherwise it is identified and its power works
+	 * @returns the message to show, or kPowerNoText or kPowerScrying
+	 */
+	static int invokeItem(Party &party, uint member, uint slot, const ItemList &items,
+		MazeState &state, WerdnaSaveGame &game, Dice &dice);
+
+	/**
+	 * CAMP 71, after an item is dropped: the jeweled fruit with its pin
+	 * pulled lies there, live (2036[6] = 5, its place in 2036[10-12])
+	 */
+	static void itemDropped(int id, const MazeState &state, WerdnaSaveGame &game);
+
+	enum UseKind {
+		kUseSpell,     ///< the item's spell is cast
+		kUseMessage,   ///< only a message
+		kUsePages,     ///< a text of several lines in a large window
+		kUseBlackBox   ///< the black box opens
+	};
+
+	/** What U)SE does with an item */
+	struct ItemUse {
+		int kind = kUseMessage;
+		int message = 0;   ///< kUseMessage: the text; kUsePages: its first line
+		int spell = 0;     ///< kUseSpell
+	};
+
+	/**
+	 * CAMP 57: the black box, the items that only talk or show a text,
+	 * then as in I-III, but an item breaks with 40 x its chance in 4000
+	 */
+	static ItemUse useItem(Character &c, uint slot, const ItemList &items,
+		WerdnaSaveGame &game, Dice &dice);
+
+	enum {
+		kBoxSlots = 8   ///< Werdna's own item places, all shown in the box
+	};
+
+	/** CAMP 61: the places past Werdna's items are emptied for the box */
+	static void openBlackBox(Character &werdna);
+
+	/** CAMP 62: all eight places stay his, the empty ones as item 0 */
+	static void closeBlackBox(Character &werdna);
+
+	/**
+	 * CAMP 67: an item that is not equipped or cursed goes to the first
+	 * free place of the box
+	 */
+	static bool putInBox(Character &werdna, uint slot, WerdnaSaveGame &game);
+
+	/** CAMP 68: an item of the box (place 1 to 19) to Werdna's first empty place */
+	static bool takeFromBox(Character &werdna, uint place, WerdnaSaveGame &game);
 };
 
 } // End of namespace Wizardry

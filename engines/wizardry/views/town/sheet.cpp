@@ -93,6 +93,9 @@ public:
 } // End of anonymous namespace
 
 bool SheetView::fullMenu() const {
+	// Wizardry IV's camp has one menu for Werdna, however he is
+	if (_mode == kFromCamp && g_engine->getGameType() == kWizardry4)
+		return true;
 	return _mode == kFromCamp && _G(party).rosterEntry(_rosterIndex).status == kStatusOk;
 }
 
@@ -180,6 +183,39 @@ void SheetView::chooseSpell(int spell) {
 	}
 
 	_spell = spell;
+	if (!CampSpells::needsTarget(_spell)) {
+		castSpell(0);
+		return;
+	}
+	_state = kSpellTarget;
+	redraw();
+}
+
+void SheetView::useWerdnaItem(uint slot) {
+	Character &c = character();
+	EngineDice dice;
+	const Werdna::ItemUse use = Werdna::useItem(c, slot, _G(items), _G(werdnaGame), dice);
+
+	switch (use.kind) {
+	case Werdna::kUseBlackBox:
+		Werdna::openBlackBox(c);
+		_state = kBlackBox;
+		redraw();
+		return;
+	case Werdna::kUsePages:
+		_firstPage = use.message;
+		_state = kTextPages;
+		redraw();
+		return;
+	case Werdna::kUseMessage:
+		say(use.message, kMenu);
+		return;
+	default:
+		break;
+	}
+
+	_spell = use.spell;
+	_fromItem = true;
 	if (!CampSpells::needsTarget(_spell)) {
 		castSpell(0);
 		return;
@@ -295,6 +331,14 @@ void SheetView::drawTown(TownScreens &screens) {
 		screens.drawSheetPopup(lines, nullptr);
 		break;
 
+	case kBlackBox:
+		screens.drawBlackBox(character(), _G(werdnaGame));
+		break;
+
+	case kTextPages:
+		screens.drawTextPages(_firstPage);
+		break;
+
 	case kDropWhich:
 		lines.push_back(messages.get(kMsgDropWhich));
 		lines.push_back(messages.get(kMsgReturnToLeave));
@@ -377,9 +421,16 @@ void SheetView::choose(int result, uint16 ascii) {
 		if (!fullMenu() && result >= kIdentify && hasJapaneseRules(g_engine->getProfile()))
 			++result;
 
-		// With the long menu, casting and using come before leaving
-		if (fullMenu() && result >= kLeaveSheet)
+		if (g_engine->getGameType() == kWizardry4 && _mode == kFromCamp) {
+			// CAMP 73: "R)EAD/E)QUIP/D)ROP/S)PELL/U)SE/l)EAVE"
+			static const int WERDNA_MENU[] = { kRead, kEquip, kDrop, kCastSpell, kUseItem, kLeaveSheet };
+			if (result < 0 || result >= (int)ARRAYSIZE(WERDNA_MENU))
+				return;
+			result = WERDNA_MENU[result];
+		} else if (fullMenu() && result >= kLeaveSheet) {
+			// With the long menu, casting and using come before leaving
 			result = (result == kLeaveSheet) ? kCastSpell : (result == kLeaveSheet + 1 ? kUseItem : kLeaveSheet);
+		}
 
 		switch (result) {
 		case kCastSpell:
@@ -586,6 +637,11 @@ void SheetView::choose(int result, uint16 ascii) {
 		if (ascii < '1' || ascii > '0' + c.itemCount)
 			return;
 
+		if (g_engine->getGameType() == kWizardry4) {
+			useWerdnaItem(ascii - '1');
+			return;
+		}
+
 		// It must hold a spell, and be equipped unless it is special
 		ItemSlot &slot = c.items[ascii - '1'];
 		if (slot.id < 0 || slot.id >= (int)_G(items).size())
@@ -622,17 +678,45 @@ void SheetView::choose(int result, uint16 ascii) {
 		if (ascii < '1' || ascii > '0' + c.itemCount)
 			return;
 
-		switch (Party::dropItem(c, ascii - '1')) {
-		case Party::kTradeCursed:
-			say(kMsgCursed, kMenu);
-			return;
-		case Party::kTradeEquipped:
-			say(kMsgEquipped, kMenu);
-			return;
-		default:
-			say(kMsgDropped, kMenu);
-			return;
+		{
+			const int id = c.items[ascii - '1'].id;
+			switch (Party::dropItem(c, ascii - '1')) {
+			case Party::kTradeCursed:
+				say(kMsgCursed, kMenu);
+				return;
+			case Party::kTradeEquipped:
+				say(kMsgEquipped, kMenu);
+				return;
+			default:
+				if (g_engine->getGameType() == kWizardry4)
+					Werdna::itemDropped(id, _G(mazeState), _G(werdnaGame));
+				say(kMsgDropped, kMenu);
+				return;
+			}
 		}
+
+	case kBlackBox:
+		// CAMP 61: 1-8 puts in, A-S takes out, RETURN closes
+		if (ascii == kKeyReturn) {
+			Werdna::closeBlackBox(c);
+			_state = kMenu;
+			break;
+		}
+		if (ascii >= '1' && ascii < '1' + Werdna::kBoxSlots) {
+			if (!Werdna::putInBox(c, ascii - '1', _G(werdnaGame)))
+				return;
+			break;
+		}
+		if (ascii >= 'A' && ascii < 'A' + WerdnaSaveGame::kBoxPlaces) {
+			if (!Werdna::takeFromBox(c, ascii - 'A' + 1, _G(werdnaGame)))
+				return;
+			break;
+		}
+		return;
+
+	case kTextPages:
+		_state = kMenu;
+		break;
 
 	case kTradeWho: {
 		if (ascii == kKeyReturn || ascii == '0') {

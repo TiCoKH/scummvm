@@ -21,6 +21,7 @@
 
 #include "common/endian.h"
 #include "wizardry/game/werdna.h"
+#include "wizardry/game/equip.h"
 
 namespace Wizardry {
 
@@ -28,6 +29,51 @@ namespace {
 
 enum {
 	kStartLevel = 11,
+	kFumesLevel = 6,
+	kFumesCount = 5,
+
+	kItemSpecial = 5,         // kind of item asked about even unequipped
+	kItemFive = 5,            // the one item asked about anyway
+	kPowerVanishes = 32767,
+
+	// UTILITIE 12
+	kMsgWrinkles = 270,
+	kMsgFumes = 271,
+	kMsgPullPin = 273,
+	kMsgDisintegrates = 274,
+	kMsgFreshAir = 275,
+	kMsgPinPulled = 276,
+	kMsgHop = 277,
+	kMsgVanishes = 289,
+	kMsgHopOverWall = 295,
+	kMsgLighterThanAir = 296,
+	kMsgGlows = 297,
+	kMsgTreborCurseLifts = 298,
+	kMsgBootsFlyAway = 299,
+
+	// CAMP 57 and 71
+	kFlagGrenade = 6,         // 2036[6]: -1 pin pulled, 5 dropped live
+	kFlagGrenadeX = 10,
+	kFlagGrenadeY = 11,
+	kFlagGrenadeLevel = 12,
+	kFlagJailFree = 8,
+	kGrenadeLive = 5,
+	kItemJeweledFruit = 4,
+	kItemMaintenanceCap = 20,
+	kItemGetOutOfJail = 87,
+	kItemChronicles = 90,
+	kItemArrowOfTruth = 108,
+	kItemOrbOfDreams = 109,
+	kPowerBlackBox = 50,
+	kPowerLaugh = 28,
+	kMsgLaugh = 290,          // three of them
+	kMsgClap = 293,
+	kMsgGetOut = 294,
+	kMsgChronicles = 410,
+	kMsgSlumber = 420,
+	kMsgFickleFinger = 440,
+	kMsgPowerless = 634,
+	kMsgNotEquipped = 635,
 	kStartX = 10,
 	kStartY = 9,
 	kLastMageSpell = 21,
@@ -446,6 +492,239 @@ int Werdna::pickAdventurer(const MazeLevel &level, int table, Dice &dice) {
 	while ((int)dice.roll(100) < stepChance && steps < maxSteps)
 		++steps;
 	return first + (int)dice.roll(MAX(range, 1)) + step * steps;
+}
+
+void Werdna::resetItemPowers(WerdnaSaveGame &game) {
+	game.setGlobal(69, 0);
+	game.setGlobal(70, 0);
+	for (uint element = 17; element <= 19; ++element)
+		game.setFlag(element, 0);
+	for (uint element = 1; element <= 4; ++element)
+		game.setFlag(element, 0);
+	game.setFlag(9, 0);
+}
+
+bool Werdna::hasItemPower(const Character &c, uint slot, const ItemList &items) {
+	const ItemSlot &s = c.items[slot];
+	if (s.id < 0 || s.id >= (int)items.size())
+		return false;
+	const Item &item = items[s.id];
+	return item.specialPower > 0 && item.usableBy(c) &&
+		(item.kind == kItemSpecial || s.equipped || s.id == kItemFive);
+}
+
+int Werdna::invokeItem(Party &party, uint member, uint slot, const ItemList &items,
+		MazeState &state, WerdnaSaveGame &game, Dice &dice) {
+	Character &c = party.member(member);
+	ItemSlot &s = c.items[slot];
+	const Item &item = items[s.id];
+	const int power = item.specialPower;
+
+	if (s.identified && (int)dice.roll(4000) < 40 * item.changeChance) {
+		// Items 1 to 5 are kept track of
+		if (s.id >= 1 && s.id <= WerdnaSaveGame::kFoundItemCount)
+			game.setItemFound(s.id, false);
+		s.id = item.changeTo;
+		if (s.id >= 1 && s.id <= WerdnaSaveGame::kFoundItemCount)
+			game.setItemFound(s.id, true);
+		return kMsgDisintegrates;
+	}
+	s.identified = true;
+
+	if (power == kPowerVanishes)
+		return kMsgVanishes;
+	// Above 200: the hundreds say which of 2036[19] and globals 69 and 70
+	// take the rest
+	if (power > 400) {
+		const int base = (power > 700) ? 700 : ((power - 1) / 100) * 100;
+		const int rest = power - base;
+		game.setFlag(19, rest);
+		if (base == 600 || base == 700)
+			game.setGlobal(69, rest);
+		if (base == 500 || base == 700)
+			game.setGlobal(70, rest);
+		return kPowerNoText;
+	}
+	if (power > 300) {
+		game.setGlobal(69, power - 300);
+		return kPowerNoText;
+	}
+	if (power > 200) {
+		game.setGlobal(70, power - 200);
+		return kPowerNoText;
+	}
+
+	switch (power) {
+	case 28:
+	case 29:
+		return kPowerNoText;
+	case 30:
+		return kPowerScrying;
+	case 31:
+		// A grenade
+		if (game.flag(6) != 0)
+			return kMsgPinPulled;
+		game.setFlag(6, -1);
+		return kMsgPullPin;
+	case 32:
+		if (state.level == 8 && state.x == 5 && state.y == 8) {
+			state.x = (state.x + 1) % MazeLevel::kSize;
+			return kMsgHopOverWall;
+		}
+		return kMsgHop;
+	case 33:
+		// Boots of levitation, which fly away unless worn
+		if (s.equipped) {
+			game.setFlag(1, 1);
+			return kMsgLighterThanAir;
+		}
+		s.id = 0;
+		return kMsgBootsFlyAway;
+	case 34:
+	case 35:
+	case 36:
+		game.setFlag(power - 32, 1);
+		return kMsgGlows;
+	case 37:
+		game.setGlobal(30, 1);
+		return kPowerNoText;
+	case 38:
+		game.setFlag(5, 1);
+		return kMsgTreborCurseLifts;
+	case 39:
+		// Every curse goes, and what was cursed comes off
+		for (int i = 0; i < c.itemCount; ++i) {
+			if (c.items[i].cursed)
+				c.items[i].cursed = c.items[i].equipped = false;
+		}
+		return kMsgWrinkles;
+	case 40:
+		if (state.level == kFumesLevel)
+			game.setInsectFumes(kFumesCount);
+		return kMsgFumes;
+	case 41:
+		game.setFlag(17, 1);
+		return kPowerNoText;
+	case 42:
+		game.setFlag(9, 1);
+		return kMsgFreshAir;
+	case 43:
+		return kMsgGlows;
+	default:
+		break;
+	}
+
+	// The rest as in the earlier games
+	Equip::applyPower(party, member, power, dice);
+	return kPowerNoText;
+}
+
+void Werdna::itemDropped(int id, const MazeState &state, WerdnaSaveGame &game) {
+	if (id != kItemJeweledFruit || game.flag(kFlagGrenade) != -1)
+		return;
+	game.setFlag(kFlagGrenade, kGrenadeLive);
+	game.setFlag(kFlagGrenadeX, state.x);
+	game.setFlag(kFlagGrenadeY, state.y);
+	game.setFlag(kFlagGrenadeLevel, state.level);
+}
+
+Werdna::ItemUse Werdna::useItem(Character &c, uint slot, const ItemList &items,
+		WerdnaSaveGame &game, Dice &dice) {
+	ItemUse use;
+	ItemSlot &s = c.items[slot];
+	if (s.id < 0 || s.id >= (int)items.size()) {
+		use.message = kMsgPowerless;
+		return use;
+	}
+	const Item &item = items[s.id];
+
+	if (item.spellPower == kPowerBlackBox) {
+		use.kind = kUseBlackBox;
+		return use;
+	}
+	if (item.spellPower == kPowerLaugh) {
+		use.message = kMsgLaugh + dice.roll(3);
+		return use;
+	}
+	if (s.id == kItemMaintenanceCap) {
+		use.message = kMsgClap;
+		return use;
+	}
+
+	static const int16 PAGES[][2] = {
+		{ kItemChronicles, kMsgChronicles },
+		{ kItemArrowOfTruth, kMsgFickleFinger },
+		{ kItemOrbOfDreams, kMsgSlumber }
+	};
+	for (uint i = 0; i < ARRAYSIZE(PAGES); ++i) {
+		if (s.id == PAGES[i][0]) {
+			use.kind = kUsePages;
+			use.message = PAGES[i][1];
+			return use;
+		}
+	}
+
+	if (s.id == kItemGetOutOfJail) {
+		game.setFlag(kFlagJailFree, 1);
+		use.message = kMsgGetOut;
+		return use;
+	}
+	if (item.spellPower == 0) {
+		use.message = kMsgPowerless;
+		return use;
+	}
+	if (item.kind != kItemSpecial && !s.equipped) {
+		use.message = kMsgNotEquipped;
+		return use;
+	}
+
+	if ((int)dice.roll(4000) < 40 * item.changeChance)
+		s.id = item.changeTo;
+	use.kind = kUseSpell;
+	use.spell = item.spellPower;
+	return use;
+}
+
+void Werdna::openBlackBox(Character &werdna) {
+	for (int i = MAX<int>(werdna.itemCount, 0); i < kBoxSlots; ++i)
+		werdna.items[i] = ItemSlot();
+}
+
+void Werdna::closeBlackBox(Character &werdna) {
+	werdna.itemCount = kBoxSlots;
+}
+
+bool Werdna::putInBox(Character &werdna, uint slot, WerdnaSaveGame &game) {
+	if (slot >= kBoxSlots)
+		return false;
+	ItemSlot &s = werdna.items[slot];
+	if (s.id == 0 || s.cursed || s.equipped)
+		return false;
+
+	for (uint place = 1; place <= WerdnaSaveGame::kBoxPlaces; ++place) {
+		if (game.boxItem(place) == 0) {
+			game.setBoxItem(place, s.id);
+			s.id = 0;
+			return true;
+		}
+	}
+	return false;
+}
+
+bool Werdna::takeFromBox(Character &werdna, uint place, WerdnaSaveGame &game) {
+	const int id = game.boxItem(place);
+	if (id == 0)
+		return false;
+
+	// Only the number changes: the flags of the place stay as they were
+	for (uint slot = 0; slot < kBoxSlots; ++slot) {
+		if (werdna.items[slot].id == 0) {
+			werdna.items[slot].id = id;
+			game.setBoxItem(place, 0);
+			return true;
+		}
+	}
+	return false;
 }
 
 } // End of namespace Wizardry

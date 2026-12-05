@@ -203,12 +203,17 @@ void drainHitPoints(Character &c, int levels) {
 Equip::PowerText Equip::invokePower(Party &party, uint member, uint slot, const ItemList &items, Dice &dice) {
 	Character &c = party.member(member);
 	const Item &item = items[c.items[slot].id];
+	const int power = item.specialPower;
 
 	// The item may be used up
 	if ((int)dice.roll(100) < item.changeChance)
 		c.items[slot].id = item.changeTo;
 
-	const int power = item.specialPower;
+	return applyPower(party, member, power, dice);
+}
+
+Equip::PowerText Equip::applyPower(Party &party, uint member, int power, Dice &dice) {
+	Character &c = party.member(member);
 	if (power >= 1 && power <= 12) {
 		// An attribute up or down, as long as it stays within 3 to 18
 		const int attribute = (power - 1) % 6;

@@ -49,8 +49,14 @@ enum {
 	kWordLight = 145,          // 35
 	kWordIdentified = 146,     // 34
 	kWordG30 = 147,
+	kWordG69 = 148,
+	kWordG70 = 149,
+	kWordItemFound = 153,      // 2012[1-5] at 154-158
+	kWordBox = 164,            // 2017[1-19] at 165-183: the black box
 	kWordGhostGone = 189,      // 2036[5]: RUNNER 51 lets Werdna be
-	kWordNoPatrols = 200,      // 2036[16]: RUNNER 58 brings no adventurers
+	kWordFlags = 184,          // 2036[1-19] at 185-203
+	kWordNoPatrols = 201,      // 2036[17]: RUNNER 58 brings no adventurers
+	kWordInsectFumes = 202,    // 2036[18]: adventurers kept away on level 6
 	kWordMark = 205,
 
 	kRecordBytes = 412,
@@ -156,6 +162,59 @@ bool WerdnaSaveGame::ghostGone() const {
 
 bool WerdnaSaveGame::noPatrols() const {
 	return word(kWordNoPatrols) != 0;
+}
+
+int WerdnaSaveGame::insectFumes() const {
+	return word(kWordInsectFumes);
+}
+
+void WerdnaSaveGame::setInsectFumes(int count) {
+	setWord(kWordInsectFumes, count);
+}
+
+int WerdnaSaveGame::flag(uint element) const {
+	return (element >= 1 && element <= kFlagCount) ? word(kWordFlags + element) : 0;
+}
+
+void WerdnaSaveGame::setFlag(uint element, int value) {
+	if (element >= 1 && element <= kFlagCount)
+		setWord(kWordFlags + element, value);
+}
+
+int WerdnaSaveGame::boxItem(uint place) const {
+	return (place >= 1 && place <= kBoxPlaces) ? word(kWordBox + place) : 0;
+}
+
+void WerdnaSaveGame::setBoxItem(uint place, int id) {
+	if (place >= 1 && place <= kBoxPlaces)
+		setWord(kWordBox + place, id);
+}
+
+void WerdnaSaveGame::setItemFound(uint item, bool found) {
+	if (item >= 1 && item <= kFoundItemCount)
+		setWord(kWordItemFound + item, found ? 1 : 0);
+}
+
+int WerdnaSaveGame::global(uint number) const {
+	switch (number) {
+	case 30:
+		return word(kWordG30);
+	case 69:
+		return word(kWordG69);
+	case 70:
+		return word(kWordG70);
+	default:
+		return 0;
+	}
+}
+
+void WerdnaSaveGame::setGlobal(uint number, int value) {
+	if (number == 30)
+		setWord(kWordG30, value);
+	else if (number == 69)
+		setWord(kWordG69, value);
+	else if (number == 70)
+		setWord(kWordG70, value);
 }
 
 Common::Array<SummonedGroup> WerdnaSaveGame::groups() const {

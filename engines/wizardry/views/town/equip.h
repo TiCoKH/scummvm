@@ -49,13 +49,15 @@ private:
 	bool _anyApplied = false;
 
 	Character &character();
+	/** Wizardry IV asks about Werdna's items its own way (UTILITIE 10-12) */
+	static bool isWerdna();
 
 	/** Goes on to the next kind with something to choose, then to the powers */
 	void nextKind();
 	/** After a choice: a cursed item among those of the kind puts itself on */
 	void afterChoice();
 	void nextPower();
-	/** @param text  An Equip::PowerText */
+	/** @param text  An Equip::PowerText, or in Wizardry IV a message */
 	void showPowerText(int text);
 	void finish();
 

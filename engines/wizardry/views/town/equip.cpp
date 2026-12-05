@@ -21,6 +21,7 @@
 
 #include "wizardry/views/town/equip.h"
 #include "wizardry/game/equip.h"
+#include "wizardry/game/werdna.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -55,9 +56,15 @@ void EquipView::open(uint rosterIndex) {
 	view->_anyApplied = false;
 	view->_kind = -1;
 
+	if (isWerdna())
+		Werdna::resetItemPowers(_G(werdnaGame));
 	Equip::begin(view->character(), _G(items), true);
 	view->addView();
 	view->nextKind();
+}
+
+bool EquipView::isWerdna() {
+	return g_engine->getGameType() == kWizardry4;
 }
 
 Character &EquipView::character() {
@@ -158,7 +165,9 @@ void EquipView::nextPower() {
 	const Character &c = character();
 
 	while (++_powerSlot < c.itemCount) {
-		if (Equip::hasPower(c, _powerSlot, _G(items))) {
+		const bool power = isWerdna() ? Werdna::hasItemPower(c, _powerSlot, _G(items)) :
+			Equip::hasPower(c, _powerSlot, _G(items));
+		if (power) {
 			_state = kPower;
 			redraw();
 			return;
@@ -172,7 +181,10 @@ void EquipView::showPowerText(int text) {
 	const MessageFile &messages = _G(messages);
 	_powerLines.clear();
 
-	if (text == Equip::kPowerScrying) {
+	if (text > Equip::kPowerScrying) {
+		// Wizardry IV: one line of what the item did
+		_powerLines.push_back(messages.get(text));
+	} else if (text == Equip::kPowerScrying) {
 		Common::String line = messages.get(kMsgScrying);
 		for (int i = 0; i < 8; ++i)
 			line += messages.get(kMsgScryDot);
@@ -219,7 +231,14 @@ void EquipView::choose(int result, uint16 ascii) {
 		if (ascii == (byte)messages.get(kMsgYes)[0]) {
 			EngineDice dice;
 			const int member = _G(party).memberIndexOf(_rosterIndex);
-			if (member >= 0) {
+			if (member >= 0 && isWerdna()) {
+				const int text = Werdna::invokeItem(_G(party), member, _powerSlot, _G(items),
+					_G(mazeState), _G(werdnaGame), dice);
+				if (text != Werdna::kPowerNoText) {
+					showPowerText(text == Werdna::kPowerScrying ? (int)Equip::kPowerScrying : text);
+					return;
+				}
+			} else if (member >= 0) {
 				const Equip::PowerText text = Equip::invokePower(_G(party), member, _powerSlot, _G(items), dice);
 				if (text != Equip::kPowerSilent) {
 					showPowerText(text);
