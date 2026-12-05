@@ -49,6 +49,7 @@ enum {
 	kMsgYesNo = 100,
 	kMsgGuardians = 210, // Wizardry IV: "SUMMONING THE GUARDIANS"
 	kMsgPatrols = 211,   // "LAYING OUT PATROL AREAS!"
+	kMsgInsectFumes = 272,
 	kMsgTraps = 212,     // "SETTING  UP  THE  TRAPS!"
 	kMsgGotAnItem = 102,
 	kMsgTraded = 105,
@@ -589,6 +590,8 @@ void MazeView::timeout() {
 		const uint index = _G(mazeLevel).squareIndex(_G(mazeState).x, _G(mazeState).y);
 		if (_G(mazeLevel).squareType(index) == kSquareSpecial)
 			startWerdnaEvent(index);
+		else if (_G(mazeLevel).squareType(index) == kSquareEncounter)
+			startWerdnaEncounter(index);
 		return;
 	}
 
@@ -832,7 +835,7 @@ void MazeView::startWerdnaEvent(uint index) {
 		// RUNNER 72: guards wait while their square is armed, and their
 		// patrol leaves as soon as the fight begins (RUNNER 53)
 		const MazeState &state = _G(mazeState);
-		if (!_patrols.armed[state.x][state.y])
+		if (!_patrols.armed[state.x][state.y] || fumesKeepAway())
 			return;
 		if (_G(werdnaGame).noPatrols() && state.level == 1)
 			return;
@@ -854,6 +857,47 @@ void MazeView::startWerdnaEvent(uint index) {
 		_event.kind = kind;
 		showEventText(kTextPentagram);
 	}
+}
+
+void MazeView::startWerdnaEncounter(uint index) {
+	// RUNNER 70: the adventurers of aux 2, or one of the aux 1 after it,
+	// wait while the square is armed, aux 0 times or for ever
+	MazeLevel &level = _G(mazeLevel);
+	const MazeState &state = _G(mazeState);
+	const int times = level.aux(0, index);
+	if (times == 0 || !_patrols.armed[state.x][state.y] || fumesKeepAway())
+		return;
+
+	EngineDice dice;
+	int first = level.aux(2, index);
+	if (level.aux(1, index) > 1)
+		first += dice.roll(level.aux(1, index));
+	// Slain already: the patrol stays, as the square itself ends it
+	if (_G(adventurerFates).isSlain(first)) {
+		Werdna::clearPatrol(_patrols, level, state.x, state.y);
+		return;
+	}
+
+	Werdna::clearPatrol(_patrols, level, state.x, state.y, true);
+	if (times > 0) {
+		level.setAux(0, index, times - 1);
+		if (times == 1)
+			level.setSquareType(index, kSquareNormal);
+	}
+	storeLevel();
+
+	_adventurers = first;
+	_adventurerKind = Werdna::kPartyFixed;
+	say(_G(messages).get(kMsgEncounter));
+}
+
+bool MazeView::fumesKeepAway() {
+	WerdnaSaveGame &game = _G(werdnaGame);
+	if (_G(mazeState).level != 6 || game.insectFumes() <= 0)
+		return false;
+	game.setInsectFumes(game.insectFumes() - 1);
+	say(_G(messages).get(kMsgInsectFumes));
+	return true;
 }
 
 void MazeView::startSummon() {
@@ -1186,8 +1230,10 @@ void MazeView::enterSquare() {
 		break;
 
 	case kSquareEncounter: {
-		if (state.scenario == 4)
+		if (state.scenario == 4) {
+			startWerdnaEncounter(index);
 			break;
+		}
 		MazeLevel &changing = _G(mazeLevel);
 		const int monster = Maze::fixedEncounter(changing, state, _G(roomFights), dice);
 		storeLevel();

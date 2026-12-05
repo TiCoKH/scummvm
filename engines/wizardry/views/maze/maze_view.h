@@ -122,6 +122,9 @@ private:
 
 	void startEvent(uint index);
 	void startWerdnaEvent(uint index);
+	void startWerdnaEncounter(uint index);
+	/** RUNNER 70, 72: insect fumes on level 6 keep adventurers away */
+	bool fumesKeepAway();
 	void startSummon();
 	void chooseSummon(uint16 ascii);
 	void showEventText(int text);
