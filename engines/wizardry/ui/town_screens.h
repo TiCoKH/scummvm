@@ -244,6 +244,9 @@ public:
 	 */
 	void drawWerdnaLoading(uint message, int row);
 
+	/** SPECIALS 63-64: the three code numbers of an ending */
+	void drawWerdnaCodes(const int64 codes[3]);
+
 	/**
 	 * A box in the middle of the view with one line, or two
 	 */

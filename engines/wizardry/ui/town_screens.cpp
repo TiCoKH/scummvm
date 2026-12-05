@@ -1463,6 +1463,31 @@ void TownScreens::drawWerdnaCaught() {
 		window.PRINTSTR(0, i, _messages.get(kMsgGhost + i));
 }
 
+void TownScreens::drawWerdnaCodes(const int64 codes[3]) {
+	enum {
+		kMsgCodes = 1950,    // "YOUR THREE CODE NUMBERS ARE:", then "PRESS ~ ..."
+		kNumberX = 13,
+		kNumberWidth = 12
+	};
+
+	// SPECIALS 5 with 7: the window from row 9
+	TextWindow window = openWindow(0, 9, 40, 9);
+	window.PRINTSTR(0, 0, _messages.get(kMsgCodes));
+	for (int i = 0; i < 3; ++i) {
+		// WIZARDRY 11: right-aligned in 12 places
+		Common::String digits;
+		int64 value = codes[i];
+		do {
+			digits.insertChar('0' + (char)(value % 10), 0);
+			value /= 10;
+		} while (value > 0);
+		while (digits.size() < kNumberWidth)
+			digits.insertChar(' ', 0);
+		window.PRINTSTR(kNumberX, 2 + i, digits);
+	}
+	window.PRINTSTR(0, 6, _messages.get(kMsgCodes + 1));
+}
+
 void TownScreens::drawWerdnaLoading(uint message, int row) {
 	_screen.clear();
 	openWindow(1, 1, 38, 22);
@@ -1491,24 +1516,31 @@ uint TownScreens::drawEventText(const Common::Array<Common::String> &lines, uint
 	if (picture)
 		_screen.addImage(*picture, 2 + 15, 2 + 9);
 
-	// The page ends before a line that starts with '@', or after 13 lines
+	// The page ends before a line that starts with '@' or '#', or after
+	// 13 lines
 	uint end = first;
-	while (end < lines.size() && end - first < 13 && !(end > first && lines[end].hasPrefix("@")))
+	while (end < lines.size() && end - first < 13 &&
+			!(end > first && (lines[end].hasPrefix("@") || lines[end].hasPrefix("#"))))
 		++end;
 
 	// The window is as high as the longest page of the text
 	uint longest = 1, run = 0;
 	for (uint i = 0; i < lines.size(); ++i) {
-		run = lines[i].hasPrefix("@") ? 1 : run + 1;
+		run = (lines[i].hasPrefix("@") || lines[i].hasPrefix("#")) ? 1 : run + 1;
 		longest = MAX(longest, run);
 	}
 	longest = MIN<uint>(longest, 13);
 
+	// SPECIALS 11: a line after '#' is a page of its own, half way down
+	int row = 0;
+	if (lines.size() > first && lines[first].hasPrefix("#"))
+		row = longest / 2;
+
 	TextWindow window = openWindow(0, 0, 40, longest + 2);
 	int width = 0;
-	for (uint i = first; i < end; ++i) {
+	for (uint i = first; i < end; ++i, ++row) {
 		Common::String line = lines[i];
-		if (line.hasPrefix("@"))
+		if (line.hasPrefix("@") || line.hasPrefix("#"))
 			line.deleteChar(0);
 
 		int x;
@@ -1525,7 +1557,7 @@ uint TownScreens::drawEventText(const Common::Array<Common::String> &lines, uint
 			width = _screen.textWidth(line);
 			x = window.width() / 2 - (width + 1) / 2;
 		}
-		window.PRINTSTR(x, i - first, line);
+		window.PRINTSTR(x, row, line);
 	}
 
 	if (press)

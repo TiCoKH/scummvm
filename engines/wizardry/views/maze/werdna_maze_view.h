@@ -50,7 +50,9 @@ protected:
 		kCaught,      ///< the ghost of Trebor has Werdna
 		kGuardians,   ///< SUMMONING THE GUARDIANS, as a level loads
 		kPatrols,     ///< then LAYING OUT PATROL AREAS!
-		kTraps        ///< then SETTING UP THE TRAPS!
+		kTraps,       ///< then SETTING UP THE TRAPS!
+		kAsk,         ///< SPECIALS 8: _askMessage, yes or no
+		kCodes        ///< SPECIALS 63: the code numbers of an ending, until RETURN
 	};
 
 	enum {
@@ -74,7 +76,10 @@ protected:
 		kNextWade,
 		kNextFight,   ///< adventurer _storyFighter
 		kNextBack,    ///< SPECIALS 24, without a text
-		kNextFeePaid  ///< SPECIALS 90: to square _fee.destination's aux
+		kNextFeePaid, ///< SPECIALS 90: to square _fee.destination's aux
+		kNextAsk,     ///< the question _askMessage
+		kNextScene,   ///< the next step of werdnaScene
+		kNextCodes    ///< SPECIALS 63: the code numbers of ending _ending
 	};
 	enum {
 		kQueueObtained = -1   ///< in _werdnaTexts: "YOU HAVE OBTAINED ^." for _werdnaItem
@@ -114,6 +119,13 @@ protected:
 	int _werdnaPool = 0;           ///< the kind of pool waded into, aux 0
 	bool _pressAtBottom = false;   ///< SPECIALS 9 with local 7: PRESS at row 22
 	int _storyFighter = -1;        ///< SPECIALS 22: who fights after the story
+	bool _storyWanders = false;    ///< global 20 for that fight
+	bool _question = false;        ///< the riddle is SPECIALS 35's
+	uint _askMessage = 0;
+	bool _sceneYes = false;        ///< the answer to the last question
+	int _sceneStep = 0;
+	int _ending = 0;               ///< 1 to 5
+	int64 _codes[3] = {};
 
 	void moveGhost();
 	/**
@@ -137,6 +149,8 @@ protected:
 	void werdnaRiddle(int answers, int text);
 	void werdnaAnswer();
 	void werdnaFee(uint16 ascii);
+	/** SPECIALS 35: answers in text @p text + 1 */
+	void werdnaQuestion(int text);
 	void startWerdnaEncounter(uint index);
 	/** RUNNER 70, 72: insect fumes on level 6 keep adventurers away */
 	bool fumesKeepAway();
@@ -155,6 +169,20 @@ protected:
 	/** The next queued text, or what follows them */
 	void werdnaContinue();
 	void chooseWerdnaEvent(uint16 ascii);
+	/**
+	 * SPECIALS 60, 61, 62, 66 and 68: texts and questions of kind
+	 * _event.kind, step _sceneStep
+	 */
+	void werdnaScene();
+	void sceneText(int text);
+	/** SPECIALS 8: the queued texts, then the question */
+	void sceneAsk(uint message);
+	/** SPECIALS 20 with global 20 = 1, after the queued texts */
+	void sceneFight(int who);
+	/** SPECIALS 71 and 63: the texts queued, then ending @p ending */
+	void sceneEnding(int ending);
+	/** SPECIALS 70: the text queued, then Werdna's death */
+	void sceneDeath(int text);
 
 	void levelCopied() override;
 	void levelEntered(Dice &dice) override;
