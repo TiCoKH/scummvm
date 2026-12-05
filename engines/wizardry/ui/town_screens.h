@@ -363,6 +363,33 @@ public:
 
 	void drawTitle(const TileImage *logo, const Common::Array<TileImage> &pictures, int slide);
 
+	/**
+	 * The title screen of IBM-PC Wizardry IV (KANJIREA 14): the credits
+	 * where the logo was, adventurers in place of the creatures, and the
+	 * choices a row higher
+	 */
+	void drawWerdnaTitle(const Common::Array<TileImage> &pictures, int slide);
+
+	/** The creatures of a title, slid down so many rows */
+	void drawTitlePictures(TextWindow &main, const Common::Array<TileImage> &pictures, int slide);
+
+	// ---- Wizardry IV before the maze
+
+	/** SHOPS 12: the welcome, and the menu in a window above it */
+	void drawWerdnaWelcome(Menu &menu);
+
+	/** SHOPS 11: which save game to play */
+	void drawWerdnaWhichGame();
+
+	/**
+	 * SHOPS 2 for a new game: the story above and below the pictures,
+	 * which stand side by side in the middle
+	 */
+	void drawWerdnaStory(const Common::Array<TileImage> &pictures);
+
+	/** SHOPS 13: what shows while the level loads */
+	void drawWerdnaEntering();
+
 	// ---- special squares
 
 	/**

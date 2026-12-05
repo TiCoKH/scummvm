@@ -20,10 +20,8 @@
  */
 
 #include "wizardry/views/title.h"
-#include "wizardry/game/werdna.h"
 #include "wizardry/resources/title_image.h"
 #include "wizardry/ui/town_screens.h"
-#include "wizardry/views/maze/maze_view.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -36,6 +34,9 @@ enum {
 	// are the treasure, the chest and the grave
 	kFirstCreature = 4,
 	kCreatureCount = 26,
+	// Wizardry IV shows adventurers: pictures 1 to 24
+	kFirstAdventurer = 1,
+	kAdventurerCount = 24,
 
 	// The original waits 30 times for 4 ticks of the PC's timer, which
 	// runs at 18.2 a second: about 6.6 seconds
@@ -45,7 +46,7 @@ enum {
 	// it. One frame is a guess at that.
 	kSlideFrames = 1,
 
-	// Rows of the screen with the two choices
+	// Rows of the screen with the two choices; a row higher in IV
 	kStartRow = 22,
 	kMakeDiskRow = 23
 };
@@ -61,7 +62,15 @@ uint16 Title::titleKey(uint id) const {
 bool Title::isOriginal() const {
 	const Profile *profile = g_engine->getProfile();
 	// The PC-98 releases build their title the same way
-	return profile && profile->game <= kWizardry3 &&
+	return profile && ((profile->game <= kWizardry3 &&
+		(profile->platform == Common::kPlatformDOS || profile->platform == Common::kPlatformPC98)) ||
+		isWerdnaTitle());
+}
+
+bool Title::isWerdnaTitle() const {
+	// KANJIREA 14; the PC-98's 38 is the same
+	const Profile *profile = g_engine->getProfile();
+	return profile && profile->game == kWizardry4 &&
 		(profile->platform == Common::kPlatformDOS || profile->platform == Common::kPlatformPC98);
 }
 
@@ -89,7 +98,10 @@ void Title::newPictures() {
 		TileImage image;
 		// The two-colour set of Wizardry II and III has no pictures: then
 		// there is nothing to show, but the cycle runs all the same
-		_G(pictures).load(kFirstCreature + g_engine->getRandomNumber(kCreatureCount - 1), image);
+		if (isWerdnaTitle())
+			_G(pictures).load(kFirstAdventurer + g_engine->getRandomNumber(kAdventurerCount - 1), image);
+		else
+			_G(pictures).load(kFirstCreature + g_engine->getRandomNumber(kCreatureCount - 1), image);
 		_pictures.push_back(image);
 	}
 
@@ -140,7 +152,8 @@ void Title::keyAfterSlide(uint16 key) {
 	// There is nothing to make here, so the key opens the gallery of the
 	// game's pictures, character set and messages instead: a feature for
 	// debugging, not mentioned on screen. Escape there comes back here.
-	if (key && key == titleKey(kMsgMakeDisk)) {
+	// Wizardry IV: G, as before the title was read, does the same
+	if (key && (key == titleKey(kMsgMakeDisk) || (isWerdnaTitle() && key == 'G'))) {
 		addView("Gallery");
 		return;
 	}
@@ -160,8 +173,12 @@ void Title::drawTiles(TextWindow &window) {
 	}
 
 	TownScreens screens(_G(tiles), _G(messages), _G(party), _G(items));
-	screens.setJapanese(hasJapaneseRules(g_engine->getProfile()));
 	screens.setTitleText(_G(titleLines), _G(kanaText));
+	if (isWerdnaTitle()) {
+		screens.drawWerdnaTitle(_pictures, _state == kSliding ? _slide : 0);
+		return;
+	}
+	screens.setJapanese(hasJapaneseRules(g_engine->getProfile()));
 	screens.drawTitle(_logo.empty() ? nullptr : &_logo, _pictures, _state == kSliding ? _slide : 0);
 }
 
@@ -170,15 +187,7 @@ void Title::leave() {
 	if (g_engine->hasTown()) {
 		replaceView("Town.Castle");
 	} else if (g_engine->hasWerdna()) {
-		// A new game: Werdna wakes in his tomb
-		Common::Array<Character> roster;
-		roster.push_back(Werdna::create());
-		_G(party).setRoster(roster);
-		_G(party).add(0);
-		_G(mazeLevels).clear();
-		_G(explored).clear();
-		const MazeState start = Werdna::startPosition();
-		InMaze::MazeView::enter(&start);
+		replaceView("Werdna.Start");
 	} else {
 		replaceView("Gallery");
 	}
@@ -220,7 +229,7 @@ bool Title::msgMouseDown(const MouseDownMessage &msg) {
 	}
 
 	// A click on one of the two choices is its key
-	const int row = msg._pos.y / _G(renderer).tileHeight();
+	const int row = msg._pos.y / _G(renderer).tileHeight() + (isWerdnaTitle() ? 1 : 0);
 	if (row == kStartRow || row == kMakeDiskRow) {
 		KeypressMessage key;
 		key.ascii = titleKey(row == kStartRow ? kMsgStart : kMsgMakeDisk);

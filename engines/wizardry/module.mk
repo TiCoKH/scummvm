@@ -50,6 +50,7 @@ MODULE_OBJS = \
 	views/tile_view.o \
 	views/gallery.o \
 	views/title.o \
+	views/werdna_start.o \
 	views/maze/battle_view.o \
 	views/maze/camp_view.o \
 	views/maze/map_view.o \

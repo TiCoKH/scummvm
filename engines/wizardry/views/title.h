@@ -38,6 +38,9 @@ namespace Wizardry {
  * made a scenario disk in the original, opens the gallery instead, as a
  * hidden feature for debugging; Escape there comes back to the title.
  *
+ * IBM-PC Wizardry IV's (KANJIREA 14) is built the same way, with the
+ * credits instead of the logo and adventurers instead of creatures.
+ *
  * The other releases build their title in code that has not been read
  * yet; for them only the logo is shown, and any key goes on.
  */
@@ -56,6 +59,7 @@ private:
 	uint16 _key = 0;      ///< key pressed while the creatures were on show
 
 	bool isOriginal() const;
+	bool isWerdnaTitle() const;
 	/** The key of a choice of the title: the first letter of its line */
 	uint16 titleKey(uint id) const;
 	void newPictures();
