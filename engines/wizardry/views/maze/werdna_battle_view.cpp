@@ -97,15 +97,15 @@ bool WerdnaBattleView::start(int firstAdventurer) {
 }
 
 void WerdnaBattleView::loadPictures() {
-	// The pictures are counted from 0 in the records
+	// The records hold the driver's picture numbers, from 1
 	_pictures.clear();
 	for (uint i = 0; i < MIN<uint>(_battle->adventurerCount(), 4); ++i) {
 		const WerdnaBattle::Adventurer &a = _battle->adventurer(i);
 		if (_battle->adventurerFighter(i).status != kStatusOk)
 			continue;
 		TileImage image;
-		if (a.picture >= 0)
-			_G(pictures).load(a.picture + 1, image);
+		if (a.picture > 0)
+			_G(pictures).load(a.picture, image);
 		_pictures.push_back(image);
 	}
 }

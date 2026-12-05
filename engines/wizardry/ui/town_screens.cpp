@@ -1255,7 +1255,37 @@ void TownScreens::drawTitle(const TileImage *logo, const Common::Array<TileImage
 
 	main.MVCURSOR(0, 7);
 	main.printCenteredLine(titleText(kMsgWelcome));
+	drawTitlePictures(main, pictures, slide);
 
+	TextWindow choices = openWindow(0, 18, 40, 7);
+	choices.printCenteredLine(titleText(kMsgFirstLine));
+	choices.printCenteredLine(titleText(kMsgFirstLine + 1));
+	choices.MVCURSOR(0, 3);
+	choices.printCenteredLine(titleText(kMsgChoices));
+	choices.printCenteredLine(titleText(kMsgChoices + 1));
+}
+
+void TownScreens::drawWerdnaTitle(const Common::Array<TileImage> &pictures, int slide) {
+	enum {
+		kMsgCredits = 2040,   // six lines
+		kMsgChoices = 2021
+	};
+
+	// The original also shows 200.TITLE or 400.TITLE when IS.TITLE is on
+	// the disk; the IBM-PC and PC-98 releases have neither
+	_screen.clear();
+	TextWindow main = openWindow(1, 1, 38, 22);
+	for (uint i = 0; i < 6; ++i)
+		main.printCenteredLine(_messages.get(kMsgCredits + i));
+	drawTitlePictures(main, pictures, slide);
+
+	TextWindow choices = openWindow(0, 18, 40, 7);
+	choices.MVCURSOR(0, 2);
+	choices.printCenteredLine(titleText(kMsgChoices));
+	choices.printCenteredLine(titleText(kMsgChoices + 1));
+}
+
+void TownScreens::drawTitlePictures(TextWindow &main, const Common::Array<TileImage> &pictures, int slide) {
 	// The creatures slide down a row at a time; what passes the last of
 	// their rows is gone
 	const int count = MIN<int>(pictures.size(), 4);
@@ -1271,13 +1301,97 @@ void TownScreens::drawTitle(const TileImage *logo, const Common::Array<TileImage
 		for (int row = lastRow + 1; row <= lastRow + slide; ++row)
 			main.CLRRECT(col, row, col + image.cols, row + 1);
 	}
+}
 
-	TextWindow choices = openWindow(0, 18, 40, 7);
-	choices.printCenteredLine(titleText(kMsgFirstLine));
-	choices.printCenteredLine(titleText(kMsgFirstLine + 1));
-	choices.MVCURSOR(0, 3);
-	choices.printCenteredLine(titleText(kMsgChoices));
-	choices.printCenteredLine(titleText(kMsgChoices + 1));
+void TownScreens::drawWerdnaWelcome(Menu &menu) {
+	enum {
+		kMsgWelcome = 220,   // lines 223 to 239 at the rows of their number
+		kMsgMenu = 502
+	};
+
+	_screen.clear();
+	TextWindow main = openWindow(1, 1, 38, 22);
+	for (int row = 3; row <= 19; ++row) {
+		main.MVCURSOR(0, row);
+		main.printCenteredLine(_messages.get(kMsgWelcome + row));
+	}
+
+	const Common::String &options = _messages.get(kMsgMenu);
+	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(options), 0, 5), true);
+	window.clear();
+	menu.print(window, options);
+}
+
+void TownScreens::drawWerdnaWhichGame() {
+	enum {
+		kMsgWhichGame = 503
+	};
+
+	TextWindow window = openWindow(0, 2, 40, 4);
+	window.printCenteredLine(_messages.get(kMsgWhichGame));
+	window.printCenteredLine(_messages.get(kMsgWhichGame + 1));
+}
+
+void TownScreens::drawWerdnaStory(const Common::Array<TileImage> &pictures) {
+	enum {
+		kMsgAwaken = 520,     // from the top
+		kMsgRegain = 530      // up to the bottom
+	};
+
+	_screen.clear();
+	TextWindow main = openWindow(1, 1, 38, 22);
+
+	// SHOPS 3: the pictures stand where the title puts four, then what
+	// shows of each row is pushed together and centred
+	const int count = MIN<int>(pictures.size(), 4);
+	for (int i = 0; i < count; ++i) {
+		if (!pictures[i].empty())
+			main.showImage(pictures[i], titlePictureColumn(count, i), kTitlePictureRow);
+	}
+	for (int r = 0; r < kTitlePictureRows; ++r) {
+		const int row = main.innerTop() + kTitlePictureRow + r;
+		Common::Array<TileScreen::Tile> shown;
+		for (int col = main.innerLeft(); col < main.innerLeft() + main.width(); ++col) {
+			const TileScreen::Tile &tile = _screen.tile(col, row);
+			if (tile.type == TileScreen::kBlank)
+				continue;
+			if (tile.type == TileScreen::kImage) {
+				const TileImage &image = _screen.image(tile.slot);
+				if (image.isTileBlank(tile.value % image.cols, tile.value / image.cols))
+					continue;
+			}
+			shown.push_back(tile);
+		}
+
+		main.CLRRECT(0, kTitlePictureRow + r, main.width(), kTitlePictureRow + r + 1);
+		const int start = main.innerLeft() + main.width() / 2 - (int)shown.size() / 2;
+		for (uint i = 0; i < shown.size(); ++i)
+			_screen.setTile(start + i, row, (TileScreen::TileType)shown[i].type, shown[i].value, shown[i].slot);
+	}
+
+	// SHOPS 2: each run of lines ends at a missing message
+	main.MVCURSOR(0, 0);
+	for (uint id = kMsgAwaken; _messages.contains(id); ++id)
+		main.printCenteredLine(_messages.get(id));
+
+	uint lines = 0;
+	while (_messages.contains(kMsgRegain + lines))
+		++lines;
+	main.MVCURSOR(0, main.height() - lines);
+	for (uint i = 0; i < lines; ++i)
+		main.printCenteredLine(_messages.get(kMsgRegain + i));
+}
+
+void TownScreens::drawWerdnaEntering() {
+	enum {
+		kMsgEntering = 500
+	};
+
+	_screen.clear();
+	openWindow(1, 1, 38, 22);
+	TextWindow window = openWindow(0, 10, 40, 4);
+	window.printCenteredLine(_messages.get(kMsgEntering));
+	window.printCenteredLine(_messages.get(kMsgEntering + 1));
 }
 
 uint TownScreens::drawEventText(const Common::Array<Common::String> &lines, uint first,

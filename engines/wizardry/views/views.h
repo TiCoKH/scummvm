@@ -31,6 +31,7 @@
 #include "wizardry/views/maze/rewards_view.h"
 #include "wizardry/views/maze/werdna_battle_view.h"
 #include "wizardry/views/title.h"
+#include "wizardry/views/werdna_start.h"
 #include "wizardry/views/town/castle.h"
 #include "wizardry/views/town/edge.h"
 #include "wizardry/views/town/equip.h"
@@ -48,6 +49,7 @@ namespace Wizardry {
 struct Views {
 	Castle _castle;
 	Title _title;
+	WerdnaStart _werdnaStart;
 	Gallery _gallery;
 	Town::Castle _townCastle;
 	Town::Tavern _townTavern;

@@ -139,7 +139,7 @@ void Globals::loadMessages() {
 	// lines always come from the ASCII text
 	MessageFile ascii;
 	const MessageFile *source = &_messages;
-	if (kana && ascii.open(profile.asciiText, profile.huffman))
+	if ((kana || kanji) && ascii.open(profile.asciiText, profile.huffman))
 		source = &ascii;
 	for (int i = 0; i < 5; ++i)
 		_titleLines[i] = source->get(2018 + i);   // TownScreens::kTitleFirst
