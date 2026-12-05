@@ -207,6 +207,12 @@ public:
 	void drawMaze(const MazeLevel &level, const MazeState &state, bool windows, bool party,
 		uint16 arrow = 0);
 
+	/** Wizardry IV: LIGHT, PROTECT and IDENTIFY under the line of commands */
+	void drawWerdnaSpells(const MazeState &state);
+
+	/** RUNNER 51: the ghost of Trebor has caught Werdna */
+	void drawWerdnaCaught();
+
 	/**
 	 * A box in the middle of the view with one line, or two
 	 */
@@ -378,14 +384,22 @@ public:
 	/** SHOPS 12: the welcome, and the menu in a window above it */
 	void drawWerdnaWelcome(Menu &menu);
 
-	/** SHOPS 11: which save game to play */
-	void drawWerdnaWhichGame();
+	/**
+	 * A question of SHOPS in a window across the screen: which save game
+	 * to play (row 2, 503/504), to save to (row 2, 505/506), to move
+	 * (row 10, 7 and 8)
+	 */
+	void drawWerdnaQuestion(int row, uint firstMessage, uint lines);
+
+	/** SHOPS 19: the question to save comes over an empty main window */
+	void drawWerdnaBlank();
 
 	/**
-	 * SHOPS 2 for a new game: the story above and below the pictures,
-	 * which stand side by side in the middle
+	 * SHOPS 2: lines from the top and up to the bottom, each run up to a
+	 * missing message (0: none), around pictures side by side in the
+	 * middle. The story of a new game, and the nightmares of a dead Werdna.
 	 */
-	void drawWerdnaStory(const Common::Array<TileImage> &pictures);
+	void drawWerdnaStory(const Common::Array<TileImage> &pictures, uint top, uint bottom);
 
 	/** SHOPS 13: what shows while the level loads */
 	void drawWerdnaEntering();

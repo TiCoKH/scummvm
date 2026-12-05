@@ -200,4 +200,35 @@ Common::Array<SummonedGroup> Werdna::summon(const Common::Array<uint> &chosen,
 	return groups;
 }
 
+void Werdna::placeGhost(Ghost &ghost, Dice &dice) {
+	enum {
+		kFirstCall = 2500   // "W...E...R...D...N...A..."
+	};
+
+	ghost.x = (int)dice.roll(100) - 50;
+	ghost.y = (int)dice.roll(100) - 50;
+	ghost.message = kFirstCall;
+	ghost.reach = 16;
+}
+
+Werdna::GhostMove Werdna::moveGhost(Ghost &ghost, const MazeState &werdna, Dice &dice) {
+	// Level with Werdna, he still steps on
+	if (dice.roll(2) == 0)
+		ghost.x += (ghost.x > werdna.x) ? -1 : 1;
+	else
+		ghost.y += (ghost.y > werdna.y) ? -1 : 1;
+
+	const int distance = ABS(werdna.x - ghost.x) + ABS(werdna.y - ghost.y);
+	GhostMove move = kGhostSilent;
+	if (distance <= ghost.reach / 2) {
+		ghost.reach /= 2;
+		++ghost.message;
+		move = kGhostCalls;
+	} else if (dice.roll(10) == 5) {
+		move = kGhostCalls;
+	}
+
+	return distance == 0 ? kGhostCatches : move;
+}
+
 } // End of namespace Wizardry

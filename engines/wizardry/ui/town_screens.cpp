@@ -733,10 +733,29 @@ void TownScreens::drawMaze(const MazeLevel &level, const MazeState &state, bool 
 	if (windows) {
 		TextWindow title = openWindow(0, 0, 40, 3);
 		title.PRINTSTR(_messages.get(kMsgMazeCommands));
+
+		if (state.scenario == 4)
+			drawWerdnaSpells(state);
 	}
 
 	if (party)
 		drawParty();
+}
+
+void TownScreens::drawWerdnaSpells(const MazeState &state) {
+	enum {
+		kMsgOff = 718,
+		kMsgLight = 719    // then PROTECT and IDENTIFY
+	};
+
+	// RUNNER 60: only while one of them works
+	const int16 left[] = { state.lightDuration, state.acBonus, state.monstersIdentified };
+	if (!left[0] && !left[1] && !left[2])
+		return;
+
+	TextWindow window = openWindow(14, 2, 12, 5);
+	for (uint i = 0; i < ARRAYSIZE(left); ++i)
+		window.PRINTSTR(0, i, _messages.get(left[i] > 0 ? kMsgLight + i : kMsgOff));
 }
 
 void TownScreens::drawMazePopup(const Common::String &text, const Common::String &second) {
@@ -1322,22 +1341,18 @@ void TownScreens::drawWerdnaWelcome(Menu &menu) {
 	menu.print(window, options);
 }
 
-void TownScreens::drawWerdnaWhichGame() {
-	enum {
-		kMsgWhichGame = 503
-	};
-
-	TextWindow window = openWindow(0, 2, 40, 4);
-	window.printCenteredLine(_messages.get(kMsgWhichGame));
-	window.printCenteredLine(_messages.get(kMsgWhichGame + 1));
+void TownScreens::drawWerdnaQuestion(int row, uint firstMessage, uint lines) {
+	TextWindow window = openWindow(0, row, 40, 2 + lines);
+	for (uint i = 0; i < lines; ++i)
+		window.printCenteredLine(_messages.get(firstMessage + i));
 }
 
-void TownScreens::drawWerdnaStory(const Common::Array<TileImage> &pictures) {
-	enum {
-		kMsgAwaken = 520,     // from the top
-		kMsgRegain = 530      // up to the bottom
-	};
+void TownScreens::drawWerdnaBlank() {
+	_screen.clear();
+	openWindow(1, 1, 38, 22);
+}
 
+void TownScreens::drawWerdnaStory(const Common::Array<TileImage> &pictures, uint top, uint bottom) {
 	_screen.clear();
 	TextWindow main = openWindow(1, 1, 38, 22);
 
@@ -1371,15 +1386,26 @@ void TownScreens::drawWerdnaStory(const Common::Array<TileImage> &pictures) {
 
 	// SHOPS 2: each run of lines ends at a missing message
 	main.MVCURSOR(0, 0);
-	for (uint id = kMsgAwaken; _messages.contains(id); ++id)
+	for (uint id = top; top && _messages.contains(id); ++id)
 		main.printCenteredLine(_messages.get(id));
 
 	uint lines = 0;
-	while (_messages.contains(kMsgRegain + lines))
+	while (bottom && _messages.contains(bottom + lines))
 		++lines;
 	main.MVCURSOR(0, main.height() - lines);
 	for (uint i = 0; i < lines; ++i)
-		main.printCenteredLine(_messages.get(kMsgRegain + i));
+		main.printCenteredLine(_messages.get(bottom + i));
+}
+
+void TownScreens::drawWerdnaCaught() {
+	enum {
+		kMsgGhost = 2506,   // "THE GHOST OF TREBOR APPEARS"
+		kLines = 3
+	};
+
+	TextWindow window = openWindow(0, 9, 40, 5);
+	for (int i = 0; i < kLines; ++i)
+		window.PRINTSTR(0, i, _messages.get(kMsgGhost + i));
 }
 
 void TownScreens::drawWerdnaEntering() {

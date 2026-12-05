@@ -1,0 +1,115 @@
+/* ScummVM - Graphic Adventure Engine
+ *
+ * ScummVM is the legal property of its developers, whose names
+ * are too numerous to list here. Please refer to the COPYRIGHT
+ * file distributed with this source distribution.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+#ifndef WIZARDRY_GAME_WERDNA_SAVE_H
+#define WIZARDRY_GAME_WERDNA_SAVE_H
+
+#include "common/array.h"
+#include "wizardry/game/character.h"
+#include "wizardry/game/maze.h"
+#include "wizardry/game/party.h"
+
+namespace Wizardry {
+
+/**
+ * One save game of Wizardry IV: a block of WERDNA.DATA as SHOPS 7 writes
+ * it. The words the engine does not model are carried through unchanged.
+ */
+class WerdnaSaveGame {
+public:
+	enum {
+		kBlockSize = 512,
+		kLevelStateSize = 1024,   ///< saved with the game on level 5
+		kLevelStateLevel = 5
+	};
+
+private:
+	byte _block[kBlockSize] = {};
+	Common::Array<byte> _levelState;
+
+	int word(uint index) const;
+	void setWord(uint index, int value);
+
+public:
+	/** The record SHOPS 7 builds for a new game */
+	static WerdnaSaveGame newGame();
+
+	/**
+	 * As SHOPS 7 decides: no name, or Werdna not well, and the game
+	 * starts anew
+	 */
+	bool isNewGame() const;
+
+	Character werdna() const;
+	void setWerdna(const Character &werdna);
+
+	/** The place, facing, light, identify timer and AC bonus */
+	MazeState place() const;
+	void setPlace(const MazeState &state);
+
+	/** The ghost of Trebor no longer hunts Werdna */
+	bool ghostGone() const;
+
+	Common::Array<SummonedGroup> groups() const;
+	void setGroups(const Common::Array<SummonedGroup> &groups);
+
+	const byte *block() const { return _block; }
+	void setBlock(const byte *block);
+
+	/** The level-5 state, or empty */
+	const Common::Array<byte> &levelState() const { return _levelState; }
+	void setLevelState(const Common::Array<byte> &state) { _levelState = state; }
+};
+
+/**
+ * WERDNA.DATA: save games 1 to 8 in blocks 0 to 7, the level-5 state of
+ * save game n in blocks 6 + 2n and 7 + 2n. It is read from the game's
+ * folder until the first save, which writes a copy to the save folder;
+ * from then on the copy is used.
+ */
+class WerdnaSaveFile {
+public:
+	enum {
+		kSlots = 8,
+		kBlocks = 24
+	};
+
+private:
+	Common::Array<byte> _data;
+
+	static Common::String copyName();
+	bool flush() const;
+	const byte *slotBlock(int slot) const;
+
+public:
+	bool open();
+
+	/** False for a slot out of 1 to 8 */
+	bool read(int slot, WerdnaSaveGame &game) const;
+	bool write(int slot, const WerdnaSaveGame &game);
+
+	/** M)OVE SAVE GAMES: one slot over another, the level-5 state too */
+	bool move(int from, int to);
+};
+
+} // End of namespace Wizardry
+
+#endif

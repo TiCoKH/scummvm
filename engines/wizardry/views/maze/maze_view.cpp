@@ -27,6 +27,7 @@
 #include "wizardry/game/specials.h"
 #include "wizardry/views/maze/battle_view.h"
 #include "wizardry/views/maze/werdna_battle_view.h"
+#include "wizardry/views/werdna_start.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -157,6 +158,7 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 	_state = kWalking;
 	_encounter = -1;
 	_adventurers = -1;
+	_ghostSaid.clear();
 
 	// MALOR in camp came out at the castle
 	if (state.toTown) {
@@ -217,6 +219,43 @@ bool MazeView::msgKeypress(const KeypressMessage &msg) {
 	return TownView::msgKeypress(msg);
 }
 
+bool MazeView::tick() {
+	// RUNNER 52: the ghost of Trebor moves while Werdna waits for a command
+	if (_G(mazeState).scenario == 4 && _state == kWalking) {
+		if (_ghostAfterKey) {
+			_ghostAfterKey = false;
+			moveGhost();
+		} else if (++_idleFrames >= kGhostIdleFrames) {
+			_idleFrames = 0;
+			moveGhost();
+		}
+	} else {
+		// The count starts afresh with each wait for a command
+		_idleFrames = 0;
+	}
+	return TownView::tick();
+}
+
+void MazeView::moveGhost() {
+	if (_G(werdnaGame).ghostGone())
+		return;
+
+	EngineDice dice;
+	const Werdna::GhostMove move = Werdna::moveGhost(_ghost, _G(mazeState), dice);
+	if (move == Werdna::kGhostSilent)
+		return;
+
+	_ghostSaid = _G(messages).get(_ghost.message);
+	if (move == Werdna::kGhostCatches) {
+		// SHOPS 5
+		_G(party).member(0).status = kStatusDead;
+		_state = kCaught;
+		_caughtWindow = false;
+		delayFrames(kPauseFrames * 2);
+	}
+	redraw();
+}
+
 bool MazeView::loadLevel() {
 	const int level = _G(mazeState).level;
 	Common::Array<MazeLevel> &levels = _G(mazeLevels);
@@ -243,6 +282,14 @@ bool MazeView::loadLevel() {
 		_G(roomFights).reset(_G(mazeLevel), dice);
 		_G(mazeState).spellsFizzle = false;
 		_guardsMet.clear();
+
+		// UTILITIE 2: the ghost of Trebor starts afresh on each level
+		if (_G(mazeState).scenario == 4) {
+			Werdna::placeGhost(_ghost, dice);
+			_ghostSaid.clear();
+			_ghostAfterKey = false;
+			_idleFrames = 0;
+		}
 
 		if (arriving && !Maze::mayEnter(_G(party), _G(mazeState))) {
 			_said = _G(messages).get(kMsgForbidden);
@@ -362,6 +409,16 @@ void MazeView::drawTown(TownScreens &screens) {
 	case kQuit:
 		screens.drawMazePopup(_G(messages).get(kMsgQuit));
 		break;
+	case kCaught:
+		if (_caughtWindow)
+			screens.drawWerdnaCaught();
+		else
+			screens.drawMazePopup(_ghostSaid);
+		break;
+	case kWalking:
+		if (!_ghostSaid.empty())
+			screens.drawMazePopup(_ghostSaid);
+		break;
 	default:
 		break;
 	}
@@ -440,6 +497,17 @@ void MazeView::say(const Common::String &text) {
 }
 
 void MazeView::timeout() {
+	if (_state == kCaught) {
+		if (_caughtWindow) {
+			WerdnaStart::nightmares(true);
+		} else {
+			_caughtWindow = true;
+			delayFrames(kPauseFrames * 3);
+			redraw();
+		}
+		return;
+	}
+
 	if (_campFirst) {
 		_campFirst = false;
 		addView("Camp");
@@ -1061,6 +1129,22 @@ void MazeView::choose(int result, uint16 ascii) {
 	const MessageFile &messages = _G(messages);
 	Party &party = _G(party);
 
+	if (_state == kCaught)
+		return;
+
+	// RUNNER 52: a key takes the ghost's call away, and one key in ten
+	// lets him move once the command is done
+	if (state.scenario == 4 && (_state == kWalking || _state == kArrow)) {
+		EngineDice dice;
+		_idleFrames = 0;
+		if (dice.roll(10) == 5)
+			_ghostAfterKey = true;
+		if (!_ghostSaid.empty()) {
+			_ghostSaid.clear();
+			redraw();
+		}
+	}
+
 	switch (_state) {
 	case kStairs:
 		if (ascii == (byte)messages.get(kMsgYes)[0]) {
@@ -1251,6 +1335,15 @@ void MazeView::choose(int result, uint16 ascii) {
 		return;
 
 	case kQuit:
+		if (ascii == (byte)messages.get(kMsgQuitYes)[0] && state.scenario == 4) {
+			// RUNNER 87: Werdna leaves the maze where he stands, to be saved
+			Character &werdna = party.member(0);
+			werdna.inMaze = false;
+			werdna.lostPosition = state.x * 100 + state.y;
+			werdna.lostLevel = state.level;
+			WerdnaStart::quitExpedition();
+			return;
+		}
 		if (ascii == (byte)messages.get(kMsgQuitYes)[0]) {
 			Maze::quitHere(party, state);
 			backToTown();
