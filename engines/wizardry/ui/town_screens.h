@@ -50,6 +50,7 @@ private:
 	const Party &_party;
 	const ItemList &_items;
 	bool _japanese = false;
+	bool _linesOf24 = false;
 	const Common::String *_titleLines = nullptr;
 	bool _kanaTitle = false;
 	Dice *_dice = nullptr;
@@ -58,6 +59,9 @@ private:
 	void printLong(TextWindow &window, int64 value);
 	void drawLettered(const Common::Array<uint> &rosterNumbers);
 	void printPartyLine(TextWindow &window, uint index);
+
+	/** A window's top row, a row higher on 24 lines */
+	int row24(int row) const { return _linesOf24 ? row - 1 : row; }
 
 public:
 	TownScreens(TileScreen &screen, const MessageFile &messages, const Party &party, const ItemList &items) :
@@ -74,6 +78,12 @@ public:
 	bool isJapanese() const { return _japanese; }
 
 	/**
+	 * Wizardry IV with LINES.24 on the disk (global 2063): the party, the
+	 * sheet and its windows and the title's lower window sit a row higher
+	 */
+	void setLinesOf24(bool on) { _linesOf24 = on; }
+
+	/**
 	 * What every place in town shows: the main window, the "CASTLE"
 	 * heading and the party
 	 */
@@ -83,6 +93,9 @@ public:
 	 * The same for the camp in the maze, with its own heading
 	 */
 	void drawCampBackground(bool withParty = true);
+
+	/** Wizardry IV: the camp's heading over the maze view, which stays */
+	void drawCampHeading();
 	void drawCampMenu(Menu &menu);
 
 	/**
@@ -430,11 +443,12 @@ public:
 	 * @param lines  All lines of the text
 	 * @param first  The line the page starts with
 	 * @param press  Without it, a key is asked for in the text itself
+	 * @param pressRow  Where the prompt goes; -1: below the text
 	 * @returns the line the next page starts with, or the number of lines
 	 *          if this was the last page
 	 */
 	uint drawEventText(const Common::Array<Common::String> &lines, uint first,
-		const TileImage *picture = nullptr, bool press = true);
+		const TileImage *picture = nullptr, bool press = true, int pressRow = -1);
 
 	/**
 	 * One line in that window, and a second if it is not empty

@@ -58,6 +58,12 @@ public:
 	/** Where he wakes: level 11, square 10/9, facing west */
 	static MazeState startPosition();
 
+	/**
+	 * WIZARDRY 1: global 2063, set when the file LINES.24 is on the disk;
+	 * some windows then sit a row higher
+	 */
+	static bool linesOf24();
+
 	static Pentagram pentagram(int kind, uint monsterCount);
 
 	/**

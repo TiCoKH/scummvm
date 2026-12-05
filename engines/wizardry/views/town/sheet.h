@@ -110,6 +110,9 @@ public:
 	 * Opens the sheet of a character of the roster over the current view
 	 */
 	static void open(uint rosterIndex, Mode mode);
+
+	/** Wizardry IV's camp behind the sheet: the maze view and the heading */
+	static void drawWerdnaCamp(TownScreens &screens);
 };
 
 } // End of namespace Town

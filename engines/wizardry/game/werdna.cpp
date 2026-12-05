@@ -20,6 +20,7 @@
  */
 
 #include "common/endian.h"
+#include "common/file.h"
 #include "wizardry/game/werdna.h"
 #include "wizardry/game/equip.h"
 
@@ -182,6 +183,10 @@ MazeState Werdna::startPosition() {
 	state.previousY = kStartY;
 	state.previousLevel = kStartLevel;
 	return state;
+}
+
+bool Werdna::linesOf24() {
+	return Common::File::exists("LINES.24");
 }
 
 Werdna::Pentagram Werdna::pentagram(int kind, uint monsterCount) {

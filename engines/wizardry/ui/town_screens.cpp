@@ -141,14 +141,17 @@ TextWindow TownScreens::openWindow(int x, int y, int width, int height) {
 void TownScreens::drawCampBackground(bool withParty) {
 	_screen.clear();
 	openWindow(1, 1, 38, 22);
+	drawCampHeading();
 
+	if (withParty)
+		drawParty();
+}
+
+void TownScreens::drawCampHeading() {
 	const Common::String &title = _messages.get(kMsgCamp);
 	TextWindow heading(_screen, TextWindow::centeredBounds(_screen.textWidth(title) - 1, 0, 3), true);
 	heading.clear();
 	heading.PRINTSTR(title);
-
-	if (withParty)
-		drawParty();
 }
 
 void TownScreens::drawCampMenu(Menu &menu) {
@@ -193,7 +196,8 @@ void TownScreens::drawBackground(bool withParty) {
 }
 
 void TownScreens::drawParty() {
-	TextWindow window = openWindow(0, 16, 40, 9);
+	// RUNNER 1
+	TextWindow window = openWindow(0, row24(16), 40, 9);
 	window.PRINTSTR(0, 0, _messages.get(kMsgPartyHeader));
 
 	for (uint i = 0; i < _party.size(); ++i)
@@ -594,7 +598,8 @@ void TownScreens::drawNoClassOpen() {
 }
 
 void TownScreens::drawSheet(const Character &c) {
-	TextWindow window = openWindow(0, 4, 40, 17);
+	// CAMP 31
+	TextWindow window = openWindow(0, row24(4), 40, 17);
 
 	window.PRINTSTR(c.name);
 	window.PRINTSTR(" L");
@@ -694,12 +699,13 @@ void TownScreens::drawSheet(const Character &c) {
 }
 
 void TownScreens::drawSheetMenu(uint message, Menu &menu) {
-	TextWindow window = openWindow(0, 21, 40, 4);
+	// CAMP 73
+	TextWindow window = openWindow(0, row24(21), 40, 4);
 	menu.print(window, _messages.get(message));
 }
 
 void TownScreens::drawSheetPopup(const Common::Array<Common::String> &lines, const Common::String *input) {
-	TextWindow window = openWindow(13, 8, 26, 5);
+	TextWindow window = openWindow(13, row24(8), 26, 5);
 
 	for (uint i = 0; i < lines.size(); ++i)
 		window.printCenteredLine(lines[i]);
@@ -708,7 +714,7 @@ void TownScreens::drawSheetPopup(const Common::Array<Common::String> &lines, con
 }
 
 void TownScreens::drawSheetNotice(const Common::String &text) {
-	TextWindow window = openWindow(13, 8, 26, 5);
+	TextWindow window = openWindow(13, row24(8), 26, 5);
 	window.MVCURSOR(0, 1);
 	window.printCenteredLine("* " + text + " *");
 }
@@ -723,7 +729,7 @@ void TownScreens::drawBlackBox(const Character &werdna, const WerdnaSaveGame &ga
 	};
 	const Common::String blank(' ', 16);
 
-	TextWindow window = openWindow(0, 4, 40, 21);
+	TextWindow window = openWindow(0, row24(4), 40, 21);
 	for (int slot = 0; slot < Werdna::kBoxSlots; ++slot) {
 		const ItemSlot &s = werdna.items[slot];
 		window.MVCURSOR(0, slot);
@@ -1348,7 +1354,8 @@ void TownScreens::drawWerdnaTitle(const Common::Array<TileImage> &pictures, int 
 		main.printCenteredLine(_messages.get(kMsgCredits + i));
 	drawTitlePictures(main, pictures, slide);
 
-	TextWindow choices = openWindow(0, 18, 40, 7);
+	// KANJIREA 14
+	TextWindow choices = openWindow(0, row24(18), 40, 7);
 	choices.MVCURSOR(0, 2);
 	choices.printCenteredLine(titleText(kMsgChoices));
 	choices.printCenteredLine(titleText(kMsgChoices + 1));
@@ -1481,7 +1488,7 @@ void TownScreens::drawWerdnaEntering() {
 }
 
 uint TownScreens::drawEventText(const Common::Array<Common::String> &lines, uint first,
-		const TileImage *picture, bool press) {
+		const TileImage *picture, bool press, int pressRow) {
 	// Where a fight shows the monsters
 	if (picture)
 		_screen.addImage(*picture, 2 + 15, 2 + 9);
@@ -1524,7 +1531,7 @@ uint TownScreens::drawEventText(const Common::Array<Common::String> &lines, uint
 	}
 
 	if (press)
-		drawPopup(_messages.get(kMsgEventPress), longest + 3);
+		drawPopup(_messages.get(kMsgEventPress), pressRow < 0 ? (int)longest + 3 : row24(pressRow));
 	return end;
 }
 
