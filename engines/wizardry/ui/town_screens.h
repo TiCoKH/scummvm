@@ -454,6 +454,9 @@ public:
 	 */
 	void drawElevator(int floors);
 
+	/** RUNNER 73: Werdna's elevator, two buttons */
+	void drawWerdnaElevator(char first, char second);
+
 	/**
 	 * Wizardry IV: the monsters of a pentagram, a page of twelve lettered
 	 * A to L, the chosen marked with '+'

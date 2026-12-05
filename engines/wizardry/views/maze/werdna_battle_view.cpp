@@ -34,6 +34,7 @@ enum {
 	kMsgOptFight = 1022,       // "f)IGHT/"
 	kMsgOptSpell = 1024,       // "S)PELL/"
 	kMsgOptRest = 1025,        // "U)SE ITEM/p)ARRY/R)UN"
+	kMsgOptionsOf = 1027,      // "'S OPTIONS"
 	kMsgUseWhich = 1013,
 	kMsgUseLeave = 1014,
 	kMsgFightWhich = 1030,
@@ -70,6 +71,7 @@ bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 	view->_kind = kind;
 	view->_wandering = wandering;
 	view->_rearm = false;
+	view->_ranAway = false;
 	delete view->_battle;
 	view->_battle = new WerdnaBattle(_G(party), _G(monsters), _G(items), _G(messages), _G(mazeState),
 		view->_dice);
@@ -108,6 +110,14 @@ bool WerdnaBattleView::takeRearm() {
 	if (view)
 		view->_rearm = false;
 	return rearm;
+}
+
+bool WerdnaBattleView::takeRanAway() {
+	WerdnaBattleView *view = static_cast<WerdnaBattleView *>(g_events->findView("WerdnaBattle"));
+	const bool ranAway = view && view->_ranAway;
+	if (view)
+		view->_ranAway = false;
+	return ranAway;
 }
 
 void WerdnaBattleView::loadPictures() {
@@ -176,7 +186,10 @@ void WerdnaBattleView::drawTown(TownScreens &screens) {
 		break;
 
 	case kOptions:
-		screens.drawBattleOptions(_G(party).member(0), _options, _menu);
+		// CUTIL 2: in the message window, the options in columns below
+		window.printCenteredLine(_G(party).member(0).name + messages.get(kMsgOptionsOf));
+		window.newLine();
+		_menu.print(window, _options);
 		break;
 
 	case kWhichEnemy:
@@ -343,7 +356,8 @@ void WerdnaBattleView::finish() {
 			_kind == Werdna::kPartyForgotten);
 	}
 
-	_rearm = _battle->outcome() == WerdnaBattle::kRanAway && _kind == Werdna::kPartyForgotten;
+	_ranAway = _battle->outcome() == WerdnaBattle::kRanAway;
+	_rearm = _ranAway && _kind == Werdna::kPartyForgotten;
 
 	if (_battle->heraldCalls()) {
 		showLines(kHerald, kMsgHerald, 2, kPauseFrames * 3);

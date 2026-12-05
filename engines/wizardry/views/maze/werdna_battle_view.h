@@ -63,6 +63,7 @@ private:
 	int _kind = Werdna::kPartyFixed;   ///< global 31
 	bool _wandering = false;           ///< global 20
 	bool _rearm = false;               ///< ran from a kind 3 party
+	bool _ranAway = false;             ///< ran from any party
 	Common::Array<TileImage> _pictures;
 	State _state = kAnnounce;
 	Common::Array<Common::String> _partyLines;
@@ -122,6 +123,12 @@ public:
 	 * 31 = 3), so the patrol of his square lies in wait again. Asked once.
 	 */
 	static bool takeRearm();
+
+	/**
+	 * CUTIL 43: Werdna ran away, so SPECIALS 95 puts him back on the square
+	 * before. Asked once.
+	 */
+	static bool takeRanAway();
 };
 
 } // End of namespace InMaze

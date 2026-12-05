@@ -755,14 +755,25 @@ bool Werdna::levitates(const MazeState &state, const WerdnaSaveGame &game) {
 }
 
 int Werdna::fallTarget(int level, int stories) {
-	int to = (level > 12 ? 13 - level : level) + stories;
-	if (to == 0)
-		to = 13;
-	else if (to == -1)
-		to = 14;
-	else if (to == 15)
-		to = 1;
-	return to;
+	return runnerLevel((level > 12 ? 13 - level : level) + stories);
+}
+
+int Werdna::runnerLevel(int level) {
+	if (level == 0)
+		return 13;
+	if (level == -1)
+		return 14;
+	if (level == 15)
+		return 1;
+	return level;
+}
+
+char Werdna::elevatorButton(int level) {
+	// Levels -1 to 14; 0 and -1 are 13 and 14 again
+	static const char kButtons[] = "CBA123456789MLBC";
+	if (level < -1 || level > 14)
+		return '?';
+	return kButtons[level + 1];
 }
 
 int Werdna::malor(MazeState &state, int east, int north, int up, bool wallBlown,
@@ -945,6 +956,96 @@ bool Werdna::hasItem(const Character &werdna, int id, bool equipped, const Werdn
 		}
 	}
 	return result;
+}
+
+void Werdna::takeItem(Character &werdna, int id, WerdnaSaveGame &game) {
+	const int count = MIN<int>(werdna.itemCount, Character::kMaxItems);
+	for (int slot = 0; slot < count; ++slot) {
+		if (werdna.items[slot].id == id)
+			werdna.items[slot].id = 0;
+	}
+	for (int slot = 0; slot < count; ++slot) {
+		if (werdna.items[slot].id != kItemBlackBox)
+			continue;
+		for (uint place = 1; place <= WerdnaSaveGame::kBoxPlaces; ++place) {
+			if (game.boxItem(place) == id)
+				game.setBoxItem(place, 0);
+		}
+	}
+}
+
+Werdna::Wading Werdna::wade(Character &werdna, int pool, WerdnaSaveGame &game) {
+	enum {
+		kTextTooStained = 139,
+		kTextRodFound = 148,
+		kTextCleansed = 153,
+		kTextAcid = 154,
+		kTextEvilAgain = 155,
+		kTextLessEvil = 156,
+		kTextPleasantDip = 157,
+		kItemWitchingRod = 12,
+		kItemCrystalRose = 17
+	};
+	// What the evil pool takes back, in the original's order
+	static const int kGoodItems[] = {
+		kItemCrystalRose, kItemMaintenanceCap, kItemArrowOfTruth, kItemOrbOfDreams,
+		kItemOrbOfDreams + 1, kItemOrbOfDreams + 2
+	};
+
+	Wading w;
+	switch (pool) {
+	case 0:
+		if (werdna.alignment == kAlignEvil) {
+			w.text = kTextLessEvil;
+			werdna.alignment = kAlignNeutral;
+		} else {
+			w.text = kTextPleasantDip;
+		}
+		break;
+	case 1:
+		for (uint i = 0; i < ARRAYSIZE(kGoodItems); ++i)
+			takeItem(werdna, kGoodItems[i], game);
+		if (werdna.alignment != kAlignEvil) {
+			w.text = kTextEvilAgain;
+			werdna.alignment = kAlignEvil;
+		} else {
+			w.text = kTextPleasantDip;
+		}
+		break;
+	case 2:
+		w.text = kTextAcid;
+		werdna.hp = 1 + werdna.hp / 2;
+		w.item = kItemWitchingRod;
+		w.itemText = kTextRodFound;
+		break;
+	case 3:
+		if (werdna.alignment == kAlignNeutral) {
+			w.text = kTextCleansed;
+			werdna.hp = werdna.hpMax;
+			werdna.alignment = kAlignGood;
+			w.alliesFlee = true;
+		} else {
+			w.text = (werdna.alignment == kAlignGood) ? kTextPleasantDip : kTextTooStained;
+		}
+		break;
+	default:
+		break;
+	}
+	return w;
+}
+
+bool Werdna::alignmentLetsBy(const Character &werdna, int bits) {
+	// The values that turn him back, as the original lists them
+	switch (werdna.alignment) {
+	case kAlignGood:
+		return bits != 0 && bits != 2 && bits != 4 && bits != 6;
+	case kAlignNeutral:
+		return bits != 0 && bits != 1 && bits != 4 && bits != 5;
+	case kAlignEvil:
+		return bits >= 4;
+	default:
+		return true;
+	}
 }
 
 int Werdna::giveItem(Character &werdna, int id, WerdnaSaveGame &game) {
