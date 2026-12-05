@@ -31,6 +31,7 @@
 #include "wizardry/game/random.h"
 #include "wizardry/game/spells.h"
 #include "wizardry/game/werdna.h"
+#include "wizardry/game/werdna_save.h"
 #include "wizardry/resources/messages.h"
 #include "wizardry/resources/scenario_file.h"
 
@@ -132,6 +133,7 @@ private:
 	const ItemList &_items;
 	const MessageFile &_messages;
 	MazeState &_maze;
+	const WerdnaSaveGame &_game;   ///< globals 69, 70 and 2036[19]
 	Dice &_dice;
 
 	Common::Array<Adventurer> _adventurers;
@@ -239,6 +241,8 @@ private:
 
 	void continueRound();
 	void endRound();
+	/** CUTIL 50: the adventurers may learn the names of Werdna's groups */
+	void identifyGroups();
 	void mirrorWerdna();
 	void updateGroups();
 	void sortAdventurers();
@@ -247,7 +251,7 @@ private:
 
 public:
 	WerdnaBattle(Party &party, const MonsterList &monsters, const ItemList &items,
-		const MessageFile &messages, MazeState &maze, Dice &dice);
+		const MessageFile &messages, MazeState &maze, const WerdnaSaveGame &game, Dice &dice);
 
 	/**
 	 * The party of adventurers starting with a character: each record names
@@ -298,8 +302,8 @@ public:
 	bool werdnaMayAct() const;
 
 	/**
-	 * Before the orders (CINIT 19, 25): poison, Werdna's healing, waking
-	 * up, and silence wearing off
+	 * Before the orders (CINIT 19, 25, CUTIL 50): poison, Werdna's healing,
+	 * waking up, silence wearing off and the adventurers learning names
 	 */
 	void prepareRound();
 

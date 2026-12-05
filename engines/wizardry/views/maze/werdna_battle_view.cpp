@@ -74,7 +74,7 @@ bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 	view->_ranAway = false;
 	delete view->_battle;
 	view->_battle = new WerdnaBattle(_G(party), _G(monsters), _G(items), _G(messages), _G(mazeState),
-		view->_dice);
+		_G(werdnaGame), view->_dice);
 	view->_battle->begin(adventurers, wandering);
 
 	// CINIT 36: the name they go by, a backslash starting a new line

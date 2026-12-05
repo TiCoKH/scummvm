@@ -1876,7 +1876,34 @@ void WerdnaMazeView::enterWerdna(const MazeState &place, bool windows, bool part
 	view->_partyShown = party;
 	view->_squareFirst = true;
 	view->_grenadeOnFocus = false;
+
+	// SHOPS 7: on level 5 the saved state of the level goes back into the
+	// scenario (CXP 1,5); the other levels are as the scenario has them
+	const Common::Array<byte> &state = _G(werdnaGame).levelState();
+	loadLevels();
+	if (place.level == WerdnaSaveGame::kLevelStateLevel &&
+			state.size() >= MazeLevel::kRecordSize &&
+			place.level <= (int)_G(mazeLevels).size())
+		_G(mazeLevels)[place.level - 1].setData(state.data());
 	enter(&place);
+}
+
+Common::Array<byte> WerdnaMazeView::levelState() {
+	const int level = _G(mazeState).level;
+	Common::Array<byte> state;
+	if (level != WerdnaSaveGame::kLevelStateLevel)
+		return state;
+
+	// The record's padding as the scenario has it, then the level as the
+	// specials wrote it back (RUNNER 87 drops its own copy)
+	state.resize(WerdnaSaveGame::kLevelStateSize, 0);
+	const ScenarioFile::Type &type = _G(scenario).type(kRecordMaze);
+	const byte *src = _G(scenario).record(kRecordMaze, level - 1);
+	if (src)
+		memcpy(state.data(), src, MIN<uint>(type.recordSize, state.size()));
+	if (level <= (int)_G(mazeLevels).size())
+		memcpy(state.data(), _G(mazeLevels)[level - 1].data(), MazeLevel::kRecordSize);
+	return state;
 }
 
 } // End of namespace InMaze

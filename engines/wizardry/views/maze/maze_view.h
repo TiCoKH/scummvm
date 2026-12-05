@@ -109,6 +109,8 @@ protected:
 	void partyWipedOut();
 
 	void say(const Common::String &text);
+	/** Fills the levels from the scenario, if not done yet */
+	static void loadLevels();
 	/** @returns false if the party is turned away, back to the castle */
 	bool loadLevel();
 	void enterSquare();

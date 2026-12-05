@@ -198,19 +198,24 @@ bool MazeView::msgKeypress(const KeypressMessage &msg) {
 	return TownView::msgKeypress(msg);
 }
 
+void MazeView::loadLevels() {
+	// The levels are kept as they are played, since they change
+	Common::Array<MazeLevel> &levels = _G(mazeLevels);
+	if (!levels.empty())
+		return;
+	for (int n = 1; n <= 64; ++n) {
+		MazeLevel one;
+		if (!one.load(_G(scenario), n))
+			break;
+		levels.push_back(one);
+	}
+}
+
 bool MazeView::loadLevel() {
 	const int level = _G(mazeState).level;
 	Common::Array<MazeLevel> &levels = _G(mazeLevels);
 
-	// The levels are kept as they are played, since they change
-	if (levels.empty()) {
-		for (int n = 1; n <= 64; ++n) {
-			MazeLevel one;
-			if (!one.load(_G(scenario), n))
-				break;
-			levels.push_back(one);
-		}
-	}
+	loadLevels();
 	if (level < 1 || level > (int)levels.size())
 		error("There is no level %d in the maze", level);
 	_G(mazeLevel) = levels[level - 1];
