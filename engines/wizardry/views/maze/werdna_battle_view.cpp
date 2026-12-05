@@ -57,13 +57,17 @@ WerdnaBattleView::~WerdnaBattleView() {
 	delete _battle;
 }
 
-bool WerdnaBattleView::start(int firstAdventurer) {
-	const Common::Array<WerdnaBattle::Adventurer> adventurers =
-		WerdnaBattle::adventurerParty(_G(scenario), firstAdventurer);
+bool WerdnaBattleView::start(int firstAdventurer, int kind) {
+	WerdnaBattleView *view = static_cast<WerdnaBattleView *>(g_events->findView("WerdnaBattle"));
+	// CINIT 36
+	const Common::Array<WerdnaBattle::Adventurer> adventurers = (kind < Werdna::kPartyFixed) ?
+		WerdnaBattle::randomParty(_G(scenario), _G(mazeLevel), kind, firstAdventurer,
+			_G(adventurerFates), view->_dice) :
+		WerdnaBattle::adventurerParty(_G(scenario), firstAdventurer, _G(adventurerFates));
 	if (adventurers.empty())
 		return false;
 
-	WerdnaBattleView *view = static_cast<WerdnaBattleView *>(g_events->findView("WerdnaBattle"));
+	view->_kind = kind;
 	delete view->_battle;
 	view->_battle = new WerdnaBattle(_G(party), _G(monsters), _G(items), _G(messages), _G(mazeState),
 		view->_dice);
@@ -321,8 +325,13 @@ uint WerdnaBattleView::lineFrames() const {
 }
 
 void WerdnaBattleView::finish() {
-	// CINIT 27: Werdna's hit points and what is left of his monsters
+	// CINIT 27: Werdna's hit points and what is left of his monsters, and
+	// who of the adventurers fell, kept while Werdna is on the level
 	_battle->writeBack();
+	for (uint i = 0; i < _battle->adventurerCount(); ++i) {
+		_G(adventurerFates).record(_battle->adventurer(i).number, _battle->adventurerFighter(i).status,
+			_kind == Werdna::kPartyForgotten);
+	}
 
 	if (_battle->heraldCalls()) {
 		showLines(kHerald, kMsgHerald, 2, kPauseFrames * 3);
@@ -365,7 +374,7 @@ void WerdnaBattleView::timeout() {
 	case kHerald:
 		// CINIT 28: the party the trumpet calls comes at once
 		close();
-		start(WerdnaBattle::kCharHeraldParty);
+		start(WerdnaBattle::kCharHeraldParty, Werdna::kPartyForgotten);
 		break;
 
 	case kAnnounce:

@@ -40,8 +40,8 @@ enum {
 	kWordY = 136,              // MAZEY (7)
 	kWordLevel = 137,          // MAZELEV (6)
 	kWordFacing = 138,         // DIRECTIO (5)
-	kWordG25 = 139,
-	kWordG24 = 140,
+	kWordWindowsOff = 139,     // 25: O)FF
+	kWordPartyShown = 140,     // 24: S)TATUS
 	kWordPreviousX = 141,      // globals 42, 41, 40: the square before
 	kWordPreviousY = 142,
 	kWordPreviousLevel = 143,
@@ -50,6 +50,7 @@ enum {
 	kWordIdentified = 146,     // 34
 	kWordG30 = 147,
 	kWordGhostGone = 189,      // 2036[5]: RUNNER 51 lets Werdna be
+	kWordNoPatrols = 200,      // 2036[16]: RUNNER 58 brings no adventurers
 	kWordMark = 205,
 
 	kRecordBytes = 412,
@@ -78,8 +79,7 @@ WerdnaSaveGame WerdnaSaveGame::newGame() {
 	game.setWerdna(Werdna::create());
 	game.setPlace(Werdna::startPosition());
 	game.setGroups(Common::Array<SummonedGroup>());
-	game.setWord(kWordG25, 0);
-	game.setWord(kWordG24, 1);
+	game.setWindows(true, true);
 	game.setWord(kWordG30, 1);
 	game.setWord(kWordMark, kMark);
 	return game;
@@ -137,8 +137,25 @@ void WerdnaSaveGame::setPlace(const MazeState &state) {
 	setWord(kWordPreviousLevel, state.level);
 }
 
+bool WerdnaSaveGame::windowsShown() const {
+	return word(kWordWindowsOff) == 0;
+}
+
+bool WerdnaSaveGame::partyShown() const {
+	return word(kWordPartyShown) != 0;
+}
+
+void WerdnaSaveGame::setWindows(bool windows, bool party) {
+	setWord(kWordWindowsOff, windows ? 0 : 1);
+	setWord(kWordPartyShown, party ? 1 : 0);
+}
+
 bool WerdnaSaveGame::ghostGone() const {
 	return word(kWordGhostGone) != 0;
+}
+
+bool WerdnaSaveGame::noPatrols() const {
+	return word(kWordNoPatrols) != 0;
 }
 
 Common::Array<SummonedGroup> WerdnaSaveGame::groups() const {

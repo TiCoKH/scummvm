@@ -88,6 +88,95 @@ public:
 
 	/** RUNNER 51: one square nearer, along x or y */
 	static GhostMove moveGhost(Ghost &ghost, const MazeState &werdna, Dice &dice);
+
+	enum {
+		kGuardSquare = 600   ///< aux 2 of a special: the adventurers of aux 1 wait here
+	};
+
+	/** Global 351: the squares where adventurers lie in wait */
+	struct Patrols {
+		bool armed[MazeLevel::kSize][MazeLevel::kSize];
+
+		Patrols() { clear(); }
+		void clear();
+	};
+
+	/**
+	 * UTILITIE 4: as a level loads, sixteen patrols, each around a fight
+	 * square picked at random, and traps around every encounter and guard
+	 * square, up to three squares out through open sides
+	 */
+	static void layOutPatrols(Patrols &patrols, const MazeLevel &level, Dice &dice);
+
+	/**
+	 * RUNNER 53: the patrol a square is in leaves, as far as four squares
+	 * from it. Encounter and guard squares end it.
+	 * @param fromTrap  The square is the encounter or guard square whose
+	 *                  fight begins: it is no end (RUNNER 70, 72)
+	 */
+	static void clearPatrol(Patrols &patrols, const MazeLevel &level, int x, int y,
+		bool fromTrap = false);
+
+	/**
+	 * RUNNER 60: whether adventurers come after a command, now and then,
+	 * in a patrol, or stepping onto a fight square
+	 */
+	static bool encounterChance(const Patrols &patrols, const MazeLevel &level,
+		const MazeState &werdna, bool stepped, Dice &dice);
+
+	/**
+	 * Globals 2071 and 2174: what became of the adventurers met since
+	 * Werdna came to the level, by character record
+	 */
+	class Fates {
+	public:
+		enum {
+			kRecordCount = 512
+		};
+
+		Fates() { reset(0); }
+
+		/** UTILITIE 8: all alive; Werdna's own record dead on levels 1 and from 12 */
+		void reset(int level);
+
+		bool isSlain(int record) const { return status(record) >= kStatusDead; }
+		int status(int record) const;
+
+		/** CINIT 27: the status after a fight; nothing kept when forget is set */
+		void record(int record, int status, bool forget);
+		void revive(int record);
+
+	private:
+		int8 _status[kRecordCount];
+	};
+
+	/** Global 31: the kind of party met */
+	enum PartyKind {
+		kPartyRandomFew = 0,    ///< drawn from the level's first table: one adventurer
+		kPartyRandomMany = 1,   ///< from the second: three or four
+		kPartyFixed = 2,        ///< a party from its first character on
+		kPartyForgotten = 3     ///< the same, and what became of them is not kept
+	};
+
+	/** Who is met: the first character, -1 for nobody, and the PartyKind */
+	struct Encounter {
+		int first = -1;
+		int kind = kPartyRandomFew;
+	};
+
+	/**
+	 * RUNNER 58 and 59: the table of the level, from the kind of party
+	 * down, gives a character not slain on this visit, in four tries at
+	 * most. When none of them does, the patrol leaves.
+	 * @param stepped   Werdna came from (fromX, fromY)
+	 * @param noPatrols Global 2036[16]
+	 */
+	static Encounter meetAdventurers(Patrols &patrols, const MazeLevel &level,
+		const MazeState &werdna, bool stepped, int fromX, int fromY,
+		const Fates &fates, bool noPatrols, Dice &dice);
+
+	/** RUNNER 59, CINIT 39: a character drawn from a table of the level */
+	static int pickAdventurer(const MazeLevel &level, int table, Dice &dice);
 };
 
 } // End of namespace Wizardry

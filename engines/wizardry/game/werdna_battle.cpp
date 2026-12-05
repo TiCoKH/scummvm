@@ -183,7 +183,8 @@ WerdnaBattle::WerdnaBattle(Party &party, const MonsterList &monsters, const Item
 	}
 }
 
-Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::adventurerParty(const ScenarioFile &scenario, int first) {
+Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::adventurerParty(const ScenarioFile &scenario, int first,
+		const Werdna::Fates &fates) {
 	Common::Array<Adventurer> party;
 	Common::Array<int> ids;
 
@@ -200,11 +201,47 @@ Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::adventurerParty(const Scen
 		a.picture = READ_LE_INT16(record + kWordPicture * 2);
 		a.next = READ_LE_INT16(record + kWordNext * 2);
 		a.number = id;
-		// What earlier fights did to them is not kept yet: all come fresh
-		a.c.status = kStatusOk;
+		a.c.status = fates.status(id);
 		party.push_back(a);
 		ids.push_back(id);
 		id = a.next;
+	}
+
+	return party;
+}
+
+Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::randomParty(const ScenarioFile &scenario,
+		const MazeLevel &level, int kind, int first, const Werdna::Fates &fates, Dice &dice) {
+	Common::Array<Adventurer> party;
+	Common::Array<int> ids;
+	const int count = 2 * kind + 1 + (int)dice.roll(2);
+
+	// The original keeps the tries in the variable it also puts the kind
+	// in, so a party of the first table is one adventurer
+	int tries = 3 * count;
+	for (int id = first; (int)party.size() < count; ) {
+		if (--tries < 0)
+			break;
+		if (Common::find(ids.begin(), ids.end(), id) != ids.end())
+			continue;
+
+		const int drawn = id;
+		tries = kind;
+		id = Werdna::pickAdventurer(level, kind, dice);
+
+		const byte *record = (drawn >= 0) ? scenario.record(kRecordCharacter, drawn) : nullptr;
+		if (!record || fates.isSlain(drawn))
+			continue;
+		Adventurer a;
+		a.c.load(record);
+		if (a.c.name == "UNSET")
+			continue;
+		a.picture = READ_LE_INT16(record + kWordPicture * 2);
+		a.next = READ_LE_INT16(record + kWordNext * 2);
+		a.number = drawn;
+		a.c.status = fates.status(drawn);
+		party.push_back(a);
+		ids.push_back(drawn);
 	}
 
 	return party;

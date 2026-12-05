@@ -37,7 +37,7 @@ namespace InMaze {
 enum {
 	kWerdnaFloorItem = 100,   ///< to 199: item aux 2 - 99 lies here
 	kWerdnaPentagram = 200,   ///< to 299
-	kWerdnaGuards = 600,      ///< the adventurers of character aux 1 wait here
+	kWerdnaGuards = Werdna::kGuardSquare,
 	kTextPentagram = 90
 };
 
@@ -47,6 +47,9 @@ static bool isPentagram(int kind) {
 
 enum {
 	kMsgYesNo = 100,
+	kMsgGuardians = 210, // Wizardry IV: "SUMMONING THE GUARDIANS"
+	kMsgPatrols = 211,   // "LAYING OUT PATROL AREAS!"
+	kMsgTraps = 212,     // "SETTING  UP  THE  TRAPS!"
 	kMsgGotAnItem = 102,
 	kMsgTraded = 105,
 	kMsgNotWithoutPayment = 106,
@@ -151,6 +154,14 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 	g_events->replaceView("Maze", true);
 }
 
+void MazeView::enterWerdna(const MazeState &place, bool windows, bool party) {
+	MazeView *view = static_cast<MazeView *>(g_events->findView("Maze"));
+	view->_windows = windows;
+	view->_partyShown = party;
+	view->_squareFirst = true;
+	enter(&place);
+}
+
 bool MazeView::msgFocus(const FocusMessage &msg) {
 	MazeState &state = _G(mazeState);
 	EngineDice dice;
@@ -205,6 +216,8 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 		else
 			_campFirst = false;
 	}
+	if (_squareFirst && _state == kWalking)
+		delayFrames(1);
 
 	return TownView::msgFocus(msg);
 }
@@ -281,14 +294,19 @@ bool MazeView::loadLevel() {
 		_loadedLevel = level;
 		_G(roomFights).reset(_G(mazeLevel), dice);
 		_G(mazeState).spellsFizzle = false;
-		_guardsMet.clear();
 
-		// UTILITIE 2: the ghost of Trebor starts afresh on each level
+		// UTILITIE 2: the ghost of Trebor starts afresh on each level,
+		// the adventurers slain come back (UTILITIE 8), and UTILITIE 4
+		// lays out the patrols and traps
 		if (_G(mazeState).scenario == 4) {
 			Werdna::placeGhost(_ghost, dice);
+			_G(adventurerFates).reset(level);
+			Werdna::layOutPatrols(_patrols, _G(mazeLevel), dice);
 			_ghostSaid.clear();
 			_ghostAfterKey = false;
 			_idleFrames = 0;
+			_state = kGuardians;
+			delayFrames(kGuardianFrames);
 		}
 
 		if (arriving && !Maze::mayEnter(_G(party), _G(mazeState))) {
@@ -334,7 +352,9 @@ void MazeView::drawTown(TownScreens &screens) {
 	const MazeState &shown = (_state == kArrow) ? _arrowFrom : state;
 	_G(explored).mark(shown.level, shown.x, shown.y);
 
-	screens.drawMaze(_G(mazeLevel), shown, _windows, _windows && _partyShown,
+	// Wizardry IV: S)TATUS shows the party with the windows off too
+	const bool party = _partyShown && (_windows || state.scenario == 4);
+	screens.drawMaze(_G(mazeLevel), shown, _windows, party,
 		(_state == kArrow) ? _arrow : 0);
 
 	switch (_state) {
@@ -409,6 +429,15 @@ void MazeView::drawTown(TownScreens &screens) {
 	case kQuit:
 		screens.drawMazePopup(_G(messages).get(kMsgQuit));
 		break;
+	case kGuardians:
+		screens.drawWerdnaLoading(kMsgGuardians, 6);
+		break;
+	case kPatrols:
+		screens.drawWerdnaLoading(kMsgPatrols, 12);
+		break;
+	case kTraps:
+		screens.drawWerdnaLoading(kMsgTraps, 18);
+		break;
 	case kCaught:
 		if (_caughtWindow)
 			screens.drawWerdnaCaught();
@@ -450,7 +479,7 @@ void MazeView::arrowDone() {
 	if (_arrowStep) {
 		_arrowStep = false;
 		afterStep();
-	} else {
+	} else if (_G(mazeState).scenario != 4 || !werdnaEncounter(false)) {
 		redraw();
 	}
 }
@@ -473,9 +502,11 @@ void MazeView::afterStep() {
 		return;
 	}
 
-	// A fight: the guardians of a room for certain, others now and then.
-	// Not yet in Wizardry IV, whose encounters are its own.
-	if (_state == kWalking && state.scenario != 4) {
+	// A fight: the guardians of a room for certain, others now and then
+	if (_state == kWalking && state.scenario == 4) {
+		if (werdnaEncounter(true))
+			return;
+	} else if (_state == kWalking) {
 		_encounterKind = Maze::encounter(_G(mazeLevel), state, _G(roomFights), dice);
 		if (_encounterKind != kEncounterNone) {
 			_encounter = Maze::pickMonster(_G(mazeLevel), dice);
@@ -488,6 +519,23 @@ void MazeView::afterStep() {
 	redraw();
 }
 
+bool MazeView::werdnaEncounter(bool stepped) {
+	// RUNNER 60, then 58 and 59
+	const MazeState &state = _G(mazeState);
+	EngineDice dice;
+	if (!Werdna::encounterChance(_patrols, _G(mazeLevel), state, stepped, dice))
+		return false;
+
+	const Werdna::Encounter met = Werdna::meetAdventurers(_patrols, _G(mazeLevel), state, stepped,
+		_arrowFrom.x, _arrowFrom.y, _G(adventurerFates), _G(werdnaGame).noPatrols(), dice);
+	if (met.first < 0)
+		return false;
+	_adventurers = met.first;
+	_adventurerKind = met.kind;
+	say(_G(messages).get(kMsgEncounter));
+	return true;
+}
+
 void MazeView::say(const Common::String &text) {
 	_said = text;
 	_said2.clear();
@@ -497,6 +545,28 @@ void MazeView::say(const Common::String &text) {
 }
 
 void MazeView::timeout() {
+	if (_state == kGuardians) {
+		_state = kPatrols;
+		delayFrames(kPatrolFrames);
+		redraw();
+		return;
+	}
+	if (_state == kPatrols) {
+		_state = kTraps;
+		delayFrames(kTrapFrames);
+		redraw();
+		return;
+	}
+	if (_state == kTraps) {
+		_state = kWalking;
+		// The special of the square acts; on any other square the maze shows
+		if (_squareFirst)
+			timeout();
+		if (_state == kWalking && g_events->focusedView() == this)
+			redraw();
+		return;
+	}
+
 	if (_state == kCaught) {
 		if (_caughtWindow) {
 			WerdnaStart::nightmares(true);
@@ -511,6 +581,14 @@ void MazeView::timeout() {
 	if (_campFirst) {
 		_campFirst = false;
 		addView("Camp");
+		return;
+	}
+
+	if (_squareFirst) {
+		_squareFirst = false;
+		const uint index = _G(mazeLevel).squareIndex(_G(mazeState).x, _G(mazeState).y);
+		if (_G(mazeLevel).squareType(index) == kSquareSpecial)
+			startWerdnaEvent(index);
 		return;
 	}
 
@@ -559,7 +637,7 @@ void MazeView::timeout() {
 		const int first = _adventurers;
 		_adventurers = -1;
 		_state = kWalking;
-		if (!WerdnaBattleView::start(first))
+		if (!WerdnaBattleView::start(first, _adventurerKind))
 			redraw();
 		return;
 	}
@@ -751,12 +829,17 @@ void MazeView::startWerdnaEvent(uint index) {
 	_event.happens = true;
 
 	if (kind == kWerdnaGuards) {
-		// RUNNER 72: guards wait once each time the level is entered, and
-		// leave their square as soon as the fight begins (RUNNER 53)
-		if (Common::find(_guardsMet.begin(), _guardsMet.end(), index) != _guardsMet.end())
+		// RUNNER 72: guards wait while their square is armed, and their
+		// patrol leaves as soon as the fight begins (RUNNER 53)
+		const MazeState &state = _G(mazeState);
+		if (!_patrols.armed[state.x][state.y])
 			return;
-		_guardsMet.push_back(index);
+		if (_G(werdnaGame).noPatrols() && state.level == 1)
+			return;
 		_adventurers = text;   // aux 1: the first of them
+		_adventurerKind = (level.aux(0, index) == -2) ? Werdna::kPartyForgotten : Werdna::kPartyFixed;
+		_G(adventurerFates).revive(text);
+		Werdna::clearPatrol(_patrols, level, state.x, state.y, true);
 		say(_G(messages).get(kMsgEncounter));
 	} else if (kind == Specials::kTextOnly) {
 		_event = Specials::begin(level, index);
@@ -1129,7 +1212,7 @@ void MazeView::choose(int result, uint16 ascii) {
 	const MessageFile &messages = _G(messages);
 	Party &party = _G(party);
 
-	if (_state == kCaught)
+	if (_state == kCaught || _state == kGuardians || _state == kPatrols || _state == kTraps)
 		return;
 
 	// RUNNER 52: a key takes the ghost's call away, and one key in ten
@@ -1439,6 +1522,9 @@ void MazeView::choose(int result, uint16 ascii) {
 		return;
 	} else if (command == kCmdWindows) {
 		_windows = !_windows;
+		// RUNNER 60: in Wizardry IV the party comes and goes with them
+		if (state.scenario == 4)
+			_partyShown = _windows;
 	} else if (command == kCmdParty) {
 		_partyShown = !_partyShown;
 	} else if (command == kCmdQuit) {

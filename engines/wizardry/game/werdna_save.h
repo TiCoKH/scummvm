@@ -65,8 +65,16 @@ public:
 	MazeState place() const;
 	void setPlace(const MazeState &state);
 
+	/** The windows of O)FF and the party of S)TATUS */
+	bool windowsShown() const;
+	bool partyShown() const;
+	void setWindows(bool windows, bool party);
+
 	/** The ghost of Trebor no longer hunts Werdna */
 	bool ghostGone() const;
+
+	/** Global 2036[16]: no adventurers come at random (what sets it is not known yet) */
+	bool noPatrols() const;
 
 	Common::Array<SummonedGroup> groups() const;
 	void setGroups(const Common::Array<SummonedGroup> &groups);

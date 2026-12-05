@@ -214,6 +214,12 @@ public:
 	void drawWerdnaCaught();
 
 	/**
+	 * UTILITIE 3 as a level loads: one line in a box at the given row,
+	 * over the empty main window
+	 */
+	void drawWerdnaLoading(uint message, int row);
+
+	/**
 	 * A box in the middle of the view with one line, or two
 	 */
 	void drawMazePopup(const Common::String &text, const Common::String &second = Common::String());
