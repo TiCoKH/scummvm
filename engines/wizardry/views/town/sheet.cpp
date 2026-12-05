@@ -298,6 +298,12 @@ void SheetView::open(uint rosterIndex, Mode mode) {
 	view->addView();
 }
 
+void SheetView::drawWerdnaCamp(TownScreens &screens) {
+	// CAMP 73 opens its windows over the maze view
+	screens.drawMaze(_G(mazeLevel), _G(mazeState), false, false, 0);
+	screens.drawCampHeading();
+}
+
 Character &SheetView::character() {
 	return _G(party).rosterEntry(_rosterIndex);
 }
@@ -306,6 +312,8 @@ void SheetView::drawBackground(TownScreens &screens) {
 	// The sheet takes the place of the party
 	if (_mode == kFromTraining)
 		screens.drawTrainingBackground();
+	else if (_mode == kFromCamp && g_engine->getGameType() == kWizardry4)
+		drawWerdnaCamp(screens);
 	else if (_mode == kFromCamp)
 		screens.drawCampBackground(false);
 	else

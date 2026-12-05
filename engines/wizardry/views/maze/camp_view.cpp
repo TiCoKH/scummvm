@@ -22,6 +22,7 @@
 #include "wizardry/views/maze/camp_view.h"
 #include "wizardry/data/globals.h"
 #include "wizardry/game/equip.h"
+#include "wizardry/wizardry.h"
 #include "wizardry/views/town/equip.h"
 #include "wizardry/views/town/sheet.h"
 
@@ -54,10 +55,25 @@ bool CampView::msgFocus(const FocusMessage &msg) {
 	if (!(msg._priorView && msg._priorView == g_events->findView("Town.Equip")))
 		_equipNext = -1;
 
+	if (g_engine->getGameType() == kWizardry4) {
+		const bool fromSheet = msg._priorView && msg._priorView == g_events->findView("Town.Sheet");
+		_werdnaSheet = fromSheet ? 2 : 1;
+	}
+
 	return TownView::msgFocus(msg);
 }
 
 bool CampView::tick() {
+	if (_werdnaSheet && isFocused()) {
+		const int next = _werdnaSheet;
+		_werdnaSheet = 0;
+		if (next == 1)
+			Town::SheetView::open(rosterIndexOf(0), Town::SheetView::kFromCamp);
+		else
+			leave();
+		return true;
+	}
+
 	if (_equipNext >= 0 && isFocused()) {
 		const int member = _equipNext;
 		_equipNext = (member + 1 < (int)_G(party).size()) ? member + 1 : -1;
@@ -69,10 +85,15 @@ bool CampView::tick() {
 }
 
 void CampView::drawBackground(TownScreens &screens) {
-	screens.drawCampBackground();
+	if (g_engine->getGameType() == kWizardry4)
+		Town::SheetView::drawWerdnaCamp(screens);
+	else
+		screens.drawCampBackground();
 }
 
 void CampView::drawTown(TownScreens &screens) {
+	if (g_engine->getGameType() == kWizardry4)
+		return;
 	if (_state == kReorder)
 		screens.drawReorder(_chosen, true);
 	else
@@ -122,11 +143,15 @@ void CampView::choose(int result, uint16 ascii) {
 		// Everyone in turn; see tick()
 		_equipNext = 0;
 	} else if (result == kLeaveCamp) {
-		// Breaking camp, everyone's figures are worked out afresh
-		for (uint i = 0; i < party.size(); ++i)
-			Equip::recalc(party.member(i), _G(items));
-		close();
+		leave();
 	}
+}
+
+void CampView::leave() {
+	Party &party = _G(party);
+	for (uint i = 0; i < party.size(); ++i)
+		Equip::recalc(party.member(i), _G(items));
+	close();
 }
 
 } // End of namespace InMaze
