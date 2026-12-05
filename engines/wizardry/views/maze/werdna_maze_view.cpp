@@ -1,0 +1,1433 @@
+/* ScummVM - Graphic Adventure Engine
+ *
+ * ScummVM is the legal property of its developers, whose names
+ * are too numerous to list here. Please refer to the COPYRIGHT
+ * file distributed with this source distribution.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+#include "wizardry/views/maze/werdna_maze_view.h"
+#include "wizardry/game/inn.h"
+#include "wizardry/views/maze/werdna_battle_view.h"
+#include "wizardry/views/werdna_start.h"
+#include "wizardry/wizardry.h"
+
+namespace Wizardry {
+namespace InMaze {
+
+// SPECIALS 85: riddle texts and the item each gives
+static const int kRiddleRewards[][2] = { { 197, 112 }, { 214, 56 } };
+
+// Wizardry IV's specials: what happens is aux 2 (SPECIALS proc 3)
+enum {
+	kWerdnaGiveItem = 2,      ///< SPECIALS 19: item aux 0 is given
+	kWerdnaPool = 3,          ///< SPECIALS 77: a pool, aux 0 its kind
+	kWerdnaSearch = 4,        ///< SPECIALS 78: searched, adventurer aux 0 fights
+	kWerdnaStory = 12,        ///< SPECIALS 22: four pictures, the text, a fight
+	kWerdnaPictures = 13,     ///< SPECIALS 22: up to four pictures and the text
+	kForgottenFighter = 493,  ///< SPECIALS 20: the one fought as global 31 = 3
+	kWerdnaFountain = 16,     ///< SPECIALS 77 after a fountain's sign
+	kTextFountainClosed = 151,
+	kTextFountainOpen = 152,
+	kFlagFountainOpen = 14,   ///< 2036[14]
+	kWerdnaNeedsItem = 5,     ///< SPECIALS 81: past only with item aux 0
+	kWerdnaAlignmentGate = 6, ///< SPECIALS 82: aux 0 has a bit per alignment
+	kWerdnaLightOrArmor = 7,  ///< SPECIALS 83: after the text, as I-III's
+	kWerdnaLevelZero = 8,     ///< SPECIALS 84: counted, the text, then level 0
+	kWerdnaArmPatrols = 9,    ///< SPECIALS 94: patrols armed within aux 0 squares
+	kWerdnaRiddle = 10,       ///< SPECIALS 85: answers in text aux 0
+	kWerdnaFee = 11,          ///< SPECIALS 90: fee in text aux 0, as I-III's
+	kRiddleShiftLevel = 12,   ///< SPECIALS 85: text 160 there moves with the square
+	kRiddleShiftText = 160,
+	kRiddleWrongText = 179,   ///< answers that show text 217 when wrong
+	kTextRiddleWrong = 217,
+	kWerdnaFloorItem = 100,   ///< to 199: item aux 2 - 99 lies here
+	kWerdnaPentagram = 200,   ///< to 299
+	kWerdnaGuards = Werdna::kGuardSquare,
+	kWerdnaGates = 300,       ///< the gates of hell (SPECIALS 45)
+	kWerdnaAltar = 301,       ///< the altar on the ziggurat (SPECIALS 38)
+	kWerdnaVoidDoor = 302,    ///< the doorway to the void (SPECIALS 34)
+	kVoidX = 1,               ///< where its first key takes Werdna
+	kVoidY = 14,
+	kFirstSpecialText = 15000, ///< special text n is 50 n on from here
+	kSpecialTextStep = 50,
+	kTextPentagram = 90
+};
+
+// SPECIALS 15 to 51: special texts, then messages
+enum {
+	kTextGates = 62,
+	kPressRow = 22,           ///< SPECIALS 9 after SPECIALS 22
+	kTextBribe = 69,
+	kTextGatesReform = 78,
+	kTextNoRoom = 83,
+	kTextInBlackBox = 84,
+	kTextBoxFull = 85,
+	kTextNoRoomForSword = 87,
+	kTextNoRoomForFruit = 88,
+	kTextSlotsFull = 89,
+	kMsgGatesKeys = 18149,    // B)RIBES, U)SE, R)UN
+	kMsgAltar = 170,          // to 176
+	kMsgStonesNone = 180,
+	kMsgStonesOne = 181,      // and 182
+	kMsgStonesTwo = 183,      // and 184
+	kMsgOffer = 185,          // and 186
+	kMsgAltarKeys = 187,      // G)OLD, I)TEM, L)EAVE, then yes and no
+	kMsgHalfGold = 188,
+	kMsgVanishes = 189,
+	kMsgUponAltar = 190,
+	kMsgGold = 191,
+	kMsgItem = 192,
+	kMsgOfferWhich = 193,     // and 194
+	kMsgStonePlaced = 195,    // to 197
+	kMsgStoneStruck = 177,    // to 179
+	kMsgWerdnaStruck = 215,   // to 217
+	kMsgUseWhich = 220,       // and 221
+	kMsgSwords = 300,         // to 315
+	kMsgWhichSword = 320,     // to 324
+	kMsgSwordKeys = 330,
+	kMsgTempleWhole = 350,    // the swords are gone
+	kHellPicture = 111,       // to 114, side by side
+	kHellPictures = 4,
+	kItemJeweledFruit = 4,
+	kItemFirstSword = 7       // the green, blue and amber swords
+};
+
+static bool isPentagram(int kind) {
+	return kind >= kWerdnaPentagram && kind < kWerdnaPentagram + 100;
+}
+
+enum {
+	kMsgYesNo = 100,
+	kMsgWillYouWade = 103,
+	kMsgEventYes = 115,
+	kMsgEventNo = 116,
+	kMsgWrong = 109,
+	kMsgCorrect = 110,
+	kMsgMoreGold = 111,
+	kMsgThankYou = 112,
+	kMsgSummonKeys = 125,   // next page, previous page, summon
+	kMsgGuardians = 210,    // "SUMMONING THE GUARDIANS"
+	kMsgPatrols = 211,      // "LAYING OUT PATROL AREAS!"
+	kMsgTraps = 212,        // "SETTING  UP  THE  TRAPS!"
+	kMsgInsectFumes = 272,
+	kMsgEncounter = 702,
+	kMsgOuch = 713,
+	kMsgPit = 723,
+	kMsgQuitYes = 725,
+	kMsgWerdnaObtained = 19300
+};
+
+void WerdnaMazeView::moveGhost() {
+	if (_G(werdnaGame).ghostGone())
+		return;
+
+	EngineDice dice;
+	const Werdna::GhostMove move = Werdna::moveGhost(_ghost, _G(mazeState), dice);
+	if (move == Werdna::kGhostSilent)
+		return;
+
+	_ghostSaid = _G(messages).get(_ghost.message);
+	if (move == Werdna::kGhostCatches) {
+		// SHOPS 5
+		_G(party).member(0).status = kStatusDead;
+		_state = kCaught;
+		_caughtWindow = false;
+		delayFrames(kPauseFrames * 2);
+	}
+	redraw();
+}
+
+bool WerdnaMazeView::werdnaEncounter(bool stepped) {
+	// RUNNER 60, then 58 and 59
+	const MazeState &state = _G(mazeState);
+	EngineDice dice;
+	if (!Werdna::encounterChance(_patrols, _G(mazeLevel), state, stepped, dice))
+		return false;
+
+	const Werdna::Encounter met = Werdna::meetAdventurers(_patrols, _G(mazeLevel), state, stepped,
+		state.previousX, state.previousY, _G(adventurerFates), _G(werdnaGame).noPatrols(), dice);
+	if (met.first < 0)
+		return false;
+	_adventurers = met.first;
+	_adventurerKind = met.kind;
+	_adventurersWander = true;
+	say(_G(messages).get(kMsgEncounter));
+	return true;
+}
+
+bool WerdnaMazeView::werdnaGrenade() {
+	const Werdna::Grenade grenade = Werdna::tickGrenade(_G(mazeState), _G(werdnaGame));
+	if (!grenade.message)
+		return false;
+
+	if (grenade.wallBlown && _G(mazeState).level == 2)
+		Werdna::blowWall(_G(mazeLevel));
+	if (grenade.werdnaKilled) {
+		Character &werdna = _G(party).member(0);
+		werdna.hp = 0;
+		werdna.status = kStatusDead;
+		_killedBySaid = true;
+	}
+	say(_G(messages).get(grenade.message));
+	return true;
+}
+
+void WerdnaMazeView::werdnaHarm(uint index, uint type) {
+	enum {
+		kMsgFlying = 728,
+		kMsgLevitatePit = 729,
+		kMsgFellOneStory = 730,
+		kMsgFellTwoStories = 731,
+		kMsgLandMine = 732,
+		kMsgLevitateMines = 733,
+		kMsgZiggurat = 2509,
+		kMineLevel = 9,
+		kZigguratLevel = 8
+	};
+	MazeState &state = _G(mazeState);
+	const MazeLevel &level = _G(mazeLevel);
+	Character &werdna = _G(party).member(0);
+	const bool flying = Werdna::levitates(state, _G(werdnaGame));
+	EngineDice dice;
+	uint message;
+
+	if (type == kSquarePit) {
+		if (flying) {
+			say(_G(messages).get(state.level == kMineLevel ? kMsgLevitateMines : kMsgLevitatePit));
+			return;
+		}
+		const int aux1 = level.aux(1, index);
+		if (aux1 < 0) {
+			message = (aux1 == -1) ? kMsgFellOneStory : kMsgFellTwoStories;
+			_fallAfterSaid = Werdna::fallTarget(state.level, -aux1);
+		} else {
+			message = (state.level == kMineLevel) ? kMsgLandMine : kMsgPit;
+		}
+		Werdna::squareDamage(werdna, level, index, dice);
+	} else if (state.level == kZigguratLevel) {
+		// The edge of the ziggurat: a square to the south, unless flying
+		if (flying) {
+			say(_G(messages).get(kMsgFlying));
+			return;
+		}
+		Werdna::squareDamage(werdna, level, index, dice);
+		state.y = (state.y + MazeLevel::kSize - 1) % MazeLevel::kSize;
+		_squareAfterSaid = true;
+		message = kMsgZiggurat;
+	} else {
+		Werdna::squareDamage(werdna, level, index, dice);
+		message = kMsgOuch;
+	}
+
+	_killedBySaid = werdna.status >= kStatusDead;
+	say(_G(messages).get(message));
+}
+
+void WerdnaMazeView::startWerdnaEvent(uint index) {
+	MazeLevel &level = _G(mazeLevel);
+	const int kind = level.aux(2, index);
+	const int text = level.aux(1, index);
+
+	_eventRefusal = false;
+	_eventPicture = TileImage();
+	_event.kind = Specials::kNothing;
+	_event.text = -1;
+	_event.param = 0;
+	_event.happens = true;
+
+	if (kind == kWerdnaGuards) {
+		// RUNNER 72: guards wait while their square is armed, and their
+		// patrol leaves as soon as the fight begins (RUNNER 53)
+		const MazeState &state = _G(mazeState);
+		if (!_patrols.armed[state.x][state.y] || fumesKeepAway())
+			return;
+		if (_G(werdnaGame).noPatrols() && state.level == 1)
+			return;
+		_adventurers = text;   // aux 1: the first of them
+		_adventurerKind = (level.aux(0, index) == -2) ? Werdna::kPartyForgotten : Werdna::kPartyFixed;
+		_adventurersWander = false;
+		_G(adventurerFates).revive(text);
+		Werdna::clearPatrol(_patrols, level, state.x, state.y, true);
+		say(_G(messages).get(kMsgEncounter));
+	} else if (kind == Specials::kTextOnly) {
+		_event = Specials::begin(level, index);
+		storeLevel();
+		if (_event.happens)
+			showEventText(_event.text);
+	} else if (kind == kWerdnaStory || kind == kWerdnaPictures) {
+		werdnaStory(kind, level.aux(0, index), text);
+	} else if (kind == kWerdnaPool || kind == kWerdnaFountain) {
+		// SPECIALS 77: a fountain is open once item aux 1 % 100 has been
+		// worn there, and then shows text aux 1 / 100 first
+		WerdnaSaveGame &game = _G(werdnaGame);
+		_werdnaTexts.clear();
+		_werdnaPool = level.aux(0, index);
+		_werdnaNext = kNextWade;
+		if (kind == kWerdnaPool) {
+			_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * text);
+		} else if (game.flag(kFlagFountainOpen) == 1 ||
+				Werdna::hasItem(_G(party).member(0), text % 100, true, game)) {
+			game.setFlag(kFlagFountainOpen, 1);
+			_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * (text / 100));
+			_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * kTextFountainOpen);
+		} else {
+			_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * kTextFountainClosed);
+			_werdnaNext = kNextLeave;
+		}
+		werdnaContinue();
+	} else if (kind == kWerdnaSearch) {
+		// SPECIALS 6 and 78: nothing at 0, nor once that one has fallen;
+		// aux 0 below 0 has no square in the data
+		const int who = level.aux(0, index);
+		if (who <= 0 || _G(adventurerFates).status(who) != kStatusOk)
+			return;
+		_event.kind = Specials::kSearch;
+		_event.text = text;
+		_event.param = who;
+		showEventText(text);
+	} else if (kind == kWerdnaNeedsItem) {
+		if (!Werdna::hasItem(_G(party).member(0), level.aux(0, index), false, _G(werdnaGame)))
+			werdnaGoBack(text);
+	} else if (kind == kWerdnaLevelZero) {
+		// SPECIALS 6 counts aux 0 down and proc 3 shows the text. SPECIALS
+		// 84 then sets level 0, which IV has not got (RUNNER 1 would read
+		// maze record -1), so Werdna stays where he is.
+		_event = Specials::begin(level, index);
+		storeLevel();
+		_event.kind = Specials::kNothing;
+		if (_event.happens) {
+			_werdnaTexts.clear();
+			_werdnaNext = kNextNone;
+			showEventText(_event.text);
+		}
+	} else if (kind == kWerdnaArmPatrols) {
+		// The squares around wrap at the maze edges; Werdna's own stays clear
+		const MazeState &state = _G(mazeState);
+		const int size = MazeLevel::kSize;
+		int reach = level.aux(0, index);
+		for (int i = -reach; i <= reach; i++)
+			for (int j = -reach; j <= reach; j++)
+				_patrols.armed[((state.x + i) % size + size) % size]
+						[((state.y + j) % size + size) % size] = true;
+		_patrols.armed[state.x][state.y] = false;
+		_werdnaTexts.clear();
+		_werdnaNext = kNextNone;
+		_event.kind = Specials::kNothing;
+		showEventText(text);
+	} else if (kind == kWerdnaFee) {
+		// Proc 3 shows the text first
+		_werdnaTexts.clear();
+		_werdnaNext = kNextNone;
+		_event.kind = Specials::kPayFee;
+		_event.param = level.aux(0, index);
+		showEventText(text);
+	} else if (kind == kWerdnaRiddle) {
+		werdnaRiddle(level.aux(0, index), text);
+	} else if (kind == kWerdnaLightOrArmor) {
+		// Proc 3 shows the text first
+		_werdnaTexts.clear();
+		_werdnaNext = kNextNone;
+		_event.kind = Specials::kLightOrArmor;
+		_event.param = level.aux(0, index);
+		showEventText(text);
+	} else if (kind == kWerdnaAlignmentGate) {
+		if (!Werdna::alignmentLetsBy(_G(party).member(0), level.aux(0, index)))
+			werdnaGoBack(text);
+	} else if (kind == kWerdnaGiveItem || (kind >= kWerdnaFloorItem && kind < kWerdnaPentagram)) {
+		// SPECIALS 19 and 30: nothing at all if he has it already
+		_werdnaTexts.clear();
+		werdnaGive((kind == kWerdnaGiveItem) ? level.aux(0, index) : kind - kWerdnaFloorItem + 1,
+			kTextSlotsFull, text);
+		_werdnaNext = kNextLeave;
+		werdnaContinue();
+	} else if (isPentagram(kind)) {
+		_event.kind = kind;
+		showEventText(kTextPentagram);
+	} else if (kind == kWerdnaVoidDoor) {
+		_event.text = text;
+		_event.param = level.aux(0, index);
+		_state = kVoidDoor;
+		redraw();
+	} else if (kind == kWerdnaGates || kind == kWerdnaAltar) {
+		_werdnaTexts.clear();
+		_werdnaNext = kNextNone;
+		_scenePictures.clear();
+		_gatesStep = 0;
+		if (kind == kWerdnaGates)
+			werdnaGates();
+		else
+			werdnaAltar();
+	}
+}
+
+void WerdnaMazeView::werdnaStory(int kind, int aux0, int text) {
+	enum {
+		kFirstFighter = 200,
+		kFallbackPicture = 111
+	};
+
+	Common::Array<int> pictures;
+	_storyFighter = -1;
+	if (kind == kWerdnaPictures) {
+		// Below 0 one picture, else four from aux 0
+		if (aux0 < 0) {
+			pictures.push_back(-aux0);
+		} else {
+			for (int i = 0; i < 4; ++i)
+				pictures.push_back(aux0 + i);
+		}
+	} else {
+		// aux 0 % 100 picks four, aux 0 / 100 the adventurer (SPECIALS 21:
+		// nothing at all once he has fallen)
+		const int a = ABS(aux0);
+		int first = 1 + 4 * (a % 100);
+		if (first == 1)
+			first = kFallbackPicture;
+		const int who = a / 100;
+		if (who != 0) {
+			if (_G(adventurerFates).status(who + kFirstFighter) != kStatusOk)
+				return;
+			_storyFighter = who + kFirstFighter;
+		}
+		for (int i = 0; i < 4; ++i)
+			pictures.push_back(first + i);
+	}
+
+	_scenePictures.resize(pictures.size());
+	for (uint i = 0; i < pictures.size(); ++i)
+		_G(pictures).load(pictures[i], _scenePictures[i]);
+	_werdnaTexts.clear();
+	_werdnaNext = (_storyFighter >= 0) ? kNextFight : kNextLeave;
+	_pressAtBottom = true;
+	showEventText(text);
+}
+
+void WerdnaMazeView::werdnaGoBack(int text) {
+	// SPECIALS 24; the square before itself stays as it was
+	MazeState &state = _G(mazeState);
+	state.x = state.previousX;
+	state.y = state.previousY;
+	if (state.level != state.previousLevel) {
+		state.level = state.previousLevel;
+		loadLevel();
+	}
+	if (text < 0) {
+		redraw();
+		return;
+	}
+	_eventRefusal = true;
+	showEventText(text);
+}
+
+void WerdnaMazeView::werdnaRiddle(int answers, int text) {
+	// Squares of level 12 that move text 160 and its answers on by 2 each
+	static const int kShifts[][2] = {
+		{ 11, 19 }, { 18, 15 }, { 2, 15 }, { 18, 12 }, { 2, 11 },
+		{ 12, 9 }, { 18, 7 }, { 2, 6 }, { 10, 4 }, { 10, 0 }
+	};
+	const MazeState &state = _G(mazeState);
+	const Character &werdna = _G(party).member(0);
+	// No riddle once its reward is carried
+	for (uint i = 0; i < ARRAYSIZE(kRiddleRewards); ++i)
+		if (text == kRiddleRewards[i][0] && Werdna::hasItem(werdna, kRiddleRewards[i][1], false, _G(werdnaGame)))
+			return;
+
+	if (state.level == kRiddleShiftLevel && text == kRiddleShiftText) {
+		for (uint i = 0; i < ARRAYSIZE(kShifts); ++i) {
+			if (state.x == kShifts[i][0] && state.y == kShifts[i][1]) {
+				text += 2 * i;
+				answers += 2 * i;
+			}
+		}
+	}
+
+	_werdnaTexts.clear();
+	_werdnaNext = kNextNone;
+	_event.kind = Specials::kRiddle;
+	_event.text = text;
+	_event.param = answers;
+	showEventText(text);
+}
+
+void WerdnaMazeView::werdnaAnswer() {
+	const MessageFile &messages = _G(messages);
+	if (Specials::riddleSolved(messages, _event.param, _typed)) {
+		// SPECIALS 86: the reward goes in quietly
+		for (uint i = 0; i < ARRAYSIZE(kRiddleRewards); ++i)
+			if (_event.text == kRiddleRewards[i][0])
+				Werdna::giveItem(_G(party).member(0), kRiddleRewards[i][1], _G(werdnaGame));
+		say(messages.get(kMsgCorrect));
+		return;
+	}
+
+	_werdnaTexts.clear();
+	if (_event.param == kRiddleWrongText)
+		_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * kTextRiddleWrong);
+	_werdnaNext = kNextBack;
+	say(messages.get(kMsgWrong));
+}
+
+void WerdnaMazeView::werdnaFee(uint16 ascii) {
+	// SPECIALS 90; with no square to go to, Werdna goes back
+	const MessageFile &messages = _G(messages);
+	Character &werdna = _G(party).member(0);
+	if (ascii == (byte)messages.get(kMsgEventNo)[0]) {
+		_state = kWalking;
+		if (_fee.destination)
+			redraw();
+		else
+			werdnaGoBack(-1);
+	} else if (ascii == (byte)messages.get(kMsgEventYes)[0]) {
+		if (werdna.gold < _fee.amount) {
+			if (!_fee.destination)
+				_werdnaNext = kNextBack;
+			say(messages.get(kMsgMoreGold));
+			return;
+		}
+		werdna.gold -= _fee.amount;
+		if (_fee.destination)
+			_werdnaNext = kNextFeePaid;
+		say(messages.get(kMsgThankYou));
+	}
+}
+
+void WerdnaMazeView::startWerdnaEncounter(uint index) {
+	// RUNNER 70: the adventurers of aux 2, or one of the aux 1 after it,
+	// wait while the square is armed, aux 0 times or for ever
+	MazeLevel &level = _G(mazeLevel);
+	const MazeState &state = _G(mazeState);
+	const int times = level.aux(0, index);
+	if (times == 0 || !_patrols.armed[state.x][state.y] || fumesKeepAway())
+		return;
+
+	EngineDice dice;
+	int first = level.aux(2, index);
+	if (level.aux(1, index) > 1)
+		first += dice.roll(level.aux(1, index));
+	// Slain already: the patrol stays, as the square itself ends it
+	if (_G(adventurerFates).isSlain(first)) {
+		Werdna::clearPatrol(_patrols, level, state.x, state.y);
+		return;
+	}
+
+	Werdna::clearPatrol(_patrols, level, state.x, state.y, true);
+	// The count is the kind's own, whatever RUNNER 74 gave
+	const int left = level.ownAux(0, index);
+	if (left > 0) {
+		level.setAux(0, index, left - 1);
+		if (left == 1)
+			level.setSquareType(index, kSquareNormal);
+	}
+	storeLevel();
+
+	_adventurers = first;
+	_adventurerKind = Werdna::kPartyFixed;
+	_adventurersWander = false;
+	say(_G(messages).get(kMsgEncounter));
+}
+
+bool WerdnaMazeView::fumesKeepAway() {
+	WerdnaSaveGame &game = _G(werdnaGame);
+	if (_G(mazeState).level != 6 || game.insectFumes() <= 0)
+		return false;
+	game.setInsectFumes(game.insectFumes() - 1);
+	say(_G(messages).get(kMsgInsectFumes));
+	return true;
+}
+
+void WerdnaMazeView::startSummon() {
+	Werdna::restore(_G(party).member(0), _G(mazeState).level);
+	_pentagram = Werdna::pentagram(_event.kind, _G(monsters).size());
+	_summonPage = 0;
+	_summonChosen.clear();
+	_state = kEventSummon;
+	redraw();
+}
+
+void WerdnaMazeView::chooseSummon(uint16 ascii) {
+	Common::String keys = _G(messages).get(kMsgSummonKeys);
+	if (keys.size() < 3)
+		keys = "NPS";
+
+	if (ascii == (byte)keys[1]) {
+		if (_summonPage > 0)
+			--_summonPage;
+	} else if (ascii == kKeyReturn || ascii == (byte)keys[0]) {
+		if (_summonPage + 1 < _pentagram.pages)
+			++_summonPage;
+	} else if (ascii >= 'A' && ascii < 'A' + Werdna::kMonstersPerPage) {
+		const uint id = _summonPage * Werdna::kMonstersPerPage + (ascii - 'A');
+		if (id >= _G(monsters).size())
+			return;
+		bool wasChosen = false;
+		for (uint i = 0; i < _summonChosen.size() && !wasChosen; ++i) {
+			if (_summonChosen[i] == id) {
+				_summonChosen.remove_at(i);
+				wasChosen = true;
+			}
+		}
+		if (!wasChosen && _summonChosen.size() < Werdna::kGroupCount)
+			_summonChosen.push_back(id);
+	} else if (ascii == (byte)keys[2] && _summonChosen.size() == Werdna::kGroupCount) {
+		// The groups are made in the order of the monsters
+		Common::sort(_summonChosen.begin(), _summonChosen.end());
+		EngineDice dice;
+		_G(party).setSummoned(Werdna::summon(_summonChosen, _pentagram, _G(monsters),
+			_G(messages), dice));
+		_state = kWalking;
+	} else {
+		return;
+	}
+	redraw();
+}
+
+void WerdnaMazeView::werdnaGates() {
+	_event.kind = kWerdnaGates;
+	_state = kGates;
+	redraw();
+}
+
+void WerdnaMazeView::werdnaAltar() {
+	const MessageFile &messages = _G(messages);
+	const WerdnaSaveGame &game = _G(werdnaGame);
+	_event.kind = kWerdnaAltar;
+	_sceneLines.clear();
+
+	const int stones = Werdna::stonesOnAltar(game);
+	if (stones == 3) {
+		if (Werdna::hasSword(_G(party).member(0), game)) {
+			_werdnaNext = kNextLeave;
+			showWerdnaText(kMsgTempleWhole);
+			return;
+		}
+		for (uint msg = kMsgSwords; messages.contains(msg); ++msg)
+			_sceneLines.push_back(messages.get(msg));
+		for (uint msg = kMsgWhichSword; messages.contains(msg); ++msg)
+			_sceneLines.push_back(messages.get(msg));
+		_state = kAltarSwords;
+		redraw();
+		return;
+	}
+
+	for (uint msg = kMsgAltar; messages.contains(msg); ++msg)
+		_sceneLines.push_back(messages.get(msg));
+	_sceneLines.push_back("");
+	const uint first = (stones == 0) ? kMsgStonesNone : (stones == 1 ? kMsgStonesOne : kMsgStonesTwo);
+	for (uint msg = first; msg <= first + (stones ? 1 : 0); ++msg)
+		_sceneLines.push_back(messages.get(msg));
+	_sceneLines.push_back("");
+	_sceneLines.push_back(messages.get(kMsgOffer));
+	_sceneLines.push_back(messages.get(kMsgOffer + 1));
+	_sceneLines.push_back("");
+	_state = kAltar;
+	redraw();
+}
+
+void WerdnaMazeView::werdnaGive(int id, int failText, int text) {
+	const int result = Werdna::giveItem(_G(party).member(0), id, _G(werdnaGame));
+	_werdnaItem = id;
+	switch (result) {
+	case Werdna::kGiveCarried:
+	case Werdna::kGiveBoxed:
+		// SPECIALS 16
+		if (text > 0)
+			_werdnaTexts.push_back(15000 + 50 * text);
+		_werdnaTexts.push_back(kQueueObtained);
+		if (result == Werdna::kGiveBoxed)
+			_werdnaTexts.push_back(15000 + 50 * kTextInBlackBox);
+		break;
+	case Werdna::kGiveBoxFull:
+	case Werdna::kGiveNoRoom:
+		_werdnaTexts.push_back(15000 + 50 * (result == Werdna::kGiveBoxFull ? kTextBoxFull : kTextNoRoom));
+		if (failText >= 0)
+			_werdnaTexts.push_back(15000 + 50 * failText);
+		break;
+	default:
+		break;
+	}
+}
+
+void WerdnaMazeView::showWerdnaText(uint firstMessage) {
+	_eventLines.clear();
+	for (uint msg = firstMessage; _G(messages).contains(msg) && _eventLines.size() < 50; ++msg)
+		_eventLines.push_back(_G(messages).get(msg));
+	_eventPage = 0;
+	_eventPicture = TileImage();
+	_state = kEventText;
+	redraw();
+}
+
+void WerdnaMazeView::werdnaContinue() {
+	_scenePictures.clear();
+	_pressAtBottom = false;
+	if (!_werdnaTexts.empty()) {
+		const int first = _werdnaTexts.remove_at(0);
+		if (first == kQueueObtained) {
+			_said = substCaret(_G(messages).get(kMsgWerdnaObtained),
+				_G(messages).get(ItemList::nameMessage(_werdnaItem, false)));
+			_state = kEventFound;
+			redraw();
+		} else {
+			showWerdnaText(first);
+		}
+		return;
+	}
+
+	const int next = _werdnaNext;
+	_werdnaNext = kNextNone;
+	switch (next) {
+	case kNextGates:
+		werdnaGates();
+		break;
+	case kNextAltar:
+		werdnaAltar();
+		break;
+	case kNextDies:
+		WerdnaStart::nightmares(false);
+		break;
+	case kNextWade:
+		_state = kWade;
+		redraw();
+		break;
+	case kNextBack:
+		_state = kWalking;
+		werdnaGoBack(-1);
+		break;
+	case kNextFeePaid: {
+		// Square A, B... of this level holds x, y and level in aux 2, 1, 0
+		MazeState &state = _G(mazeState);
+		const MazeLevel &level = _G(mazeLevel);
+		const uint index = _fee.destination;
+		_state = kWalking;
+		state.x = level.aux(2, index);
+		state.y = level.aux(1, index);
+		state.level = Werdna::runnerLevel(level.aux(0, index));
+		loadLevel();
+		redraw();
+		break;
+	}
+	case kNextFight:
+		// SPECIALS 20
+		_state = kWalking;
+		_adventurers = _storyFighter;
+		_adventurerKind = (_storyFighter == kForgottenFighter) ? Werdna::kPartyForgotten : Werdna::kPartyFixed;
+		_adventurersWander = false;
+		say(_G(messages).get(kMsgEncounter));
+		break;
+	default:
+		_state = kWalking;
+		redraw();
+		break;
+	}
+}
+
+void WerdnaMazeView::chooseWerdnaEvent(uint16 ascii) {
+	const MessageFile &messages = _G(messages);
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+
+	switch (_state) {
+	case kGates: {
+		const Common::String &keys = messages.get(kMsgGatesKeys);
+		if (keys.size() < 3)
+			return;
+		if (ascii == (byte)keys[0]) {
+			// SPECIALS 47: all his gold
+			werdna.gold = 0;
+			_werdnaNext = kNextGates;
+			showEventText(kTextBribe);
+		} else if (ascii == (byte)keys[1]) {
+			_itemChoices = Werdna::itemChoices(werdna, true);
+			_state = _itemChoices.empty() ? kGates : kItemChoice;
+			redraw();
+		} else if (ascii == (byte)keys[2] || ascii == kKeyReturn) {
+			_state = kWalking;
+			redraw();
+		}
+		return;
+	}
+
+	case kWade: {
+		if (ascii == (byte)messages.get(kMsgEventNo)[0]) {
+			_state = kWalking;
+			redraw();
+			return;
+		}
+		if (ascii != (byte)messages.get(kMsgEventYes)[0])
+			return;
+		const Werdna::Wading w = Werdna::wade(werdna, _werdnaPool, game);
+		_werdnaTexts.clear();
+		if (w.text >= 0)
+			_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * w.text);
+		if (w.alliesFlee)
+			_G(party).setSummoned(Common::Array<SummonedGroup>());
+		// SPECIALS 77 does not look at what SPECIALS 15 says
+		if (w.item >= 0)
+			werdnaGive(w.item, -1, w.itemText);
+		_werdnaNext = kNextLeave;
+		werdnaContinue();
+		return;
+	}
+
+	case kVoidDoor: {
+		// SPECIALS 34: the second key goes back on the same level; the
+		// first needs the item worn, and lands at 1/14
+		const Common::String &keys = messages.get(kFirstSpecialText + kSpecialTextStep * (_event.text + 1));
+		if (keys.size() < 2)
+			return;
+		MazeState &state = _G(mazeState);
+		if (ascii == (byte)keys[1]) {
+			state.x = state.previousX;
+			state.y = state.previousY;
+		} else if (ascii == (byte)keys[0]) {
+			if (!Werdna::hasItem(werdna, _event.param, true, game)) {
+				WerdnaStart::nightmares(false);
+				return;
+			}
+			state.x = kVoidX;
+			state.y = kVoidY;
+		} else {
+			return;
+		}
+		_state = kWalking;
+		redraw();
+		return;
+	}
+
+	case kGatesEnter:
+		if (ascii == (byte)messages.get(kMsgEventNo)[0]) {
+			_werdnaNext = kNextLeave;
+			showEventText(kTextGatesReform);
+		} else if (ascii == (byte)messages.get(kMsgEventYes)[0]) {
+			const int text = Werdna::hellText(werdna, game);
+			if (text == Werdna::kTextFruitPlucked) {
+				// SPECIALS 51: back out, with the fruit if there is room
+				werdnaGive(kItemJeweledFruit, kTextNoRoomForFruit);
+				_werdnaNext = kNextGates;
+			} else {
+				// SPECIALS 50
+				werdna.status = kStatusAshes;
+				_werdnaNext = kNextDies;
+			}
+			_scenePictures.resize(kHellPictures);
+			for (uint i = 0; i < kHellPictures; ++i)
+				_G(pictures).load(kHellPicture + i, _scenePictures[i]);
+			showEventText(text);
+		}
+		return;
+
+	case kAltar: {
+		const Common::String &keys = messages.get(kMsgAltarKeys);
+		if (keys.size() < 5)
+			return;
+		if (ascii == (byte)keys[0]) {
+			_sceneLines.push_back(messages.get(kMsgHalfGold));
+			_state = kAltarGold;
+			redraw();
+		} else if (ascii == (byte)keys[1]) {
+			_itemChoices = Werdna::itemChoices(werdna, false);
+			_state = _itemChoices.empty() ? kAltar : kItemChoice;
+			redraw();
+		} else if (ascii == (byte)keys[2] || ascii == kKeyReturn) {
+			_state = kWalking;
+			redraw();
+		}
+		return;
+	}
+
+	case kAltarGold: {
+		const Common::String &keys = messages.get(kMsgAltarKeys);
+		if (keys.size() < 5)
+			return;
+		if (ascii == (byte)keys[3]) {
+			// SPECIALS 40
+			werdna.gold /= 2;
+			_sceneLines.clear();
+			_sceneLines.push_back(substCaret(messages.get(kMsgVanishes), messages.get(kMsgGold)));
+			_sceneLines.push_back(messages.get(kMsgUponAltar));
+			_werdnaNext = kNextAltar;
+			_state = kSceneLines;
+			redraw();
+		} else if (ascii == (byte)keys[4]) {
+			werdnaAltar();
+		}
+		return;
+	}
+
+	case kAltarSwords: {
+		const Common::String &keys = messages.get(kMsgSwordKeys);
+		for (uint i = 0; i < keys.size(); ++i) {
+			if (ascii == (byte)keys[i]) {
+				werdnaGive(kItemFirstSword + i, kTextNoRoomForSword);
+				_werdnaNext = kNextLeave;
+				werdnaContinue();
+				return;
+			}
+		}
+		return;
+	}
+
+	case kItemChoice: {
+		uint slot = 0;
+		if (ascii >= '1' && ascii < '1' + (int)_itemChoices.size())
+			slot = _itemChoices[ascii - '1'] + 1;
+		else if (ascii != kKeyReturn)
+			return;
+
+		if (_event.kind == kWerdnaGates) {
+			if (!slot) {
+				werdnaGates();
+				return;
+			}
+			const int text = Werdna::useAtGates(werdna.items[slot - 1].id, _gatesStep);
+			if (text == Werdna::kTextGatesOpen) {
+				_state = kGatesEnter;
+				redraw();
+			} else {
+				_werdnaNext = kNextGates;
+				showEventText(text);
+			}
+			return;
+		}
+
+		// SPECIALS 41
+		if (!slot) {
+			werdnaAltar();
+			return;
+		}
+		static const uint LINES[][2] = {
+			{ 0, 0 },   // kOfferVanishes, put together below
+			{ kMsgStonePlaced, kMsgStonePlaced + 2 },
+			{ kMsgStoneStruck, kMsgStoneStruck + 2 },
+			{ kMsgWerdnaStruck, kMsgWerdnaStruck + 2 }
+		};
+		const int offering = Werdna::offerItem(werdna, slot - 1, game);
+		_sceneLines.clear();
+		if (offering == Werdna::kOfferVanishes) {
+			_sceneLines.push_back(substCaret(messages.get(kMsgVanishes), messages.get(kMsgItem)));
+			_sceneLines.push_back(messages.get(kMsgUponAltar));
+		} else {
+			for (uint msg = LINES[offering][0]; msg <= LINES[offering][1]; ++msg)
+				_sceneLines.push_back(messages.get(msg));
+		}
+		_werdnaNext = (offering == Werdna::kOfferFatal) ? kNextDies : kNextAltar;
+		_state = kSceneLines;
+		redraw();
+		return;
+	}
+
+	case kSceneLines:
+		if (ascii == kKeyReturn)
+			werdnaContinue();
+		return;
+
+	default:
+		return;
+	}
+}
+
+void WerdnaMazeView::levelCopied() {
+	// RUNNER 1: the wall the jeweled fruit blew open stays open, and the
+	// jail card takes Werdna out of a closed square
+	if (_G(mazeState).level == 2 && _G(werdnaGame).wallBlown())
+		Werdna::blowWall(_G(mazeLevel));
+	EngineDice dice;
+	Werdna::leaveJail(_G(mazeState), _G(mazeLevel), _G(werdnaGame), dice);
+}
+
+void WerdnaMazeView::levelEntered(Dice &dice) {
+	// UTILITIE 2: the ghost of Trebor starts afresh on each level, the
+	// adventurers slain come back (UTILITIE 8), and UTILITIE 4 lays out
+	// the patrols and traps
+	Werdna::placeGhost(_ghost, dice);
+	_G(adventurerFates).reset(_G(mazeState).level);
+	Werdna::layOutPatrols(_patrols, _G(mazeLevel), dice);
+	_ghostSaid.clear();
+	_ghostAfterKey = false;
+	_idleFrames = 0;
+	_state = kGuardians;
+	delayFrames(kGuardianFrames);
+}
+
+bool WerdnaMazeView::squareNumbers(uint index) {
+	// RUNNER 62 and 74: the numbers of the kind may be the square's own
+	const MazeState &state = _G(mazeState);
+	const MazeLevel &level = _G(mazeLevel);
+	if (level.aux(2, index) < Werdna::kIndirectAux) {
+		int aux[3] = { level.aux(0, index), level.aux(1, index), level.aux(2, index) };
+		if (Werdna::indirectAux(_G(messages), state.x, state.y, aux)) {
+			_G(mazeLevel).setSquareAux(index, aux[0], aux[1], aux[2]);
+		} else if (!_indErrorShown) {
+			_indErrorStep = false;
+			_state = kIndError;
+			redraw();
+			return false;
+		}
+	}
+	_indErrorShown = false;
+	return true;
+}
+
+bool WerdnaMazeView::squareWaits() {
+	if (_state != kIndError)
+		return false;
+	_indErrorStep = true;
+	return true;
+}
+
+void WerdnaMazeView::squareHarm(uint index, uint type) {
+	werdnaHarm(index, type);
+}
+
+void WerdnaMazeView::squareSpecial(uint index) {
+	startWerdnaEvent(index);
+}
+
+void WerdnaMazeView::squareEncounter(uint index) {
+	startWerdnaEncounter(index);
+}
+
+bool WerdnaMazeView::stepEncounter() {
+	return werdnaEncounter(true) || werdnaGrenade();
+}
+
+bool WerdnaMazeView::commandEncounter() {
+	// Every pass of RUNNER 60's loop tests for adventurers, then counts the fruit
+	return werdnaEncounter(false) || werdnaGrenade();
+}
+
+bool WerdnaMazeView::afterSaid() {
+	if (_killedBySaid) {
+		_killedBySaid = false;
+		_fallAfterSaid = 0;
+		_squareAfterSaid = false;
+		WerdnaStart::nightmares(false);
+		return true;
+	}
+	if (_fallAfterSaid) {
+		// RUNNER 61: the same square, the level below
+		_G(mazeState).level = _fallAfterSaid;
+		_fallAfterSaid = 0;
+		_state = kWalking;
+		loadLevel();
+		redraw();
+		return true;
+	}
+	if (_squareAfterSaid) {
+		_squareAfterSaid = false;
+		_state = kWalking;
+		enterSquare();
+		if (_state == kWalking && g_events->focusedView() == this)
+			redraw();
+		return true;
+	}
+	if (_grenadeAfterSaid) {
+		_grenadeAfterSaid = false;
+		commandDone();
+		return true;
+	}
+	if (_werdnaNext != kNextNone || !_werdnaTexts.empty()) {
+		werdnaContinue();
+		return true;
+	}
+	if (_adventurers >= 0) {
+		const int first = _adventurers;
+		_adventurers = -1;
+		_state = kWalking;
+		if (WerdnaBattleView::start(first, _adventurerKind, _adventurersWander))
+			_grenadeOnFocus = true;
+		else
+			redraw();
+		return true;
+	}
+	return false;
+}
+
+void WerdnaMazeView::otherKey() {
+	// RUNNER 52 gives -1 for any other key, and the loop goes round
+	if (_state == kWalking)
+		commandDone();
+}
+
+void WerdnaMazeView::bumpedWall() {
+	_grenadeAfterSaid = true;
+}
+
+void WerdnaMazeView::windowsToggled() {
+	// RUNNER 60: the party comes and goes with them
+	_partyShown = _windows;
+}
+
+void WerdnaMazeView::campOpening() {
+	_grenadeOnFocus = true;
+}
+
+void WerdnaMazeView::drawState(TownScreens &screens) {
+	const MazeState &state = _G(mazeState);
+
+	switch (_state) {
+	case kElevator: {
+		const uint index = _G(mazeLevel).squareIndex(state.x, state.y);
+		screens.drawWerdnaElevator(Werdna::elevatorButton(_G(mazeLevel).aux(2, index)),
+			Werdna::elevatorButton(_G(mazeLevel).aux(1, index)));
+		break;
+	}
+	case kEventText:
+		if (!_scenePictures.empty())
+			screens.drawWerdnaStory(_scenePictures, 0, 0);
+		_eventNext = screens.drawEventText(_eventLines, _eventPage,
+			_eventPicture.empty() ? nullptr : &_eventPicture, !_pressHidden, _pressAtBottom ? kPressRow : -1);
+		break;
+	case kWade:
+		screens.drawEventLine("", _G(messages).get(kMsgWillYouWade) + _G(messages).get(kMsgYesNo));
+		break;
+	case kVoidDoor:
+		screens.drawEventText(Specials::text(_G(messages), _event.text), 0, nullptr, false);
+		break;
+	case kGates:
+	case kGatesEnter:
+		screens.drawEventText(Specials::text(_G(messages), _state == kGates ?
+			kTextGates : Werdna::kTextGatesOpen), 0, nullptr, false);
+		break;
+	case kAltar:
+	case kAltarGold:
+	case kAltarSwords:
+	case kSceneLines:
+		screens.drawWerdnaLines(_sceneLines, (_state == kSceneLines) ? _sceneLines.size() + 2 : 23,
+			_state == kSceneLines);
+		break;
+	case kItemChoice:
+		if (_event.kind == kWerdnaGates)
+			screens.drawEventText(Specials::text(_G(messages), kTextGates), 0, nullptr, false);
+		else
+			screens.drawWerdnaLines(_sceneLines, 23, false);
+		screens.drawItemChoices(_G(party).member(0), _itemChoices,
+			(_event.kind == kWerdnaGates) ? kMsgUseWhich : kMsgOfferWhich);
+		break;
+	case kEventSummon:
+		screens.drawSummon(_summonChosen, _summonPage, _pentagram.pages, _G(monsters).size());
+		break;
+	case kIndError:
+		// RUNNER 74: not a message of the game's file
+		screens.drawMazePopup("IND ERR");
+		break;
+	case kGuardians:
+		screens.drawWerdnaLoading(kMsgGuardians, 6);
+		break;
+	case kPatrols:
+		screens.drawWerdnaLoading(kMsgPatrols, 12);
+		break;
+	case kTraps:
+		screens.drawWerdnaLoading(kMsgTraps, 18);
+		break;
+	case kCaught:
+		if (_caughtWindow)
+			screens.drawWerdnaCaught();
+		else
+			screens.drawMazePopup(_ghostSaid);
+		break;
+	case kWalking:
+		if (!_ghostSaid.empty())
+			screens.drawMazePopup(_ghostSaid);
+		break;
+	default:
+		MazeView::drawState(screens);
+		break;
+	}
+}
+
+void WerdnaMazeView::eventAfterText() {
+	if (_werdnaNext != kNextNone || !_werdnaTexts.empty()) {
+		_state = kWalking;
+		werdnaContinue();
+		return;
+	}
+	if (!_eventRefusal && isPentagram(_event.kind)) {
+		_state = kWalking;
+		startSummon();
+		return;
+	}
+	MazeView::eventAfterText();
+}
+
+void WerdnaMazeView::backToTown() {
+	// Wizardry IV has no town: the game is over
+	g_events->replaceView("Title", true);
+}
+
+void WerdnaMazeView::choose(int result, uint16 ascii) {
+	MazeState &state = _G(mazeState);
+	const MessageFile &messages = _G(messages);
+
+	if (_state == kCaught || _state == kGuardians || _state == kPatrols || _state == kTraps)
+		return;
+
+	// RUNNER 52: a key takes the ghost's call away, and one key in ten
+	// lets him move once the command is done
+	if (_state == kWalking || _state == kArrow) {
+		EngineDice dice;
+		_idleFrames = 0;
+		if (dice.roll(10) == 5)
+			_ghostAfterKey = true;
+		if (!_ghostSaid.empty()) {
+			_ghostSaid.clear();
+			redraw();
+		}
+	}
+
+	switch (_state) {
+	case kMainText:
+		if (ascii == kKeyReturn)
+			backToTown();
+		return;
+
+	case kElevator: {
+		// RUNNER 73: the first button goes to aux 2, the second to aux 1;
+		// RETURN stays on this floor
+		if (ascii == kKeyReturn) {
+			_state = kWalking;
+			redraw();
+			return;
+		}
+		const MazeLevel &level = _G(mazeLevel);
+		const uint index = level.squareIndex(state.x, state.y);
+		const int toFirst = level.aux(2, index), toSecond = level.aux(1, index);
+		const char firstKey = Werdna::elevatorButton(toFirst);
+		const char secondKey = Werdna::elevatorButton(toSecond);
+		if (ascii == '?' || (ascii != firstKey && ascii != secondKey))
+			return;
+		if (level.aux(0, index) > 0) {
+			EngineDice dice;
+			state.x = dice.roll(MazeLevel::kSize);
+			state.y = dice.roll(MazeLevel::kSize);
+			state.previousX = state.x;
+			state.previousY = state.y;
+		}
+		state.level = Werdna::runnerLevel(ascii == firstKey ? toFirst : toSecond);
+		_state = kWalking;
+		loadLevel();
+		redraw();
+		return;
+	}
+
+	case kEventText:
+		// Each wait starts with PRESS shown
+		if (ascii == kKeyReturn) {
+			_pressFrames = 0;
+			_pressHidden = false;
+		}
+		break;
+
+	case kEventSearch:
+		// SPECIALS 78: no goes back, yes fights adventurer aux 0
+		if (ascii == (byte)messages.get(kMsgEventNo)[0]) {
+			_state = kWalking;
+			werdnaGoBack(-1);
+		} else if (ascii == (byte)messages.get(kMsgEventYes)[0]) {
+			_state = kWalking;
+			_adventurers = _event.param;
+			_adventurerKind = Werdna::kPartyFixed;
+			_adventurersWander = false;
+			say(messages.get(kMsgEncounter));
+		}
+		return;
+
+	case kEventFound:
+		if (ascii == kKeyReturn && (_werdnaNext != kNextNone || !_werdnaTexts.empty())) {
+			werdnaContinue();
+			return;
+		}
+		break;
+
+	case kEventRiddle:
+		if (typeAnswer(ascii, 38))
+			werdnaAnswer();
+		return;
+
+	case kEventFee:
+		werdnaFee(ascii);
+		return;
+
+	case kGates:
+	case kGatesEnter:
+	case kAltar:
+	case kAltarGold:
+	case kAltarSwords:
+	case kVoidDoor:
+	case kWade:
+	case kItemChoice:
+	case kSceneLines:
+		chooseWerdnaEvent(ascii);
+		return;
+
+	case kIndError:
+		// The square acts with the numbers of its kind
+		if (ascii != kKeyReturn)
+			return;
+		_state = kWalking;
+		_indErrorShown = true;
+		if (_indErrorStep) {
+			afterStep();
+		} else {
+			enterSquare();
+			if (_state == kWalking && g_events->focusedView() == this)
+				redraw();
+		}
+		return;
+
+	case kEventSummon:
+		chooseSummon(ascii);
+		return;
+
+	case kQuit:
+		if (ascii == (byte)messages.get(kMsgQuitYes)[0]) {
+			// RUNNER 87: Werdna leaves the maze where he stands, to be saved
+			Character &werdna = _G(party).member(0);
+			werdna.inMaze = false;
+			werdna.lostPosition = state.x * 100 + state.y;
+			werdna.lostLevel = state.level;
+			WerdnaStart::quitExpedition();
+			return;
+		}
+		break;
+
+	default:
+		break;
+	}
+
+	MazeView::choose(result, ascii);
+}
+
+void WerdnaMazeView::timeout() {
+	if (_state == kGuardians) {
+		_state = kPatrols;
+		delayFrames(kPatrolFrames);
+		redraw();
+		return;
+	}
+	if (_state == kPatrols) {
+		_state = kTraps;
+		delayFrames(kTrapFrames);
+		redraw();
+		return;
+	}
+	if (_state == kTraps) {
+		_state = kWalking;
+		// The special of the square acts; on any other square the maze shows
+		if (_squareFirst)
+			timeout();
+		if (_state == kWalking && g_events->focusedView() == this)
+			redraw();
+		return;
+	}
+
+	if (_state == kCaught) {
+		if (_caughtWindow) {
+			WerdnaStart::nightmares(true);
+		} else {
+			_caughtWindow = true;
+			delayFrames(kPauseFrames * 3);
+			redraw();
+		}
+		return;
+	}
+
+	if (!_campFirst && _squareFirst) {
+		_squareFirst = false;
+		const uint index = _G(mazeLevel).squareIndex(_G(mazeState).x, _G(mazeState).y);
+		if (_G(mazeLevel).squareType(index) == kSquareSpecial)
+			startWerdnaEvent(index);
+		else if (_G(mazeLevel).squareType(index) == kSquareEncounter)
+			startWerdnaEncounter(index);
+		return;
+	}
+
+	MazeView::timeout();
+}
+
+bool WerdnaMazeView::msgFocus(const FocusMessage &msg) {
+	MazeState &state = _G(mazeState);
+
+	_adventurers = -1;
+	_killedBySaid = false;
+	_grenadeAfterSaid = false;
+	_ghostSaid.clear();
+
+	// CUTIL 43: running away arms the square of a kind 3 party again;
+	// then SPECIALS 95 swaps the square with the one before, and the
+	// level is loaded again if that changes it
+	if (WerdnaBattleView::takeRearm())
+		_patrols.armed[state.x][state.y] = true;
+	if (WerdnaBattleView::takeRanAway()) {
+		SWAP(state.x, state.previousX);
+		SWAP(state.y, state.previousY);
+		SWAP(state.level, state.previousLevel);
+	}
+
+	const bool result = MazeView::msgFocus(msg);
+
+	if (_squareFirst && _state == kWalking)
+		delayFrames(1);
+
+	// RUNNER 60 starts again after camp or a fight, with a pass of its loop
+	if (_grenadeOnFocus) {
+		_grenadeOnFocus = false;
+		if (_state == kWalking && !_campFirst && !_squareFirst)
+			commandDone();
+	}
+	return result;
+}
+
+bool WerdnaMazeView::tick() {
+	// RUNNER 52: the ghost of Trebor moves while Werdna waits for a command
+	if (_state == kWalking) {
+		if (_ghostAfterKey) {
+			_ghostAfterKey = false;
+			moveGhost();
+		} else if (++_idleFrames >= kGhostIdleFrames) {
+			_idleFrames = 0;
+			moveGhost();
+		}
+	} else {
+		// The count starts afresh with each wait for a command
+		_idleFrames = 0;
+	}
+
+	if (_state == kEventText) {
+		if (++_pressFrames >= kPressBlinkFrames) {
+			_pressFrames = 0;
+			_pressHidden = !_pressHidden;
+			redraw();
+		}
+	} else {
+		_pressFrames = 0;
+		_pressHidden = false;
+	}
+	return MazeView::tick();
+}
+
+void WerdnaMazeView::enterWerdna(const MazeState &place, bool windows, bool party) {
+	WerdnaMazeView *view = static_cast<WerdnaMazeView *>(g_events->findView("Werdna.Maze"));
+	view->_windows = windows;
+	view->_partyShown = party;
+	view->_squareFirst = true;
+	view->_grenadeOnFocus = false;
+	enter(&place);
+}
+
+} // End of namespace InMaze
+} // End of namespace Wizardry

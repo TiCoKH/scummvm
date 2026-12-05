@@ -56,6 +56,7 @@ MODULE_OBJS = \
 	views/maze/camp_view.o \
 	views/maze/map_view.o \
 	views/maze/maze_view.o \
+	views/maze/werdna_maze_view.o \
 	views/maze/rewards_view.o \
 	views/maze/werdna_battle_view.o \
 	views/town/castle.o \
