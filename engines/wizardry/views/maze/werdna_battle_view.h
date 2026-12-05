@@ -62,6 +62,7 @@ private:
 	WerdnaBattle *_battle = nullptr;
 	int _kind = Werdna::kPartyFixed;   ///< global 31
 	bool _wandering = false;           ///< global 20
+	bool _rearm = false;               ///< ran from a kind 3 party
 	Common::Array<TileImage> _pictures;
 	State _state = kAnnounce;
 	Common::Array<Common::String> _partyLines;
@@ -115,6 +116,12 @@ public:
 	 * @returns false if there is nobody to fight
 	 */
 	static bool start(int firstAdventurer, int kind, bool wandering);
+
+	/**
+	 * CUTIL 43: Werdna ran from a party whose fates are not kept (global
+	 * 31 = 3), so the patrol of his square lies in wait again. Asked once.
+	 */
+	static bool takeRearm();
 };
 
 } // End of namespace InMaze

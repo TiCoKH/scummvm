@@ -125,6 +125,9 @@ MazeState WerdnaSaveGame::place() const {
 	state.lightDuration = word(kWordLight);
 	state.monstersIdentified = word(kWordIdentified);
 	state.acBonus = word(kWordAcBonus);
+	state.previousX = word(kWordPreviousX);
+	state.previousY = word(kWordPreviousY);
+	state.previousLevel = word(kWordPreviousLevel);
 	return state;
 }
 
@@ -137,11 +140,9 @@ void WerdnaSaveGame::setPlace(const MazeState &state) {
 	setWord(kWordIdentified, state.monstersIdentified);
 	setWord(kWordAcBonus, state.acBonus);
 
-	// The engine does not keep the square before; the place itself is
-	// the nearest it has
-	setWord(kWordPreviousX, state.x);
-	setWord(kWordPreviousY, state.y);
-	setWord(kWordPreviousLevel, state.level);
+	setWord(kWordPreviousX, state.previousX);
+	setWord(kWordPreviousY, state.previousY);
+	setWord(kWordPreviousLevel, state.previousLevel);
 }
 
 bool WerdnaSaveGame::windowsShown() const {
