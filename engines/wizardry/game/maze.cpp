@@ -69,6 +69,12 @@ uint MazeLevel::wall(int x, int y, int side) const {
 	return (word(WALL_OFFSETS[side & 3] + (x * 3 + y / 8) * 2) >> ((y % 8) * 2)) & 3;
 }
 
+void MazeLevel::setWall(int x, int y, int side, uint value) {
+	const uint offset = WALL_OFFSETS[side & 3] + (x * 3 + y / 8) * 2;
+	const uint shift = (y % 8) * 2;
+	WRITE_LE_UINT16(_data + offset, (word(offset) & ~(3 << shift)) | ((value & 3) << shift));
+}
+
 bool MazeLevel::isFightSquare(int x, int y) const {
 	return (word(kOfsFightSquares + (x * 2 + y / 16) * 2) >> (y % 16)) & 1;
 }

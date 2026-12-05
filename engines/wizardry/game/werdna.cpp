@@ -73,6 +73,10 @@ enum {
 	kMsgSlumber = 420,
 	kMsgFickleFinger = 440,
 	kMsgPowerless = 634,
+	kMsgGrenadeCount = 380,   // 384 "4 IS THE NUMBER" down to 380 "KABALAAMMMMOOOO"
+	kWallLevel = 2,
+	kWallX = 15,
+	kWallY = 15,
 	kMsgNotEquipped = 635,
 	kStartX = 10,
 	kStartY = 9,
@@ -626,6 +630,88 @@ void Werdna::itemDropped(int id, const MazeState &state, WerdnaSaveGame &game) {
 	game.setFlag(kFlagGrenadeX, state.x);
 	game.setFlag(kFlagGrenadeY, state.y);
 	game.setFlag(kFlagGrenadeLevel, state.level);
+}
+
+Werdna::Grenade Werdna::tickGrenade(const MazeState &state, WerdnaSaveGame &game) {
+	Grenade result;
+	const int count = game.flag(kFlagGrenade) - 1;
+	if (count < 0)
+		return result;
+
+	game.setFlag(kFlagGrenade, count);
+	result.message = kMsgGrenadeCount + count;
+	if (count > 0)
+		return result;
+
+	const int x = game.flag(kFlagGrenadeX);
+	const int y = game.flag(kFlagGrenadeY);
+	const int level = game.flag(kFlagGrenadeLevel);
+	if (level == kWallLevel && x == kWallX && y == kWallY) {
+		game.setWallBlown();
+		result.wallBlown = true;
+	}
+	result.werdnaKilled = state.x == x && state.y == y && state.level == level;
+	return result;
+}
+
+void Werdna::blowWall(MazeLevel &level) {
+	level.setWall(kWallX, kWallY, kNorth, kOpen);
+	level.setWall(kWallX, kWallY + 1, kSouth, kOpen);
+}
+
+int Werdna::malor(MazeState &state, int east, int north, int up, bool wallBlown,
+		int levelCount) {
+	enum {
+		kTopLevel = 12,
+		kStairsX = 10,
+		kStairsY = 9
+	};
+	const int from = state.level;
+	int to = (from > kTopLevel ? 13 - from : from) - up;
+	if (to < 1)
+		to = 13 - to;
+
+	bool open = true;
+	if (from == kTopLevel) {
+		// The same with the wall blown or not
+		if (to > kTopLevel)
+			return kMalorOblivion;
+		open = to == kStartLevel;
+		east = kStairsX - state.x;
+		north = kStairsY - state.y;
+	} else if (from == kStartLevel) {
+		if (to == kTopLevel) {
+			open = state.x == kStairsX && state.y == kStairsY;
+			east = 0;
+			north = -kStairsY;
+		} else {
+			open = wallBlown && to >= 1 && to < kTopLevel;
+		}
+	} else if (from > kTopLevel) {
+		open = false;
+	} else if (wallBlown) {
+		open = to >= (from == 1 ? 2 : 1) && to <= kStartLevel;
+	} else if (from == 10) {
+		open = to == kStartLevel;
+	} else if (from >= 5) {
+		open = to == 10 || to == kStartLevel;
+	} else {
+		// Level 1 has no case in the original: anything goes
+		open = from == 1;
+	}
+	if (!open)
+		return kMalorBounces;
+
+	int x = state.x + east;
+	int y = state.y + north;
+	if (to == 1)
+		x = y = 0;
+	state.x = x;
+	state.y = y;
+	state.level = to;
+	if (x < 0 || x >= MazeLevel::kSize || y < 0 || y >= MazeLevel::kSize || to > levelCount - 2)
+		return kMalorRock;
+	return kMalorLands;
 }
 
 Werdna::ItemUse Werdna::useItem(Character &c, uint slot, const ItemList &items,

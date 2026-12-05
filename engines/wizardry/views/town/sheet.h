@@ -55,6 +55,10 @@ private:
 		kMalorSaid,     ///< what came of it, for a moment
 		kKandiName,     ///< KANDI: whom to look for
 		kReport,        ///< what KANDI or DUMAPIC tells, until RETURN
+		kBlackBox,      ///< Wizardry IV: items in and out of the black box
+		kTextPages,     ///< Wizardry IV: the text an item shows, until a key
+		kOblivionAsk,   ///< Wizardry IV: MALOR below level 12, Y/N
+		kOblivion,      ///< Wizardry IV: the save games are gone, until a key
 		kSaid           ///< a notice in the small window, then on
 	};
 
@@ -68,6 +72,7 @@ private:
 	int _spell = 0;
 	bool _fromItem = false;   ///< the spell is an item's: nothing is used up
 	Common::Array<int> _matches;   ///< the spells of the pick list
+	uint _firstPage = 0;   ///< kTextPages: the first line's message
 
 	/** Casts a spell named or picked, asking for the target if needed */
 	void chooseSpell(int spell);
@@ -85,6 +90,12 @@ private:
 
 	Character &character();
 	void say(uint message, State next);
+
+	/** U)SE as Wizardry IV has it */
+	void useWerdnaItem(uint slot);
+
+	/** CAMP 20: Werdna's MALOR */
+	void werdnaMalor();
 
 protected:
 	void drawBackground(TownScreens &screens) override;

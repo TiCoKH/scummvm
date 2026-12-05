@@ -27,6 +27,7 @@
 #include "wizardry/views/town/equip.h"
 #include "wizardry/views/town/spell_books.h"
 #include "wizardry/views/maze/maze_view.h"
+#include "wizardry/views/werdna_start.h"
 
 namespace Wizardry {
 namespace Town {
@@ -70,6 +71,9 @@ enum {
 	kMsgIdentifyLeave = 922,
 	kMsgIdentified = 923,
 	kMsgNoClue = 924,
+	kMsgOblivionAsk = 2100,   // to 2107, Wizardry IV
+	kMsgOblivionKeys = 2110,  // "YN"
+	kMsgOblivion = 2120,      // to 2125
 
 	kMaxAmount = 12
 };
@@ -224,9 +228,48 @@ void SheetView::useWerdnaItem(uint slot) {
 	redraw();
 }
 
+void SheetView::werdnaMalor() {
+	enum {
+		kMsgRock = 200,
+		kMsgBounced = 206
+	};
+	MazeState &state = _G(mazeState);
+	_report.clear();
+
+	switch (Werdna::malor(state, _malor[0], _malor[1], _malor[2], _G(werdnaGame).wallBlown(),
+			_G(scenario).type(kRecordMaze).count)) {
+	case Werdna::kMalorOblivion:
+		_state = kOblivionAsk;
+		redraw();
+		return;
+	case Werdna::kMalorRock:
+		// CAMP 21: Werdna dies
+		_report.push_back(_G(messages).get(kMsgRock));
+		_G(party).member(0).status = kStatusDead;
+		_malorResult = Maze::kMalorRock;
+		break;
+	case Werdna::kMalorBounces:
+		_report.push_back(_G(messages).get(kMsgBounced));
+		_malorResult = Maze::kMalorBounced;
+		break;
+	default:
+		_malorResult = Maze::kMalorMoved;
+		break;
+	}
+	_state = kMalorSaid;
+	delayFrames(_report.empty() ? 1 : kPauseFrames * 2);
+	redraw();
+}
+
 void SheetView::malorDone() {
 	Party &party = _G(party);
 	_state = kMenu;
+
+	// Wizardry IV: into rock Werdna dies
+	if (g_engine->getGameType() == kWizardry4 && _malorResult == Maze::kMalorRock) {
+		WerdnaStart::nightmares(false);
+		return;
+	}
 
 	switch (_malorResult) {
 	case Maze::kMalorMoved:
@@ -337,6 +380,14 @@ void SheetView::drawTown(TownScreens &screens) {
 
 	case kTextPages:
 		screens.drawTextPages(_firstPage);
+		break;
+
+	case kOblivionAsk:
+		screens.drawTextPages(kMsgOblivionAsk, 5, 10);
+		break;
+
+	case kOblivion:
+		screens.drawTextPages(kMsgOblivion, 5, 10);
 		break;
 
 	case kDropWhich:
@@ -595,6 +646,11 @@ void SheetView::choose(int result, uint16 ascii) {
 		if (result != kTeleportNow)
 			return;
 
+		if (g_engine->getGameType() == kWizardry4) {
+			werdnaMalor();
+			return;
+		}
+
 		EngineDice dice;
 		_report.clear();
 		_malorResult = Maze::malor(_G(messages), party, _G(mazeState), _malor[0], _malor[1], _malor[2], dice, _report);
@@ -717,6 +773,30 @@ void SheetView::choose(int result, uint16 ascii) {
 	case kTextPages:
 		_state = kMenu;
 		break;
+
+	case kOblivionAsk: {
+		// "YN"
+		const Common::String &keys = _G(messages).get(kMsgOblivionKeys);
+		if (keys.size() >= 2 && ascii == (byte)keys[1]) {
+			_state = kMenu;
+			InMaze::MazeView::enter(&_G(mazeState));
+			return;
+		}
+		if (keys.empty() || ascii != (byte)keys[0])
+			return;
+		WerdnaSaveFile file;
+		file.open();
+		if (!file.wipeGames())
+			warning("Could not write the Wizardry IV save games");
+		_state = kOblivion;
+		break;
+	}
+
+	case kOblivion:
+		// To the P)LAY menu
+		_state = kMenu;
+		g_events->replaceView("Werdna.Start", true);
+		return;
 
 	case kTradeWho: {
 		if (ascii == kKeyReturn || ascii == '0') {

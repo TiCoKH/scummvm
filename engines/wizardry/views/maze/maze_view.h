@@ -87,6 +87,10 @@ private:
 	int _adventurers = -1;      ///< Wizardry IV: first character of a party about to fight
 	int _adventurerKind = Werdna::kPartyFixed;   ///< its PartyKind
 	Werdna::Patrols _patrols;   ///< Wizardry IV: where adventurers lie in wait on the level
+	int _encounterAfterSaid = -1;   ///< Wizardry IV: after the fruit's count, the test for adventurers (1 stepped)
+	bool _killedBySaid = false;     ///< Wizardry IV: the fruit went off under Werdna
+	bool _grenadeAfterSaid = false; ///< Wizardry IV: the message ends a command: a pass of RUNNER 60
+	bool _grenadeOnFocus = false;   ///< Wizardry IV: back from camp or a fight: a pass of RUNNER 60
 	int _loadedLevel = -1;      ///< level whose rooms are being kept track of
 	bool _campFirst = false;    ///< camp opens as soon as the party is in
 	Specials::Event _event;
@@ -157,6 +161,18 @@ private:
 	 * @returns true if they do
 	 */
 	bool werdnaEncounter(bool stepped);
+
+	/**
+	 * RUNNER 77 after a command: the jeweled fruit's count. When there is
+	 * one to show, the test for adventurers follows it.
+	 */
+	bool werdnaGrenade(bool stepped);
+
+	/**
+	 * A command other than a move is done: in Wizardry IV the fruit counts
+	 * and adventurers may come, else the maze shows
+	 */
+	void commandDone();
 	void moveGhost();
 
 protected:

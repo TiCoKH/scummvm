@@ -160,6 +160,7 @@ void MazeView::enterWerdna(const MazeState &place, bool windows, bool party) {
 	view->_windows = windows;
 	view->_partyShown = party;
 	view->_squareFirst = true;
+	view->_grenadeOnFocus = false;
 	enter(&place);
 }
 
@@ -170,6 +171,9 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 	_state = kWalking;
 	_encounter = -1;
 	_adventurers = -1;
+	_encounterAfterSaid = -1;
+	_killedBySaid = false;
+	_grenadeAfterSaid = false;
 	_ghostSaid.clear();
 
 	// MALOR in camp came out at the castle
@@ -219,6 +223,13 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 	}
 	if (_squareFirst && _state == kWalking)
 		delayFrames(1);
+
+	// RUNNER 60 starts again after camp or a fight, with a pass of its loop
+	if (_grenadeOnFocus) {
+		_grenadeOnFocus = false;
+		if (state.scenario == 4 && _state == kWalking && !_campFirst && !_squareFirst)
+			commandDone();
+	}
 
 	return TownView::msgFocus(msg);
 }
@@ -286,6 +297,10 @@ bool MazeView::loadLevel() {
 	if (level < 1 || level > (int)levels.size())
 		error("There is no level %d in the maze", level);
 	_G(mazeLevel) = levels[level - 1];
+
+	// RUNNER 1: the wall the jeweled fruit blew open stays open
+	if (_G(mazeState).scenario == 4 && level == 2 && _G(werdnaGame).wallBlown())
+		Werdna::blowWall(_G(mazeLevel));
 
 	// Coming to a level, it is decided afresh which rooms are guarded,
 	// and a field where spells fizzle is left behind
@@ -480,7 +495,7 @@ void MazeView::arrowDone() {
 	if (_arrowStep) {
 		_arrowStep = false;
 		afterStep();
-	} else if (_G(mazeState).scenario != 4 || !werdnaEncounter(false)) {
+	} else if (_G(mazeState).scenario != 4 || (!werdnaGrenade(false) && !werdnaEncounter(false))) {
 		redraw();
 	}
 }
@@ -505,7 +520,7 @@ void MazeView::afterStep() {
 
 	// A fight: the guardians of a room for certain, others now and then
 	if (_state == kWalking && state.scenario == 4) {
-		if (werdnaEncounter(true))
+		if (werdnaGrenade(true) || werdnaEncounter(true))
 			return;
 	} else if (_state == kWalking) {
 		_encounterKind = Maze::encounter(_G(mazeLevel), state, _G(roomFights), dice);
@@ -535,6 +550,33 @@ bool MazeView::werdnaEncounter(bool stepped) {
 	_adventurerKind = met.kind;
 	say(_G(messages).get(kMsgEncounter));
 	return true;
+}
+
+bool MazeView::werdnaGrenade(bool stepped) {
+	const Werdna::Grenade grenade = Werdna::tickGrenade(_G(mazeState), _G(werdnaGame));
+	if (!grenade.message)
+		return false;
+
+	if (grenade.wallBlown && _G(mazeState).level == 2)
+		Werdna::blowWall(_G(mazeLevel));
+	if (grenade.werdnaKilled) {
+		Character &werdna = _G(party).member(0);
+		werdna.hp = 0;
+		werdna.status = kStatusDead;
+		_killedBySaid = true;
+	} else {
+		_encounterAfterSaid = stepped ? 1 : 0;
+	}
+	say(_G(messages).get(grenade.message));
+	return true;
+}
+
+void MazeView::commandDone() {
+	// Every pass of RUNNER 60's loop tests for adventurers and counts the fruit
+	_state = kWalking;
+	if (_G(mazeState).scenario == 4 && (werdnaGrenade(false) || werdnaEncounter(false)))
+		return;
+	redraw();
 }
 
 void MazeView::say(const Common::String &text) {
@@ -581,6 +623,7 @@ void MazeView::timeout() {
 
 	if (_campFirst) {
 		_campFirst = false;
+		_grenadeOnFocus = true;
 		addView("Camp");
 		return;
 	}
@@ -608,6 +651,25 @@ void MazeView::timeout() {
 	if (_leaveAfterSaid) {
 		_leaveAfterSaid = false;
 		backToTown();
+		return;
+	}
+
+	if (_killedBySaid) {
+		_killedBySaid = false;
+		WerdnaStart::nightmares(false);
+		return;
+	}
+	if (_grenadeAfterSaid) {
+		_grenadeAfterSaid = false;
+		commandDone();
+		return;
+	}
+	if (_encounterAfterSaid >= 0) {
+		const bool stepped = _encounterAfterSaid == 1;
+		_encounterAfterSaid = -1;
+		_state = kWalking;
+		if (!werdnaEncounter(stepped))
+			redraw();
 		return;
 	}
 
@@ -640,7 +702,9 @@ void MazeView::timeout() {
 		const int first = _adventurers;
 		_adventurers = -1;
 		_state = kWalking;
-		if (!WerdnaBattleView::start(first, _adventurerKind))
+		if (WerdnaBattleView::start(first, _adventurerKind))
+			_grenadeOnFocus = true;
+		else
 			redraw();
 		return;
 	}
@@ -1298,7 +1362,8 @@ void MazeView::choose(int result, uint16 ascii) {
 			if (anyone && !party.isFull())
 				_state = kInspectWho;
 		} else if (result == 1) {
-			_state = kWalking;
+			commandDone();
+			return;
 		} else {
 			return;
 		}
@@ -1480,8 +1545,7 @@ void MazeView::choose(int result, uint16 ascii) {
 		}
 		if (ascii != (byte)messages.get(kMsgQuitNo)[0])
 			return;
-		_state = kWalking;
-		redraw();
+		commandDone();
 		return;
 
 	case kSaid:
@@ -1513,7 +1577,8 @@ void MazeView::choose(int result, uint16 ascii) {
 			}
 			if (delay > 0 && delay < 100)
 				_G(messageDelay) = delay;
-			_state = kWalking;
+			commandDone();
+			return;
 		}
 		redraw();
 		return;
@@ -1531,8 +1596,12 @@ void MazeView::choose(int result, uint16 ascii) {
 	}
 	// The cursor keys need nothing more: they arrive as the codes the
 	// original's keyboard driver gives them, and those are in the string
-	if (command < 0)
+	if (command < 0) {
+		// RUNNER 52 gives -1 for any other key, and the loop goes round
+		if (state.scenario == 4 && _state == kWalking)
+			commandDone();
 		return;
+	}
 
 	// Shown under the arrow of a move
 	const MazeState from = state;
@@ -1549,6 +1618,7 @@ void MazeView::choose(int result, uint16 ascii) {
 		if (!Maze::forward(state, _G(mazeLevel))) {
 			g_engine->speakerCue(WizardryEngine::kCueWall);
 			say(messages.get(kMsgWall));
+			_grenadeAfterSaid = state.scenario == 4;
 			return;
 		}
 		g_engine->speakerCue(WizardryEngine::kCueStep);
@@ -1571,11 +1641,16 @@ void MazeView::choose(int result, uint16 ascii) {
 		// RUNNER 60: in Wizardry IV the party comes and goes with them
 		if (state.scenario == 4)
 			_partyShown = _windows;
+		commandDone();
+		return;
 	} else if (command == kCmdParty) {
 		_partyShown = !_partyShown;
+		commandDone();
+		return;
 	} else if (command == kCmdQuit) {
 		_state = kQuit;
 	} else if (command == kCmdCamp) {
+		_grenadeOnFocus = true;
 		addView("Camp");
 		return;
 	} else if (command == kCmdInspect) {

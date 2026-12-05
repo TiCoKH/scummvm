@@ -73,6 +73,10 @@ public:
 	/** The ghost of Trebor no longer hunts Werdna */
 	bool ghostGone() const;
 
+	/** Global 2059: the jeweled fruit blew open the wall on level 2 */
+	bool wallBlown() const;
+	void setWallBlown();
+
 	/** Global 2036[17]: no adventurers come (item power 41) */
 	bool noPatrols() const;
 
@@ -144,6 +148,9 @@ public:
 
 	/** M)OVE SAVE GAMES: one slot over another, the level-5 state too */
 	bool move(int from, int to);
+
+	/** CAMP 24, total oblivion: the eight save games are zeroed */
+	bool wipeGames();
 };
 
 } // End of namespace Wizardry
