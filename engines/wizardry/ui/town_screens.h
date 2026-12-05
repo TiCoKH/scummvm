@@ -429,11 +429,12 @@ public:
 	 * to go on below it
 	 * @param lines  All lines of the text
 	 * @param first  The line the page starts with
+	 * @param press  Without it, a key is asked for in the text itself
 	 * @returns the line the next page starts with, or the number of lines
 	 *          if this was the last page
 	 */
 	uint drawEventText(const Common::Array<Common::String> &lines, uint first,
-		const TileImage *picture = nullptr);
+		const TileImage *picture = nullptr, bool press = true);
 
 	/**
 	 * One line in that window, and a second if it is not empty
@@ -464,6 +465,18 @@ public:
 	 * centred in the main window
 	 */
 	void drawMainText(const Common::Array<Common::String> &lines);
+
+	/**
+	 * Wizardry IV: centred lines in a window at the top, @p height high,
+	 * and the prompt to go on under it if @p press
+	 */
+	void drawWerdnaLines(const Common::Array<Common::String> &lines, int height, bool press);
+
+	/**
+	 * SPECIALS 33: the items of the places listed, numbered from 1 under
+	 * two lines from @p firstMessage
+	 */
+	void drawItemChoices(const Character &werdna, const Common::Array<uint> &slots, uint firstMessage);
 
 	// ---- equipping
 

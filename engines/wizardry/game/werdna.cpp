@@ -78,6 +78,26 @@ enum {
 	kWallX = 15,
 	kWallY = 15,
 	kMsgNotEquipped = 635,
+
+	// SPECIALS 15 to 51
+	kItemWingedBoots = 5,
+	kItemDreampainterKa = 6,
+	kItemFirstSword = 7,      // to 9
+	kItemLastSword = 9,
+	kItemLastStone = 3,       // the stones are items 1 to 3
+	kItemGoldenPyrite = 88,
+	kItemArabicDiary = 101,
+	kItemDemonicChimes = 102,
+	kItemBlackCandle = 103,
+	kItemBlackBox = 104,
+	kFlagBootsWork = 1,
+	kTextChimes = 63,
+	kTextDiary = 64,
+	kTextNothingHappens = 76,
+	kTextGrenadeInHell = 77,
+	kTextKaBurns = 67,
+	kTextBootsLift = 48,
+	kTextBurns = 66,
 	kStartX = 10,
 	kStartY = 9,
 	kLastMageSpell = 21,
@@ -527,10 +547,10 @@ int Werdna::invokeItem(Party &party, uint member, uint slot, const ItemList &ite
 	if (s.identified && (int)dice.roll(4000) < 40 * item.changeChance) {
 		// Items 1 to 5 are kept track of
 		if (s.id >= 1 && s.id <= WerdnaSaveGame::kFoundItemCount)
-			game.setItemFound(s.id, false);
+			game.setItemFound(s.id, WerdnaSaveGame::kItemMissing);
 		s.id = item.changeTo;
 		if (s.id >= 1 && s.id <= WerdnaSaveGame::kFoundItemCount)
-			game.setItemFound(s.id, true);
+			game.setItemFound(s.id, WerdnaSaveGame::kItemCarried);
 		return kMsgDisintegrates;
 	}
 	s.identified = true;
@@ -657,6 +677,61 @@ Werdna::Grenade Werdna::tickGrenade(const MazeState &state, WerdnaSaveGame &game
 void Werdna::blowWall(MazeLevel &level) {
 	level.setWall(kWallX, kWallY, kNorth, kOpen);
 	level.setWall(kWallX, kWallY + 1, kSouth, kOpen);
+}
+
+void Werdna::leaveJail(MazeState &state, const MazeLevel &level, WerdnaSaveGame &game,
+		Dice &dice) {
+	if (game.flag(kFlagJailFree) != 1)
+		return;
+	game.setFlag(kFlagJailFree, 0);
+
+	static const int8 STEPS[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+	while (level.wall(state.x, state.y, kNorth) == kWall && level.wall(state.x, state.y, kSouth) == kWall &&
+			level.wall(state.x, state.y, kEast) == kWall && level.wall(state.x, state.y, kWest) == kWall) {
+		const uint d = dice.roll(4);
+		state.x = (state.x + STEPS[d][0] + MazeLevel::kSize) % MazeLevel::kSize;
+		state.y = (state.y + STEPS[d][1] + MazeLevel::kSize) % MazeLevel::kSize;
+	}
+}
+
+void Werdna::squareDamage(Character &werdna, const MazeLevel &level, uint index, Dice &dice) {
+	if (werdna.status >= kStatusDead)
+		return;
+
+	const int aux0 = level.aux(0, index);
+	const int aux1 = level.aux(1, index);
+	const int aux2 = level.aux(2, index);
+	int damage;
+	if (aux1 >= 0) {
+		damage = aux0;
+		for (int i = 0; i < ABS(aux2); ++i)
+			damage += dice.roll(MAX(ABS(aux1), 1)) + 1;
+	} else {
+		damage = aux2;
+		if (aux0 != 0)
+			damage += dice.roll(ABS(aux0));
+	}
+
+	werdna.hp -= damage;
+	if (werdna.hp <= 0) {
+		werdna.hp = 0;
+		werdna.status = kStatusDead;
+	}
+}
+
+bool Werdna::levitates(const MazeState &state, const WerdnaSaveGame &game) {
+	return state.level <= 12 && game.flag(1) == 1;
+}
+
+int Werdna::fallTarget(int level, int stories) {
+	int to = (level > 12 ? 13 - level : level) + stories;
+	if (to == 0)
+		to = 13;
+	else if (to == -1)
+		to = 14;
+	else if (to == 15)
+		to = 1;
+	return to;
 }
 
 int Werdna::malor(MazeState &state, int east, int north, int up, bool wallBlown,
@@ -811,6 +886,160 @@ bool Werdna::takeFromBox(Character &werdna, uint place, WerdnaSaveGame &game) {
 		}
 	}
 	return false;
+}
+
+bool Werdna::hasItem(const Character &werdna, int id, bool equipped, const WerdnaSaveGame &game) {
+	// The last place that tells counts
+	bool result = false;
+	for (int slot = 0; slot < MIN<int>(werdna.itemCount, Character::kMaxItems); ++slot) {
+		const ItemSlot &s = werdna.items[slot];
+		if (s.id == id) {
+			result = equipped ? s.equipped : true;
+		} else if (s.id == kItemBlackBox) {
+			for (uint place = 1; place <= WerdnaSaveGame::kBoxPlaces; ++place) {
+				if (game.boxItem(place) == id)
+					result = !equipped;
+			}
+		}
+	}
+	return result;
+}
+
+int Werdna::giveItem(Character &werdna, int id, WerdnaSaveGame &game) {
+	const int count = CLIP<int>(werdna.itemCount, 0, Character::kMaxItems);
+	const bool onlyOnce = id == kItemGoldenPyrite || id == kItemGoldenPyrite + 1 || id <= 20 ||
+		(id >= 100 && id <= 200);
+	if (onlyOnce) {
+		for (uint place = 1; place <= WerdnaSaveGame::kBoxPlaces; ++place) {
+			if (game.boxItem(place) == id)
+				return kGiveHad;
+		}
+		for (int slot = 0; slot < count; ++slot) {
+			if (werdna.items[slot].id == id)
+				return kGiveHad;
+		}
+	}
+	const bool found = id >= 1 && id <= WerdnaSaveGame::kFoundItemCount;
+	if (found && game.itemFound(id) != WerdnaSaveGame::kItemMissing)
+		return kGiveHad;
+
+	// SPECIALS 17: past the last place, or the first empty one
+	int slot = count;
+	if (count >= Character::kMaxItems) {
+		for (slot = 0; slot < count && werdna.items[slot].id != 0; ++slot)
+			;
+	}
+	if (slot < Character::kMaxItems) {
+		werdna.items[slot] = ItemSlot();
+		werdna.items[slot].id = id;
+		werdna.itemCount = MAX<int>(werdna.itemCount, slot + 1);
+		if (found)
+			game.setItemFound(id, WerdnaSaveGame::kItemCarried);
+		return kGiveCarried;
+	}
+
+	for (slot = 0; slot < count; ++slot) {
+		if (werdna.items[slot].id != kItemBlackBox)
+			continue;
+		for (uint place = 1; place <= WerdnaSaveGame::kBoxPlaces; ++place) {
+			if (game.boxItem(place) == 0) {
+				game.setBoxItem(place, id);
+				if (found)
+					game.setItemFound(id, WerdnaSaveGame::kItemCarried);
+				return kGiveBoxed;
+			}
+		}
+		return kGiveBoxFull;
+	}
+	return kGiveNoRoom;
+}
+
+Common::Array<uint> Werdna::itemChoices(Character &werdna, bool all) {
+	const int count = CLIP<int>(werdna.itemCount, 0, Character::kMaxItems);
+	int kept = 0;
+	for (int slot = 0; slot < count; ++slot) {
+		werdna.items[kept] = werdna.items[slot];
+		if (werdna.items[kept].id != 0)
+			++kept;
+	}
+	if (kept < werdna.itemCount)
+		werdna.itemCount = kept;
+
+	Common::Array<uint> slots;
+	for (int slot = 0; slot < werdna.itemCount; ++slot) {
+		if (all || !werdna.items[slot].equipped)
+			slots.push_back(slot);
+	}
+	return slots;
+}
+
+int Werdna::useAtGates(int id, int &step) {
+	if (id == kItemDemonicChimes && step == 0) {
+		step = 1;
+		return kTextChimes;
+	}
+	if (id == kItemArabicDiary && step == 1) {
+		step = 2;
+		return kTextDiary;
+	}
+	if (id == kItemBlackCandle && step == 2) {
+		step = 0;
+		return kTextGatesOpen;
+	}
+	return kTextNothingHappens;
+}
+
+int Werdna::hellText(const Character &werdna, const WerdnaSaveGame &game) {
+	if (hasItem(werdna, kItemJeweledFruit, false, game))
+		return kTextGrenadeInHell;
+
+	const bool rises = hasItem(werdna, kItemWingedBoots, true, game) &&
+		game.flag(kFlagBootsWork) == 1;
+	if (hasItem(werdna, kItemDreampainterKa, false, game))
+		return rises ? kTextFruitPlucked : kTextKaBurns;
+	return rises ? kTextBootsLift : kTextBurns;
+}
+
+int Werdna::stonesOnAltar(const WerdnaSaveGame &game) {
+	int count = 0;
+	for (uint item = 1; item <= kItemLastStone; ++item) {
+		if (game.itemFound(item) == WerdnaSaveGame::kItemOnAltar)
+			++count;
+	}
+	return count;
+}
+
+bool Werdna::hasSword(const Character &werdna, const WerdnaSaveGame &game) {
+	for (int slot = 0; slot < MIN<int>(werdna.itemCount, Character::kMaxItems); ++slot) {
+		const int id = werdna.items[slot].id;
+		if (id >= kItemFirstSword && id <= kItemLastSword)
+			return true;
+	}
+	for (uint place = 1; place <= WerdnaSaveGame::kBoxPlaces; ++place) {
+		const int id = game.boxItem(place);
+		if (id >= kItemFirstSword && id <= kItemLastSword)
+			return true;
+	}
+	return false;
+}
+
+int Werdna::offerItem(Character &werdna, uint slot, WerdnaSaveGame &game) {
+	ItemSlot &s = werdna.items[slot];
+	const int id = s.id;
+	s.id = 0;
+
+	if (id >= 1 && id <= kItemLastStone) {
+		// Stone n stays if 2036[n + 1] says its power was used
+		if (game.flag(id + 1) != 1)
+			return kOfferStruck;
+		game.setItemFound(id, WerdnaSaveGame::kItemOnAltar);
+		return kOfferPlaced;
+	}
+	if (id == kItemGoldenPyrite) {
+		werdna.status = kStatusDead;
+		return kOfferFatal;
+	}
+	return kOfferVanishes;
 }
 
 } // End of namespace Wizardry

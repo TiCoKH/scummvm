@@ -53,6 +53,13 @@ private:
 		kEventFee,    ///< pay, yes or no
 		kEventSphinx, ///< typing the answer to the sphinx
 		kEventSummon, ///< Wizardry IV: choosing the monsters of a pentagram
+		kGates,       ///< Wizardry IV: the gates of hell, B)RIBES, U)SE or R)UN
+		kGatesEnter,  ///< they are open: enter, yes or no
+		kAltar,       ///< the altar on the ziggurat: G)OLD, I)TEM or L)EAVE
+		kAltarGold,   ///< half his gold, yes or no
+		kAltarSwords, ///< the three stones in place: which sword
+		kItemChoice,  ///< an item of Werdna's to use or to offer
+		kSceneLines,  ///< what the offering did, until RETURN
 		kMainText,    ///< the party wiped out, or the game won: until RETURN
 		kKnights,     ///< Wizardry II won: make this one a knight, yes or no;
 		              ///< Wizardry III: award a star
@@ -90,6 +97,8 @@ private:
 	int _encounterAfterSaid = -1;   ///< Wizardry IV: after the fruit's count, the test for adventurers (1 stepped)
 	bool _killedBySaid = false;     ///< Wizardry IV: the fruit went off under Werdna
 	bool _grenadeAfterSaid = false; ///< Wizardry IV: the message ends a command: a pass of RUNNER 60
+	int _fallAfterSaid = 0;         ///< Wizardry IV: the level a pit drops Werdna to, after its message
+	bool _squareAfterSaid = false;  ///< Wizardry IV: off the ziggurat: the square he lands on acts
 	bool _grenadeOnFocus = false;   ///< Wizardry IV: back from camp or a fight: a pass of RUNNER 60
 	int _loadedLevel = -1;      ///< level whose rooms are being kept track of
 	bool _campFirst = false;    ///< camp opens as soon as the party is in
@@ -124,6 +133,25 @@ private:
 	bool _caughtWindow = false;  ///< his call shown, then how he kills
 	bool _squareFirst = false;   ///< Wizardry IV: the special of the square acts on arrival
 
+	/** Wizardry IV: what follows the texts of the gates of hell or the altar */
+	enum WerdnaNext {
+		kNextNone,
+		kNextGates,
+		kNextAltar,
+		kNextLeave,
+		kNextDies
+	};
+	enum {
+		kQueueObtained = -1   ///< in _werdnaTexts: "YOU HAVE OBTAINED ^." for _werdnaItem
+	};
+	Common::Array<int> _werdnaTexts;   ///< first messages of the texts still to show
+	int _werdnaNext = kNextNone;
+	int _werdnaItem = 0;
+	int _gatesStep = 0;                ///< SPECIALS 45: the items used in the right order
+	Common::Array<uint> _itemChoices;  ///< Werdna's places listed
+	Common::Array<TileImage> _scenePictures;   ///< over the text, side by side
+	Common::Array<Common::String> _sceneLines;
+
 	void startEvent(uint index);
 	void startWerdnaEvent(uint index);
 	void startWerdnaEncounter(uint index);
@@ -134,6 +162,19 @@ private:
 	void showEventText(int text);
 	void eventAfterText();
 	void eventGive(int item);
+	/** SPECIALS 45: the gates of hell */
+	void werdnaGates();
+	/** SPECIALS 38: the altar on top of the ziggurat */
+	void werdnaAltar();
+	/**
+	 * SPECIALS 15: the item, with what is said about it queued
+	 * @param text  Special text shown first if he gets it, or -1
+	 */
+	void werdnaGive(int id, int failText, int text = -1);
+	void showWerdnaText(uint firstMessage);
+	/** The next queued text, or what follows them */
+	void werdnaContinue();
+	void chooseWerdnaEvent(uint16 ascii);
 	bool typeAnswer(uint16 ascii, uint maxLength);
 	void chooseEvent(uint16 ascii);
 	void storeLevel();
@@ -167,6 +208,9 @@ private:
 	 * one to show, the test for adventurers follows it.
 	 */
 	bool werdnaGrenade(bool stepped);
+
+	/** RUNNER 62: a pit (type 2) or a damage square (type 7) in Wizardry IV */
+	void werdnaHarm(uint index, uint type);
 
 	/**
 	 * A command other than a move is done: in Wizardry IV the fruit counts

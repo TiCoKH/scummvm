@@ -227,6 +227,30 @@ public:
 	/** RUNNER 77 and 1: the wall between 15/15 and 15/16 of level 2 is gone */
 	static void blowWall(MazeLevel &level);
 
+	/**
+	 * RUNNER 1: with the jail card used (2036[8] = 1), the next time the
+	 * maze is entered the card is spent, and while walls close Werdna in
+	 * on all four sides he moves a square in a random direction
+	 */
+	static void leaveJail(MazeState &state, const MazeLevel &level, WerdnaSaveGame &game,
+		Dice &dice);
+
+	/**
+	 * RUNNER 69: a pit or a damage square hurts Werdna alone, no saving
+	 * roll: aux 0 + aux 2 times 1d aux 1, or with aux 1 below 0 aux 2 +
+	 * a roll of aux 0. At 0 hit points he dies.
+	 */
+	static void squareDamage(Character &werdna, const MazeLevel &level, uint index, Dice &dice);
+
+	/** Global 2036[1]: the winged boots keep Werdna up, on levels 1 to 12 */
+	static bool levitates(const MazeState &state, const WerdnaSaveGame &game);
+
+	/**
+	 * RUNNER 61: the level a fall from a pit ends on; levels 13 and 14
+	 * count as 0 and -1, and below 14 is 1
+	 */
+	static int fallTarget(int level, int stories);
+
 	enum MalorOutcome {
 		kMalorLands,     ///< Werdna is where the steps took him
 		kMalorBounces,   ///< 206: back where he was
@@ -282,6 +306,66 @@ public:
 
 	/** CAMP 68: an item of the box (place 1 to 19) to Werdna's first empty place */
 	static bool takeFromBox(Character &werdna, uint place, WerdnaSaveGame &game);
+
+	/**
+	 * SPECIALS 25: whether Werdna has the item, or wears it if @p equipped;
+	 * in the black box it counts as had but never as worn
+	 */
+	static bool hasItem(const Character &werdna, int id, bool equipped, const WerdnaSaveGame &game);
+
+	enum GiveResult {
+		kGiveHad,       ///< he has it already: nothing happens
+		kGiveCarried,   ///< "YOU HAVE OBTAINED ^."
+		kGiveBoxed,     ///< and text 84, it went in the black box
+		kGiveBoxFull,   ///< text 85
+		kGiveNoRoom     ///< text 83
+	};
+
+	/**
+	 * SPECIALS 15 to 17: an item for Werdna, in an empty place of his or
+	 * his black box. Some items he may have only once.
+	 */
+	static int giveItem(Character &werdna, int id, WerdnaSaveGame &game);
+
+	/**
+	 * SPECIALS 33: Werdna's items closed up over the empty places, then
+	 * the places to choose from, all or the unequipped
+	 */
+	static Common::Array<uint> itemChoices(Character &werdna, bool all);
+
+	enum {
+		kTextGatesOpen = 65,      ///< the gates of hell: will he enter
+		kTextFruitPlucked = 68    ///< he comes back out of hell with the fruit
+	};
+
+	/**
+	 * SPECIALS 48: the chimes, the diary and the black candle, used in
+	 * that order (@p step 0 to 2), open the gates of hell
+	 * @returns the special text: 63, 64, kTextGatesOpen, or 76
+	 */
+	static int useAtGates(int id, int &step);
+
+	/** SPECIALS 48: the special text of what happens in hell */
+	static int hellText(const Character &werdna, const WerdnaSaveGame &game);
+
+	/** SPECIALS 38: how many of the stones 1 to 3 lie on the altar */
+	static int stonesOnAltar(const WerdnaSaveGame &game);
+
+	/** SPECIALS 43: Werdna has one of the swords 7 to 9, the box counted */
+	static bool hasSword(const Character &werdna, const WerdnaSaveGame &game);
+
+	enum Offering {
+		kOfferVanishes,   ///< 189 and 190: it vanishes
+		kOfferPlaced,     ///< 195 to 197: the stone stays on the altar
+		kOfferStruck,     ///< 177 to 179: lightning destroys the stone
+		kOfferFatal       ///< 215 to 217: lightning destroys Werdna
+	};
+
+	/**
+	 * SPECIALS 41: the item of the place is given up; a stone stays only
+	 * if its gem was used (2036[2] to 2036[4])
+	 */
+	static int offerItem(Character &werdna, uint slot, WerdnaSaveGame &game);
 };
 
 } // End of namespace Wizardry
