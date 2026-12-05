@@ -88,11 +88,24 @@ uint MazeLevel::squareType(uint index) const {
 }
 
 int MazeLevel::aux(uint which, uint index) const {
+	if ((int)index == _squareAuxIndex && which < 3)
+		return _squareAux[which];
+	return ownAux(which, index);
+}
+
+int MazeLevel::ownAux(uint which, uint index) const {
 	return (int16)word(kOfsAux + which * 32 + index * 2);
 }
 
 void MazeLevel::setAux(uint which, uint index, int value) {
 	WRITE_LE_UINT16(_data + kOfsAux + which * 32 + index * 2, (uint16)value);
+}
+
+void MazeLevel::setSquareAux(uint index, int aux0, int aux1, int aux2) {
+	_squareAuxIndex = index;
+	_squareAux[0] = aux0;
+	_squareAux[1] = aux1;
+	_squareAux[2] = aux2;
 }
 
 void MazeLevel::setSquareType(uint index, uint type) {

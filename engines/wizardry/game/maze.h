@@ -60,6 +60,8 @@ public:
 
 private:
 	byte _data[kRecordSize];
+	int _squareAuxIndex = -1;   ///< the kind of square _squareAux stands in for
+	int16 _squareAux[3] = {};
 
 	uint word(uint offset) const;
 
@@ -91,11 +93,21 @@ public:
 
 	/** The three numbers of a kind of square */
 	int aux(uint which, uint index) const;
+	/** The same, never those of setSquareAux */
+	int ownAux(uint which, uint index) const;
 
 	// A level changes while it is played: encounters and events that
 	// happen only so many times count down, and their squares turn plain
 	void setAux(uint which, uint index, int value);
 	void setSquareType(uint index, uint type);
+
+	/**
+	 * Wizardry IV, RUNNER 74: numbers that aux() gives for a kind of
+	 * square while Werdna stands on one square of it; setAux still
+	 * changes the kind's own. Not saved with the level.
+	 */
+	void setSquareAux(uint index, int aux0, int aux1, int aux2);
+	void clearSquareAux() { _squareAuxIndex = -1; }
 
 	/**
 	 * A number of one of the level's three tables of monsters: first

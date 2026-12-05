@@ -719,6 +719,22 @@ void Werdna::squareDamage(Character &werdna, const MazeLevel &level, uint index,
 	}
 }
 
+bool Werdna::indirectAux(const MessageFile &messages, int x, int y, int aux[3]) {
+	for (uint id = -aux[2]; messages.contains(id); ++id) {
+		const Common::String &record = messages.get(id);
+		if (record.size() < 10)
+			continue;
+		const byte *data = (const byte *)record.c_str();
+		if ((int16)READ_LE_UINT16(data) != x || (int16)READ_LE_UINT16(data + 2) != y)
+			continue;
+		aux[2] = (int16)READ_LE_UINT16(data + 4);
+		aux[1] = (int16)READ_LE_UINT16(data + 6);
+		aux[0] = (int16)READ_LE_UINT16(data + 8);
+		return true;
+	}
+	return false;
+}
+
 bool Werdna::levitates(const MazeState &state, const WerdnaSaveGame &game) {
 	return state.level <= 12 && game.flag(1) == 1;
 }

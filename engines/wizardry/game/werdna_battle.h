@@ -139,6 +139,7 @@ private:
 	int _surprise = kNoSurprise;
 	Outcome _outcome = kUndecided;
 	bool _runFailed = false;
+	bool _wandering = false;   ///< global 20: met roaming, not lying in wait
 	Common::Array<Common::String> *_lines = nullptr;
 	int _step = 11, _stepGroup = 0, _stepIndex = 0;   ///< where the round goes on
 	Common::Array<int> _boons;   ///< offered by HAMAN or MAHAMAN; empty if none is asked for
@@ -263,8 +264,12 @@ public:
 	static Common::Array<Adventurer> randomParty(const ScenarioFile &scenario, const MazeLevel &level,
 		int kind, int first, const Werdna::Fates &fates, Dice &dice);
 
-	/** Sets up the fight (CINIT 30, 31, 35) */
-	void begin(const Common::Array<Adventurer> &adventurers);
+	/**
+	 * Sets up the fight (CINIT 30, 31, 35)
+	 * @param wandering  Global 20: a patrol met them (RUNNER 58), not a
+	 *                   square where they wait; running is then easier
+	 */
+	void begin(const Common::Array<Adventurer> &adventurers, bool wandering);
 
 	int surprise() const { return _surprise; }
 	Outcome outcome() const { return _outcome; }
@@ -325,7 +330,8 @@ public:
 
 	/**
 	 * Tries to run (CUTIL 43). If it fails Werdna and his monsters do
-	 * nothing this round.
+	 * nothing this round. Adventurers that waited for him hold on to
+	 * him six times in nine first.
 	 */
 	bool tryRun();
 

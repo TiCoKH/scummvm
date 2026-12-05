@@ -386,8 +386,10 @@ bool MazeView::loadLevel() {
 
 void MazeView::storeLevel() {
 	const int level = _G(mazeState).level;
-	if (level >= 1 && level <= (int)_G(mazeLevels).size())
+	if (level >= 1 && level <= (int)_G(mazeLevels).size()) {
 		_G(mazeLevels)[level - 1] = _G(mazeLevel);
+		_G(mazeLevels)[level - 1].clearSquareAux();
+	}
 }
 
 void MazeView::partyWipedOut() {
@@ -503,6 +505,10 @@ void MazeView::drawTown(TownScreens &screens) {
 		if (!_said.empty())
 			screens.drawMazePopup(_said, _said2);
 		break;
+	case kIndError:
+		// RUNNER 74: not a message of the game's file
+		screens.drawMazePopup("IND ERR");
+		break;
 	case kDelay:
 		screens.drawDelay(_typed);
 		break;
@@ -575,6 +581,10 @@ void MazeView::afterStep() {
 	enterSquare();
 	if (g_events->focusedView() != this)
 		return;
+	if (_state == kIndError) {
+		_indErrorStep = true;
+		return;
+	}
 
 	EngineDice dice;
 	Maze::poisonAndRegen(party, dice);
@@ -615,6 +625,7 @@ bool MazeView::werdnaEncounter(bool stepped) {
 		return false;
 	_adventurers = met.first;
 	_adventurerKind = met.kind;
+	_adventurersWander = true;
 	say(_G(messages).get(kMsgEncounter));
 	return true;
 }
@@ -839,7 +850,7 @@ void MazeView::timeout() {
 		const int first = _adventurers;
 		_adventurers = -1;
 		_state = kWalking;
-		if (WerdnaBattleView::start(first, _adventurerKind))
+		if (WerdnaBattleView::start(first, _adventurerKind, _adventurersWander))
 			_grenadeOnFocus = true;
 		else
 			redraw();
@@ -1042,6 +1053,7 @@ void MazeView::startWerdnaEvent(uint index) {
 			return;
 		_adventurers = text;   // aux 1: the first of them
 		_adventurerKind = (level.aux(0, index) == -2) ? Werdna::kPartyForgotten : Werdna::kPartyFixed;
+		_adventurersWander = false;
 		_G(adventurerFates).revive(text);
 		Werdna::clearPatrol(_patrols, level, state.x, state.y, true);
 		say(_G(messages).get(kMsgEncounter));
@@ -1091,15 +1103,18 @@ void MazeView::startWerdnaEncounter(uint index) {
 	}
 
 	Werdna::clearPatrol(_patrols, level, state.x, state.y, true);
-	if (times > 0) {
-		level.setAux(0, index, times - 1);
-		if (times == 1)
+	// The count is the kind's own, whatever RUNNER 74 gave
+	const int left = level.ownAux(0, index);
+	if (left > 0) {
+		level.setAux(0, index, left - 1);
+		if (left == 1)
 			level.setSquareType(index, kSquareNormal);
 	}
 	storeLevel();
 
 	_adventurers = first;
 	_adventurerKind = Werdna::kPartyFixed;
+	_adventurersWander = false;
 	say(_G(messages).get(kMsgEncounter));
 }
 
@@ -1637,6 +1652,21 @@ void MazeView::enterSquare() {
 	const uint index = level.squareIndex(state.x, state.y);
 	_G(explored).mark(state.level, state.x, state.y);
 
+	// RUNNER 62 and 74: the numbers of the kind may be the square's own
+	_G(mazeLevel).clearSquareAux();
+	if (state.scenario == 4 && level.aux(2, index) < Werdna::kIndirectAux) {
+		int aux[3] = { level.aux(0, index), level.aux(1, index), level.aux(2, index) };
+		if (Werdna::indirectAux(messages, state.x, state.y, aux)) {
+			_G(mazeLevel).setSquareAux(index, aux[0], aux[1], aux[2]);
+		} else if (!_indErrorShown) {
+			_indErrorStep = false;
+			_state = kIndError;
+			redraw();
+			return;
+		}
+	}
+	_indErrorShown = false;
+
 	switch (level.squareType(index)) {
 	case kSquareStairs:
 		// Up if they lead to a level above this one
@@ -1953,6 +1983,21 @@ void MazeView::choose(int result, uint16 ascii) {
 	case kItemChoice:
 	case kSceneLines:
 		chooseWerdnaEvent(ascii);
+		return;
+
+	case kIndError:
+		// The square acts with the numbers of its kind
+		if (ascii != kKeyReturn)
+			return;
+		_state = kWalking;
+		_indErrorShown = true;
+		if (_indErrorStep) {
+			afterStep();
+		} else {
+			enterSquare();
+			if (_state == kWalking && g_events->focusedView() == this)
+				redraw();
+		}
 		return;
 
 	case kEventPool:
