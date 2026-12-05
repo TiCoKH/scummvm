@@ -29,6 +29,7 @@
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/treasure.h"
 #include "wizardry/game/party.h"
+#include "wizardry/game/werdna_save.h"
 #include "wizardry/resources/scenario_file.h"
 #include "wizardry/gfx/tile_renderer.h"
 #include "wizardry/gfx/tile_screen.h"
@@ -59,6 +60,7 @@ struct Globals {
 	MazeLevel _mazeLevel;                     ///< the level the party is on
 	Common::Array<MazeLevel> _mazeLevels;     ///< all levels, as they are after what happened on them
 	MazeState _mazeState;
+	WerdnaSaveGame _werdnaGame;               ///< Wizardry IV: the save game played, for what the engine does not model
 	ExploredMap _explored;                    ///< squares stood on, for the automap
 	int _messageDelay = 20;   ///< how long a line of a fight stays, in the original's units of 20
 

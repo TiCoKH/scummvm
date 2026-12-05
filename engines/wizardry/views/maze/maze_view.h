@@ -60,11 +60,14 @@ private:
 		kInspect,     ///< those lying in the room: get one, or leave
 		kInspectWho,  ///< which of them
 		kDelay,       ///< typing the delay of the lines of a fight
-		kArrow        ///< the arrow of a move over the view before it, for a moment
+		kArrow,       ///< the arrow of a move over the view before it, for a moment
+		kCaught       ///< Wizardry IV: the ghost of Trebor has Werdna
 	};
 
 	enum {
-		kArrowFrames = 3   ///< how long the arrow shows, unless a key comes first
+		kArrowFrames = 3,   ///< how long the arrow shows, unless a key comes first
+		/** RUNNER 52: the ghost moves after 90 timer ticks without a key */
+		kGhostIdleFrames = FRAME_RATE * 90 * 10 / 182
 	};
 
 	State _state = kWalking;
@@ -102,6 +105,12 @@ private:
 	uint _summonPage = 0;
 	Common::Array<uint> _summonChosen;   ///< monsters, at most three
 
+	Werdna::Ghost _ghost;
+	Common::String _ghostSaid;   ///< his call, shown until a key
+	bool _ghostAfterKey = false; ///< he moves once the command is done
+	uint _idleFrames = 0;
+	bool _caughtWindow = false;  ///< his call shown, then how he kills
+
 	void startEvent(uint index);
 	void startWerdnaEvent(uint index);
 	void startSummon();
@@ -131,6 +140,7 @@ private:
 	void showArrow(const MazeState &from, uint16 glyph, bool step);
 	void arrowDone();
 	void afterStep();
+	void moveGhost();
 
 protected:
 	void drawBackground(TownScreens &screens) override;
@@ -143,6 +153,7 @@ public:
 
 	bool msgFocus(const FocusMessage &msg) override;
 	bool msgKeypress(const KeypressMessage &msg) override;
+	bool tick() override;
 
 	/**
 	 * Sends the party into the maze

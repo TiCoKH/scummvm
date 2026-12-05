@@ -21,7 +21,6 @@
 
 #include "wizardry/views/werdna_start.h"
 #include "wizardry/data/globals.h"
-#include "wizardry/game/werdna.h"
 #include "wizardry/ui/town_screens.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/views/town/town_view.h"
@@ -33,22 +32,92 @@ enum {
 	kChoiceLeave = 1,
 	kChoiceMove = 2,
 
-	// The story shows pictures 41 to 44 side by side
+	// The story shows pictures 41 to 44 side by side; the ghost of
+	// Trebor 45 to 48
 	kStoryPicture = 41,
+	kGhostPicture = 45,
 	kStoryPictures = 4,
+
+	kMsgAwaken = 520,       // the story, from the top
+	kMsgRegain = 530,       // up to the bottom
+	kMsgNightmares = 510,   // "OH NO!!!  THE NIGHTMARES AND THE"
+
+	// The ghost shows for four pauses of 40 timer ticks
+	kGhostFrames = FRAME_RATE * 4 * 40 / 18,
 
 	// ENTERING shows while the level loads; a second here
 	kEnteringFrames = FRAME_RATE,
 
 	kKeyReturn = 13,
-	kKeyEscape = 27
+	kKeyEscape = 27,
+
+	kMsgMoveFrom = 7,
+	kMsgMoveTo = 8,
+	kMsgPlayWhich = 503,
+	kMsgSaveWhich = 505
 };
 
+void WerdnaStart::quitExpedition() {
+	WerdnaStart *view = static_cast<WerdnaStart *>(g_events->findView("Werdna.Start"));
+	view->_arrival = kArriveSaving;
+	g_events->replaceView("Werdna.Start", true);
+}
+
+void WerdnaStart::nightmares(bool caught) {
+	WerdnaStart *view = static_cast<WerdnaStart *>(g_events->findView("Werdna.Start"));
+	view->_arrival = caught ? kArriveCaught : kArriveDead;
+	g_events->replaceView("Werdna.Start", true);
+}
+
 bool WerdnaStart::msgFocus(const FocusMessage &msg) {
-	_state = kMenu;
+	const Arrival arrival = _arrival;
+	_arrival = kArriveMenu;
 	_pictures.clear();
 	cancelDelay();
+
+	switch (arrival) {
+	case kArriveSaving:
+		_state = kSaveWhich;
+		break;
+	case kArriveCaught:
+		// SHOPS 2: the ghost stands where Werdna is
+		loadPictures(kGhostPicture);
+		_state = kGhostPictures;
+		delayFrames(kGhostFrames);
+		break;
+	case kArriveDead:
+		showNightmares();
+		break;
+	default:
+		_state = kMenu;
+		break;
+	}
+
 	return TileView::msgFocus(msg);
+}
+
+void WerdnaStart::loadPictures(int first) {
+	_pictures.clear();
+	for (int i = 0; i < kStoryPictures; ++i) {
+		TileImage image;
+		_G(pictures).load(first + i, image);
+		_pictures.push_back(image);
+	}
+}
+
+void WerdnaStart::showNightmares() {
+	loadPictures(kStoryPicture);
+	_state = kNightmares;
+	redraw();
+}
+
+int WerdnaStart::slotKey(uint16 ascii) {
+	return (ascii >= '1' && ascii < '1' + WerdnaSaveFile::kSlots) ? ascii - '0' : 0;
+}
+
+void WerdnaStart::showMenu() {
+	_state = kMenu;
+	redraw();
 }
 
 void WerdnaStart::choose(int result) {
@@ -62,31 +131,64 @@ void WerdnaStart::choose(int result) {
 		replaceView("Title");
 		break;
 
+	case kChoiceMove:
+		_state = kMoveFrom;
+		redraw();
+		break;
+
 	default:
 		break;
 	}
 }
 
-void WerdnaStart::newGame() {
-	_pictures.clear();
-	for (int i = 0; i < kStoryPictures; ++i) {
-		TileImage image;
-		_G(pictures).load(kStoryPicture + i, image);
-		_pictures.push_back(image);
+void WerdnaStart::play(int slot) {
+	WerdnaSaveFile file;
+	file.open();
+	if (!file.read(slot, _game) || _game.isNewGame()) {
+		newGame();
+		return;
 	}
+
+	_state = kEntering;
+	delayFrames(kEnteringFrames);
+	redraw();
+}
+
+void WerdnaStart::save(int slot) {
+	// SHOPS 7: what the engine models goes over the save game played
+	Party &party = _G(party);
+	WerdnaSaveGame game = _G(werdnaGame);
+	if (party.size())
+		game.setWerdna(party.member(0));
+	game.setPlace(_G(mazeState));
+	game.setGroups(party.summoned());
+
+	WerdnaSaveFile file;
+	file.open();
+	if (!file.write(slot, game))
+		warning("Could not write the Wizardry IV save games");
+	_G(werdnaGame) = game;
+}
+
+void WerdnaStart::newGame() {
+	_game = WerdnaSaveGame::newGame();
+	loadPictures(kStoryPicture);
 	_state = kStory;
 	redraw();
 }
 
 void WerdnaStart::enterMaze() {
-	// SHOPS 7: Werdna wakes in his tomb
+	// SHOPS 7: Werdna as saved, or waking in his tomb. The levels come
+	// fresh from the scenario.
 	Common::Array<Character> roster;
-	roster.push_back(Werdna::create());
+	roster.push_back(_game.werdna());
 	_G(party).setRoster(roster);
 	_G(party).add(0);
+	_G(party).setSummoned(_game.groups());
 	_G(mazeLevels).clear();
 	_G(explored).clear();
-	const MazeState start = Werdna::startPosition();
+	_G(werdnaGame) = _game;
+	const MazeState start = _game.place();
 	InMaze::MazeView::enter(&start);
 }
 
@@ -99,16 +201,34 @@ void WerdnaStart::drawTiles(TextWindow &window) {
 		screens.drawWerdnaWelcome(_menu);
 		break;
 
-	case kWhichGame: {
+	case kWhichGame:
+	case kMoveFrom:
+	case kMoveTo: {
 		// The question covers the menu, which takes no keys meanwhile
 		Menu covered;
 		screens.drawWerdnaWelcome(covered);
-		screens.drawWerdnaWhichGame();
+		if (_state == kWhichGame)
+			screens.drawWerdnaQuestion(2, kMsgPlayWhich, 2);
+		else
+			screens.drawWerdnaQuestion(10, _state == kMoveFrom ? kMsgMoveFrom : kMsgMoveTo, 1);
 		break;
 	}
 
+	case kSaveWhich:
+		screens.drawWerdnaBlank();
+		screens.drawWerdnaQuestion(2, kMsgSaveWhich, 2);
+		break;
+
 	case kStory:
-		screens.drawWerdnaStory(_pictures);
+		screens.drawWerdnaStory(_pictures, kMsgAwaken, kMsgRegain);
+		break;
+
+	case kGhostPictures:
+		screens.drawWerdnaStory(_pictures, 0, 0);
+		break;
+
+	case kNightmares:
+		screens.drawWerdnaStory(_pictures, 0, kMsgNightmares);
 		break;
 
 	case kEntering:
@@ -120,6 +240,8 @@ void WerdnaStart::drawTiles(TextWindow &window) {
 void WerdnaStart::timeout() {
 	if (_state == kEntering)
 		enterMaze();
+	else if (_state == kGhostPictures)
+		showNightmares();
 	else
 		TileView::timeout();
 }
@@ -134,11 +256,47 @@ bool WerdnaStart::msgKeypress(const KeypressMessage &msg) {
 
 	case kWhichGame:
 		// SHOPS 11: RETURN is a new game, ESC goes back to the menu
-		if (ascii == kKeyReturn) {
+		if (ascii == kKeyReturn)
 			newGame();
+		else if (slotKey(ascii))
+			play(slotKey(ascii));
+		else if (ascii == kKeyEscape)
+			showMenu();
+		break;
+
+	case kSaveWhich:
+		// SHOPS 19: RETURN does not save; ESC goes back to the maze
+		if (slotKey(ascii)) {
+			save(slotKey(ascii));
+			showMenu();
+		} else if (ascii == kKeyReturn) {
+			showMenu();
 		} else if (ascii == kKeyEscape) {
-			_state = kMenu;
+			const MazeState place = _G(mazeState);
+			InMaze::MazeView::enter(&place);
+		}
+		break;
+
+	case kMoveFrom:
+		// SHOPS 14 without its changes of diskette
+		if (slotKey(ascii)) {
+			_moveFrom = slotKey(ascii);
+			_state = kMoveTo;
 			redraw();
+		} else if (ascii == kKeyReturn || ascii == kKeyEscape) {
+			showMenu();
+		}
+		break;
+
+	case kMoveTo:
+		if (slotKey(ascii)) {
+			WerdnaSaveFile file;
+			file.open();
+			if (!file.move(_moveFrom, slotKey(ascii)))
+				warning("Could not write the Wizardry IV save games");
+			showMenu();
+		} else if (ascii == kKeyReturn || ascii == kKeyEscape) {
+			showMenu();
 		}
 		break;
 
@@ -148,6 +306,12 @@ bool WerdnaStart::msgKeypress(const KeypressMessage &msg) {
 			delayFrames(kEnteringFrames);
 			redraw();
 		}
+		break;
+
+	case kNightmares:
+		// PRESS ~ TO BEGIN ANEW
+		if (ascii == kKeyReturn)
+			showMenu();
 		break;
 
 	default:

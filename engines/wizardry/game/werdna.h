@@ -68,6 +68,26 @@ public:
 	static Common::Array<SummonedGroup> summon(const Common::Array<uint> &chosen,
 		const Pentagram &pentagram, const MonsterList &monsters, const MessageFile &messages,
 		Dice &dice);
+
+	/** The ghost of Trebor, who hunts Werdna on every level */
+	struct Ghost {
+		int16 x = 0;           ///< global 2056
+		int16 y = 0;           ///< global 2055
+		int16 reach = 16;      ///< 2057: halves each time he comes closer
+		uint16 message = 0;    ///< 2058: what he calls out
+	};
+
+	enum GhostMove {
+		kGhostSilent,
+		kGhostCalls,    ///< shows his message
+		kGhostCatches   ///< on Werdna's square: Werdna dies
+	};
+
+	/** UTILITIE 2: somewhere around the level as it loads */
+	static void placeGhost(Ghost &ghost, Dice &dice);
+
+	/** RUNNER 51: one square nearer, along x or y */
+	static GhostMove moveGhost(Ghost &ghost, const MazeState &werdna, Dice &dice);
 };
 
 } // End of namespace Wizardry

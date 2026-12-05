@@ -515,9 +515,9 @@ void WerdnaBattleView::choose(int result, uint16 ascii) {
 		return;
 
 	case kOver:
-		// Werdna is dead: the game begins anew
+		// Werdna is dead: SHOPS 4 goes back to the menu
 		if (ascii == kKeyReturn)
-			g_events->replaceView("Title", true);
+			g_events->replaceView("Werdna.Start", true);
 		return;
 
 	default:

@@ -22,6 +22,7 @@
 #ifndef WIZARDRY_VIEWS_WERDNA_START_H
 #define WIZARDRY_VIEWS_WERDNA_START_H
 
+#include "wizardry/game/werdna_save.h"
 #include "wizardry/resources/tile_image.h"
 #include "wizardry/ui/menu.h"
 #include "wizardry/views/tile_view.h"
@@ -31,9 +32,10 @@ namespace Wizardry {
 /**
  * Wizardry IV after the title (SHOPS 12): the welcome with P)LAY GAME,
  * L)EAVE GAME and M)OVE SAVE GAMES. Playing asks which save game (SHOPS
- * 13); RETURN starts a new one, which tells Werdna's story (SHOPS 7)
- * before he enters the maze. The engine has no save games for IV yet, so
- * the numbers and M)OVE do nothing.
+ * 13); RETURN, or a save game without a living Werdna, starts a new one,
+ * which tells Werdna's story (SHOPS 7) before he enters the maze. Quitting
+ * the maze comes here to save (SHOPS 19), and Werdna's death to the
+ * nightmares (SHOPS 4).
  */
 class WerdnaStart : public TileView {
 private:
@@ -41,16 +43,39 @@ private:
 		kMenu,
 		kWhichGame,
 		kStory,
-		kEntering
+		kEntering,
+		kSaveWhich,   ///< after quitting the maze
+		kMoveFrom,
+		kMoveTo,
+		kGhostPictures,  ///< the ghost of Trebor, before the nightmares
+		kNightmares      ///< Werdna is dead: until RETURN
+	};
+
+	enum Arrival {
+		kArriveMenu,
+		kArriveSaving,
+		kArriveDead,
+		kArriveCaught    ///< dead by the ghost of Trebor
 	};
 
 	State _state = kMenu;
+	Arrival _arrival = kArriveMenu;   ///< set before the view shows
 	Menu _menu;
 	Common::Array<TileImage> _pictures;
+	WerdnaSaveGame _game;     ///< the save game to play
+	int _moveFrom = 0;
 
+	/** A save game number typed, 1 to 8, or 0 */
+	static int slotKey(uint16 ascii);
+
+	void showMenu();
 	void choose(int result);
+	void play(int slot);
+	void save(int slot);
 	void newGame();
 	void enterMaze();
+	void loadPictures(int first);
+	void showNightmares();
 
 protected:
 	void drawTiles(TextWindow &window) override;
@@ -58,6 +83,18 @@ protected:
 
 public:
 	WerdnaStart() : TileView("Werdna.Start", false) {}
+
+	/**
+	 * Y to QUIT THIS EXPEDITION: asks which save game to save to, then
+	 * shows the menu; ESC goes back to the maze
+	 */
+	static void quitExpedition();
+
+	/**
+	 * SHOPS 4: Werdna is dead. The nightmares, then the menu.
+	 * @param caught  The ghost of Trebor shows first
+	 */
+	static void nightmares(bool caught);
 
 	bool msgFocus(const FocusMessage &msg) override;
 	bool msgKeypress(const KeypressMessage &msg) override;

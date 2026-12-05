@@ -28,6 +28,7 @@ MODULE_OBJS = \
 	game/treasure.o \
 	game/werdna.o \
 	game/werdna_battle.o \
+	game/werdna_save.o \
 	libs/memory.o \
 	libs/wizardry_archive.o \
 	resources/tile_image.o \
