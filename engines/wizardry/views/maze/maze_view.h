@@ -58,6 +58,8 @@ private:
 		kAltar,       ///< the altar on the ziggurat: G)OLD, I)TEM or L)EAVE
 		kAltarGold,   ///< half his gold, yes or no
 		kAltarSwords, ///< the three stones in place: which sword
+		kVoidDoor,    ///< the doorway to the void: the two keys of the next text
+		kWade,        ///< a pool: wade in, yes or no
 		kItemChoice,  ///< an item of Werdna's to use or to offer
 		kSceneLines,  ///< what the offering did, until RETURN
 		kIndError,    ///< RUNNER 74 found no numbers for the square: until RETURN
@@ -140,7 +142,8 @@ private:
 		kNextGates,
 		kNextAltar,
 		kNextLeave,
-		kNextDies
+		kNextDies,
+		kNextWade
 	};
 	enum {
 		kQueueObtained = -1   ///< in _werdnaTexts: "YOU HAVE OBTAINED ^." for _werdnaItem
@@ -157,6 +160,9 @@ private:
 
 	void startEvent(uint index);
 	void startWerdnaEvent(uint index);
+	int _werdnaPool = 0;   ///< the kind of pool waded into, aux 0
+	/** SPECIALS 24: back to the square before, then text @p text unless -1 */
+	void werdnaGoBack(int text);
 	void startWerdnaEncounter(uint index);
 	/** RUNNER 70, 72: insect fumes on level 6 keep adventurers away */
 	bool fumesKeepAway();

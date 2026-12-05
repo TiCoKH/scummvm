@@ -1552,6 +1552,23 @@ void TownScreens::drawElevator(int floors) {
 	window.printCenteredLine(_messages.get(kMsgPressOne));
 }
 
+void TownScreens::drawWerdnaElevator(char first, char second) {
+	// 711 has ^ and # for the two buttons
+	Common::String marked = _messages.get(kMsgMarkedThrough);
+	for (uint i = 0; i < marked.size(); ++i) {
+		if (marked[i] == '^')
+			marked.setChar(first, i);
+		else if (marked[i] == '#')
+			marked.setChar(second, i);
+	}
+
+	TextWindow window = openWindow(0, 10, 40, 6);
+	window.printCenteredLine(_messages.get(kMsgButtonsHere));
+	window.printCenteredLine(marked);
+	window.newLine();
+	window.printCenteredLine(_messages.get(kMsgPressOne));
+}
+
 void TownScreens::drawSummon(const Common::Array<uint> &chosen, uint page, uint pages, uint monsterCount) {
 	// SPECIALS 27 and 29
 	enum {

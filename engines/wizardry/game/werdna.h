@@ -274,6 +274,12 @@ public:
 	 */
 	static int fallTarget(int level, int stories);
 
+	/** RUNNER 61: 0 and -1 stand for levels 13 and 14, and 15 for 1 */
+	static int runnerLevel(int level);
+
+	/** RUNNER 73: the elevator button that goes to a level */
+	static char elevatorButton(int level);
+
 	enum MalorOutcome {
 		kMalorLands,     ///< Werdna is where the steps took him
 		kMalorBounces,   ///< 206: back where he was
@@ -335,6 +341,29 @@ public:
 	 * in the black box it counts as had but never as worn
 	 */
 	static bool hasItem(const Character &werdna, int id, bool equipped, const WerdnaSaveGame &game);
+
+	/** SPECIALS 18: item @p id is taken from Werdna, and from the black box he carries */
+	static void takeItem(Character &werdna, int id, WerdnaSaveGame &game);
+
+	/** What a pool of SPECIALS 77 did to Werdna */
+	struct Wading {
+		int text = -1;          ///< special text, or -1
+		bool alliesFlee = false; ///< his monsters are gone
+		int item = -1;          ///< given through SPECIALS 15, or -1
+		int itemText = -1;      ///< shown with it
+	};
+
+	/**
+	 * SPECIALS 77: Werdna wades into a pool of kind @p pool (aux 0, 0 to 3);
+	 * alignment, hit points and items change here
+	 */
+	static Wading wade(Character &werdna, int pool, WerdnaSaveGame &game);
+
+	/**
+	 * SPECIALS 82: whether a gate lets Werdna by; @p bits has 1 for good,
+	 * 2 for neutral and 4 for evil
+	 */
+	static bool alignmentLetsBy(const Character &werdna, int bits);
 
 	enum GiveResult {
 		kGiveHad,       ///< he has it already: nothing happens
