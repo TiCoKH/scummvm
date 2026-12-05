@@ -1481,7 +1481,7 @@ void TownScreens::drawWerdnaEntering() {
 }
 
 uint TownScreens::drawEventText(const Common::Array<Common::String> &lines, uint first,
-		const TileImage *picture) {
+		const TileImage *picture, bool press) {
 	// Where a fight shows the monsters
 	if (picture)
 		_screen.addImage(*picture, 2 + 15, 2 + 9);
@@ -1523,7 +1523,8 @@ uint TownScreens::drawEventText(const Common::Array<Common::String> &lines, uint
 		window.PRINTSTR(x, i - first, line);
 	}
 
-	drawPopup(_messages.get(kMsgEventPress), longest + 3);
+	if (press)
+		drawPopup(_messages.get(kMsgEventPress), longest + 3);
 	return end;
 }
 
@@ -1593,6 +1594,28 @@ void TownScreens::drawMainText(const Common::Array<Common::String> &lines) {
 	window.MVCURSOR(0, MAX<int>((window.height() - (int)lines.size()) / 2, 0));
 	for (uint i = 0; i < lines.size(); ++i)
 		window.printCenteredLine(lines[i]);
+}
+
+void TownScreens::drawWerdnaLines(const Common::Array<Common::String> &lines, int height, bool press) {
+	TextWindow window = openWindow(0, 0, 40, height);
+	for (uint i = 0; i < lines.size(); ++i)
+		window.printCenteredLine(lines[i]);
+	if (press)
+		drawPopup(_messages.get(kMsgEventPress), height + 1);
+}
+
+void TownScreens::drawItemChoices(const Character &werdna, const Common::Array<uint> &slots,
+		uint firstMessage) {
+	TextWindow window = openWindow(4, 11, 32, 13);
+	window.printCenteredLine(_messages.get(firstMessage));
+	window.printCenteredLine(_messages.get(firstMessage + 1));
+	window.newLine();
+	for (uint i = 0; i < slots.size(); ++i) {
+		window.printInt(i + 1, 1);
+		window.PRINTSTR(") ");
+		window.PRINTSTR(_messages.get(ItemList::nameMessage(werdna.items[slots[i]].id, true)));
+		window.newLine();
+	}
 }
 
 void TownScreens::drawEquipChoices(const Character &c, int kindIndex, const Common::Array<uint> &slots, bool prompt) {

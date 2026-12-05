@@ -199,9 +199,13 @@ void WerdnaSaveGame::setBoxItem(uint place, int id) {
 		setWord(kWordBox + place, id);
 }
 
-void WerdnaSaveGame::setItemFound(uint item, bool found) {
+int WerdnaSaveGame::itemFound(uint item) const {
+	return (item >= 1 && item <= kFoundItemCount) ? word(kWordItemFound + item) : kItemMissing;
+}
+
+void WerdnaSaveGame::setItemFound(uint item, int state) {
 	if (item >= 1 && item <= kFoundItemCount)
-		setWord(kWordItemFound + item, found ? 1 : 0);
+		setWord(kWordItemFound + item, state);
 }
 
 int WerdnaSaveGame::global(uint number) const {

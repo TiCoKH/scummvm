@@ -93,6 +93,13 @@ public:
 		kBoxPlaces = 19
 	};
 
+	/** Global 2012: what became of the items 1 to 5 */
+	enum FoundState {
+		kItemMissing = 0,
+		kItemCarried = 1,
+		kItemOnAltar = 2   ///< the stones 1 to 3 laid on the ziggurat's altar
+	};
+
 	/** Global 2036, elements 1 to 19: what Werdna's items and the maze have set */
 	int flag(uint element) const;
 	void setFlag(uint element, int value);
@@ -101,8 +108,9 @@ public:
 	int boxItem(uint place) const;
 	void setBoxItem(uint place, int id);
 
-	/** Global 2012: which of the items 1 to 5 Werdna has */
-	void setItemFound(uint item, bool found);
+	/** Global 2012: a FoundState for each of the items 1 to 5 */
+	int itemFound(uint item) const;
+	void setItemFound(uint item, int state);
 
 	/** The other globals the record keeps that items change: 30, 69 and 70 */
 	int global(uint number) const;
