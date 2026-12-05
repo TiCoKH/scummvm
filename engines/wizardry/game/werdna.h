@@ -242,6 +242,18 @@ public:
 	 */
 	static void squareDamage(Character &werdna, const MazeLevel &level, uint index, Dice &dice);
 
+	enum {
+		kIndirectAux = -10000   ///< aux 2 below it points at the square's numbers
+	};
+
+	/**
+	 * RUNNER 74: from message -aux 2 on, ten bytes each: x, y, aux 2,
+	 * aux 1, aux 0; the first for the square gives its numbers
+	 * @param aux  aux 0 to 2, replaced if a message is for the square
+	 * @returns false if the messages end first ("IND ERR")
+	 */
+	static bool indirectAux(const MessageFile &messages, int x, int y, int aux[3]);
+
 	/** Global 2036[1]: the winged boots keep Werdna up, on levels 1 to 12 */
 	static bool levitates(const MazeState &state, const WerdnaSaveGame &game);
 

@@ -415,8 +415,9 @@ void WerdnaBattle::addWerdnaGroup(int g) {
 	f.initiative = -1;
 }
 
-void WerdnaBattle::begin(const Common::Array<Adventurer> &adventurers) {
+void WerdnaBattle::begin(const Common::Array<Adventurer> &adventurers, bool wandering) {
 	_adventurers = adventurers;
+	_wandering = wandering;
 	_outcome = kUndecided;
 	_runFailed = false;
 	const int first = _adventurers.empty() ? -1 : _adventurers[0].number;
@@ -579,9 +580,10 @@ int WerdnaBattle::adventurerStrength() const {
 }
 
 bool WerdnaBattle::tryRun() {
-	// The guards of a square hold on to him six times in nine
+	// Global 20 clear: the guards of a square hold on to him six times in nine
+	const bool held = !_wandering && (int)_dice.roll(9) < 6;
 	const int chance = 75 + (adventurerStrength() < werdnaStrength() ? 20 : 0);
-	if ((int)_dice.roll(9) >= 6 && (int)_dice.roll(100) <= chance) {
+	if (!held && (int)_dice.roll(100) <= chance) {
 		_outcome = kRanAway;
 		return true;
 	}

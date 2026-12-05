@@ -57,7 +57,7 @@ WerdnaBattleView::~WerdnaBattleView() {
 	delete _battle;
 }
 
-bool WerdnaBattleView::start(int firstAdventurer, int kind) {
+bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 	WerdnaBattleView *view = static_cast<WerdnaBattleView *>(g_events->findView("WerdnaBattle"));
 	// CINIT 36
 	const Common::Array<WerdnaBattle::Adventurer> adventurers = (kind < Werdna::kPartyFixed) ?
@@ -68,10 +68,11 @@ bool WerdnaBattleView::start(int firstAdventurer, int kind) {
 		return false;
 
 	view->_kind = kind;
+	view->_wandering = wandering;
 	delete view->_battle;
 	view->_battle = new WerdnaBattle(_G(party), _G(monsters), _G(items), _G(messages), _G(mazeState),
 		view->_dice);
-	view->_battle->begin(adventurers);
+	view->_battle->begin(adventurers, wandering);
 
 	// CINIT 36: the name they go by, a backslash starting a new line
 	const Common::String name = view->_battle->adventurersName();
@@ -374,7 +375,8 @@ void WerdnaBattleView::timeout() {
 	case kHerald:
 		// CINIT 28: the party the trumpet calls comes at once
 		close();
-		start(WerdnaBattle::kCharHeraldParty, Werdna::kPartyForgotten);
+		// CINIT 28 leaves global 20 as it was
+		start(WerdnaBattle::kCharHeraldParty, Werdna::kPartyForgotten, _wandering);
 		break;
 
 	case kAnnounce:

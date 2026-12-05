@@ -60,6 +60,7 @@ private:
 		kAltarSwords, ///< the three stones in place: which sword
 		kItemChoice,  ///< an item of Werdna's to use or to offer
 		kSceneLines,  ///< what the offering did, until RETURN
+		kIndError,    ///< RUNNER 74 found no numbers for the square: until RETURN
 		kMainText,    ///< the party wiped out, or the game won: until RETURN
 		kKnights,     ///< Wizardry II won: make this one a knight, yes or no;
 		              ///< Wizardry III: award a star
@@ -93,6 +94,7 @@ private:
 	int _encounterKind = 0;     ///< its EncounterKind
 	int _adventurers = -1;      ///< Wizardry IV: first character of a party about to fight
 	int _adventurerKind = Werdna::kPartyFixed;   ///< its PartyKind
+	bool _adventurersWander = false;             ///< global 20: met by a patrol
 	Werdna::Patrols _patrols;   ///< Wizardry IV: where adventurers lie in wait on the level
 	int _encounterAfterSaid = -1;   ///< Wizardry IV: after the fruit's count, the test for adventurers (1 stepped)
 	bool _killedBySaid = false;     ///< Wizardry IV: the fruit went off under Werdna
@@ -151,6 +153,8 @@ private:
 	Common::Array<uint> _itemChoices;  ///< Werdna's places listed
 	Common::Array<TileImage> _scenePictures;   ///< over the text, side by side
 	Common::Array<Common::String> _sceneLines;
+	bool _indErrorShown = false;   ///< the square now acts with its kind's numbers
+	bool _indErrorStep = false;    ///< the rest of the step follows
 
 	void startEvent(uint index);
 	void startWerdnaEvent(uint index);
