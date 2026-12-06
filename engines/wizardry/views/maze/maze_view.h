@@ -78,6 +78,7 @@ protected:
 	int _encounterKind = 0;     ///< its EncounterKind
 	int _loadedLevel = -1;      ///< level whose rooms are being kept track of
 	bool _campFirst = false;    ///< camp opens as soon as the party is in
+	bool _fromMap = false;      ///< the automap is shown: nothing happens on its closing
 	Specials::Event _event;
 	Common::Array<Common::String> _eventLines;
 	uint _eventPage = 0, _eventNext = 0;

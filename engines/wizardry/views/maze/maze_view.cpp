@@ -136,6 +136,11 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 	MazeState &state = _G(mazeState);
 	EngineDice dice;
 
+	if (_fromMap) {
+		_fromMap = false;
+		return TownView::msgFocus(msg);
+	}
+
 	_state = kWalking;
 	_encounter = -1;
 
@@ -191,8 +196,10 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 bool MazeView::msgKeypress(const KeypressMessage &msg) {
 	// Tab shows the automap, only while the party waits for a command
 	if (msg.keycode == Common::KEYCODE_TAB) {
-		if (_state == kWalking && ConfMan.getBool("automap"))
+		if (_state == kWalking && ConfMan.getBool("automap")) {
+			_fromMap = true;
 			addView("Maze.Map");
+		}
 		return true;
 	}
 	return TownView::msgKeypress(msg);
