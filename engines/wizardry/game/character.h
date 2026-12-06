@@ -89,6 +89,7 @@ struct ItemSlot {
 struct Character {
 	enum {
 		kRecordSize = 208,
+		kRecordSizeWizardry5 = 246,
 		kMaxItems = 8
 	};
 
@@ -125,17 +126,24 @@ struct Character {
 	int16 lostPosition = 0;    ///< where in the maze the body lies; 0 in town
 	int16 lostLevel = 0;       ///< maze level where the body lies; 0 in town
 	uint16 honors = 0;         ///< marks of honour, a bit each (Honor)
+	int64 marks = 0;           ///< Wizardry V: monsters killed
+	int16 deaths = 0;          ///< Wizardry V: RIP, times died
 	int16 itemCount = 0;
 	ItemSlot items[kMaxItems] = {};
 
 	byte record[kRecordSize] = {};
+	byte recordWizardry5[kRecordSizeWizardry5] = {};   ///< Wizardry V: the record as read, with what is not modelled
 
 	/**
 	 * @param itemBase  What the record adds to the id of each item carried:
 	 *                  1000 in the scenario file of Wizardry III
 	 */
 	void load(const byte *src, int16 itemBase = 0);
+	/** A record of Wizardry V's PLAYER.DATA; record stays empty */
+	void loadWizardry5(const byte *src);
 	void save(byte *dst);
+	/** Writes a Wizardry V record: the fields modelled over the one read */
+	void saveWizardry5(byte *dst);
 
 	bool isFree() const { return status == kStatusLost; }
 

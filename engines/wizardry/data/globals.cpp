@@ -23,6 +23,7 @@
 #include "wizardry/libs/file.h"
 #include "wizardry/libs/memory.h"
 #include "common/config-manager.h"
+#include "common/file.h"
 #include "common/system.h"
 #include "graphics/paletteman.h"
 #include "wizardry/gfx/palette.h"
@@ -84,7 +85,21 @@ void Globals::setup() {
 		if (g_engine->hasTown() && !hasScenario)
 			error("Could not read %s: it is missing, or not a scenario file of the kind expected", profile.scenario);
 		const bool keptExperience = g_engine->getGameType() == kWizardry2 || g_engine->getGameType() == kWizardry3;
-		if (hasScenario && g_engine->hasTown()) {
+		if (hasScenario && g_engine->hasTown() && wizardry5) {
+			// The characters are in a file of their own, one record after
+			// another; the table of contents counts them
+			Common::File players;
+			Common::Array<byte> data;
+			if (players.open(Common::Path(kPlayerFileWizardry5)) && players.size() > 0) {
+				data.resize(players.size());
+				if (players.read(data.data(), data.size()) != data.size())
+					data.clear();
+			}
+			if (!_party.loadRosterWizardry5(data.data(), data.size(), _scenario.type(kRecordCharacter).count))
+				error("Could not read the characters of %s", kPlayerFileWizardry5);
+			if (!_items.load(_scenario) || !_monsters.load(_scenario, false) || !_rewards.load(_scenario))
+				error("%s does not have the expected item and monster records", profile.scenario);
+		} else if (hasScenario && g_engine->hasTown()) {
 			// Wizardry III keeps the items carried as their number plus 1000
 			const int16 itemBase = (g_engine->getGameType() == kWizardry3) ? 1000 : 0;
 			if (!_party.loadRoster(_scenario, itemBase) || !_items.load(_scenario) || !_monsters.load(_scenario, keptExperience) ||

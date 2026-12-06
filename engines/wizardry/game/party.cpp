@@ -46,13 +46,29 @@ bool Party::loadRoster(const ScenarioFile &scenario, int16 itemBase) {
 	return true;
 }
 
+bool Party::loadRosterWizardry5(const byte *data, uint size, uint count) {
+	_roster.clear();
+	_members.clear();
+	if (!data || size < count * Character::kRecordSizeWizardry5)
+		return false;
+
+	for (uint i = 0; i < count; ++i) {
+		Character c;
+		c.loadWizardry5(data + i * Character::kRecordSizeWizardry5);
+		// Nobody is out with a party when a game starts from the file
+		c.inMaze = false;
+		_roster.push_back(c);
+	}
+	return true;
+}
+
 void Party::setRoster(const Common::Array<Character> &roster) {
 	_roster = roster;
 	_members.clear();
 	_summoned.clear();
 }
 
-bool Party::synchronize(Common::Serializer &s) {
+bool Party::synchronize(Common::Serializer &s, bool wizardry5) {
 	uint16 count = _roster.size();
 	s.syncAsUint16LE(count);
 	if (s.isLoading()) {
@@ -61,13 +77,22 @@ bool Party::synchronize(Common::Serializer &s) {
 		_roster.resize(count);
 	}
 
+	const uint recordSize = wizardry5 ? Character::kRecordSizeWizardry5 : Character::kRecordSize;
 	for (uint i = 0; i < count; ++i) {
-		byte record[Character::kRecordSize];
-		if (s.isSaving())
-			_roster[i].save(record);
-		s.syncBytes(record, Character::kRecordSize);
-		if (s.isLoading())
-			_roster[i].load(record);
+		byte record[Character::kRecordSizeWizardry5];
+		if (s.isSaving()) {
+			if (wizardry5)
+				_roster[i].saveWizardry5(record);
+			else
+				_roster[i].save(record);
+		}
+		s.syncBytes(record, recordSize);
+		if (s.isLoading()) {
+			if (wizardry5)
+				_roster[i].loadWizardry5(record);
+			else
+				_roster[i].load(record);
+		}
 	}
 
 	uint16 members = _members.size();

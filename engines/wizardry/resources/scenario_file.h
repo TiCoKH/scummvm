@@ -34,7 +34,7 @@ enum RecordType {
 	kRecordReward,
 	kRecordItem,
 	kRecordCharacter,   ///< Wizardry V: in PLAYER.DATA, not in this file
-	kRecordSpecial,     ///< Wizardry V: 20 records of 512 bytes, not read yet
+	kRecordPerson,      ///< Wizardry V: the people met, 20 records of 512 bytes
 	kRecordExperience,
 	kRecordMazeExtra,   ///< Wizardry V only: the second part of a level
 	kRecordTypeCount

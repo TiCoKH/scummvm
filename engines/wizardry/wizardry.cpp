@@ -221,7 +221,7 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 		return s.getVersion() >= 4 ? syncWerdna(s) : Common::kReadingFailed;
 
 	if (s.isSaving()) {
-		_globals._party.synchronize(s);
+		_globals._party.synchronize(s, getGameType() == kWizardry5);
 		_globals._items.synchronize(s);
 
 		uint16 count = _globals._mazeLevels.size();
@@ -236,7 +236,7 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	// damaged or does not belong to this game changes nothing
 	Party party;
 	ItemList items = _globals._items;
-	if (!party.synchronize(s) || !items.synchronize(s))
+	if (!party.synchronize(s, getGameType() == kWizardry5) || !items.synchronize(s))
 		return Common::kReadingFailed;
 
 	uint16 count = 0;

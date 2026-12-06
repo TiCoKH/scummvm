@@ -44,7 +44,8 @@ private:
 		kPageItems,
 		kPageMonsters,
 		kPageRewards,
-		kPageCharacters, ///< Wizardry IV's adventurers
+		kPageCharacters, ///< Wizardry IV's adventurers, Wizardry V's PLAYER.DATA
+		kPagePeople,     ///< Wizardry V's people, record type 6
 		kPageSpells,
 		kPageMaze,      ///< the whole level in the tiles of the automap
 		kPageRecords,   ///< Wizardry V's records as words
@@ -58,6 +59,9 @@ private:
 	uint _monster = 0;
 	uint _reward = 0;
 	uint _character = 0;
+	uint _person = 0;
+	uint _personFirst = 0;   ///< first line shown
+	uint _personLines = 0;   ///< lines of the person, from the last drawing
 	int _firstSpell = 1;
 	int _mazeLevel = 1;
 	int _mazeX = 0, _mazeY = 0;
@@ -69,14 +73,19 @@ private:
 	Common::Array<MazeLevel> _levels;   ///< the levels as the scenario has them, when no game has loaded them
 	Common::Array<BlockMaze> _blockLevels;   ///< Wizardry V's
 	int _blockLevelPlaced = 0;   ///< the V level the cursor was put on
+	Common::Array<byte> _players;   ///< Wizardry V's PLAYER.DATA
+	bool _playersRead = false;
 
 	const Common::Array<MazeLevel> &levels();
 	const Common::Array<BlockMaze> &blockLevels();
 	uint levelCount();
+	const Common::Array<byte> &players();
+	/** The characters of the character page: IV's records or V's PLAYER.DATA */
+	uint characterCount();
 	void drawMaze(TextWindow &window);
 
 	/** True on a page that has something to show in this release */
-	bool pageShown(int page) const;
+	bool pageShown(int page);
 
 	/** Moves an index by a step, wrapping round within a count */
 	static uint step(uint value, int by, uint count);

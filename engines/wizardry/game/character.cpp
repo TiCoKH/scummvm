@@ -63,6 +63,46 @@ enum {
 	kOfsHonors = 206
 };
 
+// Wizardry V's offsets, from CAMP's inspect screen
+enum {
+	kOfs5Race = 32,
+	kOfs5Class = 34,
+	kOfs5Alignment = 36,
+	kOfs5InMaze = 38,
+	kOfs5Status = 40,
+	kOfs5Age = 42,
+	kOfs5Attributes = 44,
+	kOfs5SavingThrows = 48,
+	kOfs5Gold = 52,
+	kOfs5ItemCount = 58,
+	kOfs5Items = 60,         // eight times two words: item, flags
+	kOfs5Experience = 92,
+	kOfs5Level = 100,
+	kOfs5Hp = 102,
+	kOfs5HpMax = 104,
+	kOfs5MageSlots = 114,    // bytes, then the priest's at 122
+	kOfs5HitBonus = 130,
+	kOfs5ArmorClass = 132,
+	kOfs5HealPoints = 136,
+	kOfs5Poison = 138,
+	kOfs5CriticalHits = 140,
+	kOfs5SwingCount = 142,
+	kOfs5Damage = 144,
+	kOfs5ProtectVs = 152,
+	kOfs5Resist = 156,
+	kOfs5DoubleDamageVs = 160,
+	kOfs5Marks = 162,
+	kOfs5Deaths = 168,
+	kOfs5LostPlace = 170    // a place: y, x, block, level in bits 10-13
+};
+
+// Bits of the second word of a Wizardry V item
+enum {
+	kItem5Equipped = 1,
+	kItem5Identified = 2,
+	kItem5Cursed = 4
+};
+
 const char *const kHonorMarks = ">!$#&*<?BCPKODG@";
 
 static Common::String readPascalString(const byte *src) {
@@ -180,6 +220,58 @@ void Character::load(const byte *src, int16 itemBase) {
 	}
 }
 
+void Character::loadWizardry5(const byte *src) {
+	*this = Character();
+	memcpy(recordWizardry5, src, kRecordSizeWizardry5);
+	name = readPascalString(src + kOfsName);
+	password = readPascalString(src + kOfsPassword);
+	race = READ_LE_INT16(src + kOfs5Race);
+	classType = READ_LE_INT16(src + kOfs5Class);
+	alignment = READ_LE_INT16(src + kOfs5Alignment);
+	inMaze = (READ_LE_UINT16(src + kOfs5InMaze) & 1) != 0;
+	status = READ_LE_INT16(src + kOfs5Status);
+	age = READ_LE_INT16(src + kOfs5Age);
+	for (uint i = 0; i < kAttributeCount; ++i)
+		attributes[i] = (READ_LE_UINT16(src + kOfs5Attributes + (i / 3) * 2) >> ((i % 3) * 5)) & 0x1f;
+	for (uint i = 0; i < 5; ++i)
+		savingThrows[i] = (READ_LE_UINT16(src + kOfs5SavingThrows + (i / 3) * 2) >> ((i % 3) * 5)) & 0x1f;
+	gold = readLong(src + kOfs5Gold);
+	experience = readLong(src + kOfs5Experience);
+	level = READ_LE_INT16(src + kOfs5Level);
+	hp = READ_LE_INT16(src + kOfs5Hp);
+	hpMax = READ_LE_INT16(src + kOfs5HpMax);
+	for (uint i = 0; i < 7; ++i) {
+		mageSlots[i] = src[kOfs5MageSlots + i];
+		priestSlots[i] = src[kOfs5MageSlots + 8 + i];
+	}
+	hitBonus = READ_LE_INT16(src + kOfs5HitBonus);
+	armorClass = READ_LE_INT16(src + kOfs5ArmorClass);
+	healPoints = READ_LE_INT16(src + kOfs5HealPoints);
+	poison = READ_LE_INT16(src + kOfs5Poison);
+	criticalHits = (READ_LE_UINT16(src + kOfs5CriticalHits) & 1) != 0;
+	swingCount = READ_LE_INT16(src + kOfs5SwingCount);
+	damage.count = READ_LE_INT16(src + kOfs5Damage);
+	damage.sides = READ_LE_INT16(src + kOfs5Damage + 2);
+	damage.bonus = READ_LE_INT16(src + kOfs5Damage + 4);
+	protectVs = READ_LE_UINT16(src + kOfs5ProtectVs);
+	resist = READ_LE_UINT16(src + kOfs5Resist);
+	doubleDamageVs = READ_LE_UINT16(src + kOfs5DoubleDamageVs);
+	marks = readLong(src + kOfs5Marks);
+	deaths = READ_LE_INT16(src + kOfs5Deaths);
+	lostPosition = READ_LE_UINT16(src + kOfs5LostPlace) & 0x3ff;
+	lostLevel = (READ_LE_UINT16(src + kOfs5LostPlace) >> 10) & 0xf;
+
+	itemCount = CLIP<int>(READ_LE_INT16(src + kOfs5ItemCount), 0, kMaxItems);
+	for (uint i = 0; i < kMaxItems; ++i) {
+		const byte *p = src + kOfs5Items + i * 4;
+		const uint flags = READ_LE_UINT16(p + 2);
+		items[i].id = READ_LE_INT16(p);
+		items[i].equipped = (flags & kItem5Equipped) != 0;
+		items[i].identified = (flags & kItem5Identified) != 0;
+		items[i].cursed = (flags & kItem5Cursed) != 0;
+	}
+}
+
 void Character::save(byte *dst) {
 	writePascalString(record + kOfsName, name);
 	writePascalString(record + kOfsPassword, password);
@@ -242,6 +334,56 @@ void Character::save(byte *dst) {
 	}
 
 	memcpy(dst, record, kRecordSize);
+}
+
+void Character::saveWizardry5(byte *dst) {
+	byte *r = recordWizardry5;
+	writePascalString(r + kOfsName, name);
+	writePascalString(r + kOfsPassword, password);
+	WRITE_LE_INT16(r + kOfs5Race, race);
+	WRITE_LE_INT16(r + kOfs5Class, classType);
+	WRITE_LE_INT16(r + kOfs5Alignment, alignment);
+	WRITE_LE_UINT16(r + kOfs5InMaze, inMaze ? 1 : 0);
+	WRITE_LE_INT16(r + kOfs5Status, status);
+	WRITE_LE_INT16(r + kOfs5Age, age);
+	for (uint w = 0; w < 2; ++w) {
+		// Bit 15 is not an attribute; keep it
+		uint word = READ_LE_UINT16(r + kOfs5Attributes + w * 2) & 0x8000;
+		for (uint i = 0; i < 3; ++i)
+			word |= (attributes[w * 3 + i] & 0x1f) << (i * 5);
+		WRITE_LE_UINT16(r + kOfs5Attributes + w * 2, word);
+	}
+	writeLong(r + kOfs5Gold, gold);
+	writeLong(r + kOfs5Experience, experience);
+	WRITE_LE_INT16(r + kOfs5Level, level);
+	WRITE_LE_INT16(r + kOfs5Hp, hp);
+	WRITE_LE_INT16(r + kOfs5HpMax, hpMax);
+	for (uint i = 0; i < 7; ++i) {
+		r[kOfs5MageSlots + i] = (byte)mageSlots[i];
+		r[kOfs5MageSlots + 8 + i] = (byte)priestSlots[i];
+	}
+	WRITE_LE_INT16(r + kOfs5ArmorClass, armorClass);
+	WRITE_LE_INT16(r + kOfs5Poison, poison);
+	writeLong(r + kOfs5Marks, marks);
+	WRITE_LE_INT16(r + kOfs5Deaths, deaths);
+	WRITE_LE_UINT16(r + kOfs5LostPlace, (READ_LE_UINT16(r + kOfs5LostPlace) & 0xc000) |
+		((lostLevel & 0xf) << 10) | (lostPosition & 0x3ff));
+
+	WRITE_LE_INT16(r + kOfs5ItemCount, itemCount);
+	for (uint i = 0; i < kMaxItems; ++i) {
+		byte *p = r + kOfs5Items + i * 4;
+		// The bits above the three known ones are kept
+		uint flags = READ_LE_UINT16(p + 2) & ~(kItem5Equipped | kItem5Identified | kItem5Cursed);
+		if (items[i].equipped)
+			flags |= kItem5Equipped;
+		if (items[i].identified)
+			flags |= kItem5Identified;
+		if (items[i].cursed)
+			flags |= kItem5Cursed;
+		WRITE_LE_INT16(p, items[i].id);
+		WRITE_LE_UINT16(p + 2, flags);
+	}
+	memcpy(dst, r, kRecordSizeWizardry5);
 }
 
 } // End of namespace Wizardry

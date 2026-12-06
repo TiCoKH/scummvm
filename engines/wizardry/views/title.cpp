@@ -197,8 +197,9 @@ void Title::leave() {
 
 bool Title::msgKeypress(const KeypressMessage &msg) {
 	if (_state == kStatic) {
-		// Wizardry IV: G opens the gallery, a feature for debugging
-		if (g_engine->hasWerdna() && (msg.ascii == 'g' || msg.ascii == 'G')) {
+		// Wizardry IV and V: G opens the gallery, a feature for debugging
+		if ((g_engine->hasWerdna() || g_engine->getGameType() == kWizardry5) &&
+				(msg.ascii == 'g' || msg.ascii == 'G')) {
 			addView("Gallery");
 			return true;
 		}

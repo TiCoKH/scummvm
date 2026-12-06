@@ -81,9 +81,63 @@ Common::String bits(uint value) {
 }
 
 /** Prints lines from the third row on, each cut to the window */
-void printLines(TextWindow &window, const Common::Array<Common::String> &lines) {
-	for (uint i = 0; i < lines.size() && (int)i + 2 < window.height() - 1; ++i)
-		window.PRINTSTR(0, 2 + i, Common::String(lines[i].c_str(), MIN<uint>(lines[i].size(), window.width())));
+void printLines(TextWindow &window, const Common::Array<Common::String> &lines, uint first = 0) {
+	for (uint i = first; i < lines.size() && (int)(i - first) + 2 < window.height() - 1; ++i)
+		window.PRINTSTR(0, 2 + i - first, Common::String(lines[i].c_str(), MIN<uint>(lines[i].size(), window.width())));
+}
+
+/** Name, race, class, status, figures, spell slots, gold and experience */
+void characterLines(Common::Array<Common::String> &lines, const Character &c) {
+	lines.push_back(c.name);
+	lines.push_back(named(RACES, ARRAYSIZE(RACES), c.race) + " " +
+		named(ALIGNMENTS, ARRAYSIZE(ALIGNMENTS), c.alignment));
+	lines.push_back(Common::String::format("%s  LEVEL %d", named(CLASSES, ARRAYSIZE(CLASSES), c.classType).c_str(),
+		c.level));
+	lines.push_back(Common::String::format("STATUS %s", named(STATUSES, ARRAYSIZE(STATUSES), c.status).c_str()));
+	lines.push_back(Common::String::format("HP %d/%d  AC %d", c.hp, c.hpMax, c.armorClass));
+	lines.push_back(Common::String::format("ST %d IQ %d PI %d VT %d AG %d LK %d", c.attributes[kStrength],
+		c.attributes[kIQ], c.attributes[kPiety], c.attributes[kVitality], c.attributes[kAgility],
+		c.attributes[kLuck]));
+	Common::String mage, priest;
+	for (int i = 0; i < 7; ++i) {
+		mage += Common::String::format(i ? "/%d" : "%d", c.mageSlots[i]);
+		priest += Common::String::format(i ? "/%d" : "%d", c.priestSlots[i]);
+	}
+	lines.push_back("MAGE   " + mage);
+	lines.push_back("PRIEST " + priest);
+	lines.push_back(Common::String::format("GOLD %lld  EXP %lld", (long long)c.gold, (long long)c.experience));
+}
+
+void itemLines(Common::Array<Common::String> &lines, const Character &c, const MessageFile &messages,
+		const ItemList &items) {
+	if (c.itemCount <= 0)
+		lines.push_back("ITEMS  -");
+	for (int i = 0; i < c.itemCount && i < Character::kMaxItems; ++i) {
+		const ItemSlot &s = c.items[i];
+		const bool known = s.id >= 0 && (uint)s.id < items.size();
+		lines.push_back(Common::String::format("%c%c%3d ", s.equipped ? '*' : ' ', s.cursed ? '-' : ' ', s.id) +
+			(known ? messages.get(ItemList::nameMessage(s.id, true)) : Common::String("?")));
+	}
+}
+
+/** Adds words as numbers, a new line whenever one is full */
+void wordLines(Common::Array<Common::String> &lines, const Common::String &head, const int16 *words, uint count,
+		uint width) {
+	// Trailing zeros are left out
+	while (count && !words[count - 1])
+		--count;
+	if (!count)
+		return;
+	Common::String line = head;
+	for (uint i = 0; i < count; ++i) {
+		const Common::String word = Common::String::format(" %d", words[i]);
+		if (line.size() + word.size() > width) {
+			lines.push_back(line);
+			line = Common::String(head.size(), ' ');
+		}
+		line += word;
+	}
+	lines.push_back(line);
 }
 
 } // End of anonymous namespace
@@ -249,39 +303,82 @@ void DataPages::drawCharacter(TextWindow &window, const MessageFile &messages, c
 	const int next = READ_LE_INT16(record + kWordNext * 2);
 
 	Common::Array<Common::String> lines;
-	lines.push_back(c.name);
-	lines.push_back(named(RACES, ARRAYSIZE(RACES), c.race) + " " +
-		named(ALIGNMENTS, ARRAYSIZE(ALIGNMENTS), c.alignment));
-	lines.push_back(Common::String::format("%s  LEVEL %d", named(CLASSES, ARRAYSIZE(CLASSES), c.classType).c_str(),
-		c.level));
-	lines.push_back(Common::String::format("STATUS %s", named(STATUSES, ARRAYSIZE(STATUSES), c.status).c_str()));
-	lines.push_back(Common::String::format("HP %d/%d  AC %d", c.hp, c.hpMax, c.armorClass));
-	lines.push_back(Common::String::format("ST %d IQ %d PI %d VT %d AG %d LK %d", c.attributes[kStrength],
-		c.attributes[kIQ], c.attributes[kPiety], c.attributes[kVitality], c.attributes[kAgility],
-		c.attributes[kLuck]));
-	Common::String mage, priest;
-	for (int i = 0; i < 7; ++i) {
-		mage += Common::String::format(i ? "/%d" : "%d", c.mageSlots[i]);
-		priest += Common::String::format(i ? "/%d" : "%d", c.priestSlots[i]);
-	}
-	lines.push_back("MAGE   " + mage);
-	lines.push_back("PRIEST " + priest);
-	lines.push_back(Common::String::format("GOLD %lld  EXP %lld", (long long)c.gold, (long long)c.experience));
+	characterLines(lines, c);
 	lines.push_back(Common::String::format("PICTURE %d  NEXT %d", picture, next));
-	if (c.itemCount <= 0)
-		lines.push_back("ITEMS  -");
-	for (int i = 0; i < c.itemCount && i < Character::kMaxItems; ++i) {
-		const ItemSlot &s = c.items[i];
-		const bool known = s.id >= 0 && (uint)s.id < items.size();
-		lines.push_back(Common::String::format("%c%c%3d ", s.equipped ? '*' : ' ', s.cursed ? '-' : ' ', s.id) +
-			(known ? messages.get(ItemList::nameMessage(s.id, true)) : Common::String("?")));
-	}
+	itemLines(lines, c, messages, items);
 	printLines(window, lines);
 
 	// The fights show the picture of word 28, counted from 1
 	TileImage image;
 	if (picture > 0 && pictures.load(picture, image))
 		window.showImage(image, pictureRight - image.cols, window.height() - 1 - image.rows);
+}
+
+void DataPages::drawCharacterWizardry5(TextWindow &window, const MessageFile &messages, const ItemList &items,
+		const byte *record, uint id, uint count) {
+	if (!record) {
+		window.printCentered(1, "NO PLAYER.DATA");
+		return;
+	}
+	window.printCentered(0, Common::String::format("PLAYER %u OF %u", id, count - 1));
+
+	Character c;
+	c.loadWizardry5(record);
+	Common::Array<Common::String> lines;
+	characterLines(lines, c);
+	lines.push_back(Common::String::format("AGE %d  MARKS %lld  RIP %d%s", c.age / 52, (long long)c.marks, c.deaths,
+		c.inMaze ? "  OUT" : ""));
+	itemLines(lines, c, messages, items);
+	printLines(window, lines);
+}
+
+uint DataPages::drawPerson(TextWindow &window, const MessageFile &messages, const ScenarioFile &scenario, uint id,
+		uint first) {
+	enum {
+		kPersonNames = 11000,
+		kWordMonster = 3,
+		kWordFlags = 4,
+		kWordReactions = 16,   // five of three words
+		kWordScripts = 40,     // thirteen of sixteen words
+		kScripts = 13,
+		kScriptWords = 16,
+		kWords = 256
+	};
+
+	const ScenarioFile::Type &t = scenario.type(kRecordPerson);
+	const byte *record = (id < t.count) ? scenario.record(kRecordPerson, id) : nullptr;
+	if (!record || t.recordSize < kWords * 2) {
+		window.printCentered(1, "NO PEOPLE IN THIS SCENARIO");
+		return 0;
+	}
+	window.printCentered(0, Common::String::format("PERSON %u OF %u", id, t.count - 1));
+
+	int16 w[kWords];
+	for (uint i = 0; i < kWords; ++i)
+		w[i] = READ_LE_INT16(record + i * 2);
+
+	const uint width = window.width();
+	Common::Array<Common::String> lines;
+	lines.push_back(messages.get(kPersonNames + id));
+	lines.push_back(Common::String::format("MONSTER %d ", w[kWordMonster]) +
+		messages.get(MonsterList::nameMessage(w[kWordMonster], true, false)));
+	lines.push_back(Common::String::format("FLAGS %s  0-2: %d %d %d", bits((uint16)w[kWordFlags]).c_str(),
+		w[0], w[1], w[2]));
+	wordLines(lines, " 5-15:", w + 5, 11, width);
+	for (uint r = 0; r < 5; ++r) {
+		const int16 *v = w + kWordReactions + r * 3;
+		if (v[0] || v[1] || v[2])
+			lines.push_back(Common::String::format("REACT %d %d -> %d", v[0], v[1], v[2]));
+	}
+	wordLines(lines, "31-39:", w + 31, 9, width);
+	for (uint b = 0; b < kScripts; ++b)
+		wordLines(lines, Common::String::format("%5d:", kWordScripts + b * kScriptWords),
+			w + kWordScripts + b * kScriptWords, kScriptWords, width);
+	const uint end = kWordScripts + kScripts * kScriptWords;
+	wordLines(lines, Common::String::format("%3d-%d:", end, kWords - 1), w + end, kWords - end, width);
+
+	printLines(window, lines, MIN<uint>(first, lines.size() ? lines.size() - 1 : 0));
+	return lines.size();
 }
 
 void DataPages::drawRecord(TextWindow &window, const MessageFile &messages, const ScenarioFile &scenario,
