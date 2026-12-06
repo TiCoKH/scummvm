@@ -11,6 +11,7 @@ MODULE_OBJS = \
 	data/globals.o \
 	data/scenario.o \
 	game/battle.o \
+	game/block_maze.o \
 	game/camp_spells.o \
 	game/character.o \
 	game/equip.o \

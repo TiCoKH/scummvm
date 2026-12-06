@@ -25,6 +25,7 @@
 #include "wizardry/game/items.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/monsters.h"
+#include "wizardry/game/treasure.h"
 #include "wizardry/gfx/text_window.h"
 #include "wizardry/resources/messages.h"
 #include "wizardry/resources/picture_file.h"
@@ -34,8 +35,8 @@ namespace Wizardry {
 
 /**
  * Pages of the debug gallery that show the data of the scenario: one
- * item, one monster, one character (Wizardry IV) and the list of
- * spells. They
+ * item, one monster, one reward, one character (Wizardry IV) and the
+ * list of spells. They
  * only draw; the first row of the window is the heading, and the last
  * row is left free for the gallery's line of keys.
  */
@@ -43,6 +44,8 @@ class DataPages {
 public:
 	static void drawItem(TextWindow &window, const MessageFile &messages, const ItemList &items, uint id);
 	static void drawMonster(TextWindow &window, const MessageFile &messages, const MonsterList &monsters, uint id);
+	/** A reward table: its chest and traps, then each entry, gold or a range of items */
+	static void drawReward(TextWindow &window, const MessageFile &messages, const RewardList &rewards, uint id);
 
 	/** Wizardry IV: the number of character records, the adventurers */
 	static uint characterCount(const ScenarioFile &scenario);

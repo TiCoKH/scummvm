@@ -32,11 +32,14 @@ namespace Wizardry {
  * What a fight may leave behind: record type 3 of the scenario file of
  * IBM-PC Wizardry I (168 bytes). Up to nine entries, each with a chance:
  * either gold (dice x a factor x dice) or an item from a range.
+ * Wizardry V's records (114 bytes) are the same with six entries.
  */
 struct Reward {
 	enum {
 		kRecordSize = 168,
-		kMaxEntries = 9
+		kMaxEntries = 9,
+		kRecordSizeWizardry5 = 114,
+		kEntriesWizardry5 = 6
 	};
 
 	struct Entry {

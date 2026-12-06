@@ -37,7 +37,12 @@ bool RewardList::load(const ScenarioFile &scenario) {
 	_rewards.clear();
 
 	const ScenarioFile::Type &type = scenario.type(kRecordReward);
-	if (type.recordSize != Reward::kRecordSize)
+	uint entries;
+	if (type.recordSize == Reward::kRecordSize)
+		entries = Reward::kMaxEntries;
+	else if (type.recordSize == Reward::kRecordSizeWizardry5)
+		entries = Reward::kEntriesWizardry5;
+	else
 		return false;
 
 	for (uint i = 0; i < type.count; ++i) {
@@ -48,8 +53,8 @@ bool RewardList::load(const ScenarioFile &scenario) {
 		Reward r;
 		r.hasChest = (READ_LE_UINT16(src) & 1) != 0;
 		r.traps = READ_LE_UINT16(src + 2);
-		r.count = CLIP<int>(READ_LE_INT16(src + 4), 0, Reward::kMaxEntries);
-		for (uint e = 0; e < Reward::kMaxEntries; ++e) {
+		r.count = CLIP<int>(READ_LE_INT16(src + 4), 0, entries);
+		for (uint e = 0; e < entries; ++e) {
 			const byte *p = src + 6 + e * 18;
 			r.entries[e].chance = READ_LE_INT16(p);
 			r.entries[e].isItem = READ_LE_INT16(p + 2);

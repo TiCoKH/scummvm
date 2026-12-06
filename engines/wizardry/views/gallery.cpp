@@ -46,6 +46,9 @@ void Gallery::drawTiles(TextWindow &window) {
 	case kPageMonsters:
 		DataPages::drawMonster(window, _G(messages), _G(monsters), _monster);
 		break;
+	case kPageRewards:
+		DataPages::drawReward(window, _G(messages), _G(rewards), _reward);
+		break;
 	case kPageCharacters:
 		// The picture ends where ESC:QUIT does
 		DataPages::drawCharacter(window, _G(messages), _G(items), _G(scenario), _G(pictures), _character,
@@ -85,7 +88,42 @@ const Common::Array<MazeLevel> &Gallery::levels() {
 	return _levels;
 }
 
+const Common::Array<BlockMaze> &Gallery::blockLevels() {
+	if (_blockLevels.empty() && g_engine->getGameType() == kWizardry5) {
+		for (int n = 1; n <= 64; ++n) {
+			BlockMaze one;
+			if (!one.load(_G(scenario), n))
+				break;
+			_blockLevels.push_back(one);
+		}
+	}
+	return _blockLevels;
+}
+
+uint Gallery::levelCount() {
+	return g_engine->getGameType() == kWizardry5 ? blockLevels().size() : levels().size();
+}
+
 void Gallery::drawMaze(TextWindow &window) {
+	const Common::Array<BlockMaze> &blocks = blockLevels();
+	if (!blocks.empty()) {
+		_mazeLevel = CLIP<int>(_mazeLevel, 1, blocks.size());
+		const BlockMaze &level = blocks[_mazeLevel - 1];
+		// A new level puts the cursor inside its first block
+		if (_blockLevelPlaced != _mazeLevel) {
+			_blockLevelPlaced = _mazeLevel;
+			_mazeX = level.blockX(0) + BlockMaze::kBlockSize / 2;
+			_mazeY = level.blockY(0) + BlockMaze::kBlockSize / 2;
+		}
+		MazeState party;
+		party.level = _mazeLevel;
+		party.x = _mazeX;
+		party.y = _mazeY;
+		party.facing = _mazeFacing;
+		InMaze::MapView::drawBlockMap(window, level, _mazeLevel, party, 0);
+		return;
+	}
+
 	const Common::Array<MazeLevel> &all = levels();
 	if (all.empty()) {
 		window.printCentered(1, "NO MAZE IN THIS SCENARIO");
@@ -184,9 +222,9 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 			_recordFirst = 0;
 			break;
 		}
-		if (_page != kPageMaze || levels().empty())
+		if (_page != kPageMaze || !levelCount())
 			return true;
-		_mazeLevel = 1 + step(_mazeLevel - 1, msg.keycode == Common::KEYCODE_PAGEUP ? -1 : 1, levels().size());
+		_mazeLevel = 1 + step(_mazeLevel - 1, msg.keycode == Common::KEYCODE_PAGEUP ? -1 : 1, levelCount());
 		break;
 
 	case Common::KEYCODE_LEFT:
@@ -204,6 +242,9 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 				break;
 			case kPageMonsters:
 				_monster = step(_monster, by, _G(monsters).size());
+				break;
+			case kPageRewards:
+				_reward = step(_reward, by, _G(rewards).size());
 				break;
 			case kPageCharacters:
 				_character = step(_character, by, DataPages::characterCount(_G(scenario)));
@@ -230,10 +271,11 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 			case kPageMaze:
 				// North is up on the map; the party faces the way it moved
 				_mazeFacing = vertical ? (back ? kNorth : kSouth) : (back ? kWest : kEast);
+				// Wizardry V's coordinates are a byte each
 				if (vertical)
-					_mazeY = step(_mazeY, back ? 1 : -1, MazeLevel::kSize);
+					_mazeY = step(_mazeY, back ? 1 : -1, blockLevels().empty() ? MazeLevel::kSize : 256);
 				else
-					_mazeX = step(_mazeX, back ? -1 : 1, MazeLevel::kSize);
+					_mazeX = step(_mazeX, back ? -1 : 1, blockLevels().empty() ? MazeLevel::kSize : 256);
 				break;
 			default:
 				break;

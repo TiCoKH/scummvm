@@ -192,6 +192,36 @@ void DataPages::drawMonster(TextWindow &window, const MessageFile &messages, con
 	printLines(window, lines);
 }
 
+void DataPages::drawReward(TextWindow &window, const MessageFile &messages, const RewardList &rewards, uint id) {
+	if (!rewards.size()) {
+		window.printCentered(1, "NO REWARDS IN THIS SCENARIO");
+		return;
+	}
+	const Reward &r = rewards[id];
+	window.printCentered(0, Common::String::format("REWARD %u OF %u", id, rewards.size() - 1));
+
+	Common::Array<Common::String> lines;
+	lines.push_back(r.hasChest ? "CHEST     TRAPS " + bits(r.traps) : Common::String("NO CHEST"));
+	for (int e = 0; e < r.count; ++e) {
+		const Reward::Entry &entry = r.entries[e];
+		const int16 *v = entry.values;
+		if (!entry.isItem) {
+			// Treasure::collect: dice x factor x dice
+			const Dice3 first = { v[0], v[1], v[2] }, second = { v[4], v[5], v[6] };
+			lines.push_back(Common::String::format("%3d%% GOLD ", entry.chance) + dice(first) +
+				Common::String::format(" X %d X ", v[3]) + dice(second));
+			continue;
+		}
+		// The first item, then a step taken up to v[2] times, plus a range
+		lines.push_back(Common::String::format("%3d%% ITEM %d", entry.chance, v[0]) +
+			(v[3] > 1 ? Common::String::format("-%d", v[0] + v[3] - 1) : Common::String()) + " " +
+			messages.get(ItemList::nameMessage(v[0], true)));
+		if (v[2] > 0)
+			lines.push_back(Common::String::format("     +%d UP TO %d TIMES, %d%% EACH", v[1], v[2], v[4]));
+	}
+	printLines(window, lines);
+}
+
 uint DataPages::characterCount(const ScenarioFile &scenario) {
 	if (g_engine->getGameType() != kWizardry4)
 		return 0;
