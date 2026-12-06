@@ -57,6 +57,17 @@ public:
 		const ScenarioFile &scenario, const PictureFile &pictures, uint id, int pictureRight);
 
 	/**
+	 * Wizardry V: a record of any type as words, from byte @p first on,
+	 * with the name of an item or a monster. The layouts are still to be
+	 * read.
+	 */
+	static void drawRecord(TextWindow &window, const MessageFile &messages, const ScenarioFile &scenario,
+		RecordType type, uint id, uint first);
+
+	/** How many bytes of a record drawRecord() shows at a time */
+	static uint recordBytesPerPage(const TextWindow &window);
+
+	/**
 	 * The spells by number, from the first one given, as many as fit in
 	 * two columns
 	 */

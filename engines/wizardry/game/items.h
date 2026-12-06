@@ -31,11 +31,13 @@ namespace Wizardry {
 
 /**
  * An item, as kept in record type 4 of the scenario file of IBM-PC
- * Wizardry I (46 bytes). Only what the trading post needs is taken out.
+ * Wizardry I (46 bytes), or of Wizardry V (58 bytes). Only what the
+ * trading post needs is taken out.
  */
 struct Item {
 	enum {
 		kRecordSize = 46,
+		kRecordSizeWizardry5 = 58,
 		kNameBytes = 32,      ///< two names of 16 bytes before the record in Japanese Wizardry I
 		kUnlimited = -1   ///< stock that never runs out
 	};
@@ -60,6 +62,12 @@ struct Item {
 	int16 spellPower = 0; ///< the spell it casts when used, or 0
 	uint16 classUse = 0;  ///< a bit for each class that can use it
 
+	// Wizardry V only
+	bool knownWhenFound = false;   ///< identified as soon as it is found
+	bool onePerParty = false;      ///< a treasure gives none to a party that has one
+	int16 range = 0;               ///< of a weapon: 0 close, 1 short, 2 medium, 3 long
+	uint8 resistChance[2] = { 0, 0 };   ///< added to the wearer's (character word 67)
+
 	bool usableBy(const Character &c) const {
 		return (classUse >> c.classType) & 1;
 	}
@@ -80,6 +88,8 @@ struct Item {
 class ItemList {
 private:
 	Common::Array<Item> _items;
+
+	bool loadWizardry5(const ScenarioFile &scenario);
 
 public:
 	/**

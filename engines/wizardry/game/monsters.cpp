@@ -35,6 +35,8 @@ bool MonsterList::load(const ScenarioFile &scenario, bool keptExperience) {
 	const ScenarioFile::Type &type = scenario.type(kRecordMonster);
 	if (type.recordSize == Monster::kRecordSizeWizardry4)
 		return loadWizardry4(scenario);
+	if (type.recordSize == Monster::kRecordSizeWizardry5)
+		return loadWizardry5(scenario);
 
 	// Japanese Wizardry I keeps the four names in front, as on the Apple II;
 	// the game takes them from its messages all the same
@@ -105,6 +107,73 @@ bool MonsterList::loadWizardry4(const ScenarioFile &scenario) {
 		m.magicResistance = READ_LE_INT16(src + 70);
 		m.elementResist = READ_LE_UINT16(src + 72);
 		m.flags = READ_LE_UINT16(src + 74);
+		_monsters.push_back(m);
+	}
+
+	return true;
+}
+
+// Wizardry V: words 41, 55 and 56 are not read yet
+enum {
+	kOfs5Picture = 0,
+	kOfs5GroupSize = 2,
+	kOfs5HitDice = 8,
+	kOfs5Class = 14,
+	kOfs5ArmorClass = 16,
+	kOfs5AttackCount = 18,
+	kOfs5Attacks = 20,
+	kOfs5Experience = 74,
+	kOfs5LevelDrain = 80,
+	kOfs5Regeneration = 84,     // CUTIL 37
+	kOfs5RewardWandering = 86,
+	kOfs5RewardLair = 88,
+	kOfs5Partners = 90,         // CINIT 20
+	kOfs5PartnerChance = 96,
+	kOfs5SpellLevels = 98,      // a byte each, mage then priest (CINIT 7)
+	kOfs5BreathType = 100,      // CINIT 13
+	kOfs5ResistChance = 102,    // a byte each (CASTASPE 5)
+	kOfs5ElementResist = 104,   // CASTASPE 15
+	kOfs5Flags = 106,           // CINIT 11, 12, 14 and CASTASPE 17, 19
+	kOfs5Person = 114           // a bit, then the record (SWINGASW 4)
+};
+
+bool MonsterList::loadWizardry5(const ScenarioFile &scenario) {
+	const uint count = scenario.type(kRecordMonster).count;
+	for (uint i = 0; i < count; ++i) {
+		const byte *src = scenario.record(kRecordMonster, i);
+		if (!src)
+			break;
+
+		Monster m;
+		m.pictureId = READ_LE_INT16(src + kOfs5Picture);
+		m.groupSize = readDice(src + kOfs5GroupSize);
+		m.hitDice = readDice(src + kOfs5HitDice);
+		m.monsterClass = READ_LE_INT16(src + kOfs5Class);
+		m.armorClass = READ_LE_INT16(src + kOfs5ArmorClass);
+		m.attackCount = READ_LE_INT16(src + kOfs5AttackCount);
+		for (uint a = 0; a < Monster::kAttackSlots; ++a)
+			m.attackDamage[a] = readDice(src + kOfs5Attacks + a * 6);
+		m.keptExperience = READ_LE_INT16(src + kOfs5Experience) +
+			READ_LE_INT16(src + kOfs5Experience + 2) * 10000LL +
+			READ_LE_INT16(src + kOfs5Experience + 4) * 100000000LL;
+		m.levelDrain = READ_LE_INT16(src + kOfs5LevelDrain);
+		m.regeneration = READ_LE_INT16(src + kOfs5Regeneration);
+		m.rewardWandering = READ_LE_INT16(src + kOfs5RewardWandering);
+		m.rewardLair = READ_LE_INT16(src + kOfs5RewardLair);
+		for (uint p = 0; p < Monster::kPartners; ++p)
+			m.partners[p] = READ_LE_INT16(src + kOfs5Partners + p * 2);
+		m.partnerId = m.partners[0];
+		m.partnerChance = READ_LE_INT16(src + kOfs5PartnerChance);
+		m.mageSpellLevel = src[kOfs5SpellLevels];
+		m.priestSpellLevel = src[kOfs5SpellLevels + 1];
+		m.breathType = READ_LE_INT16(src + kOfs5BreathType);
+		m.resistChance[0] = src[kOfs5ResistChance];
+		m.resistChance[1] = src[kOfs5ResistChance + 1];
+		m.magicResistance = m.resistChance[0];
+		m.elementResist = READ_LE_UINT16(src + kOfs5ElementResist);
+		m.flags = READ_LE_UINT16(src + kOfs5Flags);
+		if (READ_LE_UINT16(src + kOfs5Person) & 1)
+			m.person = READ_LE_INT16(src + kOfs5Person + 2);
 		_monsters.push_back(m);
 	}
 

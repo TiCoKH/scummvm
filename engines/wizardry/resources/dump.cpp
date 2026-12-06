@@ -106,9 +106,10 @@ static void dumpMessages(const char *label, const char *name, const char *huffma
 	summary.writeString(Common::String::format("%s: %u messages\n", name, messages.size()));
 }
 
-static void dumpScenario(const char *name, const char *huffman, DumpTarget &target, Common::WriteStream &summary) {
+static void dumpScenario(const char *name, const char *huffman, bool wizardry5, DumpTarget &target,
+		Common::WriteStream &summary) {
 	ScenarioFile scenario;
-	if (!scenario.open(name, huffman)) {
+	if (!scenario.open(name, huffman, wizardry5)) {
 		summary.writeString(Common::String::format("%s: no table of contents of the known kind\n", name));
 		return;
 	}
@@ -124,6 +125,8 @@ static void dumpScenario(const char *name, const char *huffman, DumpTarget &targ
 	for (uint t = 0; t < kRecordTypeCount; ++t) {
 		const ScenarioFile::Type &type = scenario.type((RecordType)t);
 		uint written = 0;
+		if (t == kRecordMazeExtra && !wizardry5)
+			break;
 
 		for (uint i = 0; t != kRecordHeader && i < type.count; ++i) {
 			const byte *record = scenario.record((RecordType)t, i);
@@ -151,7 +154,8 @@ void dumpResources(const Profile &profile, DumpTarget &target) {
 	dumpMessages("ascii", profile.asciiText, profile.huffman, target, *summary);
 	dumpMessages("kana", profile.kanaText, profile.huffman, target, *summary);
 	dumpMessages("kanji", profile.kanjiText, profile.huffman, target, *summary);
-	dumpScenario(profile.scenario, g_engine->getGameType() == kWizardry4 ? profile.huffman : nullptr,
+	const bool packed = g_engine->getGameType() == kWizardry4 || g_engine->getGameType() == kWizardry5;
+	dumpScenario(profile.scenario, packed ? profile.huffman : nullptr, g_engine->getGameType() == kWizardry5,
 		target, *summary);
 
 	delete summary;

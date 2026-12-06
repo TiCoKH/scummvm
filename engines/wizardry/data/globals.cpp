@@ -77,10 +77,10 @@ void Globals::setup() {
 
 		loadMessages();
 
-		// The releases that can be played cannot do without their scenario.
-		// (Wizardry V keeps its data in a file this class cannot read yet.)
-		const char *packed = (g_engine->getGameType() == kWizardry4) ? profile.huffman : nullptr;
-		const bool hasScenario = _scenario.open(profile.scenario, packed);
+		// The releases that can be played cannot do without their scenario
+		const bool wizardry5 = g_engine->getGameType() == kWizardry5;
+		const char *packed = (g_engine->getGameType() == kWizardry4 || wizardry5) ? profile.huffman : nullptr;
+		const bool hasScenario = _scenario.open(profile.scenario, packed, wizardry5);
 		if (g_engine->hasTown() && !hasScenario)
 			error("Could not read %s: it is missing, or not a scenario file of the kind expected", profile.scenario);
 		const bool keptExperience = g_engine->getGameType() == kWizardry2 || g_engine->getGameType() == kWizardry3;
@@ -90,7 +90,7 @@ void Globals::setup() {
 			if (!_party.loadRoster(_scenario, itemBase) || !_items.load(_scenario) || !_monsters.load(_scenario, keptExperience) ||
 					!_rewards.load(_scenario))
 				error("%s does not have the expected character, item and monster records", profile.scenario);
-		} else if (hasScenario && g_engine->hasScenarioData()) {
+		} else if (hasScenario && (g_engine->hasScenarioData() || wizardry5)) {
 			// Only for the gallery. A list whose records are not of the
 			// expected size stays empty.
 			_items.load(_scenario);
