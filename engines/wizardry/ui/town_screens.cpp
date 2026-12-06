@@ -770,12 +770,15 @@ void TownScreens::drawTextPages(uint firstMessage, int y, int height) {
 }
 
 void TownScreens::drawMaze(const MazeLevel &level, const MazeState &state, bool windows, bool party,
-		uint16 arrow) {
+		uint16 arrow, int markX, int markY, bool *markSeen) {
 	_screen.clear();
 
 	TextWindow view = openWindow(1, 1, 38, 22);
 	MazeViewDrawer drawer(view, level, state, state.lightDuration > 0, _japanese, _dice);
+	drawer.setMark(markX, markY);
 	drawer.draw();
+	if (markSeen)
+		*markSeen = drawer.markSeen();
 
 	// Two by two glyphs in the middle, as the original shows a move
 	if (arrow) {

@@ -278,8 +278,12 @@ void MazeView::drawTown(TownScreens &screens) {
 	_G(explored).mark(shown.level, shown.x, shown.y);
 
 	const bool party = _partyShown && (_windows || partyWithoutWindows());
+	int markX = -1, markY = -1;
+	bool markSeen = false;
+	extraMark(markX, markY);
 	screens.drawMaze(_G(mazeLevel), shown, _windows, party,
-		(_state == kArrow) ? _arrow : 0);
+		(_state == kArrow) ? _arrow : 0, markX, markY, &markSeen);
+	extraMarkSeen(markSeen);
 	drawState(screens);
 }
 
@@ -847,15 +851,18 @@ void MazeView::transfer(uint index) {
 	state.x = level.aux(2, index);
 	state.y = level.aux(1, index);
 
-	if (target != state.level) {
-		state.level = target;
-		// Level 0 is the castle
-		if (target <= 0) {
-			backToTown();
-			return;
-		}
-		loadLevel();
+	if (target != state.level)
+		changeLevel(target);
+}
+
+void MazeView::changeLevel(int target) {
+	_G(mazeState).level = target;
+	// Level 0 is the castle
+	if (target <= 0) {
+		backToTown();
+		return;
 	}
+	loadLevel();
 }
 
 void MazeView::enterSquare() {
@@ -1244,6 +1251,7 @@ void MazeView::choose(int result, uint16 ascii) {
 			return;
 		}
 		// RUNNER 79
+		stepped(from);
 		state.previousX = from.x;
 		state.previousY = from.y;
 		state.previousLevel = from.level;

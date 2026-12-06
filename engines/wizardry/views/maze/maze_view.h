@@ -115,6 +115,8 @@ protected:
 	bool loadLevel();
 	void enterSquare();
 	void transfer(uint index);
+	/** Stairs or a transfer to another level; 0 and below is the castle */
+	virtual void changeLevel(int target);
 	virtual void backToTown();
 	void nextKnight(uint from);
 	/**
@@ -160,6 +162,12 @@ protected:
 	virtual void windowsToggled() {}
 	virtual void campOpening() {}
 	virtual void drawState(TownScreens &screens);
+	/** Another square drawn with a special's mark: x and y, or left at -1 */
+	virtual void extraMark(int &x, int &y) const {}
+	/** Whether the mark of extraMark() was in sight as the view was drawn */
+	virtual void extraMarkSeen(bool seen) {}
+	/** A step forward was taken from @p from */
+	virtual void stepped(const MazeState &from) {}
 
 	void drawBackground(TownScreens &screens) override;
 	void drawTown(TownScreens &screens) override;
