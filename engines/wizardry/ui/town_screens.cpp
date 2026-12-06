@@ -597,6 +597,63 @@ void TownScreens::drawNoClassOpen() {
 	window.printCenteredLine(_messages.get(kMsgCannotQualifyPress));
 }
 
+void TownScreens::drawSheetAttributesWizardry5(TextWindow &window, const Character &c) {
+	// CAMP 9: one run of text, as in Wizardry I, with SWIM in place of
+	// the level, MARKS and RIP after piety, and agility with the hit points
+	enum {
+		kMsgSwim = 607,
+		kMsgMarks = 660,
+		kMsgRip = 661
+	};
+
+	window.MVCURSOR(0, 2);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength));
+	window.printInt(c.attributes[kStrength], 3);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength + 1));    // gold
+	printLong(window, c.gold);
+	window.PRINTSTR(_messages.get(kMsgSwim));
+	window.printInt((c.swimSkill + c.attributes[kAgility]) / 10, 3);
+
+	window.MVCURSOR(0, 3);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength + 3));    // I.Q.
+	window.printInt(c.attributes[kIQ], 3);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength + 4));    // E.P.
+	printLong(window, c.experience);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength + 5));    // age
+	window.printInt(c.age / 52, 3);
+
+	window.MVCURSOR(0, 4);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength + 6));    // piety
+	window.printInt(c.attributes[kPiety], 3);
+	window.PRINTSTR(_messages.get(kMsgMarks));
+	printLong(window, c.marks);
+	window.PRINTSTR(_messages.get(kMsgRip));
+	window.printInt(c.deaths, 3);
+
+	window.MVCURSOR(0, 5);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength + 7));    // vitality
+	window.printInt(c.attributes[kVitality], 3);
+
+	// The armour class less global 47, which is 0 in town
+	window.MVCURSOR(0, 6);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength + 10));   // agility
+	window.printInt(c.attributes[kAgility], 3);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength + 8));    // H.P.
+	window.printInt(c.hp, 5);
+	window.PRINTCHR('/');
+	window.printInt(c.hpMax, 4);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength + 9));    // A.C.
+	window.printInt(c.armorClass, 3);
+
+	window.MVCURSOR(0, 7);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength + 11));   // luck
+	window.printInt(c.attributes[kLuck], 3);
+	window.PRINTSTR(_messages.get(kMsgSheetStrength + 12));   // status
+	window.PRINTSTR(_messages.get(kMsgStatusNames + c.status));
+	if (c.poison > 0)
+		window.PRINTSTR(_messages.get(kMsgSheetStrength + 13));
+}
+
 void TownScreens::drawSheet(const Character &c) {
 	// CAMP 31
 	TextWindow window = openWindow(0, row24(4), 40, 17);
@@ -616,52 +673,56 @@ void TownScreens::drawSheet(const Character &c) {
 			window.PRINTCHR(kHonorMarks[bit]);
 	}
 
-	// Three columns: an attribute, then gold, experience, hit points and
-	// status, then level, age and armour class. The original prints this
-	// as one run of text that wraps at the edge of the window.
-	uint label = kMsgSheetStrength;
+	if (_wizardry5) {
+		drawSheetAttributesWizardry5(window, c);
+	} else {
+		// Three columns: an attribute, then gold, experience, hit points and
+		// status, then level, age and armour class. The original prints this
+		// as one run of text that wraps at the edge of the window.
+		uint label = kMsgSheetStrength;
 
-	window.MVCURSOR(0, 2);
-	window.PRINTSTR(_messages.get(label++));           // strength
-	window.printInt(c.attributes[kStrength], 3);
-	window.PRINTSTR(_messages.get(label++));           // gold
-	printLong(window, c.gold);
-	window.PRINTSTR(_messages.get(label++));           // level
-	window.printInt(c.level, 4);
+		window.MVCURSOR(0, 2);
+		window.PRINTSTR(_messages.get(label++));           // strength
+		window.printInt(c.attributes[kStrength], 3);
+		window.PRINTSTR(_messages.get(label++));           // gold
+		printLong(window, c.gold);
+		window.PRINTSTR(_messages.get(label++));           // level
+		window.printInt(c.level, 4);
 
-	window.MVCURSOR(0, 3);
-	window.PRINTSTR(_messages.get(label++));           // IQ
-	window.printInt(c.attributes[kIQ], 3);
-	window.PRINTSTR(_messages.get(label++));           // experience
-	printLong(window, c.experience);
-	window.PRINTSTR(_messages.get(label++));           // age, in years
-	window.printInt(c.age / 52, 4);
+		window.MVCURSOR(0, 3);
+		window.PRINTSTR(_messages.get(label++));           // IQ
+		window.printInt(c.attributes[kIQ], 3);
+		window.PRINTSTR(_messages.get(label++));           // experience
+		printLong(window, c.experience);
+		window.PRINTSTR(_messages.get(label++));           // age, in years
+		window.printInt(c.age / 52, 4);
 
-	window.MVCURSOR(0, 4);
-	window.PRINTSTR(_messages.get(label++));           // piety
-	window.printInt(c.attributes[kPiety], 3);
+		window.MVCURSOR(0, 4);
+		window.PRINTSTR(_messages.get(label++));           // piety
+		window.printInt(c.attributes[kPiety], 3);
 
-	window.MVCURSOR(0, 5);
-	window.PRINTSTR(_messages.get(label++));           // vitality
-	window.printInt(c.attributes[kVitality], 3);
-	window.PRINTSTR(_messages.get(label++));           // hit points
-	window.printInt(c.hp, 5);
-	window.PRINTCHR('/');
-	window.printInt(c.hpMax, 4);
-	window.PRINTSTR(_messages.get(label++));           // armour class
-	window.printInt(c.armorClass, 3);
+		window.MVCURSOR(0, 5);
+		window.PRINTSTR(_messages.get(label++));           // vitality
+		window.printInt(c.attributes[kVitality], 3);
+		window.PRINTSTR(_messages.get(label++));           // hit points
+		window.printInt(c.hp, 5);
+		window.PRINTCHR('/');
+		window.printInt(c.hpMax, 4);
+		window.PRINTSTR(_messages.get(label++));           // armour class
+		window.printInt(c.armorClass, 3);
 
-	window.MVCURSOR(0, 6);
-	window.PRINTSTR(_messages.get(label++));           // agility
-	window.printInt(c.attributes[kAgility], 3);
+		window.MVCURSOR(0, 6);
+		window.PRINTSTR(_messages.get(label++));           // agility
+		window.printInt(c.attributes[kAgility], 3);
 
-	window.MVCURSOR(0, 7);
-	window.PRINTSTR(_messages.get(label++));           // luck
-	window.printInt(c.attributes[kLuck], 3);
-	window.PRINTSTR(_messages.get(label++));           // status
-	window.PRINTSTR(_messages.get(kMsgStatusNames + c.status));
-	if (c.poison > 0)
-		window.PRINTSTR(_messages.get(label));
+		window.MVCURSOR(0, 7);
+		window.PRINTSTR(_messages.get(label++));           // luck
+		window.printInt(c.attributes[kLuck], 3);
+		window.PRINTSTR(_messages.get(label++));           // status
+		window.PRINTSTR(_messages.get(kMsgStatusNames + c.status));
+		if (c.poison > 0)
+			window.PRINTSTR(_messages.get(label));
+	}
 
 	// Spells that can still be cast, by spell level
 	window.MVCURSOR(0, 9);
@@ -1747,7 +1808,11 @@ void TownScreens::drawSpellBooks(const Character &c, Menu &menu) {
 
 void TownScreens::drawSpellList(const Character &c, bool mage) {
 	TextWindow window = openWindow(0, 7, 40, 17);
-	const uint first = mage ? 1 : 22, last = mage ? 21 : 50;
+	uint first = mage ? 1 : 22, last = mage ? 21 : 50;
+	if (_wizardry5) {
+		first = mage ? 1 : 32;
+		last = mage ? 31 : 63;
+	}
 
 	// Four spell levels side by side, the others below them
 	int level = 0, x = 0, y = 0;
@@ -1757,12 +1822,20 @@ void TownScreens::drawSpellList(const Character &c, bool mage) {
 		if (!name.empty() && name[0] == '*') {
 			x = (level % 4) * 9;
 			y = (level / 4) * 7;
-			if (++level == 4)
+			++level;
+			if (!_wizardry5 && level == 4) {
 				++x;   // as the original has it
+			} else if (_wizardry5) {
+				// CAMP 46 makes room for the longer names
+				if (level == 3 || level == 7)
+					++x;
+				else if (level == 4)
+					x += 2;
+			}
 			name.deleteChar(0);
 		}
 
-		if (c.knowsSpell(spell))
+		if (_wizardry5 ? c.knowsSpellWizardry5(spell) : c.knowsSpell(spell))
 			window.PRINTSTR(x, y++, name);
 	}
 
@@ -1777,12 +1850,20 @@ TextWindow TownScreens::templeWindow() {
 	return TextWindow(_screen, Common::Rect(2, 4, 38, 12), true);
 }
 
-void TownScreens::drawTempleChoose(const Common::Array<uint> &patients) {
+void TownScreens::drawTempleChoose(const Common::Array<uint> &patients, bool menu) {
+	enum {
+		kMsgTempleMenu = 515
+	};
+
 	TextWindow window = templeWindow();
 	window.clear();
 	window.printCenteredLine(_messages.get(kMsgTempleWelcome));
-	window.printCenteredLine(_messages.get(kMsgTempleWho));
-	window.printCenteredLine(_messages.get(kMsgTempleLeave));
+	if (menu) {
+		window.printCenteredLine(_messages.get(kMsgTempleMenu));
+	} else {
+		window.printCenteredLine(_messages.get(kMsgTempleWho));
+		window.printCenteredLine(_messages.get(kMsgTempleLeave));
+	}
 
 	// The list lies over the lower part of the temple's window
 	drawLettered(patients);
@@ -1851,6 +1932,10 @@ void TownScreens::drawShopCatalog(uint member, const Shop &shop, Menu *menu) {
 		window.printInt(line + 1, 1);
 		window.PRINTCHR(')');
 		window.PRINTSTR(_messages.get(ItemList::nameMessage(id, true)));
+		if (shop.isWizardry5()) {
+			drawShopLineWizardry5(window, c, _items[id], line);
+			continue;
+		}
 		window.MVCURSOR(18, line);
 		printLong(window, _items[id].price);
 		if (!_items[id].usableBy(c))
@@ -1864,6 +1949,34 @@ void TownScreens::drawShopCatalog(uint member, const Shop &shop, Menu *menu) {
 	if (menu) {
 		window.MVCURSOR(0, 10);
 		menu->print(window, _messages.get(kMsgCatalogMenu));
+	}
+}
+
+void TownScreens::drawShopLineWizardry5(TextWindow &window, const Character &c, const Item &item, int line) {
+	enum {
+		kPriceEnd = 27,
+		kMsgFirstKind = 2259,   // WEAPON ... MISC. ITEM, with no name for kind 5
+		kMsgFirstRange = 585,   // (C), (S), (M), (L)
+		kKindWeapon = 0,
+		kKindSpecial = 5,
+		kKindMisc = 6
+	};
+
+	// SHOPS 19: the price ends at column 27, then whether it is of use,
+	// and the kind, and for a weapon its range
+	const Common::String price = Common::String::format("%lld", (long long)item.price);
+	window.MVCURSOR(kPriceEnd - price.size(), line);
+	window.PRINTSTR(price);
+	if (!item.usableBy(c)) {
+		window.PRINTSTR(_messages.get(kMsgUseless));
+		return;
+	}
+	if (item.kind == kKindSpecial)
+		return;
+	window.PRINTSTR(" " + _messages.get(kMsgFirstKind + item.kind - (item.kind == kKindMisc ? 1 : 0)));
+	if (item.kind == kKindWeapon) {
+		window.PRINTCHR(' ');
+		window.PRINTSTR(_messages.get(kMsgFirstRange + item.range));
 	}
 }
 

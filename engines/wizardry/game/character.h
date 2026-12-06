@@ -128,6 +128,7 @@ struct Character {
 	uint16 honors = 0;         ///< marks of honour, a bit each (Honor)
 	int64 marks = 0;           ///< Wizardry V: monsters killed
 	int16 deaths = 0;          ///< Wizardry V: RIP, times died
+	int16 swimSkill = 0;       ///< Wizardry V: added to agility for the SWIM level
 	int16 itemCount = 0;
 	ItemSlot items[kMaxItems] = {};
 
@@ -157,6 +158,9 @@ struct Character {
 	bool knowsSpell(uint spell) const;
 	void learnSpell(uint spell);
 	void forgetSpell(uint spell);
+	/** Wizardry V's spells, in recordWizardry5: 1 to 31 mage, 32 to 63 priest */
+	bool knowsSpellWizardry5(uint spell) const;
+	void learnSpellWizardry5(uint spell);
 };
 
 } // End of namespace Wizardry

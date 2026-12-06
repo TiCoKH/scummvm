@@ -52,16 +52,21 @@ private:
 	const ScenarioFile &_scenario;
 	const MessageFile &_messages;
 	Dice &_dice;
+	bool _wizardry5;
 
 	int rollHitDie(const Character &c);
 	void learnSpells(Character &c, Common::Array<Common::String> &lines);
 	bool learnSpellLevel(Character &c, uint first, uint last, int attribute);
 	bool changeAttributes(Character &c, Common::Array<Common::String> &lines);
+	/** Wizardry V (CASTLE 70): a fall needs more luck, a rise is rarer */
+	bool changeAttributesWizardry5(Character &c, Common::Array<Common::String> &lines);
+	void setSlots(Character &c) const;
 	void gainLevel(Character &c, Common::Array<Common::String> &lines);
 
 public:
-	Inn(const ScenarioFile &scenario, const MessageFile &messages, Dice &dice) :
-		_scenario(scenario), _messages(messages), _dice(dice) {}
+	/** @param wizardry5  Wizardry V's rules (CASTLE 55-74) */
+	Inn(const ScenarioFile &scenario, const MessageFile &messages, Dice &dice, bool wizardry5 = false) :
+		_scenario(scenario), _messages(messages), _dice(dice), _wizardry5(wizardry5) {}
 
 	/**
 	 * True if another week in the room would be paid for and would help
@@ -100,6 +105,8 @@ public:
 	 * as many as are known, or more by class and level; nine at most
 	 */
 	static void setSpellSlots(Character &c);
+	/** Wizardry V (CASTLE 58): the same, with its own spell levels */
+	static void setSpellSlotsWizardry5(Character &c);
 };
 
 /**

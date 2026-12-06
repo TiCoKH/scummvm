@@ -34,6 +34,7 @@ namespace Town {
 class TempleView : public TownView {
 private:
 	enum State {
+		kMenu,       ///< Wizardry V: H)ELP SOMEONE  N)EXT PAGE  L)EAVE
 		kChoose,     ///< which patient
 		kDonation,   ///< who pays
 		kRitual,     ///< murmur, chant, pray, invoke, a pause after each
@@ -49,6 +50,7 @@ private:
 	bool _afterRitual = false;
 
 	void say(uint message, const Common::String &name);
+	int64 donation() const;
 
 protected:
 	void drawTown(TownScreens &screens) override;

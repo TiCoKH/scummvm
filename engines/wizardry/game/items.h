@@ -66,6 +66,7 @@ struct Item {
 	bool knownWhenFound = false;   ///< identified as soon as it is found
 	bool onePerParty = false;      ///< a treasure gives none to a party that has one
 	int16 range = 0;               ///< of a weapon: 0 close, 1 short, 2 medium, 3 long
+	int16 identifyLevel = 0;       ///< a bishop below twice this may touch it
 	uint8 resistChance[2] = { 0, 0 };   ///< added to the wearer's (character word 67)
 
 	bool usableBy(const Character &c) const {

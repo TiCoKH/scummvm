@@ -77,9 +77,11 @@ enum {
 	kOfs5ItemCount = 58,
 	kOfs5Items = 60,         // eight times two words: item, flags
 	kOfs5Experience = 92,
+	kOfs5MaxLevel = 98,
 	kOfs5Level = 100,
 	kOfs5Hp = 102,
 	kOfs5HpMax = 104,
+	kOfs5SpellsKnown = 106,  // a bit for each spell, from bit 1
 	kOfs5MageSlots = 114,    // bytes, then the priest's at 122
 	kOfs5HitBonus = 130,
 	kOfs5ArmorClass = 132,
@@ -93,7 +95,9 @@ enum {
 	kOfs5DoubleDamageVs = 160,
 	kOfs5Marks = 162,
 	kOfs5Deaths = 168,
-	kOfs5LostPlace = 170    // a place: y, x, block, level in bits 10-13
+	kOfs5LostPlace = 170,   // a place: y, x, block, level in bits 10-13
+	kOfs5Honors = 172,
+	kOfs5SwimSkill = 192
 };
 
 // Bits of the second word of a Wizardry V item
@@ -167,6 +171,14 @@ void Character::forgetSpell(uint spell) {
 	record[kOfsSpellsKnown + spell / 8] &= ~(1 << (spell % 8));
 }
 
+bool Character::knowsSpellWizardry5(uint spell) const {
+	return (recordWizardry5[kOfs5SpellsKnown + spell / 8] >> (spell % 8)) & 1;
+}
+
+void Character::learnSpellWizardry5(uint spell) {
+	recordWizardry5[kOfs5SpellsKnown + spell / 8] |= 1 << (spell % 8);
+}
+
 void Character::load(const byte *src, int16 itemBase) {
 	memcpy(record, src, kRecordSize);
 
@@ -237,6 +249,7 @@ void Character::loadWizardry5(const byte *src) {
 		savingThrows[i] = (READ_LE_UINT16(src + kOfs5SavingThrows + (i / 3) * 2) >> ((i % 3) * 5)) & 0x1f;
 	gold = readLong(src + kOfs5Gold);
 	experience = readLong(src + kOfs5Experience);
+	maxLevel = READ_LE_INT16(src + kOfs5MaxLevel);
 	level = READ_LE_INT16(src + kOfs5Level);
 	hp = READ_LE_INT16(src + kOfs5Hp);
 	hpMax = READ_LE_INT16(src + kOfs5HpMax);
@@ -258,6 +271,8 @@ void Character::loadWizardry5(const byte *src) {
 	doubleDamageVs = READ_LE_UINT16(src + kOfs5DoubleDamageVs);
 	marks = readLong(src + kOfs5Marks);
 	deaths = READ_LE_INT16(src + kOfs5Deaths);
+	honors = READ_LE_UINT16(src + kOfs5Honors);
+	swimSkill = READ_LE_INT16(src + kOfs5SwimSkill);
 	lostPosition = READ_LE_UINT16(src + kOfs5LostPlace) & 0x3ff;
 	lostLevel = (READ_LE_UINT16(src + kOfs5LostPlace) >> 10) & 0xf;
 
@@ -355,6 +370,7 @@ void Character::saveWizardry5(byte *dst) {
 	}
 	writeLong(r + kOfs5Gold, gold);
 	writeLong(r + kOfs5Experience, experience);
+	WRITE_LE_INT16(r + kOfs5MaxLevel, maxLevel);
 	WRITE_LE_INT16(r + kOfs5Level, level);
 	WRITE_LE_INT16(r + kOfs5Hp, hp);
 	WRITE_LE_INT16(r + kOfs5HpMax, hpMax);
@@ -366,6 +382,8 @@ void Character::saveWizardry5(byte *dst) {
 	WRITE_LE_INT16(r + kOfs5Poison, poison);
 	writeLong(r + kOfs5Marks, marks);
 	WRITE_LE_INT16(r + kOfs5Deaths, deaths);
+	WRITE_LE_UINT16(r + kOfs5Honors, honors);
+	WRITE_LE_INT16(r + kOfs5SwimSkill, swimSkill);
 	WRITE_LE_UINT16(r + kOfs5LostPlace, (READ_LE_UINT16(r + kOfs5LostPlace) & 0xc000) |
 		((lostLevel & 0xf) << 10) | (lostPosition & 0x3ff));
 

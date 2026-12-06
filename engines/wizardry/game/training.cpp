@@ -229,4 +229,96 @@ void Training::finish(Character &c, int classType, const int16 *attributes, Dice
 		c.attributes[a] = attributes[a];
 }
 
+void Training::newCharacterWizardry5(Character &c) {
+	c = Character();
+	c.age = 686;
+	c.status = kStatusOk;
+	c.classType = kClassNone;
+	c.race = kRaceNone;
+	c.alignment = kAlignNone;
+	c.level = c.maxLevel = 1;
+	c.armorClass = 10;
+}
+
+int Training::rollBonusWizardry5(Dice &dice) {
+	int bonus = 7 + dice.roll(4);
+	if (dice.roll(20) == 10)
+		bonus += 10;
+	if (dice.roll(20) == 10)
+		bonus += 10;
+	return bonus;
+}
+
+void Training::setClassWizardry5(Character &c, int classType, Dice &dice) {
+	const int16 *base = raceBase(c.race);
+	for (int a = 0; a < kAttributeCount; ++a)
+		c.attributes[a] = base[a];
+
+	c.classType = classType;
+	c.level = c.maxLevel = 1;
+	c.experience = 0;
+	c.marks = 0;
+	c.deaths = 0;
+	c.age += 52 * dice.roll(3) + 252;
+
+	for (int i = 0; i < 7; ++i)
+		c.mageSlots[i] = c.priestSlots[i] = 0;
+	if (classType == kClassMage || classType == kClassBishop) {
+		c.learnSpellWizardry5(1);
+		c.learnSpellWizardry5(2);
+		c.mageSlots[0] = 2;
+	} else if (classType == kClassPriest) {
+		c.learnSpellWizardry5(32);
+		c.learnSpellWizardry5(33);
+		c.priestSlots[0] = 2;
+	}
+
+	for (int i = 0; i < c.itemCount; ++i) {
+		if (!c.items[i].cursed)
+			c.items[i].equipped = false;
+	}
+}
+
+void Training::finishWizardry5(Character &c, int classType, const int16 *attributes, Dice &dice) {
+	setClassWizardry5(c, classType, dice);
+
+	switch (classType) {
+	case kClassFighter:
+	case kClassLord:
+		c.hpMax = 7 + dice.roll(4);
+		break;
+	case kClassMage:
+		c.hpMax = 4;
+		break;
+	case kClassPriest:
+		c.hpMax = 5 + dice.roll(4);
+		break;
+	case kClassThief:
+	case kClassBishop:
+		c.hpMax = 5 + dice.roll(3);
+		break;
+	case kClassSamurai:
+		c.hpMax = 6 + dice.roll(6) + dice.roll(6);
+		break;
+	default:
+		c.hpMax = 8;
+		break;
+	}
+	c.hp = c.hpMax;
+
+	// A weapon and an armour, known; a ninja gets nothing
+	static const int16 ITEMS[kClassCount][2] = {
+		{ 7, 16 }, { 4, 15 }, { 5, 15 }, { 6, 16 },
+		{ 5, 15 }, { 7, 16 }, { 7, 16 }, { 0, 0 }
+	};
+	if (classType >= 0 && classType < kClassNinja) {
+		c.itemCount = 0;
+		c.addItem(ITEMS[classType][0], true);
+		c.addItem(ITEMS[classType][1], true);
+	}
+
+	for (int a = 0; a < kAttributeCount; ++a)
+		c.attributes[a] = attributes[a];
+}
+
 } // End of namespace Wizardry

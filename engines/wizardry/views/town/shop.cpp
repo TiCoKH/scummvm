@@ -70,6 +70,7 @@ ShopView::ShopView() : TownView("Town.Shop"), _shop(_G(items)) {
 }
 
 bool ShopView::msgFocus(const FocusMessage &msg) {
+	_shop.setWizardry5(g_engine->getGameType() == kWizardry5);
 	_state = kWho;
 	return TownView::msgFocus(msg);
 }
