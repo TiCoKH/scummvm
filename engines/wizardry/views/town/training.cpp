@@ -543,6 +543,8 @@ void TrainingView::choose(int result, uint16 ascii) {
 			typeInto(ascii, false);
 			break;
 		}
+		if (isWizardry5())
+			Training::cleanNameWizardry5(_input);
 		// No name: no character
 		if (_input.empty()) {
 			goHome();

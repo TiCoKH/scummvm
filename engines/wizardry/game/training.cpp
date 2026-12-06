@@ -321,4 +321,11 @@ void Training::finishWizardry5(Character &c, int classType, const int16 *attribu
 		c.attributes[a] = attributes[a];
 }
 
+void Training::cleanNameWizardry5(Common::String &name) {
+	for (uint i = 0; i < name.size(); ++i) {
+		if (strchr("#$%&?^", name[i]))
+			name.setChar('*', i);
+	}
+}
+
 } // End of namespace Wizardry

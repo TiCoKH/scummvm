@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/views/town/utilities.h"
+#include "wizardry/game/training.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/wizardry.h"
 
@@ -29,6 +30,8 @@ namespace Town {
 enum {
 	kMsgNameUsed = 1205,
 	kMsgNameChanged = 1206,
+	kMsgNameUsed5 = 10,         // Wizardry V (GAMEUTIL 30)
+	kMsgNameChanged5 = 11,
 	kMsgNotMoved = 1214,        // '^' stands for the name
 	kMsgSameName = 1215,
 	kMsgNoRoom = 1216,
@@ -163,7 +166,14 @@ void Utilities::choose(int result, uint16 ascii) {
 			// Nothing typed: the name stays
 			_state = kMenu;
 		} else {
-			_said = _G(messages).get(party.rename(_renamed, _typed) ? kMsgNameChanged : kMsgNameUsed);
+			const bool wizardry5 = g_engine->getGameType() == kWizardry5;
+			if (wizardry5)
+				Training::cleanNameWizardry5(_typed);
+			const bool renamed = party.rename(_renamed, _typed);
+			if (wizardry5)
+				_said = _G(messages).get(renamed ? kMsgNameChanged5 : kMsgNameUsed5);
+			else
+				_said = _G(messages).get(renamed ? kMsgNameChanged : kMsgNameUsed);
 			_state = kRenameSaid;
 			delayFrames(kPauseFrames);
 		}
@@ -178,6 +188,11 @@ void Utilities::choose(int result, uint16 ascii) {
 		chooseMove(ascii);
 		return;
 	}
+
+	// Wizardry V's M)OVE reads another scenario's disk (GAMEUTIL 2) and
+	// R)ESTART needs the maze: neither is done yet
+	if (g_engine->getGameType() == kWizardry5 && (result == kMoveCharacters || result == kRestartParty))
+		return;
 
 	switch (result) {
 	case kChangeName:

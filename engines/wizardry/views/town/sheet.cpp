@@ -507,9 +507,6 @@ void SheetView::choose(int result, uint16 ascii) {
 			SpellBooks::open(_rosterIndex, false);
 			return;
 		case kEquip:
-			// Wizardry V's equipping (UTILITIE 31) is not done yet
-			if (g_engine->getGameType() == kWizardry5)
-				return;
 			if (c.itemCount > 0)
 				EquipView::open(_rosterIndex);
 			return;
@@ -697,7 +694,7 @@ void SheetView::choose(int result, uint16 ascii) {
 			say(kMsgNoClue, kMenu);
 			return;
 		case Equip::kTouched:
-			// The original then equips a cursed item (UTILITIE 31), not done yet
+			_equipAfter = cursed;
 			say(kMsgTouched, kMenu);
 			return;
 		}

@@ -146,6 +146,133 @@ void Equip::recalc(Character &c, const ItemList &items) {
 	end(c, any);
 }
 
+// Wizardry V: the bishop's piety save is lowered by 3, not 2
+static const int16 CLASS_SAVES_5[kClassCount][5] = {
+	{ 3, 0, 0, 0, 0 },    // fighter
+	{ 0, 0, 0, 0, 3 },    // mage
+	{ 0, 3, 0, 0, 0 },    // priest
+	{ 0, 0, 0, 3, 0 },    // thief
+	{ 0, 2, 2, 0, 3 },    // bishop
+	{ 2, 0, 0, 0, 2 },    // samurai
+	{ 2, 2, 0, 0, 0 },    // lord
+	{ 3, 2, 4, 3, 2 }     // ninja
+};
+
+void Equip::beginWizardry5(Character &c, const ItemList &items, bool unequip) {
+	const int classType = CLIP<int>(c.classType, 0, kClassCount - 1);
+	const int race = (c.race >= kRaceHuman && c.race <= kRaceHobbit) ? c.race : 0;
+
+	const int base = CLIP(20 - c.level / 5 - c.attributes[kLuck] / 6, 1, 16);
+	for (int i = 0; i < 5; ++i) {
+		int save = MAX(base - CLASS_SAVES_5[classType][i], 1);
+		c.savingThrows[i] = MAX(save - RACE_SAVES[race][i], 1);
+	}
+
+	c.bodyArmor = 0;
+	for (int i = 0; i < c.itemCount; ++i) {
+		c.items[i].armor = false;
+		if (unequip)
+			c.items[i].equipped = false;
+	}
+
+	if (classType == kClassFighter || classType >= kClassSamurai)
+		c.hitBonus = c.level / 2 + 1 + (classType >= kClassSamurai ? 1 : 0);
+	else if (classType == kClassPriest || classType == kClassThief)
+		c.hitBonus = c.level / 3 + (classType == kClassPriest ? 1 : 0);
+	else
+		c.hitBonus = c.level / 4;
+
+	const Dice3 hands = { 2, 2, 0 };
+	c.damage = hands;
+
+	const int strength = c.attributes[kStrength];
+	if (strength > 15) {
+		c.hitBonus += strength - 15;
+		c.damage.bonus = strength - 15;
+	} else if (strength < 6) {
+		c.hitBonus = MAX(c.hitBonus + strength - 6, 0);
+	}
+
+	c.healPoints = 0;
+	c.criticalHits = (classType == kClassNinja);
+	c.resistChance[0] = c.resistChance[1] = 0;
+	c.armorClass = 10;
+	c.weaponRange = 0;
+
+	if (classType == kClassFighter || classType >= kClassSamurai)
+		c.swingCount = MIN(1 + c.level / 5 + (classType == kClassNinja ? 1 : 0), 10);
+	else if (classType == kClassThief)
+		c.swingCount = MIN(1 + c.level / 8, 4);
+	else
+		c.swingCount = MIN(1 + c.level / 12, 2 + (classType == kClassPriest ? 1 : 0));
+
+	// UTILITIE 29
+	c.protectVs &= ~0x3fff;
+	c.resist &= ~0x7f;
+	c.doubleDamageVs &= ~0x3fff;
+	c.clearExtraProtectionWizardry5();
+
+	// UTILITIE 23: what is carried, if it is not against its owner
+	for (int i = 0; i < c.itemCount; ++i) {
+		const int id = c.items[i].id;
+		if (id < 0 || id >= (int)items.size())
+			continue;
+
+		const Item &item = items[id];
+		if (item.cursed || (item.alignment != 0 && item.alignment != c.alignment))
+			continue;
+		c.healPoints = MAX(c.healPoints, item.healPoints);
+		c.protectVs |= item.protectVs & 0x3fff;
+		c.resist |= item.resist & 0x7f;
+	}
+}
+
+void Equip::applyItemWizardry5(Character &c, uint slot, const ItemList &items) {
+	ItemSlot &s = c.items[slot];
+	const Item &item = items[s.id];
+	s.cursed = item.cursed;
+	s.armor = (item.kind == 1);
+	if (s.armor)
+		c.bodyArmor = MAX<int16>(item.armorMod, 0);
+
+	if (item.healPoints < 0)
+		c.healPoints += item.healPoints;
+	c.protectVs |= item.protectVs & 0x3fff;
+	c.resist |= item.resist & 0x7f;
+
+	if (item.alignment == 0 || item.alignment == c.alignment) {
+		c.swingCount = MAX(c.swingCount, item.swings);
+		c.armorClass -= item.armorMod;
+		c.hitBonus += item.hitMod;
+		for (int i = 0; i < 2; ++i)
+			c.resistChance[i] = MIN(c.resistChance[i] + item.resistChance[i], 100);
+
+		if (item.kind == 0) {
+			const int16 bonus = c.damage.bonus;
+			c.damage = item.damage;
+			c.damage.bonus += bonus;
+			c.criticalHits |= item.criticalHits;
+			c.doubleDamageVs = item.doubleDamageVs;
+			c.weaponRange = item.range;
+		}
+	} else {
+		--c.hitBonus;
+		++c.armorClass;
+		c.criticalHits = false;
+		s.cursed = true;
+	}
+}
+
+void Equip::endWizardry5(Character &c, bool anyApplied) {
+	if (c.classType != kClassNinja || anyApplied)
+		return;
+
+	c.armorClass = 10 - c.level / 2 - 2;
+	if (c.level > 8)
+		c.weaponRange = 1;
+	c.damage.sides = MIN(4 + (c.level / 8) * 2, 10);
+}
+
 Common::Array<uint> Equip::candidates(const Character &c, int kind, const ItemList &items) {
 	Common::Array<uint> result;
 
@@ -354,6 +481,172 @@ Equip::PowerText Equip::applyPower(Party &party, uint member, int power, Dice &d
 	}
 
 	return kPowerSilent;
+}
+
+void Equip::invokePowerWizardry5(Party &party, uint member, uint slot, const ItemList &items, Dice &dice) {
+	Character &c = party.member(member);
+	const Item &item = items[c.items[slot].id];
+
+	if ((int)dice.roll(100) < item.changeChance)
+		c.items[slot].id = item.changeTo;
+
+	applyPowerWizardry5(party, member, item.specialPower, item.spellPower, dice);
+}
+
+namespace {
+
+/** UTILITIE 19: an attribute changes only within 3 and 18 */
+void changeAttribute(Character &c, int attribute, int delta) {
+	const int value = c.attributes[attribute] + delta;
+	if (value > 2 && value < 19)
+		c.attributes[attribute] = value;
+}
+
+/** UTILITIE 21 */
+void kill(Character &c, int status) {
+	if (c.status < kStatusDead)
+		++c.deaths;
+	c.status = status;
+	c.hp = 0;
+	c.poison = 0;
+}
+
+/** UTILITIE 20 */
+void setAllSlots(Character &c, int16 count) {
+	for (int i = 0; i < 7; ++i)
+		c.mageSlots[i] = c.priestSlots[i] = count;
+}
+
+void heal(Character &c) {
+	c.status = kStatusOk;
+	c.hp = c.hpMax;
+	c.poison = 0;
+}
+
+void youngerByAYear(Character &c) {
+	if (c.age > 988)
+		c.age -= 52;
+}
+
+void raiseHpMax(Character &c, Dice &dice) {
+	c.hpMax += dice.roll(4) + 1;
+}
+
+void lowerHpMax(Character &c, Dice &dice) {
+	c.hpMax = MAX<int>(c.hpMax - (int)dice.roll(4) - 1, 0);
+}
+
+} // End of anonymous namespace
+
+void Equip::applyPowerWizardry5(Party &party, uint member, int power, int spell, Dice &dice) {
+	Character &c = party.member(member);
+
+	if (power >= 1 && power <= 6) {
+		changeAttribute(c, power - 1, 1);
+		return;
+	}
+	if (power >= 7 && power <= 12) {
+		changeAttribute(c, power - 7, -1);
+		return;
+	}
+
+	switch (power) {
+	case 13:
+		youngerByAYear(c);
+		break;
+	case 14:
+		c.age += 52;
+		break;
+	case 15:
+		heal(c);
+		break;
+	case 16:
+		for (uint i = 0; i < party.size(); ++i)
+			heal(party.member(i));
+		break;
+	case 17:
+		raiseHpMax(c, dice);
+		break;
+	case 18:
+		lowerHpMax(c, dice);
+		youngerByAYear(c);
+		break;
+	case 19:
+		setAllSlots(c, 9);
+		break;
+	case 20:
+		setAllSlots(c, 0);
+		break;
+	case 21:
+		if (spell > 0)
+			c.learnSpellWizardry5(spell);
+		break;
+	case 22:
+		if (spell > 0)
+			c.forgetSpellWizardry5(spell);
+		break;
+	case 23:
+		changeAttribute(c, kPiety, 1);
+		kill(c, kStatusAshes);
+		break;
+	case 24:
+		kill(c, kStatusDead);
+		break;
+	case 25:
+		c.status = MAX<int16>(c.status, kStatusParalysed);
+		break;
+	case 26:
+		c.status = MAX<int16>(c.status, kStatusStoned);
+		break;
+	case 27:
+		if (c.swingCount < 9)
+			++c.swingCount;
+		c.damage.bonus = c.level * 2;
+		c.hitBonus += 2;
+		c.criticalHits = true;
+		changeAttribute(c, kVitality, -1);
+		c.age += 52;
+		break;
+	case 28:
+		lowerHpMax(c, dice);
+		changeAttribute(c, kVitality, 1);
+		break;
+	case 29:
+		raiseHpMax(c, dice);
+		kill(c, kStatusAshes);
+		break;
+	case 30:
+		if (c.status < kStatusDead)
+			heal(c);
+		break;
+	case 31:
+		raiseHpMax(c, dice);
+		changeAttribute(c, kVitality, -1);
+		break;
+	case 32:
+		changeAttribute(c, kStrength, 1);
+		changeAttribute(c, kAgility, 1);
+		changeAttribute(c, kLuck, 1);
+		break;
+	case 33:
+		if (c.status < kStatusDead)
+			c.hp = c.hpMax;
+		break;
+	case 34:
+		changeAttribute(c, kStrength, -1);
+		changeAttribute(c, kAgility, 1);
+		break;
+	case 35:
+		changeAttribute(c, kStrength, 1);
+		changeAttribute(c, kLuck, -1);
+		break;
+	case 36:
+		changeAttribute(c, kPiety, -1);
+		youngerByAYear(c);
+		break;
+	default:
+		break;
+	}
 }
 
 } // End of namespace Wizardry

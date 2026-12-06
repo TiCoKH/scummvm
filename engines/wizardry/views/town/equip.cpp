@@ -31,6 +31,7 @@ namespace Town {
 enum {
 	kMsgYes = 254,
 	kMsgNo = 255,
+	kMsgWizardry5 = 2000,
 	kMsgBalance = 1810,   // four lines each
 	kMsgPerish = 1820,
 	kMsgExtremes = 1830,
@@ -59,13 +60,28 @@ void EquipView::open(uint rosterIndex) {
 
 	if (isWerdna())
 		Werdna::resetItemPowers(_G(werdnaGame));
-	Equip::begin(view->character(), _G(items), true);
+	if (isWizardry5())
+		Equip::beginWizardry5(view->character(), _G(items), true);
+	else
+		Equip::begin(view->character(), _G(items), true);
 	view->addView();
 	view->nextKind();
 }
 
 bool EquipView::isWerdna() {
 	return g_engine->getGameType() == kWizardry4;
+}
+
+bool EquipView::isWizardry5() {
+	return g_engine->getGameType() == kWizardry5;
+}
+
+void EquipView::applyItem(uint slot) {
+	if (isWizardry5())
+		Equip::applyItemWizardry5(character(), slot, _G(items));
+	else
+		Equip::applyItem(character(), slot, _G(items));
+	_anyApplied = true;
 }
 
 Character &EquipView::character() {
@@ -153,8 +169,7 @@ void EquipView::timeout() {
 	for (int i = _slots.size() - 1; i >= 0; --i) {
 		if (c.items[_slots[i]].cursed) {
 			c.items[_slots[i]].equipped = true;
-			Equip::applyItem(c, _slots[i], _G(items));
-			_anyApplied = true;
+			applyItem(_slots[i]);
 			break;
 		}
 	}
@@ -204,7 +219,10 @@ void EquipView::showPowerText(int text) {
 }
 
 void EquipView::finish() {
-	Equip::end(character(), _anyApplied);
+	if (isWizardry5())
+		Equip::endWizardry5(character(), _anyApplied);
+	else
+		Equip::end(character(), _anyApplied);
 	close();
 }
 
@@ -223,16 +241,19 @@ void EquipView::choose(int result, uint16 ascii) {
 			return;
 
 		c.items[_slots[ascii - '1']].equipped = true;
-		Equip::applyItem(c, _slots[ascii - '1'], _G(items));
-		_anyApplied = true;
+		applyItem(_slots[ascii - '1']);
 		afterChoice();
 		return;
 
-	case kPower:
-		if (ascii == (byte)messages.get(kMsgYes)[0]) {
+	case kPower: {
+		// Wizardry V's messages are 2000 further on
+		const uint base = isWizardry5() ? kMsgWizardry5 : 0;
+		if (ascii == (byte)messages.get(base + kMsgYes)[0]) {
 			EngineDice dice;
 			const int member = _G(party).memberIndexOf(_rosterIndex);
-			if (member >= 0 && isWerdna()) {
+			if (member >= 0 && isWizardry5()) {
+				Equip::invokePowerWizardry5(_G(party), member, _powerSlot, _G(items), dice);
+			} else if (member >= 0 && isWerdna()) {
 				const int text = Werdna::invokeItem(_G(party), member, _powerSlot, _G(items),
 					_G(mazeState), _G(werdnaGame), dice);
 				// Power 37 sets the T)IME delay, global 30
@@ -248,11 +269,12 @@ void EquipView::choose(int result, uint16 ascii) {
 					return;
 				}
 			}
-		} else if (ascii != (byte)messages.get(kMsgNo)[0]) {
+		} else if (ascii != (byte)messages.get(base + kMsgNo)[0]) {
 			return;
 		}
 		nextPower();
 		return;
+	}
 
 	case kPowerText:
 		if (ascii == kKeyReturn)

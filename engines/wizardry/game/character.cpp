@@ -85,26 +85,32 @@ enum {
 	kOfs5MageSlots = 114,    // bytes, then the priest's at 122
 	kOfs5HitBonus = 130,
 	kOfs5ArmorClass = 132,
+	kOfs5ResistChance = 134, // two bytes
 	kOfs5HealPoints = 136,
 	kOfs5Poison = 138,
 	kOfs5CriticalHits = 140,
 	kOfs5SwingCount = 142,
 	kOfs5Damage = 144,
+	kOfs5WeaponRange = 150,
 	kOfs5ProtectVs = 152,
+	kOfs5ProtectVs2 = 154,
 	kOfs5Resist = 156,
+	kOfs5Resist2 = 158,
 	kOfs5DoubleDamageVs = 160,
 	kOfs5Marks = 162,
 	kOfs5Deaths = 168,
 	kOfs5LostPlace = 170,   // a place: y, x, block, level in bits 10-13
 	kOfs5Honors = 172,
-	kOfs5SwimSkill = 192
+	kOfs5SwimSkill = 192,
+	kOfs5BodyArmor = 204
 };
 
 // Bits of the second word of a Wizardry V item
 enum {
 	kItem5Equipped = 1,
 	kItem5Identified = 2,
-	kItem5Cursed = 4
+	kItem5Cursed = 4,
+	kItem5Armor = 8
 };
 
 const char *const kHonorMarks = ">!$#&*<?BCPKODG@";
@@ -177,6 +183,15 @@ bool Character::knowsSpellWizardry5(uint spell) const {
 
 void Character::learnSpellWizardry5(uint spell) {
 	recordWizardry5[kOfs5SpellsKnown + spell / 8] |= 1 << (spell % 8);
+}
+
+void Character::forgetSpellWizardry5(uint spell) {
+	recordWizardry5[kOfs5SpellsKnown + spell / 8] &= ~(1 << (spell % 8));
+}
+
+void Character::clearExtraProtectionWizardry5() {
+	WRITE_LE_UINT16(recordWizardry5 + kOfs5ProtectVs2, READ_LE_UINT16(recordWizardry5 + kOfs5ProtectVs2) & ~0x3fff);
+	WRITE_LE_UINT16(recordWizardry5 + kOfs5Resist2, READ_LE_UINT16(recordWizardry5 + kOfs5Resist2) & ~0x7f);
 }
 
 void Character::load(const byte *src, int16 itemBase) {
@@ -273,6 +288,10 @@ void Character::loadWizardry5(const byte *src) {
 	deaths = READ_LE_INT16(src + kOfs5Deaths);
 	honors = READ_LE_UINT16(src + kOfs5Honors);
 	swimSkill = READ_LE_INT16(src + kOfs5SwimSkill);
+	resistChance[0] = src[kOfs5ResistChance];
+	resistChance[1] = src[kOfs5ResistChance + 1];
+	weaponRange = READ_LE_INT16(src + kOfs5WeaponRange);
+	bodyArmor = READ_LE_INT16(src + kOfs5BodyArmor);
 	lostPosition = READ_LE_UINT16(src + kOfs5LostPlace) & 0x3ff;
 	lostLevel = (READ_LE_UINT16(src + kOfs5LostPlace) >> 10) & 0xf;
 
@@ -284,6 +303,7 @@ void Character::loadWizardry5(const byte *src) {
 		items[i].equipped = (flags & kItem5Equipped) != 0;
 		items[i].identified = (flags & kItem5Identified) != 0;
 		items[i].cursed = (flags & kItem5Cursed) != 0;
+		items[i].armor = (flags & kItem5Armor) != 0;
 	}
 }
 
@@ -378,8 +398,28 @@ void Character::saveWizardry5(byte *dst) {
 		r[kOfs5MageSlots + i] = (byte)mageSlots[i];
 		r[kOfs5MageSlots + 8 + i] = (byte)priestSlots[i];
 	}
+	for (uint w = 0; w < 2; ++w) {
+		uint word = READ_LE_UINT16(r + kOfs5SavingThrows + w * 2) & (w ? 0xfc00 : 0x8000);
+		for (uint i = 0; i < 3 && w * 3 + i < 5; ++i)
+			word |= (savingThrows[w * 3 + i] & 0x1f) << (i * 5);
+		WRITE_LE_UINT16(r + kOfs5SavingThrows + w * 2, word);
+	}
+	WRITE_LE_INT16(r + kOfs5HitBonus, hitBonus);
 	WRITE_LE_INT16(r + kOfs5ArmorClass, armorClass);
+	r[kOfs5ResistChance] = resistChance[0];
+	r[kOfs5ResistChance + 1] = resistChance[1];
+	WRITE_LE_INT16(r + kOfs5HealPoints, healPoints);
 	WRITE_LE_INT16(r + kOfs5Poison, poison);
+	WRITE_LE_UINT16(r + kOfs5CriticalHits, (READ_LE_UINT16(r + kOfs5CriticalHits) & ~1) | (criticalHits ? 1 : 0));
+	WRITE_LE_INT16(r + kOfs5SwingCount, swingCount);
+	WRITE_LE_INT16(r + kOfs5Damage, damage.count);
+	WRITE_LE_INT16(r + kOfs5Damage + 2, damage.sides);
+	WRITE_LE_INT16(r + kOfs5Damage + 4, damage.bonus);
+	WRITE_LE_INT16(r + kOfs5WeaponRange, weaponRange);
+	WRITE_LE_UINT16(r + kOfs5ProtectVs, protectVs);
+	WRITE_LE_UINT16(r + kOfs5Resist, resist);
+	WRITE_LE_UINT16(r + kOfs5DoubleDamageVs, doubleDamageVs);
+	WRITE_LE_INT16(r + kOfs5BodyArmor, bodyArmor);
 	writeLong(r + kOfs5Marks, marks);
 	WRITE_LE_INT16(r + kOfs5Deaths, deaths);
 	WRITE_LE_UINT16(r + kOfs5Honors, honors);
@@ -390,14 +430,16 @@ void Character::saveWizardry5(byte *dst) {
 	WRITE_LE_INT16(r + kOfs5ItemCount, itemCount);
 	for (uint i = 0; i < kMaxItems; ++i) {
 		byte *p = r + kOfs5Items + i * 4;
-		// The bits above the three known ones are kept
-		uint flags = READ_LE_UINT16(p + 2) & ~(kItem5Equipped | kItem5Identified | kItem5Cursed);
+		// The bits above the four known ones are kept
+		uint flags = READ_LE_UINT16(p + 2) & ~(kItem5Equipped | kItem5Identified | kItem5Cursed | kItem5Armor);
 		if (items[i].equipped)
 			flags |= kItem5Equipped;
 		if (items[i].identified)
 			flags |= kItem5Identified;
 		if (items[i].cursed)
 			flags |= kItem5Cursed;
+		if (items[i].armor)
+			flags |= kItem5Armor;
 		WRITE_LE_INT16(p, items[i].id);
 		WRITE_LE_UINT16(p + 2, flags);
 	}

@@ -51,6 +51,9 @@ private:
 	Character &character();
 	/** Wizardry IV asks about Werdna's items its own way (UTILITIE 10-12) */
 	static bool isWerdna();
+	static bool isWizardry5();
+	/** Equip::applyItem() or V's */
+	void applyItem(uint slot);
 
 	/** Goes on to the next kind with something to choose, then to the powers */
 	void nextKind();

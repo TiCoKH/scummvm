@@ -65,6 +65,9 @@ private:
 	/** A window's top row, a row higher on 24 lines */
 	int row24(int row) const { return _linesOf24 ? row - 1 : row; }
 
+	/** Wizardry V's equipping messages are 2000 further on */
+	uint equipMessageBase() const { return _wizardry5 ? 2000 : 0; }
+
 public:
 	TownScreens(TileScreen &screen, const MessageFile &messages, const Party &party, const ItemList &items) :
 		_screen(screen), _messages(messages), _party(party), _items(items) {}
