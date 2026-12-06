@@ -90,6 +90,8 @@ public:
 	static void setClassWizardry5(Character &c, int classType, Dice &dice);
 	/** Wizardry V (CASTLE 32): the hit points and two items of the class */
 	static void finishWizardry5(Character &c, int classType, const int16 *attributes, Dice &dice);
+	/** Wizardry V (CASTLE 36, GAMEUTIL 30): # $ % & ? ^ in a name become * */
+	static void cleanNameWizardry5(Common::String &name);
 
 	enum {
 		kLegateGood = 1 << 0,

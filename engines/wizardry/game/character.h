@@ -76,6 +76,7 @@ struct ItemSlot {
 	bool cursed;
 	bool identified;
 	int16 id;   ///< number of the item record
+	bool armor; ///< Wizardry V: the body armour worn
 };
 
 /**
@@ -129,6 +130,9 @@ struct Character {
 	int64 marks = 0;           ///< Wizardry V: monsters killed
 	int16 deaths = 0;          ///< Wizardry V: RIP, times died
 	int16 swimSkill = 0;       ///< Wizardry V: added to agility for the SWIM level
+	uint8 resistChance[2] = { 0, 0 };   ///< Wizardry V: from the items worn
+	int16 weaponRange = 0;     ///< Wizardry V: 0 close, 1 short, 2 medium, 3 long
+	int16 bodyArmor = 0;       ///< Wizardry V: the armour class the body armour gives
 	int16 itemCount = 0;
 	ItemSlot items[kMaxItems] = {};
 
@@ -161,6 +165,9 @@ struct Character {
 	/** Wizardry V's spells, in recordWizardry5: 1 to 31 mage, 32 to 63 priest */
 	bool knowsSpellWizardry5(uint spell) const;
 	void learnSpellWizardry5(uint spell);
+	void forgetSpellWizardry5(uint spell);
+	/** Wizardry V: clears words 77 and 79, which equipping starts with */
+	void clearExtraProtectionWizardry5();
 };
 
 } // End of namespace Wizardry

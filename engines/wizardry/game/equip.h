@@ -70,6 +70,19 @@ public:
 	static void recalc(Character &c, const ItemList &items);
 
 	/**
+	 * Wizardry V (UTILITIE 15, 23, 29): as begin(), with V's figures.
+	 * Only items not cursed and of the owner's alignment count when
+	 * merely carried.
+	 */
+	static void beginWizardry5(Character &c, const ItemList &items, bool unequip);
+
+	/** Wizardry V (UTILITIE 24) */
+	static void applyItemWizardry5(Character &c, uint slot, const ItemList &items);
+
+	/** Wizardry V: a ninja with nothing on (end of UTILITIE 15) */
+	static void endWizardry5(Character &c, bool anyApplied);
+
+	/**
 	 * The places in the pack with items of a kind that the class can use
 	 */
 	static Common::Array<uint> candidates(const Character &c, int kind, const ItemList &items);
@@ -98,6 +111,18 @@ public:
 
 	/** What a power does, once the item is invoked */
 	static PowerText applyPower(Party &party, uint member, int power, Dice &dice);
+
+	/**
+	 * Wizardry V (UTILITIE 18): the item may break first, then its power
+	 * takes effect. It has nothing to say.
+	 */
+	static void invokePowerWizardry5(Party &party, uint member, uint slot, const ItemList &items, Dice &dice);
+
+	/**
+	 * Wizardry V's powers 1 to 36
+	 * @param spell  The item's spell, for powers 21 and 22
+	 */
+	static void applyPowerWizardry5(Party &party, uint member, int power, int spell, Dice &dice);
 
 	enum IdentifyResult {
 		kAlreadyKnown,   ///< nothing happens

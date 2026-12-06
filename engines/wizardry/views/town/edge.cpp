@@ -54,8 +54,8 @@ void Edge::choose(int result, uint16 ascii) {
 	if (_entering)
 		return;
 
-	// Wizardry V's maze and utilities are not done yet
-	if (g_engine->getGameType() == kWizardry5 && (result == kMaze || result == kUtilities))
+	// Wizardry V's maze is not done yet
+	if (g_engine->getGameType() == kWizardry5 && result == kMaze)
 		return;
 
 	switch (result) {

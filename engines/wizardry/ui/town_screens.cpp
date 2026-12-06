@@ -1171,10 +1171,12 @@ void TownScreens::drawRename(const Common::Array<uint> &listed, const Character 
 		kMsgOldName = 1202,
 		kMsgNewName = 1203
 	};
+	// Wizardry V (GAMEUTIL 30) has them from 5
+	const uint base = _wizardry5 ? 5 : kMsgTitle;
 
 	drawTrainingBackground();
 
-	const Common::String &title = _messages.get(kMsgTitle);
+	const Common::String &title = _messages.get(base);
 	TextWindow heading(_screen, TextWindow::centeredBounds(_screen.textWidth(title) - 1, 0, 3), true);
 	heading.clear();
 	heading.PRINTSTR(title);
@@ -1185,13 +1187,13 @@ void TownScreens::drawRename(const Common::Array<uint> &listed, const Character 
 		prompt.printCenteredLine("** " + said + " **");
 	} else if (!chosen) {
 		prompt.PRINTSTR(0, 1, "");
-		prompt.printCenteredLine(_messages.get(kMsgChoose));
+		prompt.printCenteredLine(_messages.get(base + kMsgChoose - kMsgTitle));
 		drawLettered(listed);
 	} else {
-		prompt.PRINTSTR(_messages.get(kMsgOldName));
+		prompt.PRINTSTR(_messages.get(base + kMsgOldName - kMsgTitle));
 		prompt.PRINTSTR(chosen->name);
 		prompt.newLine();
-		prompt.PRINTSTR(_messages.get(kMsgNewName));
+		prompt.PRINTSTR(_messages.get(base + kMsgNewName - kMsgTitle));
 		prompt.PRINTSTR(typed);
 	}
 }
@@ -1232,17 +1234,20 @@ void TownScreens::drawMoveCharacters(const Common::Array<Common::String> &prompt
 void TownScreens::drawUtilities(Menu &menu) {
 	enum {
 		kMsgTitle = 1250,
-		kMsgMenu = 1251       // and the next
+		kMsgMenu = 1251,      // and the next
+		kMsgTitle5 = 70,      // Wizardry V (GAMEUTIL 1)
+		kMsgMenu5 = 71
 	};
 
 	drawTrainingBackground();
 
-	const Common::String &title = _messages.get(kMsgTitle);
+	const Common::String &title = _messages.get(_wizardry5 ? kMsgTitle5 : kMsgTitle);
 	TextWindow heading(_screen, TextWindow::centeredBounds(_screen.textWidth(title) - 1, 0, 3), true);
 	heading.clear();
 	heading.PRINTSTR(title);
 
-	const Common::String options = _messages.get(kMsgMenu) + _messages.get(kMsgMenu + 1);
+	const uint menuMessage = _wizardry5 ? kMsgMenu5 : kMsgMenu;
+	const Common::String options = _messages.get(menuMessage) + _messages.get(menuMessage + 1);
 	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(options), 8, 6), true);
 	window.clear();
 	menu.print(window, options);
@@ -1738,8 +1743,10 @@ void TownScreens::drawItemChoices(const Character &werdna, const Common::Array<u
 
 void TownScreens::drawEquipChoices(const Character &c, int kindIndex, const Common::Array<uint> &slots, bool prompt) {
 	TextWindow window = openWindow(8, 8, 24, 15);
+	const uint base = equipMessageBase();
 
-	window.printCenteredLine(substCaret(_messages.get(kMsgSelectKind), _messages.get(kMsgKindNames + kindIndex)));
+	window.printCenteredLine(substCaret(_messages.get(base + kMsgSelectKind),
+		_messages.get(base + kMsgKindNames + kindIndex)));
 	window.newLine();
 
 	for (uint i = 0; i < slots.size(); ++i) {
@@ -1754,20 +1761,32 @@ void TownScreens::drawEquipChoices(const Character &c, int kindIndex, const Comm
 
 	if (prompt) {
 		window.MVCURSOR(0, window.cursorY() + 1);
-		window.printCenteredLine(_messages.get(kMsgEquipWhich));
-		window.printCenteredLine(_messages.get(kMsgEquipNone));
+		window.printCenteredLine(_messages.get(base + kMsgEquipWhich));
+		window.printCenteredLine(_messages.get(base + kMsgEquipNone));
 	}
 }
 
 void TownScreens::drawEquipCursed() {
 	TextWindow window = openWindow(8, 8, 24, 15);
 	window.MVCURSOR(0, 4);
-	window.printCenteredLine(_messages.get(kMsgCursed));
+	window.printCenteredLine(_messages.get(equipMessageBase() + kMsgCursed));
 }
 
 void TownScreens::drawInvokePower(const Character &c, uint slot) {
-	TextWindow window = openWindow(4, 12, 32, 8);
 	const ItemSlot &item = c.items[slot];
+
+	if (_wizardry5) {
+		// UTILITIE 18: the name goes in the third line
+		TextWindow window = openWindow(4, 12, 32, 7);
+		window.MVCURSOR(0, 1);
+		window.printCenteredLine(_messages.get(equipMessageBase() + kMsgInvoke1));
+		window.printCenteredLine(_messages.get(equipMessageBase() + kMsgInvoke2));
+		window.printCenteredLine(substCaret(_messages.get(equipMessageBase() + kMsgInvokeYesNo),
+			_messages.get(ItemList::nameMessage(item.id, item.identified))));
+		return;
+	}
+
+	TextWindow window = openWindow(4, 12, 32, 8);
 
 	window.printCenteredLine(_messages.get(kMsgInvoke1));
 	window.printCenteredLine(substCaret(_messages.get(kMsgInvoke2),
