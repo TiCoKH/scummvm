@@ -113,8 +113,7 @@ void Tavern::choose(int result, uint16 ascii) {
 		if (party.size())
 			_state = kRemove;
 	} else if (result >= kInspectFirst && result <= kInspectLast) {
-		// Wizardry V inspects with its own sheet (CAMP 5), not done yet
-		if (party.size() && g_engine->getGameType() != kWizardry5) {
+		if (party.size()) {
 			// The digit chose the member
 			const uint member = result - kInspectFirst;
 			for (uint i = 0; i < party.rosterSize(); ++i) {

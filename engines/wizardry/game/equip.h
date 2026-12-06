@@ -102,7 +102,8 @@ public:
 	enum IdentifyResult {
 		kAlreadyKnown,   ///< nothing happens
 		kIdentified,
-		kNoClue
+		kNoClue,
+		kTouched         ///< Wizardry V: said instead of either
 	};
 
 	/**
@@ -113,6 +114,14 @@ public:
 	 * @param cursed  Set if a curse took hold: the item must be equipped
 	 */
 	static IdentifyResult identify(Character &c, uint slot, const ItemList &items, Dice &dice, bool &cursed);
+
+	/**
+	 * Wizardry V (CAMP 53): it works below 20 x (level - the item's
+	 * identify level + 1), within 5 and 75. A bishop below twice the
+	 * identify level may touch it: that frightens an unharmed bishop.
+	 */
+	static IdentifyResult identifyWizardry5(Character &c, uint slot, const ItemList &items, Dice &dice,
+		bool &cursed);
 };
 
 } // End of namespace Wizardry

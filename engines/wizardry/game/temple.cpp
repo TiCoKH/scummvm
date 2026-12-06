@@ -101,4 +101,35 @@ Temple::Outcome Temple::ritual(Character &c, Dice &dice) {
 	return kHealed;
 }
 
+int64 Temple::donationWizardry5(const Character &c) {
+	if (c.status == kStatusAfraid)
+		return 50 * c.level;
+	return donation(c);
+}
+
+Temple::Outcome Temple::ritualWizardry5(Character &c, Dice &dice) {
+	const int vitality = c.attributes[kVitality];
+	Outcome outcome = kHealed;
+
+	if (c.status == kStatusDead || c.status == kStatusAshes) {
+		const bool dead = c.status == kStatusDead;
+		if ((int)dice.roll(100) > (dead ? 68 : 60) + 2 * vitality) {
+			c.status = dead ? kStatusAshes : kStatusLost;
+			c.inMaze = false;
+			return dead ? kNowAshes : kNowLost;
+		}
+		c.hp = dead ? 1 : c.hpMax;
+		outcome = kLives;
+	}
+
+	// Age is counted in weeks
+	if (c.status > kStatusParalysed)
+		c.age += dice.roll(52) + 1;
+	c.status = kStatusOk;
+	c.poison = 0;
+	c.lostPosition = 0;
+	c.lostLevel = 0;
+	return outcome;
+}
+
 } // End of namespace Wizardry

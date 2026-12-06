@@ -78,6 +78,19 @@ public:
 	 */
 	static void finish(Character &c, int classType, const int16 *attributes, Dice &dice);
 
+	/** Wizardry V (CASTLE 28): 686 weeks old, no gold, no hit points */
+	static void newCharacterWizardry5(Character &c);
+	/** Wizardry V (CASTLE 30): 7 to 10, and twice a chance of ten more */
+	static int rollBonusWizardry5(Dice &dice);
+	/**
+	 * Wizardry V (CASTLE 14), as setClass(): marks and deaths are cleared,
+	 * and a mage or bishop learns mage spells 1 and 2, a priest priest
+	 * spells 32 and 33, with two slots of the first level
+	 */
+	static void setClassWizardry5(Character &c, int classType, Dice &dice);
+	/** Wizardry V (CASTLE 32): the hit points and two items of the class */
+	static void finishWizardry5(Character &c, int classType, const int16 *attributes, Dice &dice);
+
 	enum {
 		kLegateGood = 1 << 0,
 		kLegateNeutral = 1 << 1,

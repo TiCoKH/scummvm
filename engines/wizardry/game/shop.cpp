@@ -30,7 +30,8 @@ Shop::Shop(ItemList &items) : _items(items) {
 
 bool Shop::isOnSale(int id) const {
 	const Item &item = _items[id];
-	return item.stock != 0 && item.stock >= Item::kUnlimited && !item.cursed;
+	// Wizardry V (SHOPS 19) does not leave out cursed items
+	return item.stock != 0 && item.stock >= Item::kUnlimited && (_wizardry5 || !item.cursed);
 }
 
 int Shop::step(int id, int direction) const {
@@ -108,6 +109,14 @@ void Shop::unlockNextItem(int id) {
 
 int64 Shop::servicePrice(Service service, const ItemSlot &slot) const {
 	int64 price = _items[slot.id].price / 2;
+
+	// Wizardry V (SHOPS 26, 27): an item priced only for one per party is
+	// not bought, and a fee may be nothing
+	if (_wizardry5) {
+		if (service == kSell && (!slot.identified || _items[slot.id].onePerParty))
+			price = 0;
+		return price;
+	}
 
 	if (service == kSell) {
 		if (!slot.identified)

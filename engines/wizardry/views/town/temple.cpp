@@ -30,7 +30,9 @@ enum {
 	kMsgCheapApostates = 522,
 	kMsgWillBeBuried = 523,
 	kMsgNeedsKadorto = 524,
-	kMsgHasBeenHealed = 529
+	kMsgHasBeenHealed = 529,
+	kMsgLives = 530,
+	kMsgMenuKeys = 516   // "HNL"
 };
 
 namespace {
@@ -42,21 +44,28 @@ public:
 	}
 };
 
+bool isWizardry5() {
+	return g_engine->getGameType() == kWizardry5;
+}
+
 } // End of anonymous namespace
 
 bool TempleView::msgFocus(const FocusMessage &msg) {
-	_state = kChoose;
+	_state = isWizardry5() ? kMenu : kChoose;
 	_patients = Temple::patients(_G(party));
 	return TownView::msgFocus(msg);
 }
 
 void TempleView::drawTown(TownScreens &screens) {
 	switch (_state) {
+	case kMenu:
+		screens.drawTempleChoose(_patients, true);
+		break;
 	case kChoose:
 		screens.drawTempleChoose(_patients);
 		break;
 	case kDonation:
-		screens.drawTempleDonation(Temple::donation(_G(party).rosterEntry(_patient)));
+		screens.drawTempleDonation(donation());
 		break;
 	case kRitual:
 		screens.drawTempleRitual(_steps);
@@ -65,7 +74,7 @@ void TempleView::drawTown(TownScreens &screens) {
 		if (_afterRitual)
 			screens.drawTempleRitual(4);
 		else
-			screens.drawTempleDonation(Temple::donation(_G(party).rosterEntry(_patient)));
+			screens.drawTempleDonation(donation());
 		screens.drawTempleSay(_sayMessage, _sayName);
 		break;
 	}
@@ -75,8 +84,27 @@ void TempleView::choose(int result, uint16 ascii) {
 	Party &party = _G(party);
 
 	switch (_state) {
+	case kMenu: {
+		// SHOPS 6: the people raised there are not kept yet, so the
+		// roster fills a single page and N)EXT PAGE shows it again
+		const Common::String &keys = _G(messages).get(kMsgMenuKeys);
+		if (ascii == 13 || (keys.size() > 2 && ascii == (byte)keys[2])) {
+			close();
+			return;
+		}
+		if (!keys.empty() && ascii == (byte)keys[0])
+			_state = kChoose;
+		else if (keys.size() < 2 || ascii != (byte)keys[1])
+			return;
+		break;
+	}
+
 	case kChoose:
 		if (ascii == 13) {
+			if (isWizardry5()) {
+				_state = kMenu;
+				break;
+			}
 			close();
 			return;
 		}
@@ -89,14 +117,14 @@ void TempleView::choose(int result, uint16 ascii) {
 	case kDonation: {
 		// RETURN or 0 leaves
 		if (ascii == 13 || ascii == '0') {
-			_state = kChoose;
+			_state = isWizardry5() ? kMenu : kChoose;
 			break;
 		}
 		if (ascii < '1' || ascii > '0' + (int)party.size())
 			return;
 
 		_afterRitual = false;
-		if (!Temple::collect(party, ascii - '1', Temple::donation(party.rosterEntry(_patient)))) {
+		if (!Temple::collect(party, ascii - '1', donation())) {
 			say(kMsgCheapApostates, "");
 			return;
 		}
@@ -123,6 +151,11 @@ void TempleView::say(uint message, const Common::String &name) {
 	redraw();
 }
 
+int64 TempleView::donation() const {
+	const Character &c = _G(party).rosterEntry(_patient);
+	return isWizardry5() ? Temple::donationWizardry5(c) : Temple::donation(c);
+}
+
 void TempleView::timeout() {
 	if (_state == kRitual) {
 		if (++_steps < 4) {
@@ -136,12 +169,15 @@ void TempleView::timeout() {
 		Character &c = _G(party).rosterEntry(_patient);
 		_afterRitual = true;
 
-		switch (Temple::ritual(c, dice)) {
+		switch (isWizardry5() ? Temple::ritualWizardry5(c, dice) : Temple::ritual(c, dice)) {
 		case Temple::kNowLost:
 			say(kMsgWillBeBuried, c.name);
 			break;
 		case Temple::kNowAshes:
 			say(kMsgNeedsKadorto, c.name);
+			break;
+		case Temple::kLives:
+			say(kMsgLives, c.name);
 			break;
 		default:
 			say(kMsgHasBeenHealed, c.name);
@@ -149,7 +185,7 @@ void TempleView::timeout() {
 		}
 	} else if (_state == kSay) {
 		_patients = Temple::patients(_G(party));
-		_state = kChoose;
+		_state = isWizardry5() ? kMenu : kChoose;
 		redraw();
 	} else {
 		TownView::timeout();

@@ -39,10 +39,6 @@ void Castle::drawTown(TownScreens &screens) {
 }
 
 void Castle::choose(int result, uint16 ascii) {
-	// Wizardry V: only its tavern is done; the other places do nothing yet
-	if (g_engine->getGameType() == kWizardry5 && result != kTavern)
-		return;
-
 	switch (result) {
 	case kTavern:
 		addView("Town.Tavern");

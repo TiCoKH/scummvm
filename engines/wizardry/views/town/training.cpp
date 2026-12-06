@@ -86,6 +86,14 @@ public:
 	}
 };
 
+bool isWizardry5() {
+	return g_engine->getGameType() == kWizardry5;
+}
+
+int rollBonus(Dice &dice) {
+	return isWizardry5() ? Training::rollBonusWizardry5(dice) : Training::rollBonus(dice);
+}
+
 } // End of anonymous namespace
 
 void TrainingView::startPoints(int bonus) {
@@ -391,7 +399,10 @@ void TrainingView::startCreate() {
 	}
 
 	EngineDice dice;
-	Training::newCharacter(_draft, dice);
+	if (isWizardry5())
+		Training::newCharacterWizardry5(_draft);
+	else
+		Training::newCharacter(_draft, dice);
 	_input.clear();
 	_state = kName;
 }
@@ -591,7 +602,7 @@ void TrainingView::choose(int result, uint16 ascii) {
 		const int16 *base = Training::raceBase(_draft.race);
 		for (int a = 0; a < kAttributeCount; ++a)
 			_attributes[a] = base[a];
-		_bonus = Training::rollBonus(dice);
+		_bonus = rollBonus(dice);
 		_cursor = 0;
 		_state = kPoints;
 		break;
@@ -608,7 +619,7 @@ void TrainingView::choose(int result, uint16 ascii) {
 			adjust(-1);
 		} else if (ascii == 'R') { // Cheat: bonus re-roll
 			EngineDice dice;
-			startPoints(Training::rollBonus(dice));
+			startPoints(rollBonus(dice));
 		} else if (ascii == 'C' || ascii == kKeyEscape) {
 			// All points must be spent and some class must be open
 			if (_bonus != 0 || !anyClassOpen())
@@ -771,7 +782,10 @@ void TrainingView::choose(int result, uint16 ascii) {
 
 		// A new class is a new start: level 1 and the attributes of the race
 		EngineDice dice;
-		Training::setClass(party.rosterEntry(_edited), ascii - 'A', dice);
+		if (isWizardry5())
+			Training::setClassWizardry5(party.rosterEntry(_edited), ascii - 'A', dice);
+		else
+			Training::setClass(party.rosterEntry(_edited), ascii - 'A', dice);
 		_state = kEditMenu;
 		break;
 	}
@@ -814,7 +828,10 @@ void TrainingView::choose(int result, uint16 ascii) {
 	case kKeep:
 		if (ascii == (byte)messages.get(kMsgYes)[0]) {
 			EngineDice dice;
-			Training::finish(_draft, _class, _attributes, dice);
+			if (isWizardry5())
+				Training::finishWizardry5(_draft, _class, _attributes, dice);
+			else
+				Training::finish(_draft, _class, _attributes, dice);
 			party.rosterEntry(_slot) = _draft;
 		} else if (ascii != (byte)messages.get(kMsgNo)[0]) {
 			return;

@@ -180,6 +180,28 @@ Equip::IdentifyResult Equip::identify(Character &c, uint slot, const ItemList &i
 	return result;
 }
 
+Equip::IdentifyResult Equip::identifyWizardry5(Character &c, uint slot, const ItemList &items, Dice &dice,
+		bool &cursed) {
+	cursed = false;
+	ItemSlot &s = c.items[slot];
+	if (s.identified || s.id < 0 || s.id >= (int)items.size())
+		return kAlreadyKnown;
+
+	const Item &item = items[s.id];
+	const int chance = CLIP<int>(20 * (c.level - item.identifyLevel + 1), 5, 75);
+	s.identified = (int)dice.roll(100) < chance;
+
+	const bool touched = (int)dice.roll(100) < (95 - chance) / 4;
+	if (item.identifyLevel * 2 > c.level && touched) {
+		if (c.status < kStatusAfraid)
+			c.status = kStatusAfraid;
+		s.cursed = item.cursed;
+		cursed = s.cursed;
+		return kTouched;
+	}
+	return s.identified ? kIdentified : kNoClue;
+}
+
 namespace {
 
 // Wizardry III's crystals, by item number

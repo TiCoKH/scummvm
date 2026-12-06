@@ -35,7 +35,8 @@ public:
 	enum Outcome {
 		kHealed,
 		kNowAshes,   ///< the dead could not be raised
-		kNowLost     ///< ashes could not be raised: gone for good
+		kNowLost,    ///< ashes could not be raised: gone for good
+		kLives       ///< Wizardry V: raised from death or ashes
 	};
 
 	/**
@@ -67,6 +68,16 @@ public:
 	 * healed is up to a year older.
 	 */
 	static Outcome ritual(Character &c, Dice &dice);
+
+	/** Wizardry V (SHOPS 10): as donation(), and 50 for the afraid */
+	static int64 donationWizardry5(const Character &c);
+
+	/**
+	 * Wizardry V (SHOPS 11, 12): the dead rise unless a roll of 0 to 99
+	 * is above 68 + 2 x vitality (ashes: 60 + 2 x vitality); only the
+	 * stoned, dead and ashes grow up to a year older
+	 */
+	static Outcome ritualWizardry5(Character &c, Dice &dice);
 };
 
 } // End of namespace Wizardry

@@ -35,6 +35,7 @@ enum {
 	kMsgToMakeLevel = 435,
 	kMsgGainedHitPoints = 442,
 	kMsgBirthday = 444,
+	kMsgGainedOneHitPoint = 445,   // Wizardry V
 	kMsgAttributeNames = 10020
 };
 
@@ -48,6 +49,13 @@ static const byte MAGE_SPELLS[7][2] = {
 };
 static const byte PRIEST_SPELLS[7][2] = {
 	{ 22, 26 }, { 27, 30 }, { 31, 34 }, { 35, 38 }, { 39, 44 }, { 45, 48 }, { 49, 50 }
+};
+// Wizardry V (CASTLE 61, 62)
+static const byte MAGE_SPELLS_5[7][2] = {
+	{ 1, 4 }, { 5, 9 }, { 10, 13 }, { 14, 17 }, { 18, 22 }, { 23, 26 }, { 27, 31 }
+};
+static const byte PRIEST_SPELLS_5[7][2] = {
+	{ 32, 36 }, { 37, 40 }, { 41, 45 }, { 46, 50 }, { 51, 55 }, { 56, 59 }, { 60, 63 }
 };
 
 Common::String substCaret(const Common::String &message, const Common::String &text) {
@@ -113,7 +121,7 @@ void Inn::checkLevel(Character &c, bool birthday, Common::Array<Common::String> 
 
 	// Resting brings all spells back, unless the stay ended badly
 	if (c.status == kStatusOk)
-		setSpellSlots(c);
+		setSlots(c);
 }
 
 void Inn::gainLevel(Character &c, Common::Array<Common::String> &lines) {
@@ -122,9 +130,9 @@ void Inn::gainLevel(Character &c, Common::Array<Common::String> &lines) {
 	++c.level;
 	c.maxLevel = MAX(c.maxLevel, c.level);
 
-	setSpellSlots(c);
+	setSlots(c);
 	learnSpells(c, lines);
-	if (!changeAttributes(c, lines))
+	if (!(_wizardry5 ? changeAttributesWizardry5(c, lines) : changeAttributes(c, lines)))
 		return;   // died of old age
 
 	// Hit points are rolled afresh for all levels; at least one is gained
@@ -136,7 +144,9 @@ void Inn::gainLevel(Character &c, Common::Array<Common::String> &lines) {
 	if (hp <= c.hpMax)
 		hp = c.hpMax + 1;
 
-	if (_messages.contains(kMsgGainedHitPoints))
+	if (_wizardry5 && hp - c.hpMax == 1)
+		lines.push_back(_messages.get(kMsgGainedOneHitPoint));
+	else if (_messages.contains(kMsgGainedHitPoints))
 		lines.push_back(substCaret(_messages.get(kMsgGainedHitPoints),
 			Common::String::format("%d", hp - c.hpMax)));
 	c.hp += hp - c.hpMax;
@@ -146,21 +156,41 @@ void Inn::gainLevel(Character &c, Common::Array<Common::String> &lines) {
 int Inn::rollHitDie(const Character &c) {
 	int die;
 
-	switch (c.classType) {
-	case kClassFighter:
-	case kClassLord:
-		die = _dice.roll(10) + 1;
-		break;
-	case kClassMage:
-		die = _dice.roll(4) + 1;
-		break;
-	case kClassPriest:
-	case kClassSamurai:
-		die = _dice.roll(8) + 1;
-		break;
-	default:
-		die = _dice.roll(6) + 1;
-		break;
+	if (_wizardry5) {
+		// CASTLE 65
+		switch (c.classType) {
+		case kClassFighter:
+		case kClassLord:
+			die = _dice.roll(7) + 4;
+			break;
+		case kClassMage:
+			die = _dice.roll(3) + 2;
+			break;
+		case kClassPriest:
+		case kClassSamurai:
+			die = _dice.roll(6) + 3;
+			break;
+		default:
+			die = _dice.roll(4) + 3;
+			break;
+		}
+	} else {
+		switch (c.classType) {
+		case kClassFighter:
+		case kClassLord:
+			die = _dice.roll(10) + 1;
+			break;
+		case kClassMage:
+			die = _dice.roll(4) + 1;
+			break;
+		case kClassPriest:
+		case kClassSamurai:
+			die = _dice.roll(8) + 1;
+			break;
+		default:
+			die = _dice.roll(6) + 1;
+			break;
+		}
 	}
 
 	switch (c.attributes[kVitality]) {
@@ -188,6 +218,33 @@ int Inn::rollHitDie(const Character &c) {
 }
 
 bool Inn::learnSpellLevel(Character &c, uint first, uint last, int attribute) {
+	if (_wizardry5) {
+		// CASTLE 67: a new level gives one of its spells at random; then
+		// each one not known on a roll under the attribute. Spell 30 is
+		// never learned so.
+		enum {
+			kNotLearned = 30
+		};
+		bool knowsOne = false, learned = false;
+		for (uint spell = first; spell <= last; ++spell)
+			knowsOne |= c.knowsSpellWizardry5(spell);
+		if (!knowsOne) {
+			uint spell;
+			do {
+				spell = first + _dice.roll(last - first + 1);
+			} while (spell == kNotLearned);
+			c.learnSpellWizardry5(spell);
+			learned = true;
+		}
+		for (uint spell = first; spell <= last; ++spell) {
+			if (spell != kNotLearned && !c.knowsSpellWizardry5(spell) && (int)_dice.roll(30) < attribute) {
+				c.learnSpellWizardry5(spell);
+				learned = true;
+			}
+		}
+		return learned;
+	}
+
 	bool knowsOne = false, learned = false;
 	for (uint spell = first; spell <= last; ++spell)
 		knowsOne |= c.knowsSpell(spell);
@@ -212,18 +269,20 @@ bool Inn::learnSpellLevel(Character &c, uint first, uint last, int attribute) {
 void Inn::learnSpells(Character &c, Common::Array<Common::String> &lines) {
 	bool learned = false;
 
+	const byte (*mage)[2] = _wizardry5 ? MAGE_SPELLS_5 : MAGE_SPELLS;
+	const byte (*priest)[2] = _wizardry5 ? PRIEST_SPELLS_5 : PRIEST_SPELLS;
 	for (uint level = 0; level < 7; ++level) {
 		if (c.mageSlots[level] > 0)
-			learned |= learnSpellLevel(c, MAGE_SPELLS[level][0], MAGE_SPELLS[level][1], c.attributes[kIQ]);
+			learned |= learnSpellLevel(c, mage[level][0], mage[level][1], c.attributes[kIQ]);
 	}
 	for (uint level = 0; level < 7; ++level) {
 		if (c.priestSlots[level] > 0)
-			learned |= learnSpellLevel(c, PRIEST_SPELLS[level][0], PRIEST_SPELLS[level][1], c.attributes[kPiety]);
+			learned |= learnSpellLevel(c, priest[level][0], priest[level][1], c.attributes[kPiety]);
 	}
 
 	if (learned)
 		lines.push_back(_messages.get(kMsgLearnedSpells));
-	setSpellSlots(c);
+	setSlots(c);
 }
 
 bool Inn::changeAttributes(Character &c, Common::Array<Common::String> &lines) {
@@ -260,6 +319,46 @@ bool Inn::changeAttributes(Character &c, Common::Array<Common::String> &lines) {
 	return true;
 }
 
+bool Inn::changeAttributesWizardry5(Character &c, Common::Array<Common::String> &lines) {
+	for (int a = 0; a < kAttributeCount; ++a) {
+		if (_dice.roll(4) == 0)
+			continue;
+
+		const Common::String &name = _messages.get(kMsgAttributeNames + a);
+		int value = c.attributes[a];
+
+		if ((int)_dice.roll(150) < c.age / 52) {
+			if (value > 3) {
+				// Both rolls are made, whatever the first gives
+				const bool high = (int)_dice.roll(20) > value;
+				const bool level = (int)_dice.roll(c.level + 1) > 3;
+				if (high && level) {
+					--value;
+					lines.push_back(substCaret(_messages.get(kMsgYouLost), name));
+				}
+			} else if (a == kVitality) {
+				lines.push_back(_messages.get(kMsgDiedOfOldAge));
+				c.status = kStatusLost;
+				c.hp = 0;
+				return false;
+			}
+		} else if (value < 18 && (int)_dice.roll(42) > value) {
+			++value;
+			lines.push_back(substCaret(_messages.get(kMsgYouGained), name));
+		}
+		c.attributes[a] = value;
+	}
+
+	return true;
+}
+
+void Inn::setSlots(Character &c) const {
+	if (_wizardry5)
+		setSpellSlotsWizardry5(c);
+	else
+		setSpellSlots(c);
+}
+
 static void slotsByLevel(int16 *slots, int level, int start, int step) {
 	int count = level - start;
 	if (count < 1)
@@ -271,13 +370,14 @@ static void slotsByLevel(int16 *slots, int level, int start, int step) {
 		slots[i] = MIN<int>(slots[i], 9);
 }
 
-void Inn::setSpellSlots(Character &c) {
+// Slots as many as the spells known, then more by class and level
+static void setSlotsBy(Character &c, const byte (*mage)[2], const byte (*priest)[2], bool wizardry5) {
 	for (uint level = 0; level < 7; ++level) {
 		c.mageSlots[level] = c.priestSlots[level] = 0;
-		for (uint spell = MAGE_SPELLS[level][0]; spell <= MAGE_SPELLS[level][1]; ++spell)
-			c.mageSlots[level] += c.knowsSpell(spell);
-		for (uint spell = PRIEST_SPELLS[level][0]; spell <= PRIEST_SPELLS[level][1]; ++spell)
-			c.priestSlots[level] += c.knowsSpell(spell);
+		for (uint spell = mage[level][0]; spell <= mage[level][1]; ++spell)
+			c.mageSlots[level] += wizardry5 ? c.knowsSpellWizardry5(spell) : c.knowsSpell(spell);
+		for (uint spell = priest[level][0]; spell <= priest[level][1]; ++spell)
+			c.priestSlots[level] += wizardry5 ? c.knowsSpellWizardry5(spell) : c.knowsSpell(spell);
 	}
 
 	switch (c.classType) {
@@ -300,6 +400,14 @@ void Inn::setSpellSlots(Character &c) {
 	default:
 		break;
 	}
+}
+
+void Inn::setSpellSlots(Character &c) {
+	setSlotsBy(c, MAGE_SPELLS, PRIEST_SPELLS, false);
+}
+
+void Inn::setSpellSlotsWizardry5(Character &c) {
+	setSlotsBy(c, MAGE_SPELLS_5, PRIEST_SPELLS_5, true);
 }
 
 } // End of namespace Wizardry

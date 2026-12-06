@@ -59,6 +59,7 @@ enum {
 	kOfs5Stock = 26,       // the stock BOLTAC.INFO starts with
 	kOfs5SpellPower = 28,
 	kOfs5ClassUse = 30,
+	kOfs5IdentifyLevel = 32,
 	kOfs5HealPoints = 34,
 	kOfs5ProtectVs = 36,
 	kOfs5Resist = 38,
@@ -148,6 +149,7 @@ bool ItemList::loadWizardry5(const ScenarioFile &scenario) {
 		item.stock = READ_LE_INT16(src + kOfs5Stock);
 		item.spellPower = READ_LE_INT16(src + kOfs5SpellPower);
 		item.classUse = READ_LE_UINT16(src + kOfs5ClassUse);
+		item.identifyLevel = READ_LE_INT16(src + kOfs5IdentifyLevel);
 		item.healPoints = READ_LE_INT16(src + kOfs5HealPoints);
 		item.protectVs = READ_LE_UINT16(src + kOfs5ProtectVs);
 		item.resist = READ_LE_UINT16(src + kOfs5Resist);

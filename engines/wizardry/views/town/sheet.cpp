@@ -71,6 +71,7 @@ enum {
 	kMsgIdentifyLeave = 922,
 	kMsgIdentified = 923,
 	kMsgNoClue = 924,
+	kMsgTouched = 928,
 	kMsgOblivionAsk = 2100,   // to 2107, Wizardry IV
 	kMsgOblivionKeys = 2110,  // "YN"
 	kMsgOblivion = 2120,      // to 2125
@@ -506,6 +507,9 @@ void SheetView::choose(int result, uint16 ascii) {
 			SpellBooks::open(_rosterIndex, false);
 			return;
 		case kEquip:
+			// Wizardry V's equipping (UTILITIE 31) is not done yet
+			if (g_engine->getGameType() == kWizardry5)
+				return;
 			if (c.itemCount > 0)
 				EquipView::open(_rosterIndex);
 			return;
@@ -677,7 +681,10 @@ void SheetView::choose(int result, uint16 ascii) {
 
 		EngineDice dice;
 		bool cursed = false;
-		switch (Equip::identify(c, ascii - '1', _G(items), dice, cursed)) {
+		const Equip::IdentifyResult identified = (g_engine->getGameType() == kWizardry5) ?
+			Equip::identifyWizardry5(c, ascii - '1', _G(items), dice, cursed) :
+			Equip::identify(c, ascii - '1', _G(items), dice, cursed);
+		switch (identified) {
 		case Equip::kAlreadyKnown:
 			_state = kMenu;
 			break;
@@ -688,6 +695,10 @@ void SheetView::choose(int result, uint16 ascii) {
 		case Equip::kNoClue:
 			_equipAfter = cursed;
 			say(kMsgNoClue, kMenu);
+			return;
+		case Equip::kTouched:
+			// The original then equips a cursed item (UTILITIE 31), not done yet
+			say(kMsgTouched, kMenu);
 			return;
 		}
 		break;

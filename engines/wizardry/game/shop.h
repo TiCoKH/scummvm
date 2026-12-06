@@ -56,6 +56,7 @@ public:
 
 private:
 	ItemList &_items;
+	bool _wizardry5 = false;
 
 	/** Next item on sale after or before an item; the list goes round */
 	int step(int id, int direction) const;
@@ -67,6 +68,10 @@ public:
 	int _lines[kCatalogLines];
 
 	Shop(ItemList &items);
+
+	/** Wizardry V's rules (SHOPS 15-29) */
+	void setWizardry5(bool wizardry5) { _wizardry5 = wizardry5; }
+	bool isWizardry5() const { return _wizardry5; }
 
 	bool isOnSale(int id) const;
 

@@ -51,6 +51,7 @@ private:
 	const ItemList &_items;
 	bool _japanese = false;
 	bool _linesOf24 = false;
+	bool _wizardry5 = false;
 	const Common::String *_titleLines = nullptr;
 	bool _kanaTitle = false;
 	Dice *_dice = nullptr;
@@ -59,6 +60,7 @@ private:
 	void printLong(TextWindow &window, int64 value);
 	void drawLettered(const Common::Array<uint> &rosterNumbers);
 	void printPartyLine(TextWindow &window, uint index);
+	void drawSheetAttributesWizardry5(TextWindow &window, const Character &c);
 
 	/** A window's top row, a row higher on 24 lines */
 	int row24(int row) const { return _linesOf24 ? row - 1 : row; }
@@ -82,6 +84,9 @@ public:
 	 * sheet and its windows and the title's lower window sit a row higher
 	 */
 	void setLinesOf24(bool on) { _linesOf24 = on; }
+
+	/** Wizardry V's character sheet and spell books */
+	void setWizardry5(bool on) { _wizardry5 = on; }
 
 	/**
 	 * What every place in town shows: the main window, the "CASTLE"
@@ -535,7 +540,8 @@ public:
 	 * The window of the temple, as it is, to print into
 	 */
 	TextWindow templeWindow();
-	void drawTempleChoose(const Common::Array<uint> &patients);
+	/** @param menu  Wizardry V: its H)ELP/N)EXT PAGE/L)EAVE line in place of the question */
+	void drawTempleChoose(const Common::Array<uint> &patients, bool menu = false);
 	void drawTempleDonation(int64 amount);
 
 	/**
@@ -560,6 +566,9 @@ public:
 	 * @param menu  Receives the menu under the catalogue, unless it is nullptr
 	 */
 	void drawShopCatalog(uint member, const Shop &shop, Menu *menu);
+
+	/** Wizardry V's price and kind after a catalogue name */
+	void drawShopLineWizardry5(TextWindow &window, const Character &c, const Item &item, int line);
 
 	/**
 	 * The member's pack with the price of a service for each item
