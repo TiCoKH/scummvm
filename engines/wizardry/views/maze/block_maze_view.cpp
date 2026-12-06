@@ -23,6 +23,7 @@
 #include "wizardry/data/globals.h"
 #include "wizardry/game/equip.h"
 #include "wizardry/game/maze.h"
+#include "wizardry/views/maze/block_battle_view.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -36,6 +37,7 @@ enum {
 	kMsgPassage = 730,   // + 4 * kind + which
 	kMsgFollow = 733,    // + 4 * kind
 	kMsgFall = 750,      // + kind - 4
+	kMsgEncounter = 702,
 	kMsgDied = 1198,     // '^' stands for the name
 	kMsgFloat = 2104     // '$' stands for what is floated over
 };
@@ -115,8 +117,11 @@ void BlockMazeView::saidDone() {
 		_G(party).disband();
 		g_events->replaceView("Town.Castle", true);
 		break;
+	case kAfterFight:
+		BlockBattleView::start(_fightMonster, _fightKind);
+		break;
 	default:
-		redraw();
+		commandDone();
 		break;
 	}
 }
@@ -131,6 +136,7 @@ void BlockMazeView::forward(bool kick) {
 		return;
 	}
 
+	_kicked = kick && wall == kDoor;
 	const BlockMazeState from = state;
 	if (!BlockWalk::step(state, _level)) {
 		say(_G(messages).get(kMsgInRock), kAfterLost);
@@ -163,7 +169,7 @@ void BlockMazeView::arrowDone() {
 		_arrowStep = false;
 		afterStep();
 	} else {
-		redraw();
+		commandDone();
 	}
 }
 
@@ -182,7 +188,7 @@ void BlockMazeView::upkeep() {
 	for (uint i = 0; i < died.size(); ++i)
 		say(fillIn(_G(messages).get(kMsgDied), '^', party.member(died[i]).name));
 	if (died.empty())
-		redraw();
+		commandDone();
 }
 
 bool BlockMazeView::passage() {
@@ -247,12 +253,37 @@ void BlockMazeView::takePassage(uint index) {
 	state.y = _level.blockY(block) + y;
 	BlockWalk::darkness(state, _level, _areas);
 	_state = kWalking;
-	redraw();
+	commandDone();
 }
 
 void BlockMazeView::backToTown() {
 	Maze::returnToTown(_G(party), Maze::kGoalNone);
 	g_events->replaceView("Town.Castle", true);
+}
+
+void BlockMazeView::commandDone() {
+	const bool kicked = _kicked;
+	_kicked = false;
+
+	EngineDice dice;
+	if (_G(party).size() && BlockWalk::encounterDue(_level, _areas, _G(blockMazeState), kicked, dice))
+		encounter();
+	else
+		redraw();
+}
+
+void BlockMazeView::encounter() {
+	const BlockMazeState &state = _G(blockMazeState);
+	EngineDice dice;
+	const int monster = BlockWalk::encounterMonster(_level, state, dice);
+	if (monster < 0 || monster >= (int)_G(monsters).size()) {
+		redraw();
+		return;
+	}
+
+	_fightMonster = monster;
+	_fightKind = BlockWalk::roomKind(_level, _areas, state);
+	say(_G(messages).get(kMsgEncounter), kAfterFight);
 }
 
 void BlockMazeView::drawBackground(TownScreens &screens) {
@@ -338,11 +369,11 @@ void BlockMazeView::choose(int result, uint16 ascii) {
 	case 'O':
 		state.windowsOff = !state.windowsOff;
 		state.partyShown = !state.windowsOff;
-		redraw();
+		commandDone();
 		break;
 	case 'S':
 		state.partyShown = !state.partyShown;
-		redraw();
+		commandDone();
 		break;
 	case 'C':
 		BlockWalk::tickSpells(state);
@@ -357,6 +388,11 @@ void BlockMazeView::timeout() {
 	if (_campFirst) {
 		_campFirst = false;
 		addView("Camp");
+		return;
+	}
+	if (_focusCheck) {
+		_focusCheck = false;
+		commandDone();
 		return;
 	}
 
@@ -392,12 +428,19 @@ bool BlockMazeView::msgFocus(const FocusMessage &msg) {
 	_said.clear();
 	_after = kAfterNone;
 	loadLevel();
-	BlockWalk::darkness(_G(blockMazeState), _level, _areas);
 
 	// The original went in by way of the camp; it opens once the view
-	// has its focus
-	if (_campFirst)
+	// has its focus. Back from camp or a fight, REWARDS 82 lays out the
+	// rooms afresh and RUNNER 63 looks for a fight before the next command.
+	if (_campFirst) {
 		delayFrames(1);
+	} else if (_G(party).size()) {
+		EngineDice dice;
+		_areas.build(_level, dice);
+		_focusCheck = true;
+		delayFrames(1);
+	}
+	BlockWalk::darkness(_G(blockMazeState), _level, _areas);
 
 	return TownView::msgFocus(msg);
 }

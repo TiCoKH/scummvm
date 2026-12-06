@@ -46,7 +46,8 @@ private:
 		kAfterNone,
 		kAfterPassage,   ///< the passage _passage is taken
 		kAfterUpkeep,    ///< the rest of a step
-		kAfterLost       ///< in rock: back to the castle without the party
+		kAfterLost,      ///< in rock: back to the castle without the party
+		kAfterFight      ///< the fight that was announced
 	};
 
 	enum {
@@ -63,6 +64,10 @@ private:
 	BlockAreas _areas;
 	int _loadedLevel = -1;
 	bool _campFirst = false;     ///< camp opens as soon as the party is in
+	bool _focusCheck = false;    ///< back from camp or a fight: a fight may come at once
+	bool _kicked = false;        ///< the last command kicked a door in
+	int _fightMonster = -1;
+	int _fightKind = 0;
 	BlockMazeState _arrowFrom;   ///< where the party was, shown under the arrow
 	uint16 _arrow = 0;
 	bool _arrowStep = false;     ///< a step, whose square acts once the arrow is gone
@@ -92,6 +97,10 @@ private:
 	/** RUNNER 67: to the place of square @p index, perhaps on another level */
 	void takePassage(uint index);
 	void backToTown();
+	/** RUNNER 63: once a command is done, a fight may come */
+	void commandDone();
+	/** RUNNER 58 and 51 */
+	void encounter();
 
 protected:
 	void drawBackground(TownScreens &screens) override;

@@ -11,6 +11,7 @@ MODULE_OBJS = \
 	data/globals.o \
 	data/scenario.o \
 	game/battle.o \
+	game/block_battle.o \
 	game/block_maze.o \
 	game/block_walk.o \
 	game/camp_spells.o \
@@ -55,6 +56,7 @@ MODULE_OBJS = \
 	views/title.o \
 	views/werdna_start.o \
 	views/maze/battle_view.o \
+	views/maze/block_battle_view.o \
 	views/maze/block_maze_view.o \
 	views/maze/camp_view.o \
 	views/maze/map_view.o \

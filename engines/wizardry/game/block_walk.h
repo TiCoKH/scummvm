@@ -121,6 +121,19 @@ public:
 
 	/** RUNNER 59: in rock, everyone is lost for good */
 	static void lostInRock(Party &party);
+
+	/**
+	 * RUNNER 63: after each command, a fight now and then; always in some
+	 * rooms, and now and then in others when the door was kicked in
+	 */
+	static bool encounterDue(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state,
+		bool kicked, Dice &dice);
+
+	/** RUNNER 58 and 57: the monster from one of the block's encounter tables */
+	static int encounterMonster(const BlockMaze &level, const BlockMazeState &state, Dice &dice);
+
+	/** RUNNER 51: a BlockBattle::RoomKind */
+	static int roomKind(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state);
 };
 
 } // End of namespace Wizardry

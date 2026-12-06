@@ -1056,6 +1056,34 @@ void TownScreens::drawBattle(const Battle &battle, const TileImage *picture) {
 	drawParty();
 }
 
+void TownScreens::drawBlockBattle(const BlockBattle &battle, const TileImage *picture) {
+	_screen.clear();
+	openWindow(1, 1, 38, 22);
+	if (picture && !picture->empty())
+		_screen.addImage(*picture, 2 + 15, 2 + 9);
+
+	// CUTIL 43
+	TextWindow groups = openWindow(0, 0, 40, 6);
+	for (int g = 1; g < BlockBattle::kGroups; ++g) {
+		if (battle.group(g).alive <= 0)
+			continue;
+
+		int able = 0;
+		const Common::String line = battle.groupLine(g, able);
+		groups.printInt(g, 1);
+		groups.PRINTSTR(") ");
+		groups.PRINTSTR(line);
+		groups.MVCURSOR(groups.width() - 6, groups.cursorY());
+		groups.PRINTSTR(" (");
+		groups.printInt(able, 1);
+		groups.PRINTCHR(')');
+		groups.newLine();
+	}
+
+	battleWindow().clear();
+	drawParty();
+}
+
 void TownScreens::drawWerdnaBattle(const WerdnaBattle &battle, const Common::Array<TileImage> &pictures,
 		bool ordersChosen) {
 	enum {

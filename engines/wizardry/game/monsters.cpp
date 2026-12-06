@@ -172,7 +172,8 @@ bool MonsterList::loadWizardry5(const ScenarioFile &scenario) {
 		m.magicResistance = m.resistChance[0];
 		m.elementResist = READ_LE_UINT16(src + kOfs5ElementResist);
 		m.flags = READ_LE_UINT16(src + kOfs5Flags);
-		if (READ_LE_UINT16(src + kOfs5Person) & 1)
+		m.personFlags = READ_LE_UINT16(src + kOfs5Person);
+		if (m.personFlags & 1)
 			m.person = READ_LE_INT16(src + kOfs5Person + 2);
 		_monsters.push_back(m);
 	}
