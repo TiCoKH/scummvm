@@ -65,6 +65,8 @@ private:
 	bool _rearm = false;               ///< ran from a kind 3 party
 	bool _ranAway = false;             ///< ran from any party
 	Common::Array<TileImage> _pictures;
+	Common::Array<int> _shownPictures;   ///< CINIT 19's bytes 596: who the pictures show
+	bool _picturesSent = false;
 	State _state = kAnnounce;
 	Common::Array<Common::String> _partyLines;
 	Common::String _options;
@@ -76,7 +78,10 @@ private:
 	uint _line = 0;
 	Common::Array<Common::String> _ending;
 
-	/** The pictures of the able adventurers among the first four (CINIT 19) */
+	/**
+	 * The pictures of the able adventurers among the first four (CINIT
+	 * 19), when they change
+	 */
 	void loadPictures();
 	/** After the party is named: the Inquisition, or straight on */
 	void partyNamed();

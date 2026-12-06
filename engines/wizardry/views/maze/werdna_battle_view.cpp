@@ -92,6 +92,8 @@ bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 	if (!line.empty())
 		view->_partyLines.push_back(line);
 
+	// CINIT 30: a new fight sends its pictures afresh
+	view->_picturesSent = false;
 	view->loadPictures();
 	view->addView();
 	if (view->_partyLines.empty()) {
@@ -122,14 +124,25 @@ bool WerdnaBattleView::takeRanAway() {
 
 void WerdnaBattleView::loadPictures() {
 	// The records hold the driver's picture numbers, from 1
-	_pictures.clear();
+	Common::Array<int> shown;
 	for (uint i = 0; i < MIN<uint>(_battle->adventurerCount(), 4); ++i) {
-		const WerdnaBattle::Adventurer &a = _battle->adventurer(i);
-		if (_battle->adventurerFighter(i).status != kStatusOk)
-			continue;
+		if (_battle->adventurerFighter(i).status == kStatusOk)
+			shown.push_back(_battle->adventurer(i).picture);
+	}
+
+	// CINIT 19: only a change is sent to the driver; with the first
+	// adventurer asleep or worse the pictures are cleared, not drawn
+	if (_picturesSent && shown == _shownPictures)
+		return;
+	_picturesSent = true;
+	_shownPictures = shown;
+	_pictures.clear();
+	if (_battle->adventurerCount() > 0 && _battle->adventurerFighter(0).status >= kStatusAsleep)
+		return;
+	for (uint i = 0; i < shown.size(); ++i) {
 		TileImage image;
-		if (a.picture > 0)
-			_G(pictures).load(a.picture, image);
+		if (shown[i] > 0)
+			_G(pictures).load(shown[i], image);
 		_pictures.push_back(image);
 	}
 }

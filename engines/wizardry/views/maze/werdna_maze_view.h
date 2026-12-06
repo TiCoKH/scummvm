@@ -81,7 +81,8 @@ protected:
 		kNextAsk,     ///< the question _askMessage
 		kNextScene,   ///< the next step of werdnaScene
 		kNextCodes,   ///< SPECIALS 63: the code numbers of ending _ending
-		kNextFortune  ///< SPECIALS 72: the choice
+		kNextFortune, ///< SPECIALS 72: the choice
+		kNextLevelZero  ///< SPECIALS 84: level 0, the save question of Q)UIT
 	};
 	enum {
 		kQueueObtained = -1   ///< in _werdnaTexts: "YOU HAVE OBTAINED ^." for _werdnaItem
@@ -241,7 +242,8 @@ public:
 
 	/**
 	 * Werdna back in the maze as saved, with the windows of O)FF and
-	 * S)TATUS. The special of his square acts at once (RUNNER 85).
+	 * S)TATUS. The special of his square acts at once (RUNNER 85). On
+	 * level 0 (SPECIALS 84) the save question comes again instead.
 	 */
 	static void enterWerdna(const MazeState &place, bool windows, bool party);
 

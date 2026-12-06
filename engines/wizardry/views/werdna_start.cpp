@@ -210,6 +210,8 @@ void WerdnaStart::enterMaze() {
 		_G(explored).clear();
 	_keepExplored = false;
 	_G(werdnaGame) = _game;
+	// Global 30: the T)IME delay, 1 in a new game
+	_G(messageDelay) = _game.global(30);
 	InMaze::WerdnaMazeView::enterWerdna(_game.place(), _game.windowsShown(), _game.partyShown());
 }
 

@@ -27,12 +27,15 @@
 #include "wizardry/game/monsters.h"
 #include "wizardry/gfx/text_window.h"
 #include "wizardry/resources/messages.h"
+#include "wizardry/resources/picture_file.h"
+#include "wizardry/resources/scenario_file.h"
 
 namespace Wizardry {
 
 /**
  * Pages of the debug gallery that show the data of the scenario: one
- * item, one monster and the list of spells. They
+ * item, one monster, one character (Wizardry IV) and the list of
+ * spells. They
  * only draw; the first row of the window is the heading, and the last
  * row is left free for the gallery's line of keys.
  */
@@ -40,6 +43,18 @@ class DataPages {
 public:
 	static void drawItem(TextWindow &window, const MessageFile &messages, const ItemList &items, uint id);
 	static void drawMonster(TextWindow &window, const MessageFile &messages, const MonsterList &monsters, uint id);
+
+	/** Wizardry IV: the number of character records, the adventurers */
+	static uint characterCount(const ScenarioFile &scenario);
+
+	/**
+	 * Wizardry IV: an adventurer's record, with the picture of word 28
+	 * and the next of its party (word 62)
+	 * @param pictureRight  Column after the picture, which ends on the
+	 * row above the last
+	 */
+	static void drawCharacter(TextWindow &window, const MessageFile &messages, const ItemList &items,
+		const ScenarioFile &scenario, const PictureFile &pictures, uint id, int pictureRight);
 
 	/**
 	 * The spells by number, from the first one given, as many as fit in

@@ -2044,7 +2044,11 @@ void WerdnaBattle::deathSpellGroup(int group, bool lakanito) {
 		if (!validTarget(g, m) || (g != 0 && _groups[g].enemy.monsterClass == kClassUndead))
 			continue;
 		const int level = (g == 0) ? levelOf(m) : _groups[g].enemy.hitDice.count;
-		statusAttack(g, m, level < (lakanito ? 16 : 8) ? 100 : 5, kMsgSlain, kEffectDeath);
+		int chance = level < (lakanito ? 16 : 8) ? 100 : 5;
+		// 2036[9], item power 42: fresh air keeps Werdna alive
+		if (g == 0 && m == kWerdnaPlace && _game.flag(9) == 1)
+			chance = kNoTarget;
+		statusAttack(g, m, chance, kMsgSlain, kEffectDeath);
 	}
 }
 

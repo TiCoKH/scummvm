@@ -1213,8 +1213,12 @@ void MazeView::choose(int result, uint16 ascii) {
 				for (uint i = 0; i < _typed.size() && delay >= 0; ++i)
 					delay = Common::isDigit(_typed[i]) ? delay * 10 + (_typed[i] - '0') : -1;
 			}
-			if (delay > 0 && delay < 100)
+			if (delay > 0 && delay < 100) {
 				_G(messageDelay) = delay;
+				// Wizardry IV keeps it in the save record, global 30
+				if (g_engine->hasWerdna())
+					_G(werdnaGame).setGlobal(30, delay);
+			}
 			commandDone();
 			return;
 		}
