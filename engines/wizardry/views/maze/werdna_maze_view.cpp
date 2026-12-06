@@ -2134,6 +2134,9 @@ void WerdnaMazeView::timeout() {
 bool WerdnaMazeView::msgFocus(const FocusMessage &msg) {
 	MazeState &state = _G(mazeState);
 
+	if (_fromMap)
+		return MazeView::msgFocus(msg);
+
 	_adventurers = -1;
 	_killedBySaid = false;
 	_grenadeAfterSaid = false;
