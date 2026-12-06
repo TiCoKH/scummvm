@@ -115,10 +115,10 @@ public:
 
 	/**
 	 * True for the releases whose town can be entered so far: Wizardry I
-	 * to III on the IBM-PC and the PC-98
+	 * to III, and V (its castle and tavern), on the IBM-PC and the PC-98
 	 */
 	bool hasTown() const {
-		return getGameType() >= kWizardry1 && getGameType() <= kWizardry3 &&
+		return ((getGameType() >= kWizardry1 && getGameType() <= kWizardry3) || getGameType() == kWizardry5) &&
 			(getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98);
 	}
 

@@ -20,6 +20,9 @@
  */
 
 #include "wizardry/views/gallery.h"
+#include "common/file.h"
+#include "wizardry/game/character.h"
+#include "wizardry/game/party.h"
 #include "wizardry/game/spells.h"
 #include "wizardry/ui/data_pages.h"
 #include "wizardry/views/maze/map_view.h"
@@ -50,9 +53,19 @@ void Gallery::drawTiles(TextWindow &window) {
 		DataPages::drawReward(window, _G(messages), _G(rewards), _reward);
 		break;
 	case kPageCharacters:
+		if (g_engine->getGameType() == kWizardry5) {
+			const uint count = characterCount();
+			DataPages::drawCharacterWizardry5(window, _G(messages), _G(items),
+				_character < count ? players().data() + _character * Character::kRecordSizeWizardry5 : nullptr,
+				_character, count);
+			break;
+		}
 		// The picture ends where ESC:QUIT does
 		DataPages::drawCharacter(window, _G(messages), _G(items), _G(scenario), _G(pictures), _character,
 			(window.width() - (int)footer.size()) / 2 + (int)footer.size());
+		break;
+	case kPagePeople:
+		_personLines = DataPages::drawPerson(window, _G(messages), _G(scenario), _person, _personFirst);
 		break;
 	case kPageSpells:
 		DataPages::drawSpells(window, _G(messages), _firstSpell);
@@ -104,6 +117,27 @@ uint Gallery::levelCount() {
 	return g_engine->getGameType() == kWizardry5 ? blockLevels().size() : levels().size();
 }
 
+const Common::Array<byte> &Gallery::players() {
+	if (!_playersRead && g_engine->getGameType() == kWizardry5) {
+		_playersRead = true;
+		Common::File f;
+		if (f.open(Common::Path(kPlayerFileWizardry5)) && f.size() > 0) {
+			_players.resize(f.size());
+			if (f.read(_players.data(), f.size()) != (uint32)f.size())
+				_players.clear();
+		}
+	}
+	return _players;
+}
+
+uint Gallery::characterCount() {
+	if (g_engine->getGameType() != kWizardry5)
+		return DataPages::characterCount(_G(scenario));
+	// The table of contents counts the records; the file holds them one after another
+	return MIN<uint>(_G(scenario).type(kRecordCharacter).count,
+		players().size() / Character::kRecordSizeWizardry5);
+}
+
 void Gallery::drawMaze(TextWindow &window) {
 	const Common::Array<BlockMaze> &blocks = blockLevels();
 	if (!blocks.empty()) {
@@ -139,11 +173,13 @@ void Gallery::drawMaze(TextWindow &window) {
 	InMaze::MapView::drawMap(window, all[_mazeLevel - 1], _mazeLevel, nullptr, party, 0);
 }
 
-bool Gallery::pageShown(int page) const {
+bool Gallery::pageShown(int page) {
 	switch (page) {
 	case kPageCharacters:
-		// Only Wizardry IV has adventurers to show
-		return DataPages::characterCount(_G(scenario)) > 0;
+		// Only Wizardry IV and V have characters to show
+		return characterCount() > 0;
+	case kPagePeople:
+		return _G(scenario).type(kRecordPerson).count > 0;
 	case kPageRecords:
 		// Only Wizardry V's file has the ninth type
 		return _G(scenario).type(kRecordMazeExtra).count > 0;
@@ -247,7 +283,18 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 				_reward = step(_reward, by, _G(rewards).size());
 				break;
 			case kPageCharacters:
-				_character = step(_character, by, DataPages::characterCount(_G(scenario)));
+				_character = step(_character, by, characterCount());
+				break;
+			case kPagePeople:
+				// Left and right change the person, up and down scroll
+				if (!vertical) {
+					_person = step(_person, by, _G(scenario).type(kRecordPerson).count);
+					_personFirst = 0;
+				} else if (back) {
+					_personFirst = (_personFirst > 10) ? _personFirst - 10 : 0;
+				} else if (_personFirst + 10 < _personLines) {
+					_personFirst += 10;
+				}
 				break;
 			case kPageSpells: {
 				const int perPage = (getTileBounds().height() - 2 - 3) * 2;

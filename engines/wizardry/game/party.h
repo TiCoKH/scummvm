@@ -32,6 +32,9 @@ namespace Wizardry {
 /**
  * Wizardry IV: a group of monsters Werdna summoned
  */
+/** Wizardry V: the file of the characters, beside the scenario */
+const char *const kPlayerFileWizardry5 = "PLAYER.DATA";
+
 struct SummonedGroup {
 	int16 monster = 0;
 	int16 count = 0;   ///< none: the group is gone
@@ -62,6 +65,13 @@ public:
 	 */
 	bool loadRoster(const ScenarioFile &scenario, int16 itemBase = 0);
 
+	/**
+	 * Wizardry V: reads the roster from PLAYER.DATA, @p count records of
+	 * 246 bytes one after the other. The party starts empty.
+	 * @returns false if the file is too short
+	 */
+	bool loadRosterWizardry5(const byte *data, uint size, uint count);
+
 	/** A roster of these characters only, and nobody in the party */
 	void setRoster(const Common::Array<Character> &roster);
 
@@ -69,9 +79,10 @@ public:
 	 * Saves or loads the roster and the party. The characters are kept
 	 * as the records of the scenario file, so a saved roster can be told
 	 * apart from the original's only by where it is stored.
+	 * @param wizardry5  The records are Wizardry V's, of PLAYER.DATA
 	 * @returns false if what was loaded cannot be a roster
 	 */
-	bool synchronize(Common::Serializer &s);
+	bool synchronize(Common::Serializer &s, bool wizardry5 = false);
 
 	uint rosterSize() const { return _roster.size(); }
 	Character &rosterEntry(uint index) { return _roster[index]; }
