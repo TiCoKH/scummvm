@@ -38,6 +38,16 @@ const char *const MONSTER_CLASSES[] = {
 	"DRAGON", "ANIMAL", "WERE", "UNDEAD", "DEMON", "INSECT", "ENCHANTED"
 };
 
+const char *const RACES[] = { "-", "HUMAN", "ELF", "DWARF", "GNOME", "HOBBIT" };
+
+const char *const CLASSES[] = {
+	"FIGHTER", "MAGE", "PRIEST", "THIEF", "BISHOP", "SAMURAI", "LORD", "NINJA"
+};
+
+const char *const STATUSES[] = {
+	"OK", "AFRAID", "ASLEEP", "PARALYZED", "STONED", "DEAD", "ASHES", "LOST"
+};
+
 const char *const MONSTER_FLAGS[] = {
 	"STONE", "POISON", "PARALYZE", "CRITICAL", "SLEEPS", "RUNS", "CALLS"
 };
@@ -159,6 +169,68 @@ void DataPages::drawMonster(TextWindow &window, const MessageFile &messages, con
 	else
 		lines.push_back("PARTNER   -");
 	printLines(window, lines);
+}
+
+uint DataPages::characterCount(const ScenarioFile &scenario) {
+	if (g_engine->getGameType() != kWizardry4)
+		return 0;
+	return scenario.type(kRecordCharacter).count;
+}
+
+void DataPages::drawCharacter(TextWindow &window, const MessageFile &messages, const ItemList &items,
+		const ScenarioFile &scenario, const PictureFile &pictures, uint id, int pictureRight) {
+	enum {
+		kWordPicture = 28,
+		kWordNext = 62
+	};
+
+	const uint count = characterCount(scenario);
+	const byte *record = (id < count) ? scenario.record(kRecordCharacter, id) : nullptr;
+	if (!record) {
+		window.printCentered(1, "NO CHARACTERS IN THIS SCENARIO");
+		return;
+	}
+	window.printCentered(0, Common::String::format("CHARACTER %u OF %u", id, count - 1));
+
+	Character c;
+	c.load(record);
+	const int picture = READ_LE_INT16(record + kWordPicture * 2);
+	const int next = READ_LE_INT16(record + kWordNext * 2);
+
+	Common::Array<Common::String> lines;
+	lines.push_back(c.name);
+	lines.push_back(named(RACES, ARRAYSIZE(RACES), c.race) + " " +
+		named(ALIGNMENTS, ARRAYSIZE(ALIGNMENTS), c.alignment));
+	lines.push_back(Common::String::format("%s  LEVEL %d", named(CLASSES, ARRAYSIZE(CLASSES), c.classType).c_str(),
+		c.level));
+	lines.push_back(Common::String::format("STATUS %s", named(STATUSES, ARRAYSIZE(STATUSES), c.status).c_str()));
+	lines.push_back(Common::String::format("HP %d/%d  AC %d", c.hp, c.hpMax, c.armorClass));
+	lines.push_back(Common::String::format("ST %d IQ %d PI %d VT %d AG %d LK %d", c.attributes[kStrength],
+		c.attributes[kIQ], c.attributes[kPiety], c.attributes[kVitality], c.attributes[kAgility],
+		c.attributes[kLuck]));
+	Common::String mage, priest;
+	for (int i = 0; i < 7; ++i) {
+		mage += Common::String::format(i ? "/%d" : "%d", c.mageSlots[i]);
+		priest += Common::String::format(i ? "/%d" : "%d", c.priestSlots[i]);
+	}
+	lines.push_back("MAGE   " + mage);
+	lines.push_back("PRIEST " + priest);
+	lines.push_back(Common::String::format("GOLD %lld  EXP %lld", (long long)c.gold, (long long)c.experience));
+	lines.push_back(Common::String::format("PICTURE %d  NEXT %d", picture, next));
+	if (c.itemCount <= 0)
+		lines.push_back("ITEMS  -");
+	for (int i = 0; i < c.itemCount && i < Character::kMaxItems; ++i) {
+		const ItemSlot &s = c.items[i];
+		const bool known = s.id >= 0 && (uint)s.id < items.size();
+		lines.push_back(Common::String::format("%c%c%3d ", s.equipped ? '*' : ' ', s.cursed ? '-' : ' ', s.id) +
+			(known ? messages.get(ItemList::nameMessage(s.id, true)) : Common::String("?")));
+	}
+	printLines(window, lines);
+
+	// The fights show the picture of word 28, counted from 1
+	TileImage image;
+	if (picture > 0 && pictures.load(picture, image))
+		window.showImage(image, pictureRight - image.cols, window.height() - 1 - image.rows);
 }
 
 int DataPages::spellsPerPage(const TextWindow &window) {

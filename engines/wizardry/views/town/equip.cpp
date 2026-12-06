@@ -235,6 +235,8 @@ void EquipView::choose(int result, uint16 ascii) {
 			if (member >= 0 && isWerdna()) {
 				const int text = Werdna::invokeItem(_G(party), member, _powerSlot, _G(items),
 					_G(mazeState), _G(werdnaGame), dice);
+				// Power 37 sets the T)IME delay, global 30
+				_G(messageDelay) = _G(werdnaGame).global(30);
 				if (text != Werdna::kPowerNoText) {
 					showPowerText(text == Werdna::kPowerScrying ? (int)Equip::kPowerScrying : text);
 					return;

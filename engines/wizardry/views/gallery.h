@@ -41,6 +41,7 @@ private:
 		kPageMessages,
 		kPageItems,
 		kPageMonsters,
+		kPageCharacters, ///< Wizardry IV's adventurers
 		kPageSpells,
 		kPageMaze,      ///< the whole level in the tiles of the automap
 		kPageCount
@@ -51,6 +52,7 @@ private:
 	uint _firstMessage = 0;
 	uint _item = 0;
 	uint _monster = 0;
+	uint _character = 0;
 	int _firstSpell = 1;
 	int _mazeLevel = 1;
 	int _mazeX = 0, _mazeY = 0;

@@ -28,6 +28,8 @@
 namespace Wizardry {
 
 void Gallery::drawTiles(TextWindow &window) {
+	const Common::String footer = _page == kPageMaze ?
+		"ARROWS MOVE  PGUP/PGDN LEVEL  TAB  ESC" : "ARROWS:CHANGE  TAB:PAGE  ESC:QUIT";
 	_G(tiles).clear();
 	window.clear();
 
@@ -44,6 +46,11 @@ void Gallery::drawTiles(TextWindow &window) {
 	case kPageMonsters:
 		DataPages::drawMonster(window, _G(messages), _G(monsters), _monster);
 		break;
+	case kPageCharacters:
+		// The picture ends where ESC:QUIT does
+		DataPages::drawCharacter(window, _G(messages), _G(items), _G(scenario), _G(pictures), _character,
+			(window.width() - (int)footer.size()) / 2 + (int)footer.size());
+		break;
 	case kPageSpells:
 		DataPages::drawSpells(window, _G(messages), _firstSpell);
 		break;
@@ -55,8 +62,7 @@ void Gallery::drawTiles(TextWindow &window) {
 		break;
 	}
 
-	window.printCentered(window.height() - 1, _page == kPageMaze ?
-		"ARROWS MOVE  PGUP/PGDN LEVEL  TAB  ESC" : "ARROWS:CHANGE  TAB:PAGE  ESC:QUIT");
+	window.printCentered(window.height() - 1, footer);
 }
 
 const Common::Array<MazeLevel> &Gallery::levels() {
@@ -149,6 +155,9 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 
 	case Common::KEYCODE_TAB:
 		_page = (_page + 1) % kPageCount;
+		// Only Wizardry IV has adventurers to show
+		if (_page == kPageCharacters && !DataPages::characterCount(_G(scenario)))
+			_page = (_page + 1) % kPageCount;
 		break;
 
 	case Common::KEYCODE_PAGEUP:
@@ -173,6 +182,9 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 				break;
 			case kPageMonsters:
 				_monster = step(_monster, by, _G(monsters).size());
+				break;
+			case kPageCharacters:
+				_character = step(_character, by, DataPages::characterCount(_G(scenario)));
 				break;
 			case kPageSpells: {
 				const int perPage = (getTileBounds().height() - 2 - 3) * 2;

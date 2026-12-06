@@ -324,14 +324,14 @@ void WerdnaMazeView::startWerdnaEvent(uint index) {
 			werdnaGoBack(text);
 	} else if (kind == kWerdnaLevelZero) {
 		// SPECIALS 6 counts aux 0 down and proc 3 shows the text. SPECIALS
-		// 84 then sets level 0, which IV has not got (RUNNER 1 would read
-		// maze record -1), so Werdna stays where he is.
+		// 84 then sets level 0 and reloads; UTILITIE 2 and 9 take level 0
+		// to the save question of Q)UIT (global 19 = 8)
 		_event = Specials::begin(level, index);
 		storeLevel();
 		_event.kind = Specials::kNothing;
 		if (_event.happens) {
 			_werdnaTexts.clear();
-			_werdnaNext = kNextNone;
+			_werdnaNext = kNextLevelZero;
 			showEventText(_event.text);
 		}
 	} else if (kind == kWerdnaArmPatrols) {
@@ -832,6 +832,11 @@ void WerdnaMazeView::werdnaContinue() {
 	case kNextFortune:
 		_state = kFortune;
 		redraw();
+		break;
+	case kNextLevelZero:
+		_state = kWalking;
+		_G(mazeState).level = 0;
+		WerdnaStart::quitExpedition();
 		break;
 	case kNextCodes: {
 		// SPECIALS 63: experience, gold times 5 + n and experience over
@@ -2201,6 +2206,13 @@ void WerdnaMazeView::enterWerdna(const MazeState &place, bool windows, bool part
 	view->_partyShown = party;
 	view->_squareFirst = true;
 	view->_grenadeOnFocus = false;
+
+	// UTILITIE 9: a game left on level 0 asks to be saved again
+	if (place.level == 0) {
+		_G(mazeState) = place;
+		WerdnaStart::quitExpedition();
+		return;
+	}
 
 	// SHOPS 7: on level 5 the saved state of the level goes back into the
 	// scenario (CXP 1,5); the other levels are as the scenario has them
