@@ -27,18 +27,20 @@
 namespace Wizardry {
 
 // Offsets in the two records, the second after the first. The walls are
-// [block][y] words of eight two-bit x fields.
+// [block][x] words of eight two-bit y fields: north is along the fields,
+// as RUNNER 61 and 86 step and look.
 enum {
 	kOfsEastWalls = 0,
 	kOfsNorthWalls = 256,
-	kOfsBlockX = 512,          // a byte each
-	kOfsBlockY = 528,
+	kOfsBlockY = 512,          // a byte each
+	kOfsBlockX = 528,
+	kOfsAreaSeeds = 544,       // REWARDS 83: three sets of x, y words
 	kOfsEncounterTableOf = 736,  // a word each, four bits for each table
 	kOfsEncounterChance = 768,   // a byte pair each
 	kOfsEncounterTables = 802,   // twelve of five words
 	kOfsSquareType = BlockMaze::kRecordSize,   // four bits each
-	kOfsSquareX = kOfsSquareType + 48,         // three bits each, five to a word
-	kOfsSquareY = kOfsSquareType + 88,
+	kOfsSquareY = kOfsSquareType + 48,         // three bits each, five to a word
+	kOfsSquareX = kOfsSquareType + 88,
 	kOfsSquareBlock = kOfsSquareType + 128,    // four bits each
 	kOfsSquareFlag = kOfsSquareType + 176,     // six bits each, two to a word
 	kOfsSquareA = kOfsSquareType + 272,
@@ -126,7 +128,14 @@ uint BlockMaze::wall(int x, int y, int side) const {
 	int bx, by;
 	if (!findBlock(x, y, block, bx, by))
 		return kWall;
-	return (word(offset + (block * kBlockSize + by) * 2) >> (bx * 2)) & 3;
+	return (word(offset + (block * kBlockSize + bx) * 2) >> (by * 2)) & 3;
+}
+
+bool BlockMaze::areaSeed(uint set, uint block, uint index, int &bx, int &by) const {
+	const uint offset = kOfsAreaSeeds + set * 64 + block * 2;
+	bx = field(offset + 32, index, 5, 3);
+	by = field(offset, index, 5, 3);
+	return bx > 0 || by > 0;
 }
 
 const char *BlockMaze::typeName(uint type) {
@@ -138,8 +147,8 @@ const char *BlockMaze::typeName(uint type) {
 }
 
 void BlockMaze::decodePlace(int16 place, int &level, uint &block, int &x, int &y) {
-	y = place & 7;
-	x = (place >> 3) & 7;
+	x = place & 7;
+	y = (place >> 3) & 7;
 	block = (place >> 6) & 15;
 	level = (place >> 10) & 15;
 }

@@ -149,8 +149,12 @@ void CampView::choose(int result, uint16 ascii) {
 
 void CampView::leave() {
 	Party &party = _G(party);
-	for (uint i = 0; i < party.size(); ++i)
-		Equip::recalc(party.member(i), _G(items));
+	for (uint i = 0; i < party.size(); ++i) {
+		if (g_engine->getGameType() == kWizardry5)
+			Equip::recalcWizardry5(party.member(i), _G(items));
+		else
+			Equip::recalc(party.member(i), _G(items));
+	}
 	close();
 }
 

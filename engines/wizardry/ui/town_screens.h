@@ -23,6 +23,7 @@
 #define WIZARDRY_UI_TOWN_SCREENS_H
 
 #include "wizardry/game/battle.h"
+#include "wizardry/game/block_walk.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/party.h"
 #include "wizardry/game/shop.h"
@@ -247,6 +248,16 @@ public:
 
 	/** Wizardry IV: LIGHT, PROTECT and IDENTIFY under the line of commands */
 	void drawWerdnaSpells(const MazeState &state);
+
+	/**
+	 * Wizardry V (RUNNER 63, 91, 92): the view, the line of commands and
+	 * what lasts a while, unless O)FF, and the party
+	 */
+	void drawBlockMaze(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state,
+		bool party, uint16 arrow = 0);
+
+	/** Wizardry V (RUNNER 68): stairs and the like, two lines in a box */
+	void drawBlockPassage(const Common::String &first, const Common::String &second);
 
 	/** RUNNER 51: the ghost of Trebor has caught Werdna */
 	void drawWerdnaCaught();

@@ -82,6 +82,9 @@ public:
 	/** Wizardry V: a ninja with nothing on (end of UTILITIE 15) */
 	static void endWizardry5(Character &c, bool anyApplied);
 
+	/** Wizardry V (UTILITIE 30): recalc() with V's figures */
+	static void recalcWizardry5(Character &c, const ItemList &items);
+
 	/**
 	 * The places in the pack with items of a kind that the class can use
 	 */

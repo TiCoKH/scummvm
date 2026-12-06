@@ -273,6 +273,20 @@ void Equip::endWizardry5(Character &c, bool anyApplied) {
 	c.damage.sides = MIN(4 + (c.level / 8) * 2, 10);
 }
 
+void Equip::recalcWizardry5(Character &c, const ItemList &items) {
+	bool any = false;
+	beginWizardry5(c, items, false);
+
+	for (int i = 0; i < c.itemCount; ++i) {
+		if (c.items[i].equipped && c.items[i].id >= 0 && c.items[i].id < (int)items.size()) {
+			applyItemWizardry5(c, i, items);
+			any = true;
+		}
+	}
+
+	endWizardry5(c, any);
+}
+
 Common::Array<uint> Equip::candidates(const Character &c, int kind, const ItemList &items) {
 	Common::Array<uint> result;
 

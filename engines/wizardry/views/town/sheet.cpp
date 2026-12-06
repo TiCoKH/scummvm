@@ -492,6 +492,10 @@ void SheetView::choose(int result, uint16 ascii) {
 			result = (result == kLeaveSheet) ? kCastSpell : (result == kLeaveSheet + 1 ? kUseItem : kLeaveSheet);
 		}
 
+		// Wizardry V: casting and using are not done yet
+		if (g_engine->getGameType() == kWizardry5 && (result == kCastSpell || result == kUseItem))
+			return;
+
 		switch (result) {
 		case kCastSpell:
 			_input.clear();
