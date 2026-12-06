@@ -22,6 +22,8 @@
 #include "wizardry/wizardry.h"
 #include "wizardry/detection.h"
 #include "wizardry/console.h"
+#include "wizardry/views/werdna_start.h"
+#include "wizardry/views/maze/maze_view.h"
 #include "wizardry/views/town/town_view.h"
 #include "common/scummsys.h"
 #include "common/config-manager.h"
@@ -180,9 +182,19 @@ void WizardryEngine::applyGameSettings() {
 	}
 }
 
+bool WizardryEngine::canSaveGameStateCurrently(Common::U32String *msg) {
+	// Not on the title screen, where there is nothing yet to save
+	if (hasTown())
+		return isPresent("Town.Castle");
+	if (!hasWerdna())
+		return false;
+	const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(findView("Werdna.Maze"));
+	return maze && focusedView() == maze && maze->waitsForCommand();
+}
+
 Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	// Only the releases with a game to play have anything to save
-	if (!hasTown()) {
+	if (!hasTown() && !hasWerdna()) {
 		int dummy = 0;
 		s.syncAsUint32LE(dummy);
 		return Common::kNoError;
@@ -205,6 +217,8 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	s.syncAsUint16LE(game, 4);
 	if (s.isLoading() && s.getVersion() >= 4 && game != getGameType())
 		return Common::kReadingFailed;
+	if (hasWerdna())
+		return s.getVersion() >= 4 ? syncWerdna(s) : Common::kReadingFailed;
 
 	if (s.isSaving()) {
 		_globals._party.synchronize(s);
@@ -249,6 +263,50 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	if (focusedView())
 		replaceView("Town.Castle", true);
 
+	return Common::kNoError;
+}
+
+Common::Error WizardryEngine::syncWerdna(Common::Serializer &s) {
+	WerdnaSaveGame game;
+	ExploredMap explored = _globals._explored;
+	uint32 keysHigh = (uint32)(_keyExperience >> 32), keysLow = (uint32)_keyExperience;
+
+	if (s.isSaving())
+		game = WerdnaStart::currentGame();
+
+	byte block[WerdnaSaveGame::kBlockSize];
+	memcpy(block, game.block(), sizeof(block));
+	s.syncBytes(block, sizeof(block));
+
+	Common::Array<byte> state = game.levelState();
+	uint16 stateSize = state.size();
+	s.syncAsUint16LE(stateSize);
+	if (stateSize != 0 && stateSize != WerdnaSaveGame::kLevelStateSize)
+		return Common::kReadingFailed;
+	state.resize(stateSize);
+	if (stateSize)
+		s.syncBytes(state.data(), stateSize);
+
+	uint16 levels = ExploredMap::kMaxLevels;
+	s.syncAsUint16LE(levels);
+	if (levels > ExploredMap::kMaxLevels)
+		return Common::kReadingFailed;
+	explored.synchronize(s, levels);
+	s.syncAsUint32LE(keysHigh);
+	s.syncAsUint32LE(keysLow);
+
+	if (s.isSaving())
+		return Common::kNoError;
+	if (s.err())
+		return Common::kReadingFailed;
+
+	game.setBlock(block);
+	game.setLevelState(state);
+	if (game.isNewGame())
+		return Common::kReadingFailed;
+	_globals._explored = explored;
+	_keyExperience = ((int64)keysHigh << 32) | keysLow;
+	WerdnaStart::resume(game);
 	return Common::kNoError;
 }
 

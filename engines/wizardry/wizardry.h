@@ -194,18 +194,24 @@ public:
 	void applyGameSettings() override;
 
 	bool canLoadGameStateCurrently(Common::U32String *msg = nullptr) override {
-		return hasTown();
+		return hasTown() || hasWerdna();
 	}
-	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override {
-		// Not on the title screen, where there is nothing yet to save
-		return hasTown() && isPresent("Town.Castle");
-	}
+	/**
+	 * In the castle; for Wizardry IV while Werdna waits for a command in
+	 * the maze
+	 */
+	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override;
 
 	/**
 	 * Uses a serializer to allow implementing savegame
 	 * loading and saving using a single method
 	 */
 	Common::Error syncGame(Common::Serializer &s);
+	/**
+	 * Wizardry IV: the save game SHOPS 7 writes, with the level-5 state,
+	 * then the squares stood on and the experience the keys took
+	 */
+	Common::Error syncWerdna(Common::Serializer &s);
 
 	Common::Error saveGameStream(Common::WriteStream *stream, bool isAutosave = false) override {
 		Common::Serializer s(nullptr, stream);

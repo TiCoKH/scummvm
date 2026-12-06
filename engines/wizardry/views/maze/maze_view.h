@@ -197,6 +197,8 @@ public:
 	static void enter(const MazeState *start = nullptr, bool inCamp = false);
 
 	bool windowsShown() const { return _windows; }
+	/** The party waits for a command, with nothing else on screen */
+	bool waitsForCommand() const { return _state == kWalking; }
 	bool partyShown() const { return _partyShown; }
 };
 

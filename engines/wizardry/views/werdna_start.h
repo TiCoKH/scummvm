@@ -55,7 +55,8 @@ private:
 		kArriveMenu,
 		kArriveSaving,
 		kArriveDead,
-		kArriveCaught    ///< dead by the ghost of Trebor
+		kArriveCaught,   ///< dead by the ghost of Trebor
+		kArriveResume    ///< a ScummVM save game loaded: into the maze
 	};
 
 	State _state = kMenu;
@@ -64,6 +65,7 @@ private:
 	Common::Array<TileImage> _pictures;
 	WerdnaSaveGame _game;     ///< the save game to play
 	int _moveFrom = 0;
+	bool _keepExplored = false;   ///< the squares stood on came with the game
 
 	/** A save game number typed, 1 to 8, or 0 */
 	static int slotKey(uint16 ascii);
@@ -95,6 +97,15 @@ public:
 	 * @param caught  The ghost of Trebor shows first
 	 */
 	static void nightmares(bool caught);
+
+	/** What SHOPS 7 saves of the game being played */
+	static WerdnaSaveGame currentGame();
+
+	/**
+	 * A ScummVM save game loaded: ENTERING, then Werdna in the maze as
+	 * saved. Before any view shows, it waits for the title.
+	 */
+	static void resume(const WerdnaSaveGame &game);
 
 	bool msgFocus(const FocusMessage &msg) override;
 	bool msgKeypress(const KeypressMessage &msg) override;
