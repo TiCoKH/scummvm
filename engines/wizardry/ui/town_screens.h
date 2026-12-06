@@ -229,8 +229,13 @@ public:
 	 * @param arrow  Glyph of the arrow of a move, shown in the middle of
 	 *               the view; 0 for none
 	 */
+	/**
+	 * @param markX, markY  Wizardry IV: another square with a special's
+	 *                      mark, or -1
+	 * @param markSeen      Set to whether that mark was drawn
+	 */
 	void drawMaze(const MazeLevel &level, const MazeState &state, bool windows, bool party,
-		uint16 arrow = 0);
+		uint16 arrow = 0, int markX = -1, int markY = -1, bool *markSeen = nullptr);
 
 	/** Wizardry IV: LIGHT, PROTECT and IDENTIFY under the line of commands */
 	void drawWerdnaSpells(const MazeState &state);

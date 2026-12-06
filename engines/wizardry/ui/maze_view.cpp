@@ -239,6 +239,11 @@ void MazeViewDrawer::featureAt(const FeatureShape &shape, int col, int row, int 
 	default:
 		break;
 	}
+
+	if (x == _markX && y == _markY) {
+		featureRows(shape, col, row, rows, shape.markLeft, kDarkness, shape.markRight);
+		_markSeen = true;
+	}
 }
 
 void MazeViewDrawer::drawFeatures(int col, int row, int spacing, int clipLeft, int clipRight) {

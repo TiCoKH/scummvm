@@ -52,7 +52,8 @@ protected:
 		kPatrols,     ///< then LAYING OUT PATROL AREAS!
 		kTraps,       ///< then SETTING UP THE TRAPS!
 		kAsk,         ///< SPECIALS 8: _askMessage, yes or no
-		kCodes        ///< SPECIALS 63: the code numbers of an ending, until RETURN
+		kCodes,       ///< SPECIALS 63: the code numbers of an ending, until RETURN
+		kFortune      ///< SPECIALS 72: cash, charge or leave
 	};
 
 	enum {
@@ -79,7 +80,8 @@ protected:
 		kNextFeePaid, ///< SPECIALS 90: to square _fee.destination's aux
 		kNextAsk,     ///< the question _askMessage
 		kNextScene,   ///< the next step of werdnaScene
-		kNextCodes    ///< SPECIALS 63: the code numbers of ending _ending
+		kNextCodes,   ///< SPECIALS 63: the code numbers of ending _ending
+		kNextFortune  ///< SPECIALS 72: the choice
 	};
 	enum {
 		kQueueObtained = -1   ///< in _werdnaTexts: "YOU HAVE OBTAINED ^." for _werdnaItem
@@ -128,6 +130,9 @@ protected:
 	bool _sceneYes = false;        ///< the answer to the last question
 	int _sceneStep = 0;
 	int _ending = 0;               ///< 1 to 5
+	int _fortuneX = -1;            ///< RUNNER locals 458 and 457: the fortune's square
+	int _fortuneY = -1;
+	bool _fortuneSeen = false;     ///< RUNNER local 455: drawn in the last view
 	int64 _codes[3] = {};
 
 	void moveGhost();
@@ -187,6 +192,17 @@ protected:
 	/** SPECIALS 70: the text queued, then Werdna's death */
 	void sceneDeath(int text);
 
+	/** RUNNER 1: the fortune's square, near Werdna */
+	void placeFortune();
+	/** RUNNER 80: the fortune's square moves away from @p from */
+	void fleeFortune(const MazeState &from);
+	/** RUNNER 60 with SPECIALS 72: Werdna on the fortune's square */
+	bool meetFortune();
+	/** SPECIALS 75, 76 and the leaving: A, B or C */
+	void chooseFortune(int choice);
+	/** SPECIALS 73: the next of the fortunes */
+	void tellFortune();
+
 	void levelCopied() override;
 	void levelEntered(Dice &dice) override;
 	bool squareNumbers(uint index) override;
@@ -203,7 +219,15 @@ protected:
 	void windowsToggled() override;
 	void campOpening() override;
 	void drawState(TownScreens &screens) override;
+	void extraMark(int &x, int &y) const override;
+	void extraMarkSeen(bool seen) override;
+	void stepped(const MazeState &from) override;
 	void eventAfterText() override;
+	/**
+	 * RUNNER 61: 0 and -1 are levels 13 and 14, 15 is 1; level 5 comes
+	 * fresh from its copy, record 15
+	 */
+	void changeLevel(int target) override;
 	void backToTown() override;
 
 	void choose(int result, uint16 ascii) override;

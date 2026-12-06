@@ -87,6 +87,8 @@ private:
 	// behind nearer walls
 	int _clipLeft, _clipRight;
 	bool _done;
+	int _markX = -1, _markY = -1;   ///< another square with a special's mark
+	bool _markSeen = false;
 
 	void run(int x, int y, int dx, int dy, int count, uint16 glyph);
 	void tile(int x, int y, uint16 glyph) { run(x, y, 0, 0, 1, glyph); }
@@ -119,6 +121,14 @@ public:
 	 */
 	MazeViewDrawer(TextWindow &window, const MazeLevel &level, const MazeState &state, bool lit,
 		bool japanese = false, Dice *dice = nullptr);
+
+	/** Wizardry IV, RUNNER 13: a square drawn with a special's mark as well */
+	void setMark(int x, int y) {
+		_markX = x;
+		_markY = y;
+	}
+	/** Whether the mark of setMark() was drawn */
+	bool markSeen() const { return _markSeen; }
 
 	void draw();
 };

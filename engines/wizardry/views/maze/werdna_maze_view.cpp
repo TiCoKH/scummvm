@@ -69,6 +69,13 @@ enum {
 	kWerdnaShop = 314,        ///< SPECIALS 68: item aux 0 for a price
 	kWerdnaDukes = 311,       ///< SPECIALS 65: the dukes, then the throne
 	kWerdnaKadorto = 666,     ///< SPECIALS 69: the amulet and the endings
+	kWerdnaBoltac = 305,      ///< SPECIALS 53: steal from Boltac's, a fight
+	kWerdnaRose = 306,        ///< SPECIALS 54: the ladies of the rose
+	kWerdnaPelican = 307,     ///< SPECIALS 55: the order of the pelican
+	kWerdnaLaurel = 308,      ///< SPECIALS 56: an order trades an item
+	kWerdnaTygers = 309,      ///< SPECIALS 56, the same
+	kWerdnaChivalry = 321,    ///< SPECIALS 58: lets by who has the four items
+	kWerdnaCaptains = 322,    ///< SPECIALS 59: the captains sell item 110
 	kTextQuestionRight = 199,
 	kTextQuestionWrong = 216,
 	kVoidX = 1,               ///< where its first key takes Werdna
@@ -90,6 +97,8 @@ enum {
 	kTextNoRoomForSword = 87,
 	kTextNoRoomForFruit = 88,
 	kTextSlotsFull = 89,
+	kMsgFortuneChoice = 12050,
+	kMsgFortuneKeys = 12099,
 	kMsgGatesKeys = 18149,    // B)RIBES, U)SE, R)UN
 	kMsgAltar = 170,          // to 176
 	kMsgStonesNone = 180,
@@ -352,7 +361,8 @@ void WerdnaMazeView::startWerdnaEvent(uint index) {
 		werdnaQuestion(text);
 	} else if (kind == kWerdnaPortal || kind == kWerdnaNest || kind == kWerdnaBarons ||
 			kind == kWerdnaWitch || kind == kWerdnaShop || kind == kWerdnaDukes ||
-			kind == kWerdnaKadorto) {
+			kind == kWerdnaKadorto || (kind >= kWerdnaBoltac && kind <= kWerdnaTygers) ||
+			kind == kWerdnaChivalry || kind == kWerdnaCaptains) {
 		_event.kind = kind;
 		_event.text = text;
 		_event.param = level.aux(0, index);
@@ -819,6 +829,10 @@ void WerdnaMazeView::werdnaContinue() {
 		_state = kWalking;
 		werdnaScene();
 		break;
+	case kNextFortune:
+		_state = kFortune;
+		redraw();
+		break;
 	case kNextCodes: {
 		// SPECIALS 63: experience, gold times 5 + n and experience over
 		// 3 + n, as WIZARDRY 8 and 9 work them out on 12 digits
@@ -1069,7 +1083,17 @@ void WerdnaMazeView::werdnaScene() {
 		kTextDialko = 222,
 		kTextPoof = 223,
 		kTextCaught = 224,
-		kTextNoGod = 225
+		kTextNoGod = 225,
+		kBoltacGuard = 408,
+		kRoseGuard = 418,
+		kPelicanGuard = 424,
+		kChivalryGuard = 442,
+		kCaptainsGuard = 454,
+		kItemRose = 17,
+		kItemCap = 20,
+		kItemCaptains = 110,
+		kFlagTreborLaid = 5,   // 2036[5]: Trebor's ghost no longer hunts
+		kCaptainsPrice = 1000000
 	};
 	// SPECIALS 65: one of these as well as the barons' and the sword
 	static const int kDukesWeapons[] = { 7, 8, 9, 15 };
@@ -1081,6 +1105,8 @@ void WerdnaMazeView::werdnaScene() {
 	static const int kBaronItems[] = { 17, 20, 108, 109, 110 };
 	// SPECIALS 66: the witch's six ingredients, lines 1 to 6 of text + 2
 	static const int kRecipe[] = { 13, 57, 88, 12, 11, 72 };
+	// SPECIALS 26 to 56: who, the item they give, the item they want
+	static const int kOrderTrades[][3] = { { 430, 108, 18 }, { 436, 109, 19 } };
 
 	const MessageFile &messages = _G(messages);
 	MazeState &state = _G(mazeState);
@@ -1323,6 +1349,120 @@ void WerdnaMazeView::werdnaScene() {
 		sceneDeath(kTextNoGod);
 		return;
 
+	case kWerdnaBoltac:
+		// Proc 3 shows the text first
+		if (step == 0) {
+			sceneText(t);
+			sceneAsk(kFirstSpecialText + kSpecialTextStep * (t + 1));
+			return;
+		}
+		if (_sceneYes) {
+			sceneFight(kBoltacGuard);
+			return;
+		}
+		break;
+
+	case kWerdnaRose:
+		if (_G(adventurerFates).status(kRoseGuard) != kStatusOk)
+			break;
+		sceneText(t);
+		if (Werdna::hasItem(werdna, kItemRose, false, game))
+			break;
+		if (game.flag(kFlagTreborLaid) != 0) {
+			if (werdna.alignment == kAlignGood) {
+				sceneText(t + 4);
+				werdnaGive(kItemRose, kTextSlotsFull);
+				break;
+			}
+			sceneText(t + 3);
+		} else {
+			sceneText(werdna.alignment == kAlignGood ? t + 2 : t + 1);
+		}
+		sceneFight(kRoseGuard);
+		return;
+
+	case kWerdnaPelican: {
+		if (_G(adventurerFates).status(kPelicanGuard) != kStatusOk)
+			break;
+		sceneText(t);
+		if (Werdna::hasItem(werdna, kItemCap, false, game))
+			break;
+		// The three stones on the ziggurat's altar
+		bool laid = true;
+		for (uint i = 1; i <= 3; ++i)
+			laid = laid && game.itemFound(i) == WerdnaSaveGame::kItemOnAltar;
+		if (laid) {
+			sceneText(t + 2);
+			werdnaGive(kItemCap, kTextSlotsFull);
+			break;
+		}
+		sceneText(t + 1);
+		sceneFight(kPelicanGuard);
+		return;
+	}
+
+	case kWerdnaLaurel:
+	case kWerdnaTygers: {
+		const int *trade = kOrderTrades[_event.kind - kWerdnaLaurel];
+		if (_G(adventurerFates).status(trade[0]) != kStatusOk)
+			break;
+		sceneText(t);
+		if (Werdna::hasItem(werdna, trade[1], false, game))
+			break;
+		if (Werdna::hasItem(werdna, trade[2], false, game)) {
+			sceneText(t + 2);
+			Werdna::takeItem(werdna, trade[2], game);
+			werdnaGive(trade[1], kTextSlotsFull);
+			break;
+		}
+		sceneText(t + 1);
+		sceneFight(trade[0]);
+		return;
+	}
+
+	case kWerdnaChivalry: {
+		if (_G(adventurerFates).status(kChivalryGuard) != kStatusOk)
+			break;
+		// SPECIALS 57 with 0: the four items
+		bool all = true;
+		for (uint i = 0; i < 4; ++i)
+			all = all && Werdna::hasItem(werdna, kBaronItems[i], false, game);
+		if (all) {
+			sceneText(t);
+			break;
+		}
+		sceneFight(kChivalryGuard);
+		return;
+	}
+
+	case kWerdnaCaptains: {
+		if (step == 0) {
+			if (_G(adventurerFates).status(kCaptainsGuard) != kStatusOk ||
+					Werdna::hasItem(werdna, kItemCaptains, false, game))
+				break;
+			bool all = true;
+			for (uint i = 0; i < 4; ++i)
+				all = all && Werdna::hasItem(werdna, kBaronItems[i], false, game);
+			if (!all) {
+				sceneFight(kCaptainsGuard);
+				return;
+			}
+			sceneText(t);
+			sceneAsk(kFirstSpecialText + kSpecialTextStep * (t + 1));
+			return;
+		}
+		if (_sceneYes) {
+			if (werdna.gold >= kCaptainsPrice) {
+				werdna.gold -= kCaptainsPrice;
+				werdnaGive(kItemCaptains, kTextSlotsFull);
+				break;
+			}
+			sceneText(t + 2);
+		}
+		sceneFight(kCaptainsGuard);
+		return;
+	}
+
 	default:
 		break;
 	}
@@ -1366,7 +1506,140 @@ void WerdnaMazeView::sceneDeath(int text) {
 	werdnaContinue();
 }
 
+void WerdnaMazeView::placeFortune() {
+	// Five squares back to four ahead of Werdna on each axis
+	EngineDice dice;
+	const MazeState &state = _G(mazeState);
+	_fortuneX = (15 + state.x + dice.roll(10)) % MazeLevel::kSize;
+	_fortuneY = (15 + state.y + dice.roll(10)) % MazeLevel::kSize;
+}
+
+void WerdnaMazeView::fleeFortune(const MazeState &from) {
+	enum {
+		kStay = 10,
+		kThrough = 75
+	};
+	// RUNNER 81: the distance with no wrapping at the edges
+	struct Distance {
+		static int to(int x, int y, const MazeState &w) {
+			return ABS(x - w.x) + ABS(y - w.y);
+		}
+	};
+	static const int kSteps[4][2] = { { 0, 1 }, { 1, 0 }, { 0, -1 }, { -1, 0 } };
+
+	EngineDice dice;
+	if ((int)dice.roll(100) < kStay)
+		return;
+	const MazeLevel &level = _G(mazeLevel);
+	const int start = Distance::to(_fortuneX, _fortuneY, from);
+	int dir = dice.roll(4);
+	for (int pass = 0; pass < 2; ++pass) {
+		for (int i = 0; i < 4; ++i) {
+			const int dx = kSteps[dir][0], dy = kSteps[dir][1];
+			if (Distance::to(_fortuneX + dx, _fortuneY + dy, from) > start) {
+				// Through an open side, or on the second pass through a
+				// door or hidden door three times in four
+				const uint wall = level.wall(_fortuneX, _fortuneY, dir);
+				const bool through = (int)dice.roll(100) < kThrough;
+				if (wall == 0 || (pass == 1 && wall != 1 && through)) {
+					_fortuneX = (_fortuneX + dx + MazeLevel::kSize) % MazeLevel::kSize;
+					_fortuneY = (_fortuneY + dy + MazeLevel::kSize) % MazeLevel::kSize;
+					return;
+				}
+			}
+			dir = (dir + 1) % 4;
+		}
+	}
+}
+
+bool WerdnaMazeView::meetFortune() {
+	enum {
+		kTextFortune = -60   // message 12000
+	};
+	const MazeState &state = _G(mazeState);
+	if (state.x != _fortuneX || state.y != _fortuneY)
+		return false;
+
+	// The way back to RUNNER goes through RUNNER 1
+	placeFortune();
+	_werdnaTexts.clear();
+	sceneText(kTextFortune);
+	_werdnaNext = kNextFortune;
+	werdnaContinue();
+	return true;
+}
+
+void WerdnaMazeView::chooseFortune(int choice) {
+	enum {
+		kCash = 2500,
+		kItemCard = 65,       // what B) CHARGE needs
+		kCardWorks = 80,
+		kTextDeclined = -55,  // and the card is cut up: death
+		kTextNoCard = -56,
+		kTextNoCash = -57,
+		kTextLeave = -58
+	};
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+	EngineDice dice;
+	_state = kWalking;
+	_werdnaTexts.clear();
+	_werdnaNext = kNextLeave;
+
+	if (choice == 0) {
+		// SPECIALS 75
+		if (werdna.gold < kCash) {
+			sceneText(kTextNoCash);
+		} else {
+			werdna.gold -= kCash;
+			tellFortune();
+			return;
+		}
+	} else if (choice == 1) {
+		// SPECIALS 76
+		if (!Werdna::hasItem(werdna, kItemCard, false, game)) {
+			sceneText(kTextNoCard);
+		} else if ((int)dice.roll(100) < kCardWorks) {
+			tellFortune();
+			return;
+		} else {
+			Werdna::takeItem(werdna, kItemCard, game);
+			werdna.status = kStatusDead;
+			sceneDeath(kTextDeclined);
+			return;
+		}
+	} else {
+		sceneText(kTextLeave);
+	}
+	werdnaContinue();
+}
+
+void WerdnaMazeView::tellFortune() {
+	enum {
+		kMsgFirstFortune = 12300,
+		kMsgLastFortune = 12398,   // the number dialed is no longer in service
+		kFlagFortunes = 16         // 2036[16]: fortunes told
+	};
+	const MessageFile &messages = _G(messages);
+	WerdnaSaveGame &game = _G(werdnaGame);
+	const int told = game.flag(kFlagFortunes);
+	const uint msg = kMsgFirstFortune + 2 * told;
+	if (msg < kMsgLastFortune)
+		game.setFlag(kFlagFortunes, told + 1);
+
+	// SPECIALS 5(2): two lines, then PRESS
+	_eventLines.clear();
+	_eventLines.push_back(messages.get(msg));
+	_eventLines.push_back(messages.get(msg + 1));
+	_eventPage = 0;
+	_eventPicture = TileImage();
+	_werdnaNext = kNextLeave;
+	_state = kEventText;
+	redraw();
+}
+
 void WerdnaMazeView::levelCopied() {
+	placeFortune();
 	// RUNNER 1: the wall the jeweled fruit blew open stays open, and the
 	// jail card takes Werdna out of a closed square
 	if (_G(mazeState).level == 2 && _G(werdnaGame).wallBlown())
@@ -1420,6 +1693,9 @@ void WerdnaMazeView::squareHarm(uint index, uint type) {
 }
 
 void WerdnaMazeView::squareSpecial(uint index) {
+	// RUNNER 71 leaves RUNNER for every special; RUNNER 1 on the way back
+	// places the fortune anew
+	placeFortune();
 	startWerdnaEvent(index);
 }
 
@@ -1428,12 +1704,12 @@ void WerdnaMazeView::squareEncounter(uint index) {
 }
 
 bool WerdnaMazeView::stepEncounter() {
-	return werdnaEncounter(true) || werdnaGrenade();
+	return meetFortune() || werdnaEncounter(true) || werdnaGrenade();
 }
 
 bool WerdnaMazeView::commandEncounter() {
 	// Every pass of RUNNER 60's loop tests for adventurers, then counts the fruit
-	return werdnaEncounter(false) || werdnaGrenade();
+	return meetFortune() || werdnaEncounter(false) || werdnaGrenade();
 }
 
 bool WerdnaMazeView::afterSaid() {
@@ -1446,10 +1722,10 @@ bool WerdnaMazeView::afterSaid() {
 	}
 	if (_fallAfterSaid) {
 		// RUNNER 61: the same square, the level below
-		_G(mazeState).level = _fallAfterSaid;
+		const int fallTo = _fallAfterSaid;
 		_fallAfterSaid = 0;
 		_state = kWalking;
-		loadLevel();
+		changeLevel(fallTo);
 		redraw();
 		return true;
 	}
@@ -1527,6 +1803,10 @@ void WerdnaMazeView::drawState(TownScreens &screens) {
 	case kCodes:
 		screens.drawWerdnaCodes(_codes);
 		break;
+	case kFortune:
+		// SPECIALS 5(1) at the top: "PAY A) CASH, B) CHARGE, C) LEAVE"
+		screens.drawEventLine(_G(messages).get(kMsgFortuneChoice));
+		break;
 	case kVoidDoor:
 		screens.drawEventText(Specials::text(_G(messages), _event.text), 0, nullptr, false);
 		break;
@@ -1582,6 +1862,23 @@ void WerdnaMazeView::drawState(TownScreens &screens) {
 	}
 }
 
+void WerdnaMazeView::extraMark(int &x, int &y) const {
+	// RUNNER 13 marks the fortune's square as a special
+	x = _fortuneX;
+	y = _fortuneY;
+}
+
+void WerdnaMazeView::extraMarkSeen(bool seen) {
+	// RUNNER 2 clears local 455, RUNNER 13 sets it
+	_fortuneSeen = seen;
+}
+
+void WerdnaMazeView::stepped(const MazeState &from) {
+	// RUNNER 79: once in sight, the fortune's square moves before Werdna
+	if (_fortuneSeen)
+		fleeFortune(from);
+}
+
 void WerdnaMazeView::eventAfterText() {
 	if (_werdnaNext != kNextNone || !_werdnaTexts.empty()) {
 		_state = kWalking;
@@ -1594,6 +1891,20 @@ void WerdnaMazeView::eventAfterText() {
 		return;
 	}
 	MazeView::eventAfterText();
+}
+
+void WerdnaMazeView::changeLevel(int target) {
+	enum {
+		kLevelFiveCopy = 15
+	};
+
+	const int level = Werdna::runnerLevel(target);
+	_G(mazeState).level = level;
+	loadLevels();
+	Common::Array<MazeLevel> &levels = _G(mazeLevels);
+	if (level == WerdnaSaveGame::kLevelStateLevel && (int)levels.size() >= kLevelFiveCopy)
+		levels[level - 1] = levels[kLevelFiveCopy - 1];
+	loadLevel();
 }
 
 void WerdnaMazeView::backToTown() {
@@ -1649,9 +1960,8 @@ void WerdnaMazeView::choose(int result, uint16 ascii) {
 			state.previousX = state.x;
 			state.previousY = state.y;
 		}
-		state.level = Werdna::runnerLevel(ascii == firstKey ? toFirst : toSecond);
 		_state = kWalking;
-		loadLevel();
+		changeLevel(ascii == firstKey ? toFirst : toSecond);
 		redraw();
 		return;
 	}
@@ -1724,6 +2034,18 @@ void WerdnaMazeView::choose(int result, uint16 ascii) {
 	case kEventSummon:
 		chooseSummon(ascii);
 		return;
+
+	case kFortune: {
+		// SPECIALS 72: only the three keys
+		const Common::String &keys = messages.get(kMsgFortuneKeys);
+		for (uint i = 0; i < 3 && i < keys.size(); ++i) {
+			if (ascii == (byte)keys[i]) {
+				chooseFortune(i);
+				return;
+			}
+		}
+		return;
+	}
 
 	case kCodes:
 		// WIZARDRY 13; global 19 = 1 is SHOPS 19, the menu of the start
