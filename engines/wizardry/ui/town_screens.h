@@ -23,6 +23,7 @@
 #define WIZARDRY_UI_TOWN_SCREENS_H
 
 #include "wizardry/game/battle.h"
+#include "wizardry/game/block_battle.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/party.h"
@@ -284,6 +285,8 @@ public:
 	 * @param picture  Picture of the monsters, or nullptr
 	 */
 	void drawBattle(const Battle &battle, const TileImage *picture);
+	/** Wizardry V, COMBAT 1: the groups above, the messages below them */
+	void drawBlockBattle(const BlockBattle &battle, const TileImage *picture);
 
 	/**
 	 * A fight of Wizardry IV: Werdna's groups and Werdna himself above,

@@ -78,6 +78,7 @@ struct Monster {
 	int16 partners[kPartners] = { 0, 0, 0 };   ///< partnerId is the first
 	uint8 resistChance[2] = { 0, 0 };          ///< magicResistance is the first
 	int16 person = -1;   ///< a person of record type 6 (message 11000 + it), or -1
+	uint16 personFlags = 0;   ///< bit 0 a person, bit 2 a proper name, bit 3 named as a monster
 
 	/**
 	 * What defeating one of them is worth

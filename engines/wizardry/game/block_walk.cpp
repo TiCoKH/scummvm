@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/game/block_walk.h"
+#include "wizardry/game/block_battle.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/party.h"
 
@@ -194,6 +195,47 @@ void BlockWalk::lostInRock(Party &party) {
 		c.inMaze = false;
 		c.status = kStatusLost;
 	}
+}
+
+bool BlockWalk::encounterDue(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state,
+		bool kicked, Dice &dice) {
+	if (dice.roll(99) == 35 || areas.has(BlockAreas::kAreaFightOften, level, state.x, state.y))
+		return true;
+	return kicked && areas.has(BlockAreas::kAreaFight, level, state.x, state.y) && dice.roll(8) == 3;
+}
+
+int BlockWalk::encounterMonster(const BlockMaze &level, const BlockMazeState &state, Dice &dice) {
+	uint block;
+	int bx, by;
+	if (!level.findBlock(state.x, state.y, block, bx, by))
+		return -1;
+
+	int r = dice.roll(100);
+	uint which = 0;
+	while (which < 2 && r >= (int)level.encounterChance(block, which)) {
+		r -= level.encounterChance(block, which);
+		++which;
+	}
+
+	// First monster, step, most steps, range, chance of a step
+	const uint table = level.encounterTableOf(block, which);
+	int e[5];
+	for (uint i = 0; i < 5; ++i)
+		e[i] = level.encounterTable(table, i);
+
+	const int offset = e[3] > 0 ? (int)dice.roll(e[3]) : 0;
+	int steps = 0;
+	while ((int)dice.roll(100) < e[4] && steps < e[2])
+		++steps;
+	return e[0] + offset + e[1] * steps;
+}
+
+int BlockWalk::roomKind(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state) {
+	if (areas.has(BlockAreas::kAreaFightOften, level, state.x, state.y) || state.level == 8)
+		return BlockBattle::kGuardedRoom;
+	if (areas.has(BlockAreas::kAreaFight, level, state.x, state.y))
+		return BlockBattle::kRoom;
+	return BlockBattle::kWandering;
 }
 
 } // End of namespace Wizardry
