@@ -28,8 +28,8 @@
 namespace Wizardry {
 
 void Gallery::drawTiles(TextWindow &window) {
-	const Common::String footer = _page == kPageMaze ?
-		"ARROWS MOVE  PGUP/PGDN LEVEL  TAB  ESC" : "ARROWS:CHANGE  TAB:PAGE  ESC:QUIT";
+	const Common::String footer = _page == kPageMaze ? "ARROWS MOVE  PGUP/PGDN LEVEL  TAB  ESC" :
+		_page == kPageRecords ? "ARROWS MOVE  PGUP/PGDN TYPE  TAB  ESC" : "ARROWS:CHANGE  TAB:PAGE  ESC:QUIT";
 	_G(tiles).clear();
 	window.clear();
 
@@ -56,6 +56,10 @@ void Gallery::drawTiles(TextWindow &window) {
 		break;
 	case kPageMaze:
 		drawMaze(window);
+		break;
+	case kPageRecords:
+		_recordPage = DataPages::recordBytesPerPage(window);
+		DataPages::drawRecord(window, _G(messages), _G(scenario), (RecordType)_recordType, _record, _recordFirst);
 		break;
 	default:
 		drawPictures(window);
@@ -95,6 +99,19 @@ void Gallery::drawMaze(TextWindow &window) {
 	party.y = _mazeY;
 	party.facing = _mazeFacing;
 	InMaze::MapView::drawMap(window, all[_mazeLevel - 1], _mazeLevel, nullptr, party, 0);
+}
+
+bool Gallery::pageShown(int page) const {
+	switch (page) {
+	case kPageCharacters:
+		// Only Wizardry IV has adventurers to show
+		return DataPages::characterCount(_G(scenario)) > 0;
+	case kPageRecords:
+		// Only Wizardry V's file has the ninth type
+		return _G(scenario).type(kRecordMazeExtra).count > 0;
+	default:
+		return true;
+	}
 }
 
 uint Gallery::step(uint value, int by, uint count) {
@@ -154,14 +171,19 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 		return true;
 
 	case Common::KEYCODE_TAB:
-		_page = (_page + 1) % kPageCount;
-		// Only Wizardry IV has adventurers to show
-		if (_page == kPageCharacters && !DataPages::characterCount(_G(scenario)))
+		do {
 			_page = (_page + 1) % kPageCount;
+		} while (!pageShown(_page));
 		break;
 
 	case Common::KEYCODE_PAGEUP:
 	case Common::KEYCODE_PAGEDOWN:
+		if (_page == kPageRecords) {
+			_recordType = step(_recordType, msg.keycode == Common::KEYCODE_PAGEUP ? -1 : 1, kRecordTypeCount);
+			_record = 0;
+			_recordFirst = 0;
+			break;
+		}
 		if (_page != kPageMaze || levels().empty())
 			return true;
 		_mazeLevel = 1 + step(_mazeLevel - 1, msg.keycode == Common::KEYCODE_PAGEUP ? -1 : 1, levels().size());
@@ -190,6 +212,19 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 				const int perPage = (getTileBounds().height() - 2 - 3) * 2;
 				_firstSpell = back ? MAX(1, _firstSpell - perPage) :
 					(_firstSpell + perPage <= kSpellCount ? _firstSpell + perPage : _firstSpell);
+				break;
+			}
+			case kPageRecords: {
+				// Left and right change the record, up and down scroll it
+				const ScenarioFile::Type &type = _G(scenario).type((RecordType)_recordType);
+				if (!vertical) {
+					_record = step(_record, by, type.count);
+					_recordFirst = 0;
+				} else if (back) {
+					_recordFirst = (_recordFirst > _recordPage) ? _recordFirst - _recordPage : 0;
+				} else if (_recordFirst + _recordPage < type.recordSize) {
+					_recordFirst += _recordPage;
+				}
 				break;
 			}
 			case kPageMaze:

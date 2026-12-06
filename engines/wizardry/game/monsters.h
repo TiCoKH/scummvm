@@ -30,14 +30,17 @@ namespace Wizardry {
 
 /**
  * A kind of monster: record type 2 of the scenario file of IBM-PC
- * Wizardry I (94 bytes)
+ * Wizardry I (94 bytes), or of Wizardry V (118 bytes)
  */
 struct Monster {
 	enum {
 		kRecordSize = 94,
 		kRecordSizeWizardry4 = 76,   ///< without picture, experience, rewards, partner and unique count
+		kRecordSizeWizardry5 = 118,
 		kNameBytes = 64,     ///< four names of 16 bytes before the record in Japanese Wizardry I
-		kMaxAttacks = 7
+		kMaxAttacks = 7,     ///< in the records of I to IV
+		kAttackSlots = 9,    ///< in those of V
+		kPartners = 3        ///< Wizardry V: the groups that may come along
 	};
 
 	enum Flags {
@@ -56,7 +59,7 @@ struct Monster {
 	int16 monsterClass = 0;
 	int16 armorClass = 0;
 	int16 attackCount = 0;
-	Dice3 attackDamage[kMaxAttacks] = {};
+	Dice3 attackDamage[kAttackSlots] = {};
 	int16 levelDrain = 0;
 	int16 regeneration = 0;
 	int16 rewardWandering = 0;      ///< reward table for a fight in a corridor
@@ -69,7 +72,12 @@ struct Monster {
 	int16 magicResistance = 0;
 	uint16 elementResist = 0;
 	uint16 flags = 0;
-	int64 keptExperience = -1;     ///< Wizardry II and III: from the record; else below zero
+	int64 keptExperience = -1;     ///< Wizardry II, III and V: from the record; else below zero
+
+	// Wizardry V only
+	int16 partners[kPartners] = { 0, 0, 0 };   ///< partnerId is the first
+	uint8 resistChance[2] = { 0, 0 };          ///< magicResistance is the first
+	int16 person = -1;   ///< a person of record type 6 (message 11000 + it), or -1
 
 	/**
 	 * What defeating one of them is worth
@@ -82,6 +90,7 @@ private:
 	Common::Array<Monster> _monsters;
 
 	bool loadWizardry4(const ScenarioFile &scenario);
+	bool loadWizardry5(const ScenarioFile &scenario);
 
 public:
 	/**

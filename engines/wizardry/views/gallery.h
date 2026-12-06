@@ -23,6 +23,7 @@
 #define WIZARDRY_VIEWS_GALLERY_H
 
 #include "wizardry/game/maze.h"
+#include "wizardry/resources/scenario_file.h"
 #include "wizardry/views/tile_view.h"
 
 namespace Wizardry {
@@ -44,6 +45,7 @@ private:
 		kPageCharacters, ///< Wizardry IV's adventurers
 		kPageSpells,
 		kPageMaze,      ///< the whole level in the tiles of the automap
+		kPageRecords,   ///< Wizardry V's records as words
 		kPageCount
 	};
 
@@ -57,10 +59,17 @@ private:
 	int _mazeLevel = 1;
 	int _mazeX = 0, _mazeY = 0;
 	int _mazeFacing = kNorth;
+	int _recordType = kRecordItem;
+	uint _record = 0;
+	uint _recordFirst = 0;   ///< first byte shown
+	uint _recordPage = 0;    ///< bytes shown at a time, from the last drawing
 	Common::Array<MazeLevel> _levels;   ///< the levels as the scenario has them, when no game has loaded them
 
 	const Common::Array<MazeLevel> &levels();
 	void drawMaze(TextWindow &window);
+
+	/** True on a page that has something to show in this release */
+	bool pageShown(int page) const;
 
 	/** Moves an index by a step, wrapping round within a count */
 	static uint step(uint value, int by, uint count);

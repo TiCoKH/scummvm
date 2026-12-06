@@ -100,15 +100,20 @@ void DataPages::drawItem(TextWindow &window, const MessageFile &messages, const 
 	for (int c = 0; c < 8; ++c)
 		classes += ((item.classUse >> c) & 1) ? CLASS_LETTERS[c] : '-';
 
+	const bool wizardry5 = g_engine->getGameType() == kWizardry5;
+
 	Common::Array<Common::String> lines;
 	lines.push_back(messages.get(ItemList::nameMessage(id, true)));
 	lines.push_back("UNKNOWN AS " + messages.get(ItemList::nameMessage(id, false)));
 	lines.push_back("KIND      " + named(ITEM_KINDS, ARRAYSIZE(ITEM_KINDS), item.kind));
 	lines.push_back("ALIGNMENT " + named(ALIGNMENTS, ARRAYSIZE(ALIGNMENTS), item.alignment) +
-		(item.cursed ? "  CURSED" : ""));
+		(item.cursed ? "  CURSED" : "") + (item.knownWhenFound ? "  KNOWN" : ""));
 	lines.push_back("CLASSES   " + classes);
-	lines.push_back(Common::String::format("PRICE     %lld", (long long)item.price));
-	lines.push_back(Common::String::format("STOCK     %d", item.stock));
+	lines.push_back(Common::String::format("PRICE     %lld", (long long)item.price) +
+		(item.onePerParty ? "  ONE PER PARTY" : ""));
+	// Wizardry V: the range of a weapon, messages 585 on: (C), (S), (M), (L)
+	lines.push_back(Common::String::format("STOCK     %d", item.stock) +
+		(wizardry5 && item.kind == 0 ? "   RANGE " + messages.get(585 + item.range) : ""));
 	lines.push_back(Common::String::format("AC        %d   HIT %+d", item.armorMod, item.hitMod));
 	lines.push_back("DAMAGE    " + dice(item.damage) + Common::String::format("   SWINGS %d", item.swings) +
 		(item.criticalHits ? "  CRIT" : ""));
@@ -118,7 +123,8 @@ void DataPages::drawItem(TextWindow &window, const MessageFile &messages, const 
 	lines.push_back(Common::String::format("BREAKS    %d%% INTO %d", item.changeChance, item.changeTo));
 	lines.push_back(Common::String::format("HEALS     %d", item.healPoints));
 	lines.push_back("PROTECTS  " + bits(item.protectVs));
-	lines.push_back("RESISTS   " + bits(item.resist));
+	lines.push_back("RESISTS   " + bits(item.resist) + (wizardry5 ?
+		Common::String::format("   %d/%d%%", item.resistChance[0], item.resistChance[1]) : ""));
 	lines.push_back("DOUBLE VS " + bits(item.doubleDamageVs));
 	printLines(window, lines);
 }
@@ -132,11 +138,13 @@ void DataPages::drawMonster(TextWindow &window, const MessageFile &messages, con
 	window.printCentered(0, Common::String::format("MONSTER %u OF %u", id, monsters.size() - 1));
 
 	Common::String attacks;
-	for (int i = 0; i < m.attackCount && i < Monster::kMaxAttacks; ++i)
+	for (int i = 0; i < m.attackCount && i < Monster::kAttackSlots; ++i)
 		attacks += (i ? " " : "") + dice(m.attackDamage[i]);
 
-	Common::String flags;
-	for (int b = 0; b < (int)ARRAYSIZE(MONSTER_FLAGS); ++b) {
+	// Wizardry V's flags are not those of I to III
+	const bool wizardry5 = g_engine->getGameType() == kWizardry5;
+	Common::String flags = wizardry5 ? bits(m.flags) : "";
+	for (int b = 0; !wizardry5 && b < (int)ARRAYSIZE(MONSTER_FLAGS); ++b) {
 		if ((m.flags >> b) & 1)
 			flags += Common::String(flags.empty() ? "" : " ") + MONSTER_FLAGS[b];
 	}
@@ -154,16 +162,29 @@ void DataPages::drawMonster(TextWindow &window, const MessageFile &messages, con
 	lines.push_back("ATTACKS   " + (attacks.empty() ? Common::String("-") : attacks));
 	lines.push_back(Common::String::format("DRAIN     %d   REGEN %d", m.levelDrain, m.regeneration));
 	lines.push_back(Common::String::format("SPELLS    MAGE %d  PRIEST %d", m.mageSpellLevel, m.priestSpellLevel));
-	lines.push_back(Common::String::format("BREATH    %d   MAGIC RES %d%%", m.breathType, m.magicResistance));
+	if (wizardry5)
+		lines.push_back(Common::String::format("BREATH    %d   MAGIC RES %d/%d%%", m.breathType,
+			m.resistChance[0], m.resistChance[1]));
+	else
+		lines.push_back(Common::String::format("BREATH    %d   MAGIC RES %d%%", m.breathType, m.magicResistance));
 	lines.push_back("RESISTS   " + bits(m.elementResist));
-	lines.push_back("FLAGS     " + (flags.empty() ? Common::String("-") : flags));
+	lines.push_back("FLAGS     " + (flags.empty() ? Common::String("-") : flags) +
+		(m.person >= 0 ? "   " + messages.get(11000 + m.person) : ""));
 	// Wizardry IV's records have no rewards and no partner
 	if (g_engine->getGameType() == kWizardry4) {
 		printLines(window, lines);
 		return;
 	}
 	lines.push_back(Common::String::format("REWARDS   %d / %d IN A ROOM", m.rewardWandering, m.rewardLair));
-	if (m.partnerId > 0)
+	if (wizardry5) {
+		Common::String partners;
+		for (int p = 0; p < Monster::kPartners; ++p) {
+			if (m.partners[p] > 0)
+				partners += Common::String::format(" %d", m.partners[p]);
+		}
+		lines.push_back(partners.empty() ? Common::String("PARTNERS  -") :
+			Common::String::format("PARTNERS  %d%%:", m.partnerChance) + partners);
+	} else if (m.partnerId > 0)
 		lines.push_back(Common::String::format("PARTNER   %d (%d%%) ", m.partnerId, m.partnerChance) +
 			messages.get(MonsterList::nameMessage(m.partnerId, true, false)));
 	else
@@ -231,6 +252,46 @@ void DataPages::drawCharacter(TextWindow &window, const MessageFile &messages, c
 	TileImage image;
 	if (picture > 0 && pictures.load(picture, image))
 		window.showImage(image, pictureRight - image.cols, window.height() - 1 - image.rows);
+}
+
+void DataPages::drawRecord(TextWindow &window, const MessageFile &messages, const ScenarioFile &scenario,
+		RecordType type, uint id, uint first) {
+	enum {
+		kWordsPerRow = 5
+	};
+
+	const ScenarioFile::Type &t = scenario.type(type);
+	if (!t.count) {
+		window.printCentered(1, Common::String::format("NO RECORDS OF TYPE %d", (int)type));
+		return;
+	}
+	window.printCentered(0, Common::String::format("TYPE %d  RECORD %u OF %u  %u BYTES", (int)type, id, t.count - 1,
+		t.recordSize));
+
+	const byte *record = scenario.record(type, id);
+	if (!record) {
+		// The characters are in PLAYER.DATA
+		window.printCentered(2, "NOT IN THIS FILE");
+		return;
+	}
+	if (type == kRecordItem)
+		window.PRINTSTR(0, 1, messages.get(ItemList::nameMessage(id, true)));
+	else if (type == kRecordMonster)
+		window.PRINTSTR(0, 1, messages.get(MonsterList::nameMessage(id, true, false)));
+
+	const uint end = MIN<uint>(t.recordSize, first + recordBytesPerPage(window));
+	for (uint pos = first; pos + 1 < end; pos += 2) {
+		const uint column = (pos - first) / 2 % kWordsPerRow;
+		const int row = 2 + (pos - first) / 2 / kWordsPerRow;
+		if (!column)
+			window.PRINTSTR(0, row, Common::String::format("%4u", pos));
+		window.PRINTSTR(5 + column * 7, row, Common::String::format("%6d", READ_LE_INT16(record + pos)));
+	}
+}
+
+uint DataPages::recordBytesPerPage(const TextWindow &window) {
+	// Five words a row, between the name and the line of keys
+	return MAX(window.height() - 3, 1) * 10;
 }
 
 int DataPages::spellsPerPage(const TextWindow &window) {
