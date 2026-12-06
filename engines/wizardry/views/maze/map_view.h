@@ -22,6 +22,7 @@
 #ifndef WIZARDRY_VIEWS_MAZE_MAP_VIEW_H
 #define WIZARDRY_VIEWS_MAZE_MAP_VIEW_H
 
+#include "wizardry/game/block_maze.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/views/tile_view.h"
 
@@ -49,6 +50,13 @@ public:
 	 */
 	static void drawMap(TextWindow &window, const MazeLevel &level, int levelNumber,
 		const ExploredMap *explored, const MazeState &party, int frameRow);
+
+	/**
+	 * The same for a level of Wizardry V: the 20 x 20 squares round the
+	 * party, and beside them the block and the special squares it stands on
+	 */
+	static void drawBlockMap(TextWindow &window, const BlockMaze &level, int levelNumber,
+		const MazeState &party, int frameRow);
 };
 
 } // End of namespace InMaze

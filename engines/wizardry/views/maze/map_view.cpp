@@ -58,6 +58,39 @@ const LegendEntry LEGEND[] = {
 	{ AutomapDrawer::kIconNone, "DOOR" }
 };
 
+const LegendEntry BLOCK_LEGEND[] = {
+	{ AutomapDrawer::kIconParty, "PARTY" },
+	{ AutomapDrawer::kIconSpecial, "SPECIAL" },
+	{ AutomapDrawer::kIconNone, "DOOR" }
+};
+
+void drawFrame(AutomapDrawer &drawer, int frameRow) {
+	const int left = kFrameCol, right = kFrameCol + kFrameSize - 1;
+	const int top = frameRow, bottom = frameRow + kFrameSize - 1;
+	for (int col = left + 1; col < right; ++col) {
+		drawer.drawFrameTile(col, top, false, false, true, true);
+		drawer.drawFrameTile(col, bottom, false, false, true, true);
+	}
+	for (int row = top + 1; row < bottom; ++row) {
+		drawer.drawFrameTile(left, row, true, true, false, false);
+		drawer.drawFrameTile(right, row, true, true, false, false);
+	}
+	drawer.drawFrameTile(left, top, false, true, false, true);
+	drawer.drawFrameTile(right, top, false, true, true, false);
+	drawer.drawFrameTile(left, bottom, true, false, false, true);
+	drawer.drawFrameTile(right, bottom, true, false, true, false);
+}
+
+void drawLegend(AutomapDrawer &drawer, const LegendEntry *legend, uint count, int legendRow) {
+	const uint noWalls[4] = { kOpen, kOpen, kOpen, kOpen };
+	const uint doors[4] = { kOpen, kDoor, kOpen, kDoor };
+	for (uint i = 0; i < count; ++i) {
+		const int icon = legend[i].icon;
+		drawer.drawSquare(kPanelCol, legendRow + i, icon == AutomapDrawer::kIconNone ? doors : noWalls,
+			icon, icon == AutomapDrawer::kIconParty ? kEast : kNorth);
+	}
+}
+
 } // End of anonymous namespace
 
 void MapView::drawTiles(TextWindow &window) {
@@ -87,31 +120,11 @@ void MapView::drawMap(TextWindow &window, const MazeLevel &level, int levelNumbe
 	image.create(window.width(), window.height(), renderer.dataTileWidth(), renderer.dataTileHeight());
 	AutomapDrawer drawer(image, renderer.inkColour());
 
-	const int left = kFrameCol, right = kFrameCol + kFrameSize - 1;
-	const int top = frameRow, bottom = frameRow + kFrameSize - 1;
-	for (int col = left + 1; col < right; ++col) {
-		drawer.drawFrameTile(col, top, false, false, true, true);
-		drawer.drawFrameTile(col, bottom, false, false, true, true);
-	}
-	for (int row = top + 1; row < bottom; ++row) {
-		drawer.drawFrameTile(left, row, true, true, false, false);
-		drawer.drawFrameTile(right, row, true, true, false, false);
-	}
-	drawer.drawFrameTile(left, top, false, true, false, true);
-	drawer.drawFrameTile(right, top, false, true, true, false);
-	drawer.drawFrameTile(left, bottom, true, false, false, true);
-	drawer.drawFrameTile(right, bottom, true, false, true, false);
-
-	drawer.drawLevel(left + 1, top + 1, level, levelNumber, explored, party);
+	drawFrame(drawer, frameRow);
+	drawer.drawLevel(kFrameCol + 1, frameRow + 1, level, levelNumber, explored, party);
 
 	const int legendRow = frameRow + kLegendOffset;
-	const uint noWalls[4] = { kOpen, kOpen, kOpen, kOpen };
-	const uint doors[4] = { kOpen, kDoor, kOpen, kDoor };
-	for (uint i = 0; i < ARRAYSIZE(LEGEND); ++i) {
-		const int icon = LEGEND[i].icon;
-		drawer.drawSquare(kPanelCol, legendRow + i, icon == AutomapDrawer::kIconNone ? doors : noWalls,
-			icon, icon == AutomapDrawer::kIconParty ? kEast : kNorth);
-	}
+	drawLegend(drawer, LEGEND, ARRAYSIZE(LEGEND), legendRow);
 
 	window.showImage(image, 0, 0, true);
 
@@ -120,6 +133,79 @@ void MapView::drawMap(TextWindow &window, const MazeLevel &level, int levelNumbe
 	window.PRINTSTR(kPanelCol, frameRow + 4, Common::String::format("FACING %c", "NESW"[party.facing & 3]));
 	for (uint i = 0; i < ARRAYSIZE(LEGEND); ++i)
 		window.PRINTSTR(kPanelCol + 2, legendRow + i, LEGEND[i].text);
+}
+
+void MapView::drawBlockMap(TextWindow &window, const BlockMaze &level, int levelNumber,
+		const MazeState &party, int frameRow) {
+	enum {
+		kSquareRow = 6,   ///< below the top of the frame
+		kMaxShown = 3     ///< special squares listed, three rows each
+	};
+
+	const TileRenderer &renderer = _G(renderer);
+
+	TileImage image;
+	image.create(window.width(), window.height(), renderer.dataTileWidth(), renderer.dataTileHeight());
+	AutomapDrawer drawer(image, renderer.inkColour());
+	drawFrame(drawer, frameRow);
+
+	// The party in the middle, north at the top
+	const int size = MazeLevel::kSize;
+	const int left = party.x - size / 2, bottom = party.y - size / 2;
+	for (int row = 0; row < size; ++row) {
+		for (int col = 0; col < size; ++col) {
+			const int x = left + col, y = bottom + size - 1 - row;
+			uint block;
+			int bx, by;
+			if (!level.findBlock(x, y, block, bx, by))
+				continue;
+
+			uint walls[4];
+			for (int side = kNorth; side <= kWest; ++side)
+				walls[side] = level.wall(x, y, side);
+			uint index;
+			const bool here = (x == party.x && y == party.y);
+			const int icon = here ? AutomapDrawer::kIconParty :
+				level.squaresAt(x, y, &index, 1) ? AutomapDrawer::kIconSpecial : AutomapDrawer::kIconNone;
+			drawer.drawSquare(kFrameCol + 1 + col, frameRow + 1 + row, walls, icon, here ? party.facing : kNorth);
+		}
+	}
+
+	const int legendRow = frameRow + kFrameSize - 1 - ARRAYSIZE(BLOCK_LEGEND);
+	drawLegend(drawer, BLOCK_LEGEND, ARRAYSIZE(BLOCK_LEGEND), legendRow);
+	window.showImage(image, 0, 0, true);
+
+	window.PRINTSTR(kPanelCol, frameRow + 1, Common::String::format("LEVEL %d", levelNumber));
+	window.PRINTSTR(kPanelCol, frameRow + 2, Common::String::format("X %d / Y %d", party.x, party.y));
+	window.PRINTSTR(kPanelCol, frameRow + 3, Common::String::format("FACING %c", "NESW"[party.facing & 3]));
+	uint block;
+	int bx, by;
+	if (level.findBlock(party.x, party.y, block, bx, by))
+		window.PRINTSTR(kPanelCol, frameRow + 4, Common::String::format("BLOCK %u: %d,%d", block, bx, by));
+	else
+		window.PRINTSTR(kPanelCol, frameRow + 4, "ROCK");
+
+	// Each special square: its entry and type, its numbers, its flag
+	uint indices[kMaxShown];
+	const uint count = level.squaresAt(party.x, party.y, indices, kMaxShown);
+	for (uint i = 0; i < count; ++i) {
+		const BlockMaze::Square &s = level.square(indices[i]);
+		const int row = frameRow + kSquareRow + i * 3;
+		window.PRINTSTR(kPanelCol, row, Common::String::format("%u ", indices[i]) + BlockMaze::typeName(s.type));
+		window.PRINTSTR(kPanelCol, row + 1, Common::String::format(" A%d B%u", s.a, s.b));
+		int destLevel, destX, destY;
+		uint destBlock;
+		BlockMaze::decodePlace(s.c, destLevel, destBlock, destX, destY);
+		if (s.type == BlockMaze::kSpecialPassage)
+			window.PRINTSTR(kPanelCol, row + 2, Common::String::format(" TO %d:%u %d,%d", destLevel, destBlock, destX, destY));
+		else if (s.type == BlockMaze::kSpecialSetWalls)
+			window.PRINTSTR(kPanelCol, row + 2, Common::String::format(" AT %u %d,%d", destBlock, destX, destY));
+		else
+			window.PRINTSTR(kPanelCol, row + 2, Common::String::format(" C%d F%u", s.c, s.flag));
+	}
+
+	for (uint i = 0; i < ARRAYSIZE(BLOCK_LEGEND); ++i)
+		window.PRINTSTR(kPanelCol + 2, legendRow + i, BLOCK_LEGEND[i].text);
 }
 
 } // End of namespace InMaze

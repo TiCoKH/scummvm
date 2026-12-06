@@ -95,6 +95,7 @@ void Globals::setup() {
 			// expected size stays empty.
 			_items.load(_scenario);
 			_monsters.load(_scenario, keptExperience);
+			_rewards.load(_scenario);
 		}
 	}
 

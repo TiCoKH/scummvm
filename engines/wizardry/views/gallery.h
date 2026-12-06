@@ -22,6 +22,7 @@
 #ifndef WIZARDRY_VIEWS_GALLERY_H
 #define WIZARDRY_VIEWS_GALLERY_H
 
+#include "wizardry/game/block_maze.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/resources/scenario_file.h"
 #include "wizardry/views/tile_view.h"
@@ -31,7 +32,7 @@ namespace Wizardry {
 /**
  * A debug view, reached with M on the title: pages through the pictures
  * of the release, its character set and messages, and the data of the
- * scenario (items, monsters, spells and maze levels), all drawn through
+ * scenario (items, monsters, rewards, spells and maze levels), all drawn through
  * the tile screen.
  */
 class Gallery : public TileView {
@@ -42,6 +43,7 @@ private:
 		kPageMessages,
 		kPageItems,
 		kPageMonsters,
+		kPageRewards,
 		kPageCharacters, ///< Wizardry IV's adventurers
 		kPageSpells,
 		kPageMaze,      ///< the whole level in the tiles of the automap
@@ -54,6 +56,7 @@ private:
 	uint _firstMessage = 0;
 	uint _item = 0;
 	uint _monster = 0;
+	uint _reward = 0;
 	uint _character = 0;
 	int _firstSpell = 1;
 	int _mazeLevel = 1;
@@ -64,8 +67,12 @@ private:
 	uint _recordFirst = 0;   ///< first byte shown
 	uint _recordPage = 0;    ///< bytes shown at a time, from the last drawing
 	Common::Array<MazeLevel> _levels;   ///< the levels as the scenario has them, when no game has loaded them
+	Common::Array<BlockMaze> _blockLevels;   ///< Wizardry V's
+	int _blockLevelPlaced = 0;   ///< the V level the cursor was put on
 
 	const Common::Array<MazeLevel> &levels();
+	const Common::Array<BlockMaze> &blockLevels();
+	uint levelCount();
 	void drawMaze(TextWindow &window);
 
 	/** True on a page that has something to show in this release */
