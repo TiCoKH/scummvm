@@ -69,6 +69,29 @@ void WerdnaStart::nightmares(bool caught) {
 	g_events->replaceView("Werdna.Start", true);
 }
 
+WerdnaSaveGame WerdnaStart::currentGame() {
+	// SHOPS 7: what the engine models goes over the save game played
+	Party &party = _G(party);
+	WerdnaSaveGame game = _G(werdnaGame);
+	if (party.size())
+		game.setWerdna(party.member(0));
+	game.setPlace(_G(mazeState));
+	game.setGroups(party.summoned());
+	game.setLevelState(InMaze::WerdnaMazeView::levelState());
+	const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(g_events->findView("Werdna.Maze"));
+	game.setWindows(maze->windowsShown(), maze->partyShown());
+	return game;
+}
+
+void WerdnaStart::resume(const WerdnaSaveGame &game) {
+	WerdnaStart *view = static_cast<WerdnaStart *>(g_events->findView("Werdna.Start"));
+	view->_game = game;
+	view->_keepExplored = true;
+	view->_arrival = kArriveResume;
+	if (g_events->focusedView())
+		g_events->replaceView("Werdna.Start", true);
+}
+
 bool WerdnaStart::msgFocus(const FocusMessage &msg) {
 	const Arrival arrival = _arrival;
 	_arrival = kArriveMenu;
@@ -87,6 +110,10 @@ bool WerdnaStart::msgFocus(const FocusMessage &msg) {
 		break;
 	case kArriveDead:
 		showNightmares();
+		break;
+	case kArriveResume:
+		_state = kEntering;
+		delayFrames(kEnteringFrames);
 		break;
 	default:
 		_state = kMenu;
@@ -155,17 +182,7 @@ void WerdnaStart::play(int slot) {
 }
 
 void WerdnaStart::save(int slot) {
-	// SHOPS 7: what the engine models goes over the save game played
-	Party &party = _G(party);
-	WerdnaSaveGame game = _G(werdnaGame);
-	if (party.size())
-		game.setWerdna(party.member(0));
-	game.setPlace(_G(mazeState));
-	game.setGroups(party.summoned());
-	game.setLevelState(InMaze::WerdnaMazeView::levelState());
-	const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(g_events->findView("Werdna.Maze"));
-	game.setWindows(maze->windowsShown(), maze->partyShown());
-
+	const WerdnaSaveGame game = currentGame();
 	WerdnaSaveFile file;
 	file.open();
 	if (!file.write(slot, game))
@@ -189,7 +206,9 @@ void WerdnaStart::enterMaze() {
 	_G(party).add(0);
 	_G(party).setSummoned(_game.groups());
 	_G(mazeLevels).clear();
-	_G(explored).clear();
+	if (!_keepExplored)
+		_G(explored).clear();
+	_keepExplored = false;
 	_G(werdnaGame) = _game;
 	InMaze::WerdnaMazeView::enterWerdna(_game.place(), _game.windowsShown(), _game.partyShown());
 }
