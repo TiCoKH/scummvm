@@ -24,6 +24,7 @@
 
 #include "common/file.h"
 #include "wizardry/data/scenario.h"
+#include "wizardry/game/block_walk.h"
 #include "wizardry/game/items.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/monsters.h"
@@ -61,6 +62,7 @@ struct Globals {
 	MazeLevel _mazeLevel;                     ///< the level the party is on
 	Common::Array<MazeLevel> _mazeLevels;     ///< all levels, as they are after what happened on them
 	MazeState _mazeState;
+	BlockMazeState _blockMazeState;           ///< Wizardry V
 	WerdnaSaveGame _werdnaGame;               ///< Wizardry IV: the save game played, for what the engine does not model
 	Werdna::Fates _adventurerFates;           ///< Wizardry IV: adventurers slain on the level
 	ExploredMap _explored;                    ///< squares stood on, for the automap

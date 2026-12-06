@@ -30,7 +30,8 @@ namespace Wizardry {
  * One level of the maze of Wizardry V: records of type 1 (922 bytes) and
  * type 8 (752 bytes) with the same number. A level is up to 16 blocks of
  * 8 x 8 squares, each placed at its own corner; the squares between them
- * are solid rock. Coordinates go east (x) and north (y) from 0 to 255.
+ * are solid rock. Coordinates go east (x) and north (y) from 0 to 255;
+ * facing 0 is north, and turning right adds one.
  * The special squares are a list of their own, not a kind per square.
  */
 class BlockMaze {
@@ -47,7 +48,7 @@ public:
 	/**
 	 * The types of special square: RUNNER 64 acts on 1, 2, 4, 10, 11 and
 	 * parts of 7 and 15, SPECIAL 1 on the rest. A place is a word of
-	 * bit fields: y 0-2, x 3-5, block 6-9, level 10-13 (RUNNER 67).
+	 * bit fields: x 0-2, y 3-5, block 6-9, level 10-13 (RUNNER 67).
 	 */
 	enum SpecialType {
 		kSpecialUnused,
@@ -107,6 +108,13 @@ public:
 	uint wall(int x, int y, int side) const;
 
 	const Square &square(uint index) const { return _squares[index]; }
+
+	/**
+	 * REWARDS 83: the five squares of a block that each area of a set
+	 * spreads from (0 fights, 1 unknown, 2 darkness)
+	 * @returns false for an unused one
+	 */
+	bool areaSeed(uint set, uint block, uint index, int &bx, int &by) const;
 
 	/** A short name of a square's type */
 	static const char *typeName(uint type);

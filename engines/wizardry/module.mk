@@ -12,6 +12,7 @@ MODULE_OBJS = \
 	data/scenario.o \
 	game/battle.o \
 	game/block_maze.o \
+	game/block_walk.o \
 	game/camp_spells.o \
 	game/character.o \
 	game/equip.o \
@@ -54,6 +55,7 @@ MODULE_OBJS = \
 	views/title.o \
 	views/werdna_start.o \
 	views/maze/battle_view.o \
+	views/maze/block_maze_view.o \
 	views/maze/camp_view.o \
 	views/maze/map_view.o \
 	views/maze/maze_view.o \
@@ -73,6 +75,7 @@ MODULE_OBJS = \
 	views/town/utilities.o \
 	views/town/town_view.o \
 	ui/automap.o \
+	ui/block_view_drawer.o \
 	ui/maze_view.o \
 	ui/data_pages.o \
 	ui/menu.o \

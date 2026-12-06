@@ -22,6 +22,7 @@
 #include "wizardry/game/inn.h"
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/training.h"
+#include "wizardry/ui/block_view_drawer.h"
 #include "wizardry/ui/maze_view.h"
 #include "wizardry/ui/town_screens.h"
 
@@ -876,6 +877,53 @@ void TownScreens::drawWerdnaSpells(const MazeState &state) {
 	TextWindow window = openWindow(14, 2, 12, 5);
 	for (uint i = 0; i < ARRAYSIZE(left); ++i)
 		window.PRINTSTR(0, i, _messages.get(left[i] > 0 ? kMsgLight + i : kMsgOff));
+}
+
+void TownScreens::drawBlockMaze(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state,
+		bool party, uint16 arrow) {
+	enum {
+		kMsgLight = 718    // then PROTECT, IDENTIFY and LEVITATE
+	};
+
+	_screen.clear();
+
+	TextWindow view = openWindow(1, 1, 38, 22);
+	BlockViewDrawer drawer(level, areas, state);
+	drawer.draw(view);
+
+	// RUNNER 85: two by two glyphs in the middle, over the view left
+	if (arrow) {
+		for (int row = 9; row <= 10; ++row) {
+			view.MVCURSOR(17, row);
+			view.PRINTCHR(arrow);
+			view.PRINTCHR(arrow);
+		}
+	}
+
+	if (!state.windowsOff) {
+		TextWindow title = openWindow(0, 0, 40, 3);
+		title.PRINTSTR(_messages.get(kMsgMazeCommands));
+
+		// RUNNER 92: only while one of them works
+		if (state.light + state.protectTime + state.identify + state.levitate > 0) {
+			TextWindow window = openWindow(10, 2, 20, 4);
+			const int16 left[] = { state.light, state.protect, state.identify, state.levitate };
+			for (uint i = 0; i < ARRAYSIZE(left); ++i) {
+				if (left[i] > 0)
+					window.PRINTSTR(1 + (i / 2) * 8, i % 2, _messages.get(kMsgLight + i));
+			}
+		}
+	}
+
+	if (party)
+		drawParty();
+}
+
+void TownScreens::drawBlockPassage(const Common::String &first, const Common::String &second) {
+	TextWindow window = openWindow(8, 10, 24, 4);
+	const int x = (22 - MAX(_screen.textWidth(first), _screen.textWidth(second))) / 2;
+	window.PRINTSTR(x, 0, first);
+	window.PRINTSTR(x, 1, second);
 }
 
 void TownScreens::drawMazePopup(const Common::String &text, const Common::String &second) {

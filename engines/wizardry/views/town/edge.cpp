@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/views/town/edge.h"
+#include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/wizardry.h"
 
@@ -52,10 +53,6 @@ void Edge::choose(int result, uint16 ascii) {
 
 	// On the way into the maze
 	if (_entering)
-		return;
-
-	// Wizardry V's maze is not done yet
-	if (g_engine->getGameType() == kWizardry5 && result == kMaze)
 		return;
 
 	switch (result) {
@@ -106,7 +103,10 @@ void Edge::timeout() {
 
 	// The party goes down into camp, as in the original
 	_entering = false;
-	InMaze::MazeView::enter(nullptr, true);
+	if (g_engine->getGameType() == kWizardry5)
+		InMaze::BlockMazeView::enter();
+	else
+		InMaze::MazeView::enter(nullptr, true);
 }
 
 } // End of namespace Town
