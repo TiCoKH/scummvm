@@ -41,14 +41,23 @@ private:
 		kSay         ///< a line said, then back to the start
 	};
 
+	enum {
+		/** Wizardry V: a person killed (global 1848), not a roster number */
+		kPerson = 0x100
+	};
+
 	State _state = kChoose;
-	Common::Array<uint> _patients;
-	uint _patient = 0;      ///< roster number
+	Common::Array<uint> _patients;   ///< roster numbers, then people
+	uint _page = 0;         ///< Wizardry V: of 20 each
+	uint _patient = 0;
 	uint _steps = 0;
 	uint _sayMessage = 0;
 	Common::String _sayName;
 	bool _afterRitual = false;
 
+	/** SHOPS 7: the roster's patients, then the people killed */
+	void listPatients();
+	Common::String name(uint patient) const;
 	void say(uint message, const Common::String &name);
 	int64 donation() const;
 

@@ -23,8 +23,11 @@
 #include "common/endian.h"
 #include "common/util.h"
 #include "wizardry/game/character.h"
+#include "wizardry/game/items.h"
 #include "wizardry/game/monsters.h"
+#include "wizardry/game/block_spells.h"
 #include "wizardry/game/party.h"
+#include "wizardry/game/treasure.h"
 #include "wizardry/resources/messages.h"
 #include "wizardry/resources/scenario_file.h"
 
@@ -33,19 +36,55 @@ namespace Wizardry {
 namespace {
 
 enum {
+	kMsgIsCharmed = 1121,  // '&' stands for 1273
+	kMsgIsNotCharmed = 1122,
+	kMsgCharmed = 1273,
 	kMsgGotItem = 2102,
 	kMsgName = 11000,
 	kMsgTriedToSteal = 11100,
+	kMsgMakesMove = 11101,
+	kMsgPilferFails = 11102,
+	kMsgCaught = 11103,
+	kMsgStoleItem = 11104,
+	kMsgStoleGold = 11105,  // '$' stands for the gold
 	kMsgNotInterested = 11110,
 	kMsgAttacks = 11113,
 	kMsgLeaves = 11114,
 	kMsgNoResponse = 11136,
+	kMsgNotAnswered = 11137,
+	kMsgThankYou = 11123,
+	kMsgGiveWhat = 11124,
+	kMsgGiveWhich = 11125,
+	kMsgGiveGold = 11126,
+	kMsgYouHave = 11127,
+	kMsgGoldPieces = 11128,
+	kMsgCursed = 11129,
+	kMsgEquipped = 11168,
+	kMsgTooLittleGold = 11115,
+	kMsgBadAmount = 642,
+	kMsgKeywords = 11140,  // five lists of WORD$code
+	kMsgReplies = 11150,   // to the codes 4 to 8
+	kMsgNotUnderstood = 11155,
 	kMsgStealsItem = 11157,
 	kMsgStealsGold = 11158,
 	kMsgRunsAway = 11159,
 	kMsgCost = 11160,      // '$' stands for the gold
 	kMsgPayIt = 11161,
 	kMsgHastyExit = 11164,
+	kMsgTradeFor = 11108,  // '^' stands for the item
+	kMsgDeal = 11109,
+	kMsgJustWhatYouNeed = 11116,
+	kMsgWhatToOffer = 11117,
+	kMsgBuyWhich = 11118,
+	kMsgCannotCarry = 11119,
+	kMsgSellWhich = 11120,
+	kMsgTradeColumn = 11121,
+	kMsgTooBad = 11122,
+	kMsgBuyOrSell = 11162,
+	kMsgNothingToSell = 11163,
+	kMsgArticle = 1500,    // AN ^, then A ^
+	kMsgYesNo = 2100,
+	kMsgWhatAbout = 11165, // '$' stands for the word; then 11166 and 11167
 	kMsgNotEnoughGold = 11202,
 	kMsgMonsterNames = 13000
 };
@@ -59,6 +98,12 @@ enum {
 	kWordFlags = 4,
 	kWordGold = 5,         // three words, 10000 to a word
 	kWordGreeting = 8,
+	kWordWares = 10,       // the reward the person sells from
+	kWordLoot = 11,        // the reward stolen from the person
+	kWordWanted = 12,      // the item the person trades for
+	kWordTradeFor = 13,    // what it gives for it
+	kWordPriceFactor = 15, // percent of the price; a quarter when it buys
+	kWordWords = 9,        // messages of what the person makes of words
 	kWordReactions = 16,   // eight of kind, value, script
 	kWordScripts = 40,     // thirteen of eight steps: command, argument
 	kWordKeptFlags = 255
@@ -67,6 +112,8 @@ enum {
 // Bits of word 4
 enum {
 	kFlagGang = 1 << 0,    // the name is one of a list; the gang is named under it
+	kFlagBuys = 1 << 2,    // buys anything not equipped
+	kFlagCharmable = 1 << 3, // K)ATU may work
 	kFlagThief = 1 << 4    // may steal after the party's options
 };
 
@@ -181,7 +228,7 @@ void BlockMeeting::leave(bool silent) {
 
 void BlockMeeting::fight() {
 	if (!_hostile && _dice.roll(3) == 2)
-		turnAgainst();
+		takeSide(false);
 
 	// Globals 24, 37 and 39 (the room) for the fight are not modelled
 	if (word(kWordFlags) & kFlagGang)
@@ -189,17 +236,17 @@ void BlockMeeting::fight() {
 	_outcome = kFight;
 }
 
-void BlockMeeting::turnAgainst() {
-	int side = kAlignEvil;
+void BlockMeeting::takeSide(bool withParty) {
+	bool evil = false;
 	for (uint i = 0; i < _party.size(); ++i) {
 		if (_party.member(i).alignment == kAlignEvil)
-			side = kAlignGood;
+			evil = true;
 	}
-	setWord(kWordSide, side);
+	setWord(kWordSide, evil == withParty ? kAlignEvil : kAlignGood);
 }
 
-int BlockMeeting::contest(int personLevel, int memberLevel, bool mayWin) {
-	const int chance = CLIP(_stealChance + 5 * (personLevel - memberLevel), 5, 90);
+int BlockMeeting::contest(int thiefLevel, int victimLevel, bool mayWin) {
+	const int chance = CLIP(_stealChance + 5 * (thiefLevel - victimLevel), 5, 90);
 	const int caught = (100 - chance) / 2;
 	const int roll = _dice.roll(100);
 	if (roll < chance && mayWin)
@@ -489,8 +536,374 @@ void BlockMeeting::afterOption() {
 		stealFrom(_member);
 }
 
-BlockMeeting::BlockMeeting(Party &party, const MessageFile &messages, Dice &dice) :
-		_party(party), _messages(messages), _dice(dice) {
+void BlockMeeting::steal() {
+	Character &c = _party.member(_member);
+	sayLine(named(kMsgMakesMove, _member));
+
+	const int level = word(kWordLevel);
+	const bool hasLoot = word(kWordLoot) > 0;
+	int result;
+	if (c.classType == kClassThief || c.classType == kClassNinja)
+		result = contest(c.level + c.attributes[kAgility] - 12, level, hasLoot);
+	else
+		result = contest(c.level, level * 5, hasLoot);
+
+	if (result == 0) {
+		sayLine(_messages.get(kMsgPilferFails));
+		return;
+	}
+	if (result == -1) {
+		// Caught, and still the theft goes on
+		sayLine(named(kMsgCaught, _member));
+		sayLine(named(kMsgAttacks, -1));
+		fight();
+	}
+
+	// ROLLER 41: the first entry of the reward its chance allows, else the last
+	const uint loot = word(kWordLoot);
+	if (loot < _rewards.size()) {
+		const Reward &reward = _rewards[loot];
+		int e = 0;
+		while (e + 1 < reward.count && (int)_dice.roll(100) > reward.entries[e].chance)
+			++e;
+		const int16 *v = reward.entries[e].values;
+
+		if (!reward.entries[e].isItem) {
+			// ROLLER 43, 19: dice x factor x dice, out of the person's gold
+			const int64 gold = (int64)rollDice(v[0], v[1], v[2]) * v[3] * rollDice(v[4], v[5], v[6]);
+			c.gold += gold;
+			setPersonGold(personGold() > gold ? personGold() - gold : 0);
+			const Common::String text = named(kMsgStoleGold, _member);
+			Common::String line;
+			for (uint i = 0; i < text.size(); ++i) {
+				if (text[i] == '$')
+					line += Common::String::format("%lld", (long long)gold);
+				else
+					line += text[i];
+			}
+			sayLine(line);
+		} else {
+			// ROLLER 39: an item from a range, further along it now and then
+			int steps = 0;
+			while ((int)_dice.roll(100) <= v[4] && steps < v[2])
+				++steps;
+			int item = v[0] + v[1] * steps;
+			if (v[3] > 0)
+				item += _dice.roll(v[3]);
+			item = MIN<int>(item, _items.size() - 1);
+			if (takeItem(c, item))
+				sayLine(named(kMsgStoleItem, _member));
+			else
+				sayLine(_messages.get(kMsgPilferFails));
+		}
+	}
+
+	_stealChance -= _dice.roll(10) + 2 * level;
+}
+
+int BlockMeeting::rollDice(int count, int sides, int bonus) {
+	int result = bonus;
+	for (int i = 0; i < count; ++i) {
+		if (sides > 0)
+			result += _dice.roll(sides) + 1;
+	}
+	return result;
+}
+
+void BlockMeeting::katu() {
+	enum {
+		kKatuLevel = 2
+	};
+
+	Character &c = _party.member(_member);
+	if (!c.knowsSpellWizardry5(BlockSpells::kKatu) || c.priestSlots[kKatuLevel - 1] <= 0)
+		return;
+	--c.priestSlots[kKatuLevel - 1];
+
+	// The spell's sound (unit write 3 to the unit of global 18) is not modelled
+	const bool charmed = (int)_dice.roll(100) < 50 + 5 * (c.level - word(kWordLevel)) &&
+		(word(kWordFlags) & kFlagCharmable);
+	if (charmed)
+		_hostile = false;
+
+	const Common::String text = named(charmed ? kMsgIsCharmed : kMsgIsNotCharmed, -1);
+	Common::String line;
+	for (uint i = 0; i < text.size(); ++i) {
+		if (text[i] == '&')
+			line += _messages.get(kMsgCharmed);
+		else
+			line += text[i];
+	}
+	sayLine(line);
+}
+
+Common::String BlockMeeting::fillIn(const Common::String &text, char mark, const Common::String &with) {
+	Common::String result;
+	for (uint i = 0; i < text.size(); ++i) {
+		if (text[i] == mark)
+			result += with;
+		else
+			result += text[i];
+	}
+	return result;
+}
+
+void BlockMeeting::putItem(Character &c, uint slot, int item) {
+	ItemSlot &place = c.items[slot];
+	if (place.armor)
+		c.bodyArmor = 0;
+	place = ItemSlot();
+	place.id = item;
+}
+
+int BlockMeeting::keyword(const Common::String &said) const {
+	const Common::String key = "/" + said + "$";
+	for (uint i = 0; i < 5; ++i) {
+		const Common::String list = "/" + _messages.get(kMsgKeywords + i);
+		const size_t at = list.find(key.c_str());
+		if (at != Common::String::npos && at + key.size() < list.size())
+			return list[at + key.size()] - 'A';
+	}
+	return -1;
+}
+
+bool BlockMeeting::personWord(const Common::String &said) {
+	// Entries are the question asked, the word, '$' and the code
+	const Common::String key = Common::String::format("%d", _counter) + said + "$";
+	if (word(kWordWords) <= 0)
+		return false;
+
+	for (uint id = word(kWordWords); _messages.contains(id); ++id) {
+		const Common::String &list = _messages.get(id);
+		const size_t at = list.find(key.c_str());
+		if (at == Common::String::npos)
+			continue;
+
+		Common::String entry(list.c_str() + at + 1);
+		const size_t slash = entry.findFirstOf('/');
+		if (slash != Common::String::npos)
+			entry = Common::String(entry.c_str(), slash);
+		const size_t dollar = entry.findFirstOf('$');
+		const int code = dollar + 1 < entry.size() ? entry[dollar + 1] - 'A' : -1;
+
+		if (code >= 0 && code < kScripts) {
+			call(code);
+		} else if (code == 23) {
+			const Common::String &text = _messages.get(kMsgWhatAbout);
+			Common::String line;
+			for (uint i = 0; i < text.size(); ++i) {
+				if (text[i] == '$')
+					line += Common::String(entry.c_str(), dollar);
+				else
+					line += text[i];
+			}
+			scrollLine(line);
+		} else if (code == 24 || code == 25) {
+			scrollLine(_messages.get(kMsgWhatAbout + code - 23));
+		}
+		return true;
+	}
+	return false;
+}
+
+void BlockMeeting::giveWhat(uint16 key) {
+	if (key == '') {
+		_ask = kAskNone;
+	} else if (key == 'G') {
+		const Character &c = _party.member(_member);
+		clearRows();
+		_rows[1] = " " + _messages.get(kMsgYouHave) + Common::String::format("%12lld", (long long)c.gold) +
+			_messages.get(kMsgGoldPieces);
+		_rows[2] = " " + _messages.get(kMsgGiveGold);
+		_ask = kAskGold;
+	} else if (key == 'I') {
+		const Character &c = _party.member(_member);
+		clearRows();
+		_listed.clear();
+		for (int i = 0; i < c.itemCount; ++i) {
+			if (c.items[i].id > 0)
+				_listed.push_back(i);
+		}
+		_ask = _listed.empty() ? kAskNone : kAskItem;
+	}
+}
+
+void BlockMeeting::giveItemAt(uint number) {
+	_ask = kAskNone;
+	if (number < 1 || number > _listed.size())
+		return;
+
+	Character &c = _party.member(_member);
+	ItemSlot &slot = c.items[_listed[number - 1]];
+	if (slot.cursed) {
+		sayLine(_messages.get(kMsgCursed));
+		return;
+	}
+	if (slot.equipped) {
+		sayLine(_messages.get(kMsgEquipped));
+		return;
+	}
+
+	const int item = slot.id;
+	putItem(c, _listed[number - 1], 0);
+	sayLine(_messages.get(kMsgThankYou));
+
+	react(kReactionItem, item);
+	if ((int)_dice.roll(word(kWordLevel) + 1) < 2)
+		takeSide(true);
+}
+
+void BlockMeeting::rollWares() {
+	enum {
+		kMostWares = 9
+	};
+
+	_wares.clear();
+	const int loot = word(kWordWares);
+	if (loot <= 0 || loot >= (int)_rewards.size())
+		return;
+
+	// The original also looks at an entry before the first
+	const Reward &reward = _rewards[loot];
+	for (int e = 0; e < reward.count && _wares.size() < kMostWares; ++e) {
+		const Reward::Entry &entry = reward.entries[e];
+		if (entry.isItem != 1 || (int)_dice.roll(100) >= entry.chance)
+			continue;
+
+		// ROLLER 39
+		const int16 *v = entry.values;
+		int steps = 0;
+		while ((int)_dice.roll(100) <= v[4] && steps < v[2])
+			++steps;
+		int item = v[0] + v[1] * steps;
+		if (v[3] > 0)
+			item += _dice.roll(v[3]);
+		_wares.push_back(MIN<int>(item, _items.size() - 1));
+	}
+}
+
+int64 BlockMeeting::price(int item, int factor) const {
+	if (item < 0 || item >= (int)_items.size())
+		return 0;
+	const Item &it = _items[item];
+	// A party's only one is not bought from it
+	if (factor == _priceFactor / 4 && it.onePerParty)
+		return 0;
+	const int64 value = it.price * factor / 100;
+	return MIN(value, personGold());
+}
+
+void BlockMeeting::barter(uint16 key) {
+	if (key == '\r') {
+		_ask = kAskNone;
+		return;
+	}
+	if (key != 'B' && key != 'S')
+		return;
+
+	clearRows();
+	_ask = kAskNone;
+	if (key == 'B') {
+		if (_wares.empty()) {
+			sayLine(_messages.get(kMsgNothingToSell));
+			return;
+		}
+		sayLine(_messages.get(kMsgJustWhatYouNeed));
+		_ask = kAskBuy;
+		return;
+	}
+
+	const Character &c = _party.member(_member);
+	bool offers = false;
+	for (int i = 0; i < c.itemCount; ++i) {
+		if (!c.items[i].equipped)
+			offers = true;
+	}
+	const bool buys = (word(kWordFlags) & kFlagBuys) || (_wanted > 0 && BlockWalk::partyHas(_party, _wanted));
+	if (!offers || c.itemCount <= 0 || !buys) {
+		sayLine(_messages.get(kMsgNotInterested));
+		return;
+	}
+	sayLine(_messages.get(kMsgWhatToOffer));
+	if (listSellable())
+		_ask = kAskSell;
+}
+
+bool BlockMeeting::listSellable() {
+	const Character &c = _party.member(_member);
+	_listed.clear();
+	for (int i = 0; i < c.itemCount; ++i) {
+		if (!c.items[i].equipped && c.items[i].id > 0)
+			_listed.push_back(i);
+	}
+	return !_listed.empty();
+}
+
+void BlockMeeting::buy(uint number) {
+	Character &c = _party.member(_member);
+	const int item = _wares[number - 1];
+	const int64 cost = price(item, _priceFactor);
+	if (cost > c.gold) {
+		sayLine(_messages.get(kMsgTooLittleGold));
+		return;
+	}
+	if (!takeItem(c, item)) {
+		sayLine(_messages.get(kMsgCannotCarry));
+		return;
+	}
+
+	// ROLLER 20
+	c.gold -= cost;
+	setPersonGold(personGold() + cost);
+	sayLine(_messages.get(kMsgDeal));
+	if (item == _tradeFor) {
+		_wanted = 0;
+		_tradeFor = 0;
+	}
+	_wares.remove_at(number - 1);
+	react(kReactionBought, item);
+}
+
+void BlockMeeting::sell(uint number) {
+	Character &c = _party.member(_member);
+	const uint slot = _listed[number - 1];
+	const int item = c.items[slot].id;
+	if (c.items[slot].cursed) {
+		sayLine(_messages.get(kMsgCursed));
+		return;
+	}
+	if (item == _wanted) {
+		_tradeSlot = slot;
+		_ask = kAskTrade;
+		return;
+	}
+
+	// ROLLER 19
+	const int64 value = price(item, _priceFactor / 4);
+	c.gold += value;
+	setPersonGold(personGold() > value ? personGold() - value : 0);
+	putItem(c, slot, 0);
+	sayLine(_messages.get(kMsgDeal));
+	react(kReactionSold, item);
+}
+
+void BlockMeeting::trade(bool yes) {
+	if (!yes) {
+		sayLine(_messages.get(kMsgTooBad));
+		return;
+	}
+	Character &c = _party.member(_member);
+	const int item = c.items[_tradeSlot].id;
+	putItem(c, _tradeSlot, _tradeFor);
+	_wanted = 0;
+	_tradeFor = 0;
+	sayLine(_messages.get(kMsgDeal));
+	react(kReactionTraded, item);
+}
+
+BlockMeeting::BlockMeeting(Party &party, const MessageFile &messages, const RewardList &rewards,
+		const ItemList &items, Dice &dice) :
+		_party(party), _messages(messages), _rewards(rewards), _items(items), _dice(dice) {
 	memset(_record, 0, sizeof(_record));
 }
 
@@ -500,7 +913,6 @@ bool BlockMeeting::meets(const Monster &monster, Dice &dice) {
 		kNamedAsMonster = 1 << 3
 	};
 
-	// Global 1848, the people killed, is not kept yet
 	if (!(monster.personFlags & kPerson) || monster.person < 0)
 		return false;
 	return !(monster.personFlags & kNamedAsMonster) || dice.roll(5) != 3;
@@ -560,6 +972,11 @@ bool BlockMeeting::begin(const ScenarioFile &scenario, BlockLevels &levels, Bloc
 			_hostile = true;
 	}
 
+	rollWares();
+	_priceFactor = word(kWordPriceFactor);
+	_wanted = word(kWordWanted);
+	_tradeFor = word(kWordTradeFor);
+
 	if (word(6) > 0)
 		setPersonGold(personGold() + _dice.roll(word(6) * 1000));
 	return true;
@@ -601,12 +1018,34 @@ void BlockMeeting::choose(int option, uint member) {
 	case kOptionFight:
 		fight();
 		break;
+	case kOptionSteal:
+		steal();
+		break;
+	case kOptionKatu:
+		katu();
+		break;
 	case kOptionTalk:
-		// T)ALK, G)IVE, K)ATU, B)ARTER and S)TEAL are not read yet
-		sayLine(_messages.get(kMsgNoResponse));
+		if (_hostile) {
+			sayLine(_messages.get(kMsgNoResponse));
+		} else {
+			_ask = kAskTalk;
+			_counter = 0;
+			clearRows();
+		}
+		break;
+	case kOptionGive:
+		clearRows();
+		_rows[1] = _messages.get(kMsgGiveWhat);
+		_ask = kAskGive;
 		break;
 	case kOptionBarter:
-		sayLine(_messages.get(_hostile ? kMsgNotInterested : kMsgNoResponse));
+		if (_hostile) {
+			sayLine(_messages.get(kMsgNotInterested));
+		} else {
+			clearRows();
+			_rows[1] = _messages.get(kMsgBuyOrSell);
+			_ask = kAskBarter;
+		}
 		break;
 	case kOptionPool:
 		_party.poolGold(member);
@@ -634,6 +1073,8 @@ bool BlockMeeting::next(Output &out) {
 			runStep();
 			continue;
 		}
+		if (_ask != kAskNone)
+			return false;
 		if (_thenLeave) {
 			_thenLeave = false;
 			leave(true);
@@ -645,6 +1086,220 @@ bool BlockMeeting::next(Output &out) {
 			continue;
 		}
 		return false;
+	}
+}
+
+void BlockMeeting::promptTalk() {
+	scrollLine("(" + _party.member(_member).name + "): ");
+}
+
+uint BlockMeeting::talkLength() const {
+	const uint name = _party.member(_member).name.size();
+	return name < 32 ? 32 - name : 0;
+}
+
+void BlockMeeting::talk(const Common::String &typed) {
+	enum {
+		kCodeBye = 0,
+		kCodeHi = 1,
+		kCodeThank = 4,
+		kCodeHelp = 7
+	};
+
+	_rows[kRows - 1] += typed;
+	Common::String line;
+	for (uint i = 0; i < typed.size(); ++i)
+		line += (typed[i] == '-' || (typed[i] >= 'A' && typed[i] <= 'Z')) ? typed[i] : ' ';
+	line.trim();
+	if (line.empty()) {
+		_ask = kAskNone;
+		return;
+	}
+
+	// ROLLER 34: word after word, until one is answered
+	while (!line.empty()) {
+		Common::String said;
+		const size_t space = line.findFirstOf(' ');
+		if (space == Common::String::npos) {
+			said = line;
+			line.clear();
+		} else {
+			said = Common::String(line.c_str(), space);
+			line = Common::String(line.c_str() + space + 1);
+		}
+		said.trim();
+		if (said.empty())
+			continue;
+
+		const int code = keyword(said);
+		if (code == kCodeBye) {
+			_ask = kAskNone;
+			return;
+		}
+		if (code == kCodeHi || code == kCodeHelp)
+			_counter = 0;
+		if (code >= kCodeThank) {
+			scrollLine(_messages.get(kMsgReplies + code - kCodeThank));
+			return;
+		}
+		if (personWord(said))
+			return;
+	}
+
+	if (_counter == 0)
+		scrollLine(_messages.get(kMsgNotUnderstood + _dice.roll(2)));
+	else
+		scrollLine(_messages.get(kMsgNotAnswered));
+}
+
+void BlockMeeting::giveGold(const Common::String &typed) {
+	enum {
+		kMostDigits = 12,
+		kMostValue = 32767
+	};
+
+	_ask = kAskNone;
+	clearRows();
+	if (typed.empty() || typed == "0")
+		return;
+
+	int64 amount = 0;
+	for (uint i = 0; i < typed.size(); ++i) {
+		if (!Common::isDigit(typed[i]) || i >= kMostDigits) {
+			sayLine(_messages.get(kMsgBadAmount));
+			return;
+		}
+		amount = amount * 10 + (typed[i] - '0');
+	}
+
+	Character &c = _party.member(_member);
+	if (c.gold < amount) {
+		sayLine(_messages.get(kMsgTooLittleGold));
+		return;
+	}
+	// ROLLER 20
+	c.gold -= amount;
+	setPersonGold(personGold() + amount);
+	sayLine(_messages.get(kMsgThankYou));
+
+	const int value = amount > kMostValue ? (int)kMostValue : (int)amount;
+	react(kReactionGold, value);
+	// The original divides by 0 below 100 gold; nothing comes of it here
+	if (value >= 100 && (int)_dice.roll(value / 100) > word(kWordLevel))
+		takeSide(true);
+}
+
+void BlockMeeting::key(uint16 ascii) {
+	switch (_ask) {
+	case kAskGive:
+		giveWhat(ascii);
+		break;
+	case kAskBarter:
+		barter(ascii);
+		break;
+	case kAskTrade:
+		// ROLLER 47: only Y and N count
+		if (ascii == 'Y' || ascii == 'N') {
+			_ask = kAskNone;
+			trade(ascii == 'Y');
+			if (listSellable())
+				_ask = kAskSell;
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+void BlockMeeting::pick(uint number) {
+	switch (_ask) {
+	case kAskItem:
+		giveItemAt(number);
+		break;
+	case kAskBuy:
+		_ask = kAskNone;
+		if (number < 1 || number > _wares.size())
+			break;
+		buy(number);
+		if (!_wares.empty())
+			_ask = kAskBuy;
+		break;
+	case kAskSell:
+		_ask = kAskNone;
+		if (number < 1 || number > _listed.size())
+			break;
+		sell(number);
+		if (_ask != kAskTrade && listSellable())
+			_ask = kAskSell;
+		break;
+	default:
+		break;
+	}
+}
+
+Common::Array<Common::String> BlockMeeting::listLines() const {
+	enum {
+		kPriceColumn = 19
+	};
+
+	Common::Array<Common::String> lines;
+	if (_ask == kAskBuy) {
+		// ROLLER 51: the name as not identified
+		for (uint i = 0; i < _wares.size(); ++i) {
+			Common::String line = Common::String::format("%u) ", i + 1) +
+				_messages.get(ItemList::nameMessage(_wares[i], false));
+			while (line.size() < kPriceColumn)
+				line += ' ';
+			lines.push_back(line + Common::String::format("%12lld", (long long)price(_wares[i], _priceFactor)));
+		}
+		return lines;
+	}
+
+	const Character &c = _party.member(_member);
+	for (uint i = 0; i < _listed.size(); ++i) {
+		const ItemSlot &slot = c.items[_listed[i]];
+		// ROLLER 48
+		char mark = ' ';
+		if (slot.cursed)
+			mark = '-';
+		else if (slot.equipped)
+			mark = '*';
+		else if (!slot.identified)
+			mark = '?';
+		Common::String line = Common::String::format("%u)%c", i + 1, mark) +
+			_messages.get(ItemList::nameMessage(slot.id, slot.identified));
+		if (_ask == kAskSell || _ask == kAskTrade) {
+			while (line.size() < kPriceColumn)
+				line += ' ';
+			if (slot.id == _wanted)
+				line += _messages.get(kMsgTradeColumn);
+			else
+				line += Common::String::format("%12lld", (long long)price(slot.id, _priceFactor / 4));
+		}
+		lines.push_back(line);
+	}
+	return lines;
+}
+
+uint BlockMeeting::listCount() const {
+	return _ask == kAskBuy ? _wares.size() : _listed.size();
+}
+
+Common::String BlockMeeting::listQuestion() const {
+	switch (_ask) {
+	case kAskBuy:
+		return _messages.get(kMsgBuyWhich);
+	case kAskSell:
+		return _messages.get(kMsgSellWhich);
+	case kAskTrade: {
+		// WIZARDRY 32: AN before a vowel
+		const Common::String &name = _messages.get(ItemList::nameMessage(_tradeFor, false));
+		const bool vowel = !name.empty() && strchr("AEIOU", name[0]);
+		const Common::String item = fillIn(_messages.get(vowel ? kMsgArticle : kMsgArticle + 1), '^', name);
+		return fillIn(_messages.get(kMsgTradeFor), '^', item) + _messages.get(kMsgYesNo);
+	}
+	default:
+		return _messages.get(kMsgGiveWhich);
 	}
 }
 

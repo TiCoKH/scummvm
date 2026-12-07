@@ -67,7 +67,29 @@ void BlockMeetingView::run() {
 		g_events->replaceView("Town.Castle", true);
 		break;
 	default:
-		_state = kOptions;
+		_typed.clear();
+		switch (_meeting->asking()) {
+		case BlockMeeting::kAskTalk:
+			_meeting->promptTalk();
+			_state = kTalk;
+			break;
+		case BlockMeeting::kAskGive:
+		case BlockMeeting::kAskBarter:
+		case BlockMeeting::kAskTrade:
+			_state = kKey;
+			break;
+		case BlockMeeting::kAskGold:
+			_state = kGold;
+			break;
+		case BlockMeeting::kAskItem:
+		case BlockMeeting::kAskBuy:
+		case BlockMeeting::kAskSell:
+			_state = kPick;
+			break;
+		default:
+			_state = kOptions;
+			break;
+		}
 		redraw();
 		break;
 	}
@@ -77,6 +99,14 @@ void BlockMeetingView::finish() {
 	// ROLLER 4: the record written back, the picture away
 	_meeting->end();
 	_picture = TileImage();
+}
+
+void BlockMeetingView::drawTyped(TownScreens &screens, uint row) {
+	Common::String rows[BlockMeeting::kRows];
+	for (uint i = 0; i < BlockMeeting::kRows; ++i)
+		rows[i] = _meeting->rows()[i];
+	rows[row] += _typed;
+	screens.drawMeeting(_meeting->nameLine(), _meeting->gangLine(), rows, false, nullptr);
 }
 
 void BlockMeetingView::drawBackground(TownScreens &screens) {
@@ -92,6 +122,26 @@ void BlockMeetingView::drawTown(TownScreens &screens) {
 	if (_state == kApproach) {
 		screens.drawMeetingApproach();
 		return;
+	}
+
+	switch (_state) {
+	case kTalk:
+		drawTyped(screens, BlockMeeting::kRows - 1);
+		return;
+	case kKey:
+		drawTyped(screens, 0);
+		if (_meeting->asking() == BlockMeeting::kAskTrade)
+			screens.drawMeetingList(_meeting->listLines(), _meeting->listQuestion(), true);
+		return;
+	case kGold:
+		drawTyped(screens, 2);
+		return;
+	case kPick:
+		drawTyped(screens, 0);
+		screens.drawMeetingList(_meeting->listLines(), _meeting->listQuestion(), false);
+		return;
+	default:
+		break;
 	}
 
 	const bool options = _state == kOptions || _state == kWho;
@@ -136,6 +186,48 @@ void BlockMeetingView::choose(int result, uint16 ascii) {
 		break;
 	}
 
+	case kTalk:
+	case kGold: {
+		// CXP 1,30: a line of input
+		const uint most = _state == kTalk ? _meeting->talkLength() : kGoldDigits;
+		if (ascii == kKeyReturn) {
+			if (_state == kTalk)
+				_meeting->talk(_typed);
+			else
+				_meeting->giveGold(_typed);
+			run();
+		} else if (ascii == kKeyBackspace) {
+			if (!_typed.empty())
+				_typed.deleteLastChar();
+			redraw();
+		} else if (ascii >= ' ' && ascii < 127 && _typed.size() < most) {
+			_typed += (char)toupper(ascii);
+			redraw();
+		}
+		break;
+	}
+
+	case kKey: {
+		const BlockMeeting::Ask before = _meeting->asking();
+		_meeting->key(ascii);
+		if (_meeting->asking() != before)
+			run();
+		break;
+	}
+
+	case kPick: {
+		// CXP 1,33: RETURN, or a number of the list
+		const uint number = ascii - '0';
+		if (ascii == kKeyReturn) {
+			_meeting->pick(0);
+			run();
+		} else if (number >= 1 && number <= _meeting->listCount()) {
+			_meeting->pick(number);
+			run();
+		}
+		break;
+	}
+
 	default:
 		break;
 	}
@@ -169,7 +261,7 @@ bool BlockMeetingView::start(uint person) {
 	BlockMeetingView *view = static_cast<BlockMeetingView *>(g_events->findView("BlockMeeting"));
 
 	delete view->_meeting;
-	view->_meeting = new BlockMeeting(_G(party), _G(messages), view->_dice);
+	view->_meeting = new BlockMeeting(_G(party), _G(messages), _G(rewards), _G(items), view->_dice);
 	if (!view->_meeting->begin(_G(scenario), _G(blockLevels), _G(blockMazeState), person))
 		return false;
 

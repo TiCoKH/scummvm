@@ -62,6 +62,8 @@ private:
 	TextWindow openWindow(int x, int y, int width, int height);
 	void printLong(TextWindow &window, int64 value);
 	void drawLettered(const Common::Array<uint> &rosterNumbers);
+	/** Two columns of ten, lettered from A; an empty name is skipped */
+	void drawLettered(const Common::Array<Common::String> &names);
 	void printPartyLine(TextWindow &window, uint index);
 	void drawSheetAttributesWizardry5(TextWindow &window, const Character &c);
 
@@ -284,6 +286,11 @@ public:
 		bool prompt, Menu *options);
 	/** ROLLER 45, 46: WHO (#) WILL ^ ? for option @p option */
 	void drawMeetingWho(int option);
+	/**
+	 * ROLLER 44: window 304 with @p lines from row 1 on, and @p question
+	 * over it: ROLLER 46 with ~ TO LEAVE, or ROLLER 47 for @p yesNo
+	 */
+	void drawMeetingList(const Common::Array<Common::String> &lines, const Common::String &question, bool yesNo);
 	/**
 	 * Wizardry V (SPECIAL 2, 21, 40, 42, 49): a question in a window from
 	 * row @p top; the answer typed under it when @p typed is given
@@ -599,7 +606,7 @@ public:
 	 */
 	TextWindow templeWindow();
 	/** @param menu  Wizardry V: its H)ELP/N)EXT PAGE/L)EAVE line in place of the question */
-	void drawTempleChoose(const Common::Array<uint> &patients, bool menu = false);
+	void drawTempleChoose(const Common::Array<Common::String> &patients, bool menu = false);
 	void drawTempleDonation(int64 amount);
 
 	/**

@@ -12,6 +12,7 @@ MODULE_OBJS = \
 	data/scenario.o \
 	game/battle.o \
 	game/block_battle.o \
+	game/block_chest.o \
 	game/block_camp_spells.o \
 	game/block_maze.o \
 	game/block_meeting.o \

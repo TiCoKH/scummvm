@@ -119,6 +119,7 @@ private:
 	int _loadedLevel = -1;
 	bool _campFirst = false;     ///< camp opens as soon as the party is in
 	bool _focusCheck = false;    ///< back from camp or a fight: a fight may come at once
+	bool _alarm = false;         ///< global 45: a chest's SIRENS bring a fight at once
 	bool _kicked = false;        ///< the last command kicked a door in
 	bool _pushBack = false;      ///< global 37: a step back once the special is done
 	bool _commandTaken = false;  ///< a command was typed: the stalkers move once it is done
@@ -267,6 +268,9 @@ public:
 	 *                   as after a special), or -1
 	 */
 	static void resume(int scanAfter = -1);
+
+	/** REWARDS 50: SIRENS; RUNNER 1 sees global 45 and a fight comes (RUNNER 58) */
+	static void alarm();
 
 	/** The view, the commands and the party, under a meeting */
 	void drawMaze(TownScreens &screens);
