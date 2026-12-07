@@ -24,6 +24,7 @@
 #include "wizardry/game/block_battle.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/views/maze/block_battle_view.h"
+#include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/wizardry.h"
 
@@ -63,8 +64,7 @@ void BlockMeetingView::run() {
 		break;
 	case BlockMeeting::kCastle:
 		finish();
-		Maze::returnToTown(_G(party), Maze::kGoalNone);
-		g_events->replaceView("Town.Castle", true);
+		BlockEndingView::backToTown();
 		break;
 	default:
 		_typed.clear();

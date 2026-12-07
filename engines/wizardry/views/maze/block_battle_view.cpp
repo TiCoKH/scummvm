@@ -24,6 +24,7 @@
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/treasure.h"
+#include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/wizardry.h"
 
@@ -160,13 +161,18 @@ void BlockBattleView::beginOrders() {
 }
 
 void BlockBattleView::loadPicture() {
-	const int monsterId = _battle->group(1).alive > 0 ? _battle->group(1).monsterId : _battle->firstMonster();
-	if (monsterId == _pictureMonster)
+	// A group copying a member has that member's class picture
+	int picture = -1;
+	if (_battle->group(1).alive > 0)
+		picture = _battle->picture(1);
+	else if (_battle->firstMonster() >= 0 && _battle->firstMonster() < (int)_G(monsters).size())
+		picture = _G(monsters)[_battle->firstMonster()].pictureId;
+	if (picture == _pictureMonster)
 		return;
-	_pictureMonster = monsterId;
+	_pictureMonster = picture;
 	_picture = TileImage();
-	if (monsterId >= 0 && monsterId < (int)_G(monsters).size())
-		_G(pictures).load(_G(monsters)[monsterId].pictureId & 0xff, _picture);
+	if (picture >= 0)
+		_G(pictures).load(picture & 0xff, _picture);
 }
 
 void BlockBattleView::askMember(uint member) {
@@ -370,8 +376,7 @@ void BlockBattleView::finish() {
 		return;
 
 	case BlockBattle::kRecalled:
-		Maze::returnToTown(_G(party), Maze::kGoalNone);
-		g_events->replaceView("Town.Castle", true);
+		BlockEndingView::backToTown();
 		return;
 
 	default:

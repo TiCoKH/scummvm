@@ -1120,6 +1120,26 @@ void TownScreens::drawBlockChoice(const Common::Array<Common::String> &lines,
 	}
 }
 
+void TownScreens::drawBlockEnding(const Common::Array<Common::String> &lines,
+		const Common::String &prompt, const Common::Array<Common::String> &ask) {
+	enum {
+		kPromptRow = 19
+	};
+
+	_screen.clear();
+	TextWindow window = openWindow(1, 1, 38, 22);
+	for (uint i = 0; i < lines.size(); ++i)
+		window.printCenteredLine(lines[i]);
+	window.MVCURSOR(0, kPromptRow);
+	window.printCenteredLine(prompt);
+
+	if (ask.empty())
+		return;
+	TextWindow question = openWindow(3, 14, 34, 6);
+	for (uint i = 0; i < ask.size(); ++i)
+		question.printCenteredLine(ask[i]);
+}
+
 void TownScreens::drawBlockWho(const Common::String &action) {
 	enum {
 		kMsgWho = 800,

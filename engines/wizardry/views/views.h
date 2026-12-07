@@ -26,6 +26,7 @@
 #include "wizardry/views/gallery.h"
 #include "wizardry/views/maze/battle_view.h"
 #include "wizardry/views/maze/block_battle_view.h"
+#include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/block_meeting_view.h"
 #include "wizardry/views/maze/camp_view.h"
@@ -73,6 +74,7 @@ struct Views {
 	InMaze::WerdnaBattleView _werdnaBattle;
 	InMaze::BlockBattleView _blockBattle;
 	InMaze::BlockMeetingView _blockMeeting;
+	InMaze::BlockEndingView _blockEnding;
 	InMaze::RewardsView _rewards;
 	InMaze::CampView _camp;
 	InMaze::MapView _map;

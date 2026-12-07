@@ -155,6 +155,8 @@ public:
 			return Maze::kGoalStaff;
 		case kWizardry3:
 			return Maze::kGoalOrb;
+		case kWizardry5:
+			return Maze::kGoalSorn;
 		default:
 			return Maze::kGoalNone;
 		}

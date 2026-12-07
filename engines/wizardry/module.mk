@@ -62,6 +62,7 @@ MODULE_OBJS = \
 	views/werdna_start.o \
 	views/maze/battle_view.o \
 	views/maze/block_battle_view.o \
+	views/maze/block_ending_view.o \
 	views/maze/block_maze_view.o \
 	views/maze/block_meeting_view.o \
 	views/maze/camp_view.o \

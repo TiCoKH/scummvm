@@ -303,6 +303,12 @@ public:
 	void drawBlockChoice(const Common::Array<Common::String> &lines, const Common::Array<Common::String> &options,
 		uint32 chosen);
 
+	/**
+	 * Wizardry V (SHOPS 47): the ending's @p lines and @p prompt under
+	 * them, with the question @p ask over them when it is not empty
+	 */
+	void drawBlockEnding(const Common::Array<Common::String> &lines, const Common::String &prompt,
+		const Common::Array<Common::String> &ask);
 	/** Wizardry V (REWARDS 5): WHO (#) WILL ^ ? with @p action for '^' */
 	void drawBlockWho(const Common::String &action);
 

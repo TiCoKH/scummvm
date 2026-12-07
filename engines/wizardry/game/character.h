@@ -56,7 +56,8 @@ enum Honor {
 	kHonorStar = 5,      ///< Wizardry III: the Star of Llylgamyn
 	kHonorKnight = 11,   ///< Wizardry II: made a knight of the city
 	kHonorLegacy = 13,   ///< Wizardry III: went through the Rite of Passage
-	kHonorGnilda = 14    ///< Wizardry II: the staff brought back
+	kHonorGnilda = 14,   ///< Wizardry II: the staff brought back
+	kHonorGuardian = 15  ///< Wizardry V: the Sorn slain, a Guardian of the Triaxial Gate
 };
 
 extern const char *const kHonorMarks;
