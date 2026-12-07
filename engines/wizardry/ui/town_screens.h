@@ -493,6 +493,19 @@ public:
 	 */
 	void drawWerdnaTitle(const Common::Array<TileImage> &pictures, int slide);
 
+	enum BlockTitlePage {
+		kBlockTitleCredits,
+		kBlockTitleCopyright,
+		kBlockTitleMakeDisks,
+		kBlockTitlePages
+	};
+
+	/**
+	 * The title of Wizardry V (KANJIREA 11, the PC-98's 36): the name, one
+	 * page of text under it and the picture
+	 */
+	void drawBlockTitle(BlockTitlePage page, const TileImage &picture);
+
 	/** The creatures of a title, slid down so many rows */
 	void drawTitlePictures(TextWindow &main, const Common::Array<TileImage> &pictures, int slide);
 

@@ -589,7 +589,7 @@ void BlockWalk::restart(Party &party, uint first, const Common::Array<uint> &oth
 	}
 }
 
-void BlockWalk::exits(const BlockMaze &level, BlockLevels &levels, BlockMazeState &state, uint index) {
+bool BlockWalk::exits(const BlockMaze &level, BlockLevels &levels, BlockMazeState &state, uint index) {
 	const BlockMaze::Square &s = level.square(index);
 	for (uint side = 0; side < 4; ++side)
 		state.locks[side] = (s.c >> (side * 2)) & 3;
@@ -598,6 +598,7 @@ void BlockWalk::exits(const BlockMaze &level, BlockLevels &levels, BlockMazeStat
 	const uint off = (s.b >> 6) & 3;
 	if (off > 0)
 		levels.setFlag(state, s.flag, off > 1);
+	return (s.b & (1 << 5)) != 0;
 }
 
 int BlockWalk::searchRoll(const Party &party, int base, Dice &dice) {

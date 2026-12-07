@@ -23,6 +23,7 @@
 #define WIZARDRY_VIEWS_TITLE_H
 
 #include "wizardry/resources/tile_image.h"
+#include "wizardry/ui/town_screens.h"
 #include "wizardry/views/tile_view.h"
 
 namespace Wizardry {
@@ -41,6 +42,11 @@ namespace Wizardry {
  * IBM-PC Wizardry IV's (KANJIREA 14) is built the same way, with the
  * credits instead of the logo and adventurers instead of creatures.
  *
+ * Wizardry V's (KANJIREA 11, the PC-98's 36) names the game over picture
+ * 82, which now and then flashes picture 83. Under the name the credits,
+ * the copyright and the choices take turns. S)TART GAME goes on; M opens
+ * the gallery.
+ *
  * The other releases build their title in code that has not been read
  * yet; for them only the logo is shown, and any key goes on.
  */
@@ -49,7 +55,8 @@ private:
 	enum State {
 		kStatic,     ///< only the logo
 		kShowing,    ///< creatures on show
-		kSliding     ///< creatures sliding away, a row each frame
+		kSliding,    ///< creatures sliding away, a row each frame
+		kBlock       ///< Wizardry V's
 	};
 
 	State _state = kStatic;
@@ -57,6 +64,9 @@ private:
 	Common::Array<TileImage> _pictures;
 	int _slide = 0;
 	uint16 _key = 0;      ///< key pressed while the creatures were on show
+	TownScreens::BlockTitlePage _page = TownScreens::kBlockTitleCredits;
+	uint _ticks = 0;      ///< Wizardry V: waits since the page changed
+	bool _flash = false;  ///< Wizardry V: picture 83 for a moment
 
 	bool isOriginal() const;
 	bool isWerdnaTitle() const;
@@ -65,6 +75,10 @@ private:
 	void newPictures();
 	void startSlide();
 	void keyAfterSlide(uint16 key);
+	void startBlockTitle();
+	void blockTick();
+	/** S)TART GAME or M)AKE SCENARIO DISK, from message 120 */
+	void blockKey(uint16 key);
 
 protected:
 	void drawTiles(TextWindow &window) override;

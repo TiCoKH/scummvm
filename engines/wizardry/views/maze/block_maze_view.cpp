@@ -243,14 +243,20 @@ void BlockMazeView::forward(bool kick) {
 	const uint wall = BlockWalk::wall(_level, state.x, state.y, state.facing);
 	const uint lock = state.locks[state.facing & 3];
 	if (lock == 1 || lock == 2) {
+		g_engine->speakerCue(WizardryEngine::kCueWall);
 		say(_G(messages).get((kick && wall == kDoor) ? kMsgLocked : kMsgOuch));
 		return;
 	}
 	if (lock == 3 || (wall != kOpen && !(kick && wall == kDoor))) {
+		// RUNNER 84 sounds; a kick at a wall (RUNNER 85) does not
+		if (lock == 3 || !kick)
+			g_engine->speakerCue(WizardryEngine::kCueWall);
 		say(_G(messages).get(kMsgOuch));
 		return;
 	}
 
+	// RUNNER 83
+	g_engine->speakerCue(WizardryEngine::kCueStep);
 	_kicked = kick && wall == kDoor;
 	const BlockMazeState from = state;
 	if (!BlockWalk::step(state, _level)) {
@@ -459,7 +465,8 @@ bool BlockMazeView::squareSpecials(uint first) {
 				i = (uint)-1;
 			}
 		} else if (s.type == BlockMaze::kSpecialExits && s.a == 0) {
-			BlockWalk::exits(_level, _G(blockLevels), state, indices[i]);
+			if (BlockWalk::exits(_level, _G(blockLevels), state, indices[i]))
+				BlockWalk::darkness(state, _level, _areas);
 		} else if (s.type == BlockMaze::kSpecialSetWalls) {
 			if (BlockWalk::setWalls(_level, state, indices[i]))
 				BlockWalk::darkness(state, _level, _areas);
@@ -503,7 +510,8 @@ bool BlockMazeView::runSpecial(uint index) {
 	const BlockMaze::Square &s = _level.square(index);
 	if (s.type == BlockMaze::kSpecialExits) {
 		// SPECIAL 39: the text, then the locks
-		BlockWalk::exits(_level, _G(blockLevels), state, index);
+		if (BlockWalk::exits(_level, _G(blockLevels), state, index))
+			BlockWalk::darkness(state, _level, _areas);
 		if (s.a <= 0)
 			return false;
 	} else if (s.type == BlockMaze::kSpecialOther && s.b == 1) {

@@ -266,8 +266,10 @@ public:
 	/**
 	 * RUNNER 71, SPECIAL 39: a square of kind 7 sets the locks of the
 	 * square's sides, and perhaps its own flag
+	 * @returns true if b bit 5 asks for RUNNER 9: the light checked
+	 * against the dark areas, the view drawn anew
 	 */
-	static void exits(const BlockMaze &level, BlockLevels &levels, BlockMazeState &state, uint index);
+	static bool exits(const BlockMaze &level, BlockLevels &levels, BlockMazeState &state, uint index);
 
 	/**
 	 * REWARDS 20: who of those in good health finds what is there, by a
