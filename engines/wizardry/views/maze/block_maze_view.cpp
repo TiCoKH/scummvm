@@ -25,6 +25,7 @@
 #include "wizardry/game/equip.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/views/maze/block_battle_view.h"
+#include "wizardry/views/maze/block_meeting_view.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -197,9 +198,15 @@ void BlockMazeView::saidDone() {
 		_G(party).disband();
 		g_events->replaceView("Town.Castle", true);
 		break;
-	case kAfterFight:
+	case kAfterFight: {
+		// RUNNER 51: a person may be met instead
+		EngineDice dice;
+		const Monster &m = _G(monsters)[_fightMonster];
+		if (BlockMeeting::meets(m, dice) && BlockMeetingView::start(m.person))
+			break;
 		BlockBattleView::start(_fightMonster, _fightKind);
 		break;
+	}
 	case kAfterSpecial:
 		if (!runSpecial(_special))
 			commandDone();
@@ -584,6 +591,7 @@ void BlockMazeView::showText(uint first, bool wait) {
 	_textRows = BlockText::windowLines(_G(messages), first);
 	_textScreen = 0;
 	_state = kText;
+	textPicture();
 	if (!_text[0].waitKey)
 		delayFrames(kPauseFrames);
 	redraw();
@@ -609,9 +617,20 @@ void BlockMazeView::nextTextScreen() {
 		}
 		return;
 	}
+	textPicture();
 	if (!_text[_textScreen].waitKey)
 		delayFrames(kPauseFrames);
 	redraw();
+}
+
+void BlockMazeView::textPicture() {
+	const int id = _text[_textScreen].picture;
+	if (id < 0 || id == _pictureId)
+		return;
+	_pictureId = id;
+	_picture = TileImage();
+	if (id > 0)
+		_G(pictures).load(id, _picture);
 }
 
 void BlockMazeView::startAsk() {
@@ -1161,6 +1180,14 @@ void BlockMazeView::drawTown(TownScreens &screens) {
 	const BlockMazeState &shown = (_state == kArrow) ? _arrowFrom : state;
 	screens.drawBlockMaze(_level, _areas, shown, state.partyShown, (_state == kArrow) ? _arrow : 0);
 
+	// SPECIAL 8: the picture goes when the square is left
+	if (_state == kWalking && _pictureId) {
+		_pictureId = 0;
+		_picture = TileImage();
+	}
+	if (!_picture.empty())
+		screens.drawBlockPicture(_picture, state.partyShown);
+
 	switch (_state) {
 	case kSaid:
 		if (!_said.empty())
@@ -1512,6 +1539,11 @@ void BlockMazeView::resume(int scanAfter) {
 	view->_campFirst = false;
 	view->_scanAfter = scanAfter;
 	g_events->replaceView("BlockMaze", true);
+}
+
+void BlockMazeView::drawMaze(TownScreens &screens) {
+	const BlockMazeState &state = _G(blockMazeState);
+	screens.drawBlockMaze(_level, _areas, state, state.partyShown, 0);
 }
 
 bool BlockMazeView::msgFocus(const FocusMessage &msg) {

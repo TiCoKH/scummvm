@@ -63,13 +63,20 @@ struct BlockMazeState {
 
 /**
  * Wizardry V: what the original writes back into its scenario file, the
- * levels as changed (REWARDS 11, 12) and the flags kept for good (global
- * 1816)
+ * levels as changed (REWARDS 11, 12), the flags kept for good (global
+ * 1816) and the people met (ROLLER 4)
  */
 class BlockLevels {
+public:
+	enum {
+		kPersonSize = 512,
+		kMostPeople = 32
+	};
+
 private:
 	Common::Array<byte> _changed[BlockMaze::kLevels];
 	uint16 _flags[BlockMaze::kLevels][BlockMaze::kFlagWords];
+	Common::Array<byte> _people[kMostPeople];
 
 public:
 	BlockLevels();
@@ -93,6 +100,15 @@ public:
 	 * (@p how 0 to 2); copied to the flags kept for good if @p kept
 	 */
 	void changeFlag(BlockMazeState &state, uint level, uint flag, uint how, bool kept);
+
+	/**
+	 * A person's record (type 6) as last written back, else as in the
+	 * scenario
+	 * @returns false if there is no such person
+	 */
+	bool person(const ScenarioFile &scenario, uint number, byte *record) const;
+	/** ROLLER 4: a person's record written back */
+	void keepPerson(uint number, const byte *record);
 
 	/** @returns false for a save that does not fit */
 	bool synchronize(Common::Serializer &s);
