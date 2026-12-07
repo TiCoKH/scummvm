@@ -175,7 +175,7 @@ bool BlockViewDrawer::stepForward() {
 	BlockWalk::offset(_x, _y, _state.facing, 0, 1);
 
 	uint indices[BlockMaze::kSquares];
-	const uint count = _level.squaresAt(_x, _y, indices, BlockMaze::kSquares);
+	const uint count = _level.squaresAt(_x, _y, indices, BlockMaze::kSquares, _state.levelFlags());
 	const bool dark = _areas.has(BlockAreas::kAreaDark, _level, _x, _y);
 	if (BlockWalk::inRock(_level, _x, _y) || (!count && !dark)) {
 		findWalls();

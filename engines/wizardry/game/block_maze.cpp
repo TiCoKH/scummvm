@@ -37,6 +37,7 @@ enum {
 	kOfsAreaSeeds = 544,       // REWARDS 83: three sets of x, y words
 	kOfsEncounterTableOf = 736,  // a word each, four bits for each table
 	kOfsEncounterChance = 768,   // a byte pair each
+	kOfsNoMalor = 800,           // a bit for each block
 	kOfsEncounterTables = 802,   // twelve of five words
 	kOfsSquareType = BlockMaze::kRecordSize,   // four bits each
 	kOfsSquareY = kOfsSquareType + 48,         // three bits each, five to a word
@@ -60,18 +61,7 @@ uint BlockMaze::field(uint offset, uint index, uint perWord, uint bits) const {
 	return (word(offset + index / perWord * 2) >> (index % perWord * bits)) & ((1 << bits) - 1);
 }
 
-bool BlockMaze::load(const ScenarioFile &scenario, int level) {
-	if (level < 1 || scenario.type(kRecordMaze).recordSize < kRecordSize ||
-			scenario.type(kRecordMazeExtra).recordSize < kExtraSize)
-		return false;
-	const byte *first = scenario.record(kRecordMaze, level - 1);
-	const byte *second = scenario.record(kRecordMazeExtra, level - 1);
-	if (!first || !second)
-		return false;
-
-	memcpy(_data, first, kRecordSize);
-	memcpy(_data + kRecordSize, second, kExtraSize);
-
+void BlockMaze::parseSquares() {
 	for (uint i = 0; i < kSquares; ++i) {
 		Square &s = _squares[i];
 		s.type = field(kOfsSquareType, i, 4, 4);
@@ -83,7 +73,26 @@ bool BlockMaze::load(const ScenarioFile &scenario, int level) {
 		s.b = _data[kOfsSquareB + i];
 		s.c = READ_LE_INT16(_data + kOfsSquareC + i * 2);
 	}
+}
+
+bool BlockMaze::load(const ScenarioFile &scenario, int level) {
+	if (level < 1 || scenario.type(kRecordMaze).recordSize < kRecordSize ||
+			scenario.type(kRecordMazeExtra).recordSize < kExtraSize)
+		return false;
+	const byte *first = scenario.record(kRecordMaze, level - 1);
+	const byte *second = scenario.record(kRecordMazeExtra, level - 1);
+	if (!first || !second)
+		return false;
+
+	memcpy(_data, first, kRecordSize);
+	memcpy(_data + kRecordSize, second, kExtraSize);
+	parseSquares();
 	return true;
+}
+
+void BlockMaze::setData(const byte *data) {
+	memcpy(_data, data, kDataSize);
+	parseSquares();
 }
 
 int BlockMaze::blockX(uint block) const {
@@ -131,11 +140,49 @@ uint BlockMaze::wall(int x, int y, int side) const {
 	return (word(offset + (block * kBlockSize + bx) * 2) >> (by * 2)) & 3;
 }
 
+void BlockMaze::setWall(int x, int y, int side, uint value) {
+	uint offset = kOfsNorthWalls;
+	switch (side & 3) {
+	case kEast:
+		offset = kOfsEastWalls;
+		break;
+	case kSouth:
+		--y;
+		break;
+	case kWest:
+		offset = kOfsEastWalls;
+		--x;
+		break;
+	default:
+		break;
+	}
+
+	uint block;
+	int bx, by;
+	if (!findBlock(x, y, block, bx, by))
+		return;
+	byte *at = _data + offset + (block * kBlockSize + bx) * 2;
+	uint16 walls = READ_LE_UINT16(at);
+	walls = (walls & ~(3 << (by * 2))) | ((value & 3) << (by * 2));
+	WRITE_LE_UINT16(at, walls);
+}
+
+void BlockMaze::setSquareC(uint index, int16 c) {
+	if (index >= kSquares)
+		return;
+	WRITE_LE_INT16(_data + kOfsSquareC + index * 2, c);
+	_squares[index].c = c;
+}
+
 bool BlockMaze::areaSeed(uint set, uint block, uint index, int &bx, int &by) const {
 	const uint offset = kOfsAreaSeeds + set * 64 + block * 2;
 	bx = field(offset + 32, index, 5, 3);
 	by = field(offset, index, 5, 3);
 	return bx > 0 || by > 0;
+}
+
+bool BlockMaze::noMalor(uint block) const {
+	return block < kBlocks && (word(kOfsNoMalor) & (1 << block)) != 0;
 }
 
 const char *BlockMaze::typeName(uint type) {
@@ -153,7 +200,7 @@ void BlockMaze::decodePlace(int16 place, int &level, uint &block, int &x, int &y
 	level = (place >> 10) & 15;
 }
 
-uint BlockMaze::squaresAt(int x, int y, uint *indices, uint max) const {
+uint BlockMaze::squaresAt(int x, int y, uint *indices, uint max, const uint16 *flags) const {
 	uint block;
 	int bx, by;
 	if (!findBlock(x, y, block, bx, by))
@@ -162,6 +209,8 @@ uint BlockMaze::squaresAt(int x, int y, uint *indices, uint max) const {
 	uint count = 0;
 	for (uint i = 0; i < kSquares && count < max; ++i) {
 		const Square &s = _squares[i];
+		if (flags && ((flags[s.flag / 16] >> (s.flag % 16)) & 1))
+			continue;
 		if (s.type && s.block == block && s.x == bx && s.y == by)
 			indices[count++] = i;
 	}
@@ -174,6 +223,15 @@ uint BlockMaze::encounterChance(uint block, uint which) const {
 
 uint BlockMaze::encounterTableOf(uint block, uint which) const {
 	return field(kOfsEncounterTableOf + block * 2, which, 4, 4);
+}
+
+void BlockMaze::setEncounterTableOf(uint block, uint which, uint table) {
+	if (block >= kBlocks || which >= 4)
+		return;
+	byte *at = _data + kOfsEncounterTableOf + block * 2;
+	uint16 tables = READ_LE_UINT16(at);
+	tables = (tables & ~(15 << (which * 4))) | ((table & 15) << (which * 4));
+	WRITE_LE_UINT16(at, tables);
 }
 
 int BlockMaze::encounterTable(uint table, uint which) const {

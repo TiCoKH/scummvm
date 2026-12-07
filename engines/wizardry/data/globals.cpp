@@ -99,6 +99,7 @@ void Globals::setup() {
 				error("Could not read the characters of %s", kPlayerFileWizardry5);
 			if (!_items.load(_scenario) || !_monsters.load(_scenario, false) || !_rewards.load(_scenario))
 				error("%s does not have the expected item and monster records", profile.scenario);
+			_blockLevels.reset(_scenario);
 		} else if (hasScenario && g_engine->hasTown()) {
 			// Wizardry III keeps the items carried as their number plus 1000
 			const int16 itemBase = (g_engine->getGameType() == kWizardry3) ? 1000 : 0;

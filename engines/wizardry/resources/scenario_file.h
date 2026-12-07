@@ -95,6 +95,9 @@ public:
 	 * Returns a record, or nullptr if there is none with this number
 	 */
 	const byte *record(RecordType t, uint index) const;
+
+	/** Bytes of the file as it is, or nullptr past its end */
+	const byte *bytes(uint offset, uint size) const;
 };
 
 } // End of namespace Wizardry

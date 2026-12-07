@@ -205,9 +205,10 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	// (from version 2) the maze levels as they are after what happened on
 	// them. Version 1 saves have no levels; the levels then start afresh.
 	// Version 3 adds the squares of each level the party has stood on,
-	// version 4 the game the save belongs to.
+	// version 4 the game the save belongs to, version 5 Wizardry V's
+	// changed levels and the flags it keeps.
 	enum {
-		kSaveVersion = 4,
+		kSaveVersion = 5,
 		kMaxLevels = 64
 	};
 	if (!s.syncVersion(kSaveVersion))
@@ -229,6 +230,8 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 		for (uint i = 0; i < count; ++i)
 			_globals._mazeLevels[i].synchronize(s);
 		_globals._explored.synchronize(s, count);
+		if (getGameType() == kWizardry5)
+			_globals._blockLevels.synchronize(s);
 		return Common::kNoError;
 	}
 
@@ -251,6 +254,10 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	ExploredMap explored;
 	if (s.getVersion() >= 3)
 		explored.synchronize(s, count);
+	BlockLevels blockLevels;
+	blockLevels.reset(_globals._scenario);
+	if (getGameType() == kWizardry5 && s.getVersion() >= 5 && !blockLevels.synchronize(s))
+		return Common::kReadingFailed;
 	if (s.err())
 		return Common::kReadingFailed;
 
@@ -258,6 +265,7 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	_globals._items = items;
 	_globals._mazeLevels = levels;
 	_globals._explored = explored;
+	_globals._blockLevels = blockLevels;
 
 	// The view on screen may show what is no longer true
 	if (focusedView())

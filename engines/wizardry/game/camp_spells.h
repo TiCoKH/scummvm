@@ -50,7 +50,8 @@ public:
 		kLocateBody,      ///< KANDI: ask whom to look for
 		kShowPosition,    ///< DUMAPIC: show where the party is
 		kTeleport,        ///< MALOR: ask where to go
-		kToCastle         ///< Wizardry III: LOKTOFEIT of an item takes the party home
+		kToCastle,        ///< Wizardry III: LOKTOFEIT of an item takes the party home
+		kBestowFavour     ///< Wizardry V: IHALON, ask which favour
 	};
 
 	/** True if the spell does something in camp */

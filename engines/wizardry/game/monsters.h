@@ -61,6 +61,7 @@ struct Monster {
 	int16 attackCount = 0;
 	Dice3 attackDamage[kAttackSlots] = {};
 	int16 levelDrain = 0;
+	int16 attributeDrain = 0;   ///< Wizardry V: 1 to 6 an attribute, above that any (SWINGASW 15)
 	int16 regeneration = 0;
 	int16 rewardWandering = 0;      ///< reward table for a fight in a corridor
 	int16 rewardLair = 0;           ///< reward table for the guardians of a room, with a chest
@@ -72,6 +73,8 @@ struct Monster {
 	int16 magicResistance = 0;
 	uint16 elementResist = 0;
 	uint16 flags = 0;
+	/** Wizardry V: in hundredths, to cast, call for help, breathe, run and steal (CINIT 6) */
+	uint8 actionChances[5] = { 0, 0, 0, 0, 0 };
 	int64 keptExperience = -1;     ///< Wizardry II, III and V: from the record; else below zero
 
 	// Wizardry V only

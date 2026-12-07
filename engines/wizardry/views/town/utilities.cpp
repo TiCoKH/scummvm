@@ -20,7 +20,9 @@
  */
 
 #include "wizardry/views/town/utilities.h"
+#include "wizardry/game/block_walk.h"
 #include "wizardry/game/training.h"
+#include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/wizardry.h"
 
@@ -38,7 +40,8 @@ enum {
 	kMsgHasBeenMoved = 1217,
 	kMsgSelectChars = 1228,     // and the two after it
 	kMsgWriteError = 1231,
-	kMaxName = 15
+	kMaxName = 15,
+	kMaxRestartOthers = 5       // GAMEUTIL 29: besides the first
 };
 
 // Results of "C)HANGE NAME/M)OVE CHARACTERS/R)ESTART AN "OUT" PARTY/l)EAVE UTILITIES"
@@ -60,6 +63,13 @@ void Utilities::drawTown(TownScreens &screens) {
 	case kRestart:
 		screens.drawRestart(_out);
 		break;
+	case kRestartMark: {
+		Common::String marks;
+		for (uint i = 0; i < _out.size(); ++i)
+			marks += _out[i] == _restartFirst ? '*' : (_restartOrder[_out[i]] ? '+' : ')');
+		screens.drawRestart(_out, marks);
+		break;
+	}
 	case kRenameWho:
 		screens.drawRename(_named, nullptr, "", "");
 		break;
@@ -122,6 +132,11 @@ void Utilities::timeout() {
 
 void Utilities::choose(int result, uint16 ascii) {
 	Party &party = _G(party);
+
+	if (g_engine->getGameType() == kWizardry5 && (_state == kRestart || _state == kRestartMark)) {
+		chooseRestart5(ascii);
+		return;
+	}
 
 	if (_state == kRestart) {
 		if (ascii == kKeyReturn) {
@@ -189,9 +204,9 @@ void Utilities::choose(int result, uint16 ascii) {
 		return;
 	}
 
-	// Wizardry V's M)OVE reads another scenario's disk (GAMEUTIL 2) and
-	// R)ESTART needs the maze: neither is done yet
-	if (g_engine->getGameType() == kWizardry5 && (result == kMoveCharacters || result == kRestartParty))
+	// Wizardry V's M)OVE reads another scenario's disk (GAMEUTIL 2): not
+	// done yet
+	if (g_engine->getGameType() == kWizardry5 && result == kMoveCharacters)
 		return;
 
 	switch (result) {
@@ -208,7 +223,8 @@ void Utilities::choose(int result, uint16 ascii) {
 		break;
 
 	case kRestartParty:
-		_out = Maze::outCharacters(party);
+		_out = g_engine->getGameType() == kWizardry5 ? BlockWalk::outCharacters(party) :
+			Maze::outCharacters(party);
 		_state = kRestart;
 		break;
 
@@ -227,6 +243,73 @@ void Utilities::choose(int result, uint16 ascii) {
 	}
 
 	redraw();
+}
+
+void Utilities::chooseRestart5(uint16 ascii) {
+	Party &party = _G(party);
+	if (ascii == kKeyEscape || (_state == kRestart && ascii == kKeyReturn)) {
+		_state = kMenu;
+		redraw();
+		return;
+	}
+
+	if (ascii == kKeyReturn) {
+		startRestart5();
+		return;
+	}
+
+	if (ascii < 'A' || ascii >= 'A' + (int)_out.size())
+		return;
+	const uint chosen = _out[ascii - 'A'];
+
+	if (_state == kRestart) {
+		_restartFirst = chosen;
+		_restartOrder.clear();
+		_restartOrder.resize(party.rosterSize());
+		_out = BlockWalk::samePlace(party, chosen);
+		_state = kRestartMark;
+		redraw();
+		return;
+	}
+
+	// GAMEUTIL 29: marked in order, or unmarked and the later ones moved up
+	if (chosen == _restartFirst)
+		return;
+	uint marked = 0;
+	for (uint i = 0; i < _restartOrder.size(); ++i)
+		marked += _restartOrder[i] ? 1 : 0;
+	if (!_restartOrder[chosen]) {
+		_restartOrder[chosen] = ++marked;
+	} else {
+		for (uint i = 0; i < _restartOrder.size(); ++i) {
+			if (_restartOrder[i] > _restartOrder[chosen])
+				--_restartOrder[i];
+		}
+		_restartOrder[chosen] = 0;
+	}
+
+	// Five more make a full party, which sets out at once
+	if (marked == kMaxRestartOthers && _restartOrder[chosen])
+		startRestart5();
+	else
+		redraw();
+}
+
+void Utilities::startRestart5() {
+	Party &party = _G(party);
+	Common::Array<uint> others;
+	for (uint n = 1; n <= kMaxRestartOthers; ++n) {
+		for (uint i = 0; i < _restartOrder.size(); ++i) {
+			if (_restartOrder[i] == n)
+				others.push_back(i);
+		}
+	}
+
+	BlockMaze level;
+	if (!level.load(_G(scenario), party.rosterEntry(_restartFirst).lostLevel))
+		return;
+	BlockWalk::restart(party, _restartFirst, others, level, _G(blockMazeState));
+	InMaze::BlockMazeView::resume();
 }
 
 void Utilities::chooseMove(uint16 ascii) {

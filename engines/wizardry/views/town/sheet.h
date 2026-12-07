@@ -22,6 +22,7 @@
 #ifndef WIZARDRY_VIEWS_TOWN_SHEET_H
 #define WIZARDRY_VIEWS_TOWN_SHEET_H
 
+#include "wizardry/game/block_spells.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -54,6 +55,7 @@ private:
 		kMalor,         ///< MALOR: the steps to go
 		kMalorSaid,     ///< what came of it, for a moment
 		kKandiName,     ///< KANDI: whom to look for
+		kFavour,        ///< Wizardry V: IHALON, which favour
 		kReport,        ///< what KANDI or DUMAPIC tells, until RETURN
 		kBlackBox,      ///< Wizardry IV: items in and out of the black box
 		kTextPages,     ///< Wizardry IV: the text an item shows, until a key
@@ -70,6 +72,7 @@ private:
 	Common::String _input;
 	uint _receiver = 0;   ///< party member who gets what is traded
 	int _spell = 0;
+	BlockSpells _blockSpells;   ///< Wizardry V
 	bool _fromItem = false;   ///< the spell is an item's: nothing is used up
 	Common::Array<int> _matches;   ///< the spells of the pick list
 	uint _firstPage = 0;   ///< kTextPages: the first line's message
@@ -77,8 +80,11 @@ private:
 	/** Casts a spell named or picked, asking for the target if needed */
 	void chooseSpell(int spell);
 	bool _equipAfter = false; ///< a curse took hold: the equipping follows the notice
+	int _usedAt = -1;         ///< Wizardry V: the square an item was used at; the maze follows the notice
 	int _malor[3] = {};       ///< MALOR: steps east, north and up
 	int _malorResult = 0;     ///< Maze::MalorResult
+	Common::Array<int> _favours;   ///< IHALON: what may be chosen
+	uint _favourTarget = 0;
 
 	/** After MALOR: into the maze again, home, or lost */
 	void malorDone();
@@ -96,6 +102,9 @@ private:
 
 	/** CAMP 20: Werdna's MALOR */
 	void werdnaMalor();
+
+	/** CAMP 25: Wizardry V's U)SE */
+	void useBlockItem(ItemSlot &slot);
 
 protected:
 	void drawBackground(TownScreens &screens) override;
