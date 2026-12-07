@@ -279,15 +279,21 @@ void TownScreens::drawTavernMenu(Menu &menu) {
 }
 
 void TownScreens::drawLettered(const Common::Array<uint> &rosterNumbers) {
-	// Two columns of ten, lettered from A
+	Common::Array<Common::String> names;
+	for (uint i = 0; i < rosterNumbers.size(); ++i)
+		names.push_back(rosterNumbers[i] == kNobody ? "" : _party.rosterEntry(rosterNumbers[i]).name);
+	drawLettered(names);
+}
+
+void TownScreens::drawLettered(const Common::Array<Common::String> &names) {
 	TextWindow list = openWindow(0, 9, 40, 12);
-	for (uint i = 0; i < rosterNumbers.size(); ++i) {
-		if (rosterNumbers[i] == kNobody)
+	for (uint i = 0; i < names.size(); ++i) {
+		if (names[i].empty())
 			continue;
 		list.MVCURSOR((i / 10) * 19, i % 10);
 		list.PRINTCHR('A' + i);
 		list.PRINTSTR(") ");
-		list.PRINTSTR(_party.rosterEntry(rosterNumbers[i]).name);
+		list.PRINTSTR(names[i]);
 	}
 }
 
@@ -1043,6 +1049,28 @@ void TownScreens::drawMeetingWho(int option) {
 	TextWindow window = openWindow(18 - half, 13, 4 + 2 * half, 4);
 	window.PRINTSTR(0, 0, text);
 	window.PRINTSTR(0, 1, _messages.get(kMsgToLeave));
+}
+
+void TownScreens::drawMeetingList(const Common::Array<Common::String> &lines, const Common::String &question,
+		bool yesNo) {
+	enum {
+		kMsgToLeave = 801
+	};
+
+	// Without LINES.24 (global 2580)
+	TextWindow list = openWindow(3, 13, 34, 12);
+	for (uint i = 0; i < lines.size(); ++i)
+		list.PRINTSTR(0, i + 1, lines[i]);
+
+	const int half = (_screen.textWidth(question) + 1) / 2;
+	if (yesNo) {
+		TextWindow ask = openWindow(18 - half, 10, 4 + 2 * half, 5);
+		ask.PRINTSTR(0, 1, question);
+	} else {
+		TextWindow ask = openWindow(18 - half, 10, 4 + 2 * half, 4);
+		ask.PRINTSTR(0, 0, question);
+		ask.PRINTSTR(0, 1, _messages.get(kMsgToLeave));
+	}
 }
 
 void TownScreens::drawBlockAsk(const Common::Array<Common::String> &lines, const Common::String *typed, int top) {
@@ -2158,7 +2186,7 @@ TextWindow TownScreens::templeWindow() {
 	return TextWindow(_screen, Common::Rect(2, 4, 38, 12), true);
 }
 
-void TownScreens::drawTempleChoose(const Common::Array<uint> &patients, bool menu) {
+void TownScreens::drawTempleChoose(const Common::Array<Common::String> &patients, bool menu) {
 	enum {
 		kMsgTempleMenu = 515
 	};

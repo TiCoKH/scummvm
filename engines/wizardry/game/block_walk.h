@@ -64,19 +64,22 @@ struct BlockMazeState {
 /**
  * Wizardry V: what the original writes back into its scenario file, the
  * levels as changed (REWARDS 11, 12), the flags kept for good (global
- * 1816) and the people met (ROLLER 4)
+ * 1816), the people met (ROLLER 4) and the people killed (global 1848)
  */
 class BlockLevels {
 public:
 	enum {
 		kPersonSize = 512,
-		kMostPeople = 32
+		kMostPeople = 32,
+		/** Bit 63 of global 1848 marks the magic word as asked */
+		kMostKilled = 63
 	};
 
 private:
 	Common::Array<byte> _changed[BlockMaze::kLevels];
 	uint16 _flags[BlockMaze::kLevels][BlockMaze::kFlagWords];
 	Common::Array<byte> _people[kMostPeople];
+	uint64 _killed;
 
 public:
 	BlockLevels();
@@ -109,6 +112,13 @@ public:
 	bool person(const ScenarioFile &scenario, uint number, byte *record) const;
 	/** ROLLER 4: a person's record written back */
 	void keepPerson(uint number, const byte *record);
+
+	/** Global 1848: whether a person was killed */
+	bool killed(uint number) const;
+	/** REWARDS 77: a person killed, unless one of a gang */
+	void killPerson(const ScenarioFile &scenario, uint number);
+	/** SHOPS 11: a person raised in the temple */
+	void raisePerson(uint number);
 
 	/** @returns false for a save that does not fit */
 	bool synchronize(Common::Serializer &s);

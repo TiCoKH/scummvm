@@ -24,6 +24,7 @@
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/treasure.h"
+#include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -63,11 +64,21 @@ enum {
 	kMsgTakeBackKey = 1037,
 	kMsgOptHide = 1038,
 	kMsgOptAmbush = 1040,
-	kMsgAmbushWhich = 1042
+	kMsgAmbushWhich = 1042,
+	kMsgChestWho = 800,        // '#' the party's size, '^' the deed
+	kMsgChestLeave = 801,
+	kMsgChestInspect = 816,
+	kMsgChestCalfo = 818,
+	kMsgChestDisarm = 822,
+	kMsgChestTrap = 823,
+	kMsgChestOpen = 824,
+	kMsgChest = 825,
+	kMsgChestOptions = 826     // "O)PEN/I)NSPECT/C)ALFO/D)ISARM/L)EAVE ALONE"
 };
 
 enum {
-	kEndingRows = 4   // the lines of the message window
+	kEndingRows = 4,   // the lines of the message window
+	kTrapNameLength = 80
 };
 
 static Common::String fillIn(const Common::String &message, char mark, const Common::String &text) {
@@ -92,6 +103,7 @@ uint BlockBattleView::EngineDice::roll(uint count) {
 
 BlockBattleView::~BlockBattleView() {
 	delete _battle;
+	delete _chest;
 }
 
 void BlockBattleView::start(int monsterId, int roomKind) {
@@ -338,6 +350,8 @@ void BlockBattleView::finish() {
 	_ending.clear();
 	_wiped = false;
 	_page = 0;
+	_reward = nullptr;
+	_chestFirst = false;
 
 	switch (_battle->outcome()) {
 	case BlockBattle::kVictory:
@@ -390,6 +404,15 @@ void BlockBattleView::teleported() {
 	state.y = level.blockY(block) + y;
 }
 
+void BlockBattleView::placeAt(uint block, int x, int y) {
+	BlockMazeState &state = _G(blockMazeState);
+	BlockMaze level;
+	if (!level.load(_G(scenario), state.level))
+		return;
+	state.x = level.blockX(block) + x;
+	state.y = level.blockY(block) + y;
+}
+
 void BlockBattleView::victory() {
 	const MessageFile &messages = _G(messages);
 	Party &party = _G(party);
@@ -406,22 +429,116 @@ void BlockBattleView::victory() {
 	}
 
 	const int64 experience = _battle->awardExperience();
+	const Common::Array<uint> people = _battle->peopleBeaten();
+	for (uint i = 0; i < people.size(); ++i)
+		_G(blockLevels).killPerson(_G(scenario), people[i]);
 	_ending.push_back(messages.get(kMsgEachGetsExperience) +
 		Common::String::format("%lld", (long long)experience) + messages.get(kMsgExperience));
 
-	// REWARDS 34: the chest is not opened yet, its treasure just taken
-	int goldFactor = 1;
-	const int table = _battle->rewardTable(goldFactor);
+	// REWARDS 34: the treasure once the experience is read, after the
+	// chest if there is one
+	_reward = nullptr;
+	_chestFirst = false;
+	const int table = _battle->rewardTable(_goldFactor);
 	if (table >= 0 && table < (int)_G(rewards).size()) {
+		_reward = &_G(rewards)[table];
+		if (_reward->hasChest) {
+			delete _chest;
+			_chest = new BlockChest(party, messages, _dice);
+			_chest->begin(_reward->traps, _G(blockMazeState));
+			_chestFirst = true;
+		}
+	}
+}
+
+void BlockBattleView::chestDeed(uint member) {
+	_chestMember = member;
+	_lines.clear();
+	switch (_deed) {
+	case BlockChest::kOpen:
+		_chestResult = _chest->open(member, _lines);
+		break;
+	case BlockChest::kInspect:
+		_chestResult = _chest->inspect(member, _lines);
+		break;
+	case BlockChest::kCalfo:
+		_chestResult = _chest->calfo(member, _lines);
+		break;
+	default:
+		_chestResult = _chest->disarm(member, _input, _lines);
+		break;
+	}
+
+	if (_lines.empty()) {
+		chestDone();
+		return;
+	}
+	_line = 0;
+	_state = kChestTell;
+	delayFrames(kPauseFrames);
+	redraw();
+}
+
+void BlockBattleView::chestDone() {
+	uint block = 0;
+	int x = 0, y = 0;
+	if (_chest->teleported(block, x, y))
+		placeAt(block, x, y);
+
+	switch (_chestResult) {
+	case BlockChest::kAgain:
+		_state = kChest;
+		redraw();
+		break;
+	case BlockChest::kTreasure:
+		handOut();
+		break;
+	default:
+		if (_chest->alarm()) {
+			BlockMazeView::alarm();
+			close();
+		} else {
+			_reward = nullptr;
+			handOut();
+		}
+		break;
+	}
+}
+
+void BlockBattleView::handOut() {
+	const MessageFile &messages = _G(messages);
+	Party &party = _G(party);
+	_ending.clear();
+	_page = 0;
+	_state = kOver;
+
+	// REWARDS 34: with nobody up after the chest, it is the party's end
+	bool standing = false;
+	for (uint i = 0; i < party.size(); ++i)
+		standing |= party.member(i).status < kStatusParalysed;
+	if (!standing) {
+		_wiped = true;
+		_ending.push_back(messages.get(kMsgSlaughtered));
+		_ending.push_back(messages.get(kMsgLeaveCemetery));
+		redraw();
+		return;
+	}
+
+	if (_reward) {
 		MazeState unused;
 		Common::Array<Common::String> found;
-		const int64 gold = Treasure::collect(party, _G(rewards)[table], _G(items), goldFactor, unused,
+		const int64 gold = Treasure::collect(party, *_reward, _G(items), _goldFactor, unused,
 			messages, _dice, found);
 		for (uint i = 0; i < found.size(); ++i)
 			_ending.push_back(found[i]);
 		_ending.push_back(messages.get(kMsgEachGetsGold) +
 			Common::String::format("%lld", (long long)gold) + messages.get(kMsgGold));
+		_reward = nullptr;
 	}
+	if (_ending.empty())
+		close();
+	else
+		redraw();
 }
 
 void BlockBattleView::drawBackground(TownScreens &screens) {
@@ -506,6 +623,33 @@ void BlockBattleView::drawTown(TownScreens &screens) {
 	case kOver:
 		for (uint i = _page * kEndingRows; i < _ending.size() && i < (_page + 1) * kEndingRows; ++i)
 			window.printCenteredLine(_ending[i]);
+		break;
+
+	case kChest:
+		window.printCenteredLine(messages.get(kMsgChest));
+		window.newLine();
+		window.PRINTSTR(messages.get(kMsgChestOptions));
+		break;
+
+	case kChestWho: {
+		static const uint DEEDS[4] = { kMsgChestOpen, kMsgChestInspect, kMsgChestCalfo, kMsgChestDisarm };
+		const Common::String who = fillIn(messages.get(kMsgChestWho), '#',
+			Common::String::format("%d", _G(party).size()));
+		window.MVCURSOR(0, 2);
+		window.printCenteredLine(fillIn(who, '^', messages.get(DEEDS[_deed])));
+		window.printCenteredLine(messages.get(kMsgChestLeave));
+		break;
+	}
+
+	case kTrapName:
+		window.PRINTSTR(12, 2, messages.get(kMsgChestTrap) + _input);
+		break;
+
+	case kChestTell:
+		if (_line < _lines.size()) {
+			window.MVCURSOR(0, 2);
+			window.printCenteredLine(_lines[_line]);
+		}
 		break;
 	}
 }
@@ -694,6 +838,16 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 			redraw();
 			return;
 		}
+		if (!_wiped && _chestFirst) {
+			_chestFirst = false;
+			_state = kChest;
+			redraw();
+			return;
+		}
+		if (!_wiped && _reward) {
+			handOut();
+			return;
+		}
 		if (_wiped) {
 			// SHOPS 33
 			BlockMaze level;
@@ -703,6 +857,64 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 			g_events->replaceView("Town.Castle", true);
 		} else {
 			close();
+		}
+		return;
+
+	case kChest: {
+		// The letters before each ')' of the options, in order
+		const Common::String &options = _G(messages).get(kMsgChestOptions);
+		int deed = 0;
+		for (uint i = 1; i < options.size(); ++i) {
+			if (options[i] != ')')
+				continue;
+			if (ascii == (byte)options[i - 1])
+				break;
+			++deed;
+		}
+		if (deed > BlockChest::kLeaveAlone)
+			return;
+		if (deed == BlockChest::kLeaveAlone) {
+			// REWARDS 47: no treasure
+			close();
+			return;
+		}
+		_deed = deed;
+		_state = kChestWho;
+		redraw();
+		return;
+	}
+
+	case kChestWho: {
+		// REWARDS 36: RETURN, or one who may not, goes back to the options
+		const int member = ascii - '1';
+		if (ascii != kKeyReturn && (member < 0 || member >= (int)_G(party).size()))
+			return;
+		if (ascii == kKeyReturn || !_chest->mayAct(member)) {
+			_state = kChest;
+			redraw();
+			return;
+		}
+		if (_deed == BlockChest::kDisarm) {
+			_chestMember = member;
+			_input.clear();
+			_state = kTrapName;
+			redraw();
+			return;
+		}
+		chestDeed(member);
+		return;
+	}
+
+	case kTrapName:
+		if (ascii == kKeyReturn) {
+			chestDeed(_chestMember);
+		} else if (ascii == kKeyBackspace) {
+			if (!_input.empty())
+				_input.deleteLastChar();
+			redraw();
+		} else if (ascii >= ' ' && ascii < 127 && _input.size() < kTrapNameLength) {
+			_input += (char)toupper(ascii);
+			redraw();
 		}
 		return;
 
@@ -733,6 +945,15 @@ void BlockBattleView::timeout() {
 			redraw();
 		} else {
 			toldRound();
+		}
+		break;
+
+	case kChestTell:
+		if (++_line < _lines.size()) {
+			delayFrames(kPauseFrames);
+			redraw();
+		} else {
+			chestDone();
 		}
 		break;
 

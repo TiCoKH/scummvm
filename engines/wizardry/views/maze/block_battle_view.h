@@ -23,6 +23,7 @@
 #define WIZARDRY_VIEWS_MAZE_BLOCK_BATTLE_VIEW_H
 
 #include "wizardry/game/block_battle.h"
+#include "wizardry/game/block_chest.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -47,7 +48,11 @@ private:
 		kConfirm,      ///< fight, or take the orders back
 		kTelling,      ///< the round, a line at a time
 		kBoon,         ///< MAHAMAN: which boon, in the midst of the round
-		kOver          ///< what was won, or the party's end, until RETURN
+		kOver,         ///< what was won, or the party's end, until RETURN
+		kChest,        ///< the chest's options
+		kChestWho,     ///< who of the party deals with it
+		kTrapName,     ///< the trap's name typed to disarm it
+		kChestTell     ///< what came of it, a line at a time
 	};
 
 	class EngineDice : public Dice {
@@ -78,6 +83,13 @@ private:
 	Common::Array<Common::String> _ending;
 	bool _wiped = false;   ///< nobody is left standing
 	uint _page = 0;        ///< of the lines of the ending, a window full at a time
+	BlockChest *_chest = nullptr;
+	const Reward *_reward = nullptr;   ///< handed out after the experience, or the chest
+	int _goldFactor = 1;
+	bool _chestFirst = false;
+	int _deed = BlockChest::kOpen;
+	uint _chestMember = 0;
+	BlockChest::Result _chestResult = BlockChest::kAgain;
 
 	void nextRound();
 	/** After the advance: the surprise, or the orders */
@@ -104,7 +116,15 @@ private:
 	void ranAway();
 	/** MALOR: the square the spell picked */
 	void teleported();
+	/** Block @p block's square (@p x, @p y) on the level the party is on */
+	void placeAt(uint block, int x, int y);
 	void victory();
+	/** REWARDS 44: the deed chosen, then who does it */
+	void chestDeed(uint member);
+	/** After the lines of the chest: its options again, or on */
+	void chestDone();
+	/** REWARDS 34: the treasure, unless nobody is standing */
+	void handOut();
 
 protected:
 	void drawBackground(TownScreens &screens) override;

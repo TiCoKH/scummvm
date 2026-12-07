@@ -71,6 +71,8 @@ public:
 
 	/** Wizardry V (SHOPS 10): as donation(), and 50 for the afraid */
 	static int64 donationWizardry5(const Character &c);
+	/** Wizardry V (SHOPS 10): a person killed counts as dead */
+	static int64 donationPerson(int level);
 
 	/**
 	 * Wizardry V (SHOPS 11, 12): the dead rise unless a roll of 0 to 99

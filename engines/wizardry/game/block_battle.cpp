@@ -781,15 +781,36 @@ int64 BlockBattle::awardExperience() {
 	return each;
 }
 
+Common::Array<uint> BlockBattle::peopleBeaten() const {
+	Common::Array<uint> people;
+	for (uint g = 1; g < kGroups; ++g) {
+		if (_groups[g].monsterId < 0 || _groups[g].start <= 0)
+			continue;
+		const Monster &m = monster(g);
+		if ((m.personFlags & 1) && m.person >= 0)
+			people.push_back(m.person);
+	}
+	return people;
+}
+
 int BlockBattle::rewardTable(int &goldFactor) const {
 	goldFactor = 1;
 	if (_firstMonster < 0 || _firstMonster >= (int)_monsters.size())
 		return -1;
 	const Monster &m = _monsters[_firstMonster];
-	if (_roomKind == kWandering)
+	int kind = _roomKind;
+	if (_firstMonster == kSpecialRewardMonster && _maze) {
+		// A lair if just one of level 8's flags 20 to 22 is set
+		const uint16 *flags = _maze->flags[BlockMaze::kLevels - 1];
+		int set = 0;
+		for (uint f = 20; f <= 22; ++f)
+			set += (flags[f / 16] >> (f % 16)) & 1;
+		kind = set == 1 ? kGuardedRoom : kRoom;
+	}
+	if (kind == kWandering)
 		return m.rewardWandering;
 	goldFactor = 2;
-	return _roomKind == kRoom ? m.rewardWandering : m.rewardLair;
+	return kind == kRoom ? m.rewardWandering : m.rewardLair;
 }
 
 void BlockBattle::wipeOut(Party &party, const BlockMaze &level, const BlockMazeState &maze, int deepestLevel,

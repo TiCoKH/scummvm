@@ -107,6 +107,13 @@ int64 Temple::donationWizardry5(const Character &c) {
 	return donation(c);
 }
 
+int64 Temple::donationPerson(int level) {
+	Character c;
+	c.status = kStatusDead;
+	c.level = level;
+	return donation(c);
+}
+
 Temple::Outcome Temple::ritualWizardry5(Character &c, Dice &dice) {
 	const int vitality = c.attributes[kVitality];
 	Outcome outcome = kHealed;

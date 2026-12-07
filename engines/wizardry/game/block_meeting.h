@@ -28,8 +28,10 @@
 
 namespace Wizardry {
 
+class ItemList;
 class MessageFile;
 class Party;
+class RewardList;
 class ScenarioFile;
 struct Monster;
 
@@ -61,8 +63,25 @@ public:
 
 	/** The kinds of reaction (ROLLER 31) */
 	enum Reaction {
+		kReactionItem = 1,    ///< the item given
 		kReactionGold = 2,    ///< gold given adds up to the value
+		kReactionBought = 3,  ///< the item bought from the person
+		kReactionTraded = 4,  ///< the wanted item traded
+		kReactionSold = 5,    ///< the item sold to the person
 		kReactionLeave = 6
+	};
+
+	/** What the party is asked, typed or chosen in the view */
+	enum Ask {
+		kAskNone,
+		kAskTalk,      ///< a line for T)ALK
+		kAskGive,      ///< G)OLD or I)TEM
+		kAskGold,      ///< how much gold, typed
+		kAskItem,      ///< which item to give, 1 to the number listed
+		kAskBarter,    ///< B)UYING or S)ELLING
+		kAskBuy,       ///< which of the person's wares
+		kAskSell,      ///< which of the member's items
+		kAskTrade      ///< Y or N: the wanted item for the one offered
 	};
 
 	enum Outcome {
@@ -87,6 +106,8 @@ public:
 private:
 	Party &_party;
 	const MessageFile &_messages;
+	const RewardList &_rewards;
+	const ItemList &_items;
 	Dice &_dice;
 	BlockLevels *_levels = nullptr;
 	BlockMazeState *_state = nullptr;
@@ -98,7 +119,14 @@ private:
 	int _member = -1;              ///< local 322
 	int _stealChance = 35;         ///< local 321
 	int _goldGiven = 0;            ///< local 345
-	int _counter = 0;              ///< local 344, scripts 13 and 15
+	int _counter = 0;              ///< local 344: scripts 13 and 15, the question asked
+	Ask _ask = kAskNone;
+	Common::Array<uint> _listed;   ///< the member's items listed for G)IVE or S)ELLING
+	Common::Array<int> _wares;     ///< local 312: what the person sells
+	int _priceFactor = 0;          ///< local 307: percent of the price
+	int _wanted = 0;               ///< local 347: the item the person trades for
+	int _tradeFor = 0;             ///< local 348: what it gives for it
+	uint _tradeSlot = 0;
 	Outcome _outcome = kStay;
 	Common::String _rows[kRows];
 	Common::Array<Output> _pending;
@@ -132,10 +160,13 @@ private:
 	void leave(bool silent);
 	/** ROLLER 23 */
 	void fight();
-	/** ROLLER 22: the person takes the other side from the party's evil ones */
-	void turnAgainst();
-	/** ROLLER 24: 1 done, -1 caught, 0 neither */
-	int contest(int personLevel, int memberLevel, bool mayWin);
+	/**
+	 * ROLLER 22: the person takes the side of the party's evil ones
+	 * (@p withParty) or the other one
+	 */
+	void takeSide(bool withParty);
+	/** ROLLER 24: a theft; 1 done, -1 caught, 0 neither */
+	int contest(int thiefLevel, int victimLevel, bool mayWin);
 	/** ROLLER 25, 27: the person tries to steal from a member */
 	void stealFrom(uint member);
 	void stealAttempt(uint member, int slot);
@@ -151,9 +182,44 @@ private:
 	static bool takeItem(Character &c, int item);
 	/** ROLLER 1: after the options 1 to 6 */
 	void afterOption();
+	/** ROLLER 56: the member steals from the person's reward (word 11) */
+	void steal();
+	/** ROLLER 43 */
+	int rollDice(int count, int sides, int bonus);
+	/** ROLLER 57: the member casts KATU at the person */
+	void katu();
+	/** '@p mark' in @p text stands for @p with */
+	static Common::String fillIn(const Common::String &text, char mark, const Common::String &with);
+	/** ROLLER 16: what is in place @p slot becomes @p item */
+	static void putItem(Character &c, uint slot, int item);
+
+	/** ROLLER 37: the code of a word all know (11140 on), or -1 */
+	int keyword(const Common::String &said) const;
+	/** ROLLER 38: what the person makes of a word (word 9 on) */
+	bool personWord(const Common::String &said);
+
+	/** ROLLER 53: G, I or RETURN */
+	void giveWhat(uint16 key);
+	/** ROLLER 53: item @p number of the list, 0 for none */
+	void giveItemAt(uint number);
+
+	/** ROLLER 42: the reward of word 10, items only, rolled once */
+	void rollWares();
+	/** ROLLER 40: the item's price at @p factor percent, at most the person's gold */
+	int64 price(int item, int factor) const;
+	/** ROLLER 49: B, S or RETURN */
+	void barter(uint16 key);
+	/** ROLLER 52: the member's items not equipped */
+	bool listSellable();
+	/** ROLLER 51, 52: ware or item @p number of the list */
+	void buy(uint number);
+	void sell(uint number);
+	/** ROLLER 47, 52 */
+	void trade(bool yes);
 
 public:
-	BlockMeeting(Party &party, const MessageFile &messages, Dice &dice);
+	BlockMeeting(Party &party, const MessageFile &messages, const RewardList &rewards, const ItemList &items,
+		Dice &dice);
 
 	/** RUNNER 51: a monster that is a person may be met instead of fought */
 	static bool meets(const Monster &monster, Dice &dice);
@@ -187,6 +253,30 @@ public:
 	 */
 	bool next(Output &out);
 	Outcome outcome() const { return _outcome; }
+
+	/** The window of what is said, as it is now */
+	const Common::String *rows() const { return _rows; }
+	Ask asking() const { return _ask; }
+	int member() const { return _member; }
+	/** ROLLER 32: "(name): " at the bottom for the line to be typed */
+	void promptTalk();
+	/** How long the typed line may be */
+	uint talkLength() const;
+	/** ROLLER 32, 34: what the member said; an empty line ends T)ALK */
+	void talk(const Common::String &typed);
+
+	/** ROLLER 55: the gold typed; empty or 0 gives nothing */
+	void giveGold(const Common::String &typed);
+
+	/** A key for G)OLD or I)TEM, B)UYING or S)ELLING, and Y or N */
+	void key(uint16 ascii);
+	/** A number of the list shown, 0 for RETURN */
+	void pick(uint number);
+	/** Window 304: the lines of the list, from row 1 on */
+	Common::Array<Common::String> listLines() const;
+	uint listCount() const;
+	/** The question over the list */
+	Common::String listQuestion() const;
 };
 
 } // End of namespace Wizardry

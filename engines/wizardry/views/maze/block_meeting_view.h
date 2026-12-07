@@ -40,12 +40,17 @@ private:
 		kShow,       ///< a line or two for a moment
 		kWait,       ///< lines until RETURN
 		kOptions,    ///< PARTY OPTIONS
-		kWho         ///< who of the party does it
+		kWho,        ///< who of the party does it
+		kTalk,       ///< a line typed for T)ALK
+		kKey,        ///< G)OLD or I)TEM, B)UYING or S)ELLING, Y or N
+		kGold,       ///< the gold typed
+		kPick        ///< which of a list
 	};
 
 	enum {
 		/** WIZARDRY 16: 20 timer ticks of the PC */
-		kTickFrames = FRAME_RATE * 20 / 18
+		kTickFrames = FRAME_RATE * 20 / 18,
+		kGoldDigits = 12
 	};
 
 	class EngineDice : public Dice {
@@ -60,10 +65,13 @@ private:
 	BlockMeeting::Output _shown;
 	uint _pausesLeft = 0;
 	int _option = 0;
+	Common::String _typed;
 
 	/** What comes next, until the options are asked again or it is over */
 	void run();
 	void finish();
+	/** The window of what is said with @p typed in row @p row */
+	void drawTyped(TownScreens &screens, uint row);
 
 protected:
 	void drawBackground(TownScreens &screens) override;

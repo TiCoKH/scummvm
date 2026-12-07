@@ -74,13 +74,14 @@ void BlockMazeState::setFlag(uint flag, bool on) {
 		word &= ~(1 << (flag % 16));
 }
 
-BlockLevels::BlockLevels() {
+BlockLevels::BlockLevels() : _killed(0) {
 	memset(_flags, 0, sizeof(_flags));
 }
 
 void BlockLevels::reset(const ScenarioFile &scenario) {
 	enum {
-		kOfsFlags = (1816 - 1759) * 2
+		kOfsFlags = (1816 - 1759) * 2,
+		kOfsKilled = (1848 - 1759) * 2
 	};
 
 	for (uint i = 0; i < BlockMaze::kLevels; ++i)
@@ -88,6 +89,16 @@ void BlockLevels::reset(const ScenarioFile &scenario) {
 	for (uint i = 0; i < kMostPeople; ++i)
 		_people[i].clear();
 	memset(_flags, 0, sizeof(_flags));
+
+	// A set of Pascal: word w bit b is element 16 w + b
+	_killed = 0;
+	const byte *killed = scenario.bytes(kOfsKilled, 8);
+	if (killed) {
+		for (uint w = 0; w < 4; ++w)
+			_killed |= (uint64)READ_LE_UINT16(killed + w * 2) << (w * 16);
+		_killed &= ((uint64)1 << kMostKilled) - 1;
+	}
+
 	const byte *flags = scenario.bytes(kOfsFlags, sizeof(_flags));
 	if (!flags)
 		return;
@@ -170,6 +181,28 @@ void BlockLevels::keepPerson(uint number, const byte *record) {
 	memcpy(_people[number].data(), record, kPersonSize);
 }
 
+bool BlockLevels::killed(uint number) const {
+	return number < kMostKilled && (_killed & ((uint64)1 << number));
+}
+
+void BlockLevels::killPerson(const ScenarioFile &scenario, uint number) {
+	enum {
+		kOfsPersonFlags = 8,
+		kFlagGang = 1 << 0
+	};
+
+	byte record[kPersonSize];
+	if (number >= kMostKilled || !person(scenario, number, record))
+		return;
+	if (!(READ_LE_UINT16(record + kOfsPersonFlags) & kFlagGang))
+		_killed |= (uint64)1 << number;
+}
+
+void BlockLevels::raisePerson(uint number) {
+	if (number < kMostKilled)
+		_killed &= ~((uint64)1 << number);
+}
+
 bool BlockLevels::synchronize(Common::Serializer &s) {
 	for (uint i = 0; i < BlockMaze::kLevels; ++i) {
 		uint16 size = _changed[i].size();
@@ -195,6 +228,15 @@ bool BlockLevels::synchronize(Common::Serializer &s) {
 		if (size)
 			s.syncBytes(_people[i].data(), size);
 	}
+
+	// From version 7: the people killed
+	if (s.getVersion() < 7)
+		return true;
+	uint32 low = (uint32)_killed;
+	uint32 high = (uint32)(_killed >> 32);
+	s.syncAsUint32LE(low);
+	s.syncAsUint32LE(high);
+	_killed = ((uint64)high << 32 | low) & (((uint64)1 << kMostKilled) - 1);
 	return true;
 }
 

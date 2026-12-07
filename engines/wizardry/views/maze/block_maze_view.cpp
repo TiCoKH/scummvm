@@ -199,10 +199,13 @@ void BlockMazeView::saidDone() {
 		g_events->replaceView("Town.Castle", true);
 		break;
 	case kAfterFight: {
-		// RUNNER 51: a person may be met instead
+		// RUNNER 51: a person may be met instead; one killed is
+		// replaced by its partner (monster word 45)
 		EngineDice dice;
 		const Monster &m = _G(monsters)[_fightMonster];
-		if (BlockMeeting::meets(m, dice) && BlockMeetingView::start(m.person))
+		if ((m.personFlags & 1) && m.person >= 0 && _G(blockLevels).killed(m.person))
+			_fightMonster = m.partnerId;
+		else if (BlockMeeting::meets(m, dice) && BlockMeetingView::start(m.person))
 			break;
 		BlockBattleView::start(_fightMonster, _fightKind);
 		break;
@@ -1473,6 +1476,11 @@ void BlockMazeView::timeout() {
 	}
 	if (_focusCheck) {
 		_focusCheck = false;
+		if (_alarm) {
+			_alarm = false;
+			encounter();
+			return;
+		}
 		if (_scanAfter >= 0) {
 			// The specials go on with the squares after it
 			const BlockMazeState &state = _G(blockMazeState);
@@ -1539,6 +1547,11 @@ void BlockMazeView::resume(int scanAfter) {
 	view->_campFirst = false;
 	view->_scanAfter = scanAfter;
 	g_events->replaceView("BlockMaze", true);
+}
+
+void BlockMazeView::alarm() {
+	BlockMazeView *view = static_cast<BlockMazeView *>(g_events->findView("BlockMaze"));
+	view->_alarm = true;
 }
 
 void BlockMazeView::drawMaze(TownScreens &screens) {

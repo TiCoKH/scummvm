@@ -47,7 +47,9 @@ public:
 		kGroups = 5,       ///< the party and the monsters
 		kAllies = 5,       ///< what the party summoned
 		kAllGroups = 6,
-		kMaxMembers = 9
+		kMaxMembers = 9,
+		/** REWARDS 41: its reward depends on level 8's flags */
+		kSpecialRewardMonster = 128
 	};
 
 	/** What a member does in the round; spells are above zero */
@@ -219,7 +221,10 @@ public:
 	 */
 	int64 awardExperience();
 
-	/** REWARDS 41: the reward table of the fight, and its gold factor */
+	/** REWARDS 76 and 78: the people (record type 6) among the groups beaten */
+	Common::Array<uint> peopleBeaten() const;
+
+	/** REWARDS 41: the reward table of the fight, and its gold factor (monster 128's by level 8's flags) */
 	int rewardTable(int &goldFactor) const;
 
 	/**
