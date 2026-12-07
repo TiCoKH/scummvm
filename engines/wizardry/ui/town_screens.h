@@ -421,6 +421,8 @@ public:
 	 */
 	void drawMoveCharacters(const Common::Array<Common::String> &prompt,
 		const Common::Array<Common::String> &listed, const Common::Array<bool> &marked);
+	/** Wizardry V (GAMEUTIL 2): the warning before characters are moved */
+	void drawMoveWarning();
 
 	/**
 	 * The search of a room for those lying there

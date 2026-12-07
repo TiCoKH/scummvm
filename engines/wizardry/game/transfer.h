@@ -24,6 +24,7 @@
 
 #include "common/array.h"
 #include "wizardry/game/character.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -34,8 +35,11 @@ namespace Wizardry {
  * share, until the other game takes them in.
  *
  * The file: "WZMV", a version word, a count word, and for each character
- * the game it comes from (a byte), a byte left zero, and its 208-byte
- * record as in the scenario file.
+ * the game it comes from (a byte), a byte left zero, and its record as in
+ * the scenario file: 208 bytes, or Wizardry V's 246 from version 2 on.
+ *
+ * Wizardry V moved characters from and to the first three scenarios
+ * itself (GAMEUTIL 16, 17): the conversions are here.
  */
 class TransferFile {
 public:
@@ -64,6 +68,18 @@ public:
 	bool save() const;
 
 	bool isFull() const { return _entries.size() >= kMaxEntries; }
+
+	/**
+	 * GAMEUTIL 19: a character of the first three scenarios as Wizardry V
+	 * takes it in, at level 1 with what its class starts with
+	 */
+	static Character toWizardry5(const Character &c, Dice &dice);
+
+	/**
+	 * GAMEUTIL 21: a Wizardry V character for the first three scenarios,
+	 * with its levels and experience but no spells, items or gold
+	 */
+	static Character fromWizardry5(const Character &c);
 };
 
 } // End of namespace Wizardry

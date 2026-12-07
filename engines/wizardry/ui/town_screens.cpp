@@ -1522,12 +1522,13 @@ void TownScreens::drawRename(const Common::Array<uint> &listed, const Character 
 void TownScreens::drawMoveCharacters(const Common::Array<Common::String> &prompt,
 		const Common::Array<Common::String> &listed, const Common::Array<bool> &marked) {
 	enum {
-		kMsgTitle = 1227
+		kMsgTitle = 1227,
+		kMsgTitle5 = 37     // Wizardry V (GAMEUTIL 2)
 	};
 
 	drawTrainingBackground();
 
-	const Common::String &title = _messages.get(kMsgTitle);
+	const Common::String &title = _messages.get(_wizardry5 ? kMsgTitle5 : kMsgTitle);
 	TextWindow heading(_screen, TextWindow::centeredBounds(_screen.textWidth(title) - 1, 0, 3), true);
 	heading.clear();
 	heading.PRINTSTR(title);
@@ -1550,6 +1551,19 @@ void TownScreens::drawMoveCharacters(const Common::Array<Common::String> &prompt
 		list.PRINTSTR(i < marked.size() && marked[i] ? ")*" : ") ");
 		list.PRINTSTR(Common::String(listed[i].c_str(), MIN<uint>(listed[i].size(), width)));
 	}
+}
+
+void TownScreens::drawMoveWarning() {
+	enum {
+		kMsgWarning = 50,   // to 55, PRESS ~ TO CONTINUE
+		kWarningLines = 6
+	};
+
+	drawTrainingBackground();
+	TextWindow window = openWindow(0, 5, 40, 11);
+	window.MVCURSOR(0, 1);
+	for (uint i = 0; i < kWarningLines; ++i)
+		window.printCenteredLine(_messages.get(kMsgWarning + i));
 }
 
 void TownScreens::drawUtilities(Menu &menu) {

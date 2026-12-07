@@ -40,6 +40,9 @@ enum {
 	kMsgHasBeenMoved = 1217,
 	kMsgSelectChars = 1228,     // and the two after it
 	kMsgWriteError = 1231,
+	kMsgNotMoved5 = 24,         // Wizardry V (GAMEUTIL 17): the same from 24
+	kMsgSelectChars5 = 38,
+	kMsgWriteError5 = 47,
 	kMaxName = 15,
 	kMaxRestartOthers = 5       // GAMEUTIL 29: besides the first
 };
@@ -48,6 +51,35 @@ enum {
 enum {
 	kChangeName, kMoveCharacters, kRestartParty, kLeaveUtilities
 };
+
+class EngineDice : public Dice {
+public:
+	uint roll(uint count) override {
+		return count ? g_engine->getRandomNumber(count - 1) : 0;
+	}
+};
+
+/** Wizardry V's texts for moving characters */
+static uint moveMessage(uint message) {
+	if (g_engine->getGameType() != kWizardry5)
+		return message;
+	switch (message) {
+	case kMsgSelectChars:
+		return kMsgSelectChars5;
+	case kMsgWriteError:
+		return kMsgWriteError5;
+	default:
+		return message - kMsgNotMoved + kMsgNotMoved5;
+	}
+}
+
+/** Wizardry V moved characters to and from the first three scenarios only */
+static bool mayReceive(uint8 from) {
+	const GameType game = g_engine->getGameType();
+	if (game == kWizardry5)
+		return from == kWizardry5 || (from >= kWizardry1 && from <= kWizardry3);
+	return from != kWizardry4;
+}
 
 bool Utilities::msgFocus(const FocusMessage &msg) {
 	_state = kMenu;
@@ -79,6 +111,9 @@ void Utilities::drawTown(TownScreens &screens) {
 	case kRenameSaid:
 		screens.drawRename(_named, nullptr, "", _said);
 		break;
+	case kMoveWarning:
+		screens.drawMoveWarning();
+		break;
 	case kMoveMenu: {
 		// The characters waiting in the transfer file are listed below
 		Common::Array<Common::String> prompt, listed;
@@ -97,7 +132,7 @@ void Utilities::drawTown(TownScreens &screens) {
 	case kMoveReceive: {
 		Common::Array<Common::String> prompt, listed;
 		for (uint i = 0; i < 3; ++i)
-			prompt.push_back(_G(messages).get(kMsgSelectChars + i));
+			prompt.push_back(_G(messages).get(moveMessage(kMsgSelectChars) + i));
 		for (uint index : _movable)
 			listed.push_back(_state == kMoveSend ? _G(party).rosterEntry(index).name :
 				_transfer._entries[index].character.name);
@@ -199,15 +234,11 @@ void Utilities::choose(int result, uint16 ascii) {
 	if (_state == kRenameSaid)
 		return;
 
-	if (_state == kMoveMenu || _state == kMoveSend || _state == kMoveReceive || _state == kMoveSaid) {
+	if (_state == kMoveWarning || _state == kMoveMenu || _state == kMoveSend ||
+			_state == kMoveReceive || _state == kMoveSaid) {
 		chooseMove(ascii);
 		return;
 	}
-
-	// Wizardry V's M)OVE reads another scenario's disk (GAMEUTIL 2): not
-	// done yet
-	if (g_engine->getGameType() == kWizardry5 && result == kMoveCharacters)
-		return;
 
 	switch (result) {
 	case kChangeName:
@@ -219,7 +250,7 @@ void Utilities::choose(int result, uint16 ascii) {
 		// The original wrote characters straight onto another scenario
 		// disk. Here they wait in a file the other game reads
 		_transferRead = _transfer.load();
-		_state = kMoveMenu;
+		_state = g_engine->getGameType() == kWizardry5 ? kMoveWarning : kMoveMenu;
 		break;
 
 	case kRestartParty:
@@ -318,6 +349,14 @@ void Utilities::chooseMove(uint16 ascii) {
 		return;
 	}
 
+	if (_state == kMoveWarning) {
+		if (ascii != kKeyReturn)
+			return;
+		_state = kMoveMenu;
+		redraw();
+		return;
+	}
+
 	if (_state == kMoveMenu) {
 		if (ascii == kKeyReturn || ascii == kKeyEscape)
 			_state = kMenu;
@@ -366,8 +405,10 @@ void Utilities::startMarking(State state) {
 				_movable.push_back(i);
 		}
 	} else {
-		for (uint i = 0; i < _transfer._entries.size(); ++i)
-			_movable.push_back(i);
+		for (uint i = 0; i < _transfer._entries.size(); ++i) {
+			if (mayReceive(_transfer._entries[i].game))
+				_movable.push_back(i);
+		}
 	}
 
 	_marked.resize(_movable.size());
@@ -403,7 +444,7 @@ void Utilities::sendMarked() {
 
 	// Nobody leaves the roster unless the file holds them
 	if (!updated.save()) {
-		_moveSaid.push_back(_G(messages).get(kMsgWriteError));
+		_moveSaid.push_back(_G(messages).get(moveMessage(kMsgWriteError)));
 		_moveSaid.push_back("");
 		return;
 	}
@@ -431,7 +472,14 @@ void Utilities::receiveMarked() {
 			continue;
 
 		const TransferFile::Entry &e = _transfer._entries[_movable[i]];
-		answers[i] = party.receive(e.character, e.game != game);
+		if (game == kWizardry5 && e.game != kWizardry5) {
+			EngineDice dice;
+			answers[i] = party.receive(TransferFile::toWizardry5(e.character, dice), false);
+		} else if (game != kWizardry5 && e.game == kWizardry5) {
+			answers[i] = party.receive(TransferFile::fromWizardry5(e.character), false);
+		} else {
+			answers[i] = party.receive(e.character, e.game != game);
+		}
 		any |= answers[i] == Party::kReceived;
 	}
 
@@ -443,7 +491,7 @@ void Utilities::receiveMarked() {
 
 	if (any && !updated.save()) {
 		party = before;
-		_moveSaid.push_back(_G(messages).get(kMsgWriteError));
+		_moveSaid.push_back(_G(messages).get(moveMessage(kMsgWriteError)));
 		_moveSaid.push_back("");
 		return;
 	}
@@ -453,7 +501,7 @@ void Utilities::receiveMarked() {
 		if (answers[i] == Party::kReceived)
 			sayMoved(name);
 		else if (answers[i] >= 0)
-			sayNotMoved(name, _G(messages).get(answers[i] == Party::kReceiveNameInUse ? kMsgSameName : kMsgNoRoom));
+			sayNotMoved(name, _G(messages).get(moveMessage(answers[i] == Party::kReceiveNameInUse ? kMsgSameName : kMsgNoRoom)));
 	}
 
 	if (any) {
@@ -463,13 +511,13 @@ void Utilities::receiveMarked() {
 }
 
 void Utilities::sayMoved(const Common::String &name) {
-	_moveSaid.push_back(name + " " + _G(messages).get(kMsgHasBeenMoved));
+	_moveSaid.push_back(name + " " + _G(messages).get(moveMessage(kMsgHasBeenMoved)));
 	_moveSaid.push_back("");
 }
 
 void Utilities::sayNotMoved(const Common::String &name, const Common::String &why) {
 	// "^ WAS NOT MOVED", with the name for the '^'
-	Common::String notMoved = _G(messages).get(kMsgNotMoved);
+	Common::String notMoved = _G(messages).get(moveMessage(kMsgNotMoved));
 	const size_t caret = notMoved.findFirstOf('^');
 	if (caret != Common::String::npos)
 		notMoved = Common::String(notMoved.c_str(), caret) + name + (notMoved.c_str() + caret + 1);

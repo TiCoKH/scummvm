@@ -43,6 +43,7 @@ private:
 		kRenameWho,    ///< choosing whose name to change
 		kRenameTyping, ///< typing the new name
 		kRenameSaid,   ///< what came of it, for a moment
+		kMoveWarning,  ///< Wizardry V: those moved in begin at level 1
 		kMoveMenu,     ///< send characters away, or receive those waiting
 		kMoveSend,     ///< marking characters of this roster to send
 		kMoveReceive,  ///< marking characters of the transfer file to take in
