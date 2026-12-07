@@ -79,6 +79,7 @@ enum {
 
 enum {
 	kEndingRows = 4,   // the lines of the message window
+	kChestPicture = 2,
 	kTrapNameLength = 80
 };
 
@@ -358,6 +359,7 @@ void BlockBattleView::finish() {
 	_page = 0;
 	_reward = nullptr;
 	_chestFirst = false;
+	_chestShown = false;
 
 	switch (_battle->outcome()) {
 	case BlockBattle::kVictory:
@@ -553,7 +555,8 @@ void BlockBattleView::drawBackground(TownScreens &screens) {
 void BlockBattleView::drawTown(TownScreens &screens) {
 	const MessageFile &messages = _G(messages);
 
-	screens.drawBlockBattle(*_battle, _picture.empty() ? nullptr : &_picture);
+	const TileImage &picture = _chestShown ? _chestPicture : _picture;
+	screens.drawBlockBattle(*_battle, picture.empty() ? nullptr : &picture);
 	TextWindow window = screens.battleWindow();
 
 	switch (_state) {
@@ -844,7 +847,11 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 			return;
 		}
 		if (!_wiped && _chestFirst) {
+			// REWARDS 44: picture 2 until the next screen
 			_chestFirst = false;
+			if (_chestPicture.empty())
+				_G(pictures).load(kChestPicture, _chestPicture);
+			_chestShown = true;
 			_state = kChest;
 			redraw();
 			return;

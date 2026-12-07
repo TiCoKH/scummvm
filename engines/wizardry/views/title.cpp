@@ -49,7 +49,17 @@ enum {
 
 	// Rows of the screen with the two choices; a row higher in IV
 	kStartRow = 22,
-	kMakeDiskRow = 23
+	kMakeDiskRow = 23,
+
+	// Wizardry V: pictures 82 and 83; the page changes after 25 waits,
+	// each a timed pause of 1 (about two ticks of the PC's timer), and
+	// each wait has one chance in seven of the flash
+	kHeart = 82,
+	kHeartFlash = 83,
+	kBlockTickFrames = FRAME_RATE * 2 * 10 / 182,
+	kBlockPageTicks = 25,
+	kBlockFlashChance = 7,
+	kMsgBlockKeys = 120     // "SM"
 };
 
 uint16 Title::titleKey(uint id) const {
@@ -80,7 +90,9 @@ bool Title::msgFocus(const FocusMessage &msg) {
 	loadTitleImage(*g_engine->getProfile(), g_engine->getGfxSet(), _logo);
 	_key = 0;
 
-	if (isOriginal()) {
+	if (g_engine->getGameType() == kWizardry5) {
+		startBlockTitle();
+	} else if (isOriginal()) {
 		newPictures();
 	} else {
 		_state = kStatic;
@@ -125,6 +137,10 @@ void Title::timeout() {
 		startSlide();
 		break;
 
+	case kBlock:
+		blockTick();
+		break;
+
 	case kSliding:
 		if (_slide < TownScreens::kTitlePictureRows) {
 			++_slide;
@@ -162,7 +178,53 @@ void Title::keyAfterSlide(uint16 key) {
 	newPictures();
 }
 
+void Title::startBlockTitle() {
+	_pictures.clear();
+	_pictures.resize(2);
+	_G(pictures).load(kHeart, _pictures[0]);
+	_G(pictures).load(kHeartFlash, _pictures[1]);
+	_page = TownScreens::kBlockTitleCredits;
+	_ticks = 0;
+	_flash = false;
+	_state = kBlock;
+	delayFrames(MAX<int>(1, kBlockTickFrames));
+	redraw();
+}
+
+void Title::blockTick() {
+	if (_flash) {
+		_flash = false;
+		redraw();
+	}
+
+	if (++_ticks >= kBlockPageTicks) {
+		_ticks = 0;
+		_page = (TownScreens::BlockTitlePage)((_page + 1) % TownScreens::kBlockTitlePages);
+		redraw();
+	} else if (g_engine->getRandomNumber(kBlockFlashChance - 1) == 2) {
+		_flash = true;
+		redraw();
+	}
+	delayFrames(MAX<int>(1, kBlockTickFrames));
+}
+
+void Title::blockKey(uint16 key) {
+	const Common::String &keys = _G(messages).get(kMsgBlockKeys);
+	const uint16 start = keys.size() > 0 ? (byte)keys[0] : 'S';
+	const uint16 makeDisk = keys.size() > 1 ? (byte)keys[1] : 'M';
+	if (key == start)
+		leave();
+	else if (key == makeDisk || key == 'G')
+		addView("Gallery");
+}
+
 void Title::drawTiles(TextWindow &window) {
+	if (_state == kBlock) {
+		TownScreens screens(_G(tiles), _G(messages), _G(party), _G(items));
+		screens.drawBlockTitle(_page, _pictures[_flash ? 1 : 0]);
+		return;
+	}
+
 	if (!isOriginal()) {
 		_G(tiles).clear();
 
@@ -213,6 +275,11 @@ bool Title::msgKeypress(const KeypressMessage &msg) {
 	if (!key)
 		return true;
 
+	if (_state == kBlock) {
+		blockKey(key);
+		return true;
+	}
+
 	// The original reads the key once the creatures are gone: a key cuts
 	// the wait short, and one pressed during the slide waits for its end
 	if (!_key)
@@ -226,7 +293,7 @@ bool Title::msgKeypress(const KeypressMessage &msg) {
 }
 
 bool Title::msgMouseDown(const MouseDownMessage &msg) {
-	if (_state == kStatic) {
+	if (_state == kStatic || _state == kBlock) {
 		leave();
 		return true;
 	}

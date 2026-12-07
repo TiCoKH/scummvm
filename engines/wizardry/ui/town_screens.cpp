@@ -1781,6 +1781,41 @@ void TownScreens::drawWerdnaTitle(const Common::Array<TileImage> &pictures, int 
 	choices.printCenteredLine(titleText(kMsgChoices + 1));
 }
 
+void TownScreens::drawBlockTitle(BlockTitlePage page, const TileImage &picture) {
+	enum {
+		kMsgName = 114,        // two lines
+		kMsgCopyright = 110,   // four lines
+		kMsgCredits = 116,     // two lines
+		kMsgMakeDisks = 118,   // two lines, the choices last
+		kTitleHeartX = 14,
+		kTitleHeartY = 8
+	};
+
+	_screen.clear();
+	TextWindow main = openWindow(1, 1, 38, 22);
+	main.printCenteredLine(_messages.get(kMsgName));
+	main.printCenteredLine(_messages.get(kMsgName + 1));
+
+	// KANJIREA 14 (the PC-98's 39): so many lines from a row
+	uint first = kMsgCredits;
+	uint count = 2;
+	int row = 3;
+	if (page == kBlockTitleCopyright) {
+		first = kMsgCopyright;
+		count = 4;
+		row = 2;
+	} else if (page == kBlockTitleMakeDisks) {
+		first = kMsgMakeDisks;
+	}
+	main.MVCURSOR(0, row);
+	for (uint i = 0; i < count; ++i)
+		main.printCenteredLine(_messages.get(first + i));
+
+	// Three columns left and three rows up of where the fights show theirs
+	if (!picture.empty())
+		_screen.addImage(picture, kTitleHeartX, kTitleHeartY);
+}
+
 void TownScreens::drawTitlePictures(TextWindow &main, const Common::Array<TileImage> &pictures, int slide) {
 	// The creatures slide down a row at a time; what passes the last of
 	// their rows is gone

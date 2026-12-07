@@ -90,6 +90,8 @@ private:
 	int _deed = BlockChest::kOpen;
 	uint _chestMember = 0;
 	BlockChest::Result _chestResult = BlockChest::kAgain;
+	TileImage _chestPicture;
+	bool _chestShown = false;   ///< REWARDS 38: the chest in place of the monsters
 
 	void nextRound();
 	/** After the advance: the surprise, or the orders */
