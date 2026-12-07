@@ -972,6 +972,79 @@ void TownScreens::drawBlockText(int rows, const Common::Array<BlockText::Line> &
 	}
 }
 
+void TownScreens::drawBlockPicture(const TileImage &picture, bool party) {
+	_screen.addImage(picture, 2 + 15, 2 + 9);
+	if (party)
+		drawParty();
+}
+
+void TownScreens::drawMeetingApproach() {
+	enum {
+		kMsgApproaches = 11112
+	};
+
+	TextWindow window = openWindow(9, 9, 22, 3);
+	window.PRINTSTR(_messages.get(kMsgApproaches));
+}
+
+void TownScreens::drawMeeting(const Common::String &name, const Common::String &gang, const Common::String *rows,
+		bool prompt, Menu *options) {
+	enum {
+		kMsgPressReturn = 2101,
+		kMsgOptionsTitle = 11111,
+		kMsgOptions = 11050,
+		kRows = 4
+	};
+
+	// The window of what is said lies over the one of who is met
+	TextWindow who = openWindow(0, 0, 40, 6);
+	who.PRINTSTR(0, 0, name);
+	if (!gang.empty())
+		who.PRINTSTR(0, 1, gang);
+
+	const int top = gang.empty() ? 2 : 3;
+	TextWindow said = openWindow(0, top, 40, kRows + 2);
+	if (options) {
+		said.PRINTSTR(0, 0, _messages.get(kMsgOptionsTitle));
+		said.MVCURSOR(0, 1);
+		options->print(said, _messages.get(kMsgOptions));
+		return;
+	}
+	for (uint i = 0; i < kRows; ++i)
+		said.PRINTSTR(0, i, rows[i]);
+
+	// ROLLER 9, WIZARDRY 56: over the window's lower edge
+	if (prompt) {
+		const Common::String &text = _messages.get(kMsgPressReturn);
+		const int half = (_screen.textWidth(text) + 2) / 2;
+		TextWindow box = openWindow(19 - half, top + kRows + 1, 2 * half + 2, 3);
+		box.PRINTSTR(text);
+	}
+}
+
+void TownScreens::drawMeetingWho(int option) {
+	enum {
+		kMsgWhoWill = 800,     // '^' stands for what is done
+		kMsgToLeave = 801,
+		kMsgDeeds = 11129
+	};
+
+	const Common::String &format = _messages.get(kMsgWhoWill);
+	const Common::String &deed = _messages.get(kMsgDeeds + option);
+	Common::String text;
+	for (uint i = 0; i < format.size(); ++i) {
+		if (format[i] == '^')
+			text += deed;
+		else
+			text += format[i];
+	}
+
+	const int half = (_screen.textWidth(text) + 1) / 2;
+	TextWindow window = openWindow(18 - half, 13, 4 + 2 * half, 4);
+	window.PRINTSTR(0, 0, text);
+	window.PRINTSTR(0, 1, _messages.get(kMsgToLeave));
+}
+
 void TownScreens::drawBlockAsk(const Common::Array<Common::String> &lines, const Common::String *typed, int top) {
 	enum {
 		kTypedX = 5

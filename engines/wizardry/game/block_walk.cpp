@@ -85,6 +85,8 @@ void BlockLevels::reset(const ScenarioFile &scenario) {
 
 	for (uint i = 0; i < BlockMaze::kLevels; ++i)
 		_changed[i].clear();
+	for (uint i = 0; i < kMostPeople; ++i)
+		_people[i].clear();
 	memset(_flags, 0, sizeof(_flags));
 	const byte *flags = scenario.bytes(kOfsFlags, sizeof(_flags));
 	if (!flags)
@@ -145,6 +147,29 @@ void BlockLevels::changeFlag(BlockMazeState &state, uint level, uint flag, uint 
 	keptWord = (keptWord & ~bit) | (*word & bit);
 }
 
+bool BlockLevels::person(const ScenarioFile &scenario, uint number, byte *record) const {
+	if (number < kMostPeople && _people[number].size() == kPersonSize) {
+		memcpy(record, _people[number].data(), kPersonSize);
+		return true;
+	}
+
+	const ScenarioFile::Type &type = scenario.type(kRecordPerson);
+	if (number >= type.count || type.recordSize < kPersonSize)
+		return false;
+	const byte *src = scenario.record(kRecordPerson, number);
+	if (!src)
+		return false;
+	memcpy(record, src, kPersonSize);
+	return true;
+}
+
+void BlockLevels::keepPerson(uint number, const byte *record) {
+	if (number >= kMostPeople)
+		return;
+	_people[number].resize(kPersonSize);
+	memcpy(_people[number].data(), record, kPersonSize);
+}
+
 bool BlockLevels::synchronize(Common::Serializer &s) {
 	for (uint i = 0; i < BlockMaze::kLevels; ++i) {
 		uint16 size = _changed[i].size();
@@ -156,6 +181,19 @@ bool BlockLevels::synchronize(Common::Serializer &s) {
 			s.syncBytes(_changed[i].data(), size);
 		for (uint w = 0; w < BlockMaze::kFlagWords; ++w)
 			s.syncAsUint16LE(_flags[i][w]);
+	}
+
+	// From version 6: the people met
+	if (s.getVersion() < 6)
+		return true;
+	for (uint i = 0; i < kMostPeople; ++i) {
+		uint16 size = _people[i].size();
+		s.syncAsUint16LE(size);
+		if (size != 0 && size != kPersonSize)
+			return false;
+		_people[i].resize(size);
+		if (size)
+			s.syncBytes(_people[i].data(), size);
 	}
 	return true;
 }

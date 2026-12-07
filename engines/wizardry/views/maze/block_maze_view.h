@@ -24,6 +24,7 @@
 
 #include "wizardry/game/block_text.h"
 #include "wizardry/game/block_walk.h"
+#include "wizardry/resources/tile_image.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -146,6 +147,8 @@ private:
 	Common::Array<BlockText::Screen> _text;
 	uint _textScreen = 0;
 	int _textRows = 1;
+	int _pictureId = 0;           ///< SPECIAL 12: shown until & or the square is left
+	TileImage _picture;
 	Common::String _typed;
 	Ask _ask = kAskAnswer;
 	TextNext _textNext = kTextLeave;
@@ -206,6 +209,8 @@ private:
 	/** SPECIAL 9: a text from message @p first */
 	void showText(uint first, bool wait = true);
 	void nextTextScreen();
+	/** SPECIAL 12, 7: the picture of the text screen shown */
+	void textPicture();
 	/** SPECIAL 40, 42: the question, once the text is read */
 	void startAsk();
 	/** SPECIAL 42, 22: the answer judged */
@@ -262,6 +267,9 @@ public:
 	 *                   as after a special), or -1
 	 */
 	static void resume(int scanAfter = -1);
+
+	/** The view, the commands and the party, under a meeting */
+	void drawMaze(TownScreens &screens);
 
 	bool msgFocus(const FocusMessage &msg) override;
 };

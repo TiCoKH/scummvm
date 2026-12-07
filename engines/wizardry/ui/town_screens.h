@@ -272,6 +272,18 @@ public:
 	 * the top, of @p rows lines; PRESS ~ under it when @p prompt
 	 */
 	void drawBlockText(int rows, const Common::Array<BlockText::Line> &lines, bool prompt);
+	/** SPECIAL 12: a special's picture where the fights show theirs, under the party */
+	void drawBlockPicture(const TileImage &picture, bool party);
+	/** ROLLER 1: SOMEONE APPROACHES */
+	void drawMeetingApproach();
+	/**
+	 * ROLLER 1: who is met at the top, and under it four lines said, with
+	 * PRESS ~ under them when @p prompt, or the party's options
+	 */
+	void drawMeeting(const Common::String &name, const Common::String &gang, const Common::String *rows,
+		bool prompt, Menu *options);
+	/** ROLLER 45, 46: WHO (#) WILL ^ ? for option @p option */
+	void drawMeetingWho(int option);
 	/**
 	 * Wizardry V (SPECIAL 2, 21, 40, 42, 49): a question in a window from
 	 * row @p top; the answer typed under it when @p typed is given

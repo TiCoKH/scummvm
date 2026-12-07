@@ -206,9 +206,9 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	// them. Version 1 saves have no levels; the levels then start afresh.
 	// Version 3 adds the squares of each level the party has stood on,
 	// version 4 the game the save belongs to, version 5 Wizardry V's
-	// changed levels and the flags it keeps.
+	// changed levels and the flags it keeps, version 6 its people met.
 	enum {
-		kSaveVersion = 5,
+		kSaveVersion = 6,
 		kMaxLevels = 64
 	};
 	if (!s.syncVersion(kSaveVersion))

@@ -55,6 +55,7 @@ public:
 	struct Screen {
 		Common::Array<Line> lines;
 		bool waitKey = false;   ///< PRESS ~ and RETURN; else a pause a key cuts short
+		int picture = -1;       ///< 0 none, -1 whatever was shown before
 	};
 
 	/**

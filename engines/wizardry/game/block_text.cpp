@@ -47,9 +47,18 @@ Common::Array<BlockText::Screen> BlockText::build(const MessageFile &messages, u
 				screen.waitKey = false;
 				screens.push_back(screen);
 			} else if (code == '#') {
-				// The picture is not shown yet
-				if (!line.empty())
+				// SPECIAL 12: picture 0 only clears the window
+				if (!line.empty()) {
+					const int picture = (byte)line[0] - 32;
 					line.deleteChar(0);
+					if (picture > 0)
+						screen.picture = picture;
+					else
+						screen.lines.clear();
+				}
+			} else if (code == '&') {
+				// SPECIAL 7
+				screen.picture = 0;
 			} else if (code == '\\') {
 				screen.lines.clear();
 				row = 0;

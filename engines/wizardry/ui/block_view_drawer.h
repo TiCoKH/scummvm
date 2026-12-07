@@ -75,6 +75,16 @@ private:
 	 * @returns false where a wall ahead ends the view
 	 */
 	bool drawDepth(int depth);
+	/**
+	 * RUNNER 16: a mark on the floor or the ceiling, its lines growing
+	 * away from the middle row
+	 * @param glyphs  The first left glyph, the fill and the first right glyph
+	 */
+	void drawMark(const uint8 *glyphs, int style, int col, int row, int lines);
+	/** RUNNER 15: the marks of the special squares at a place */
+	void drawSquareMarks(int x, int y, int style, int col, int row, int lines);
+	/** RUNNER 14: the marks ahead and on the open sides, within the clip before the walls */
+	void drawMarks(int depth, int clipLeft, int clipRight);
 
 public:
 	BlockViewDrawer(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state);

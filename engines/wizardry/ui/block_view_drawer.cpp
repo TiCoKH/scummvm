@@ -119,6 +119,35 @@ const Depth DEPTHS[BlockViewDrawer::kDepths] = {
 
 #undef PART
 
+/**
+ * RUNNER 14: the marks of the square ahead, the one left and the one
+ * right. The left and right glyphs are followed by as many more codes.
+ */
+struct MarkStyle {
+	uint8 floor[3];
+	uint8 ceiling[3];
+	uint8 low[3];
+	int8 leftMore, rightMore;
+	int8 dx, dWidth;      // for each line further out
+};
+
+enum {
+	kMarkAhead,
+	kMarkLeft,
+	kMarkRight
+};
+
+const MarkStyle MARK_STYLES[] = {
+	{ { 97, 98, 99 }, { 100, 98, 101 }, { 102, 103, 104 }, 0, 0, -1, 2 },
+	{ { 107, 98, 101 }, { 111, 98, 99 }, { 115, 103, 106 }, 1, 0, -2, 1 },
+	{ { 100, 98, 109 }, { 97, 98, 113 }, { 105, 103, 117 }, 0, 1, 1, 1 }
+};
+
+/** RUNNER 23, 29: where the marks of depths 1 and 2 start */
+const int8 MARK_COLS[] = { 10, 14 };
+const int8 MARK_ROWS[] = { 19, 15 };
+const int8 MARK_SIDES[] = { 18, 10 };
+
 /** RUNNER 17: the rows a dark square fills, by depth from 1 to 5 */
 const int8 DARK_ROWS[5][2] = { { 0, 19 }, { 2, 17 }, { 6, 13 }, { 8, 11 }, { 9, 10 } };
 
@@ -238,6 +267,7 @@ bool BlockViewDrawer::stepForward() {
 
 bool BlockViewDrawer::drawDepth(int depth) {
 	const Depth &d = DEPTHS[depth - 1];
+	const int clipLeft = _clipLeft, clipRight = _clipRight;
 
 	if (_leftClosed) {
 		runs(d.leftWall.runs, d.leftWall.count);
@@ -263,12 +293,122 @@ bool BlockViewDrawer::drawDepth(int depth) {
 		_clipRight = d.clipRight;
 	}
 
-	if (_front == kOpen)
-		return true;
-	runs(d.front.runs, d.front.count);
-	if (_front == kDoor)
-		runs(d.frontDoor.runs, d.frontDoor.count);
-	return false;
+	if (_front != kOpen) {
+		runs(d.front.runs, d.front.count);
+		if (_front == kDoor)
+			runs(d.frontDoor.runs, d.frontDoor.count);
+	}
+	drawMarks(depth, clipLeft, clipRight);
+	return _front == kOpen;
+}
+
+void BlockViewDrawer::drawMark(const uint8 *glyphs, int style, int col, int row, int lines) {
+	const MarkStyle &s = MARK_STYLES[style];
+	const int step = (row > 9) ? 1 : -1;
+	int width = lines * 2 + 2;
+	for (; lines > 0 && row >= 0 && row < kRows; --lines) {
+		for (int i = 0; i <= s.leftMore; ++i) {
+			const Run r = { (int8)(col + i), (int8)row, 0, 0, 1, (uint8)(glyphs[0] + i) };
+			run(r);
+		}
+		const Run fill = { (int8)(col + s.leftMore + 1), (int8)row, 1, 0, (int8)width, glyphs[1] };
+		run(fill);
+		for (int i = 0; i <= s.rightMore; ++i) {
+			const Run r = { (int8)(col + width + 1 + i), (int8)row, 0, 0, 1, (uint8)(glyphs[2] + i) };
+			run(r);
+		}
+		col += s.dx;
+		width += s.dWidth;
+		row += step;
+	}
+}
+
+void BlockViewDrawer::drawSquareMarks(int x, int y, int style, int col, int row, int lines) {
+	// Global 348: a special square there, on or off
+	uint indices[BlockMaze::kSquares];
+	if (!_level.squaresAt(x, y, indices, 1))
+		return;
+
+	const MarkStyle &s = MARK_STYLES[style];
+	const int ceilingRow = kRows - 1 - row;
+	const uint count = _level.squaresAt(x, y, indices, BlockMaze::kSquares, _state.levelFlags());
+	for (uint i = 0; i < count; ++i) {
+		const BlockMaze::Square &square = _level.square(indices[i]);
+		switch (square.type) {
+		case BlockMaze::kSpecialPassage:
+			// Stairs, ladders, ropes and shafts; b = 1 goes up
+			if ((square.a >= 0 && square.a <= 2) || square.a == 5) {
+				if (square.b != 1)
+					drawMark(s.floor, style, col, row, lines);
+				else
+					drawMark(s.ceiling, style, col, ceilingRow, lines);
+				return;
+			}
+			if (square.a == 3 && square.b == 2) {
+				drawMark(s.low, style, col, row, lines);
+				return;
+			}
+			break;
+		case BlockMaze::kSpecialChoice:
+			if (_state.level == 4) {
+				drawMark(s.low, style, col, row, lines);
+				return;
+			}
+			break;
+		case BlockMaze::kSpecialRiddle:
+			if (_state.level != 1 && _state.level != 8) {
+				drawMark(s.low, style, col, row, lines);
+				return;
+			}
+			break;
+		case BlockMaze::kSpecialPool:
+			drawMark(s.low, style, col, row, lines);
+			return;
+		case BlockMaze::kSpecialOther:
+			if (square.b == 0) {
+				// The elevator: openings towards the levels it reaches
+				if (_state.level < ((square.c >> 8) & 0xff))
+					drawMark(s.floor, style, col, row, lines);
+				if (_state.level > (square.c & 0xff)) {
+					drawMark(s.ceiling, style, col, ceilingRow, lines);
+					return;
+				}
+			} else if (square.b == 1 && !((square.c >> 9) & 1)) {
+				drawMark(s.low, style, col, row, lines);
+				return;
+			}
+			break;
+		default:
+			break;
+		}
+	}
+}
+
+void BlockViewDrawer::drawMarks(int depth, int clipLeft, int clipRight) {
+	if (!_mayJump || depth > 2)
+		return;
+
+	const int keptLeft = _clipLeft, keptRight = _clipRight;
+	_clipLeft = clipLeft;
+	_clipRight = clipRight;
+
+	const int col = MARK_COLS[depth - 1];
+	const int row = MARK_ROWS[depth - 1];
+	const int lines = 16 - col;
+	drawSquareMarks(_x, _y, kMarkAhead, col, row, lines);
+	if (!_leftClosed) {
+		int x = _x, y = _y;
+		BlockWalk::offset(x, y, _state.facing, -1, 0);
+		drawSquareMarks(x, y, kMarkLeft, col - MARK_SIDES[depth - 1] - 1, row, lines);
+	}
+	if (!_rightClosed) {
+		int x = _x, y = _y;
+		BlockWalk::offset(x, y, _state.facing, 1, 0);
+		drawSquareMarks(x, y, kMarkRight, col + MARK_SIDES[depth - 1], row, lines);
+	}
+
+	_clipLeft = keptLeft;
+	_clipRight = keptRight;
 }
 
 void BlockViewDrawer::draw(TextWindow &window) {

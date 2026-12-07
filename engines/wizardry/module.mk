@@ -14,6 +14,7 @@ MODULE_OBJS = \
 	game/block_battle.o \
 	game/block_camp_spells.o \
 	game/block_maze.o \
+	game/block_meeting.o \
 	game/block_spells.o \
 	game/block_text.o \
 	game/block_walk.o \
@@ -61,6 +62,7 @@ MODULE_OBJS = \
 	views/maze/battle_view.o \
 	views/maze/block_battle_view.o \
 	views/maze/block_maze_view.o \
+	views/maze/block_meeting_view.o \
 	views/maze/camp_view.o \
 	views/maze/map_view.o \
 	views/maze/maze_view.o \
