@@ -37,10 +37,16 @@ private:
 	enum State {
 		kFriendly,     ///< friendly monsters: fight or leave
 		kAnnounce,     ///< who surprised whom, for a moment
+		kAdvance,      ///< groups coming forward, a line at a time
 		kOptions,      ///< a member's choices
-		kWhichGroup,   ///< which group to fight or ambush
+		kWhichGroup,   ///< which group to fight, ambush or cast on
+		kSpellName,    ///< typing the name of a spell
+		kSpellRefused, ///< not known, or none of its level left, until a key
+		kSpellPerson,  ///< whom of the party to cast on
+		kUseWhich,     ///< which item's spell to use
 		kConfirm,      ///< fight, or take the orders back
 		kTelling,      ///< the round, a line at a time
+		kBoon,         ///< MAHAMAN: which boon, in the midst of the round
 		kOver          ///< what was won, or the party's end, until RETURN
 	};
 
@@ -50,11 +56,21 @@ private:
 	};
 
 	EngineDice _dice;
+	BlockSpells _spells;
 	BlockBattle *_battle = nullptr;
 	TileImage _picture;
+	int _pictureMonster = -1;   ///< whose picture is loaded
 	State _state = kAnnounce;
 	uint _member = 0;
 	bool _ambush = false;
+	bool _mayCast = false;
+	bool _spellTarget = false;   ///< kWhichGroup is for a spell
+	bool _dispelTarget = false;  ///< or for dispelling
+	Common::String _input;
+	int _spell = 0;
+	bool _fromItem = false;   ///< the spell is an item's
+	uint _itemSlot = 0;
+	uint _refusal = 0;
 	int _reachable = 1;
 	Common::String _options;
 	Common::Array<Common::String> _lines;
@@ -64,14 +80,30 @@ private:
 	uint _page = 0;        ///< of the lines of the ending, a window full at a time
 
 	void nextRound();
+	/** After the advance: the surprise, or the orders */
+	void beginOrders();
+	/** The front group's picture */
+	void loadPicture();
 	void askMember(uint member);
 	void fightOrder(bool ambush);
+	void dispelOrder();
+	/** CUTIL 19 to 24 */
+	void spellOrder();
+	void spellTarget();
+	/** The spell ordered, or the item's */
+	void orderCast(int target);
+	/** CUTIL 8 and 9: the broken items dropped, those with a spell listed */
+	Common::Array<uint> usableItems();
 	void playRound();
 	void tellRound();
+	/** After the lines told: the boon, or the next round */
+	void toldRound();
 	uint lineFrames() const;
 	void finish();
 	/** REWARDS 86: back to the square the party came from */
 	void ranAway();
+	/** MALOR: the square the spell picked */
+	void teleported();
 	void victory();
 
 protected:

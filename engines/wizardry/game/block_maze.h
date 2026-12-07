@@ -42,7 +42,10 @@ public:
 		kBlocks = 16,
 		kBlockSize = 8,
 		kSquares = 96,
-		kEncounterTables = 12
+		kEncounterTables = 12,
+		kDataSize = kRecordSize + kExtraSize,
+		kLevels = 8,       ///< globals 988 and 1816: four words of flags a level
+		kFlagWords = 4
 	};
 
 	/**
@@ -88,11 +91,16 @@ private:
 	uint word(uint offset) const;
 	/** The field of an array of fields of @p bits bits, @p perWord to a word */
 	uint field(uint offset, uint index, uint perWord, uint bits) const;
+	void parseSquares();
 
 public:
 	BlockMaze();
 
 	bool load(const ScenarioFile &scenario, int level);
+
+	/** Both records as one, as the original writes them back (REWARDS 11, 12) */
+	const byte *data() const { return _data; }
+	void setData(const byte *data);
 
 	int blockX(uint block) const;
 	int blockY(uint block) const;
@@ -106,8 +114,12 @@ public:
 
 	/** The wall of a square on one side (RUNNER 7, 8 and 18), rock outside the blocks */
 	uint wall(int x, int y, int side) const;
+	/** REWARDS 26: a wall changed, where a block is */
+	void setWall(int x, int y, int side, uint value);
 
 	const Square &square(uint index) const { return _squares[index]; }
+	/** REWARDS 31: a square's c word changed */
+	void setSquareC(uint index, int16 c);
 
 	/**
 	 * REWARDS 83: the five squares of a block that each area of a set
@@ -116,6 +128,9 @@ public:
 	 */
 	bool areaSeed(uint set, uint block, uint index, int &bx, int &by) const;
 
+	/** UTILITIE 3: MALOR bounces off the block */
+	bool noMalor(uint block) const;
+
 	/** A short name of a square's type */
 	static const char *typeName(uint type);
 
@@ -123,10 +138,11 @@ public:
 	static void decodePlace(int16 place, int &level, uint &block, int &x, int &y);
 
 	/**
-	 * The special squares at a place, at most @p max of them
+	 * RUNNER 5: the special squares at a place, at most @p max of them
+	 * @param flags  The level's flags: a square whose flag is set is off
 	 * @returns how many there are
 	 */
-	uint squaresAt(int x, int y, uint *indices, uint max) const;
+	uint squaresAt(int x, int y, uint *indices, uint max, const uint16 *flags = nullptr) const;
 
 	/**
 	 * RUNNER 58: the chances in 100 of the block's first two encounter
@@ -134,6 +150,7 @@ public:
 	 */
 	uint encounterChance(uint block, uint which) const;
 	uint encounterTableOf(uint block, uint which) const;
+	void setEncounterTableOf(uint block, uint which, uint table);
 	/** RUNNER 57: first monster, step, most steps, range, chance of a step */
 	int encounterTable(uint table, uint which) const;
 };

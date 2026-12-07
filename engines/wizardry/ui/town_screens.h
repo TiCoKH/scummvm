@@ -24,6 +24,7 @@
 
 #include "wizardry/game/battle.h"
 #include "wizardry/game/block_battle.h"
+#include "wizardry/game/block_text.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/party.h"
@@ -260,6 +261,32 @@ public:
 	/** Wizardry V (RUNNER 68): stairs and the like, two lines in a box */
 	void drawBlockPassage(const Common::String &first, const Common::String &second);
 
+	/** Wizardry V (REWARDS 19): a menu box under a title box */
+	void drawBlockMenu(const Common::String &title, const Common::String &options, Menu &menu);
+
+	/** Wizardry V (REWARDS 17, 32): SEARCHING. or PICKING., then dots */
+	void drawBlockSearch(const Common::String &text, uint dots);
+
+	/**
+	 * Wizardry V (SPECIAL 2, 13, 14): a special's text in a window at
+	 * the top, of @p rows lines; PRESS ~ under it when @p prompt
+	 */
+	void drawBlockText(int rows, const Common::Array<BlockText::Line> &lines, bool prompt);
+	/**
+	 * Wizardry V (SPECIAL 2, 21, 40, 42, 49): a question in a window from
+	 * row @p top; the answer typed under it when @p typed is given
+	 */
+	void drawBlockAsk(const Common::Array<Common::String> &lines, const Common::String *typed, int top = 0);
+	/**
+	 * Wizardry V (SPECIAL 45, 47): the three lines of a choice at the top,
+	 * the options lettered under them, a star on each chosen
+	 */
+	void drawBlockChoice(const Common::Array<Common::String> &lines, const Common::Array<Common::String> &options,
+		uint32 chosen);
+
+	/** Wizardry V (REWARDS 5): WHO (#) WILL ^ ? with @p action for '^' */
+	void drawBlockWho(const Common::String &action);
+
 	/** RUNNER 51: the ghost of Trebor has caught Werdna */
 	void drawWerdnaCaught();
 
@@ -358,8 +385,9 @@ public:
 
 	/**
 	 * The characters a party left in the maze can be restarted with
+	 * @param marks  Wizardry V: a mark for each, in place of its ')'
 	 */
-	void drawRestart(const Common::Array<uint> &out);
+	void drawRestart(const Common::Array<uint> &out, const Common::String &marks = Common::String());
 
 	/**
 	 * Move characters: lines of explanation, and a list lettered from A,
@@ -372,7 +400,8 @@ public:
 	/**
 	 * The search of a room for those lying there
 	 * @param found     Roster numbers, kNobody where one was picked up
-	 * @param menu      The menu below, or nullptr while asking who
+	 * @param menu      The menu below, or nullptr while asking who; for
+	 *                  Wizardry V, also when no one was found
 	 */
 	void drawInspect(const Common::Array<uint> &found, Menu *menu);
 

@@ -63,6 +63,7 @@ struct Globals {
 	Common::Array<MazeLevel> _mazeLevels;     ///< all levels, as they are after what happened on them
 	MazeState _mazeState;
 	BlockMazeState _blockMazeState;           ///< Wizardry V
+	BlockLevels _blockLevels;                 ///< Wizardry V: the levels as changed
 	WerdnaSaveGame _werdnaGame;               ///< Wizardry IV: the save game played, for what the engine does not model
 	Werdna::Fates _adventurerFates;           ///< Wizardry IV: adventurers slain on the level
 	ExploredMap _explored;                    ///< squares stood on, for the automap

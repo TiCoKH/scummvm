@@ -24,6 +24,8 @@
 
 #include "common/array.h"
 #include "common/str.h"
+#include "wizardry/game/block_spells.h"
+#include "wizardry/game/items.h"
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/party.h"
 #include "wizardry/game/random.h"
@@ -35,14 +37,16 @@ class BlockMaze;
 struct BlockMazeState;
 
 /**
- * A fight of Wizardry V (segments COMBAT, CINIT, CUTIL and SWINGASW).
+ * A fight of Wizardry V (segments COMBAT, CINIT, CUTIL, SWINGASW and CASTASPE).
  * Group 0 is the party, groups 1 to 4 the monsters.
  */
 class BlockBattle {
 public:
 	enum {
 		kParty = 0,
-		kGroups = 5,
+		kGroups = 5,       ///< the party and the monsters
+		kAllies = 5,       ///< what the party summoned
+		kAllGroups = 6,
 		kMaxMembers = 9
 	};
 
@@ -50,9 +54,12 @@ public:
 	enum Action {
 		kParry = 0,
 		kFight = -1,
-		kRun = -2,
-		kNoAction = -3,
-		kHide = -6
+		kRun = -2,         ///< for a monster, running away
+		kNoAction = -3,    ///< not ordered yet; for a monster, breathing
+		kCallHelp = -4,
+		kDispel = -5,
+		kHide = -6,
+		kSteal = -6        ///< for a monster
 	};
 
 	enum Surprise {
@@ -65,7 +72,16 @@ public:
 		kUndecided,
 		kVictory,
 		kDefeat,
-		kRanAway
+		kRanAway,
+		kTeleported,   ///< MALOR: elsewhere on the level, without a reward
+		kRecalled      ///< LOKTOFEIT: back to the castle
+	};
+
+	/** CUTIL 21: why a spell cannot be ordered */
+	enum SpellCheck {
+		kCastable,
+		kExhausted,
+		kUnknownSpell
 	};
 
 	/** The kinds of fight of RUNNER 51 */
@@ -84,6 +100,8 @@ public:
 		int16 acModifier;
 		int16 level;
 		int16 status;
+		int16 disrupted;   ///< rounds left; a spell may not come out
+		int16 silenced;    ///< rounds left
 	};
 
 	struct Group {
@@ -91,16 +109,22 @@ public:
 		int alive;
 		int start;
 		int monsterId;   ///< -1 for none
+		int resistBonus;   ///< CORTU, against every spell
+		int antiMagic;     ///< BACORTU: the group's spells may fizzle
+		int mageLevel;     ///< the spell levels left to the monsters
+		int priestLevel;
+		uint8 resistChance[2];   ///< the record's, until MAHAMAN takes them
 		Fighter members[kMaxMembers];
 	};
 
-	BlockBattle(Party &party, const MonsterList &monsters, const MessageFile &messages, Dice &dice);
+	BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells, const MessageFile &messages,
+		Dice &dice);
 
 	/**
 	 * CINIT 19, 16 and 23: the groups, who surprised whom and whether
 	 * the monsters are friendly
 	 */
-	void begin(int monsterId, int roomKind, const BlockMazeState &maze);
+	void begin(int monsterId, int roomKind, BlockMazeState &maze);
 
 	bool isFriendly() const { return _friendly; }
 
@@ -118,8 +142,14 @@ public:
 	/** CUTIL 43: "N) count NAME", with how many can fight */
 	Common::String groupLine(uint g, int &able) const;
 
+	/** CUTIL 47: "1) count NAME" of the summoned; empty without them */
+	Common::String alliesLine() const;
+
 	/** CUTIL 37 and 44: the dead dropped, the party sorted, and the outcome */
 	void prepareRound();
+
+	/** CUTIL 48: a group further back may come forward, past the one before it */
+	void advanceGroups(Common::Array<Common::String> &lines);
 
 	/** CUTIL 2: everyone's initiative, and the orders cleared */
 	void startOrders();
@@ -128,14 +158,29 @@ public:
 	bool mayFight(uint member) const;
 	bool mayDispel(uint member) const;
 	bool mayHide(uint member) const;
+
+	/** CUTIL 2 and 26: a disrupted member may not get to cast */
+	bool mayCast(uint member);
 	bool isHidden(uint member) const { return _hidden[member] == 1; }
 
 	/** CUTIL 5: the groups the member's weapon reaches */
 	int reachableGroups(uint member) const;
 
+	/** CUTIL 5 for a spell: the groups it can be cast on */
+	int spellGroups() const;
+
+	SpellCheck checkSpell(uint member, int spell) const;
+
 	void orderFight(uint member, int g);
 	void orderParry(uint member);
 	void orderHide(uint member);
+	void orderSpell(uint member, int spell, int target);
+	void orderDispel(uint member, int g);
+	/** CUTIL 12 to 14 and 11: the item's spell, and whether the item breaks */
+	void orderItem(uint member, uint slot, const Item &item, int target);
+
+	/** CUTIL 33: the spells ordered are spent, and the items that break change */
+	void spendSpells();
 
 	/** CUTIL 2: after the orders, who parries or hides */
 	void endOrders();
@@ -146,10 +191,26 @@ public:
 	 */
 	bool tryRun();
 
-	/** CINIT 2 and COMBAT 6: the monsters choose, then everyone acts by initiative */
-	void runRound(Common::Array<Common::String> &lines);
+	/**
+	 * CINIT 2 and COMBAT 6: the monsters choose, then everyone acts by
+	 * initiative
+	 * @returns false when MAHAMAN waits for a boon to be chosen
+	 */
+	bool runRound(Common::Array<Common::String> &lines);
+
+	/** The rest of the round, after the boon */
+	bool continueRound(Common::Array<Common::String> &lines);
+
+	bool boonPending() const { return _boonPending; }
+	/** The three boons offered, numbers of CASTASPE 23 */
+	const Common::Array<int> &boons() const { return _boons; }
+	/** CASTASPE 23 */
+	void chooseBoon(uint index);
 
 	Outcome outcome() const { return _outcome; }
+
+	/** MALOR's square, within a block of the level */
+	void teleportPlace(uint &block, int &x, int &y) const;
 
 	/**
 	 * CINIT 15 and REWARDS 74 to 78: the experience shared by those
@@ -171,21 +232,45 @@ public:
 private:
 	Party &_party;
 	const MonsterList &_monsters;
+	const BlockSpells &_spells;
 	const MessageFile &_messages;
 	Dice &_dice;
+	BlockMazeState *_maze = nullptr;
 
-	Group _groups[kGroups];
+	/** The spell being cast (CASTASPE 1's locals) */
+	struct Cast {
+		uint group;
+		uint member;
+		int level;
+		int target;    ///< the group aimed at; a member for a spell on a person
+		uint victim;
+		int spell;
+	};
+	Cast _cast;
+
+	Group _groups[kAllGroups];
 	int8 _hidden[Party::kMaxMembers];   ///< global 957: 1 hidden, -1 seen
 	Surprise _surprise = kNoSurprise;
 	Outcome _outcome = kUndecided;
 	bool _friendly = false;
 	int _roomKind = kWandering;
 	int _mazeLevel = 1;
-	int _protect = 0;
 	int _firstMonster = -1;
 	int _monsterStrength = 0;   ///< global 971
 	int _partyStrength = 0;     ///< global 972
 	uint _place[Party::kMaxMembers];    ///< global 945: where each member stood at first
+	bool _drained[Party::kMaxMembers];  ///< global 951: a level lost in this fight
+	int16 _savedHpMax[Party::kMaxMembers];   ///< global 963: before the drain
+	int8 _itemSlot[Party::kMaxMembers];      ///< global 57: the item used, or -1
+	int16 _itemBecomes[Party::kMaxMembers];  ///< global 63: what it breaks into, or -1
+	int _roundStep = 1;
+	uint _roundGroup = 0;
+	int _roundMember = 0;
+	bool _boonPending = false;
+	Common::Array<int> _boons;
+	bool _abrielSummons = false;   ///< global 969
+	uint _teleportBlock = 0;
+	int _teleportX = 0, _teleportY = 0;
 
 	int rnd(int count);
 	int rollDice(const Dice3 &dice);
@@ -197,12 +282,66 @@ private:
 	bool canReach(int &target, int front);
 	bool notProtected(int target, uint g) const;
 	void monsterChoices();
+	void allyChoices();
+	bool mayAct(uint g, uint m, uint which);
+	void maybeRun(uint g, uint m, int stronger, int weaker, int chance, int &action);
+	int monsterSpell(uint g, uint m);
+	int mageSpell(uint g, uint m);
+	int priestSpell(uint g, uint m);
+	void lowerSpellLevel(uint g, int &spellLevel);
 	void swapMembers(uint a, uint b);
 	void compactGroups();
 
 	void partySwing(uint member, Common::Array<Common::String> &lines);
 	void monsterSwing(uint g, uint m, Common::Array<Common::String> &lines);
+	/** SWINGASW 12 on a group of monsters or the summoned */
+	void swingAtGroup(uint g, uint m, uint target, Common::Array<Common::String> &lines);
 	uint monsterVerb(int monsterClass);
+	void slay(uint g, uint i);
+	bool blowEffects(uint g, uint m, uint target, Common::Array<Common::String> &lines);
+	bool blowStatus(uint g, uint m, uint target, int kind, uint save, uint element, uint message,
+		Common::Array<Common::String> &lines);
+	void destroyArmor(uint target, Common::Array<Common::String> &lines);
+	void drainAttribute(uint g, uint target, Common::Array<Common::String> &lines);
+	void drainLevel(uint g, uint target, Common::Array<Common::String> &lines);
+	void steal(uint g, uint m, int hits, const Common::String &actor, Common::Array<Common::String> &lines);
+	void runAway(uint g, uint m, Common::Array<Common::String> &lines);
+	void callHelp(uint g, Common::Array<Common::String> &lines);
+	void dispel(uint member, Common::Array<Common::String> &lines);
+	bool saves(uint member, uint which, uint sides);
+	void breathe(uint g, uint m, Common::Array<Common::String> &lines);
+
+	void recover(int16 &status, int chance);
+	void partyUpkeep();
+	void groupUpkeep();
+
+	int16 &hpOf(uint g, uint i);
+	int16 &statusOf(uint g, uint i);
+	int levelOf(uint g, uint i) const;
+	int monsterClassOf(uint g) const;
+	uint sizeOf(uint g) const;
+	Common::String victimName(uint g, uint i, uint properBase, uint plainBase) const;
+
+	void castSpell(uint g, uint m, Common::Array<Common::String> &lines);
+	void mageEffect(Common::Array<Common::String> &lines);
+	void priestEffect(Common::Array<Common::String> &lines);
+	bool resists(uint g, uint i, uint which, Common::Array<Common::String> &lines);
+	int resistChance(uint g, uint i, int base) const;
+	void spellDamage(uint g, uint i, int damage, Common::Array<Common::String> &lines);
+	void diceDamage(uint g, uint i, int count, int sides, Common::Array<Common::String> &lines);
+	void spellKill(uint g, uint i);
+	void changeArmor(uint g, int delta, uint from, uint to);
+	void statusSpell(uint g, uint i, int chance, uint message, int kind, Common::Array<Common::String> &lines);
+	void drainMagic(uint g, uint i);
+	void groupStatusSpell(uint g, int base, bool susceptible, int below, uint message, int kind,
+		Common::Array<Common::String> &lines);
+	void elementSpell(uint g, int count, int sides, uint element, Common::Array<Common::String> &lines);
+	void heal(uint i, int count, int sides, Common::Array<Common::String> &lines);
+	void sideArmor(int delta);
+	void vaskyre(uint g, Common::Array<Common::String> &lines);
+	void malor();
+	void mahaman(Common::Array<Common::String> &lines);
+	void summon(int kind, Common::Array<Common::String> &lines);
 
 	Common::String monsterName(uint g, int count) const;
 	Common::String withArticle(uint base, const Common::String &name) const;

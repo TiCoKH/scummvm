@@ -124,6 +124,7 @@ enum {
 	kOfs5Attacks = 20,
 	kOfs5Experience = 74,
 	kOfs5LevelDrain = 80,
+	kOfs5AttributeDrain = 82,
 	kOfs5Regeneration = 84,     // CUTIL 37
 	kOfs5RewardWandering = 86,
 	kOfs5RewardLair = 88,
@@ -134,6 +135,7 @@ enum {
 	kOfs5ResistChance = 102,    // a byte each (CASTASPE 5)
 	kOfs5ElementResist = 104,   // CASTASPE 15
 	kOfs5Flags = 106,           // CINIT 11, 12, 14 and CASTASPE 17, 19
+	kOfs5ActionChances = 108,   // five bytes (CINIT 6)
 	kOfs5Person = 114           // a bit, then the record (SWINGASW 4)
 };
 
@@ -157,6 +159,7 @@ bool MonsterList::loadWizardry5(const ScenarioFile &scenario) {
 			READ_LE_INT16(src + kOfs5Experience + 2) * 10000LL +
 			READ_LE_INT16(src + kOfs5Experience + 4) * 100000000LL;
 		m.levelDrain = READ_LE_INT16(src + kOfs5LevelDrain);
+		m.attributeDrain = READ_LE_INT16(src + kOfs5AttributeDrain);
 		m.regeneration = READ_LE_INT16(src + kOfs5Regeneration);
 		m.rewardWandering = READ_LE_INT16(src + kOfs5RewardWandering);
 		m.rewardLair = READ_LE_INT16(src + kOfs5RewardLair);
@@ -172,6 +175,8 @@ bool MonsterList::loadWizardry5(const ScenarioFile &scenario) {
 		m.magicResistance = m.resistChance[0];
 		m.elementResist = READ_LE_UINT16(src + kOfs5ElementResist);
 		m.flags = READ_LE_UINT16(src + kOfs5Flags);
+		for (uint c = 0; c < ARRAYSIZE(m.actionChances); ++c)
+			m.actionChances[c] = src[kOfs5ActionChances + c];
 		m.personFlags = READ_LE_UINT16(src + kOfs5Person);
 		if (m.personFlags & 1)
 			m.person = READ_LE_INT16(src + kOfs5Person + 2);

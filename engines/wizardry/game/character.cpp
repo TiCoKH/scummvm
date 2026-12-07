@@ -102,7 +102,8 @@ enum {
 	kOfs5LostPlace = 170,   // a place: y, x, block, level in bits 10-13
 	kOfs5Honors = 172,
 	kOfs5SwimSkill = 192,
-	kOfs5BodyArmor = 204
+	kOfs5BodyArmor = 204,
+	kOfs5MazeState = 206    // UTILITIE 14: twelve words
 };
 
 // Bits of the second word of a Wizardry V item
@@ -189,9 +190,26 @@ void Character::forgetSpellWizardry5(uint spell) {
 	recordWizardry5[kOfs5SpellsKnown + spell / 8] &= ~(1 << (spell % 8));
 }
 
+uint16 Character::elementResistWizardry5() const {
+	return READ_LE_UINT16(recordWizardry5 + kOfs5Resist2);
+}
+
+uint16 Character::protectVs2Wizardry5() const {
+	return READ_LE_UINT16(recordWizardry5 + kOfs5ProtectVs2);
+}
+
 void Character::clearExtraProtectionWizardry5() {
 	WRITE_LE_UINT16(recordWizardry5 + kOfs5ProtectVs2, READ_LE_UINT16(recordWizardry5 + kOfs5ProtectVs2) & ~0x3fff);
 	WRITE_LE_UINT16(recordWizardry5 + kOfs5Resist2, READ_LE_UINT16(recordWizardry5 + kOfs5Resist2) & ~0x7f);
+}
+
+uint16 Character::mazeStateWizardry5(uint word) const {
+	return word < kMazeStateWords ? READ_LE_UINT16(recordWizardry5 + kOfs5MazeState + word * 2) : 0;
+}
+
+void Character::setMazeStateWizardry5(uint word, uint16 value) {
+	if (word < kMazeStateWords)
+		WRITE_LE_UINT16(recordWizardry5 + kOfs5MazeState + word * 2, value);
 }
 
 void Character::load(const byte *src, int16 itemBase) {

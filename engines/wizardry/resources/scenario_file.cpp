@@ -142,4 +142,8 @@ const byte *ScenarioFile::record(RecordType t, uint index) const {
 	return &_data[offset];
 }
 
+const byte *ScenarioFile::bytes(uint offset, uint size) const {
+	return offset + size <= _data.size() ? &_data[offset] : nullptr;
+}
+
 } // End of namespace Wizardry

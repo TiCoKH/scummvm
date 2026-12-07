@@ -91,7 +91,8 @@ struct Character {
 	enum {
 		kRecordSize = 208,
 		kRecordSizeWizardry5 = 246,
-		kMaxItems = 8
+		kMaxItems = 8,
+		kMazeStateWords = 12
 	};
 
 	Common::String name;
@@ -166,8 +167,19 @@ struct Character {
 	bool knowsSpellWizardry5(uint spell) const;
 	void learnSpellWizardry5(uint spell);
 	void forgetSpellWizardry5(uint spell);
+	/** Wizardry V: word 79, the elements resisted, by bit (CASTASPE 15) */
+	uint16 elementResistWizardry5() const;
+	/** Wizardry V: word 77; bit 3 keeps thieves off (SWINGASW 19) */
+	uint16 protectVs2Wizardry5() const;
 	/** Wizardry V: clears words 77 and 79, which equipping starts with */
 	void clearExtraProtectionWizardry5();
+	/**
+	 * Wizardry V: words 103 to 114, the maze as it was when the party
+	 * quit (UTILITIE 14): the level's flags, then globals 44, 46, 47, 43,
+	 * 42, 41 and 40 in one word, and 36
+	 */
+	uint16 mazeStateWizardry5(uint word) const;
+	void setMazeStateWizardry5(uint word, uint16 value);
 };
 
 } // End of namespace Wizardry

@@ -39,6 +39,7 @@ private:
 	enum State {
 		kMenu,
 		kRestart,      ///< choosing whom to restart with
+		kRestartMark,  ///< Wizardry V: marking who comes along
 		kRenameWho,    ///< choosing whose name to change
 		kRenameTyping, ///< typing the new name
 		kRenameSaid,   ///< what came of it, for a moment
@@ -56,6 +57,8 @@ private:
 	Common::Array<bool> _marked;
 	Common::Array<Common::String> _moveSaid;
 	Common::Array<uint> _out;
+	uint _restartFirst = 0;           ///< Wizardry V: roster place of the first
+	Common::Array<uint> _restartOrder;   ///< Wizardry V: 0, or the place in the party after the first
 	Common::Array<uint> _named;   ///< the characters whose names can be changed
 	uint _renamed = 0;            ///< roster place of the one chosen
 	Common::String _typed, _said;
@@ -67,6 +70,9 @@ protected:
 	void timeout() override;
 
 private:
+	/** GAMEUTIL 25, 29: Wizardry V's restart */
+	void chooseRestart5(uint16 ascii);
+	void startRestart5();
 	void chooseMove(uint16 ascii);
 	void startMarking(State state);
 	void sendMarked();

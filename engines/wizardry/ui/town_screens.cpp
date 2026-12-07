@@ -926,6 +926,121 @@ void TownScreens::drawBlockPassage(const Common::String &first, const Common::St
 	window.PRINTSTR(x, 1, second);
 }
 
+void TownScreens::drawBlockMenu(const Common::String &title, const Common::String &options, Menu &menu) {
+	int rows = 1;
+	for (uint i = 0; i < options.size(); ++i)
+		rows += options[i] == '/';
+
+	const int half = (Menu::textWidth(options) + 1) / 2;
+	TextWindow box = openWindow(18 - half, 3, 4 + half * 2, rows + 4);
+	box.MVCURSOR(1, 2);
+	menu.print(box, options);
+
+	const int titleHalf = (_screen.textWidth(title) + 1) / 2;
+	TextWindow heading = openWindow(19 - titleHalf, 2, 2 + titleHalf * 2, 3);
+	heading.PRINTSTR(title);
+}
+
+void TownScreens::drawBlockSearch(const Common::String &text, uint dots) {
+	enum {
+		kWidth = 20
+	};
+
+	TextWindow window = openWindow(9, 2, 22, 16);
+	window.PRINTSTR(text);
+	for (uint i = 0; i < dots; ++i) {
+		const uint at = text.size() + i;
+		window.MVCURSOR(at % kWidth, at / kWidth);
+		window.PRINTCHR('.');
+	}
+}
+
+void TownScreens::drawBlockText(int rows, const Common::Array<BlockText::Line> &lines, bool prompt) {
+	enum {
+		kMsgPressReturn = 2101
+	};
+
+	TextWindow window = openWindow(0, 0, 40, rows + 2);
+	for (uint i = 0; i < lines.size(); ++i)
+		window.PRINTSTR(lines[i].x, lines[i].row, lines[i].text);
+
+	if (prompt) {
+		const Common::String &text = _messages.get(kMsgPressReturn);
+		const int width = _screen.textWidth(text) + 2;
+		TextWindow box = openWindow((40 - width) / 2, rows + 1, width, 3);
+		box.PRINTSTR(text);
+	}
+}
+
+void TownScreens::drawBlockAsk(const Common::Array<Common::String> &lines, const Common::String *typed, int top) {
+	enum {
+		kTypedX = 5
+	};
+
+	const int rows = lines.size() + (typed ? 1 : 0);
+	TextWindow window = openWindow(0, top, 40, rows + 2);
+	for (uint i = 0; i < lines.size(); ++i)
+		window.PRINTSTR(0, i, lines[i]);
+	if (typed)
+		window.PRINTSTR(kTypedX, lines.size(), *typed);
+}
+
+void TownScreens::drawBlockChoice(const Common::Array<Common::String> &lines,
+		const Common::Array<Common::String> &options, uint32 chosen) {
+	enum {
+		kMsgOption = 953,   // '^' stands for the letter, '$' for the option
+		kOptionsX = 2,
+		kOptionsY = 4,
+		kStarX = 1
+	};
+
+	TextWindow window = openWindow(0, 0, 40, lines.size() + 2);
+	for (uint i = 0; i < lines.size(); ++i)
+		window.PRINTSTR(0, i, lines[i]);
+
+	int width = 0;
+	for (uint i = 0; i < options.size(); ++i)
+		width = MAX<int>(width, options[i].size());
+	TextWindow list = openWindow(kOptionsX, kOptionsY, width + 6, options.size() + 2);
+	const Common::String &format = _messages.get(kMsgOption);
+	for (uint i = 0; i < options.size(); ++i) {
+		Common::String line;
+		for (uint j = 0; j < format.size(); ++j) {
+			if (format[j] == '^')
+				line += (char)('A' + i);
+			else if (format[j] == '$')
+				line += options[i];
+			else
+				line += format[j];
+		}
+		if ((chosen >> i) & 1)
+			line.setChar('*', kStarX);
+		list.PRINTSTR(0, i, line);
+	}
+}
+
+void TownScreens::drawBlockWho(const Common::String &action) {
+	enum {
+		kMsgWho = 800,
+		kMsgReturnToLeave = 801
+	};
+
+	Common::String text;
+	const Common::String &who = _messages.get(kMsgWho);
+	for (uint i = 0; i < who.size(); ++i) {
+		if (who[i] == '^')
+			text += action;
+		else
+			text += who[i];
+	}
+
+	const int half = (_screen.textWidth(text) + 1) / 2;
+	TextWindow window = openWindow(18 - half, 8, 4 + half * 2, 5);
+	window.PRINTSTR(text);
+	window.newLine();
+	window.printCenteredLine(_messages.get(kMsgReturnToLeave));
+}
+
 void TownScreens::drawMazePopup(const Common::String &text, const Common::String &second) {
 	const int width = MAX(_screen.textWidth(text), _screen.textWidth(second));
 	const int half = (width + 1) / 2;
@@ -973,15 +1088,17 @@ void TownScreens::drawMalor(int east, int north, int up, Menu &menu) {
 	};
 
 	TextWindow window = openWindow(0, 7, 40, 6);
-	window.printCenteredLine(_messages.get(kMsgTitle));
+	// Wizardry V has them 2000 on
+	const uint base = equipMessageBase();
+	window.printCenteredLine(_messages.get(base + kMsgTitle));
 	window.newLine();
-	window.PRINTSTR(_messages.get(kMsgSteps));
+	window.PRINTSTR(_messages.get(base + kMsgSteps));
 	window.PRINTSTR(8, 2, Common::String::format("%4d", east));
 	window.PRINTSTR(22, 2, Common::String::format("%4d", north));
 	window.PRINTSTR(33, 2, Common::String::format("%4d", up));
 
 	TextWindow steps = openWindow(5, 12, 12, 10);
-	menu.print(steps, _messages.get(kMsgMenu));
+	menu.print(steps, _messages.get(base + kMsgMenu));
 }
 
 void TownScreens::drawBoons(const Common::Array<int> &boons) {
@@ -1078,6 +1195,13 @@ void TownScreens::drawBlockBattle(const BlockBattle &battle, const TileImage *pi
 		groups.printInt(able, 1);
 		groups.PRINTCHR(')');
 		groups.newLine();
+	}
+
+	// CUTIL 47: the summoned, in a window of their own
+	const Common::String allies = battle.alliesLine();
+	if (!allies.empty()) {
+		TextWindow window = openWindow(9, 14, 22, 3);
+		window.PRINTSTR(allies);
 	}
 
 	battleWindow().clear();
@@ -1329,30 +1453,41 @@ void TownScreens::drawUtilities(Menu &menu) {
 	menu.print(window, options);
 }
 
-void TownScreens::drawRestart(const Common::Array<uint> &out) {
+void TownScreens::drawRestart(const Common::Array<uint> &out, const Common::String &marks) {
 	enum {
 		kMsgTitle = 1240,
 		kMsgSelect = 1241,    // and the two after it
 		kMsgNoneOut = 1244,   // and the one after it
+		kMsgTitle5 = 60       // Wizardry V (GAMEUTIL 25): the same, from 60
 	};
 
 	drawTrainingBackground();
 
-	const Common::String &title = _messages.get(kMsgTitle);
+	const uint base = _wizardry5 ? kMsgTitle5 : kMsgTitle;
+	const Common::String &title = _messages.get(base);
 	TextWindow heading(_screen, TextWindow::centeredBounds(_screen.textWidth(title) - 1, 0, 3), true);
 	heading.clear();
 	heading.PRINTSTR(title);
 
 	TextWindow prompt = openWindow(2, 5, 36, 5);
 	if (out.empty()) {
-		prompt.printCenteredLine(_messages.get(kMsgNoneOut));
-		prompt.printCenteredLine(_messages.get(kMsgNoneOut + 1));
+		prompt.printCenteredLine(_messages.get(base + kMsgNoneOut - kMsgTitle));
+		prompt.printCenteredLine(_messages.get(base + kMsgNoneOut - kMsgTitle + 1));
 	} else {
 		for (uint i = 0; i < 3; ++i)
-			prompt.printCenteredLine(_messages.get(kMsgSelect + i));
+			prompt.printCenteredLine(_messages.get(base + kMsgSelect - kMsgTitle + i));
 	}
 
 	drawLettered(out);
+
+	// GAMEUTIL 29: the first is marked *, those chosen + in place of ')'
+	TextWindow list(_screen, Common::Rect(0, 9, 40, 21), true);
+	for (uint i = 0; i < marks.size() && i < out.size(); ++i) {
+		if (marks[i] == ')')
+			continue;
+		list.MVCURSOR((i / 10) * 19 + 1, i % 10);
+		list.PRINTCHR(marks[i]);
+	}
 }
 
 void TownScreens::drawInspect(const Common::Array<uint> &found, Menu *menu) {
@@ -1364,29 +1499,34 @@ void TownScreens::drawInspect(const Common::Array<uint> &found, Menu *menu) {
 		kMsgMenu = 11
 	};
 
+	// Wizardry V letters those found and has the texts 2000 on
+	const uint base = equipMessageBase();
 	TextWindow window = openWindow(9, 2, 22, 16);
-	window.PRINTSTR(_messages.get(kMsgFound));
+	window.PRINTSTR(_messages.get(base + kMsgFound));
 
-	bool anyone = false;
 	for (uint i = 0; i < found.size(); ++i) {
 		if (found[i] == kNobody)
 			continue;
-		anyone = true;
 		window.MVCURSOR(0, i + 2);
-		window.printInt(i + 1, 1);
+		if (_wizardry5)
+			window.PRINTCHR('A' + i);
+		else
+			window.printInt(i + 1, 1);
 		window.PRINTSTR(") ");
 		window.PRINTSTR(_party.rosterEntry(found[i]).name);
 	}
-	if (found.empty())
-		window.PRINTSTR(0, 2, _messages.get(kMsgNoOne));
-	(void)anyone;
+	if (found.empty()) {
+		window.PRINTSTR(0, 2, _messages.get(base + kMsgNoOne));
+		if (_wizardry5)
+			return;
+	}
 
 	window.MVCURSOR(0, 12);
 	if (menu) {
-		menu->print(window, _messages.get(kMsgMenu));
+		menu->print(window, _messages.get(base + kMsgMenu));
 	} else {
-		window.PRINTSTR(_messages.get(kMsgGetWho));
-		window.PRINTSTR(0, 13, _messages.get(kMsgReturnToLeave));
+		window.PRINTSTR(_messages.get(base + kMsgGetWho));
+		window.PRINTSTR(0, 13, _messages.get(base + kMsgReturnToLeave));
 	}
 }
 

@@ -20,12 +20,16 @@
  */
 
 #include "wizardry/views/town/sheet.h"
+#include "common/algorithm.h"
 #include "wizardry/data/globals.h"
+#include "wizardry/game/block_camp_spells.h"
+#include "wizardry/game/block_walk.h"
 #include "wizardry/game/camp_spells.h"
 #include "wizardry/game/equip.h"
 #include "wizardry/wizardry.h"
 #include "wizardry/views/town/equip.h"
 #include "wizardry/views/town/spell_books.h"
+#include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/views/werdna_start.h"
 
@@ -47,9 +51,12 @@ enum {
 	kMsgSpellPrompt = 630,
 	kMsgWhat = 631,
 	kMsgDone = 632,
+	kMsgFirstFavour = 970,   // "1) INCREASE STRENGTH" to "8) UNCURSE AN ITEM"
+	kMsgWhichFavour = 978,
 	kMsgUseWhich = 633,
 	kMsgPowerless = 634,
 	kMsgNotEquipped = 635,
+	kMsgUnknownItem = 655,
 	kMsgMenuCamp = 649,
 	kMsgDropWhich = 636,
 	kMsgCursed = 637,
@@ -120,7 +127,11 @@ void SheetView::castSpell(uint target) {
 		return;
 
 	EngineDice dice;
-	switch (CampSpells::cast(party, member, _spell, target, _G(mazeState), dice, _fromItem)) {
+	const bool wizardry5 = g_engine->getGameType() == kWizardry5;
+	const CampSpells::Result result = wizardry5 ?
+		BlockCampSpells::cast(party, member, _spell, _blockSpells, target, _G(blockMazeState), dice, _fromItem) :
+		CampSpells::cast(party, member, _spell, target, _G(mazeState), dice, _fromItem);
+	switch (result) {
 	case CampSpells::kNotACampSpell:
 		say(kMsgWhat, kMenu);
 		break;
@@ -134,6 +145,16 @@ void SheetView::castSpell(uint target) {
 		break;
 	case CampSpells::kToCastle:
 		_state = kMenu;
+		if (wizardry5) {
+			// SHOPS 46: the afraid and asleep come round
+			for (uint i = 0; i < party.size(); ++i) {
+				if (party.member(i).status < kStatusParalysed)
+					party.member(i).status = kStatusOk;
+			}
+			Maze::returnToTown(party, Maze::kGoalNone);
+			g_events->replaceView("Town.Castle", true);
+			break;
+		}
 		_G(mazeState).toTown = true;
 		g_events->replaceView(InMaze::MazeView::viewName(), true);
 		break;
@@ -142,8 +163,15 @@ void SheetView::castSpell(uint target) {
 		_state = kKandiName;
 		redraw();
 		break;
+	case CampSpells::kBestowFavour:
+		_favourTarget = target;
+		_favours = BlockCampSpells::favours(party.member(target));
+		_state = kFavour;
+		redraw();
+		break;
 	case CampSpells::kShowPosition:
-		_report = Maze::position(messages, _G(mazeState));
+		_report = wizardry5 ? BlockCampSpells::position(messages, _G(blockMazeState)) :
+			Maze::position(messages, _G(mazeState));
 		_state = kReport;
 		redraw();
 		break;
@@ -178,6 +206,26 @@ void SheetView::castSpell(uint target) {
 
 void SheetView::chooseSpell(int spell) {
 	const Character &c = character();
+	if (g_engine->getGameType() == kWizardry5) {
+		// CAMP 17
+		if (!BlockCampSpells::isCampSpell(spell)) {
+			say(kMsgWhat, kMenu);
+			return;
+		}
+		if (!_fromItem && !BlockCampSpells::canCast(c, _blockSpells, spell)) {
+			say(kMsgCannotCast, kMenu);
+			return;
+		}
+		_spell = spell;
+		if (!BlockCampSpells::needsTarget(_spell)) {
+			castSpell(0);
+			return;
+		}
+		_state = kSpellTarget;
+		redraw();
+		return;
+	}
+
 	if (!CampSpells::isCampSpell(spell)) {
 		say(kMsgWhat, kMenu);
 		return;
@@ -262,6 +310,60 @@ void SheetView::werdnaMalor() {
 	redraw();
 }
 
+void SheetView::useBlockItem(ItemSlot &slot) {
+	enum {
+		kSpecialKind = 5
+	};
+	const Item &item = _G(items)[slot.id];
+	if (item.kind != kSpecialKind && !slot.equipped) {
+		say(kMsgNotEquipped, kMenu);
+		return;
+	}
+
+	// CAMP 42, 37: the item a square where the party stands waits for
+	EngineDice dice;
+	const BlockMazeState &state = _G(blockMazeState);
+	BlockMaze level;
+	if (level.load(_G(scenario), state.level)) {
+		_G(blockLevels).apply(level, state.level);
+		const int site = BlockWalk::useSite(level, state);
+		if (site >= 0 && level.square(site).a > 0 && slot.id == level.square(site).a) {
+			if (!slot.identified) {
+				say(kMsgUnknownItem, kMenu);
+				return;
+			}
+			if ((int)dice.roll(100) < item.changeChance)
+				slot.id = item.changeTo;
+			const BlockMaze::Square &s = level.square(site);
+			_G(blockMazeState).setFlag(s.c & 0xff, false);
+			_G(blockMazeState).setFlag((s.c >> 8) & 0xff, true);
+			_usedAt = site;
+			say(kMsgDone, kMenu);
+			return;
+		}
+	}
+
+	if (item.spellPower <= 0 && !slot.identified) {
+		say(kMsgUnknownItem, kMenu);
+		return;
+	}
+	if (item.spellPower <= 0 && item.specialPower > 0) {
+		say(kMsgPowerless, kMenu);
+		return;
+	}
+
+	// It may break before the spell comes; it stays as known as it was
+	const int spell = item.spellPower;
+	if ((int)dice.roll(100) < item.changeChance)
+		slot.id = item.changeTo;
+	if (spell <= 0) {
+		say(kMsgPowerless, kMenu);
+		return;
+	}
+	_fromItem = true;
+	chooseSpell(spell);
+}
+
 void SheetView::malorDone() {
 	Party &party = _G(party);
 	_state = kMenu;
@@ -269,6 +371,24 @@ void SheetView::malorDone() {
 	// Wizardry IV: into rock Werdna dies
 	if (g_engine->getGameType() == kWizardry4 && _malorResult == Maze::kMalorRock) {
 		WerdnaStart::nightmares(false);
+		return;
+	}
+
+	if (g_engine->getGameType() == kWizardry5) {
+		switch (_malorResult) {
+		case Maze::kMalorMoved:
+		case Maze::kMalorBounced:
+			InMaze::BlockMazeView::resume();
+			break;
+		case Maze::kMalorRock:
+			party.disband();
+			g_events->replaceView("Town.Castle", true);
+			break;
+		default:
+			Maze::returnToTown(party, Maze::kGoalNone);
+			g_events->replaceView("Town.Castle", true);
+			break;
+		}
 		return;
 	}
 
@@ -347,6 +467,14 @@ void SheetView::drawTown(TownScreens &screens) {
 
 	case kKandiName:
 		screens.drawKandiName(_input);
+		break;
+
+	case kFavour:
+		for (uint i = 0; i < _favours.size(); ++i)
+			lines.push_back(messages.get(kMsgFirstFavour + _favours[i] - 1));
+		lines.push_back("");
+		lines.push_back(messages.get(kMsgWhichFavour));
+		screens.drawSheetPopup(lines, nullptr);
 		break;
 
 	case kReport:
@@ -452,6 +580,14 @@ void SheetView::timeout() {
 		_state = _afterSaid;
 		redraw();
 
+		// CAMP 37: out of the camp, and the square's specials go on
+		if (_usedAt >= 0) {
+			const int site = _usedAt;
+			_usedAt = -1;
+			InMaze::BlockMazeView::resume(site);
+			return;
+		}
+
 		// A curse that took hold puts the item on
 		if (_equipAfter) {
 			_equipAfter = false;
@@ -491,10 +627,6 @@ void SheetView::choose(int result, uint16 ascii) {
 			// With the long menu, casting and using come before leaving
 			result = (result == kLeaveSheet) ? kCastSpell : (result == kLeaveSheet + 1 ? kUseItem : kLeaveSheet);
 		}
-
-		// Wizardry V: casting and using are not done yet
-		if (g_engine->getGameType() == kWizardry5 && (result == kCastSpell || result == kUseItem))
-			return;
 
 		switch (result) {
 		case kCastSpell:
@@ -565,6 +697,13 @@ void SheetView::choose(int result, uint16 ascii) {
 			break;
 		}
 
+		// Wizardry V (CAMP 12): the name, or the only one it begins
+		if (g_engine->getGameType() == kWizardry5) {
+			_blockSpells.load(_G(scenario));
+			chooseSpell(_blockSpells.find(_G(messages), _input));
+			return;
+		}
+
 		// Japanese Wizardry I: the first spell the name fits that works in
 		// camp; with none, "WHAT?"
 		if (hasJapaneseRules(g_engine->getProfile())) {
@@ -622,9 +761,25 @@ void SheetView::choose(int result, uint16 ascii) {
 			_state = kMenu;
 			break;
 		}
-		_report = Maze::locateBody(_G(messages), party, _input);
+		if (g_engine->getGameType() == kWizardry5)
+			_report = BlockCampSpells::locateBody(_G(messages), party, _G(scenario), _G(blockMazeState), _input);
+		else
+			_report = Maze::locateBody(_G(messages), party, _input);
 		_state = kReport;
 		break;
+
+	case kFavour: {
+		// CAMP 22: only a favour of the menu is taken
+		const int favour = ascii - '0';
+		if (Common::find(_favours.begin(), _favours.end(), favour) == _favours.end())
+			return;
+		EngineDice dice;
+		Character &target = party.member(_favourTarget);
+		BlockCampSpells::bestow(target, favour, dice);
+		Equip::recalcWizardry5(target, _G(items));
+		_state = kMenu;
+		break;
+	}
 
 	case kReport:
 		if (ascii != kKeyReturn)
@@ -666,7 +821,12 @@ void SheetView::choose(int result, uint16 ascii) {
 
 		EngineDice dice;
 		_report.clear();
-		_malorResult = Maze::malor(_G(messages), party, _G(mazeState), _malor[0], _malor[1], _malor[2], dice, _report);
+		if (g_engine->getGameType() == kWizardry5)
+			_malorResult = BlockCampSpells::malor(_G(messages), party, _G(scenario), _G(blockMazeState),
+				_malor[0], _malor[1], _malor[2], dice, _report);
+		else
+			_malorResult = Maze::malor(_G(messages), party, _G(mazeState), _malor[0], _malor[1], _malor[2], dice,
+				_report);
 		_state = kMalorSaid;
 		delayFrames(_report.empty() ? 1 : kPauseFrames * 2);
 		break;
@@ -723,6 +883,10 @@ void SheetView::choose(int result, uint16 ascii) {
 		if (slot.id < 0 || slot.id >= (int)_G(items).size())
 			return;
 		const Item &item = _G(items)[slot.id];
+		if (g_engine->getGameType() == kWizardry5) {
+			useBlockItem(slot);
+			return;
+		}
 		if (item.spellPower <= 0) {
 			say(kMsgPowerless, kMenu);
 			return;

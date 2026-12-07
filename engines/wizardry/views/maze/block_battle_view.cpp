@@ -22,6 +22,7 @@
 #include "wizardry/views/maze/block_battle_view.h"
 #include "wizardry/data/globals.h"
 #include "wizardry/game/block_walk.h"
+#include "wizardry/game/maze.h"
 #include "wizardry/game/treasure.h"
 #include "wizardry/wizardry.h"
 
@@ -39,6 +40,17 @@ enum {
 	kMsgFightOrLeave = 1001,
 	kMsgFightKey = 1002,
 	kMsgLeaveKey = 1003,
+	kMsgExhausted = 1015,
+	kMsgUnknownSpell = 1016,
+	kMsgSpellOnPerson = 1017,  // '#' stands for the party's size
+	kMsgSpellOnGroup = 1018,
+	kMsgItemOnPerson = 1011,
+	kMsgItemOnGroup = 1012,
+	kMsgUseWhich = 1013,
+	kMsgUseLeave = 1014,
+	kItemSpecial = 5,
+	kMsgSpellName = 1019,
+	kMsgDispelWhich = 1028,
 	kMsgPartySurprises = 1020,
 	kMsgMonstersSurprise = 1021,
 	kMsgOptFight = 1022,       // "f)IGHT/"
@@ -86,12 +98,12 @@ void BlockBattleView::start(int monsterId, int roomKind) {
 	BlockBattleView *view = static_cast<BlockBattleView *>(g_events->findView("BlockBattle"));
 
 	delete view->_battle;
-	view->_battle = new BlockBattle(_G(party), _G(monsters), _G(messages), view->_dice);
+	view->_spells.load(_G(scenario));
+	view->_battle = new BlockBattle(_G(party), _G(monsters), view->_spells, _G(messages), view->_dice);
 	view->_battle->begin(monsterId, roomKind, _G(blockMazeState));
 
-	view->_picture = TileImage();
-	if (monsterId >= 0 && monsterId < (int)_G(monsters).size())
-		_G(pictures).load(_G(monsters)[monsterId].pictureId & 0xff, view->_picture);
+	view->_pictureMonster = -1;
+	view->loadPicture();
 
 	view->addView();
 	if (view->_battle->isFriendly()) {
@@ -109,6 +121,21 @@ void BlockBattleView::nextRound() {
 		return;
 	}
 
+	// CUTIL 1 and 48
+	_lines.clear();
+	_battle->advanceGroups(_lines);
+	loadPicture();
+	if (!_lines.empty()) {
+		_line = 0;
+		_state = kAdvance;
+		delayFrames(lineFrames());
+		redraw();
+		return;
+	}
+	beginOrders();
+}
+
+void BlockBattleView::beginOrders() {
 	if (_battle->surprise() != BlockBattle::kNoSurprise) {
 		_state = kAnnounce;
 		delayFrames(kPauseFrames);
@@ -118,6 +145,16 @@ void BlockBattleView::nextRound() {
 
 	_battle->startOrders();
 	askMember(0);
+}
+
+void BlockBattleView::loadPicture() {
+	const int monsterId = _battle->group(1).alive > 0 ? _battle->group(1).monsterId : _battle->firstMonster();
+	if (monsterId == _pictureMonster)
+		return;
+	_pictureMonster = monsterId;
+	_picture = TileImage();
+	if (monsterId >= 0 && monsterId < (int)_G(monsters).size())
+		_G(pictures).load(_G(monsters)[monsterId].pictureId & 0xff, _picture);
 }
 
 void BlockBattleView::askMember(uint member) {
@@ -143,6 +180,7 @@ void BlockBattleView::askMember(uint member) {
 
 	// CUTIL 2
 	_member = member;
+	_mayCast = _battle->mayCast(member);
 	_options.clear();
 	if (_battle->mayFight(member))
 		_options += messages.get(kMsgOptFight);
@@ -150,7 +188,7 @@ void BlockBattleView::askMember(uint member) {
 		_options += messages.get(kMsgOptDispel);
 	if (_battle->mayHide(member))
 		_options += messages.get(_battle->isHidden(member) ? kMsgOptAmbush : kMsgOptHide);
-	if (_battle->surprise() == BlockBattle::kNoSurprise)
+	if (_mayCast)
 		_options += messages.get(kMsgOptSpell);
 	_options += messages.get(kMsgOptRest);
 
@@ -161,6 +199,8 @@ void BlockBattleView::askMember(uint member) {
 void BlockBattleView::fightOrder(bool ambush) {
 	// CUTIL 5: with only one group in reach there is nothing to ask
 	_ambush = ambush;
+	_spellTarget = false;
+	_dispelTarget = false;
 	_reachable = _battle->reachableGroups(_member);
 	if (_reachable == 1) {
 		_battle->orderFight(_member, 1);
@@ -169,6 +209,97 @@ void BlockBattleView::fightOrder(bool ambush) {
 	}
 	_state = kWhichGroup;
 	redraw();
+}
+
+void BlockBattleView::dispelOrder() {
+	_ambush = false;
+	_spellTarget = false;
+	_dispelTarget = true;
+	_reachable = _battle->spellGroups();
+	if (_reachable == 1) {
+		_battle->orderDispel(_member, 1);
+		askMember(_member + 1);
+		return;
+	}
+	_state = kWhichGroup;
+	redraw();
+}
+
+void BlockBattleView::spellOrder() {
+	// CUTIL 19: a name begun is finished when only one spell fits
+	_spell = _spells.find(_G(messages), _input);
+	if (_spell != BlockSpells::kNone)
+		_input = BlockSpells::name(_G(messages), _spell);
+
+	switch (_battle->checkSpell(_member, _spell)) {
+	case BlockBattle::kExhausted:
+		_refusal = kMsgExhausted;
+		_state = kSpellRefused;
+		redraw();
+		return;
+	case BlockBattle::kUnknownSpell:
+		_refusal = kMsgUnknownSpell;
+		_state = kSpellRefused;
+		redraw();
+		return;
+	default:
+		break;
+	}
+	spellTarget();
+}
+
+void BlockBattleView::spellTarget() {
+	switch (_spells.target(_spell)) {
+	case BlockSpells::kTargetPerson:
+		_state = kSpellPerson;
+		redraw();
+		return;
+
+	case BlockSpells::kTargetGroup:
+		_spellTarget = true;
+		_dispelTarget = false;
+		_reachable = _battle->spellGroups();
+		if (_reachable > 1) {
+			_state = kWhichGroup;
+			redraw();
+			return;
+		}
+		orderCast(1);
+		break;
+
+	default:
+		orderCast(-1);
+		break;
+	}
+	askMember(_member + 1);
+}
+
+void BlockBattleView::orderCast(int target) {
+	if (_fromItem) {
+		const Character &c = _G(party).member(_member);
+		_battle->orderItem(_member, _itemSlot, _G(items)[c.items[_itemSlot].id], target);
+	} else {
+		_battle->orderSpell(_member, _spell, target);
+	}
+}
+
+Common::Array<uint> BlockBattleView::usableItems() {
+	Character &c = _G(party).member(_member);
+	for (int i = c.itemCount - 1; i >= 0; --i) {
+		if (c.items[i].id == 0)
+			c.removeItem(i);
+	}
+
+	Common::Array<uint> usable;
+	for (int i = 0; i < c.itemCount; ++i) {
+		const ItemSlot &slot = c.items[i];
+		if (slot.id <= 0 || slot.id >= (int)_G(items).size())
+			continue;
+		const Item &item = _G(items)[slot.id];
+		if (item.spellPower > 0 && (item.kind == kItemSpecial || slot.equipped))
+			usable.push_back(i);
+	}
+	return usable;
 }
 
 void BlockBattleView::playRound() {
@@ -181,12 +312,21 @@ void BlockBattleView::playRound() {
 
 void BlockBattleView::tellRound() {
 	if (_lines.empty()) {
-		nextRound();
+		toldRound();
 		return;
 	}
 	_state = kTelling;
 	delayFrames(lineFrames());
 	redraw();
+}
+
+void BlockBattleView::toldRound() {
+	if (_battle->boonPending()) {
+		_state = kBoon;
+		redraw();
+	} else {
+		nextRound();
+	}
 }
 
 uint BlockBattleView::lineFrames() const {
@@ -210,6 +350,16 @@ void BlockBattleView::finish() {
 		_ending.push_back(messages.get(kMsgLeaveCemetery));
 		break;
 
+	case BlockBattle::kTeleported:
+		teleported();
+		close();
+		return;
+
+	case BlockBattle::kRecalled:
+		Maze::returnToTown(_G(party), Maze::kGoalNone);
+		g_events->replaceView("Town.Castle", true);
+		return;
+
 	default:
 		_battle->awardExperience();
 		ranAway();
@@ -226,6 +376,18 @@ void BlockBattleView::ranAway() {
 	state.x = state.previousX;
 	state.y = state.previousY;
 	state.level = state.previousLevel;
+}
+
+void BlockBattleView::teleported() {
+	BlockMazeState &state = _G(blockMazeState);
+	BlockMaze level;
+	if (!level.load(_G(scenario), state.level))
+		return;
+	uint block = 0;
+	int x = 0, y = 0;
+	_battle->teleportPlace(block, x, y);
+	state.x = level.blockX(block) + x;
+	state.y = level.blockY(block) + y;
 }
 
 void BlockBattleView::victory() {
@@ -285,13 +447,42 @@ void BlockBattleView::drawTown(TownScreens &screens) {
 			kMsgPartySurprises : kMsgMonstersSurprise));
 		break;
 
+	case kAdvance:
+		if (_line < _lines.size())
+			window.printCenteredLine(_lines[_line]);
+		break;
+
 	case kOptions:
 		screens.drawBattleOptions(_G(party).member(_member), _options, _menu);
 		break;
 
-	case kWhichGroup:
-		window.PRINTSTR(fillIn(messages.get(_ambush ? kMsgAmbushWhich : kMsgFightWhich), '$',
-			Common::String::format("%d", _reachable)));
+	case kWhichGroup: {
+		uint message = _ambush ? kMsgAmbushWhich : kMsgFightWhich;
+		if (_spellTarget)
+			message = _fromItem ? kMsgItemOnGroup : kMsgSpellOnGroup;
+		else if (_dispelTarget)
+			message = kMsgDispelWhich;
+		window.PRINTSTR(fillIn(messages.get(message), '$', Common::String::format("%d", _reachable)));
+		break;
+	}
+
+	case kSpellName:
+		window.PRINTSTR(messages.get(kMsgSpellName) + _input);
+		break;
+
+	case kSpellRefused:
+		window.printCenteredLine(messages.get(_refusal));
+		break;
+
+	case kSpellPerson:
+		window.PRINTSTR(fillIn(messages.get(_fromItem ? kMsgItemOnPerson : kMsgSpellOnPerson), '#',
+			Common::String::format("%d", _G(party).size())));
+		break;
+
+	case kUseWhich:
+		window.printCenteredLine(messages.get(kMsgUseWhich));
+		window.printCenteredLine(messages.get(kMsgUseLeave));
+		screens.drawUsableItems(_G(party).member(_member), usableItems());
 		break;
 
 	case kConfirm:
@@ -306,6 +497,10 @@ void BlockBattleView::drawTown(TownScreens &screens) {
 			for (uint i = 0, row = 0; i < line.size(); i += window.width(), ++row)
 				window.PRINTSTR(0, row, line.substr(i, window.width()));
 		}
+		break;
+
+	case kBoon:
+		screens.drawBoons(_battle->boons());
 		break;
 
 	case kOver:
@@ -364,14 +559,52 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 			else
 				playRound();
 			return;
+		case 'D':
+			if (_battle->mayDispel(_member))
+				dispelOrder();
+			return;
+		case 'S':
+			if (_mayCast) {
+				_fromItem = false;
+				_input.clear();
+				_state = kSpellName;
+				redraw();
+			}
+			return;
 		case 'T':
 			_battle->startOrders();
 			askMember(0);
 			return;
+		case 'U':
+			// CUTIL 6: with nothing to use, nothing to ask
+			if (!usableItems().empty()) {
+				_state = kUseWhich;
+				redraw();
+			}
+			return;
 		default:
-			// Spells, items and dispelling are not there yet
 			return;
 		}
+	}
+
+	case kUseWhich: {
+		if (ascii == kKeyReturn || ascii == '0') {
+			askMember(_member);
+			return;
+		}
+		// Any item with a spell, listed or not
+		const Character &c = _G(party).member(_member);
+		const int number = ascii - '0';
+		if (number < 1 || number > c.itemCount)
+			return;
+		const int id = c.items[number - 1].id;
+		if (id < 0 || id >= (int)_G(items).size() || _G(items)[id].spellPower <= 0)
+			return;
+		_fromItem = true;
+		_itemSlot = number - 1;
+		_spell = _G(items)[id].spellPower;
+		spellTarget();
+		return;
 	}
 
 	case kWhichGroup: {
@@ -382,13 +615,51 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 		const int g = ascii - '0';
 		if (g < 1 || g > _reachable)
 			return;
-		_battle->orderFight(_member, g);
+		if (_spellTarget)
+			orderCast(g);
+		else if (_dispelTarget)
+			_battle->orderDispel(_member, g);
+		else
+			_battle->orderFight(_member, g);
+		askMember(_member + 1);
+		return;
+	}
+
+	case kSpellName:
+		if (ascii == kKeyBackspace) {
+			if (!_input.empty())
+				_input.deleteLastChar();
+			redraw();
+		} else if (ascii == kKeyReturn) {
+			if (_input.empty()) {
+				_state = kOptions;
+				redraw();
+			} else {
+				spellOrder();
+			}
+		} else if (ascii >= 'A' && ascii <= 'Z' && _input.size() < BlockSpells::kNameLength) {
+			_input += (char)ascii;
+			redraw();
+		}
+		return;
+
+	case kSpellRefused:
+		_state = kOptions;
+		redraw();
+		return;
+
+	case kSpellPerson: {
+		const int member = ascii - '1';
+		if (member < 0 || member >= (int)_G(party).size())
+			return;
+		orderCast(member);
 		askMember(_member + 1);
 		return;
 	}
 
 	case kConfirm:
 		if (ascii == kKeyReturn) {
+			_battle->spendSpells();
 			playRound();
 		} else if (isKey(ascii, kMsgTakeBackKey)) {
 			_battle->startOrders();
@@ -396,11 +667,24 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 		}
 		return;
 
+	case kAdvance:
 	case kTelling:
 		// A key hurries the telling along
 		cancelDelay();
 		timeout();
 		return;
+
+	case kBoon: {
+		const int boon = ascii - '1';
+		if (boon < 0 || boon >= (int)_battle->boons().size())
+			return;
+		_battle->chooseBoon(boon);
+		_lines.clear();
+		_battle->continueRound(_lines);
+		_line = 0;
+		tellRound();
+		return;
+	}
 
 	case kOver:
 		if (ascii != kKeyReturn)
@@ -434,12 +718,21 @@ void BlockBattleView::timeout() {
 		askMember(0);
 		break;
 
+	case kAdvance:
+		if (++_line < _lines.size()) {
+			delayFrames(lineFrames());
+			redraw();
+		} else {
+			beginOrders();
+		}
+		break;
+
 	case kTelling:
 		if (++_line < _lines.size()) {
 			delayFrames(lineFrames());
 			redraw();
 		} else {
-			nextRound();
+			toldRound();
 		}
 		break;
 
