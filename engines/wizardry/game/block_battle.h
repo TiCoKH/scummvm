@@ -48,8 +48,11 @@ public:
 		kAllies = 5,       ///< what the party summoned
 		kAllGroups = 6,
 		kMaxMembers = 9,
-		/** REWARDS 41: its reward depends on level 8's flags */
-		kSpecialRewardMonster = 128
+		kGatekeeper = 126,
+		/** Global 970: her fight; her shield is up until ABRIEL (global 969) */
+		kSorn = 127,
+		/** Groups that copy the party; REWARDS 41 takes its reward by level 8's flags */
+		kPartyCopies = 128
 	};
 
 	/** What a member does in the round; spells are above zero */
@@ -117,6 +120,8 @@ public:
 		int priestLevel;
 		uint8 resistChance[2];   ///< the record's, until MAHAMAN takes them
 		Fighter members[kMaxMembers];
+		bool copied;       ///< CINIT 19: record is one of the party, not the monster's
+		Monster record;
 	};
 
 	BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells, const MessageFile &messages,
@@ -136,6 +141,8 @@ public:
 	Surprise surprise() const { return _surprise; }
 	int roomKind() const { return _roomKind; }
 	const Group &group(uint g) const { return _groups[g]; }
+	/** The picture of group @p g's monster, or of a member it copies */
+	int picture(uint g) const;
 	int firstMonster() const { return _firstMonster; }
 
 	/** The groups of monsters still there */
@@ -233,6 +240,8 @@ public:
 	 */
 	static void wipeOut(Party &party, const BlockMaze &level, const BlockMazeState &maze, int deepestLevel,
 		Dice &dice);
+	/** SHOPS 34: the items a wiped out member keeps */
+	static void dropItems(Character &c, Dice &dice);
 
 private:
 	Party &_party;
@@ -273,13 +282,19 @@ private:
 	int _roundMember = 0;
 	bool _boonPending = false;
 	Common::Array<int> _boons;
-	bool _abrielSummons = false;   ///< global 969
+	bool _abrielSummons = false;   ///< global 969: ABRIEL was cast, the Sorn's shield is gone
+	bool _sorn = false;            ///< global 970: the fight is with the Sorn
 	uint _teleportBlock = 0;
 	int _teleportX = 0, _teleportY = 0;
 
 	int rnd(int count);
 	int rollDice(const Dice3 &dice);
 	const Monster &monster(uint g) const;
+	/**
+	 * CINIT 19: a monster with word 57 bit 1 is one of the party, each
+	 * group a member none of the others took
+	 */
+	void copyMember(uint g, uint &taken);
 
 	void addGroup(uint g, int monsterId);
 	void checkFriendly();

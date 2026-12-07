@@ -373,7 +373,8 @@ public:
 		kGoalNone,
 		kGoalAmulet,   ///< Wizardry I: Werdna's amulet, item 94
 		kGoalStaff,    ///< Wizardry II: the Staff of Gnilda, item 124, by one alone
-		kGoalOrb       ///< Wizardry III: the Orb of Earithin, item 1, if it is given up
+		kGoalOrb,      ///< Wizardry III: the Orb of Earithin, item 1, if it is given up
+		kGoalSorn      ///< Wizardry V: item 131, the Sorn slain
 	};
 
 	/**

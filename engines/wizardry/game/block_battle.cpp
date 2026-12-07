@@ -54,8 +54,9 @@ enum {
 	kMsgCannotSpeak = 1133,
 	kMsgFizzles = 1134,
 	kMsgAppears = 1125,       // "AND $ ^ APPEARS!", then the plural
-	kMsgAdvance = 1050,       // "^ ADVANCE!", then "^ ADVANCES!"
+	kMsgGatekeeperReturns = 1140,
 	kMsgShieldVaporized = 1141,
+	kMsgAdvance = 1050,       // "^ ADVANCE!", then "^ ADVANCES!"
 	kMsgGodsDoNotHear = 1063,
 	kMsgCasts = 1136,        // "^ CASTS A ?"
 	kMsgIsDead = 1199,
@@ -150,8 +151,6 @@ enum StatusKind {
 };
 
 enum {
-	kAdventurers = 127,      // a party from the roster (CINIT 19)
-	kAdventurerParty = 128,
 	kMaxInitiative = 10
 };
 
@@ -160,6 +159,7 @@ enum {
 	kProperName = 1 << 2,
 	kGodsFavour = 1 << 1,      // MAHAMAN offers the great boons only
 	kNamedAsMonster = 1 << 3,
+	kPartyCopy = 1 << 1,
 	kNeverFriendly = 1 << 0,   // in the element resistances
 	kBlowSleep = 1 << 0,       // in the flags: what a blow does besides
 	kBlowStone = 1 << 1,
@@ -214,8 +214,10 @@ BlockBattle::BlockBattle(Party &party, const MonsterList &monsters, const BlockS
 	memset(_itemSlot, -1, sizeof(_itemSlot));
 	for (uint i = 0; i < Party::kMaxMembers; ++i)
 		_itemBecomes[i] = -1;
-	for (uint g = 0; g < kAllGroups; ++g)
+	for (uint g = 0; g < kAllGroups; ++g) {
 		_groups[g].monsterId = -1;
+		_groups[g].copied = false;
+	}
 	for (uint i = 0; i < Party::kMaxMembers; ++i)
 		_place[i] = i;
 }
@@ -225,6 +227,8 @@ void BlockBattle::begin(int monsterId, int roomKind, BlockMazeState &maze) {
 	_roomKind = roomKind;
 	_mazeLevel = maze.level;
 	_firstMonster = monsterId;
+	_sorn = monsterId == kSorn;
+	_abrielSummons = false;
 
 	// CINIT 22: the party
 	Group &party = _groups[kParty];
@@ -242,6 +246,7 @@ void BlockBattle::begin(int monsterId, int roomKind, BlockMazeState &maze) {
 	if (monsterId >= 0 && monsterId < (int)_monsters.size())
 		addGroup(1, monsterId);
 
+	uint taken = 0;
 	for (uint g = 1; g < kGroups; ++g) {
 		Group &group = _groups[g];
 		if (group.monsterId < 0)
@@ -249,7 +254,7 @@ void BlockBattle::begin(int monsterId, int roomKind, BlockMazeState &maze) {
 
 		const Monster &m = monster(g);
 		int count = rollDice(m.groupSize);
-		if (monsterId == kAdventurers && g > 1)
+		if (_sorn && g > 1)
 			count += rnd(2);
 		count = CLIP<int>(MIN<int>(count, 4 + _mazeLevel), 1, kMaxMembers);
 
@@ -264,6 +269,8 @@ void BlockBattle::begin(int monsterId, int roomKind, BlockMazeState &maze) {
 			f.level = m.hitDice.count;
 			f.hp = rollDice(m.hitDice);
 		}
+		if (m.personFlags & kPartyCopy)
+			copyMember(g, taken);
 	}
 
 	// CINIT 16: one side may surprise the other, but not a levitating party
@@ -290,6 +297,10 @@ void BlockBattle::answerFriendly(bool fight) {
 			c.alignment = kAlignGood;
 	}
 	_friendly = false;
+}
+
+int BlockBattle::picture(uint g) const {
+	return _groups[g].monsterId >= 0 ? monster(g).pictureId : -1;
 }
 
 int BlockBattle::monsterGroups() const {
@@ -446,7 +457,7 @@ void BlockBattle::startOrders() {
 		const int agility = c.attributes[kAgility];
 		if (agility > 13)
 			initiative -= agility - 13;
-		else if (agility < 8 && _firstMonster != kAdventurerParty)
+		else if (agility < 8 && _firstMonster != kPartyCopies)
 			initiative += 4 - agility / 2;
 		if (f.extraSwings > 0)
 			initiative -= 2;
@@ -799,7 +810,7 @@ int BlockBattle::rewardTable(int &goldFactor) const {
 		return -1;
 	const Monster &m = _monsters[_firstMonster];
 	int kind = _roomKind;
-	if (_firstMonster == kSpecialRewardMonster && _maze) {
+	if (_firstMonster == kPartyCopies && _maze) {
 		// A lair if just one of level 8's flags 20 to 22 is set
 		const uint16 *flags = _maze->flags[BlockMaze::kLevels - 1];
 		int set = 0;
@@ -828,6 +839,7 @@ void BlockBattle::wipeOut(Party &party, const BlockMaze &level, const BlockMazeS
 		}
 		c.inMaze = false;
 		c.gold = dice.roll((c.gold % 10000) / 2 + 1);
+		dropItems(c, dice);
 
 		if ((int)dice.roll(200) < maze.level) {
 			c.status = kStatusLost;
@@ -858,6 +870,26 @@ void BlockBattle::wipeOut(Party &party, const BlockMaze &level, const BlockMazeS
 		party.remove(party.size() - 1);
 }
 
+void BlockBattle::dropItems(Character &c, Dice &dice) {
+	enum {
+		kAlwaysLost1 = 130,
+		kAlwaysLost2 = 131
+	};
+
+	// What is not equipped is lost against luck; then the rest close up
+	int kept = 0;
+	for (int i = 0; i < c.itemCount; ++i) {
+		const ItemSlot &slot = c.items[i];
+		const bool lost = !slot.equipped && ((int)dice.roll(30) > c.attributes[kLuck] ||
+			slot.id == kAlwaysLost1 || slot.id == kAlwaysLost2);
+		if (!lost && slot.id > 0)
+			c.items[kept++] = slot;
+	}
+	for (int i = kept; i < c.itemCount; ++i)
+		c.items[i] = ItemSlot();
+	c.itemCount = kept;
+}
+
 int BlockBattle::rnd(int count) {
 	return count > 0 ? (int)_dice.roll(count) : 0;
 }
@@ -871,7 +903,87 @@ int BlockBattle::rollDice(const Dice3 &dice) {
 }
 
 const Monster &BlockBattle::monster(uint g) const {
-	return _monsters[_groups[g].monsterId];
+	return _groups[g].copied ? _groups[g].record : _monsters[_groups[g].monsterId];
+}
+
+void BlockBattle::copyMember(uint g, uint &taken) {
+	// Picture and class of the record by the member's class
+	static const int16 PICTURE[8] = { 48, 11, 12, 9, 12, 29, 48, 39 };
+	static const int16 CLASS[8] = { 0, 1, 2, 3, 2, 0, 0, 4 };
+
+	// The original looks for ever once the party is used up
+	if (taken == (1u << _party.size()) - 1)
+		return;
+	int member;
+	do
+		member = rnd(_party.size());
+	while (taken & (1 << member));
+	taken |= 1 << member;
+
+	Group &group = _groups[g];
+	const Character &c = _party.member(member);
+	const int type = CLIP<int>(c.classType, 0, 7);
+	Monster copy = _monsters[group.monsterId];
+	copy.person = member;
+	copy.pictureId = PICTURE[type];
+	copy.monsterClass = CLASS[type];
+
+	int mage = 0, priest = 0, cast = 0;
+	switch (c.classType) {
+	case kClassMage:
+		mage = (c.level - 1) / 2 + 1;
+		cast = 100;
+		break;
+	case kClassPriest:
+		priest = (c.level - 1) / 2 + 1;
+		cast = 100;
+		break;
+	case kClassBishop:
+		mage = (c.level - 1) / 4 + 1;
+		priest = c.level / 4;
+		cast = 100;
+		break;
+	case kClassSamurai:
+		mage = (c.level - 1) / 3;
+		cast = 80;
+		break;
+	case kClassLord:
+		priest = (c.level - 1) / 2;
+		cast = 80;
+		break;
+	default:
+		break;
+	}
+	copy.mageSpellLevel = MIN(mage, 7);
+	copy.priestSpellLevel = MIN(priest, 7);
+	copy.actionChances[0] = cast;
+
+	// Hit dice that always come to the member's most hit points
+	copy.hitDice.count = c.level;
+	copy.hitDice.sides = 1;
+	copy.hitDice.bonus = c.hpMax - c.level;
+	copy.armorClass = c.armorClass;
+	copy.attackCount = MIN<int>(c.swingCount, 9);
+	for (int i = 0; i < copy.attackCount && i < Monster::kAttackSlots; ++i)
+		copy.attackDamage[i] = c.damage;
+	copy.regeneration = c.healPoints;
+	if (c.weaponRange > 0)
+		copy.flags |= kAlwaysMelee;
+	if (c.criticalHits)
+		copy.flags |= kBlowBehead;
+	copy.resistChance[0] = c.resistChance[0];
+	copy.resistChance[1] = c.resistChance[1];
+
+	group.record = copy;
+	group.copied = true;
+	group.mageLevel = copy.mageSpellLevel;
+	group.priestLevel = copy.priestSpellLevel;
+	group.resistChance[0] = copy.resistChance[0];
+	group.resistChance[1] = copy.resistChance[1];
+	for (int i = 0; i < group.start; ++i) {
+		group.members[i].hp = c.hpMax;
+		group.members[i].level = c.level;
+	}
 }
 
 void BlockBattle::addGroup(uint g, int monsterId) {
@@ -961,7 +1073,7 @@ void BlockBattle::monsterChoices() {
 			}
 
 			int initiative = rnd(8) + 2;
-			if (group.monsterId == kAdventurerParty)
+			if (group.monsterId == kPartyCopies)
 				initiative -= rnd(3);
 			f.initiative = MAX(initiative, 1);
 
@@ -1045,6 +1157,8 @@ void BlockBattle::allyChoices() {
 		int action = kParry;
 		if (f.status == kStatusAfraid)
 			maybeRun(kAllies, m, _monsterStrength, _partyStrength / 2, 75, action);
+		if (action == kParry && allies.monsterId == kGatekeeper && _sorn && !_abrielSummons)
+			action = BlockSpells::kAbriel;
 		if (action == kParry)
 			action = monsterSpell(kAllies, m);
 		if (action == kParry && (monster(kAllies).flags & kCallsHelp) && mayAct(kAllies, m, kChanceHelp) &&
@@ -1240,6 +1354,11 @@ void BlockBattle::partySwing(uint member, Common::Array<Common::String> &lines) 
 		_hidden[member] = -1;
 	if (m.monsterClass >= 0 && m.monsterClass < 16 && (c.doubleDamageVs & (1 << m.monsterClass)))
 		damage *= 2;
+	// Nothing gets through the Sorn's shield
+	if (group.monsterId == kSorn && !_abrielSummons) {
+		damage = 0;
+		hits = 0;
+	}
 
 	const bool proper = (m.personFlags & kProperName) != 0;
 	const Common::String name = monsterName(f.target, 1);
@@ -1960,7 +2079,12 @@ void BlockBattle::mageEffect(Common::Array<Common::String> &lines) {
 		}
 		break;
 	case BlockSpells::kAbriel: {
-		// The Sorn's shield (global 970) is not there yet
+		// The first one in the Sorn's fight takes her shield, whoever casts it
+		if (_sorn && !_abrielSummons) {
+			_abrielSummons = true;
+			lines.push_back(_messages.get(kMsgShieldVaporized));
+			break;
+		}
 		if (!byParty)
 			break;
 		_abrielSummons = true;
@@ -2138,7 +2262,8 @@ bool BlockBattle::resists(uint g, uint i, uint which, Common::Array<Common::Stri
 	int chance = _groups[g].resistBonus;
 	if (g != kParty)
 		chance += _groups[g].resistChance[which];
-	if (chance <= rnd(100))
+	const bool shield = g != kParty && _groups[g].monsterId == kSorn && !_abrielSummons;
+	if (!shield && chance <= rnd(100))
 		return false;
 	lines.push_back(fillIn(_messages.get(kMsgResists), '^', victimName(g, i, kMsgResisterName,
 		kMsgResisterArticle)));
@@ -2384,7 +2509,7 @@ void BlockBattle::mahaman(Common::Array<Common::String> &lines) {
 	_drained[_cast.member] = true;
 
 	_boons.clear();
-	if (_groups[1].monsterId >= 0 && (monster(1).personFlags & kGodsFavour)) {
+	if (_sorn || (_groups[1].monsterId >= 0 && (monster(1).personFlags & kGodsFavour))) {
 		_boons.push_back(4);
 		_boons.push_back(5);
 		_boons.push_back(rnd(2) == 0 ? 6 : 0);
@@ -2411,6 +2536,8 @@ void BlockBattle::summon(int kind, Common::Array<Common::String> &lines) {
 	int id = kFirstSummoned + kSummonKinds * kind + rnd(kSummonKinds);
 	if (_abrielSummons)
 		id = kFirstSummoned + kSummonKinds - 1 + kSummonKinds * rnd(2);
+	if (_sorn)
+		id = kGatekeeper;
 	if (id >= (int)_monsters.size())
 		return;
 
@@ -2430,6 +2557,10 @@ void BlockBattle::summon(int kind, Common::Array<Common::String> &lines) {
 		f.hp = rollDice(m.hitDice);
 	}
 
+	if (_sorn) {
+		lines.push_back(_messages.get(kMsgGatekeeperReturns));
+		return;
+	}
 	Common::String line = fillIn(_messages.get(allies.alive == 1 ? kMsgAppears : kMsgAppears + 1), '^',
 		_messages.get(MonsterList::nameMessage(id, true, allies.alive > 1)));
 	lines.push_back(fillIn(line, '$', Common::String::format("%d", allies.alive)));
@@ -2439,6 +2570,8 @@ Common::String BlockBattle::monsterName(uint g, int count) const {
 	// SWINGASW 4
 	const Group &group = _groups[g];
 	const Monster &m = monster(g);
+	if (group.copied && m.person >= 0 && m.person < (int)_party.size())
+		return _party.member(m.person).name;
 	if ((m.personFlags & kPersonFlag) && !(m.personFlags & kNamedAsMonster) && m.person >= 0)
 		return _messages.get(kMsgPersonNames + m.person);
 	return _messages.get(MonsterList::nameMessage(group.monsterId, group.identified, count > 1));

@@ -29,6 +29,7 @@
 #include "wizardry/wizardry.h"
 #include "wizardry/views/town/equip.h"
 #include "wizardry/views/town/spell_books.h"
+#include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/views/werdna_start.h"
@@ -146,13 +147,7 @@ void SheetView::castSpell(uint target) {
 	case CampSpells::kToCastle:
 		_state = kMenu;
 		if (wizardry5) {
-			// SHOPS 46: the afraid and asleep come round
-			for (uint i = 0; i < party.size(); ++i) {
-				if (party.member(i).status < kStatusParalysed)
-					party.member(i).status = kStatusOk;
-			}
-			Maze::returnToTown(party, Maze::kGoalNone);
-			g_events->replaceView("Town.Castle", true);
+			InMaze::BlockEndingView::backToTown();
 			break;
 		}
 		_G(mazeState).toTown = true;
@@ -385,8 +380,7 @@ void SheetView::malorDone() {
 			g_events->replaceView("Town.Castle", true);
 			break;
 		default:
-			Maze::returnToTown(party, Maze::kGoalNone);
-			g_events->replaceView("Town.Castle", true);
+			InMaze::BlockEndingView::backToTown();
 			break;
 		}
 		return;

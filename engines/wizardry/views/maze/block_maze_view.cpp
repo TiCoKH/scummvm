@@ -25,6 +25,7 @@
 #include "wizardry/game/equip.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/views/maze/block_battle_view.h"
+#include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_meeting_view.h"
 #include "wizardry/wizardry.h"
 
@@ -380,8 +381,7 @@ void BlockMazeView::takePassage(uint index) {
 }
 
 void BlockMazeView::backToTown() {
-	Maze::returnToTown(_G(party), Maze::kGoalNone);
-	g_events->replaceView("Town.Castle", true);
+	BlockEndingView::backToTown();
 }
 
 void BlockMazeView::commandDone() {

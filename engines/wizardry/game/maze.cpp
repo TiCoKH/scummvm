@@ -535,7 +535,13 @@ bool Maze::mayEnter(const Party &party, const MazeState &state) {
 }
 
 bool Maze::returnToTown(Party &party, Goal goal) {
-	const int winningItem = (goal == kGoalAmulet) ? 94 : (goal == kGoalStaff ? 124 : -1);
+	int winningItem = -1;
+	if (goal == kGoalAmulet)
+		winningItem = 94;
+	else if (goal == kGoalStaff)
+		winningItem = 124;
+	else if (goal == kGoalSorn)
+		winningItem = 131;
 	bool won = false;
 
 	for (uint i = 0; i < party.size(); ++i) {
@@ -549,6 +555,9 @@ bool Maze::returnToTown(Party &party, Goal goal) {
 		// The orb stays until it is given up
 		if (goal == kGoalOrb && c.carries(Specials::kOrbOfEarithin))
 			won = true;
+		// SHOPS 46: the afraid and asleep come round
+		if (goal == kGoalSorn && c.status < kStatusParalysed)
+			c.status = kStatusOk;
 		c.poison = 0;
 		c.lostPosition = 0;
 		c.lostLevel = 0;
@@ -570,6 +579,13 @@ bool Maze::returnToTown(Party &party, Goal goal) {
 			c.experience = MIN<int64>(c.experience + 50000, 999999999999LL);
 			c.gold = MIN<int64>(c.gold + 50000, 999999999999LL);
 			c.honors |= 1 << kHonorChevron;
+		}
+	} else if (won && goal == kGoalSorn) {
+		// SHOPS 47, the dead too
+		for (uint i = 0; i < party.size(); ++i) {
+			Character &c = party.member(i);
+			c.experience = MIN<int64>(c.experience + 100000, 999999999999LL);
+			c.honors |= 1 << kHonorGuardian;
 		}
 	}
 

@@ -64,7 +64,7 @@ private:
 	BlockSpells _spells;
 	BlockBattle *_battle = nullptr;
 	TileImage _picture;
-	int _pictureMonster = -1;   ///< whose picture is loaded
+	int _pictureMonster = -1;   ///< the picture loaded
 	State _state = kAnnounce;
 	uint _member = 0;
 	bool _ambush = false;
