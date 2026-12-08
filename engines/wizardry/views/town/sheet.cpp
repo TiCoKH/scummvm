@@ -607,8 +607,8 @@ void SheetView::choose(int result, uint16 ascii) {
 			return;
 		}
 
-		// Japanese Wizardry I has no I)DENTIFY in the tavern's menu
-		if (!fullMenu() && result >= kIdentify && hasJapaneseRules(g_engine->getProfile()))
+		// Without I)DENTIFY in the tavern's menu the later choices move up
+		if (!fullMenu() && result >= kIdentify && !_G(rules).tavernIdentifies)
 			++result;
 
 		if (g_engine->getGameType() == kWizardry4 && _mode == kFromCamp) {
@@ -698,9 +698,8 @@ void SheetView::choose(int result, uint16 ascii) {
 			return;
 		}
 
-		// Japanese Wizardry I: the first spell the name fits that works in
-		// camp; with none, "WHAT?"
-		if (hasJapaneseRules(g_engine->getProfile())) {
+		// The first spell the name fits that works in camp; with none, "WHAT?"
+		if (_G(rules).spellByFirstFit) {
 			const Common::Array<int> fits = Spells::findJapanese(_G(messages), _input);
 			for (uint i = 0; i < fits.size(); ++i) {
 				if (CampSpells::isCampSpell(fits[i])) {

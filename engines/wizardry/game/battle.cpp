@@ -187,13 +187,12 @@ void Battle::loadEnemyGroup(int monsterId, int group) {
 
 	// A monster may bring another kind along, and that one another;
 	// the deeper the level, the more groups there can be
-	// Japanese Wizardry I and Wizardry II let one group fewer come along
-	const int deepEnough = (_maze.japanese || _maze.scenario == 2) ? group : group - 1;
+	const int deepEnough = _maze.rules.fewerPartnerGroups ? group : group - 1;
 	if (group < 4 && deepEnough < _maze.level && g.enemy.partnerId > 0) {
 		bool comes = (int)_dice.roll(100) < g.enemy.partnerChance;
 		// Wizardry III: the guardians of a room always come with theirs,
 		// and the last monster with nobody
-		if (_maze.scenario == 3) {
+		if (_maze.rules.scenario == 3) {
 			comes = (comes || (group == 1 && _kind == kEncounterGuardians)) &&
 				monsterId != (int)_monsters.size() - 1;
 		}
@@ -203,7 +202,7 @@ void Battle::loadEnemyGroup(int monsterId, int group) {
 }
 
 bool Battle::isLastMonster(int group) const {
-	return _maze.scenario == 3 && group >= 1 && group < kGroupCount &&
+	return _maze.rules.scenario == 3 && group >= 1 && group < kGroupCount &&
 		_groups[group].monsterId == (int)_monsters.size() - 1;
 }
 
@@ -274,7 +273,7 @@ void Battle::begin(int monsterId, bool canRun, int kind) {
 		good |= _party.member(i).alignment == kAlignGood;
 		evil |= _party.member(i).alignment == kAlignEvil;
 	}
-	const bool never = (_maze.scenario == 2) ? Specials::isGuardian(_groups[1].monsterId) :
+	const bool never = (_maze.rules.scenario == 2) ? Specials::isGuardian(_groups[1].monsterId) :
 		_groups[1].monsterId == kNeverFriendly;
 	if ((first.elementResist & 1) || never || (!good && !evil))
 		return;
@@ -975,7 +974,7 @@ void Battle::chooseBoon(uint which, Common::Array<Common::String> &lines) {
 	_lines = &lines;
 
 	// Wizardry II: nothing against the guardian of a piece
-	if (_maze.scenario == 2 && Specials::isGuardian(_groups[1].monsterId)) {
+	if (_maze.rules.scenario == 2 && Specials::isGuardian(_groups[1].monsterId)) {
 		say(_messages.get(kMsgDivineSnicker));
 		return;
 	}
@@ -1184,7 +1183,7 @@ void Battle::cast(int gi, int index) {
 
 bool Battle::groupResists(int group, int index) {
 	// DOS Wizardry II and III: nothing more befalls the dead, without a word
-	if (_maze.spellsSkipDead && _groups[group].members[index].status >= kStatusDead)
+	if (_maze.rules.spellsSkipDead && _groups[group].members[index].status >= kStatusDead)
 		return true;
 	if (group < 1)
 		return false;
@@ -1271,7 +1270,7 @@ void Battle::heal(int member, int count, int sides) {
 	if (member < 0 || member >= (int)_party.size())
 		return;
 	// DOS Wizardry II and III heal nobody dead
-	if (_maze.spellsSkipDead && _groups[0].members[member].status >= kStatusDead)
+	if (_maze.rules.spellsSkipDead && _groups[0].members[member].status >= kStatusDead)
 		return;
 
 	const Dice3 dice = { (int16)count, (int16)sides, 0 };

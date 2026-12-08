@@ -33,7 +33,7 @@ uint TownView::DrawDice::roll(uint count) {
 
 void TownView::drawTiles(TextWindow &window) {
 	TownScreens screens(_G(tiles), _G(messages), _G(party), _G(items));
-	screens.setJapanese(hasJapaneseRules(g_engine->getProfile()), &_drawDice);
+	screens.setJapanese(_G(rules).japaneseScreens, &_drawDice);
 	screens.setLinesOf24(g_engine->getGameType() == kWizardry4 && Werdna::linesOf24());
 	screens.setWizardry5(g_engine->getGameType() == kWizardry5);
 	drawBackground(screens);

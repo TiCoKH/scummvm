@@ -54,7 +54,7 @@ static void heal(Character &c, int dice, int sides, Dice &source) {
 
 CampSpells::Result CampSpells::cast(Party &party, uint casterIndex, int spell, uint targetIndex,
 		MazeState &maze, Dice &dice, bool fromItem) {
-	if (spell == LOKTOFEIT && fromItem && maze.scenario == 3)
+	if (spell == LOKTOFEIT && fromItem && maze.rules.scenario == 3)
 		return kToCastle;
 	if (!isCampSpell(spell))
 		return kNotACampSpell;

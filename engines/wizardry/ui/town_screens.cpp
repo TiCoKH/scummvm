@@ -861,7 +861,7 @@ void TownScreens::drawMaze(const MazeLevel &level, const MazeState &state, bool 
 		TextWindow title = openWindow(0, 0, 40, 3);
 		title.PRINTSTR(_messages.get(kMsgMazeCommands));
 
-		if (state.scenario == 4)
+		if (state.rules.scenario == 4)
 			drawWerdnaSpells(state);
 	}
 

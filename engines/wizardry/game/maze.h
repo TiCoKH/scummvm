@@ -25,6 +25,7 @@
 #include "common/serializer.h"
 #include "wizardry/game/party.h"
 #include "wizardry/game/random.h"
+#include "wizardry/game/rules.h"
 #include "wizardry/resources/messages.h"
 #include "wizardry/resources/scenario_file.h"
 
@@ -215,31 +216,13 @@ struct MazeState {
 
 	bool toTown = false;   ///< MALOR in camp came out at the castle: back to town
 
-	/**
-	 * The rules of Japanese Wizardry I where they differ from the IBM-PC
-	 * re-release: fewer partner groups, harder mechanical traps
-	 */
-	bool japanese = false;
-
-	/** Added to the level for the dice of the crossbow bolt and the exploding box */
-	int16 trapDice = 0;
-
-	/** The game whose rules apply where they differ: 1, 2 or 3 */
-	int16 scenario = 1;
+	/** Those of the release, taken on entering the maze */
+	Rules rules;
 
 	/** Wizardry III numbers its levels from the bottom up */
 	bool isAbove(int first, int second) const {
-		return scenario == 3 ? first > second : first < second;
+		return rules.scenario == 3 ? first > second : first < second;
 	}
-
-	/** DOS Wizardry II and III: spells pass over the dead without a word */
-	bool spellsSkipDead = false;
-
-	/** PC-98 Wizardry II and III: the afraid and the asleep keep a party going */
-	bool asleepStillStand = false;
-
-	/** Door edge at depth 2 on the right: Wizardry I's stray 0x80, 0 in DOS II and III */
-	uint16 doorEdgeGlyph = 0x80;
 
 	/**
 	 * Wizardry II: a bit for each piece of the Knight of Diamonds some

@@ -47,6 +47,7 @@ Globals::~Globals() {
 
 void Globals::setup() {
 	const bool isApple = g_engine->getFamily() == kFamilyApple;
+	_rules = makeRules(g_engine->getProfile(), g_engine->getGameType());
 
 	// Setup file access. The Apple II release needs an archive that gives
 	// names to parts of its scenario file. All other releases are plain
