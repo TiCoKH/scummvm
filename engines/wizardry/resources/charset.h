@@ -22,15 +22,16 @@
 #ifndef WIZARDRY_RESOURCES_CHARSET_H
 #define WIZARDRY_RESOURCES_CHARSET_H
 
-#include "wizardry/profile.h"
-#include "wizardry/resources/tile_image.h"
+#include "common/array.h"
+#include "common/scummsys.h"
 
 namespace Wizardry {
 
 /**
- * The character set file of a graphics set: text glyphs, window borders,
- * the wall pieces of the maze view and, on the Japanese machines, kana.
- * Each glyph fills one screen tile.
+ * The glyphs of a graphics set: text, window borders, the wall pieces of
+ * the maze view and, on the Japanese machines, kana. Each glyph fills one
+ * screen tile. ReleaseReader::openCharSet() fills it from the release's
+ * files.
  */
 class CharSet {
 private:
@@ -39,7 +40,8 @@ private:
 	Common::Array<byte> _pixels;
 
 public:
-	bool open(const GfxSet &gfx);
+	/** Makes room for blank glyphs */
+	void create(uint8 tileW, uint8 tileH, uint count);
 
 	uint8 tileWidth() const { return _tileW; }
 	uint8 tileHeight() const { return _tileH; }
@@ -54,6 +56,9 @@ public:
 	 * 0-3 on CGA four colours and 0-1 elsewhere.
 	 */
 	const byte *glyph(uint index) const;
+
+	/** The pixels of a glyph to fill in; index below size() */
+	byte *glyphPixels(uint index) { return &_pixels[index * _tileW * _tileH]; }
 };
 
 } // End of namespace Wizardry

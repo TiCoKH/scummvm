@@ -30,6 +30,8 @@
 
 namespace Wizardry {
 
+class ReleaseReader;
+
 /**
  * Turns the tile screen into pixels. This is the only place that knows the
  * display of a release:
@@ -57,7 +59,7 @@ public:
 	/**
 	 * Loads the character set of the graphics set and takes its geometry
 	 */
-	bool open(const GfxSet &gfx);
+	bool open(const GfxSet &gfx, const ReleaseReader &reader);
 
 	/** Size of a tile in the output */
 	uint tileWidth() const { return _tileW; }

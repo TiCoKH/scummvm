@@ -9,7 +9,6 @@ MODULE_OBJS = \
 	metaengine.o \
 	profile.o \
 	data/globals.o \
-	data/scenario.o \
 	game/battle.o \
 	game/block_battle.o \
 	game/block_chest.o \
@@ -38,8 +37,6 @@ MODULE_OBJS = \
 	game/werdna.o \
 	game/werdna_battle.o \
 	game/werdna_save.o \
-	libs/memory.o \
-	libs/wizardry_archive.o \
 	resources/tile_image.o \
 	resources/charset.o \
 	resources/dump.o \
@@ -54,12 +51,8 @@ MODULE_OBJS = \
 	gfx/tile_renderer.o \
 	gfx/wide_font.o \
 	gfx/tile_screen.o \
-	gfx/palette.o \
-	gfx/surface.o \
 	gfx/text_window.o \
-	gfx/wizardry_font.o \
 	views/view.o \
-	views/castle.o \
 	views/tile_view.o \
 	views/gallery.o \
 	views/title.o \

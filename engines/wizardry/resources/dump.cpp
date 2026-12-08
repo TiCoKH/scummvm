@@ -39,7 +39,7 @@ static void dumpGfxSet(const Profile &profile, const GfxSet &gfx, DumpTarget &ta
 		set.c_str(), gfx.screenW, gfx.screenH, gfx.tileW, gfx.tileH));
 
 	CharSet charset;
-	if (charset.open(gfx)) {
+	if (g_engine->getReader()->openCharSet(gfx, charset)) {
 		Common::WriteStream *out = target.create(("charset_" + set + ".bin").c_str());
 		for (uint i = 0; i < charset.size(); ++i)
 			out->write(charset.glyph(i), gfx.tileW * gfx.tileH);

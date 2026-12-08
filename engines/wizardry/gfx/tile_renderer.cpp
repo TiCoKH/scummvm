@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/gfx/tile_renderer.h"
+#include "wizardry/resources/release_reader.h"
 
 namespace Wizardry {
 
@@ -50,8 +51,8 @@ static const byte PLANAR_PALETTE[8 * 3] = {
 	0x00, 0xff, 0x00,  0x00, 0xff, 0xff,  0xff, 0xff, 0x00,  0x00, 0x00, 0xff
 };
 
-bool TileRenderer::open(const GfxSet &gfx) {
-	if (!_charset.open(gfx))
+bool TileRenderer::open(const GfxSet &gfx, const ReleaseReader &reader) {
+	if (!reader.openCharSet(gfx, _charset))
 		return false;
 
 	_tileW = gfx.tileW;

@@ -23,9 +23,10 @@
 
 namespace Wizardry {
 
-Rules makeRules(const Profile *profile, GameType game) {
+Rules makeRules(const Profile &profile) {
 	Rules rules;
-	const bool pc98 = profile && profile->platform == Common::kPlatformPC98;
+	const GameType game = (GameType)profile.game;
+	const bool pc98 = profile.platform == Common::kPlatformPC98;
 
 	rules.scenario = game - kWizardry1 + 1;
 

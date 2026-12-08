@@ -70,13 +70,13 @@ uint16 Title::titleKey(uint id) const {
 
 bool Title::isOriginal() const {
 	const ReleaseReader *reader = g_engine->getReader();
-	return reader && ((reader->profile().game <= kWizardry3 && reader->hasOriginalTitle()) || isWerdnaTitle());
+	return (reader->profile().game <= kWizardry3 && reader->hasOriginalTitle()) || isWerdnaTitle();
 }
 
 bool Title::isWerdnaTitle() const {
 	// KANJIREA 14; the PC-98's 38 is the same
 	const ReleaseReader *reader = g_engine->getReader();
-	return reader && reader->profile().game == kWizardry4 && reader->hasOriginalTitle();
+	return reader->profile().game == kWizardry4 && reader->hasOriginalTitle();
 }
 
 bool Title::msgFocus(const FocusMessage &msg) {

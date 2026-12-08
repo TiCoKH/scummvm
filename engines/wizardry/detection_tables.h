@@ -57,46 +57,6 @@ const PlainGameDescriptor wizardryGames[] = {
 };
 
 const WizardryGameDescription gameDescriptions[] = {
-	// Apple II
-	{
-		{
-			"wizardry1",
-			"Uncompressed",
-			AD_ENTRY1s("scenario.data#050000", "2bcbf8ed9bfdbc78375b43df87e7b759", 59392),
-			Common::EN_ANY,
-			Common::kPlatformApple2,
-			ADGF_UNSTABLE,
-			GUIO1(GUIO_NONE)
-		},
-		kWizardry1, kFamilyApple, 0
-	},
-
-	{
-		{
-			"wizardry1",
-			"Uncompressed",
-			AD_ENTRY1s("scenario.data", "2bcbf8ed9bfdbc78375b43df87e7b759", 59392),
-			Common::EN_ANY,
-			Common::kPlatformApple2,
-			ADGF_UNSTABLE,
-			GUIO1(GUIO_NONE)
-		},
-		kWizardry1, kFamilyApple, 0
-	},
-
-	{
-		{
-			"wizardry1",
-			nullptr,
-			AD_ENTRY1s("Wizardry-Proving-Grounds-Original-Scenario.dsk", "1cde92e99c4543c8d06e22a2bd61a9ec", 143360),
-			Common::EN_ANY,
-			Common::kPlatformApple2,
-			ADGF_UNSTABLE,
-			GUIO1(GUIO_NONE)
-		},
-		kWizardry1, kFamilyApple, kFeatureDiskImage
-	},
-
 	// IBM-PC
 	{
 		{
@@ -109,7 +69,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			ADGF_UNSTABLE,
 			GUIO4(GUIO_RENDERCGA, GUIO_RENDERCGABW, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP)
 		},
-		kWizardry1, kFamilyIBM, 0
+		kWizardry1
 	},
 
 	{
@@ -123,7 +83,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			ADGF_UNSTABLE,
 			GUIO4(GUIO_RENDERCGA, GUIO_RENDERCGABW, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP)
 		},
-		kWizardry2, kFamilyIBM, 0
+		kWizardry2
 	},
 
 	{
@@ -137,7 +97,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			ADGF_UNSTABLE,
 			GUIO4(GUIO_RENDERCGA, GUIO_RENDERCGABW, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP)
 		},
-		kWizardry3, kFamilyIBM, 0
+		kWizardry3
 	},
 
 	{
@@ -152,7 +112,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			GUIO5(GUIO_RENDERCGA, GUIO_RENDERCGABW, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP,
 				GAMEOPTION_KEY_EXPERIENCE)
 		},
-		kWizardry4, kFamilyIBM, 0
+		kWizardry4
 	},
 
 	{
@@ -166,7 +126,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			ADGF_UNSTABLE,
 			GUIO2(GUIO_RENDERCGA, GAMEOPTION_CGA_PALETTE)
 		},
-		kWizardry5, kFamilyIBM, 0
+		kWizardry5
 	},
 
 	// NEC PC-98
@@ -182,7 +142,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			GUIO5(GUIO_RENDERPC98_8C, GAMEOPTION_HIRES, GAMEOPTION_TEXT_LANGUAGE, GAMEOPTION_AUTOMAP,
 				GAMEOPTION_DOS_TRAINING)
 		},
-		kWizardry1, kFamilyJapanese, 0
+		kWizardry1
 	},
 
 	{
@@ -196,7 +156,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			ADGF_UNSTABLE,
 			GUIO4(GUIO_RENDERPC98_8C, GAMEOPTION_HIRES, GAMEOPTION_TEXT_LANGUAGE, GAMEOPTION_AUTOMAP)
 		},
-		kWizardry2, kFamilyJapanese, 0
+		kWizardry2
 	},
 
 	{
@@ -210,7 +170,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			ADGF_UNSTABLE,
 			GUIO4(GUIO_RENDERPC98_8C, GAMEOPTION_HIRES, GAMEOPTION_TEXT_LANGUAGE, GAMEOPTION_AUTOMAP)
 		},
-		kWizardry3, kFamilyJapanese, 0
+		kWizardry3
 	},
 
 	{
@@ -224,7 +184,7 @@ const WizardryGameDescription gameDescriptions[] = {
 			ADGF_UNSTABLE,
 			GUIO3(GUIO_RENDERPC98_8C, GAMEOPTION_AUTOMAP, GAMEOPTION_KEY_EXPERIENCE)
 		},
-		kWizardry4, kFamilyJapanese, 0
+		kWizardry4
 	},
 
 	{
@@ -238,10 +198,10 @@ const WizardryGameDescription gameDescriptions[] = {
 			ADGF_UNSTABLE,
 			GUIO1(GUIO_RENDERPC98_8C)
 		},
-		kWizardry5, kFamilyJapanese, 0
+		kWizardry5
 	},
 
-	{ AD_TABLE_END_MARKER, 0, 0, 0 }
+	{ AD_TABLE_END_MARKER, 0 }
 };
 
 } // End of namespace Wizardry

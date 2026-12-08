@@ -26,7 +26,6 @@
 #include "common/stack.h"
 #include "graphics/screen.h"
 #include "wizardry/messages.h"
-#include "wizardry/gfx/surface.h"
 
 namespace Wizardry {
 
@@ -183,7 +182,7 @@ public:
 	/**
 	 * Returns a surface for drawing the element
 	 */
-	Surface getSurface() const;
+	Graphics::ManagedSurface getSurface() const;
 
 	/**
 	 * Clear the surface

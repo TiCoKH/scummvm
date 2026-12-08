@@ -47,7 +47,7 @@ void Events::runGame() {
 	if (saveSlot != -1)
 		g_engine->loadGameState(saveSlot);
 
-	addView(g_engine->getFamily() == kFamilyApple ? "Castle" : "Title");
+	addView("Title");
 
 	Common::Event e;
 	while (!_views.empty() && !shouldQuit()) {
@@ -317,12 +317,8 @@ void UIElement::addView() {
 	g_events->addView(this);
 }
 
-Surface UIElement::getSurface() const {
-	// Apple screen is 320x192, so we keep (200-8)/2=4 pixels at the top/bottom
-	Common::Rect r = _bounds;
-	r.translate(0, 4);
-
-	return Surface(*g_events->getScreen(), r);
+Graphics::ManagedSurface UIElement::getSurface() const {
+	return Graphics::ManagedSurface(*g_events->getScreen(), _bounds);
 }
 
 int UIElement::getRandomNumber(int minNumber, int maxNumber) {
