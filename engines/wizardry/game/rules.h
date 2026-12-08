@@ -75,11 +75,8 @@ struct Rules {
 	bool sellEquippedAsks = true;
 };
 
-/**
- * The rules of a release
- * @param profile  nullptr for the Apple II release
- */
-Rules makeRules(const Profile *profile, GameType game);
+/** The rules of a release */
+Rules makeRules(const Profile &profile);
 
 } // End of namespace Wizardry
 

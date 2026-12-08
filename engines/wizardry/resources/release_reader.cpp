@@ -20,10 +20,29 @@
  */
 #include "common/textconsole.h"
 #include "wizardry/resources/release_reader.h"
+#include "wizardry/resources/charset.h"
+#include "wizardry/resources/files.h"
 #include "wizardry/resources/messages.h"
 #include "wizardry/resources/scenario_file.h"
+#include "wizardry/resources/tile_image.h"
 
 namespace Wizardry {
+
+bool ReleaseReader::openCharSet(const GfxSet &gfx, CharSet &charset) const {
+	Common::Array<byte> data;
+	charset.create(gfx.tileW, gfx.tileH, 0);
+	if (!gfx.charset || !readFile(gfx.charset, data))
+		return false;
+
+	// Glyphs have one plane on every machine
+	const uint glyphBytes = tileDataSize(gfx.tileH, 1);
+	const uint count = data.size() / glyphBytes;
+	charset.create(gfx.tileW, gfx.tileH, count);
+	for (uint i = 0; i < count; ++i)
+		decodeTile(&data[i * glyphBytes], glyphBytes, charset.glyphPixels(i), gfx.tileW, gfx.tileW, gfx.tileH, 1);
+
+	return count != 0;
+}
 
 void ReleaseReader::openText(MessageFile &messages, TextSetup &setup) {
 	if (!messages.open(_profile.asciiText, _profile.huffman))
@@ -40,15 +59,12 @@ bool ReleaseReader::openScenario(ScenarioFile &scenario) const {
 	return scenario.open(_profile.scenario, packed, wizardry5);
 }
 
-ReleaseReader *createReleaseReader(const Profile *profile) {
-	if (!profile)
-		return nullptr;
-
-	switch (profile->platform) {
+ReleaseReader *createReleaseReader(const Profile &profile) {
+	switch (profile.platform) {
 	case Common::kPlatformPC98:
-		return new Pc98Reader(*profile);
+		return new Pc98Reader(profile);
 	default:
-		return new IbmReader(*profile);
+		return new IbmReader(profile);
 	}
 }
 

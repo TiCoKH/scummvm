@@ -22,7 +22,6 @@
 #ifndef WIZARDRY_VIEWS_H
 #define WIZARDRY_VIEWS_H
 
-#include "wizardry/views/castle.h"
 #include "wizardry/views/gallery.h"
 #include "wizardry/views/maze/battle_view.h"
 #include "wizardry/views/maze/block_battle_view.h"
@@ -52,7 +51,6 @@
 namespace Wizardry {
 
 struct Views {
-	Castle _castle;
 	Title _title;
 	WerdnaStart _werdnaStart;
 	Gallery _gallery;

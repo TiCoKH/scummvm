@@ -23,7 +23,6 @@
 #define WIZARDRY_DATA_GLOBALS_H
 
 #include "common/file.h"
-#include "wizardry/data/scenario.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/items.h"
 #include "wizardry/game/maze.h"
@@ -36,17 +35,12 @@
 #include "wizardry/resources/scenario_file.h"
 #include "wizardry/gfx/tile_renderer.h"
 #include "wizardry/gfx/tile_screen.h"
-#include "wizardry/gfx/wizardry_font.h"
 #include "wizardry/resources/messages.h"
 #include "wizardry/resources/picture_file.h"
 
 namespace Wizardry {
 
 struct Globals {
-	WizardryFont *_normalFont = nullptr;
-	WizardryFont *_gfxFont = nullptr;
-
-	// The following members are used for releases that draw through the tile screen (all but the Apple II one):
 	TileScreen _tiles;
 	TileRenderer _renderer;
 	PictureFile _pictures;
@@ -69,19 +63,6 @@ struct Globals {
 	Werdna::Fates _adventurerFates;           ///< Wizardry IV: adventurers slain on the level
 	ExploredMap _explored;                    ///< squares stood on, for the automap
 	int _messageDelay = 20;   ///< how long a line of a fight stays, in the original's units of 20
-
-	TSCNTOC _SCNTOC;
-	int _LLBASE04 = -1;
-	int _SCNTOCBL = 0;
-	int _TIMEDLAY = 2000;
-	bool _CACHEWRI = false;
-	int _CACHEBL = 0;
-	int _MAZEX = 0;
-	int _MAZEY = 0;
-	int _MAZELEV = 0;
-	int _PARTYCNT = 0;
-	int _DIRECTIO = 0;
-	int _ACMOD2 = 0;
 
 	Globals();
 	~Globals();

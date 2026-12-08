@@ -88,16 +88,8 @@ GameType WizardryEngine::getGameType() const {
 	return (GameType)_gameDescription->game;
 }
 
-DataFamily WizardryEngine::getFamily() const {
-	return (DataFamily)_gameDescription->family;
-}
-
 Common::Platform WizardryEngine::getPlatform() const {
 	return _gameDescription->desc.platform;
-}
-
-bool WizardryEngine::isDiskImage() const {
-	return (_gameDescription->features & kFeatureDiskImage) != 0;
 }
 
 const GfxSet &WizardryEngine::getGfxSet() const {
@@ -117,27 +109,21 @@ Common::String WizardryEngine::getGameId() const {
 }
 
 Common::Error WizardryEngine::run() {
-	if (getFamily() != kFamilyApple) {
-		_profile = findProfile(getGameType(), getPlatform());
-		if (!_profile)
-			error("No profile for %s on %s", getGameId().c_str(),
-				Common::getPlatformDescription(getPlatform()));
-	}
-	_reader = createReleaseReader(_profile);
+	_profile = findProfile(getGameType(), getPlatform());
+	if (!_profile)
+		error("No profile for %s on %s", getGameId().c_str(),
+			Common::getPlatformDescription(getPlatform()));
+	_reader = createReleaseReader(*_profile);
 
-	if (_profile) {
-		// 320x200 for the four-colour CGA set. Everything else is 640
-		// wide and is shown at 640x400; see TileRenderer.
-		const GfxSet &gfx = getGfxSet();
-		initGraphics(gfx.screenW, gfx.screenW == 320 ? 200 : 400);
-	} else {
-		initGraphics(320, 200);
-	}
+	// 320x200 for the four-colour CGA set. Everything else is 640 wide and
+	// is shown at 640x400; see TileRenderer.
+	const GfxSet &gfx = getGfxSet();
+	initGraphics(gfx.screenW, gfx.screenW == 320 ? 200 : 400);
 
 	// Set the engine's debugger console
 	setDebugger(new Console());
 
-	if (_reader && _reader->hasSpeaker()) {
+	if (_reader->hasSpeaker()) {
 		_speaker = new Audio::PCSpeaker();
 		_speaker->init();
 	}

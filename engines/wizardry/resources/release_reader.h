@@ -26,6 +26,7 @@
 
 namespace Wizardry {
 
+class CharSet;
 class MessageFile;
 class ScenarioFile;
 class TileRenderer;
@@ -48,8 +49,7 @@ struct TextSetup {
 /**
  * Reads the files of one kind of release, and knows what its machine
  * does with them. There is a class for each kind; the rest of the engine
- * asks this one rather than which platform it runs on. The Apple II
- * release has none yet.
+ * asks this one rather than which platform it runs on.
  */
 class ReleaseReader {
 protected:
@@ -60,6 +60,9 @@ public:
 	virtual ~ReleaseReader() {}
 
 	const Profile &profile() const { return _profile; }
+
+	/** @returns false if the set's glyphs cannot be read */
+	virtual bool openCharSet(const GfxSet &gfx, CharSet &charset) const;
 
 	/** Whether the game options choose the "400" set over the "200" one */
 	virtual bool prefersHighSet() const = 0;
@@ -110,8 +113,7 @@ public:
 	bool openTitle(const GfxSet &gfx, TileImage &image) const override;
 };
 
-/** @returns nullptr without a profile: the Apple II release */
-ReleaseReader *createReleaseReader(const Profile *profile);
+ReleaseReader *createReleaseReader(const Profile &profile);
 
 } // End of namespace Wizardry
 

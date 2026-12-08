@@ -93,23 +93,16 @@ public:
 	void speakerCue(int cue);
 
 	GameType getGameType() const;
-	DataFamily getFamily() const;
 	Common::Platform getPlatform() const;
 
 	/**
-	 * Apple II only: true if the data is inside a disk image
-	 */
-	bool isDiskImage() const;
-
-	/**
-	 * File names and formats of this release. It is nullptr for the
-	 * Apple II release, which does not use the table.
+	 * File names and formats of this release
 	 */
 	const Profile *getProfile() const {
 		return _profile;
 	}
 
-	/** Reads the files of this release; nullptr where getProfile() is */
+	/** Reads the files of this release */
 	ReleaseReader *getReader() const {
 		return _reader;
 	}
@@ -125,8 +118,7 @@ public:
 	 * to III, and V (its castle and tavern), on the IBM-PC and the PC-98
 	 */
 	bool hasTown() const {
-		return ((getGameType() >= kWizardry1 && getGameType() <= kWizardry3) || getGameType() == kWizardry5) &&
-			_reader != nullptr;
+		return (getGameType() >= kWizardry1 && getGameType() <= kWizardry3) || getGameType() == kWizardry5;
 	}
 
 	/**
@@ -134,7 +126,7 @@ public:
 	 * maze with Werdna and has no town
 	 */
 	bool hasWerdna() const {
-		return getGameType() == kWizardry4 && _reader != nullptr;
+		return getGameType() == kWizardry4;
 	}
 
 	/** Wizardry IV: the experience keys took since the game started */
@@ -173,7 +165,7 @@ public:
 	 * those of hasTown(), and Wizardry IV
 	 */
 	bool hasScenarioData() const {
-		return getGameType() >= kWizardry1 && getGameType() <= kWizardry4 && _reader != nullptr;
+		return getGameType() >= kWizardry1 && getGameType() <= kWizardry4;
 	}
 
 	/**

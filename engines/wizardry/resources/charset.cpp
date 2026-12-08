@@ -20,32 +20,15 @@
  */
 
 #include "wizardry/resources/charset.h"
-#include "wizardry/resources/files.h"
 
 namespace Wizardry {
 
-bool CharSet::open(const GfxSet &gfx) {
-	Common::Array<byte> data;
-	_count = 0;
+void CharSet::create(uint8 tileW, uint8 tileH, uint count) {
+	_tileW = tileW;
+	_tileH = tileH;
+	_count = count;
 	_pixels.clear();
-
-	if (!gfx.charset || !readFile(gfx.charset, data))
-		return false;
-
-	_tileW = gfx.tileW;
-	_tileH = gfx.tileH;
-
-	// Glyphs have one plane on every machine
-	const uint glyphBytes = tileDataSize(_tileH, 1);
-	const uint glyphPixels = _tileW * _tileH;
-	_count = data.size() / glyphBytes;
-	_pixels.resize(_count * glyphPixels);
-
-	for (uint i = 0; i < _count; ++i)
-		decodeTile(&data[i * glyphBytes], glyphBytes, &_pixels[i * glyphPixels],
-			_tileW, _tileW, _tileH, 1);
-
-	return _count != 0;
+	_pixels.resize(count * tileW * tileH, 0);
 }
 
 const byte *CharSet::glyph(uint index) const {

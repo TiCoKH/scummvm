@@ -45,10 +45,6 @@ bool Console::Cmd_test(int argc, const char **argv) {
 
 bool Console::Cmd_profile(int argc, const char **argv) {
 	const Profile *p = g_engine->getProfile();
-	if (!p) {
-		debugPrintf("This release has no profile\n");
-		return true;
-	}
 
 	const GfxSet &gfx = g_engine->getGfxSet();
 	const char *const files[] = {
@@ -142,10 +138,6 @@ bool Console::Cmd_roster(int argc, const char **argv) {
 
 bool Console::Cmd_dump(int argc, const char **argv) {
 	const Profile *p = g_engine->getProfile();
-	if (!p) {
-		debugPrintf("This release has no profile\n");
-		return true;
-	}
 
 	DumpFolder folder;
 	dumpResources(*p, folder);
