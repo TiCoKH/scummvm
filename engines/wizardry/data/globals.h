@@ -53,7 +53,6 @@ struct Globals {
 	MessageFile _messages;
 	Common::String _titleLines[5];             ///< the title's lines from the ASCII text
 	bool _kanaText = false;   ///< kana or kanji: the title shows its kana lines
-	WideFont *_wideFont = nullptr;
 	ScenarioFile _scenario;
 	Rules _rules;                             ///< how the release's program differs from the others
 	Party _party;

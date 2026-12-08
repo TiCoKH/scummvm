@@ -24,7 +24,6 @@
 #include "wizardry/resources/messages.h"
 #include "wizardry/resources/picture_file.h"
 #include "wizardry/resources/scenario_file.h"
-#include "wizardry/resources/title_image.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -70,7 +69,7 @@ static void dumpGfxSet(const Profile &profile, const GfxSet &gfx, DumpTarget &ta
 	TileImage title;
 	if (!gfx.title) {
 		summary.writeString("  no title file\n");
-	} else if (loadTitleImage(profile, gfx, title)) {
+	} else if (g_engine->getReader()->openTitle(gfx, title)) {
 		Common::WriteStream *out = target.create(("title_" + set + ".bin").c_str());
 		out->write(&title.pixels[0], title.pixels.size());
 		delete out;

@@ -24,24 +24,17 @@
 
 namespace Wizardry {
 
-bool loadTitleImage(const Profile &profile, const GfxSet &gfx, TileImage &image) {
+bool loadTitleImage(const GfxSet &gfx, const TitleFormat &format, TileImage &image) {
 	const uint STRIDE = 80;
 	Common::Array<byte> data;
 
 	if (!gfx.title || !readFile(gfx.title, data))
 		return false;
 
-	// IBM-PC: 70 of the 80 bytes of a row are shown, starting at byte 4 of
-	// the file, for 56 rows. What follows in the file is left-over disk data.
-	const bool isIBM = profile.platform == Common::kPlatformDOS;
-	const uint start = isIBM ? 4 : 0;
-	const uint rowBytes = isIBM ? 70 : STRIDE;
+	const uint start = format.start;
+	const uint rowBytes = MIN<uint>(format.rowBytes, STRIDE);
 	const uint bitsPerPixel = (gfx.layout == kPixelsCGA2bpp) ? 2 : 1;
-
-	// The PC-98 driver copies the rows into the red plane alone (segment
-	// B000h, driver offset 0x1930), so a set bit is colour 2: red. II and
-	// III have the same driver code, moved.
-	const byte ink = (profile.platform == Common::kPlatformPC98) ? 2 : 1;
+	const byte ink = format.ink;
 
 	// The 640x400 title of the PC-98 has 112 rows; all others have 56
 	uint height = (data.size() > 5120) ? 112 : 56;
