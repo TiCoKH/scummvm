@@ -107,15 +107,7 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 
 	state = start ? *start : MazeState();
 	state.lastLevel = _G(scenario).type(kRecordMaze).count;
-	state.japanese = hasJapaneseRules(g_engine->getProfile());
-	// Japanese Wizardry I and Wizardry II roll seven dice more than the level
-	state.trapDice = (state.japanese || g_engine->getGameType() == kWizardry2) ? 7 : 0;
-	state.scenario = g_engine->getGameType() - kWizardry1 + 1;
-	// PC-98 Wizardry II and III keep some of Wizardry I's ways
-	const bool pc98 = g_engine->getPlatform() == Common::kPlatformPC98;
-	state.spellsSkipDead = state.scenario >= 2 && !pc98;
-	state.asleepStillStand = state.scenario >= 2 && pc98;
-	state.doorEdgeGlyph = state.spellsSkipDead ? 0 : 0x80;
+	state.rules = _G(rules);
 	state.knightPieces = (g_engine->getGameType() == kWizardry2) ? Specials::knightPiecesOwned(party) : -1;
 	MazeView *view = static_cast<MazeView *>(g_events->findView(viewName()));
 	view->_loadedLevel = -1;
@@ -487,7 +479,7 @@ void MazeView::timeout() {
 
 		// Wizardry III: L'Kbreth, the last monster, lets a party with
 		// the neutral crystal or the orb pass
-		if (_G(mazeState).scenario == 3 && monster == (int)_G(monsters).size() - 1 &&
+		if (_G(mazeState).rules.scenario == 3 && monster == (int)_G(monsters).size() - 1 &&
 				(Specials::anyoneCarries(_G(party), Specials::kNeutralCrystal) ||
 				 Specials::anyoneCarries(_G(party), Specials::kOrbOfEarithin))) {
 			_eventLines.clear();
@@ -674,7 +666,7 @@ void MazeView::startEvent(uint index) {
 }
 
 void MazeView::eventGive(int item) {
-	if (_G(mazeState).scenario == 3 && Specials::isOneOfAKind(item) &&
+	if (_G(mazeState).rules.scenario == 3 && Specials::isOneOfAKind(item) &&
 			Specials::rosterCarries(_G(party), item)) {
 		_state = kWalking;
 		redraw();
@@ -920,7 +912,7 @@ void MazeView::enterSquare() {
 	case kSquareRock:
 		// Wizardry III: on level 1 the rock is the lake. The ship in a
 		// bottle carries the party; without it, all drown.
-		if (state.scenario == 3 && state.level == 1) {
+		if (state.rules.scenario == 3 && state.level == 1) {
 			if (Specials::anyoneCarries(party, Specials::kShipInBottle))
 				break;
 			for (uint i = 0; i < party.size(); ++i)

@@ -495,7 +495,7 @@ void BattleView::choose(int result, uint16 ascii) {
 			// when several known spells begin alike, a list to pick from
 			const Common::String typed = _typed;
 			_typed.clear();
-			if (hasJapaneseRules(g_engine->getProfile())) {
+			if (_G(rules).spellByFirstFit) {
 				// The first spell the name fits; with none, the choices again
 				const Common::Array<int> fits = Spells::findJapanese(messages, typed);
 				if (fits.empty()) {
@@ -571,9 +571,8 @@ void BattleView::choose(int result, uint16 ascii) {
 		const ItemSlot &slot = c.items[number - 1];
 		if (slot.id < 0 || slot.id >= (int)_G(items).size())
 			return;
-		// Japanese Wizardry I takes any item with a spell, equipped or not
 		const Item &item = _G(items)[slot.id];
-		if (_G(mazeState).japanese ? item.spellPower == 0 : !item.usableInFight(slot))
+		if (_G(rules).anyItemWithSpellInFight ? item.spellPower == 0 : !item.usableInFight(slot))
 			return;
 
 		_itemSlot = number - 1;

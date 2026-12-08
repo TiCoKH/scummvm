@@ -242,7 +242,7 @@ void Title::drawTiles(TextWindow &window) {
 		screens.drawWerdnaTitle(_pictures, _state == kSliding ? _slide : 0);
 		return;
 	}
-	screens.setJapanese(hasJapaneseRules(g_engine->getProfile()));
+	screens.setJapanese(_G(rules).japaneseScreens);
 	screens.drawTitle(_logo.empty() ? nullptr : &_logo, _pictures, _state == kSliding ? _slide : 0);
 }
 

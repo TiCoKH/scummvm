@@ -30,6 +30,7 @@
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/treasure.h"
 #include "wizardry/game/party.h"
+#include "wizardry/game/rules.h"
 #include "wizardry/game/werdna.h"
 #include "wizardry/game/werdna_save.h"
 #include "wizardry/resources/scenario_file.h"
@@ -54,6 +55,7 @@ struct Globals {
 	bool _kanaText = false;   ///< kana or kanji: the title shows its kana lines
 	WideFont *_wideFont = nullptr;
 	ScenarioFile _scenario;
+	Rules _rules;                             ///< how the release's program differs from the others
 	Party _party;
 	ItemList _items;
 	MonsterList _monsters;

@@ -27,6 +27,7 @@ MODULE_OBJS = \
 	game/maze.o \
 	game/monsters.o \
 	game/party.o \
+	game/rules.o \
 	game/shop.o \
 	game/specials.o \
 	game/spells.o \

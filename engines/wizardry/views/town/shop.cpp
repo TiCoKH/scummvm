@@ -281,8 +281,7 @@ void ShopView::choose(int result, uint16 ascii) {
 			say(kMsgCannotAffordFee, kPack);
 			return;
 		case Shop::kEquipped:
-			// Japanese Wizardry I sells it without asking
-			if (hasJapaneseRules(g_engine->getProfile())) {
+			if (!_G(rules).sellEquippedAsks) {
 				doService();
 				return;
 			}

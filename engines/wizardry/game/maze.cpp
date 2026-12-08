@@ -398,7 +398,7 @@ void Maze::wipedOut(Party &party, const MazeState &state, Dice &dice) {
 		// Each item not cursed is lost unless luck holds; in Wizardry III
 		// the special objects always
 		for (int item = c.itemCount - 1; item >= 0; --item) {
-			const bool special = state.scenario == 3 && c.items[item].id <= Specials::kShipInBottle;
+			const bool special = state.rules.scenario == 3 && c.items[item].id <= Specials::kShipInBottle;
 			if (!c.items[item].cursed && ((int)dice.roll(21) > c.attributes[kLuck] || special))
 				c.removeItem(item);
 		}
@@ -427,10 +427,10 @@ Maze::MalorResult Maze::malor(const MessageFile &messages, Party &party, MazeSta
 	};
 
 	// Wizardry III climbs: up is a higher level number
-	const int level = (state.scenario == 3) ? state.level + up : state.level - up;
+	const int level = (state.rules.scenario == 3) ? state.level + up : state.level - up;
 
 	// Never to the level of the last fight; in Wizardry II nor to level 2
-	if (level == state.lastLevel || (state.scenario == 2 && level == 2)) {
+	if (level == state.lastLevel || (state.rules.scenario == 2 && level == 2)) {
 		lines.push_back(messages.get(kMsgBounced));
 		return kMalorBounced;
 	}
@@ -438,7 +438,7 @@ Maze::MalorResult Maze::malor(const MessageFile &messages, Party &party, MazeSta
 	const int x = state.x + east, y = state.y + north;
 	// Wizardry III: more than four levels over the top is the volcano,
 	// and below the ground is rock
-	const bool climbs = state.scenario == 3;
+	const bool climbs = state.rules.scenario == 3;
 	const bool volcano = climbs && level > state.lastLevel + 4;
 
 	// Outside the maze. The original lets a place west of the edge
@@ -506,7 +506,7 @@ void Maze::awardStar(Character &c) {
 }
 
 bool Maze::mayEnter(const Party &party, const MazeState &state) {
-	if (state.scenario != 3)
+	if (state.rules.scenario != 3)
 		return true;
 
 	// The last one who is not neutral decides
@@ -755,7 +755,7 @@ Common::Array<Common::String> Maze::position(const MessageFile &messages, const 
 }
 
 bool Maze::anyoneAlive(const Party &party, const MazeState &state) {
-	const int highest = state.asleepStillStand ? kStatusAsleep : kStatusOk;
+	const int highest = state.rules.asleepStillStand ? kStatusAsleep : kStatusOk;
 	for (uint i = 0; i < party.size(); ++i) {
 		if (party.member(i).status <= highest)
 			return true;

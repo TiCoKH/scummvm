@@ -160,7 +160,7 @@ void Chest::spring(Party &party, uint member, MazeState &maze, const MessageFile
 		break;
 
 	case kMechanical: {
-		const int count = maze.level + maze.trapDice;
+		const int count = maze.level + maze.rules.trapDice;
 		if (_variant == kCrossbowBolt) {
 			int amount = 0;
 			for (int d = 0; d < count; ++d)

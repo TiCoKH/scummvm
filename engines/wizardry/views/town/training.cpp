@@ -128,7 +128,7 @@ bool TrainingView::msgFocus(const FocusMessage &msg) {
 }
 
 bool TrainingView::isJapanese() const {
-	return hasJapaneseRules(g_engine->getProfile());
+	return _G(rules).japaneseScreens;
 }
 
 bool TrainingView::nameFirst() const {
