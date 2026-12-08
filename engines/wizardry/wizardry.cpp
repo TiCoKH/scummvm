@@ -29,7 +29,6 @@
 #include "common/config-manager.h"
 #include "common/debug-channels.h"
 #include "common/events.h"
-#include "common/rendermode.h"
 #include "common/system.h"
 #include "engines/util.h"
 #include "graphics/paletteman.h"
@@ -45,6 +44,7 @@ WizardryEngine::WizardryEngine(OSystem *syst, const WizardryGameDescription *gam
 
 WizardryEngine::~WizardryEngine() {
 	delete _speaker;
+	delete _reader;
 }
 
 void WizardryEngine::speakerCue(int cue) {
@@ -101,16 +101,8 @@ bool WizardryEngine::isDiskImage() const {
 }
 
 const GfxSet &WizardryEngine::getGfxSet() const {
-	assert(_profile);
-	bool high;
-
-	if (getPlatform() == Common::kPlatformDOS) {
-		// The original picks the two-colour set when Alt is held at start-up
-		high = ConfMan.hasKey("render_mode") &&
-			Common::parseRenderMode(ConfMan.get("render_mode")) == Common::kRenderCGA_BW;
-	} else {
-		high = !ConfMan.hasKey("hires") || ConfMan.getBool("hires");
-	}
+	assert(_profile && _reader);
+	bool high = _reader->prefersHighSet();
 
 	if (high && !_profile->high.isPresent())
 		high = false;
@@ -131,6 +123,7 @@ Common::Error WizardryEngine::run() {
 			error("No profile for %s on %s", getGameId().c_str(),
 				Common::getPlatformDescription(getPlatform()));
 	}
+	_reader = createReleaseReader(_profile);
 
 	if (_profile) {
 		// 320x200 for the four-colour CGA set. Everything else is 640
@@ -144,8 +137,7 @@ Common::Error WizardryEngine::run() {
 	// Set the engine's debugger console
 	setDebugger(new Console());
 
-	// The speaker of the DOS and PC-98 versions
-	if (getPlatform() == Common::kPlatformDOS || getPlatform() == Common::kPlatformPC98) {
+	if (_reader && _reader->hasSpeaker()) {
 		_speaker = new Audio::PCSpeaker();
 		_speaker->init();
 	}

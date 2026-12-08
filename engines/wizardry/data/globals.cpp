@@ -22,7 +22,6 @@
 #include "wizardry/data/globals.h"
 #include "wizardry/libs/file.h"
 #include "wizardry/libs/memory.h"
-#include "common/config-manager.h"
 #include "common/file.h"
 #include "common/system.h"
 #include "graphics/paletteman.h"
@@ -42,7 +41,6 @@ Globals::~Globals() {
 	g_globals = nullptr;
 	delete _normalFont;
 	delete _gfxFont;
-	delete _wideFont;
 }
 
 void Globals::setup() {
@@ -67,7 +65,8 @@ void Globals::setup() {
 		File f2("gfx_font");
 		_gfxFont = new WizardryFontV1(f2);
 	} else {
-		const Profile &profile = *g_engine->getProfile();
+		ReleaseReader &reader = *g_engine->getReader();
+		const Profile &profile = reader.profile();
 		const GfxSet &gfx = g_engine->getGfxSet();
 
 		if (!_renderer.open(gfx))
@@ -81,8 +80,7 @@ void Globals::setup() {
 
 		// The releases that can be played cannot do without their scenario
 		const bool wizardry5 = g_engine->getGameType() == kWizardry5;
-		const char *packed = (g_engine->getGameType() == kWizardry4 || wizardry5) ? profile.huffman : nullptr;
-		const bool hasScenario = _scenario.open(profile.scenario, packed, wizardry5);
+		const bool hasScenario = reader.openScenario(_scenario);
 		if (g_engine->hasTown() && !hasScenario)
 			error("Could not read %s: it is missing, or not a scenario file of the kind expected", profile.scenario);
 		const bool keptExperience = g_engine->getGameType() == kWizardry2 || g_engine->getGameType() == kWizardry3;
@@ -125,50 +123,18 @@ void Globals::setup() {
 }
 
 void Globals::loadMessages() {
-	const Profile &profile = *g_engine->getProfile();
+	TextSetup text;
+	g_engine->getReader()->openText(_messages, text);
 
-	// The kana text where the release has it and the game option asks for
-	// it. Its two-byte characters are drawn from the character set, as the
-	// PC-98 driver does; the English text of the PC-98 has some too.
-	const int language = ConfMan.hasKey("text_language") ? ConfMan.getInt("text_language") : kTextEnglish;
-	bool kanji = profile.kanjiText && language == kTextKanji;
-	const bool kana = profile.kanaText && (language == kTextKana || language == kTextKanji);
-
-	// Kanji needs a font of them; without one the kana text is shown
-	_renderer.setWideFont(nullptr);
-	if (kanji && !_wideFont) {
-#ifdef USE_SJIS
-		_wideFont = createPC98WideFont();
-#endif
-		if (!_wideFont) {
-			warning("No kanji font (FONT.ROM, FONT.BMP or SJIS.FNT): showing the kana text");
-			kanji = false;
-		}
-	}
-	if (kanji)
-		_renderer.setWideFont(_wideFont);
-
-	const char *name = kanji ? profile.kanjiText : (kana ? profile.kanaText : profile.asciiText);
-	if (!_messages.open(name, profile.huffman))
-		error("Could not load the messages from %s", name);
-	_kanaText = kanji || kana;
-
-	// The title is shown before the original asks for a language, so its
-	// lines always come from the ASCII text
-	MessageFile ascii;
-	const MessageFile *source = &_messages;
-	if ((kana || kanji) && ascii.open(profile.asciiText, profile.huffman))
-		source = &ascii;
-	for (int i = 0; i < 5; ++i)
-		_titleLines[i] = source->get(2018 + i);   // TownScreens::kTitleFirst
-
-	// The PC-98 driver of every game reads two-byte characters
-	_tiles.setTwoByteText(profile.platform == Common::kPlatformPC98);
+	_renderer.setWideFont(text.wideFont);
+	_kanaText = text.kana;
+	for (int i = 0; i < TextSetup::kTitleLines; ++i)
+		_titleLines[i] = text.titleLines[i];
+	_tiles.setTwoByteText(text.twoByte);
 }
 
 void Globals::applyPalette() {
-	if (g_engine->getPlatform() == Common::kPlatformDOS)
-		_renderer.setCgaPalette(ConfMan.getInt("cga_palette"));
+	g_engine->getReader()->setColours(_renderer);
 
 	g_system->getPaletteManager()->setPalette(_renderer.palette(), 0, _renderer.paletteSize());
 }

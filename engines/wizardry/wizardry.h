@@ -39,6 +39,7 @@
 #include "wizardry/events.h"
 #include "wizardry/profile.h"
 #include "wizardry/data/globals.h"
+#include "wizardry/resources/release_reader.h"
 
 namespace Wizardry {
 
@@ -50,6 +51,7 @@ private:
 	Common::RandomSource _randomSource;
 	Globals _globals;
 	const Profile *_profile = nullptr;
+	ReleaseReader *_reader = nullptr;
 	Audio::PCSpeaker *_speaker = nullptr;
 	int64 _keyExperience = 0;   ///< Wizardry IV: the experience keys took
 
@@ -107,6 +109,11 @@ public:
 		return _profile;
 	}
 
+	/** Reads the files of this release; nullptr where getProfile() is */
+	ReleaseReader *getReader() const {
+		return _reader;
+	}
+
 	/**
 	 * The graphics files to use: the "200" or the "400" set, as chosen
 	 * in the game options and as far as the release has them
@@ -119,7 +126,7 @@ public:
 	 */
 	bool hasTown() const {
 		return ((getGameType() >= kWizardry1 && getGameType() <= kWizardry3) || getGameType() == kWizardry5) &&
-			(getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98);
+			_reader != nullptr;
 	}
 
 	/**
@@ -127,8 +134,7 @@ public:
 	 * maze with Werdna and has no town
 	 */
 	bool hasWerdna() const {
-		return getGameType() == kWizardry4 &&
-			(getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98);
+		return getGameType() == kWizardry4 && _reader != nullptr;
 	}
 
 	/** Wizardry IV: the experience keys took since the game started */
@@ -167,8 +173,7 @@ public:
 	 * those of hasTown(), and Wizardry IV
 	 */
 	bool hasScenarioData() const {
-		return getGameType() >= kWizardry1 && getGameType() <= kWizardry4 &&
-			(getFamily() == kFamilyIBM || getPlatform() == Common::kPlatformPC98);
+		return getGameType() >= kWizardry1 && getGameType() <= kWizardry4 && _reader != nullptr;
 	}
 
 	/**

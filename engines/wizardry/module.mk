@@ -46,6 +46,9 @@ MODULE_OBJS = \
 	resources/files.o \
 	resources/messages.o \
 	resources/picture_file.o \
+	resources/release_reader.o \
+	resources/release_reader_ibm.o \
+	resources/release_reader_pc98.o \
 	resources/scenario_file.o \
 	resources/title_image.o \
 	gfx/tile_renderer.o \

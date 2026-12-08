@@ -21,7 +21,6 @@
 
 #include "wizardry/views/title.h"
 #include "wizardry/game/werdna.h"
-#include "wizardry/resources/title_image.h"
 #include "wizardry/ui/town_screens.h"
 #include "wizardry/wizardry.h"
 
@@ -63,31 +62,26 @@ enum {
 };
 
 uint16 Title::titleKey(uint id) const {
-	// The first letter of a choice, from the title's own lines: on the
-	// PC-98 those of its ASCII text, whatever text the game shows
-	const Common::String &line = (g_engine->getPlatform() == Common::kPlatformPC98) ?
-		_G(titleLines)[id - TownScreens::kTitleFirst] : _G(messages).get(id);
+	// The first letter of a choice, from the title's own lines: those of
+	// the ASCII text, whatever text the game shows
+	const Common::String &line = _G(titleLines)[id - TownScreens::kTitleFirst];
 	return line.empty() ? 0 : (byte)line[0];
 }
 
 bool Title::isOriginal() const {
-	const Profile *profile = g_engine->getProfile();
-	// The PC-98 releases build their title the same way
-	return profile && ((profile->game <= kWizardry3 &&
-		(profile->platform == Common::kPlatformDOS || profile->platform == Common::kPlatformPC98)) ||
-		isWerdnaTitle());
+	const ReleaseReader *reader = g_engine->getReader();
+	return reader && ((reader->profile().game <= kWizardry3 && reader->hasOriginalTitle()) || isWerdnaTitle());
 }
 
 bool Title::isWerdnaTitle() const {
 	// KANJIREA 14; the PC-98's 38 is the same
-	const Profile *profile = g_engine->getProfile();
-	return profile && profile->game == kWizardry4 &&
-		(profile->platform == Common::kPlatformDOS || profile->platform == Common::kPlatformPC98);
+	const ReleaseReader *reader = g_engine->getReader();
+	return reader && reader->profile().game == kWizardry4 && reader->hasOriginalTitle();
 }
 
 bool Title::msgFocus(const FocusMessage &msg) {
 	_logo = TileImage();
-	loadTitleImage(*g_engine->getProfile(), g_engine->getGfxSet(), _logo);
+	g_engine->getReader()->openTitle(g_engine->getGfxSet(), _logo);
 	_key = 0;
 
 	if (g_engine->getGameType() == kWizardry5) {

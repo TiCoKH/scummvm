@@ -27,6 +27,13 @@
 
 namespace Wizardry {
 
+/** How a machine's driver takes the rows of the title picture */
+struct TitleFormat {
+	uint start;      ///< first byte of the file shown
+	uint rowBytes;   ///< bytes of each 80-byte row shown
+	byte ink;        ///< colour of a set bit in a two-colour picture
+};
+
 /**
  * Loads the title picture of a graphics set. It is not stored in tiles but
  * as plain screen rows of 80 bytes; its size is a whole number of tiles all
@@ -37,7 +44,7 @@ namespace Wizardry {
  *
  * @returns false if the set has no title
  */
-extern bool loadTitleImage(const Profile &profile, const GfxSet &gfx, TileImage &image);
+extern bool loadTitleImage(const GfxSet &gfx, const TitleFormat &format, TileImage &image);
 
 } // End of namespace Wizardry
 
