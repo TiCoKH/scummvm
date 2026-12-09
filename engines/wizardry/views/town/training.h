@@ -89,7 +89,6 @@ private:
 
 	/** Back to where the grounds start: the menu, or the name prompt */
 	void goHome();
-	bool isJapanese() const;
 
 	/** Japanese Wizardry I as the original: the name first, no menu */
 	bool nameFirst() const;
@@ -114,12 +113,18 @@ private:
 	bool chooseJapaneseCreate(uint16 ascii);
 	bool chooseJapanesePassword(uint16 ascii);
 	bool chooseName(uint16 ascii);
+	bool choosePassword(uint16 ascii);
+	bool choosePasswordAgain(uint16 ascii);
+	bool chooseAlignment(uint16 ascii);
 	bool choosePoints(uint16 ascii);
 	bool chooseEditChoose(uint16 ascii);
+	bool chooseEditPassword(uint16 ascii);
 	bool chooseEditMenu(int result);
 	bool chooseLegateRite(uint16 ascii);
 	bool chooseLegateAlignment(uint16 ascii);
+	bool chooseEditDelete(uint16 ascii);
 	bool chooseEditClass(uint16 ascii);
+	bool chooseEditNewPassword(uint16 ascii);
 	bool chooseEditNewPasswordAgain(uint16 ascii);
 	bool chooseKeep(uint16 ascii);
 

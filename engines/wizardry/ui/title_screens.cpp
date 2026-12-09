@@ -70,10 +70,10 @@ void TitleScreens::drawTitle(const TileImage *logo, const Common::Array<TileImag
 	// the tiles below it stay blank
 	TextWindow main = openWindow(1, 1, 38, 22);
 	if (logo && !logo->empty()) {
-		if (_rules.japaneseScreens) {
-			// The PC-98 driver copies whole lines of the screen into the
-			// red plane from tile row 2: the logo's place across is in its
-			// data, and the frame, in another plane, shows through
+		if (logo->cols == TileScreen::kCols) {
+			// The PC-98 driver of I to III copies whole lines of the screen
+			// into the red plane from tile row 2: the logo's place across is
+			// in its data, and the frame, in another plane, shows through
 			TextWindow screen(_screen, Common::Rect(TileScreen::kCols, TileScreen::kRows), false);
 			screen.showImage(*logo, 0, 2, true);
 		} else {
@@ -81,8 +81,13 @@ void TitleScreens::drawTitle(const TileImage *logo, const Common::Array<TileImag
 		}
 	}
 
+	// The Japanese releases of III end it with a space that leaves it one
+	// wider than the window; the driver, which does not clip, never showed it
+	Common::String welcome = titleText(kMsgWelcome);
+	while (welcome.hasSuffix(" "))
+		welcome.deleteLastChar();
 	main.MVCURSOR(0, 7);
-	main.printCenteredLine(titleText(kMsgWelcome));
+	main.printCenteredLine(welcome);
 	drawTitlePictures(main, pictures, slide);
 
 	TextWindow choices = openWindow(0, 18, 40, 7);

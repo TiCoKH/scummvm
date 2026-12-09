@@ -153,6 +153,62 @@ enum {
 	kMsgWerdnaObtained = 19300
 };
 
+// The scenes of werdnaScene
+enum {
+	kPortalGuard = 448,
+	kBaronsGuard = 460,
+	kItemRumor = 14,       // in the packrat's nest
+	kItemRing = 111,       // of good counsel
+	kItemBrew = 18,        // the blue blood special
+	kMsgSignIt = 22180,
+	kMsgAcceptDeal = 24790,
+	kHellX = 9,            // where the barons send him
+	kHellY = 10,
+	kHellLevel = 10,
+	kDukesGuard = 466,
+	kFlagThrone = 15,      // 2036[15]: the throne was offered
+	kMsgChallenge = 24340,
+	kMsgThrone = 24390,
+	kTextMaster = 231,     // the ending's congratulations
+	kTextGrandmaster = 229,
+	kItemAmuletHand = 113, // the holy limp wrist
+	kItemGauntlet = 112,
+	kStatueStory = -13,    // SPECIALS 22: pictures 53 to 56
+	kTextStatue = 220,
+	kTextNothingWorks = 221,
+	kTextDialko = 222,
+	kTextPoof = 223,
+	kTextCaught = 224,
+	kTextNoGod = 225,
+	kBoltacGuard = 408,
+	kRoseGuard = 418,
+	kPelicanGuard = 424,
+	kChivalryGuard = 442,
+	kCaptainsGuard = 454,
+	kItemRose = 17,
+	kItemCap = 20,
+	kItemCaptains = 110,
+	kFlagTreborLaid = 5,   // 2036[5]: Trebor's ghost no longer hunts
+	kCaptainsPrice = 1000000
+};
+
+// SPECIALS 65: one of these as well as the barons' and the sword
+static const int kDukesWeapons[] = { 7, 8, 9, 15 };
+
+// SPECIALS 69: the weapon worn, its text and ending
+static const int kKadortoEndings[][3] = {
+	{ 7, 226, 2 }, { 8, 227, 3 }, { 9, 228, 4 }, { 15, 229, 5 }
+};
+
+// SPECIALS 57: the five items the barons want to see
+static const int kBaronItems[] = { 17, 20, 108, 109, 110 };
+
+// SPECIALS 66: the witch's six ingredients, lines 1 to 6 of text + 2
+static const int kRecipe[] = { 13, 57, 88, 12, 11, 72 };
+
+// SPECIALS 26 to 56: who, the item they give, the item they want
+static const int kOrderTrades[][3] = { { 430, 108, 18 }, { 436, 109, 19 } };
+
 void WerdnaMazeView::moveGhost() {
 	if (_G(werdnaGame).ghostGone())
 		return;
@@ -1110,410 +1166,76 @@ void WerdnaMazeView::chooseItemChoice(uint16 ascii) {
 }
 
 void WerdnaMazeView::werdnaScene() {
-	enum {
-		kPortalGuard = 448,
-		kBaronsGuard = 460,
-		kItemRumor = 14,       // in the packrat's nest
-		kItemRing = 111,       // of good counsel
-		kItemBrew = 18,        // the blue blood special
-		kMsgSignIt = 22180,
-		kMsgAcceptDeal = 24790,
-		kHellX = 9,            // where the barons send him
-		kHellY = 10,
-		kHellLevel = 10,
-		kDukesGuard = 466,
-		kFlagThrone = 15,      // 2036[15]: the throne was offered
-		kMsgChallenge = 24340,
-		kMsgThrone = 24390,
-		kTextMaster = 231,     // the ending's congratulations
-		kTextGrandmaster = 229,
-		kItemAmuletHand = 113, // the holy limp wrist
-		kItemGauntlet = 112,
-		kStatueStory = -13,    // SPECIALS 22: pictures 53 to 56
-		kTextStatue = 220,
-		kTextNothingWorks = 221,
-		kTextDialko = 222,
-		kTextPoof = 223,
-		kTextCaught = 224,
-		kTextNoGod = 225,
-		kBoltacGuard = 408,
-		kRoseGuard = 418,
-		kPelicanGuard = 424,
-		kChivalryGuard = 442,
-		kCaptainsGuard = 454,
-		kItemRose = 17,
-		kItemCap = 20,
-		kItemCaptains = 110,
-		kFlagTreborLaid = 5,   // 2036[5]: Trebor's ghost no longer hunts
-		kCaptainsPrice = 1000000
-	};
-	// SPECIALS 65: one of these as well as the barons' and the sword
-	static const int kDukesWeapons[] = { 7, 8, 9, 15 };
-	// SPECIALS 69: the weapon worn, its text and ending
-	static const int kKadortoEndings[][3] = {
-		{ 7, 226, 2 }, { 8, 227, 3 }, { 9, 228, 4 }, { 15, 229, 5 }
-	};
-	// SPECIALS 57: the five items the barons want to see
-	static const int kBaronItems[] = { 17, 20, 108, 109, 110 };
-	// SPECIALS 66: the witch's six ingredients, lines 1 to 6 of text + 2
-	static const int kRecipe[] = { 13, 57, 88, 12, 11, 72 };
-	// SPECIALS 26 to 56: who, the item they give, the item they want
-	static const int kOrderTrades[][3] = { { 430, 108, 18 }, { 436, 109, 19 } };
-
-	const MessageData &messages = _G(messages);
-	MazeState &state = _G(mazeState);
-	Character &werdna = _G(party).member(0);
-	WerdnaSaveGame &game = _G(werdnaGame);
-	const int t = _event.text;
 	const int step = _sceneStep++;
 	_werdnaTexts.clear();
 	_werdnaNext = kNextNone;
 
 	switch (_event.kind) {
 	case kWerdnaPortal:
-		if (step == 0) {
-			if (_G(adventurerFates).status(kPortalGuard) != kStatusOk)
-				break;
-			sceneText(t);
-			sceneAsk(kFirstSpecialText + kSpecialTextStep * (t + 1));
+		if (!scenePortal(step))
 			return;
-		}
-		if (!_sceneYes) {
-			werdnaGoBack(-1);
-			return;
-		}
-		sceneText(t + 2);
-		sceneFight(kPortalGuard);
-		return;
+		break;
 
 	case kWerdnaNest:
-		// Proc 3 shows the text first
-		if (step == 0) {
-			sceneText(t);
-			sceneAsk(kFirstSpecialText + kSpecialTextStep * t + 40);
+		if (!sceneNest(step))
 			return;
-		}
-		if (step == 1) {
-			if (!_sceneYes)
-				break;
-			if (Werdna::hasItem(werdna, kItemRumor, false, game)) {
-				sceneText(t + 3);
-				break;
-			}
-			sceneText(t + 1);
-			sceneAsk(kFirstSpecialText + kSpecialTextStep * (t + 1) + 40);
-			return;
-		}
-		if (_sceneYes)
-			werdnaGive(kItemRumor, kTextSlotsFull);
-		else
-			sceneText(t + 2);
 		break;
 
-	case kWerdnaBarons: {
-		if (step == 0) {
-			if (_G(adventurerFates).status(kBaronsGuard) != kStatusOk ||
-					Werdna::hasItem(werdna, kItemRing, false, game))
-				break;
-			bool all = true;
-			for (uint i = 0; i < ARRAYSIZE(kBaronItems); ++i)
-				all = all && Werdna::hasItem(werdna, kBaronItems[i], false, game);
-			if (!all) {
-				sceneFight(kBaronsGuard);
-				return;
-			}
-			sceneText(t);
-			sceneAsk(kMsgSignIt);
+	case kWerdnaBarons:
+		if (!sceneBarons(step))
 			return;
-		}
-		if (step == 1 && _sceneYes) {
-			sceneText(t + 1);
-			werdnaGive(kItemRing, kTextSlotsFull);
-			break;
-		}
-		if (step == 1) {
-			sceneText(t + 2);
-			_werdnaNext = kNextScene;
-			werdnaContinue();
-			return;
-		}
-		// Only MAZEX, MAZEY and MAZELEV are set
-		state.x = kHellX;
-		state.y = kHellY;
-		if (state.level != kHellLevel) {
-			state.level = kHellLevel;
-			loadLevel();
-		}
-		_state = kWalking;
-		redraw();
-		return;
-	}
+		break;
 
 	case kWerdnaWitch:
-		// Proc 3 shows the text first; then what he has and lacks
-		if (step == 0) {
-			sceneText(t);
-			_werdnaNext = kNextScene;
-			werdnaContinue();
+		if (!sceneWitch(step))
 			return;
-		}
-		if (step == 1) {
-			const uint first = kFirstSpecialText + kSpecialTextStep * (t + 2);
-			_eventLines.clear();
-			for (uint msg = kFirstSpecialText + kSpecialTextStep * (t + 1); messages.contains(msg); ++msg)
-				_eventLines.push_back(messages.get(msg));
-			_eventLines.push_back("");
-			for (int pass = 0; pass < 2; ++pass) {
-				for (uint i = 0; i < ARRAYSIZE(kRecipe); ++i) {
-					const bool has = Werdna::hasItem(werdna, kRecipe[i], false, game);
-					if (has == (pass == 1))
-						continue;
-					_eventLines.push_back(substCaret(messages.get(first + (has ? 1 : 0)),
-						messages.get(first + 2 + i)));
-				}
-				_eventLines.push_back("");
-			}
-			_eventPage = 0;
-			_eventPicture = TileImage();
-			_werdnaNext = kNextScene;
-			_state = kEventText;
-			redraw();
-			return;
-		}
-		if (step == 2) {
-			bool all = true;
-			for (uint i = 0; i < ARRAYSIZE(kRecipe); ++i)
-				all = all && Werdna::hasItem(werdna, kRecipe[i], false, game);
-			if (!all) {
-				sceneText(t + 3);
-				break;
-			}
-			sceneText(t + 4);
-			sceneAsk(kMsgAcceptDeal);
-			return;
-		}
-		if (!_sceneYes)
-			break;
-		sceneText(t + 5);
-		for (uint i = 0; i < ARRAYSIZE(kRecipe); ++i)
-			Werdna::takeItem(werdna, kRecipe[i], game);
-		werdnaGive(kItemBrew, kTextSlotsFull);
 		break;
 
-	case kWerdnaShop: {
-		// Proc 3 shows the text first; line 41 holds the price as three
-		// words, units first
-		if (step == 0) {
-			sceneText(t);
-			sceneAsk(kFirstSpecialText + kSpecialTextStep * t + 40);
+	case kWerdnaShop:
+		if (!sceneShop(step))
 			return;
-		}
-		if (!_sceneYes)
-			break;
-		const Common::String &raw = messages.get(kFirstSpecialText + kSpecialTextStep * t + 41);
-		int64 price = 0;
-		for (int word = 2; word >= 0; --word) {
-			const uint at = 4 - 2 * word;
-			const int value = (raw.size() > at + 1) ?
-				(byte)raw[at] | ((byte)raw[at + 1] << 8) : 0;
-			price = price * 10000 + value;
-		}
-		if (werdna.gold < price) {
-			_eventLines.clear();
-			_eventLines.push_back(messages.get(kMsgMoreGold));
-			_eventPage = 0;
-			_eventPicture = TileImage();
-			_state = kEventText;
-			redraw();
-			return;
-		}
-		werdna.gold -= price;
-		werdnaGive(_event.param, kTextSlotsFull);
 		break;
-	}
 
-	case kWerdnaDukes: {
-		// Proc 3 shows the text first
-		if (step == 0) {
-			sceneText(t);
-			if (_G(adventurerFates).status(kDukesGuard) != kStatusOk || game.flag(kFlagThrone) != 0)
-				break;
-			bool ready = Werdna::hasItem(werdna, kItemRing, false, game);
-			for (uint i = 0; i < ARRAYSIZE(kBaronItems); ++i)
-				ready = ready && Werdna::hasItem(werdna, kBaronItems[i], false, game);
-			bool weapon = false;
-			for (uint i = 0; i < ARRAYSIZE(kDukesWeapons); ++i)
-				weapon = weapon || Werdna::hasItem(werdna, kDukesWeapons[i], false, game);
-			if (!ready || !weapon) {
-				sceneFight(kDukesGuard);
-				return;
-			}
-			sceneText(t + 1);
-			sceneAsk(kMsgChallenge);
+	case kWerdnaDukes:
+		if (!sceneDukes(step))
 			return;
-		}
-		if (step == 1 && !_sceneYes) {
-			sceneText(t + 4);
-			sceneFight(kDukesGuard);
-			return;
-		}
-		if (step == 1) {
-			game.setFlag(kFlagThrone, 1);
-			sceneText(t + 2);
-			sceneAsk(kMsgThrone);
-			return;
-		}
-		if (!_sceneYes) {
-			sceneText(t + 3);
-			break;
-		}
-		sceneText(t + 5);
-		sceneText(kTextMaster);
-		sceneEnding(1);
-		return;
-	}
+		break;
 
 	case kWerdnaKadorto:
-		if (step == 0) {
-			werdnaStory(kWerdnaStory, kStatueStory, kTextStatue);
-			_werdnaNext = kNextScene;
+		if (!sceneKadorto(step))
 			return;
-		}
-		if (!Werdna::hasItem(werdna, kItemAmuletHand, false, game)) {
-			sceneText(kTextNothingWorks);
-			break;
-		}
-		sceneText(kTextDialko);
-		if (!Werdna::hasItem(werdna, kItemGauntlet, true, game)) {
-			sceneDeath(kTextPoof);
-			return;
-		}
-		sceneText(kTextCaught);
-		for (uint i = 0; i < ARRAYSIZE(kKadortoEndings); ++i) {
-			if (Werdna::hasItem(werdna, kKadortoEndings[i][0], true, game)) {
-				sceneText(kKadortoEndings[i][1]);
-				if (kKadortoEndings[i][1] != kTextGrandmaster)
-					sceneText(kTextMaster);
-				sceneEnding(kKadortoEndings[i][2]);
-				return;
-			}
-		}
-		sceneDeath(kTextNoGod);
-		return;
+		break;
 
 	case kWerdnaBoltac:
-		// Proc 3 shows the text first
-		if (step == 0) {
-			sceneText(t);
-			sceneAsk(kFirstSpecialText + kSpecialTextStep * (t + 1));
+		if (!sceneBoltac(step))
 			return;
-		}
-		if (_sceneYes) {
-			sceneFight(kBoltacGuard);
-			return;
-		}
 		break;
 
 	case kWerdnaRose:
-		if (_G(adventurerFates).status(kRoseGuard) != kStatusOk)
-			break;
-		sceneText(t);
-		if (Werdna::hasItem(werdna, kItemRose, false, game))
-			break;
-		if (game.flag(kFlagTreborLaid) != 0) {
-			if (werdna.alignment == kAlignGood) {
-				sceneText(t + 4);
-				werdnaGive(kItemRose, kTextSlotsFull);
-				break;
-			}
-			sceneText(t + 3);
-		} else {
-			sceneText(werdna.alignment == kAlignGood ? t + 2 : t + 1);
-		}
-		sceneFight(kRoseGuard);
-		return;
+		if (!sceneRose())
+			return;
+		break;
 
-	case kWerdnaPelican: {
-		if (_G(adventurerFates).status(kPelicanGuard) != kStatusOk)
-			break;
-		sceneText(t);
-		if (Werdna::hasItem(werdna, kItemCap, false, game))
-			break;
-		// The three stones on the ziggurat's altar
-		bool laid = true;
-		for (uint i = 1; i <= 3; ++i)
-			laid = laid && game.itemFound(i) == WerdnaSaveGame::kItemOnAltar;
-		if (laid) {
-			sceneText(t + 2);
-			werdnaGive(kItemCap, kTextSlotsFull);
-			break;
-		}
-		sceneText(t + 1);
-		sceneFight(kPelicanGuard);
-		return;
-	}
+	case kWerdnaPelican:
+		if (!scenePelican())
+			return;
+		break;
 
 	case kWerdnaLaurel:
-	case kWerdnaTygers: {
-		const int *trade = kOrderTrades[_event.kind - kWerdnaLaurel];
-		if (_G(adventurerFates).status(trade[0]) != kStatusOk)
-			break;
-		sceneText(t);
-		if (Werdna::hasItem(werdna, trade[1], false, game))
-			break;
-		if (Werdna::hasItem(werdna, trade[2], false, game)) {
-			sceneText(t + 2);
-			Werdna::takeItem(werdna, trade[2], game);
-			werdnaGive(trade[1], kTextSlotsFull);
-			break;
-		}
-		sceneText(t + 1);
-		sceneFight(trade[0]);
-		return;
-	}
-
-	case kWerdnaChivalry: {
-		if (_G(adventurerFates).status(kChivalryGuard) != kStatusOk)
-			break;
-		// SPECIALS 57 with 0: the four items
-		bool all = true;
-		for (uint i = 0; i < 4; ++i)
-			all = all && Werdna::hasItem(werdna, kBaronItems[i], false, game);
-		if (all) {
-			sceneText(t);
-			break;
-		}
-		sceneFight(kChivalryGuard);
-		return;
-	}
-
-	case kWerdnaCaptains: {
-		if (step == 0) {
-			if (_G(adventurerFates).status(kCaptainsGuard) != kStatusOk ||
-					Werdna::hasItem(werdna, kItemCaptains, false, game))
-				break;
-			bool all = true;
-			for (uint i = 0; i < 4; ++i)
-				all = all && Werdna::hasItem(werdna, kBaronItems[i], false, game);
-			if (!all) {
-				sceneFight(kCaptainsGuard);
-				return;
-			}
-			sceneText(t);
-			sceneAsk(kFirstSpecialText + kSpecialTextStep * (t + 1));
+	case kWerdnaTygers:
+		if (!sceneOrderTrade())
 			return;
-		}
-		if (_sceneYes) {
-			if (werdna.gold >= kCaptainsPrice) {
-				werdna.gold -= kCaptainsPrice;
-				werdnaGive(kItemCaptains, kTextSlotsFull);
-				break;
-			}
-			sceneText(t + 2);
-		}
-		sceneFight(kCaptainsGuard);
-		return;
-	}
+		break;
+
+	case kWerdnaChivalry:
+		if (!sceneChivalry())
+			return;
+		break;
+
+	case kWerdnaCaptains:
+		if (!sceneCaptains(step))
+			return;
+		break;
 
 	default:
 		break;
@@ -1522,6 +1244,405 @@ void WerdnaMazeView::werdnaScene() {
 	// The queued texts, if any, then the maze
 	_werdnaNext = kNextLeave;
 	werdnaContinue();
+}
+
+bool WerdnaMazeView::scenePortal(int step) {
+	const int t = _event.text;
+
+	if (step == 0) {
+		if (_G(adventurerFates).status(kPortalGuard) != kStatusOk)
+			return true;
+		sceneText(t);
+		sceneAsk(kFirstSpecialText + kSpecialTextStep * (t + 1));
+		return false;
+	}
+	if (!_sceneYes) {
+		werdnaGoBack(-1);
+		return false;
+	}
+	sceneText(t + 2);
+	sceneFight(kPortalGuard);
+	return false;
+}
+
+bool WerdnaMazeView::sceneNest(int step) {
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+	const int t = _event.text;
+
+	// Proc 3 shows the text first
+	if (step == 0) {
+		sceneText(t);
+		sceneAsk(kFirstSpecialText + kSpecialTextStep * t + 40);
+		return false;
+	}
+	if (step == 1) {
+		if (!_sceneYes)
+			return true;
+		if (Werdna::hasItem(werdna, kItemRumor, false, game)) {
+			sceneText(t + 3);
+			return true;
+		}
+		sceneText(t + 1);
+		sceneAsk(kFirstSpecialText + kSpecialTextStep * (t + 1) + 40);
+		return false;
+	}
+	if (_sceneYes)
+		werdnaGive(kItemRumor, kTextSlotsFull);
+	else
+		sceneText(t + 2);
+	return true;
+}
+
+bool WerdnaMazeView::sceneBarons(int step) {
+	MazeState &state = _G(mazeState);
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+	const int t = _event.text;
+
+	if (step == 0) {
+		if (_G(adventurerFates).status(kBaronsGuard) != kStatusOk ||
+				Werdna::hasItem(werdna, kItemRing, false, game))
+			return true;
+		bool all = true;
+		for (uint i = 0; i < ARRAYSIZE(kBaronItems); ++i)
+			all = all && Werdna::hasItem(werdna, kBaronItems[i], false, game);
+		if (!all) {
+			sceneFight(kBaronsGuard);
+			return false;
+		}
+		sceneText(t);
+		sceneAsk(kMsgSignIt);
+		return false;
+	}
+	if (step == 1 && _sceneYes) {
+		sceneText(t + 1);
+		werdnaGive(kItemRing, kTextSlotsFull);
+		return true;
+	}
+	if (step == 1) {
+		sceneText(t + 2);
+		_werdnaNext = kNextScene;
+		werdnaContinue();
+		return false;
+	}
+	// Only MAZEX, MAZEY and MAZELEV are set
+	state.x = kHellX;
+	state.y = kHellY;
+	if (state.level != kHellLevel) {
+		state.level = kHellLevel;
+		loadLevel();
+	}
+	_state = kWalking;
+	redraw();
+	return false;
+}
+
+bool WerdnaMazeView::sceneWitch(int step) {
+	const MessageData &messages = _G(messages);
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+	const int t = _event.text;
+
+	// Proc 3 shows the text first; then what he has and lacks
+	if (step == 0) {
+		sceneText(t);
+		_werdnaNext = kNextScene;
+		werdnaContinue();
+		return false;
+	}
+	if (step == 1) {
+		const uint first = kFirstSpecialText + kSpecialTextStep * (t + 2);
+		_eventLines.clear();
+		for (uint msg = kFirstSpecialText + kSpecialTextStep * (t + 1); messages.contains(msg); ++msg)
+			_eventLines.push_back(messages.get(msg));
+		_eventLines.push_back("");
+		for (int pass = 0; pass < 2; ++pass) {
+			for (uint i = 0; i < ARRAYSIZE(kRecipe); ++i) {
+				const bool has = Werdna::hasItem(werdna, kRecipe[i], false, game);
+				if (has == (pass == 1))
+					continue;
+				_eventLines.push_back(substCaret(messages.get(first + (has ? 1 : 0)),
+					messages.get(first + 2 + i)));
+			}
+			_eventLines.push_back("");
+		}
+		_eventPage = 0;
+		_eventPicture = TileImage();
+		_werdnaNext = kNextScene;
+		_state = kEventText;
+		redraw();
+		return false;
+	}
+	if (step == 2) {
+		bool all = true;
+		for (uint i = 0; i < ARRAYSIZE(kRecipe); ++i)
+			all = all && Werdna::hasItem(werdna, kRecipe[i], false, game);
+		if (!all) {
+			sceneText(t + 3);
+			return true;
+		}
+		sceneText(t + 4);
+		sceneAsk(kMsgAcceptDeal);
+		return false;
+	}
+	if (!_sceneYes)
+		return true;
+	sceneText(t + 5);
+	for (uint i = 0; i < ARRAYSIZE(kRecipe); ++i)
+		Werdna::takeItem(werdna, kRecipe[i], game);
+	werdnaGive(kItemBrew, kTextSlotsFull);
+	return true;
+}
+
+bool WerdnaMazeView::sceneShop(int step) {
+	const MessageData &messages = _G(messages);
+	Character &werdna = _G(party).member(0);
+	const int t = _event.text;
+
+	// Proc 3 shows the text first; line 41 holds the price as three
+	// words, units first
+	if (step == 0) {
+		sceneText(t);
+		sceneAsk(kFirstSpecialText + kSpecialTextStep * t + 40);
+		return false;
+	}
+	if (!_sceneYes)
+		return true;
+	const Common::String &raw = messages.get(kFirstSpecialText + kSpecialTextStep * t + 41);
+	int64 price = 0;
+	for (int word = 2; word >= 0; --word) {
+		const uint at = 4 - 2 * word;
+		const int value = (raw.size() > at + 1) ?
+			(byte)raw[at] | ((byte)raw[at + 1] << 8) : 0;
+		price = price * 10000 + value;
+	}
+	if (werdna.gold < price) {
+		_eventLines.clear();
+		_eventLines.push_back(messages.get(kMsgMoreGold));
+		_eventPage = 0;
+		_eventPicture = TileImage();
+		_state = kEventText;
+		redraw();
+		return false;
+	}
+	werdna.gold -= price;
+	werdnaGive(_event.param, kTextSlotsFull);
+	return true;
+}
+
+bool WerdnaMazeView::sceneDukes(int step) {
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+	const int t = _event.text;
+
+	// Proc 3 shows the text first
+	if (step == 0) {
+		sceneText(t);
+		if (_G(adventurerFates).status(kDukesGuard) != kStatusOk || game.flag(kFlagThrone) != 0)
+			return true;
+		bool ready = Werdna::hasItem(werdna, kItemRing, false, game);
+		for (uint i = 0; i < ARRAYSIZE(kBaronItems); ++i)
+			ready = ready && Werdna::hasItem(werdna, kBaronItems[i], false, game);
+		bool weapon = false;
+		for (uint i = 0; i < ARRAYSIZE(kDukesWeapons); ++i)
+			weapon = weapon || Werdna::hasItem(werdna, kDukesWeapons[i], false, game);
+		if (!ready || !weapon) {
+			sceneFight(kDukesGuard);
+			return false;
+		}
+		sceneText(t + 1);
+		sceneAsk(kMsgChallenge);
+		return false;
+	}
+	if (step == 1 && !_sceneYes) {
+		sceneText(t + 4);
+		sceneFight(kDukesGuard);
+		return false;
+	}
+	if (step == 1) {
+		game.setFlag(kFlagThrone, 1);
+		sceneText(t + 2);
+		sceneAsk(kMsgThrone);
+		return false;
+	}
+	if (!_sceneYes) {
+		sceneText(t + 3);
+		return true;
+	}
+	sceneText(t + 5);
+	sceneText(kTextMaster);
+	sceneEnding(1);
+	return false;
+}
+
+bool WerdnaMazeView::sceneKadorto(int step) {
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+
+	if (step == 0) {
+		werdnaStory(kWerdnaStory, kStatueStory, kTextStatue);
+		_werdnaNext = kNextScene;
+		return false;
+	}
+	if (!Werdna::hasItem(werdna, kItemAmuletHand, false, game)) {
+		sceneText(kTextNothingWorks);
+		return true;
+	}
+	sceneText(kTextDialko);
+	if (!Werdna::hasItem(werdna, kItemGauntlet, true, game)) {
+		sceneDeath(kTextPoof);
+		return false;
+	}
+	sceneText(kTextCaught);
+	for (uint i = 0; i < ARRAYSIZE(kKadortoEndings); ++i) {
+		if (Werdna::hasItem(werdna, kKadortoEndings[i][0], true, game)) {
+			sceneText(kKadortoEndings[i][1]);
+			if (kKadortoEndings[i][1] != kTextGrandmaster)
+				sceneText(kTextMaster);
+			sceneEnding(kKadortoEndings[i][2]);
+			return false;
+		}
+	}
+	sceneDeath(kTextNoGod);
+	return false;
+}
+
+bool WerdnaMazeView::sceneBoltac(int step) {
+	const int t = _event.text;
+
+	// Proc 3 shows the text first
+	if (step == 0) {
+		sceneText(t);
+		sceneAsk(kFirstSpecialText + kSpecialTextStep * (t + 1));
+		return false;
+	}
+	if (_sceneYes) {
+		sceneFight(kBoltacGuard);
+		return false;
+	}
+	return true;
+}
+
+bool WerdnaMazeView::sceneRose() {
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+	const int t = _event.text;
+
+	if (_G(adventurerFates).status(kRoseGuard) != kStatusOk)
+		return true;
+	sceneText(t);
+	if (Werdna::hasItem(werdna, kItemRose, false, game))
+		return true;
+	if (game.flag(kFlagTreborLaid) != 0) {
+		if (werdna.alignment == kAlignGood) {
+			sceneText(t + 4);
+			werdnaGive(kItemRose, kTextSlotsFull);
+			return true;
+		}
+		sceneText(t + 3);
+	} else {
+		sceneText(werdna.alignment == kAlignGood ? t + 2 : t + 1);
+	}
+	sceneFight(kRoseGuard);
+	return false;
+}
+
+bool WerdnaMazeView::scenePelican() {
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+	const int t = _event.text;
+
+	if (_G(adventurerFates).status(kPelicanGuard) != kStatusOk)
+		return true;
+	sceneText(t);
+	if (Werdna::hasItem(werdna, kItemCap, false, game))
+		return true;
+	// The three stones on the ziggurat's altar
+	bool laid = true;
+	for (uint i = 1; i <= 3; ++i)
+		laid = laid && game.itemFound(i) == WerdnaSaveGame::kItemOnAltar;
+	if (laid) {
+		sceneText(t + 2);
+		werdnaGive(kItemCap, kTextSlotsFull);
+		return true;
+	}
+	sceneText(t + 1);
+	sceneFight(kPelicanGuard);
+	return false;
+}
+
+bool WerdnaMazeView::sceneOrderTrade() {
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+	const int t = _event.text;
+
+	const int *trade = kOrderTrades[_event.kind - kWerdnaLaurel];
+	if (_G(adventurerFates).status(trade[0]) != kStatusOk)
+		return true;
+	sceneText(t);
+	if (Werdna::hasItem(werdna, trade[1], false, game))
+		return true;
+	if (Werdna::hasItem(werdna, trade[2], false, game)) {
+		sceneText(t + 2);
+		Werdna::takeItem(werdna, trade[2], game);
+		werdnaGive(trade[1], kTextSlotsFull);
+		return true;
+	}
+	sceneText(t + 1);
+	sceneFight(trade[0]);
+	return false;
+}
+
+bool WerdnaMazeView::sceneChivalry() {
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+	const int t = _event.text;
+
+	if (_G(adventurerFates).status(kChivalryGuard) != kStatusOk)
+		return true;
+	// SPECIALS 57 with 0: the four items
+	bool all = true;
+	for (uint i = 0; i < 4; ++i)
+		all = all && Werdna::hasItem(werdna, kBaronItems[i], false, game);
+	if (all) {
+		sceneText(t);
+		return true;
+	}
+	sceneFight(kChivalryGuard);
+	return false;
+}
+
+bool WerdnaMazeView::sceneCaptains(int step) {
+	Character &werdna = _G(party).member(0);
+	WerdnaSaveGame &game = _G(werdnaGame);
+	const int t = _event.text;
+
+	if (step == 0) {
+		if (_G(adventurerFates).status(kCaptainsGuard) != kStatusOk ||
+				Werdna::hasItem(werdna, kItemCaptains, false, game))
+			return true;
+		bool all = true;
+		for (uint i = 0; i < 4; ++i)
+			all = all && Werdna::hasItem(werdna, kBaronItems[i], false, game);
+		if (!all) {
+			sceneFight(kCaptainsGuard);
+			return false;
+		}
+		sceneText(t);
+		sceneAsk(kFirstSpecialText + kSpecialTextStep * (t + 1));
+		return false;
+	}
+	if (_sceneYes) {
+		if (werdna.gold >= kCaptainsPrice) {
+			werdna.gold -= kCaptainsPrice;
+			werdnaGive(kItemCaptains, kTextSlotsFull);
+			return true;
+		}
+		sceneText(t + 2);
+	}
+	sceneFight(kCaptainsGuard);
+	return false;
 }
 
 void WerdnaMazeView::sceneText(int text) {
