@@ -103,17 +103,12 @@ uint BlockBattleView::EngineDice::roll(uint count) {
 	return g_engine->getRandomNumber(count - 1);
 }
 
-BlockBattleView::~BlockBattleView() {
-	delete _battle;
-	delete _chest;
-}
-
 void BlockBattleView::start(int monsterId, int roomKind) {
 	BlockBattleView *view = static_cast<BlockBattleView *>(g_events->findView("BlockBattle"));
 
-	delete view->_battle;
+	view->_battle.reset();
 	view->_spells.load(_G(scenario));
-	view->_battle = new BlockBattle(_G(party), _G(monsters), view->_spells, _G(messages), view->_dice);
+	view->_battle.reset(new BlockBattle(_G(party), _G(monsters), view->_spells, _G(messages), view->_dice));
 	view->_battle->begin(monsterId, roomKind, _G(blockMazeState));
 
 	view->_pictureMonster = -1;
@@ -450,8 +445,7 @@ void BlockBattleView::victory() {
 	if (table >= 0 && table < (int)_G(rewards).size()) {
 		_reward = &_G(rewards)[table];
 		if (_reward->hasChest) {
-			delete _chest;
-			_chest = new BlockChest(party, messages, _dice);
+			_chest.reset(new BlockChest(party, messages, _dice));
 			_chest->begin(_reward->traps, _G(blockMazeState));
 			_chestFirst = true;
 		}
@@ -674,125 +668,20 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 		}
 		return;
 
-	case kOptions: {
-		// RETURN is the option written in small letters
-		uint16 key = ascii;
-		if (ascii == kKeyReturn) {
-			if (_battle->mayFight(_member))
-				key = 'F';
-			else if (_battle->isHidden(_member))
-				key = 'A';
-			else
-				key = 'P';
-		}
-
-		switch (key) {
-		case 'F':
-			if (_battle->mayFight(_member))
-				fightOrder(false);
-			return;
-		case 'A':
-			if (_battle->mayHide(_member) && _battle->isHidden(_member))
-				fightOrder(true);
-			return;
-		case 'H':
-			if (_battle->mayHide(_member) && !_battle->isHidden(_member)) {
-				_battle->orderHide(_member);
-				askMember(_member + 1);
-			}
-			return;
-		case 'P':
-			_battle->orderParry(_member);
-			askMember(_member + 1);
-			return;
-		case 'R':
-			if (_battle->tryRun())
-				finish();
-			else
-				playRound();
-			return;
-		case 'D':
-			if (_battle->mayDispel(_member))
-				dispelOrder();
-			return;
-		case 'S':
-			if (_mayCast) {
-				_fromItem = false;
-				_input.clear();
-				_state = kSpellName;
-				redraw();
-			}
-			return;
-		case 'T':
-			_battle->startOrders();
-			askMember(0);
-			return;
-		case 'U':
-			// CUTIL 6: with nothing to use, nothing to ask
-			if (!usableItems().empty()) {
-				_state = kUseWhich;
-				redraw();
-			}
-			return;
-		default:
-			return;
-		}
-	}
-
-	case kUseWhich: {
-		if (ascii == kKeyReturn || ascii == '0') {
-			askMember(_member);
-			return;
-		}
-		// Any item with a spell, listed or not
-		const Character &c = _G(party).member(_member);
-		const int number = ascii - '0';
-		if (number < 1 || number > c.itemCount)
-			return;
-		const int id = c.items[number - 1].id;
-		if (id < 0 || id >= (int)_G(items).size() || _G(items)[id].spellPower <= 0)
-			return;
-		_fromItem = true;
-		_itemSlot = number - 1;
-		_spell = _G(items)[id].spellPower;
-		spellTarget();
+	case kOptions:
+		chooseOptions(ascii);
 		return;
-	}
 
-	case kWhichGroup: {
-		if (ascii == kKeyReturn) {
-			askMember(_member);
-			return;
-		}
-		const int g = ascii - '0';
-		if (g < 1 || g > _reachable)
-			return;
-		if (_spellTarget)
-			orderCast(g);
-		else if (_dispelTarget)
-			_battle->orderDispel(_member, g);
-		else
-			_battle->orderFight(_member, g);
-		askMember(_member + 1);
+	case kUseWhich:
+		chooseUseWhich(ascii);
 		return;
-	}
+
+	case kWhichGroup:
+		chooseWhichGroup(ascii);
+		return;
 
 	case kSpellName:
-		if (ascii == kKeyBackspace) {
-			if (!_input.empty())
-				_input.deleteLastChar();
-			redraw();
-		} else if (ascii == kKeyReturn) {
-			if (_input.empty()) {
-				_state = kOptions;
-				redraw();
-			} else {
-				spellOrder();
-			}
-		} else if (ascii >= 'A' && ascii <= 'Z' && _input.size() < BlockSpells::kNameLength) {
-			_input += (char)ascii;
-			redraw();
-		}
+		chooseSpellName(ascii);
 		return;
 
 	case kSpellRefused:
@@ -839,83 +728,16 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 	}
 
 	case kOver:
-		if (ascii != kKeyReturn)
-			return;
-		if ((_page + 1) * kEndingRows < _ending.size()) {
-			++_page;
-			redraw();
-			return;
-		}
-		if (!_wiped && _chestFirst) {
-			// REWARDS 44: picture 2 until the next screen
-			_chestFirst = false;
-			if (_chestPicture.empty())
-				_G(pictures).load(kChestPicture, _chestPicture);
-			_chestShown = true;
-			_state = kChest;
-			redraw();
-			return;
-		}
-		if (!_wiped && _reward) {
-			handOut();
-			return;
-		}
-		if (_wiped) {
-			// SHOPS 33
-			BlockMaze level;
-			const BlockMazeState &state = _G(blockMazeState);
-			level.load(_G(scenario), state.level);
-			BlockBattle::wipeOut(_G(party), level, state, _G(scenario).levelCount(), _dice);
-			g_events->replaceView("Town.Castle", true);
-		} else {
-			close();
-		}
+		chooseOver(ascii);
 		return;
 
-	case kChest: {
-		// The letters before each ')' of the options, in order
-		const Common::String &options = _G(messages).get(kMsgChestOptions);
-		int deed = 0;
-		for (uint i = 1; i < options.size(); ++i) {
-			if (options[i] != ')')
-				continue;
-			if (ascii == (byte)options[i - 1])
-				break;
-			++deed;
-		}
-		if (deed > BlockChest::kLeaveAlone)
-			return;
-		if (deed == BlockChest::kLeaveAlone) {
-			// REWARDS 47: no treasure
-			close();
-			return;
-		}
-		_deed = deed;
-		_state = kChestWho;
-		redraw();
+	case kChest:
+		chooseChest(ascii);
 		return;
-	}
 
-	case kChestWho: {
-		// REWARDS 36: RETURN, or one who may not, goes back to the options
-		const int member = ascii - '1';
-		if (ascii != kKeyReturn && (member < 0 || member >= (int)_G(party).size()))
-			return;
-		if (ascii == kKeyReturn || !_chest->mayAct(member)) {
-			_state = kChest;
-			redraw();
-			return;
-		}
-		if (_deed == BlockChest::kDisarm) {
-			_chestMember = member;
-			_input.clear();
-			_state = kTrapName;
-			redraw();
-			return;
-		}
-		chestDeed(member);
+	case kChestWho:
+		chooseChestWho(ascii);
 		return;
-	}
 
 	case kTrapName:
 		if (ascii == kKeyReturn) {
@@ -933,6 +755,202 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 	default:
 		return;
 	}
+}
+
+void BlockBattleView::chooseOptions(uint16 ascii) {
+	// RETURN is the option written in small letters
+	uint16 key = ascii;
+	if (ascii == kKeyReturn) {
+		if (_battle->mayFight(_member))
+			key = 'F';
+		else if (_battle->isHidden(_member))
+			key = 'A';
+		else
+			key = 'P';
+	}
+
+	switch (key) {
+	case 'F':
+		if (_battle->mayFight(_member))
+			fightOrder(false);
+		return;
+	case 'A':
+		if (_battle->mayHide(_member) && _battle->isHidden(_member))
+			fightOrder(true);
+		return;
+	case 'H':
+		if (_battle->mayHide(_member) && !_battle->isHidden(_member)) {
+			_battle->orderHide(_member);
+			askMember(_member + 1);
+		}
+		return;
+	case 'P':
+		_battle->orderParry(_member);
+		askMember(_member + 1);
+		return;
+	case 'R':
+		if (_battle->tryRun())
+			finish();
+		else
+			playRound();
+		return;
+	case 'D':
+		if (_battle->mayDispel(_member))
+			dispelOrder();
+		return;
+	case 'S':
+		if (_mayCast) {
+			_fromItem = false;
+			_input.clear();
+			_state = kSpellName;
+			redraw();
+		}
+		return;
+	case 'T':
+		_battle->startOrders();
+		askMember(0);
+		return;
+	case 'U':
+		// CUTIL 6: with nothing to use, nothing to ask
+		if (!usableItems().empty()) {
+			_state = kUseWhich;
+			redraw();
+		}
+		return;
+	default:
+		return;
+	}
+}
+
+void BlockBattleView::chooseUseWhich(uint16 ascii) {
+	if (ascii == kKeyReturn || ascii == '0') {
+		askMember(_member);
+		return;
+	}
+	// Any item with a spell, listed or not
+	const Character &c = _G(party).member(_member);
+	const int number = ascii - '0';
+	if (number < 1 || number > c.itemCount)
+		return;
+	const int id = c.items[number - 1].id;
+	if (id < 0 || id >= (int)_G(items).size() || _G(items)[id].spellPower <= 0)
+		return;
+	_fromItem = true;
+	_itemSlot = number - 1;
+	_spell = _G(items)[id].spellPower;
+	spellTarget();
+}
+
+void BlockBattleView::chooseWhichGroup(uint16 ascii) {
+	if (ascii == kKeyReturn) {
+		askMember(_member);
+		return;
+	}
+	const int g = ascii - '0';
+	if (g < 1 || g > _reachable)
+		return;
+	if (_spellTarget)
+		orderCast(g);
+	else if (_dispelTarget)
+		_battle->orderDispel(_member, g);
+	else
+		_battle->orderFight(_member, g);
+	askMember(_member + 1);
+}
+
+void BlockBattleView::chooseSpellName(uint16 ascii) {
+	if (ascii == kKeyBackspace) {
+		if (!_input.empty())
+			_input.deleteLastChar();
+		redraw();
+	} else if (ascii == kKeyReturn) {
+		if (_input.empty()) {
+			_state = kOptions;
+			redraw();
+		} else {
+			spellOrder();
+		}
+	} else if (ascii >= 'A' && ascii <= 'Z' && _input.size() < BlockSpells::kNameLength) {
+		_input += (char)ascii;
+		redraw();
+	}
+}
+
+void BlockBattleView::chooseOver(uint16 ascii) {
+	if (ascii != kKeyReturn)
+		return;
+	if ((_page + 1) * kEndingRows < _ending.size()) {
+		++_page;
+		redraw();
+		return;
+	}
+	if (!_wiped && _chestFirst) {
+		// REWARDS 44: picture 2 until the next screen
+		_chestFirst = false;
+		if (_chestPicture.empty())
+			_G(pictures).load(kChestPicture, _chestPicture);
+		_chestShown = true;
+		_state = kChest;
+		redraw();
+		return;
+	}
+	if (!_wiped && _reward) {
+		handOut();
+		return;
+	}
+	if (_wiped) {
+		// SHOPS 33
+		BlockMaze level;
+		const BlockMazeState &state = _G(blockMazeState);
+		level.load(_G(scenario), state.level);
+		BlockBattle::wipeOut(_G(party), level, state, _G(scenario).levelCount(), _dice);
+		g_events->replaceView("Town.Castle", true);
+	} else {
+		close();
+	}
+}
+
+void BlockBattleView::chooseChest(uint16 ascii) {
+	// The letters before each ')' of the options, in order
+	const Common::String &options = _G(messages).get(kMsgChestOptions);
+	int deed = 0;
+	for (uint i = 1; i < options.size(); ++i) {
+		if (options[i] != ')')
+			continue;
+		if (ascii == (byte)options[i - 1])
+			break;
+		++deed;
+	}
+	if (deed > BlockChest::kLeaveAlone)
+		return;
+	if (deed == BlockChest::kLeaveAlone) {
+		// REWARDS 47: no treasure
+		close();
+		return;
+	}
+	_deed = deed;
+	_state = kChestWho;
+	redraw();
+}
+
+void BlockBattleView::chooseChestWho(uint16 ascii) {
+	// REWARDS 36: RETURN, or one who may not, goes back to the options
+	const int member = ascii - '1';
+	if (ascii != kKeyReturn && (member < 0 || member >= (int)_G(party).size()))
+		return;
+	if (ascii == kKeyReturn || !_chest->mayAct(member)) {
+		_state = kChest;
+		redraw();
+		return;
+	}
+	if (_deed == BlockChest::kDisarm) {
+		_chestMember = member;
+		_input.clear();
+		_state = kTrapName;
+		redraw();
+		return;
+	}
+	chestDeed(member);
 }
 
 void BlockBattleView::timeout() {

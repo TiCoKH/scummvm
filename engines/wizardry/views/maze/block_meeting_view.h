@@ -22,6 +22,7 @@
 #ifndef WIZARDRY_VIEWS_MAZE_BLOCK_MEETING_VIEW_H
 #define WIZARDRY_VIEWS_MAZE_BLOCK_MEETING_VIEW_H
 
+#include "common/ptr.h"
 #include "wizardry/game/block_meeting.h"
 #include "wizardry/resources/tile_image.h"
 #include "wizardry/views/town/town_view.h"
@@ -59,7 +60,7 @@ private:
 	};
 
 	EngineDice _dice;
-	BlockMeeting *_meeting = nullptr;
+	Common::ScopedPtr<BlockMeeting> _meeting;
 	TileImage _picture;
 	State _state = kApproach;
 	BlockMeeting::Output _shown;
@@ -81,7 +82,6 @@ protected:
 
 public:
 	BlockMeetingView() : TownView("BlockMeeting") {}
-	~BlockMeetingView() override;
 
 	/**
 	 * RUNNER 51: the person of record @p person is met

@@ -37,8 +37,8 @@ namespace Wizardry {
 class TileScreen {
 public:
 	enum {
-		COLS = 40,
-		ROWS = 25
+		kCols = 40,
+		kRows = 25
 	};
 
 	enum TileType {
@@ -66,16 +66,16 @@ private:
 		bool used;
 	};
 
-	Tile _tiles[ROWS][COLS];
+	Tile _tiles[kRows][kCols];
 	bool _twoByte = false;
-	bool _dirty[ROWS][COLS];
+	bool _dirty[kRows][kCols];
 	Common::Array<Image> _images;
 
 public:
 	TileScreen();
 
 	static bool contains(int col, int row) {
-		return col >= 0 && col < COLS && row >= 0 && row < ROWS;
+		return col >= 0 && col < kCols && row >= 0 && row < kRows;
 	}
 
 	const Tile &tile(int col, int row) const { return _tiles[row][col]; }

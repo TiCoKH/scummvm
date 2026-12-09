@@ -250,6 +250,9 @@ private:
 	/** RUNNER 89: T)IME, the delay of the lines of a fight */
 	void setDelay(uint16 ascii);
 
+	void chooseInspectWho(uint16 ascii);
+	void chooseCommand(uint16 ascii);
+
 protected:
 	void drawBackground(TownScreens &screens) override;
 	void drawTown(TownScreens &screens) override;

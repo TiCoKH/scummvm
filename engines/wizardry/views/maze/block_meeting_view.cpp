@@ -253,15 +253,10 @@ void BlockMeetingView::timeout() {
 	}
 }
 
-BlockMeetingView::~BlockMeetingView() {
-	delete _meeting;
-}
-
 bool BlockMeetingView::start(uint person) {
 	BlockMeetingView *view = static_cast<BlockMeetingView *>(g_events->findView("BlockMeeting"));
 
-	delete view->_meeting;
-	view->_meeting = new BlockMeeting(_G(party), _G(messages), _G(rewards), _G(items), view->_dice);
+	view->_meeting.reset(new BlockMeeting(_G(party), _G(messages), _G(rewards), _G(items), view->_dice));
 	if (!view->_meeting->begin(_G(scenario), _G(blockLevels), _G(blockMazeState), person))
 		return false;
 

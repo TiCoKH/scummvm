@@ -983,133 +983,32 @@ void MazeView::choose(int result, uint16 ascii) {
 
 	switch (_state) {
 	case kStairs:
-		if (ascii == (byte)messages.get(kMsgYes)[0]) {
-			_state = kWalking;
-			transfer(_G(mazeLevel).squareIndex(state.x, state.y));
-			if (g_events->focusedView() != this)
-				return;
-		} else if (ascii == (byte)messages.get(kMsgNo)[0]) {
-			_state = kWalking;
-		} else {
-			return;
-		}
-		redraw();
+		chooseStairs(ascii);
 		return;
 
 	case kInspect:
-		// "G)ET/l(EAVE": RETURN leaves
-		if (result == 0) {
-			bool anyone = false;
-			for (uint i = 0; i < _found.size(); ++i)
-				anyone |= _found[i] != TownScreens::kNobody;
-			if (anyone && !party.isFull())
-				_state = kInspectWho;
-		} else if (result == 1) {
-			commandDone();
-			return;
-		} else {
-			return;
-		}
-		redraw();
+		chooseInspect(result);
 		return;
 
 	case kInspectWho:
-		if (ascii == kKeyReturn || ascii == '0') {
-			_state = kInspect;
-		} else if (ascii >= '1' && ascii <= '0' + (int)_found.size() &&
-				_found[ascii - '1'] != TownScreens::kNobody) {
-			Maze::pickUp(party, _found[ascii - '1']);
-			_found[ascii - '1'] = TownScreens::kNobody;
-			_state = kInspect;
-		} else {
-			return;
-		}
-		redraw();
+		chooseInspectWho(ascii);
 		return;
 
 	case kMainText:
-		if (ascii != kKeyReturn)
-			return;
-		if (_knightsNext) {
-			_knightsNext = false;
-			if (_stars) {
-				for (uint i = 0; i < _starParty.size(); ++i) {
-					Character &c = _G(party).rosterEntry(_starParty[i]);
-					if (c.status != kStatusLost)
-						Maze::awardStar(c);
-				}
-			}
-			_knightsLeft = _stars ? 6 : 5;
-			nextKnight(0);
-			return;
-		}
-		g_events->replaceView("Town.Castle", true);
+		chooseMainText(ascii);
 		return;
 
 	case kOrbAsk:
-		if (_orbKeys.size() < 2 || (ascii != (byte)_orbKeys[0] && ascii != (byte)_orbKeys[1]))
-			return;
-		// Kept: nothing more comes of it
-		if (ascii == (byte)_orbKeys[1]) {
-			g_events->replaceView("Town.Castle", true);
-			return;
-		}
-		Maze::surrenderOrb(_G(party));
-		endingText(kMsgGodsPraised, true);
-		_knightsNext = true;
-		_stars = true;
-		_state = kMainText;
-		redraw();
+		chooseOrbAsk(ascii);
 		return;
 
-	case kKnights: {
-		const Common::String &keys = _G(messages).get(kMsgKnightKeys);
-		if (keys.size() < 2 || (ascii != (byte)keys[0] && ascii != (byte)keys[1]))
-			return;
-		if (ascii == (byte)keys[0]) {
-			Character &c = _G(party).rosterEntry(_knight);
-			if (_stars)
-				Maze::awardStar(c);
-			else
-				c.honors |= 1 << kHonorKnight;
-			--_knightsLeft;
-		}
-		nextKnight(_knight + 1);
+	case kKnights:
+		chooseKnights(ascii);
 		return;
-	}
 
-	case kElevator: {
-		const MazeLevel &level = _G(mazeLevel);
-		const uint index = level.squareIndex(state.x, state.y);
-		const int first = level.aux(2, index), last = level.aux(1, index);
-
-		// RETURN stays on this floor
-		if (ascii == kKeyReturn) {
-			_state = kWalking;
-			redraw();
-			return;
-		}
-		if (ascii < 'A' || ascii > 'A' + (last - first))
-			return;
-
-		// Some elevators let the party out at a place at random
-		if (level.aux(0, index) > 0) {
-			EngineDice dice;
-			state.x = dice.roll(MazeLevel::kSize);
-			state.y = dice.roll(MazeLevel::kSize);
-		}
-		state.level = first + (ascii - 'A');
-		_state = kWalking;
-		if (state.level <= 0) {
-			backToTown();
-			return;
-		}
-		if (!loadLevel())
-			return;
-		_G(roomFights).clearRoom(_G(mazeLevel), state.x, state.y);
-		redraw();
+	case kElevator:
+		chooseElevator(ascii);
 		return;
-	}
 
 	case kEventText:
 		if (ascii != kKeyReturn)
@@ -1123,34 +1022,7 @@ void MazeView::choose(int result, uint16 ascii) {
 		return;
 
 	case kEventSearch:
-		if (ascii == (byte)messages.get(kMsgEventNo)[0]) {
-			_state = kWalking;
-			redraw();
-		} else if (ascii == (byte)messages.get(kMsgEventYes)[0]) {
-			const int monster = Specials::searchMonster(_event);
-			if (monster >= 0) {
-				// What was waiting does not let the party run
-				_encounter = monster;
-				_encounterKind = kEncounterCorridor;
-				_canRun = false;
-				say(messages.get(kMsgEncounter));
-			} else if (Specials::isTrade(_event)) {
-				const int member = Specials::trade(party, _event);
-				if (member < 0) {
-					_said = messages.get(kMsgNotWithoutPayment);
-				} else {
-					Equip::recalc(party.member(member), _G(items));
-					_said = substCaret(messages.get(kMsgTraded), party.member(member).name);
-				}
-				_state = kEventFound;
-				redraw();
-			} else if (Specials::searchItem(_event) >= 0) {
-				eventGive(Specials::searchItem(_event));
-			} else {
-				_state = kWalking;
-				redraw();
-			}
-		}
+		chooseEventSearch(ascii);
 		return;
 
 	case kEventFound:
@@ -1191,35 +1063,217 @@ void MazeView::choose(int result, uint16 ascii) {
 		break;
 
 	case kDelay:
-		if (ascii == kKeyBackspace) {
-			if (!_typed.empty())
-				_typed.deleteLastChar();
-		} else if (ascii != kKeyReturn) {
-			if (ascii >= ' ' && ascii < 127 && _typed.size() < 2)
-				_typed += (char)ascii;
-		} else {
-			// Only digits count, from 1 to 99
-			int delay = _typed.empty() ? 0 : 1;
-			if (delay) {
-				delay = 0;
-				for (uint i = 0; i < _typed.size() && delay >= 0; ++i)
-					delay = Common::isDigit(_typed[i]) ? delay * 10 + (_typed[i] - '0') : -1;
-			}
-			if (delay > 0 && delay < 100) {
-				_G(messageDelay) = delay;
-				// Wizardry IV keeps it in the save record, global 30
-				if (g_engine->hasWerdna())
-					_G(werdnaGame).setGlobal(30, delay);
-			}
-			commandDone();
-			return;
-		}
-		redraw();
+		chooseDelay(ascii);
 		return;
 
 	default:
 		break;
 	}
+
+	chooseCommand(ascii);
+}
+
+void MazeView::chooseStairs(uint16 ascii) {
+	MazeState &state = _G(mazeState);
+	const MessageData &messages = _G(messages);
+
+	if (ascii == (byte)messages.get(kMsgYes)[0]) {
+		_state = kWalking;
+		transfer(_G(mazeLevel).squareIndex(state.x, state.y));
+		if (g_events->focusedView() != this)
+			return;
+	} else if (ascii == (byte)messages.get(kMsgNo)[0]) {
+		_state = kWalking;
+	} else {
+		return;
+	}
+	redraw();
+}
+
+void MazeView::chooseInspect(int result) {
+	Party &party = _G(party);
+
+	// "G)ET/l(EAVE": RETURN leaves
+	if (result == 0) {
+		bool anyone = false;
+		for (uint i = 0; i < _found.size(); ++i)
+			anyone |= _found[i] != TownScreens::kNobody;
+		if (anyone && !party.isFull())
+			_state = kInspectWho;
+	} else if (result == 1) {
+		commandDone();
+		return;
+	} else {
+		return;
+	}
+	redraw();
+}
+
+void MazeView::chooseInspectWho(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii == kKeyReturn || ascii == '0') {
+		_state = kInspect;
+	} else if (ascii >= '1' && ascii <= '0' + (int)_found.size() &&
+			_found[ascii - '1'] != TownScreens::kNobody) {
+		Maze::pickUp(party, _found[ascii - '1']);
+		_found[ascii - '1'] = TownScreens::kNobody;
+		_state = kInspect;
+	} else {
+		return;
+	}
+	redraw();
+}
+
+void MazeView::chooseMainText(uint16 ascii) {
+	if (ascii != kKeyReturn)
+		return;
+	if (_knightsNext) {
+		_knightsNext = false;
+		if (_stars) {
+			for (uint i = 0; i < _starParty.size(); ++i) {
+				Character &c = _G(party).rosterEntry(_starParty[i]);
+				if (c.status != kStatusLost)
+					Maze::awardStar(c);
+			}
+		}
+		_knightsLeft = _stars ? 6 : 5;
+		nextKnight(0);
+		return;
+	}
+	g_events->replaceView("Town.Castle", true);
+}
+
+void MazeView::chooseOrbAsk(uint16 ascii) {
+	if (_orbKeys.size() < 2 || (ascii != (byte)_orbKeys[0] && ascii != (byte)_orbKeys[1]))
+		return;
+	// Kept: nothing more comes of it
+	if (ascii == (byte)_orbKeys[1]) {
+		g_events->replaceView("Town.Castle", true);
+		return;
+	}
+	Maze::surrenderOrb(_G(party));
+	endingText(kMsgGodsPraised, true);
+	_knightsNext = true;
+	_stars = true;
+	_state = kMainText;
+	redraw();
+}
+
+void MazeView::chooseKnights(uint16 ascii) {
+	const Common::String &keys = _G(messages).get(kMsgKnightKeys);
+	if (keys.size() < 2 || (ascii != (byte)keys[0] && ascii != (byte)keys[1]))
+		return;
+	if (ascii == (byte)keys[0]) {
+		Character &c = _G(party).rosterEntry(_knight);
+		if (_stars)
+			Maze::awardStar(c);
+		else
+			c.honors |= 1 << kHonorKnight;
+		--_knightsLeft;
+	}
+	nextKnight(_knight + 1);
+}
+
+void MazeView::chooseElevator(uint16 ascii) {
+	MazeState &state = _G(mazeState);
+
+	const MazeLevel &level = _G(mazeLevel);
+	const uint index = level.squareIndex(state.x, state.y);
+	const int first = level.aux(2, index), last = level.aux(1, index);
+
+	// RETURN stays on this floor
+	if (ascii == kKeyReturn) {
+		_state = kWalking;
+		redraw();
+		return;
+	}
+	if (ascii < 'A' || ascii > 'A' + (last - first))
+		return;
+
+	// Some elevators let the party out at a place at random
+	if (level.aux(0, index) > 0) {
+		EngineDice dice;
+		state.x = dice.roll(MazeLevel::kSize);
+		state.y = dice.roll(MazeLevel::kSize);
+	}
+	state.level = first + (ascii - 'A');
+	_state = kWalking;
+	if (state.level <= 0) {
+		backToTown();
+		return;
+	}
+	if (!loadLevel())
+		return;
+	_G(roomFights).clearRoom(_G(mazeLevel), state.x, state.y);
+	redraw();
+}
+
+void MazeView::chooseEventSearch(uint16 ascii) {
+	const MessageData &messages = _G(messages);
+	Party &party = _G(party);
+
+	if (ascii == (byte)messages.get(kMsgEventNo)[0]) {
+		_state = kWalking;
+		redraw();
+	} else if (ascii == (byte)messages.get(kMsgEventYes)[0]) {
+		const int monster = Specials::searchMonster(_event);
+		if (monster >= 0) {
+			// What was waiting does not let the party run
+			_encounter = monster;
+			_encounterKind = kEncounterCorridor;
+			_canRun = false;
+			say(messages.get(kMsgEncounter));
+		} else if (Specials::isTrade(_event)) {
+			const int member = Specials::trade(party, _event);
+			if (member < 0) {
+				_said = messages.get(kMsgNotWithoutPayment);
+			} else {
+				Equip::recalc(party.member(member), _G(items));
+				_said = substCaret(messages.get(kMsgTraded), party.member(member).name);
+			}
+			_state = kEventFound;
+			redraw();
+		} else if (Specials::searchItem(_event) >= 0) {
+			eventGive(Specials::searchItem(_event));
+		} else {
+			_state = kWalking;
+			redraw();
+		}
+	}
+}
+
+void MazeView::chooseDelay(uint16 ascii) {
+	if (ascii == kKeyBackspace) {
+		if (!_typed.empty())
+			_typed.deleteLastChar();
+	} else if (ascii != kKeyReturn) {
+		if (ascii >= ' ' && ascii < 127 && _typed.size() < 2)
+			_typed += (char)ascii;
+	} else {
+		// Only digits count, from 1 to 99
+		int delay = _typed.empty() ? 0 : 1;
+		if (delay) {
+			delay = 0;
+			for (uint i = 0; i < _typed.size() && delay >= 0; ++i)
+				delay = Common::isDigit(_typed[i]) ? delay * 10 + (_typed[i] - '0') : -1;
+		}
+		if (delay > 0 && delay < 100) {
+			_G(messageDelay) = delay;
+			// Wizardry IV keeps it in the save record, global 30
+			if (g_engine->hasWerdna())
+				_G(werdnaGame).setGlobal(30, delay);
+		}
+		commandDone();
+		return;
+	}
+	redraw();
+}
+
+void MazeView::chooseCommand(uint16 ascii) {
+	MazeState &state = _G(mazeState);
+	const MessageData &messages = _G(messages);
+	Party &party = _G(party);
 
 	// The command is the place of the key in a string of the scenario
 	const Common::String &keys = messages.get(kMsgKeys);

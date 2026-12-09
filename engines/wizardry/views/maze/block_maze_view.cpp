@@ -1362,18 +1362,7 @@ void BlockMazeView::choose(int result, uint16 ascii) {
 		return;
 
 	case kInspectWho:
-		// REWARDS 15: RETURN or one already got goes back
-		if (ascii == kKeyReturn) {
-			_state = kInspect;
-		} else if (ascii >= 'A' && ascii < 'A' + _found.size()) {
-			const uint index = ascii - 'A';
-			if (_found[index] != TownScreens::kNobody && BlockWalk::pickUp(party, _found[index]))
-				_found[index] = TownScreens::kNobody;
-			_state = kInspect;
-		} else {
-			return;
-		}
-		redraw();
+		chooseInspectWho(ascii);
 		return;
 
 	case kQuit:
@@ -1411,6 +1400,29 @@ void BlockMazeView::choose(int result, uint16 ascii) {
 	default:
 		break;
 	}
+
+	chooseCommand(ascii);
+}
+
+void BlockMazeView::chooseInspectWho(uint16 ascii) {
+	Party &party = _G(party);
+
+	// REWARDS 15: RETURN or one already got goes back
+	if (ascii == kKeyReturn) {
+		_state = kInspect;
+	} else if (ascii >= 'A' && ascii < 'A' + _found.size()) {
+		const uint index = ascii - 'A';
+		if (_found[index] != TownScreens::kNobody && BlockWalk::pickUp(party, _found[index]))
+			_found[index] = TownScreens::kNobody;
+		_state = kInspect;
+	} else {
+		return;
+	}
+	redraw();
+}
+
+void BlockMazeView::chooseCommand(uint16 ascii) {
+	BlockMazeState &state = _G(blockMazeState);
 
 	// RUNNER 63: the keys of table 722
 	_commandTaken = true;

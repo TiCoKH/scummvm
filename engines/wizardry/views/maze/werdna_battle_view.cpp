@@ -54,10 +54,6 @@ uint WerdnaBattleView::EngineDice::roll(uint count) {
 	return g_engine->getRandomNumber(count - 1);
 }
 
-WerdnaBattleView::~WerdnaBattleView() {
-	delete _battle;
-}
-
 bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 	WerdnaBattleView *view = static_cast<WerdnaBattleView *>(g_events->findView("WerdnaBattle"));
 	// CINIT 36
@@ -72,9 +68,8 @@ bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 	view->_wandering = wandering;
 	view->_rearm = false;
 	view->_ranAway = false;
-	delete view->_battle;
-	view->_battle = new WerdnaBattle(_G(party), _G(monsters), _G(items), _G(messages), _G(mazeState),
-		_G(werdnaGame), view->_dice);
+	view->_battle.reset(new WerdnaBattle(_G(party), _G(monsters), _G(items), _G(messages), _G(mazeState),
+		_G(werdnaGame), view->_dice));
 	view->_battle->begin(adventurers, wandering);
 
 	// CINIT 36: the name they go by, a backslash starting a new line

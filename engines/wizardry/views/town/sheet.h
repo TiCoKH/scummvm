@@ -106,6 +106,20 @@ private:
 	/** CAMP 25: Wizardry V's U)SE */
 	void useBlockItem(ItemSlot &slot);
 
+	/** The keys of one state; true to redraw */
+	bool chooseMenu(int result);
+	bool chooseSpellName(uint16 ascii);
+	bool chooseKandiName(uint16 ascii);
+	bool chooseMalor(int result);
+	bool chooseIdentifyWhich(uint16 ascii);
+	bool chooseUseWhich(uint16 ascii);
+	bool chooseDropWhich(uint16 ascii);
+	bool chooseBlackBox(uint16 ascii);
+	bool chooseOblivionAsk(uint16 ascii);
+	bool chooseTradeWho(uint16 ascii);
+	bool chooseTradeGold(uint16 ascii);
+	bool chooseTradeItem(uint16 ascii);
+
 protected:
 	void drawBackground(TownScreens &screens) override;
 	void drawTown(TownScreens &screens) override;

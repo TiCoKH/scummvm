@@ -22,6 +22,7 @@
 #ifndef WIZARDRY_VIEWS_MAZE_BATTLE_VIEW_H
 #define WIZARDRY_VIEWS_MAZE_BATTLE_VIEW_H
 
+#include "common/ptr.h"
 #include "wizardry/game/battle.h"
 #include "wizardry/views/town/town_view.h"
 
@@ -56,7 +57,7 @@ private:
 	};
 
 	EngineDice _dice;
-	Battle *_battle = nullptr;
+	Common::ScopedPtr<Battle> _battle;
 	TileImage _picture;
 	State _state = kAnnounce;
 	uint _member = 0;
@@ -92,6 +93,13 @@ private:
 	uint lineFrames() const;
 	void finish();
 
+	void chooseOptions(uint16 ascii);
+	void chooseSpellName(uint16 ascii);
+	void chooseSpellPick(uint16 ascii);
+	void chooseUseWhich(uint16 ascii);
+	void chooseItemTarget(uint16 ascii);
+	void chooseSpellTarget(uint16 ascii);
+
 protected:
 	void drawBackground(TownScreens &screens) override;
 	void drawTown(TownScreens &screens) override;
@@ -100,7 +108,6 @@ protected:
 
 public:
 	BattleView() : TownView("Battle") {}
-	~BattleView() override;
 
 	/**
 	 * Starts a fight over the current view

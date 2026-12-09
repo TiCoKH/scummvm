@@ -108,6 +108,21 @@ private:
 	void adjust(int by);
 	bool anyClassOpen() const;
 
+	/** The keys of one state; true to redraw */
+	bool chooseMenu(int result);
+	bool chooseJapaneseName(uint16 ascii);
+	bool chooseJapaneseCreate(uint16 ascii);
+	bool chooseJapanesePassword(uint16 ascii);
+	bool chooseName(uint16 ascii);
+	bool choosePoints(uint16 ascii);
+	bool chooseEditChoose(uint16 ascii);
+	bool chooseEditMenu(int result);
+	bool chooseLegateRite(uint16 ascii);
+	bool chooseLegateAlignment(uint16 ascii);
+	bool chooseEditClass(uint16 ascii);
+	bool chooseEditNewPasswordAgain(uint16 ascii);
+	bool chooseKeep(uint16 ascii);
+
 protected:
 	void drawBackground(TownScreens &screens) override;
 	void drawTown(TownScreens &screens) override;

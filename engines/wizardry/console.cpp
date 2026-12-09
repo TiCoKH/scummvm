@@ -28,7 +28,6 @@
 namespace Wizardry {
 
 Console::Console() : GUI::Debugger() {
-	registerCmd("test",   WRAP_METHOD(Console, Cmd_test));
 	registerCmd("profile", WRAP_METHOD(Console, Cmd_profile));
 	registerCmd("dump",   WRAP_METHOD(Console, Cmd_dump));
 	registerCmd("roster", WRAP_METHOD(Console, Cmd_roster));
@@ -36,11 +35,6 @@ Console::Console() : GUI::Debugger() {
 }
 
 Console::~Console() {
-}
-
-bool Console::Cmd_test(int argc, const char **argv) {
-	debugPrintf("Test\n");
-	return true;
 }
 
 bool Console::Cmd_profile(int argc, const char **argv) {

@@ -152,10 +152,10 @@ void TileRenderer::drawTile(const TileScreen &screen, int col, int row, byte *ds
 }
 
 bool TileRenderer::render(TileScreen &screen, byte *dst, uint pitch, Common::Rect &area) const {
-	int left = TileScreen::COLS, top = TileScreen::ROWS, right = -1, bottom = -1;
+	int left = TileScreen::kCols, top = TileScreen::kRows, right = -1, bottom = -1;
 
-	for (int row = 0; row < TileScreen::ROWS; ++row) {
-		for (int col = 0; col < TileScreen::COLS; ++col) {
+	for (int row = 0; row < TileScreen::kRows; ++row) {
+		for (int col = 0; col < TileScreen::kCols; ++col) {
 			if (!screen.isDirty(col, row))
 				continue;
 

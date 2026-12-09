@@ -58,6 +58,12 @@ private:
 	void doService();
 	void openPack(Shop::Service service);
 
+	/** The keys of one state; true to redraw */
+	bool chooseMenu(int result);
+	bool chooseCatalog(int result);
+	bool chooseBuyWhich(uint16 ascii);
+	bool choosePack(uint16 ascii);
+
 protected:
 	void drawTown(TownScreens &screens) override;
 	void choose(int result, uint16 ascii) override;
