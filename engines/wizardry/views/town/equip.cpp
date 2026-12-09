@@ -83,7 +83,7 @@ Character &EquipView::character() {
 }
 
 void EquipView::drawBackground(Screens &screens) {
-	if (g_events->isPresent(&InMaze::MazeView::current()))
+	if (InMaze::MazeView::partyInMaze())
 		screens.drawCampBackground(false);
 	else
 		screens.drawBackground(false);
@@ -203,7 +203,7 @@ void EquipView::showPowerText(int text) {
 			line += messages.get(kMsgScryDot);
 		_powerLines.push_back(line);
 		_powerLines.push_back("");
-		_powerLines.push_back(messages.get(g_events->isPresent(&InMaze::MazeView::current()) ? kMsgScryNothing : kMsgScryCastle));
+		_powerLines.push_back(messages.get(InMaze::MazeView::partyInMaze() ? kMsgScryNothing : kMsgScryCastle));
 	} else {
 		const int first = (text == Equip::kPowerBalance) ? kMsgBalance :
 			(text == Equip::kPowerPerish ? kMsgPerish : kMsgExtremes);

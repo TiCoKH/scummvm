@@ -105,6 +105,10 @@ MazeView &MazeView::current() {
 	return views()._maze;
 }
 
+bool MazeView::partyInMaze() {
+	return g_events->isPresent(&current()) || g_events->isPresent(&views()._blockMaze);
+}
+
 void MazeView::enter(const MazeState *start, bool inCamp) {
 	Party &party = _G(party);
 	MazeState &state = _G(mazeState);

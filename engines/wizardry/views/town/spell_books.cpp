@@ -44,7 +44,7 @@ void SpellBooks::open(uint rosterIndex, bool inTraining) {
 void SpellBooks::drawBackground(Screens &screens) {
 	if (_inTraining)
 		screens.drawTrainingBackground();
-	else if (g_events->isPresent(&InMaze::MazeView::current()))
+	else if (InMaze::MazeView::partyInMaze())
 		screens.drawCampBackground(false);
 	else
 		screens.drawBackground(false);

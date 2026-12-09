@@ -354,13 +354,6 @@ public:
 	}
 
 	/**
-	 * Returns true if combat is active
-	 */
-	bool isInCombat() const {
-		return isPresent("Combat");
-	}
-
-	/**
 	 * Returns the underlying screen
 	 */
 	Graphics::Screen *getScreen() const {

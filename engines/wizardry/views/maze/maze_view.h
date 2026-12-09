@@ -194,6 +194,9 @@ public:
 	/** The view of the maze of the game played: Wizardry IV's or the classic one */
 	static MazeView &current();
 
+	/** Whether the party is in the maze: its view, or Wizardry V's, is open */
+	static bool partyInMaze();
+
 	/**
 	 * Sends the party into the maze
 	 * @param start  Where it comes back in, for a party restarted where it
