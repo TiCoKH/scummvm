@@ -24,6 +24,7 @@
 #include "wizardry/ui/maze_screens.h"
 #include "wizardry/ui/title_screens.h"
 #include "wizardry/views/maze/werdna_battle_view.h"
+#include "wizardry/views/views.h"
 #include "wizardry/views/werdna_start.h"
 #include "wizardry/wizardry.h"
 
@@ -2085,7 +2086,7 @@ void WerdnaMazeView::changeLevel(int target) {
 
 void WerdnaMazeView::backToTown() {
 	// Wizardry IV has no town: the game is over
-	g_events->replaceView("Title", true);
+	g_events->replaceView(&views()._title, true);
 }
 
 void WerdnaMazeView::choose(int result, uint16 ascii) {
@@ -2181,7 +2182,7 @@ void WerdnaMazeView::choose(int result, uint16 ascii) {
 	case kCodes:
 		// WIZARDRY 13; global 19 = 1 is SHOPS 19, the menu of the start
 		if (ascii == kKeyReturn)
-			g_events->replaceView("Werdna.Start", true);
+			g_events->replaceView(&views()._werdnaStart, true);
 		return;
 
 	case kAsk:
@@ -2387,7 +2388,7 @@ bool WerdnaMazeView::tick() {
 }
 
 void WerdnaMazeView::enterWerdna(const MazeState &place, bool windows, bool party) {
-	WerdnaMazeView *view = static_cast<WerdnaMazeView *>(g_events->findView("Werdna.Maze"));
+	WerdnaMazeView *view = &views()._werdnaMaze;
 	view->_windows = windows;
 	view->_partyShown = party;
 	view->_squareFirst = true;

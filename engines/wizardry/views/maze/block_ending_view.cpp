@@ -25,6 +25,7 @@
 #include "wizardry/game/inn.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/ui/maze_screens.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -51,7 +52,7 @@ void BlockEndingView::askNext() {
 			return;
 		}
 	}
-	g_events->replaceView("Town.Castle", true);
+	g_events->replaceView(&views()._townCastle, true);
 }
 
 void BlockEndingView::drawBackground(Screens &screens) {
@@ -83,7 +84,7 @@ void BlockEndingView::choose(int result, uint16 ascii) {
 		return;
 	if (ascii == (byte)keys[0]) {
 		_G(party).rosterEntry(_asked).learnSpellWizardry5(BlockSpells::kAbriel);
-		g_events->replaceView("Town.Castle", true);
+		g_events->replaceView(&views()._townCastle, true);
 	} else if (ascii == (byte)keys[1]) {
 		askNext();
 	}
@@ -102,11 +103,11 @@ void BlockEndingView::backToTown() {
 	}
 
 	if (!Maze::returnToTown(party, Maze::kGoalSorn)) {
-		g_events->replaceView("Town.Castle", true);
+		g_events->replaceView(&views()._townCastle, true);
 		return;
 	}
 
-	BlockEndingView *view = static_cast<BlockEndingView *>(g_events->findView("BlockEnding"));
+	BlockEndingView *view = &views()._blockEnding;
 	const MessageData &messages = _G(messages);
 	view->_lines.clear();
 	uint id = kMsgEnding;

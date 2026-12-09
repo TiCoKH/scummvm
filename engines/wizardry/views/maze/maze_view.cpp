@@ -27,6 +27,7 @@
 #include "wizardry/game/specials.h"
 #include "wizardry/ui/maze_screens.h"
 #include "wizardry/views/maze/battle_view.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -98,8 +99,10 @@ uint MazeView::EngineDice::roll(uint count) {
 	return g_engine->getRandomNumber(count - 1);
 }
 
-const char *MazeView::viewName() {
-	return _G(rules).isWerdna() ? "Werdna.Maze" : "Maze";
+MazeView &MazeView::current() {
+	if (_G(rules).isWerdna())
+		return views()._werdnaMaze;
+	return views()._maze;
 }
 
 void MazeView::enter(const MazeState *start, bool inCamp) {
@@ -110,7 +113,7 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 	state.lastLevel = _G(scenario).levelCount();
 	state.rules = _G(rules);
 	state.knightPieces = (_G(rules).knightPieces) ? Specials::knightPiecesOwned(party) : -1;
-	MazeView *view = static_cast<MazeView *>(g_events->findView(viewName()));
+	MazeView *view = &current();
 	view->_loadedLevel = -1;
 	view->_campFirst = inCamp;
 
@@ -122,7 +125,7 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 		Equip::recalc(party.member(i), _G(items));
 	}
 
-	g_events->replaceView(viewName(), true);
+	g_events->replaceView(&current(), true);
 }
 
 bool MazeView::msgFocus(const FocusMessage &msg) {
@@ -191,7 +194,7 @@ bool MazeView::msgKeypress(const KeypressMessage &msg) {
 	if (msg.keycode == Common::KEYCODE_TAB) {
 		if (_state == kWalking && ConfMan.getBool("automap")) {
 			_fromMap = true;
-			addView("Maze.Map");
+			addView(&views()._map);
 		}
 		return true;
 	}
@@ -454,7 +457,7 @@ void MazeView::timeout() {
 	if (_campFirst) {
 		_campFirst = false;
 		campOpening();
-		addView("Camp");
+		addView(&views()._camp);
 		return;
 	}
 
@@ -546,7 +549,7 @@ void MazeView::backToTown() {
 		return;
 	}
 
-	g_events->replaceView("Town.Castle", true);
+	g_events->replaceView(&views()._townCastle, true);
 }
 
 Common::String MazeView::endingText(uint first, bool withLast) {
@@ -588,7 +591,7 @@ void MazeView::nextKnight(uint from) {
 		}
 	}
 
-	g_events->replaceView("Town.Castle", true);
+	g_events->replaceView(&views()._townCastle, true);
 }
 
 void MazeView::showEventText(int text) {
@@ -1146,7 +1149,7 @@ void MazeView::chooseMainText(uint16 ascii) {
 		nextKnight(0);
 		return;
 	}
-	g_events->replaceView("Town.Castle", true);
+	g_events->replaceView(&views()._townCastle, true);
 }
 
 void MazeView::chooseOrbAsk(uint16 ascii) {
@@ -1154,7 +1157,7 @@ void MazeView::chooseOrbAsk(uint16 ascii) {
 		return;
 	// Kept: nothing more comes of it
 	if (ascii == (byte)_orbKeys[1]) {
-		g_events->replaceView("Town.Castle", true);
+		g_events->replaceView(&views()._townCastle, true);
 		return;
 	}
 	Maze::surrenderOrb(_G(party));
@@ -1345,7 +1348,7 @@ void MazeView::chooseCommand(uint16 ascii) {
 		_state = kQuit;
 	} else if (command == kCmdCamp) {
 		campOpening();
-		addView("Camp");
+		addView(&views()._camp);
 		return;
 	} else if (command == kCmdInspect) {
 		// Who lies in the room, to be carried along

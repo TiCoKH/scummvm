@@ -25,6 +25,7 @@
 #include "wizardry/game/training.h"
 #include "wizardry/ui/town_screens.h"
 #include "wizardry/views/town/sheet.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -118,7 +119,7 @@ bool TrainingView::msgKeypress(const KeypressMessage &msg) {
 
 bool TrainingView::msgFocus(const FocusMessage &msg) {
 	// Coming back from the character sheet goes on with the same character
-	_state = (msg._priorView && msg._priorView == g_events->findView("Town.Sheet")) ? kEditMenu : kMenu;
+	_state = (msg._priorView && msg._priorView == &views()._townSheet) ? kEditMenu : kMenu;
 	if (_state == kMenu)
 		goHome();
 	return TownView::msgFocus(msg);

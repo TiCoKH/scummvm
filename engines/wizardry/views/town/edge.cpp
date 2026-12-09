@@ -23,6 +23,7 @@
 #include "wizardry/ui/town_screens.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/maze_view.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -61,7 +62,7 @@ void Edge::choose(int result, uint16 ascii) {
 	switch (result) {
 	case kTraining:
 		party.disband();
-		replaceView("Town.Training");
+		replaceView(&views()._townTraining);
 		break;
 
 	case kMaze:
@@ -81,7 +82,7 @@ void Edge::choose(int result, uint16 ascii) {
 
 	case kUtilities:
 		party.disband();
-		replaceView("Town.Utilities");
+		replaceView(&views()._townUtilities);
 		break;
 
 	case kLeaveGame:

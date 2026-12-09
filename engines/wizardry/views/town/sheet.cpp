@@ -35,6 +35,7 @@
 #include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/maze_view.h"
+#include "wizardry/views/views.h"
 #include "wizardry/views/werdna_start.h"
 
 namespace Wizardry {
@@ -154,7 +155,7 @@ void SheetView::castSpell(uint target) {
 			break;
 		}
 		_G(mazeState).toTown = true;
-		g_events->replaceView(InMaze::MazeView::viewName(), true);
+		g_events->replaceView(&InMaze::MazeView::current(), true);
 		break;
 	case CampSpells::kLocateBody:
 		_input.clear();
@@ -380,7 +381,7 @@ void SheetView::malorDone() {
 			break;
 		case Maze::kMalorRock:
 			party.disband();
-			g_events->replaceView("Town.Castle", true);
+			g_events->replaceView(&views()._townCastle, true);
 			break;
 		default:
 			InMaze::BlockEndingView::backToTown();
@@ -398,18 +399,18 @@ void SheetView::malorDone() {
 	case Maze::kMalorRock:
 		// Lost: the party is no more
 		party.disband();
-		g_events->replaceView("Town.Castle", true);
+		g_events->replaceView(&views()._townCastle, true);
 		break;
 	default:
 		// Home, whoever is still alive
 		_G(mazeState).toTown = true;
-		g_events->replaceView(InMaze::MazeView::viewName(), true);
+		g_events->replaceView(&InMaze::MazeView::current(), true);
 		break;
 	}
 }
 
 void SheetView::open(uint rosterIndex, Mode mode) {
-	SheetView *view = static_cast<SheetView *>(g_events->findView("Town.Sheet"));
+	SheetView *view = &views()._townSheet;
 	view->_rosterIndex = rosterIndex;
 	view->_mode = mode;
 	view->_state = kMenu;
@@ -697,7 +698,7 @@ void SheetView::choose(int result, uint16 ascii) {
 	case kOblivion:
 		// To the P)LAY menu
 		_state = kMenu;
-		g_events->replaceView("Werdna.Start", true);
+		g_events->replaceView(&views()._werdnaStart, true);
 		return;
 
 	case kTradeWho:

@@ -28,6 +28,7 @@
 #include "wizardry/views/maze/block_battle_view.h"
 #include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_meeting_view.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -198,7 +199,7 @@ void BlockMazeView::saidDone() {
 	case kAfterLost:
 		BlockWalk::lostInRock(_G(party));
 		_G(party).disband();
-		g_events->replaceView("Town.Castle", true);
+		g_events->replaceView(&views()._townCastle, true);
 		break;
 	case kAfterFight: {
 		// RUNNER 51: a person may be met instead; one killed is
@@ -595,7 +596,7 @@ void BlockMazeView::pitDone() {
 	const BlockMazeState &state = _G(blockMazeState);
 	EngineDice dice;
 	BlockBattle::wipeOut(_G(party), _level, state, _G(scenario).levelCount(), dice);
-	g_events->replaceView("Town.Castle", true);
+	g_events->replaceView(&views()._townCastle, true);
 }
 
 void BlockMazeView::showText(uint first, bool wait) {
@@ -1372,7 +1373,7 @@ void BlockMazeView::choose(int result, uint16 ascii) {
 		// UTILITIE 13
 		if (isKey(ascii, kMsgQuitYes)) {
 			BlockWalk::quit(party, _level, state);
-			g_events->replaceView("Town.Castle", true);
+			g_events->replaceView(&views()._townCastle, true);
 		} else if (isKey(ascii, kMsgQuitNo)) {
 			// The party is written back where it stands, which a save does here
 			_state = kWalking;
@@ -1468,7 +1469,7 @@ void BlockMazeView::chooseCommand(uint16 ascii) {
 		break;
 	case 'C':
 		BlockWalk::tickSpells(state);
-		addView("Camp");
+		addView(&views()._camp);
 		break;
 	case 'I':
 		_state = kInspectMenu;
@@ -1494,7 +1495,7 @@ void BlockMazeView::chooseCommand(uint16 ascii) {
 void BlockMazeView::timeout() {
 	if (_campFirst) {
 		_campFirst = false;
-		addView("Camp");
+		addView(&views()._camp);
 		return;
 	}
 	if (_focusCheck) {
@@ -1554,10 +1555,10 @@ void BlockMazeView::enter() {
 	for (uint i = 0; i < party.size(); ++i)
 		Equip::recalcWizardry5(party.member(i), _G(items));
 
-	BlockMazeView *view = static_cast<BlockMazeView *>(g_events->findView("BlockMaze"));
+	BlockMazeView *view = &views()._blockMaze;
 	view->_loadedLevel = -1;
 	view->_campFirst = true;
-	g_events->replaceView("BlockMaze", true);
+	g_events->replaceView(&views()._blockMaze, true);
 }
 
 void BlockMazeView::resume(int scanAfter) {
@@ -1565,15 +1566,15 @@ void BlockMazeView::resume(int scanAfter) {
 	for (uint i = 0; i < party.size(); ++i)
 		Equip::recalcWizardry5(party.member(i), _G(items));
 
-	BlockMazeView *view = static_cast<BlockMazeView *>(g_events->findView("BlockMaze"));
+	BlockMazeView *view = &views()._blockMaze;
 	view->_loadedLevel = -1;
 	view->_campFirst = false;
 	view->_scanAfter = scanAfter;
-	g_events->replaceView("BlockMaze", true);
+	g_events->replaceView(&views()._blockMaze, true);
 }
 
 void BlockMazeView::alarm() {
-	BlockMazeView *view = static_cast<BlockMazeView *>(g_events->findView("BlockMaze"));
+	BlockMazeView *view = &views()._blockMaze;
 	view->_alarm = true;
 }
 

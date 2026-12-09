@@ -24,6 +24,7 @@
 #include "wizardry/ui/title_screens.h"
 #include "wizardry/views/maze/werdna_maze_view.h"
 #include "wizardry/views/town/town_view.h"
+#include "wizardry/views/views.h"
 
 namespace Wizardry {
 
@@ -58,15 +59,15 @@ enum {
 };
 
 void WerdnaStart::quitExpedition() {
-	WerdnaStart *view = static_cast<WerdnaStart *>(g_events->findView("Werdna.Start"));
+	WerdnaStart *view = &views()._werdnaStart;
 	view->_arrival = kArriveSaving;
-	g_events->replaceView("Werdna.Start", true);
+	g_events->replaceView(&views()._werdnaStart, true);
 }
 
 void WerdnaStart::nightmares(bool caught) {
-	WerdnaStart *view = static_cast<WerdnaStart *>(g_events->findView("Werdna.Start"));
+	WerdnaStart *view = &views()._werdnaStart;
 	view->_arrival = caught ? kArriveCaught : kArriveDead;
-	g_events->replaceView("Werdna.Start", true);
+	g_events->replaceView(&views()._werdnaStart, true);
 }
 
 WerdnaSaveGame WerdnaStart::currentGame() {
@@ -78,18 +79,18 @@ WerdnaSaveGame WerdnaStart::currentGame() {
 	game.setPlace(_G(mazeState));
 	game.setGroups(party.summoned());
 	game.setLevelState(InMaze::WerdnaMazeView::levelState());
-	const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(g_events->findView("Werdna.Maze"));
+	const InMaze::MazeView *maze = &views()._werdnaMaze;
 	game.setWindows(maze->windowsShown(), maze->partyShown());
 	return game;
 }
 
 void WerdnaStart::resume(const WerdnaSaveGame &game) {
-	WerdnaStart *view = static_cast<WerdnaStart *>(g_events->findView("Werdna.Start"));
+	WerdnaStart *view = &views()._werdnaStart;
 	view->_game = game;
 	view->_keepExplored = true;
 	view->_arrival = kArriveResume;
 	if (g_events->focusedView())
-		g_events->replaceView("Werdna.Start", true);
+		g_events->replaceView(&views()._werdnaStart, true);
 }
 
 bool WerdnaStart::msgFocus(const FocusMessage &msg) {
@@ -155,7 +156,7 @@ void WerdnaStart::choose(int result) {
 		break;
 
 	case kChoiceLeave:
-		replaceView("Title");
+		replaceView(&views()._title);
 		break;
 
 	case kChoiceMove:
@@ -296,7 +297,7 @@ bool WerdnaStart::msgKeypress(const KeypressMessage &msg) {
 			showMenu();
 		} else if (ascii == kKeyEscape) {
 			// 19 = 5: RUNNER starts again, as it was left
-			const InMaze::MazeView *maze = static_cast<InMaze::MazeView *>(g_events->findView("Werdna.Maze"));
+			const InMaze::MazeView *maze = &views()._werdnaMaze;
 			InMaze::WerdnaMazeView::enterWerdna(_G(mazeState), maze->windowsShown(), maze->partyShown());
 		}
 		break;

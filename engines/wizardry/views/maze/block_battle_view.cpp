@@ -27,6 +27,7 @@
 #include "wizardry/ui/battle_screens.h"
 #include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_maze_view.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -105,7 +106,7 @@ uint BlockBattleView::EngineDice::roll(uint count) {
 }
 
 void BlockBattleView::start(int monsterId, int roomKind) {
-	BlockBattleView *view = static_cast<BlockBattleView *>(g_events->findView("BlockBattle"));
+	BlockBattleView *view = &views()._blockBattle;
 
 	view->_battle.reset();
 	view->_spells.load(_G(scenario));
@@ -907,7 +908,7 @@ void BlockBattleView::chooseOver(uint16 ascii) {
 		const BlockMazeState &state = _G(blockMazeState);
 		level.load(_G(scenario), state.level);
 		BlockBattle::wipeOut(_G(party), level, state, _G(scenario).levelCount(), _dice);
-		g_events->replaceView("Town.Castle", true);
+		g_events->replaceView(&views()._townCastle, true);
 	} else {
 		close();
 	}

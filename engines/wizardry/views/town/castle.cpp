@@ -22,6 +22,7 @@
 #include "wizardry/views/town/castle.h"
 #include "wizardry/data/globals.h"
 #include "wizardry/ui/town_screens.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -44,27 +45,27 @@ void Castle::drawTown(Screens &screens) {
 void Castle::choose(int result, uint16 ascii) {
 	switch (result) {
 	case kTavern:
-		addView("Town.Tavern");
+		addView(&views()._townTavern);
 		break;
 
 	case kInn:
 		// The places below need a party, as in the original
 		if (_G(party).size())
-			addView("Town.Inn");
+			addView(&views()._townInn);
 		break;
 
 	case kTemple:
 		if (_G(party).size())
-			addView("Town.Temple");
+			addView(&views()._townTemple);
 		break;
 
 	case kTradingPost:
 		if (_G(party).size())
-			addView("Town.Shop");
+			addView(&views()._townShop);
 		break;
 
 	case kEdgeOfTown:
-		addView("Town.Edge");
+		addView(&views()._townEdge);
 		break;
 
 	default:

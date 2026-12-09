@@ -25,6 +25,7 @@
 #include "wizardry/ui/town_screens.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/maze_view.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -262,7 +263,7 @@ void Utilities::choose(int result, uint16 ascii) {
 		break;
 
 	case kLeaveUtilities:
-		replaceView("Town.Castle");
+		replaceView(&views()._townCastle);
 		// The transfer file is written at once, as the original wrote the
 		// disks; an autosave keeps the roster in step with it
 		if (_moved) {

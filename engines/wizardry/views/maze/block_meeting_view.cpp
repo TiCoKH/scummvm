@@ -27,6 +27,7 @@
 #include "wizardry/views/maze/block_battle_view.h"
 #include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_maze_view.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -119,7 +120,7 @@ void BlockMeetingView::drawBackground(Screens &screens) {
 void BlockMeetingView::drawTown(Screens &screens) {
 	MazeScreens mazeScreens(screens);
 
-	BlockMazeView *maze = static_cast<BlockMazeView *>(g_events->findView("BlockMaze"));
+	BlockMazeView *maze = &views()._blockMaze;
 	maze->drawMaze(screens);
 	if (!_picture.empty())
 		mazeScreens.drawBlockPicture(_picture, _G(blockMazeState).partyShown);
@@ -259,7 +260,7 @@ void BlockMeetingView::timeout() {
 }
 
 bool BlockMeetingView::start(uint person) {
-	BlockMeetingView *view = static_cast<BlockMeetingView *>(g_events->findView("BlockMeeting"));
+	BlockMeetingView *view = &views()._blockMeeting;
 
 	view->_meeting.reset(new BlockMeeting(_G(party), _G(messages), _G(rewards), _G(items), view->_dice));
 	if (!view->_meeting->begin(_G(scenario), _G(blockLevels), _G(blockMazeState), person))

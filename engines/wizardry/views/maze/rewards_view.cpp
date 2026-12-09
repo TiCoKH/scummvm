@@ -22,6 +22,7 @@
 #include "wizardry/views/maze/rewards_view.h"
 #include "wizardry/ui/battle_screens.h"
 #include "wizardry/ui/maze_screens.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -48,7 +49,7 @@ uint RewardsView::EngineDice::roll(uint count) {
 }
 
 void RewardsView::start(int64 experience, int monsterId, int kind, const Common::Array<Common::String> &drained) {
-	RewardsView *view = static_cast<RewardsView *>(g_events->findView("Rewards"));
+	RewardsView *view = &views()._rewards;
 	const MessageData &messages = _G(messages);
 	const Monster &monster = _G(monsters)[monsterId];
 	MazeState &maze = _G(mazeState);
