@@ -23,6 +23,7 @@
 #include "common/debug-channels.h"
 #include "common/engine_data.h"
 #include "common/events.h"
+#include "common/fs.h"
 #include "common/savefile.h"
 #include "common/system.h"
 #include "engines/util.h"
@@ -34,6 +35,7 @@
 #include "ultima/ultima1/gfx/dungeon_pictures.h"
 #include "ultima/shared/engine/graphics_options.h"
 #include "ultima/ultima1/gfx/font.h"
+#include "ultima/ultima1/gfx/fmt/towns_screen.h"
 #include "ultima/ultima1/views/views.h"
 #include "ultima/ultima1/views/map.h"
 #include "ultima/ultima1/metaengine.h"
@@ -52,6 +54,7 @@ Ultima1Engine::Ultima1Engine(OSystem *syst, const Ultima::UltimaGameDescription 
 
 
 Ultima1Engine::~Ultima1Engine() {
+	delete _townsScreen;
 	Gfx::DungeonPictures::unload();
 	_mixer->stopHandle(_effectHandle);
 }
@@ -74,6 +77,9 @@ static Data::RenderMode configuredRenderMode() {
 
 Common::Error Ultima1Engine::run() {
 	MetaEngine::setKeybindingMode(KBMODE_MINIMAL);
+
+	if (isFMTowns())
+		return runFMTowns();
 
 	// Initialize 320x200 paletted graphics mode
 	initGraphics(320, 200);
@@ -102,16 +108,59 @@ Common::Error Ultima1Engine::run() {
 	return Common::kNoError;
 }
 
+Common::Error Ultima1Engine::runFMTowns() {
+#ifdef USE_RGB_COLOR
+	// The 32K-color slide page needs an RGB screen
+	const Graphics::PixelFormat format(2, 5, 6, 5, 0, 11, 5, 0, 0);
+	initGraphics(640, 480, &format);
+	if (g_system->getScreenFormat() != format)
+		return Common::kUnsupportedColorMode;
+
+	// The images are in the GRAPH folder next to the game folder
+	const Common::FSNode gameDir(ConfMan.getPath("path"));
+	const Common::FSNode graphicsDir = gameDir.getParent().getChild("GRAPH");
+	if (graphicsDir.exists() && graphicsDir.isDirectory())
+		SearchMan.addDirectory("ultima1-towns-graphics", graphicsDir);
+
+	Common::U32String errMsg;
+	if (!Common::load_engine_data("ultima.dat", "ultima1", 1, 0, errMsg))
+		warning("No FM Towns strings: %s", errMsg.encode().c_str());
+
+	_townsScreen = new Gfx::TownsScreen(640, 480);
+	setDebugger(new Console());
+
+	Views::Views views;
+	addView("TownsIntro");
+	runGame();
+	(void)views;
+
+	return Common::kNoError;
+#else
+	return Common::kUnsupportedColorMode;
+#endif
+}
+
 void Ultima1Engine::returnToMainMenu() {
+	if (isFMTowns()) {
+		replaceView("TownsIntro", true);
+		return;
+	}
+
 	replaceView("MainMenu", true);
 }
 
 bool Ultima1Engine::canSaveGameStateCurrently(Common::U32String *) {
+	if (isFMTowns())
+		return false;
+
 	// Only allow saving when any of the different map views are active
 	return dynamic_cast<Views::Map *>(focusedView()) != nullptr;
 }
 
 bool Ultima1Engine::canLoadGameStateCurrently(Common::U32String *) {
+	if (isFMTowns())
+		return false;
+
 	// Allow loading savegames anywhere
 	return true;
 }
@@ -210,6 +259,9 @@ void Ultima1Engine::pauseMillis(uint32 millis) {
 }
 
 void Ultima1Engine::applyGameSettings() {
+	if (isFMTowns())
+		return;
+
 	// The graphics can be changed from the in-game options dialog
 	Gfx::DungeonPictures::setEnabled(Shared::configuredOption("picture_dungeons", true));
 	setRenderMode(configuredRenderMode());

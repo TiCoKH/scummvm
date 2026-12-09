@@ -38,6 +38,7 @@
 #include "ultima/ultima1/views/interactions/sector_scan.h"
 #include "ultima/ultima1/views/interactions/space_station.h"
 #include "ultima/ultima1/views/interactions/win.h"
+#include "ultima/ultima1/views/fmt/towns_intro.h"
 #include "ultima/ultima1/views/create_character.h"
 #include "ultima/ultima1/views/dungeon_map.h"
 #include "ultima/ultima1/views/game.h"
@@ -85,6 +86,7 @@ struct Views {
 	SpaceMap _spaceMap;
 	Startup _startup;
 	Title _title;
+	TownsIntro _townsIntro;
 	ZStats _zStats;
 };
 

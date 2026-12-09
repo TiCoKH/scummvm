@@ -58,6 +58,13 @@ MODULE_OBJS += \
 	ultima1/data/tiles.o \
 	ultima1/gfx/dungeon_pictures.o \
 	ultima1/gfx/font.o \
+	ultima1/gfx/fmt/darkness_layout.o \
+	ultima1/gfx/fmt/fmt_string_util.o \
+	ultima1/gfx/fmt/fmtowns_resources.o \
+	ultima1/gfx/fmt/text_box.o \
+	ultima1/gfx/fmt/tiff.o \
+	ultima1/gfx/fmt/tiff_loader.o \
+	ultima1/gfx/fmt/towns_screen.o \
 	ultima1/gfx/pic_decoder.o \
 	ultima1/gfx/render_mode.o \
 	ultima1/gfx/text_cursor.o \
@@ -90,6 +97,10 @@ MODULE_OBJS += \
 	ultima1/views/create_character.o \
 	ultima1/views/dialog.o \
 	ultima1/views/dungeon_map.o \
+	ultima1/views/fmt/intro_towns_graphics.o \
+	ultima1/views/fmt/intro_towns_port.o \
+	ultima1/views/fmt/intro_view.o \
+	ultima1/views/fmt/towns_intro.o \
 	ultima1/views/full_screen_dialog.o \
 	ultima1/views/game.o \
 	ultima1/views/location_map.o \
