@@ -126,15 +126,6 @@ Battle::Battle(Party &party, const MonsterList &monsters, const MessageData &mes
 		_drained[i] = false;
 }
 
-int Battle::rollDice(const Dice3 &dice) {
-	int result = dice.bonus;
-	for (int i = 0; i < dice.count; ++i) {
-		if (dice.sides > 0)
-			result += _dice.roll(dice.sides) + 1;
-	}
-	return result;
-}
-
 void Battle::say(const Common::String &line) {
 	if (_lines)
 		_lines->push_back(line);
@@ -218,7 +209,7 @@ void Battle::begin(int monsterId, bool canRun, int kind) {
 		if (g.monsterId < 0)
 			continue;
 
-		int count = rollDice(g.enemy.groupSize);
+		int count = g.enemy.groupSize.roll(_dice);
 		count = MIN(count, _maze.level + 4);
 		count = CLIP(count, 1, (int)kMaxInGroup);
 		g.startCount = g.aliveCount = count;
@@ -227,7 +218,7 @@ void Battle::begin(int monsterId, bool canRun, int kind) {
 		for (int i = 0; i < count; ++i) {
 			Fighter &f = g.members[i];
 			f.level = g.enemy.hitDice.count;
-			f.hp = rollDice(g.enemy.hitDice);
+			f.hp = g.enemy.hitDice.roll(_dice);
 			f.status = kStatusOk;
 			f.acModifier = 0;
 			f.silencedRounds = 0;
@@ -704,7 +695,7 @@ void Battle::memberAttacks(int member) {
 	int hits = 0, damage = 0;
 	for (int i = 0; i < c.swingCount; ++i) {
 		if ((int)_dice.roll(20) >= need) {
-			damage += rollDice(c.damage);
+			damage += c.damage.roll(_dice);
 			++hits;
 		}
 	}
@@ -761,7 +752,7 @@ void Battle::monsterAttacks(int gi, int index) {
 	int hits = 0, damage = 0;
 	for (int i = 0; i < MIN<int>(g.enemy.attackCount, Monster::kMaxAttacks); ++i) {
 		if ((int)_dice.roll(20) >= need) {
-			damage += rollDice(g.enemy.attackDamage[i]);
+			damage += g.enemy.attackDamage[i].roll(_dice);
 			++hits;
 		}
 	}
@@ -896,7 +887,7 @@ void Battle::callForHelp(int gi, int index) {
 	// One more joins; it does nothing this round, and it pays experience too
 	Fighter &f = g.members[g.aliveCount++];
 	f = g.members[index];
-	f.hp = rollDice(g.enemy.hitDice);
+	f.hp = g.enemy.hitDice.roll(_dice);
 	f.status = kStatusOk;
 	f.acModifier = 0;
 	f.initiative = -1;
@@ -1219,7 +1210,7 @@ void Battle::spellDamage(int group, int index, int damage) {
 
 void Battle::spellDamageDice(int group, int index, int count, int sides) {
 	const Dice3 dice = { (int16)count, (int16)sides, 0 };
-	spellDamage(group, index, rollDice(dice));
+	spellDamage(group, index, dice.roll(_dice));
 }
 
 void Battle::spellDamageGroup(int group, int count, int sides, int element) {
@@ -1274,7 +1265,7 @@ void Battle::heal(int member, int count, int sides) {
 		return;
 
 	const Dice3 dice = { (int16)count, (int16)sides, 0 };
-	const int amount = rollDice(dice);
+	const int amount = dice.roll(_dice);
 	Fighter &f = _groups[0].members[member];
 	const Character &c = _party.member(member);
 

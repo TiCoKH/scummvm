@@ -43,10 +43,10 @@ enum {
 	kMsgNightmares = 510,   // "OH NO!!!  THE NIGHTMARES AND THE"
 
 	// The ghost shows for four pauses of 40 timer ticks
-	kGhostFrames = FRAME_RATE * 4 * 40 / 18,
+	kGhostFrames = kFrameRate * 4 * 40 / 18,
 
 	// ENTERING shows while the level loads: 2.4 seconds on the PC-98
-	kEnteringFrames = FRAME_RATE * 24 / 10,
+	kEnteringFrames = kFrameRate * 24 / 10,
 
 	kKeyReturn = 13,
 	kKeyEscape = 27,

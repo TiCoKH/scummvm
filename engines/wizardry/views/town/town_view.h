@@ -86,7 +86,7 @@ protected:
 
 	enum {
 		/** The pause of the original after it has said something: 40 timer ticks of the PC */
-		kPauseFrames = FRAME_RATE * 40 / 18
+		kPauseFrames = kFrameRate * 40 / 18
 	};
 
 	void drawTiles(TextWindow &window) override;

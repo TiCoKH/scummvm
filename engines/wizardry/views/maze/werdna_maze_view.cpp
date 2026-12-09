@@ -20,7 +20,6 @@
  */
 
 #include "wizardry/views/maze/werdna_maze_view.h"
-#include "wizardry/data/format/pascal_format.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/views/maze/werdna_battle_view.h"
 #include "wizardry/views/werdna_start.h"
@@ -2277,31 +2276,23 @@ void WerdnaMazeView::enterWerdna(const MazeState &place, bool windows, bool part
 
 	// SHOPS 7: on level 5 the saved state of the level goes back into the
 	// scenario (CXP 1,5); the other levels are as the scenario has them
-	const Common::Array<byte> &state = _G(werdnaGame).levelState();
 	loadLevels();
-	if (place.level == WerdnaSaveGame::kLevelStateLevel &&
-			state.size() >= MazeLevel::kRecordSize &&
-			place.level <= (int)_G(mazeLevels).size())
-		PascalFormat::readLevel(state.data(), _G(mazeLevels)[place.level - 1]);
+	if (place.level == WerdnaSaveGame::kLevelStateLevel && place.level <= (int)_G(mazeLevels).size())
+		_G(werdnaGame).readLevelState(_G(mazeLevels)[place.level - 1]);
 	enter(&place);
 }
 
 Common::Array<byte> WerdnaMazeView::levelState() {
 	const int level = _G(mazeState).level;
-	Common::Array<byte> state;
 	if (level != WerdnaSaveGame::kLevelStateLevel)
-		return state;
+		return Common::Array<byte>();
 
 	// The record's padding as the scenario has it, then the level as the
-	// specials wrote it back (RUNNER 87 drops its own copy)
-	state.resize(WerdnaSaveGame::kLevelStateSize, 0);
-	const ScenarioFile::Type &type = _G(scenarioFile).type(kRecordMaze);
-	const byte *src = _G(scenarioFile).record(kRecordMaze, level - 1);
-	if (src)
-		memcpy(state.data(), src, MIN<uint>(type.recordSize, state.size()));
-	if (level <= (int)_G(mazeLevels).size())
-		PascalFormat::writeLevel(_G(mazeLevels)[level - 1], state.data());
-	return state;
+	// specials wrote it back
+	const ScenarioFile &file = _G(scenarioFile);
+	return WerdnaSaveGame::makeLevelState(
+		level <= (int)_G(mazeLevels).size() ? &_G(mazeLevels)[level - 1] : nullptr,
+		file.record(kRecordMaze, level - 1), file.type(kRecordMaze).recordSize);
 }
 
 } // End of namespace InMaze

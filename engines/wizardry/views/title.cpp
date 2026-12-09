@@ -40,7 +40,7 @@ enum {
 
 	// The original waits 30 times for 4 ticks of the PC's timer, which
 	// runs at 18.2 a second: about 6.6 seconds
-	kShowFrames = FRAME_RATE * 30 * 4 * 10 / 182,
+	kShowFrames = kFrameRate * 30 * 4 * 10 / 182,
 
 	// Each row of the slide is one repaint, as fast as the PC could draw
 	// it. One frame is a guess at that.
@@ -55,7 +55,7 @@ enum {
 	// each wait has one chance in seven of the flash
 	kHeart = 82,
 	kHeartFlash = 83,
-	kBlockTickFrames = FRAME_RATE * 2 * 10 / 182,
+	kBlockTickFrames = kFrameRate * 2 * 10 / 182,
 	kBlockPageTicks = 25,
 	kBlockFlashChance = 7,
 	kMsgBlockKeys = 120     // "SM"

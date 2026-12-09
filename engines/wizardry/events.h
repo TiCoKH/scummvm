@@ -29,8 +29,10 @@
 
 namespace Wizardry {
 
-#define FRAME_RATE 20
-#define FRAME_DELAY (1000 / FRAME_RATE)
+enum {
+	kFrameRate = 20,
+	kFrameDelay = 1000 / kFrameRate   ///< milliseconds
+};
 
 class Events;
 

@@ -58,13 +58,13 @@ protected:
 
 	enum {
 		/** RUNNER 52: the ghost moves after 90 timer ticks without a key */
-		kGhostIdleFrames = FRAME_RATE * 90 * 10 / 182,
+		kGhostIdleFrames = kFrameRate * 90 * 10 / 182,
 		/** SPECIALS 9: PRESS shows and hides every 20 timer ticks */
-		kPressBlinkFrames = FRAME_RATE * 20 * 10 / 182,
+		kPressBlinkFrames = kFrameRate * 20 * 10 / 182,
 		// UTILITIE 4 as long as on the PC-98: 0.37 and 0.2 seconds
-		kPatrolFrames = FRAME_RATE * 37 / 100,
-		kGuardianFrames = FRAME_RATE * 20 / 100,   // not measured
-		kTrapFrames = FRAME_RATE * 20 / 100
+		kPatrolFrames = kFrameRate * 37 / 100,
+		kGuardianFrames = kFrameRate * 20 / 100,   // not measured
+		kTrapFrames = kFrameRate * 20 / 100
 	};
 
 	/** What follows the texts of the gates of hell or the altar */

@@ -134,7 +134,6 @@ private:
 	void castWish(int spell, int member);
 	void continueRound();
 
-	int rollDice(const Dice3 &dice);
 	void loadEnemyGroup(int monsterId, int group);
 	void say(const Common::String &line);
 	Common::String format(uint message, const Common::String &name, const Common::String &verb = Common::String(),

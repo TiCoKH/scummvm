@@ -24,6 +24,7 @@
 
 #include "common/scummsys.h"
 #include "common/str.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -67,6 +68,9 @@ extern const char *const kHonorMarks;
  */
 struct Dice3 {
 	int16 count, sides, bonus;
+
+	/** Rolls them; dice with no sides add nothing */
+	int roll(Dice &dice) const;
 };
 
 /**

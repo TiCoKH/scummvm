@@ -249,6 +249,8 @@ public:
 	 * level wraps round
 	 */
 	static void offset(int &x, int &y, int facing, int right, int forward);
+	/** The same without wrapping round, for Wizardry V's levels of blocks */
+	static void shift(int &x, int &y, int facing, int right, int forward);
 
 	/**
 	 * One step forward. Only a plain wall stops the party: doors, hidden

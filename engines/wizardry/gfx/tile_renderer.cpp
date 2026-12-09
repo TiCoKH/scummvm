@@ -145,8 +145,10 @@ void TileRenderer::drawTile(const TileScreen &screen, int col, int row, byte *ds
 
 	for (uint y = 0; y < _tileH; ++y) {
 		for (uint repeat = 0; repeat < _rowScale; ++repeat, dst += pitch) {
-			for (uint x = 0; x < _tileW; ++x)
-				dst[x] = src ? src[y * srcPitch + x] : fill;
+			if (src)
+				memcpy(dst, src + y * srcPitch, _tileW);
+			else
+				memset(dst, fill, _tileW);
 		}
 	}
 }

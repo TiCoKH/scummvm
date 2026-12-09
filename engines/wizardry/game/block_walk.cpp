@@ -290,24 +290,7 @@ void BlockAreas::set(uint area, const BlockMaze &level, int x, int y, bool on) {
 }
 
 void BlockWalk::offset(int &x, int &y, int facing, int right, int forward) {
-	switch (facing & 3) {
-	case kNorth:
-		x += right;
-		y += forward;
-		break;
-	case kEast:
-		x += forward;
-		y -= right;
-		break;
-	case kSouth:
-		x -= right;
-		y -= forward;
-		break;
-	default:
-		x -= forward;
-		y += right;
-		break;
-	}
+	Maze::shift(x, y, facing, right, forward);
 }
 
 uint BlockWalk::wall(const BlockMaze &level, int x, int y, int direction) {
