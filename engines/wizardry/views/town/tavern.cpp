@@ -106,7 +106,7 @@ void Tavern::choose(int result, uint16 ascii) {
 
 	if (result == kAddMember) {
 		if (!party.isFull()) {
-			_available = party.available(g_engine->getGameType() == kWizardry3);
+			_available = party.available(_G(rules).legacies);
 			_state = kAdd;
 		}
 	} else if (result == kRemoveMember) {

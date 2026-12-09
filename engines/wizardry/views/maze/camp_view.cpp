@@ -55,7 +55,7 @@ bool CampView::msgFocus(const FocusMessage &msg) {
 	if (!(msg._priorView && msg._priorView == g_events->findView("Town.Equip")))
 		_equipNext = -1;
 
-	if (g_engine->getGameType() == kWizardry4) {
+	if (_G(rules).isWerdna()) {
 		const bool fromSheet = msg._priorView && msg._priorView == g_events->findView("Town.Sheet");
 		_werdnaSheet = fromSheet ? 2 : 1;
 	}
@@ -85,14 +85,14 @@ bool CampView::tick() {
 }
 
 void CampView::drawBackground(TownScreens &screens) {
-	if (g_engine->getGameType() == kWizardry4)
+	if (_G(rules).isWerdna())
 		Town::SheetView::drawWerdnaCamp(screens);
 	else
 		screens.drawCampBackground();
 }
 
 void CampView::drawTown(TownScreens &screens) {
-	if (g_engine->getGameType() == kWizardry4)
+	if (_G(rules).isWerdna())
 		return;
 	if (_state == kReorder)
 		screens.drawReorder(_chosen, true);
@@ -150,7 +150,7 @@ void CampView::choose(int result, uint16 ascii) {
 void CampView::leave() {
 	Party &party = _G(party);
 	for (uint i = 0; i < party.size(); ++i) {
-		if (g_engine->getGameType() == kWizardry5)
+		if (_G(rules).isBlockMaze())
 			Equip::recalcWizardry5(party.member(i), _G(items));
 		else
 			Equip::recalc(party.member(i), _G(items));

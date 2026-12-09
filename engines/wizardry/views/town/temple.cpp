@@ -46,14 +46,10 @@ public:
 	}
 };
 
-bool isWizardry5() {
-	return g_engine->getGameType() == kWizardry5;
-}
-
 } // End of anonymous namespace
 
 bool TempleView::msgFocus(const FocusMessage &msg) {
-	_state = isWizardry5() ? kMenu : kChoose;
+	_state = _G(rules).isBlockMaze() ? kMenu : kChoose;
 	_page = 0;
 	listPatients();
 	return TownView::msgFocus(msg);
@@ -111,7 +107,7 @@ void TempleView::choose(int result, uint16 ascii) {
 
 	case kChoose:
 		if (ascii == 13) {
-			if (isWizardry5()) {
+			if (_G(rules).isBlockMaze()) {
 				_state = kMenu;
 				break;
 			}
@@ -127,7 +123,7 @@ void TempleView::choose(int result, uint16 ascii) {
 	case kDonation: {
 		// RETURN or 0 leaves
 		if (ascii == 13 || ascii == '0') {
-			_state = isWizardry5() ? kMenu : kChoose;
+			_state = _G(rules).isBlockMaze() ? kMenu : kChoose;
 			break;
 		}
 		if (ascii < '1' || ascii > '0' + (int)party.size())
@@ -155,7 +151,7 @@ void TempleView::choose(int result, uint16 ascii) {
 
 void TempleView::listPatients() {
 	_patients = Temple::patients(_G(party));
-	if (isWizardry5()) {
+	if (_G(rules).isBlockMaze()) {
 		const uint people = MIN<uint>(_G(scenario).people.size(), BlockLevels::kMostKilled);
 		for (uint i = 0; i < people; ++i) {
 			if (_G(blockLevels).killed(i))
@@ -192,7 +188,7 @@ int64 TempleView::donation() const {
 		return Temple::donationPerson(READ_LE_INT16(record + kOfsPersonLevel));
 	}
 	const Character &c = _G(party).rosterEntry(_patient);
-	return isWizardry5() ? Temple::donationWizardry5(c) : Temple::donation(c);
+	return _G(rules).isBlockMaze() ? Temple::donationWizardry5(c) : Temple::donation(c);
 }
 
 void TempleView::timeout() {
@@ -215,7 +211,7 @@ void TempleView::timeout() {
 		EngineDice dice;
 		Character &c = _G(party).rosterEntry(_patient);
 
-		switch (isWizardry5() ? Temple::ritualWizardry5(c, dice) : Temple::ritual(c, dice)) {
+		switch (_G(rules).isBlockMaze() ? Temple::ritualWizardry5(c, dice) : Temple::ritual(c, dice)) {
 		case Temple::kNowLost:
 			say(kMsgWillBeBuried, c.name);
 			break;
@@ -231,7 +227,7 @@ void TempleView::timeout() {
 		}
 	} else if (_state == kSay) {
 		listPatients();
-		_state = isWizardry5() ? kMenu : kChoose;
+		_state = _G(rules).isBlockMaze() ? kMenu : kChoose;
 		redraw();
 	} else {
 		TownView::timeout();

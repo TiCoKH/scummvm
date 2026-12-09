@@ -103,7 +103,7 @@ void Edge::timeout() {
 
 	// The party goes down into camp, as in the original
 	_entering = false;
-	if (g_engine->getGameType() == kWizardry5)
+	if (_G(rules).isBlockMaze())
 		InMaze::BlockMazeView::enter();
 	else
 		InMaze::MazeView::enter(nullptr, true);

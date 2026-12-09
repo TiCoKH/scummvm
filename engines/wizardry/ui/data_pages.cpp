@@ -154,7 +154,7 @@ void DataPages::drawItem(TextWindow &window, const MessageData &messages, const 
 	for (int c = 0; c < 8; ++c)
 		classes += ((item.classUse >> c) & 1) ? CLASS_LETTERS[c] : '-';
 
-	const bool wizardry5 = g_engine->getGameType() == kWizardry5;
+	const bool wizardry5 = _G(rules).isBlockMaze();
 
 	Common::Array<Common::String> lines;
 	lines.push_back(messages.get(ItemList::nameMessage(id, true)));
@@ -196,7 +196,7 @@ void DataPages::drawMonster(TextWindow &window, const MessageData &messages, con
 		attacks += (i ? " " : "") + dice(m.attackDamage[i]);
 
 	// Wizardry V's flags are not those of I to III
-	const bool wizardry5 = g_engine->getGameType() == kWizardry5;
+	const bool wizardry5 = _G(rules).isBlockMaze();
 	Common::String flags = wizardry5 ? bits(m.flags) : "";
 	for (int b = 0; !wizardry5 && b < (int)ARRAYSIZE(MONSTER_FLAGS); ++b) {
 		if ((m.flags >> b) & 1)
@@ -225,7 +225,7 @@ void DataPages::drawMonster(TextWindow &window, const MessageData &messages, con
 	lines.push_back("FLAGS     " + (flags.empty() ? Common::String("-") : flags) +
 		(m.person >= 0 ? "   " + messages.get(11000 + m.person) : ""));
 	// Wizardry IV's records have no rewards and no partner
-	if (g_engine->getGameType() == kWizardry4) {
+	if (_G(rules).isWerdna()) {
 		printLines(window, lines);
 		return;
 	}
@@ -277,7 +277,7 @@ void DataPages::drawReward(TextWindow &window, const MessageData &messages, cons
 }
 
 uint DataPages::characterCount(const ScenarioData &scenario) {
-	if (g_engine->getGameType() != kWizardry4)
+	if (!_G(rules).isWerdna())
 		return 0;
 	return scenario.adventurers.size();
 }

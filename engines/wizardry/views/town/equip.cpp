@@ -58,9 +58,9 @@ void EquipView::open(uint rosterIndex) {
 	view->_anyApplied = false;
 	view->_kind = -1;
 
-	if (isWerdna())
+	if (_G(rules).isWerdna())
 		Werdna::resetItemPowers(_G(werdnaGame));
-	if (isWizardry5())
+	if (_G(rules).isBlockMaze())
 		Equip::beginWizardry5(view->character(), _G(items), true);
 	else
 		Equip::begin(view->character(), _G(items), true);
@@ -68,16 +68,8 @@ void EquipView::open(uint rosterIndex) {
 	view->nextKind();
 }
 
-bool EquipView::isWerdna() {
-	return g_engine->getGameType() == kWizardry4;
-}
-
-bool EquipView::isWizardry5() {
-	return g_engine->getGameType() == kWizardry5;
-}
-
 void EquipView::applyItem(uint slot) {
-	if (isWizardry5())
+	if (_G(rules).isBlockMaze())
 		Equip::applyItemWizardry5(character(), slot, _G(items));
 	else
 		Equip::applyItem(character(), slot, _G(items));
@@ -181,7 +173,8 @@ void EquipView::nextPower() {
 	const Character &c = character();
 
 	while (++_powerSlot < c.itemCount) {
-		const bool power = isWerdna() ? Werdna::hasItemPower(c, _powerSlot, _G(items)) :
+		// Wizardry IV asks about Werdna's items its own way (UTILITIE 10-12)
+		const bool power = _G(rules).isWerdna() ? Werdna::hasItemPower(c, _powerSlot, _G(items)) :
 			Equip::hasPower(c, _powerSlot, _G(items));
 		if (power) {
 			_state = kPower;
@@ -219,7 +212,7 @@ void EquipView::showPowerText(int text) {
 }
 
 void EquipView::finish() {
-	if (isWizardry5())
+	if (_G(rules).isBlockMaze())
 		Equip::endWizardry5(character(), _anyApplied);
 	else
 		Equip::end(character(), _anyApplied);
@@ -247,13 +240,13 @@ void EquipView::choose(int result, uint16 ascii) {
 
 	case kPower: {
 		// Wizardry V's messages are 2000 further on
-		const uint base = isWizardry5() ? kMsgWizardry5 : 0;
+		const uint base = _G(rules).isBlockMaze() ? kMsgWizardry5 : 0;
 		if (ascii == (byte)messages.get(base + kMsgYes)[0]) {
 			EngineDice dice;
 			const int member = _G(party).memberIndexOf(_rosterIndex);
-			if (member >= 0 && isWizardry5()) {
+			if (member >= 0 && _G(rules).isBlockMaze()) {
 				Equip::invokePowerWizardry5(_G(party), member, _powerSlot, _G(items), dice);
-			} else if (member >= 0 && isWerdna()) {
+			} else if (member >= 0 && _G(rules).isWerdna()) {
 				const int text = Werdna::invokeItem(_G(party), member, _powerSlot, _G(items),
 					_G(mazeState), _G(werdnaGame), dice);
 				// Power 37 sets the T)IME delay, global 30

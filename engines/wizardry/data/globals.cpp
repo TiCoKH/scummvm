@@ -40,8 +40,6 @@ Globals::~Globals() {
 }
 
 void Globals::setup() {
-	_rules = makeRules(*g_engine->getProfile());
-
 	ReleaseReader &reader = *g_engine->getReader();
 	const Profile &profile = reader.profile();
 	const GfxSet &gfx = g_engine->getGfxSet();
@@ -56,7 +54,7 @@ void Globals::setup() {
 	loadMessages();
 
 	// The releases that can be played cannot do without their scenario
-	const bool wizardry5 = g_engine->getGameType() == kWizardry5;
+	const bool wizardry5 = _rules.isBlockMaze();
 	const bool hasScenario = reader.openScenario(_scenarioFile);
 	if (g_engine->hasTown() && !hasScenario)
 		error("Could not read %s: it is missing, or not a scenario file of the kind expected", profile.scenario);
@@ -86,7 +84,7 @@ void Globals::setup() {
 		if (!_party.loadRoster(_scenario) || !_items.load(_scenario) || !_monsters.load(_scenario) ||
 				!_rewards.load(_scenario))
 			error("%s does not have the expected character, item and monster records", profile.scenario);
-	} else if (hasScenario && (g_engine->hasScenarioData() || wizardry5)) {
+	} else if (hasScenario && (_rules.galleryRecords || wizardry5)) {
 		// Only for the gallery. A list whose records are of no layout
 		// known stays empty.
 		_items.load(_scenario);

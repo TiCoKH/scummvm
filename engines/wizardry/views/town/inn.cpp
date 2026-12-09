@@ -157,7 +157,7 @@ void InnView::restStep() {
 
 void InnView::finishRest() {
 	EngineDice dice;
-	Inn inn(_G(scenario), _G(messages), dice, g_engine->getGameType() == kWizardry5);
+	Inn inn(_G(scenario), _G(messages), dice, _G(rules).isBlockMaze());
 
 	_lines.clear();
 	inn.checkLevel(_G(party).member(_member), _birthday, _lines);

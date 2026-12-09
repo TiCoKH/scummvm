@@ -114,6 +114,7 @@ Common::Error WizardryEngine::run() {
 		error("No profile for %s on %s", getGameId().c_str(),
 			Common::getPlatformDescription(getPlatform()));
 	_reader = createReleaseReader(*_profile);
+	_globals._rules = makeRules(*_profile);
 
 	// 320x200 for the four-colour CGA set. Everything else is 640 wide and
 	// is shown at 640x400; see TileRenderer.
