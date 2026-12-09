@@ -24,6 +24,7 @@
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/treasure.h"
+#include "wizardry/ui/battle_screens.h"
 #include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/wizardry.h"
@@ -542,16 +543,18 @@ void BlockBattleView::handOut() {
 		redraw();
 }
 
-void BlockBattleView::drawBackground(TownScreens &screens) {
+void BlockBattleView::drawBackground(Screens &screens) {
 	// Everything is drawn in drawTown()
 }
 
-void BlockBattleView::drawTown(TownScreens &screens) {
+void BlockBattleView::drawTown(Screens &screens) {
+	BattleScreens battleScreens(screens);
+
 	const MessageData &messages = _G(messages);
 
 	const TileImage &picture = _chestShown ? _chestPicture : _picture;
-	screens.drawBlockBattle(*_battle, picture.empty() ? nullptr : &picture);
-	TextWindow window = screens.battleWindow();
+	battleScreens.drawBlockBattle(*_battle, picture.empty() ? nullptr : &picture);
+	TextWindow window = battleScreens.battleWindow();
 
 	switch (_state) {
 	case kFriendly:
@@ -572,7 +575,7 @@ void BlockBattleView::drawTown(TownScreens &screens) {
 		break;
 
 	case kOptions:
-		screens.drawBattleOptions(_G(party).member(_member), _options, _menu);
+		battleScreens.drawBattleOptions(_G(party).member(_member), _options, _menu);
 		break;
 
 	case kWhichGroup: {
@@ -601,7 +604,7 @@ void BlockBattleView::drawTown(TownScreens &screens) {
 	case kUseWhich:
 		window.printCenteredLine(messages.get(kMsgUseWhich));
 		window.printCenteredLine(messages.get(kMsgUseLeave));
-		screens.drawUsableItems(_G(party).member(_member), usableItems());
+		battleScreens.drawUsableItems(_G(party).member(_member), usableItems());
 		break;
 
 	case kConfirm:
@@ -619,7 +622,7 @@ void BlockBattleView::drawTown(TownScreens &screens) {
 		break;
 
 	case kBoon:
-		screens.drawBoons(_battle->boons());
+		battleScreens.drawBoons(_battle->boons());
 		break;
 
 	case kOver:

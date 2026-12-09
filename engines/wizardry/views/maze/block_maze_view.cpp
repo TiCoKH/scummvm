@@ -24,6 +24,7 @@
 #include "wizardry/game/block_spells.h"
 #include "wizardry/game/equip.h"
 #include "wizardry/game/maze.h"
+#include "wizardry/ui/maze_screens.h"
 #include "wizardry/views/maze/block_battle_view.h"
 #include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_meeting_view.h"
@@ -1182,14 +1183,16 @@ void BlockMazeView::setDelay(uint16 ascii) {
 	redraw();
 }
 
-void BlockMazeView::drawBackground(TownScreens &screens) {
+void BlockMazeView::drawBackground(Screens &screens) {
 	// Everything is drawn in drawTown()
 }
 
-void BlockMazeView::drawTown(TownScreens &screens) {
+void BlockMazeView::drawTown(Screens &screens) {
+	MazeScreens mazeScreens(screens);
+
 	const BlockMazeState &state = _G(blockMazeState);
 	const BlockMazeState &shown = (_state == kArrow) ? _arrowFrom : state;
-	screens.drawBlockMaze(_level, _areas, shown, state.partyShown, (_state == kArrow) ? _arrow : 0);
+	mazeScreens.drawBlockMaze(_level, _areas, shown, state.partyShown, (_state == kArrow) ? _arrow : 0);
 
 	// SPECIAL 8: the picture goes when the square is left
 	if (_state == kWalking && _pictureId) {
@@ -1197,58 +1200,58 @@ void BlockMazeView::drawTown(TownScreens &screens) {
 		_picture = TileImage();
 	}
 	if (!_picture.empty())
-		screens.drawBlockPicture(_picture, state.partyShown);
+		mazeScreens.drawBlockPicture(_picture, state.partyShown);
 
 	switch (_state) {
 	case kSaid:
 		if (!_said.empty())
-			screens.drawMazePopup(_said[0]);
+			mazeScreens.drawMazePopup(_said[0]);
 		break;
 	case kPassage:
-		screens.drawBlockPassage(_passageLines[0], _passageLines[1]);
+		mazeScreens.drawBlockPassage(_passageLines[0], _passageLines[1]);
 		break;
 	case kInspectMenu:
-		screens.drawBlockMenu(_G(messages).get(kMsgInspect), _G(messages).get(kMsgInspectMenu), _menu);
+		mazeScreens.drawBlockMenu(_G(messages).get(kMsgInspect), _G(messages).get(kMsgInspectMenu), _menu);
 		break;
 	case kSecretMenu:
-		screens.drawBlockMenu(_G(messages).get(kMsgSecretTitle), _G(messages).get(kMsgSecretMenu), _menu);
+		mazeScreens.drawBlockMenu(_G(messages).get(kMsgSecretTitle), _G(messages).get(kMsgSecretMenu), _menu);
 		break;
 	case kPickMenu:
-		screens.drawBlockMenu(_G(messages).get(kMsgPickTitle), _G(messages).get(kMsgPickMenu), _menu);
+		mazeScreens.drawBlockMenu(_G(messages).get(kMsgPickTitle), _G(messages).get(kMsgPickMenu), _menu);
 		break;
 	case kWho: {
 		static const uint ACTIONS[] = { kMsgPickTheLock, kMsgCastDesto, kMsgCastCalific, kMsgWade };
-		screens.drawBlockWho(_G(messages).get(ACTIONS[_deed]));
+		mazeScreens.drawBlockWho(_G(messages).get(ACTIONS[_deed]));
 		break;
 	}
 	case kText:
 		if (_textScreen < _text.size())
-			screens.drawBlockText(_textRows, _text[_textScreen].lines, _text[_textScreen].waitKey);
+			mazeScreens.drawBlockText(_textRows, _text[_textScreen].lines, _text[_textScreen].waitKey);
 		break;
 	case kSearching:
-		screens.drawBlockSearch(_G(messages).get(_search == kSearchPick ? kMsgPicking : kMsgSearching), _dotsShown);
+		mazeScreens.drawBlockSearch(_G(messages).get(_search == kSearchPick ? kMsgPicking : kMsgSearching), _dotsShown);
 		break;
 	case kInspect:
-		screens.drawInspect(_found, _found.empty() ? nullptr : &_menu);
+		mazeScreens.drawInspect(_found, _found.empty() ? nullptr : &_menu);
 		break;
 	case kInspectWho:
-		screens.drawInspect(_found, nullptr);
+		mazeScreens.drawInspect(_found, nullptr);
 		break;
 	case kQuit:
-		screens.drawMazePopup(_G(messages).get(kMsgQuit));
+		mazeScreens.drawMazePopup(_G(messages).get(kMsgQuit));
 		break;
 	case kDelay:
-		screens.drawDelay(_typed);
+		mazeScreens.drawDelay(_typed);
 		break;
 	case kChoice:
-		screens.drawBlockChoice(_choiceLines, _options, _chosen);
+		mazeScreens.drawBlockChoice(_choiceLines, _options, _chosen);
 		break;
 	case kAsk: {
 		const MessageData &messages = _G(messages);
 		Common::Array<Common::String> lines;
 		if (_ask == kAskAnswer) {
 			lines.push_back(messages.get(kMsgAnswer));
-			screens.drawBlockAsk(lines, &_typed);
+			mazeScreens.drawBlockAsk(lines, &_typed);
 			break;
 		}
 		if (_ask == kAskDepth) {
@@ -1262,7 +1265,7 @@ void BlockMazeView::drawTown(TownScreens &screens) {
 			lines.push_back(fillIn(messages.get(kMsgDepths), '$', Common::String((char)('A' + depths - 1))));
 			lines.push_back(messages.get(kMsgDive));
 			lines.push_back(messages.get(kMsgLeave));
-			screens.drawBlockAsk(lines, nullptr, kDepthTop);
+			mazeScreens.drawBlockAsk(lines, nullptr, kDepthTop);
 			break;
 		}
 		if (_ask == kAskButton) {
@@ -1277,7 +1280,7 @@ void BlockMazeView::drawTown(TownScreens &screens) {
 			lines.push_back(messages.get(kMsgButtons));
 			lines.push_back(fillIn(messages.get(kMsgMarked), '^', Common::String((char)('A' + count))));
 			lines.push_back(messages.get(kMsgPressOne));
-			screens.drawBlockAsk(lines, nullptr, kButtonsTop);
+			mazeScreens.drawBlockAsk(lines, nullptr, kButtonsTop);
 			break;
 		}
 		if (_ask == kAskPay) {
@@ -1286,7 +1289,7 @@ void BlockMazeView::drawTown(TownScreens &screens) {
 		} else {
 			lines.push_back(messages.get(kMsgSearchAsk) + messages.get(kMsgYesNo));
 		}
-		screens.drawBlockAsk(lines, nullptr);
+		mazeScreens.drawBlockAsk(lines, nullptr);
 		break;
 	}
 	default:
@@ -1412,8 +1415,8 @@ void BlockMazeView::chooseInspectWho(uint16 ascii) {
 		_state = kInspect;
 	} else if (ascii >= 'A' && ascii < 'A' + _found.size()) {
 		const uint index = ascii - 'A';
-		if (_found[index] != TownScreens::kNobody && BlockWalk::pickUp(party, _found[index]))
-			_found[index] = TownScreens::kNobody;
+		if (_found[index] != Screens::kNobody && BlockWalk::pickUp(party, _found[index]))
+			_found[index] = Screens::kNobody;
 		_state = kInspect;
 	} else {
 		return;
@@ -1574,9 +1577,11 @@ void BlockMazeView::alarm() {
 	view->_alarm = true;
 }
 
-void BlockMazeView::drawMaze(TownScreens &screens) {
+void BlockMazeView::drawMaze(Screens &screens) {
+	MazeScreens mazeScreens(screens);
+
 	const BlockMazeState &state = _G(blockMazeState);
-	screens.drawBlockMaze(_level, _areas, state, state.partyShown, 0);
+	mazeScreens.drawBlockMaze(_level, _areas, state, state.partyShown, 0);
 }
 
 bool BlockMazeView::msgFocus(const FocusMessage &msg) {

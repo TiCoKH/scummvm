@@ -121,8 +121,8 @@ private:
 	bool chooseTradeItem(uint16 ascii);
 
 protected:
-	void drawBackground(TownScreens &screens) override;
-	void drawTown(TownScreens &screens) override;
+	void drawBackground(Screens &screens) override;
+	void drawTown(Screens &screens) override;
 	void choose(int result, uint16 ascii) override;
 	void timeout() override;
 
@@ -135,7 +135,7 @@ public:
 	static void open(uint rosterIndex, Mode mode);
 
 	/** Wizardry IV's camp behind the sheet: the maze view and the heading */
-	static void drawWerdnaCamp(TownScreens &screens);
+	static void drawWerdnaCamp(Screens &screens);
 };
 
 } // End of namespace Town

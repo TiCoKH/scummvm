@@ -21,6 +21,7 @@
 
 #include "wizardry/views/maze/battle_view.h"
 #include "wizardry/game/inn.h"
+#include "wizardry/ui/battle_screens.h"
 #include "wizardry/views/maze/rewards_view.h"
 #include "wizardry/wizardry.h"
 
@@ -83,15 +84,17 @@ void BattleView::start(int monsterId, bool canRun, int kind) {
 	}
 }
 
-void BattleView::drawBackground(TownScreens &screens) {
+void BattleView::drawBackground(Screens &screens) {
 	// Everything is drawn in drawTown()
 }
 
-void BattleView::drawTown(TownScreens &screens) {
+void BattleView::drawTown(Screens &screens) {
+	BattleScreens battleScreens(screens);
+
 	const MessageData &messages = _G(messages);
 
-	screens.drawBattle(*_battle, _picture.empty() ? nullptr : &_picture);
-	TextWindow window = screens.battleWindow();
+	battleScreens.drawBattle(*_battle, _picture.empty() ? nullptr : &_picture);
+	TextWindow window = battleScreens.battleWindow();
 
 	switch (_state) {
 	case kFriendly:
@@ -107,7 +110,7 @@ void BattleView::drawTown(TownScreens &screens) {
 		break;
 
 	case kOptions:
-		screens.drawBattleOptions(_G(party).member(_member), _options, _menu);
+		battleScreens.drawBattleOptions(_G(party).member(_member), _options, _menu);
 		break;
 
 	case kWhichGroup:
@@ -127,12 +130,12 @@ void BattleView::drawTown(TownScreens &screens) {
 		break;
 
 	case kBoon:
-		screens.drawBoons(_battle->boons());
+		battleScreens.drawBoons(_battle->boons());
 		break;
 
 	case kSpellPick:
 		window.PRINTSTR(messages.get(kMsgSpellName));
-		screens.drawSpellPick(_G(party).member(_member), _matches);
+		battleScreens.drawSpellPick(_G(party).member(_member), _matches);
 		break;
 
 	case kUseWhich: {
@@ -140,7 +143,7 @@ void BattleView::drawTown(TownScreens &screens) {
 		window.printCenteredLine(messages.get(kMsgUseLeave));
 
 		// The usable items, by their places in the pack
-		screens.drawUsableItems(_G(party).member(_member), usableItems());
+		battleScreens.drawUsableItems(_G(party).member(_member), usableItems());
 		break;
 	}
 

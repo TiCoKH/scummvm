@@ -21,6 +21,7 @@
 
 #include "wizardry/views/town/castle.h"
 #include "wizardry/data/globals.h"
+#include "wizardry/ui/town_screens.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -34,8 +35,10 @@ enum CastleChoice {
 	kEdgeOfTown
 };
 
-void Castle::drawTown(TownScreens &screens) {
-	screens.drawCastleMenu(_menu);
+void Castle::drawTown(Screens &screens) {
+	TownScreens townScreens(screens);
+
+	townScreens.drawCastleMenu(_menu);
 }
 
 void Castle::choose(int result, uint16 ascii) {

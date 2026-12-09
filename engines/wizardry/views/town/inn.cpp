@@ -21,6 +21,7 @@
 
 #include "wizardry/views/town/inn.h"
 #include "wizardry/game/inn.h"
+#include "wizardry/ui/town_screens.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -50,22 +51,24 @@ bool InnView::msgFocus(const FocusMessage &msg) {
 	return TownView::msgFocus(msg);
 }
 
-void InnView::drawTown(TownScreens &screens) {
+void InnView::drawTown(Screens &screens) {
+	TownScreens townScreens(screens);
+
 	switch (_state) {
 	case kWho:
-		screens.drawInnWho();
+		townScreens.drawInnWho();
 		break;
 	case kRooms:
-		screens.drawInnRooms(_member);
+		townScreens.drawInnRooms(_member);
 		break;
 	case kNapping:
-		screens.drawInnNapping(_member);
+		townScreens.drawInnNapping(_member);
 		break;
 	case kResting:
-		screens.drawInnResting(_member);
+		townScreens.drawInnResting(_member);
 		break;
 	case kResult:
-		screens.drawInnResult(_lines);
+		townScreens.drawInnResult(_lines);
 		break;
 	}
 }

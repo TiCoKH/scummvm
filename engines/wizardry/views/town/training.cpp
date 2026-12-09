@@ -23,6 +23,7 @@
 #include "wizardry/views/town/training.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/game/training.h"
+#include "wizardry/ui/town_screens.h"
 #include "wizardry/views/town/sheet.h"
 #include "wizardry/wizardry.h"
 
@@ -207,7 +208,7 @@ void TrainingView::openClasses(bool *open) const {
 		open[i] = i != c.classType && Training::isEligible(i, c.attributes, c.alignment);
 }
 
-void TrainingView::drawBackground(TownScreens &screens) {
+void TrainingView::drawBackground(Screens &screens) {
 	screens.drawTrainingBackground();
 }
 
@@ -220,38 +221,40 @@ bool TrainingView::anyClassOpen() const {
 	return false;
 }
 
-void TrainingView::drawTown(TownScreens &screens) {
+void TrainingView::drawTown(Screens &screens) {
+	TownScreens townScreens(screens);
+
 	const MessageData &messages = _G(messages);
 
 	switch (_state) {
 	case kMenu:
-		screens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
+		townScreens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
 		return;
 	case kRoster:
-		screens.drawRoster();
+		townScreens.drawRoster();
 		return;
 	case kRosterFull:
 		if (nameFirst()) {
-			screens.drawTrainingName(_japaneseName);
+			townScreens.drawTrainingName(_japaneseName);
 			screens.drawPopup(messages.get(kMsgJapaneseRosterFull), 12);
 			return;
 		}
-		screens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
+		townScreens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
 		screens.drawPopup(text(kMsgRosterFull), 12);
 		return;
 	case kJapaneseName:
-		screens.drawTrainingName(_input);
+		townScreens.drawTrainingName(_input);
 		return;
 	case kJapaneseCreate:
-		screens.drawTrainingName(_japaneseName);
-		screens.drawMainLine(15, messages.get(kMsgCreateThis), true);
+		townScreens.drawTrainingName(_japaneseName);
+		townScreens.drawMainLine(15, messages.get(kMsgCreateThis), true);
 		return;
 	case kJapanesePassword: {
 		Common::String marks;
 		for (uint i = 0; i < _marks; ++i)
 			marks += 'X';
-		screens.drawTrainingName(_japaneseName);
-		screens.drawMainLine(14, messages.get(kMsgJapanesePassword) + marks, false, 9);
+		townScreens.drawTrainingName(_japaneseName);
+		townScreens.drawMainLine(14, messages.get(kMsgJapanesePassword) + marks, false, 9);
 		return;
 	}
 	default:
@@ -264,68 +267,68 @@ void TrainingView::drawTown(TownScreens &screens) {
 
 		switch (_state) {
 		case kEditChoose:
-			screens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
+			townScreens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
 			_menu = Menu();
-			screens.drawTavernAdd(_listed);
+			townScreens.drawTavernAdd(_listed);
 			break;
 
 		case kEditPassword:
-			screens.drawTavernPassword(_listed, _letter, _marks);
+			townScreens.drawTavernPassword(_listed, _letter, _marks);
 			break;
 
 		case kEditMenu:
-			screens.drawCharacterHeader(c, 4);
-			screens.drawEditMenu(_menu);
+			townScreens.drawCharacterHeader(c, 4);
+			townScreens.drawEditMenu(_menu);
 			break;
 
 		case kEditDelete:
-			screens.drawCharacterHeader(c, 4);
-			screens.drawMainLine(10, substCaret(messages.get(kMsgSureYouWant), messages.get(kMsgDelete)), true);
+			townScreens.drawCharacterHeader(c, 4);
+			townScreens.drawMainLine(10, substCaret(messages.get(kMsgSureYouWant), messages.get(kMsgDelete)), true);
 			break;
 
 		case kEditClass: {
 			bool open[kClassCount];
 			openClasses(open);
-			screens.drawCharacterHeader(c, 4);
-			screens.drawMainLine(7, messages.get(kMsgChangesLeave), true);
-			screens.drawClassChoices(open);
+			townScreens.drawCharacterHeader(c, 4);
+			townScreens.drawMainLine(7, messages.get(kMsgChangesLeave), true);
+			townScreens.drawClassChoices(open);
 			break;
 		}
 
 		case kEditNoClass:
-			screens.drawCharacterHeader(c, 4);
-			screens.drawNoClassOpen();
+			townScreens.drawCharacterHeader(c, 4);
+			townScreens.drawNoClassOpen();
 			break;
 
 		case kLegateNotice:
 		case kLegateRite:
 		case kLegateAlignment:
 			for (uint i = 0; i < _legateLines.size(); ++i)
-				screens.drawMainLine(10 + i, _legateLines[i], true);
+				townScreens.drawMainLine(10 + i, _legateLines[i], true);
 			break;
 
 		default:
 			// Changing the password, all in the main window
-			screens.drawCharacterHeader(c, 4);
-			screens.drawMainLine(8, messages.get(kMsgNewPassword), true);
+			townScreens.drawCharacterHeader(c, 4);
+			townScreens.drawMainLine(8, messages.get(kMsgNewPassword), true);
 			for (uint i = 0; i < _marks; ++i)
 				marks += 'X';
-			screens.drawMainLine(10, marks, false, 10);
+			townScreens.drawMainLine(10, marks, false, 10);
 
 			if (_state != kEditNewPassword) {
-				screens.drawMainLine(12, messages.get(kMsgNewPasswordAgain), true);
+				townScreens.drawMainLine(12, messages.get(kMsgNewPasswordAgain), true);
 				marks.clear();
 				for (uint i = 0; i < _marks2; ++i)
 					marks += 'X';
-				screens.drawMainLine(14, marks, false, 10);
+				townScreens.drawMainLine(14, marks, false, 10);
 			}
 
 			if (_state == kEditPasswordResult) {
 				if (_passwordChanged) {
-					screens.drawMainLine(16, messages.get(kMsgPasswordChanged), true);
+					townScreens.drawMainLine(16, messages.get(kMsgPasswordChanged), true);
 				} else {
-					screens.drawMainLine(16, messages.get(kMsgNotTheSame1), false);
-					screens.drawMainLine(17, messages.get(kMsgNotTheSame2), false);
+					townScreens.drawMainLine(16, messages.get(kMsgNotTheSame1), false);
+					townScreens.drawMainLine(17, messages.get(kMsgNotTheSame2), false);
 				}
 			}
 			break;
@@ -334,36 +337,36 @@ void TrainingView::drawTown(TownScreens &screens) {
 	}
 
 	// The rest is the making of a character
-	screens.drawCharacterHeader(_draft);
+	townScreens.drawCharacterHeader(_draft);
 
 	switch (_state) {
 	case kName:
 	case kNameInUse:
-		screens.drawTrainingPrompt(text(kMsgEnterName));
-		screens.drawTrainingInput(_input);
+		townScreens.drawTrainingPrompt(text(kMsgEnterName));
+		townScreens.drawTrainingInput(_input);
 		if (_state == kNameInUse)
 			screens.drawPopup(text(kMsgNameInUse), 14);
 		break;
 
 	case kPassword:
 	case kPasswordAgain: {
-		screens.drawTrainingPrompt(messages.get(_state == kPassword ? kMsgEnterPassword : kMsgEnterAgain));
+		townScreens.drawTrainingPrompt(messages.get(_state == kPassword ? kMsgEnterPassword : kMsgEnterAgain));
 		// What is typed is not shown, only a mark or two for each character
 		Common::String marks;
 		for (uint i = 0; i < _marks; ++i)
 			marks += 'X';
-		screens.drawTrainingInput(marks);
+		townScreens.drawTrainingInput(marks);
 		break;
 	}
 
 	case kRace:
-		screens.drawTrainingPrompt(messages.get(kMsgChooseRace));
-		screens.drawTrainingChoices(kMsgFirstRace, 5);
+		townScreens.drawTrainingPrompt(messages.get(kMsgChooseRace));
+		townScreens.drawTrainingChoices(kMsgFirstRace, 5);
 		break;
 
 	case kAlignment:
-		screens.drawTrainingPrompt(messages.get(kMsgChooseAlignment));
-		screens.drawTrainingChoices(kMsgFirstAlignment, 3);
+		townScreens.drawTrainingPrompt(messages.get(kMsgChooseAlignment));
+		townScreens.drawTrainingChoices(kMsgFirstAlignment, 3);
 		break;
 
 	case kPoints:
@@ -372,13 +375,13 @@ void TrainingView::drawTown(TownScreens &screens) {
 		bool eligible[kClassCount];
 		for (int i = 0; i < kClassCount; ++i)
 			eligible[i] = Training::isEligible(i, _attributes, _draft.alignment);
-		screens.drawTrainingPoints(_attributes, _bonus, _cursor, eligible, _state == kPoints);
+		townScreens.drawTrainingPoints(_attributes, _bonus, _cursor, eligible, _state == kPoints);
 
 		// The prompt takes the place of the two lines of help
 		if (_state == kClass)
-			screens.drawTrainingPrompt(messages.get(kMsgSelectClass));
+			townScreens.drawTrainingPrompt(messages.get(kMsgSelectClass));
 		else if (_state == kKeep)
-			screens.drawTrainingPrompt(messages.get(kMsgKeepCharacter));
+			townScreens.drawTrainingPrompt(messages.get(kMsgKeepCharacter));
 		break;
 	}
 

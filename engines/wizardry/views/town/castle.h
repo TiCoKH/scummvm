@@ -32,7 +32,7 @@ namespace Town {
  */
 class Castle : public TownView {
 protected:
-	void drawTown(TownScreens &screens) override;
+	void drawTown(Screens &screens) override;
 	void choose(int result, uint16 ascii) override;
 
 public:

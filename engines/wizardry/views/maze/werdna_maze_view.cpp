@@ -21,6 +21,8 @@
 
 #include "wizardry/views/maze/werdna_maze_view.h"
 #include "wizardry/game/inn.h"
+#include "wizardry/ui/maze_screens.h"
+#include "wizardry/ui/title_screens.h"
 #include "wizardry/views/maze/werdna_battle_view.h"
 #include "wizardry/views/werdna_start.h"
 #include "wizardry/wizardry.h"
@@ -1828,83 +1830,86 @@ void WerdnaMazeView::campOpening() {
 	_grenadeOnFocus = true;
 }
 
-void WerdnaMazeView::drawState(TownScreens &screens) {
+void WerdnaMazeView::drawState(Screens &screens) {
+	MazeScreens mazeScreens(screens);
+	TitleScreens titleScreens(screens);
+
 	const MazeState &state = _G(mazeState);
 
 	switch (_state) {
 	case kElevator: {
 		const uint index = _G(mazeLevel).squareIndex(state.x, state.y);
-		screens.drawWerdnaElevator(Werdna::elevatorButton(_G(mazeLevel).aux(2, index)),
+		mazeScreens.drawWerdnaElevator(Werdna::elevatorButton(_G(mazeLevel).aux(2, index)),
 			Werdna::elevatorButton(_G(mazeLevel).aux(1, index)));
 		break;
 	}
 	case kEventText:
 		if (!_scenePictures.empty())
-			screens.drawWerdnaStory(_scenePictures, 0, 0);
-		_eventNext = screens.drawEventText(_eventLines, _eventPage,
+			titleScreens.drawWerdnaStory(_scenePictures, 0, 0);
+		_eventNext = mazeScreens.drawEventText(_eventLines, _eventPage,
 			_eventPicture.empty() ? nullptr : &_eventPicture, !_pressHidden, _pressAtBottom ? kPressRow : -1);
 		break;
 	case kWade:
-		screens.drawEventLine("", _G(messages).get(kMsgWillYouWade) + _G(messages).get(kMsgYesNo));
+		mazeScreens.drawEventLine("", _G(messages).get(kMsgWillYouWade) + _G(messages).get(kMsgYesNo));
 		break;
 	case kAsk:
-		screens.drawEventLine("", _G(messages).get(_askMessage) + _G(messages).get(kMsgYesNo));
+		mazeScreens.drawEventLine("", _G(messages).get(_askMessage) + _G(messages).get(kMsgYesNo));
 		break;
 	case kCodes:
-		screens.drawWerdnaCodes(_codes);
+		mazeScreens.drawWerdnaCodes(_codes);
 		break;
 	case kFortune:
 		// SPECIALS 5(1) at the top: "PAY A) CASH, B) CHARGE, C) LEAVE"
-		screens.drawEventLine(_G(messages).get(kMsgFortuneChoice));
+		mazeScreens.drawEventLine(_G(messages).get(kMsgFortuneChoice));
 		break;
 	case kVoidDoor:
-		screens.drawEventText(Specials::text(_G(messages), _event.text), 0, nullptr, false);
+		mazeScreens.drawEventText(Specials::text(_G(messages), _event.text), 0, nullptr, false);
 		break;
 	case kGates:
 	case kGatesEnter:
-		screens.drawEventText(Specials::text(_G(messages), _state == kGates ?
+		mazeScreens.drawEventText(Specials::text(_G(messages), _state == kGates ?
 			kTextGates : Werdna::kTextGatesOpen), 0, nullptr, false);
 		break;
 	case kAltar:
 	case kAltarGold:
 	case kAltarSwords:
 	case kSceneLines:
-		screens.drawWerdnaLines(_sceneLines, (_state == kSceneLines) ? _sceneLines.size() + 2 : 23,
+		mazeScreens.drawWerdnaLines(_sceneLines, (_state == kSceneLines) ? _sceneLines.size() + 2 : 23,
 			_state == kSceneLines);
 		break;
 	case kItemChoice:
 		if (_event.kind == kWerdnaGates)
-			screens.drawEventText(Specials::text(_G(messages), kTextGates), 0, nullptr, false);
+			mazeScreens.drawEventText(Specials::text(_G(messages), kTextGates), 0, nullptr, false);
 		else
-			screens.drawWerdnaLines(_sceneLines, 23, false);
-		screens.drawItemChoices(_G(party).member(0), _itemChoices,
+			mazeScreens.drawWerdnaLines(_sceneLines, 23, false);
+		mazeScreens.drawItemChoices(_G(party).member(0), _itemChoices,
 			(_event.kind == kWerdnaGates) ? kMsgUseWhich : kMsgOfferWhich);
 		break;
 	case kEventSummon:
-		screens.drawSummon(_summonChosen, _summonPage, _pentagram.pages, _G(monsters).size());
+		mazeScreens.drawSummon(_summonChosen, _summonPage, _pentagram.pages, _G(monsters).size());
 		break;
 	case kIndError:
 		// RUNNER 74: not a message of the game's file
-		screens.drawMazePopup("IND ERR");
+		mazeScreens.drawMazePopup("IND ERR");
 		break;
 	case kGuardians:
-		screens.drawWerdnaLoading(kMsgGuardians, 6);
+		mazeScreens.drawWerdnaLoading(kMsgGuardians, 6);
 		break;
 	case kPatrols:
-		screens.drawWerdnaLoading(kMsgPatrols, 12);
+		mazeScreens.drawWerdnaLoading(kMsgPatrols, 12);
 		break;
 	case kTraps:
-		screens.drawWerdnaLoading(kMsgTraps, 18);
+		mazeScreens.drawWerdnaLoading(kMsgTraps, 18);
 		break;
 	case kCaught:
 		if (_caughtWindow)
-			screens.drawWerdnaCaught();
+			mazeScreens.drawWerdnaCaught();
 		else
-			screens.drawMazePopup(_ghostSaid);
+			mazeScreens.drawMazePopup(_ghostSaid);
 		break;
 	case kWalking:
 		if (!_ghostSaid.empty())
-			screens.drawMazePopup(_ghostSaid);
+			mazeScreens.drawMazePopup(_ghostSaid);
 		break;
 	default:
 		MazeView::drawState(screens);

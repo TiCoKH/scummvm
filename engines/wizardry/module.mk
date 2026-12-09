@@ -89,6 +89,11 @@ MODULE_OBJS = \
 	ui/maze_view.o \
 	ui/data_pages.o \
 	ui/menu.o \
+	ui/battle_screens.o \
+	ui/maze_screens.o \
+	ui/screens.o \
+	ui/sheet_screens.o \
+	ui/title_screens.o \
 	ui/town_screens.o
 
 # This module can be built as a plugin

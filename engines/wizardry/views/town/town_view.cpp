@@ -31,10 +31,7 @@ uint TownView::DrawDice::roll(uint count) {
 }
 
 void TownView::drawTiles(TextWindow &window) {
-	TownScreens screens(_G(tiles), _G(messages), _G(party), _G(items));
-	screens.setJapanese(_G(rules).japaneseScreens, &_drawDice);
-	screens.setLinesOf24(_G(rules).linesOf24);
-	screens.setWizardry5(_G(rules).isBlockMaze());
+	Screens screens(_G(tiles), _G(messages), _G(party), _G(items), _G(rules), &_drawDice);
 	drawBackground(screens);
 
 	// The menu is printed again by drawTown() where there is one
@@ -45,7 +42,7 @@ void TownView::drawTiles(TextWindow &window) {
 		screens.drawNotice(_notice);
 }
 
-void TownView::drawBackground(TownScreens &screens) {
+void TownView::drawBackground(Screens &screens) {
 	screens.drawBackground();
 }
 

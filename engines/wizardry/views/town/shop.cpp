@@ -21,6 +21,7 @@
 
 #include "wizardry/views/town/shop.h"
 #include "wizardry/data/globals.h"
+#include "wizardry/ui/town_screens.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -75,37 +76,39 @@ bool ShopView::msgFocus(const FocusMessage &msg) {
 	return TownView::msgFocus(msg);
 }
 
-void ShopView::drawTown(TownScreens &screens) {
+void ShopView::drawTown(Screens &screens) {
+	TownScreens townScreens(screens);
+
 	const MessageData &messages = _G(messages);
 	const State shown = (_state == kSaid) ? _afterSaid : _state;
 
 	switch (shown) {
 	case kWho:
-		screens.drawShopWho();
+		townScreens.drawShopWho();
 		break;
 
 	case kMenu:
-		screens.drawShopMenu(_member, _menu);
+		townScreens.drawShopMenu(_member, _menu);
 		break;
 
 	case kCatalog:
 		// While something is being said the menu is not there
-		screens.drawShopCatalog(_member, _shop, _state == kSaid ? nullptr : &_menu);
+		townScreens.drawShopCatalog(_member, _shop, _state == kSaid ? nullptr : &_menu);
 		break;
 
 	case kBuyWhich:
 	case kBuyConfirm:
-		screens.drawShopCatalog(_member, _shop, nullptr);
-		screens.drawShopLine(kRowBuyPrompt, messages.get(kMsgPurchaseWhich), false, false);
+		townScreens.drawShopCatalog(_member, _shop, nullptr);
+		townScreens.drawShopLine(kRowBuyPrompt, messages.get(kMsgPurchaseWhich), false, false);
 		if (shown == kBuyConfirm)
-			screens.drawShopLine(kRowBuyConfirm, messages.get(kMsgUnusableBuyIt), false, false);
+			townScreens.drawShopLine(kRowBuyConfirm, messages.get(kMsgUnusableBuyIt), false, false);
 		break;
 
 	case kPack:
 	case kSellConfirm:
-		screens.drawShopPack(_member, _shop, _service, _state != kSaid);
+		townScreens.drawShopPack(_member, _shop, _service, _state != kSaid);
 		if (shown == kSellConfirm)
-			screens.drawShopLine(kRowSellConfirm, messages.get(kMsgEquippedSellIt), false, false);
+			townScreens.drawShopLine(kRowSellConfirm, messages.get(kMsgEquippedSellIt), false, false);
 		break;
 
 	default:
@@ -114,7 +117,7 @@ void ShopView::drawTown(TownScreens &screens) {
 
 	if (_state == kSaid) {
 		const bool inCatalog = (_afterSaid == kCatalog);
-		screens.drawShopLine(inCatalog ? kRowBuySaid : kRowServiceSaid, _said, true, _saidStars);
+		townScreens.drawShopLine(inCatalog ? kRowBuySaid : kRowServiceSaid, _said, true, _saidStars);
 	}
 }
 

@@ -21,7 +21,7 @@
 
 #include "wizardry/views/werdna_start.h"
 #include "wizardry/data/globals.h"
-#include "wizardry/ui/town_screens.h"
+#include "wizardry/ui/title_screens.h"
 #include "wizardry/views/maze/werdna_maze_view.h"
 #include "wizardry/views/town/town_view.h"
 
@@ -216,7 +216,7 @@ void WerdnaStart::enterMaze() {
 }
 
 void WerdnaStart::drawTiles(TextWindow &window) {
-	TownScreens screens(_G(tiles), _G(messages), _G(party), _G(items));
+	TitleScreens screens(_G(tiles), _G(messages), _G(party), _G(items), _G(rules));
 	_menu = Menu();
 
 	switch (_state) {

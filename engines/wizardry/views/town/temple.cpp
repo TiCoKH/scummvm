@@ -22,6 +22,7 @@
 #include "wizardry/views/town/temple.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/temple.h"
+#include "wizardry/ui/town_screens.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -55,7 +56,9 @@ bool TempleView::msgFocus(const FocusMessage &msg) {
 	return TownView::msgFocus(msg);
 }
 
-void TempleView::drawTown(TownScreens &screens) {
+void TempleView::drawTown(Screens &screens) {
+	TownScreens townScreens(screens);
+
 	Common::Array<Common::String> names;
 	if (_state == kMenu || _state == kChoose) {
 		for (uint i = _page * Party::kMaxListed; i < _patients.size() && names.size() < Party::kMaxListed; ++i)
@@ -64,23 +67,23 @@ void TempleView::drawTown(TownScreens &screens) {
 
 	switch (_state) {
 	case kMenu:
-		screens.drawTempleChoose(names, true);
+		townScreens.drawTempleChoose(names, true);
 		break;
 	case kChoose:
-		screens.drawTempleChoose(names);
+		townScreens.drawTempleChoose(names);
 		break;
 	case kDonation:
-		screens.drawTempleDonation(donation());
+		townScreens.drawTempleDonation(donation());
 		break;
 	case kRitual:
-		screens.drawTempleRitual(_steps);
+		townScreens.drawTempleRitual(_steps);
 		break;
 	case kSay:
 		if (_afterRitual)
-			screens.drawTempleRitual(4);
+			townScreens.drawTempleRitual(4);
 		else
-			screens.drawTempleDonation(donation());
-		screens.drawTempleSay(_sayMessage, _sayName);
+			townScreens.drawTempleDonation(donation());
+		townScreens.drawTempleSay(_sayMessage, _sayName);
 		break;
 	}
 }

@@ -22,6 +22,7 @@
 #ifndef WIZARDRY_VIEWS_TOWN_SHOP_H
 #define WIZARDRY_VIEWS_TOWN_SHOP_H
 
+#include "wizardry/game/shop.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -65,7 +66,7 @@ private:
 	bool choosePack(uint16 ascii);
 
 protected:
-	void drawTown(TownScreens &screens) override;
+	void drawTown(Screens &screens) override;
 	void choose(int result, uint16 ascii) override;
 	void timeout() override;
 

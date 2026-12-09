@@ -22,6 +22,7 @@
 #include "wizardry/views/town/equip.h"
 #include "wizardry/game/equip.h"
 #include "wizardry/game/werdna.h"
+#include "wizardry/ui/sheet_screens.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/wizardry.h"
 
@@ -80,29 +81,31 @@ Character &EquipView::character() {
 	return _G(party).rosterEntry(_rosterIndex);
 }
 
-void EquipView::drawBackground(TownScreens &screens) {
+void EquipView::drawBackground(Screens &screens) {
 	if (g_events->isPresent(InMaze::MazeView::viewName()))
 		screens.drawCampBackground(false);
 	else
 		screens.drawBackground(false);
 }
 
-void EquipView::drawTown(TownScreens &screens) {
+void EquipView::drawTown(Screens &screens) {
+	SheetScreens sheetScreens(screens);
+
 	const Character &c = character();
-	screens.drawSheet(c);
+	sheetScreens.drawSheet(c);
 
 	switch (_state) {
 	case kChoose:
-		screens.drawEquipChoices(c, _kind, _slots, true);
+		sheetScreens.drawEquipChoices(c, _kind, _slots, true);
 		break;
 	case kCursed:
-		screens.drawEquipCursed();
+		sheetScreens.drawEquipCursed();
 		break;
 	case kPower:
-		screens.drawInvokePower(c, _powerSlot);
+		sheetScreens.drawInvokePower(c, _powerSlot);
 		break;
 	case kPowerText:
-		screens.drawPowerText(_powerLines);
+		sheetScreens.drawPowerText(_powerLines);
 		break;
 	}
 }

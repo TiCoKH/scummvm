@@ -22,6 +22,7 @@
 #include "wizardry/views/maze/camp_view.h"
 #include "wizardry/data/globals.h"
 #include "wizardry/game/equip.h"
+#include "wizardry/ui/maze_screens.h"
 #include "wizardry/wizardry.h"
 #include "wizardry/views/town/equip.h"
 #include "wizardry/views/town/sheet.h"
@@ -84,20 +85,22 @@ bool CampView::tick() {
 	return TownView::tick();
 }
 
-void CampView::drawBackground(TownScreens &screens) {
+void CampView::drawBackground(Screens &screens) {
 	if (_G(rules).isWerdna())
 		Town::SheetView::drawWerdnaCamp(screens);
 	else
 		screens.drawCampBackground();
 }
 
-void CampView::drawTown(TownScreens &screens) {
+void CampView::drawTown(Screens &screens) {
+	MazeScreens mazeScreens(screens);
+
 	if (_G(rules).isWerdna())
 		return;
 	if (_state == kReorder)
-		screens.drawReorder(_chosen, true);
+		mazeScreens.drawReorder(_chosen, true);
 	else
-		screens.drawCampMenu(_menu);
+		mazeScreens.drawCampMenu(_menu);
 }
 
 void CampView::choose(int result, uint16 ascii) {

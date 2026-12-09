@@ -23,6 +23,7 @@
 #include "wizardry/data/globals.h"
 #include "wizardry/game/block_battle.h"
 #include "wizardry/game/maze.h"
+#include "wizardry/ui/maze_screens.h"
 #include "wizardry/views/maze/block_battle_view.h"
 #include "wizardry/views/maze/block_ending_view.h"
 #include "wizardry/views/maze/block_maze_view.h"
@@ -101,26 +102,30 @@ void BlockMeetingView::finish() {
 	_picture = TileImage();
 }
 
-void BlockMeetingView::drawTyped(TownScreens &screens, uint row) {
+void BlockMeetingView::drawTyped(Screens &screens, uint row) {
+	MazeScreens mazeScreens(screens);
+
 	Common::String rows[BlockMeeting::kRows];
 	for (uint i = 0; i < BlockMeeting::kRows; ++i)
 		rows[i] = _meeting->rows()[i];
 	rows[row] += _typed;
-	screens.drawMeeting(_meeting->nameLine(), _meeting->gangLine(), rows, false, nullptr);
+	mazeScreens.drawMeeting(_meeting->nameLine(), _meeting->gangLine(), rows, false, nullptr);
 }
 
-void BlockMeetingView::drawBackground(TownScreens &screens) {
+void BlockMeetingView::drawBackground(Screens &screens) {
 	// Everything is drawn in drawTown()
 }
 
-void BlockMeetingView::drawTown(TownScreens &screens) {
+void BlockMeetingView::drawTown(Screens &screens) {
+	MazeScreens mazeScreens(screens);
+
 	BlockMazeView *maze = static_cast<BlockMazeView *>(g_events->findView("BlockMaze"));
 	maze->drawMaze(screens);
 	if (!_picture.empty())
-		screens.drawBlockPicture(_picture, _G(blockMazeState).partyShown);
+		mazeScreens.drawBlockPicture(_picture, _G(blockMazeState).partyShown);
 
 	if (_state == kApproach) {
-		screens.drawMeetingApproach();
+		mazeScreens.drawMeetingApproach();
 		return;
 	}
 
@@ -131,24 +136,24 @@ void BlockMeetingView::drawTown(TownScreens &screens) {
 	case kKey:
 		drawTyped(screens, 0);
 		if (_meeting->asking() == BlockMeeting::kAskTrade)
-			screens.drawMeetingList(_meeting->listLines(), _meeting->listQuestion(), true);
+			mazeScreens.drawMeetingList(_meeting->listLines(), _meeting->listQuestion(), true);
 		return;
 	case kGold:
 		drawTyped(screens, 2);
 		return;
 	case kPick:
 		drawTyped(screens, 0);
-		screens.drawMeetingList(_meeting->listLines(), _meeting->listQuestion(), false);
+		mazeScreens.drawMeetingList(_meeting->listLines(), _meeting->listQuestion(), false);
 		return;
 	default:
 		break;
 	}
 
 	const bool options = _state == kOptions || _state == kWho;
-	screens.drawMeeting(_meeting->nameLine(), _meeting->gangLine(), _shown.rows,
+	mazeScreens.drawMeeting(_meeting->nameLine(), _meeting->gangLine(), _shown.rows,
 		_state == kWait, options ? &_menu : nullptr);
 	if (_state == kWho)
-		screens.drawMeetingWho(_option);
+		mazeScreens.drawMeetingWho(_option);
 }
 
 void BlockMeetingView::choose(int result, uint16 ascii) {

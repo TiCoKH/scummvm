@@ -21,7 +21,7 @@
 
 #include "wizardry/views/title.h"
 #include "wizardry/game/werdna.h"
-#include "wizardry/ui/town_screens.h"
+#include "wizardry/ui/title_screens.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -64,7 +64,7 @@ enum {
 uint16 Title::titleKey(uint id) const {
 	// The first letter of a choice, from the title's own lines: those of
 	// the ASCII text, whatever text the game shows
-	const Common::String &line = _G(titleLines)[id - TownScreens::kTitleFirst];
+	const Common::String &line = _G(titleLines)[id - TitleScreens::kTitleFirst];
 	return line.empty() ? 0 : (byte)line[0];
 }
 
@@ -136,7 +136,7 @@ void Title::timeout() {
 		break;
 
 	case kSliding:
-		if (_slide < TownScreens::kTitlePictureRows) {
+		if (_slide < TitleScreens::kTitlePictureRows) {
 			++_slide;
 			delayFrames(kSlideFrames);
 			redraw();
@@ -177,7 +177,7 @@ void Title::startBlockTitle() {
 	_pictures.resize(2);
 	_G(pictures).load(kHeart, _pictures[0]);
 	_G(pictures).load(kHeartFlash, _pictures[1]);
-	_page = TownScreens::kBlockTitleCredits;
+	_page = TitleScreens::kBlockTitleCredits;
 	_ticks = 0;
 	_flash = false;
 	_state = kBlock;
@@ -193,7 +193,7 @@ void Title::blockTick() {
 
 	if (++_ticks >= kBlockPageTicks) {
 		_ticks = 0;
-		_page = (TownScreens::BlockTitlePage)((_page + 1) % TownScreens::kBlockTitlePages);
+		_page = (TitleScreens::BlockTitlePage)((_page + 1) % TitleScreens::kBlockTitlePages);
 		redraw();
 	} else if (g_engine->getRandomNumber(kBlockFlashChance - 1) == 2) {
 		_flash = true;
@@ -214,7 +214,7 @@ void Title::blockKey(uint16 key) {
 
 void Title::drawTiles(TextWindow &window) {
 	if (_state == kBlock) {
-		TownScreens screens(_G(tiles), _G(messages), _G(party), _G(items));
+		TitleScreens screens(_G(tiles), _G(messages), _G(party), _G(items), _G(rules));
 		screens.drawBlockTitle(_page, _pictures[_flash ? 1 : 0]);
 		return;
 	}
@@ -229,14 +229,12 @@ void Title::drawTiles(TextWindow &window) {
 		return;
 	}
 
-	TownScreens screens(_G(tiles), _G(messages), _G(party), _G(items));
+	TitleScreens screens(_G(tiles), _G(messages), _G(party), _G(items), _G(rules));
 	screens.setTitleText(_G(titleLines), _G(kanaText));
 	if (isWerdnaTitle()) {
-		screens.setLinesOf24(Werdna::linesOf24());
 		screens.drawWerdnaTitle(_pictures, _state == kSliding ? _slide : 0);
 		return;
 	}
-	screens.setJapanese(_G(rules).japaneseScreens);
 	screens.drawTitle(_logo.empty() ? nullptr : &_logo, _pictures, _state == kSliding ? _slide : 0);
 }
 

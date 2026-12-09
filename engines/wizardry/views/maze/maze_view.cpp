@@ -25,6 +25,7 @@
 #include "wizardry/game/equip.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/game/specials.h"
+#include "wizardry/ui/maze_screens.h"
 #include "wizardry/views/maze/battle_view.h"
 #include "wizardry/wizardry.h"
 
@@ -265,11 +266,13 @@ void MazeView::partyWipedOut() {
 	redraw();
 }
 
-void MazeView::drawBackground(TownScreens &screens) {
+void MazeView::drawBackground(Screens &screens) {
 	// Everything is drawn in drawTown()
 }
 
-void MazeView::drawTown(TownScreens &screens) {
+void MazeView::drawTown(Screens &screens) {
+	MazeScreens mazeScreens(screens);
+
 	MazeState &state = _G(mazeState);
 
 	// Wherever the party is shown is a square it stands on
@@ -280,48 +283,50 @@ void MazeView::drawTown(TownScreens &screens) {
 	int markX = -1, markY = -1;
 	bool markSeen = false;
 	extraMark(markX, markY);
-	screens.drawMaze(_G(mazeLevel), shown, _windows, party,
+	mazeScreens.drawMaze(_G(mazeLevel), shown, _windows, party,
 		(_state == kArrow) ? _arrow : 0, markX, markY, &markSeen);
 	extraMarkSeen(markSeen);
 	drawState(screens);
 }
 
-void MazeView::drawState(TownScreens &screens) {
+void MazeView::drawState(Screens &screens) {
+	MazeScreens mazeScreens(screens);
+
 	const MazeState &state = _G(mazeState);
 
 	switch (_state) {
 	case kMainText:
 	case kOrbAsk:
-		screens.drawMainText(_mainText);
+		mazeScreens.drawMainText(_mainText);
 		break;
 	case kKnights: {
 		Common::Array<Common::String> lines;
 		lines.push_back(substCaret(_G(messages).get(kMsgMakeKnight), _G(party).rosterEntry(_knight).name));
-		screens.drawMainText(lines);
+		mazeScreens.drawMainText(lines);
 		break;
 	}
 	case kElevator: {
 		const uint index = _G(mazeLevel).squareIndex(state.x, state.y);
-		screens.drawElevator(_G(mazeLevel).aux(1, index) - _G(mazeLevel).aux(2, index) + 1);
+		mazeScreens.drawElevator(_G(mazeLevel).aux(1, index) - _G(mazeLevel).aux(2, index) + 1);
 		break;
 	}
 	case kEventText:
-		_eventNext = screens.drawEventText(_eventLines, _eventPage,
+		_eventNext = mazeScreens.drawEventText(_eventLines, _eventPage,
 			_eventPicture.empty() ? nullptr : &_eventPicture);
 		break;
 	case kEventSearch:
-		screens.drawEventLine("", _G(messages).get(kMsgWillYouSearch) + _G(messages).get(kMsgYesNo));
+		mazeScreens.drawEventLine("", _G(messages).get(kMsgWillYouSearch) + _G(messages).get(kMsgYesNo));
 		break;
 	case kEventFound:
-		screens.drawEventLine(_said);
+		mazeScreens.drawEventLine(_said);
 		break;
 	case kEventPool:
-		screens.drawEventLine(_G(messages).get(kMsgWhoWillWade), _G(messages).get(kMsgToLeave));
+		mazeScreens.drawEventLine(_G(messages).get(kMsgWhoWillWade), _G(messages).get(kMsgToLeave));
 		break;
 	case kEventRiddle: {
 		Common::Array<Common::String> lines;
 		lines.push_back(_G(messages).get(kMsgYourAnswer));
-		screens.drawEventPrompt(lines, 0, 4, _typed);
+		mazeScreens.drawEventPrompt(lines, 0, 4, _typed);
 		break;
 	}
 	case kEventFee: {
@@ -329,34 +334,34 @@ void MazeView::drawState(TownScreens &screens) {
 		lines.push_back(_G(messages).get(kMsgFeeIs) + _fee.shown);
 		lines.push_back("");
 		lines.push_back(_G(messages).get(kMsgWillYouPay) + _G(messages).get(kMsgYesNo));
-		screens.drawEventPrompt(lines, 0);
+		mazeScreens.drawEventPrompt(lines, 0);
 		break;
 	}
 	case kEventSphinx: {
 		Common::Array<Common::String> lines;
 		for (uint i = 0; i < 4; ++i)
 			lines.push_back(_G(messages).get(kMsgSphinxFirst + i));
-		screens.drawEventPrompt(lines, 8, 0, _G(messages).get(kMsgSphinxPrompt) + _typed);
+		mazeScreens.drawEventPrompt(lines, 8, 0, _G(messages).get(kMsgSphinxPrompt) + _typed);
 		break;
 	}
 	case kInspect:
-		screens.drawInspect(_found, &_menu);
+		mazeScreens.drawInspect(_found, &_menu);
 		break;
 	case kInspectWho:
-		screens.drawInspect(_found, nullptr);
+		mazeScreens.drawInspect(_found, nullptr);
 		break;
 	case kSaid:
 		if (!_said.empty())
-			screens.drawMazePopup(_said, _said2);
+			mazeScreens.drawMazePopup(_said, _said2);
 		break;
 	case kDelay:
-		screens.drawDelay(_typed);
+		mazeScreens.drawDelay(_typed);
 		break;
 	case kStairs:
-		screens.drawMazePopup(_said, _G(messages).get(kMsgTakeThem));
+		mazeScreens.drawMazePopup(_said, _G(messages).get(kMsgTakeThem));
 		break;
 	case kQuit:
-		screens.drawMazePopup(_G(messages).get(kMsgQuit));
+		mazeScreens.drawMazePopup(_G(messages).get(kMsgQuit));
 		break;
 	default:
 		break;
@@ -1097,7 +1102,7 @@ void MazeView::chooseInspect(int result) {
 	if (result == 0) {
 		bool anyone = false;
 		for (uint i = 0; i < _found.size(); ++i)
-			anyone |= _found[i] != TownScreens::kNobody;
+			anyone |= _found[i] != Screens::kNobody;
 		if (anyone && !party.isFull())
 			_state = kInspectWho;
 	} else if (result == 1) {
@@ -1115,9 +1120,9 @@ void MazeView::chooseInspectWho(uint16 ascii) {
 	if (ascii == kKeyReturn || ascii == '0') {
 		_state = kInspect;
 	} else if (ascii >= '1' && ascii <= '0' + (int)_found.size() &&
-			_found[ascii - '1'] != TownScreens::kNobody) {
+			_found[ascii - '1'] != Screens::kNobody) {
 		Maze::pickUp(party, _found[ascii - '1']);
-		_found[ascii - '1'] = TownScreens::kNobody;
+		_found[ascii - '1'] = Screens::kNobody;
 		_state = kInspect;
 	} else {
 		return;

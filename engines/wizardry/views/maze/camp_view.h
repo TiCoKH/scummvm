@@ -52,8 +52,8 @@ private:
 	void leave();
 
 protected:
-	void drawBackground(TownScreens &screens) override;
-	void drawTown(TownScreens &screens) override;
+	void drawBackground(Screens &screens) override;
+	void drawTown(Screens &screens) override;
 	void choose(int result, uint16 ascii) override;
 
 public:

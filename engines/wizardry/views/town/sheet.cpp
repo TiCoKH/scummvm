@@ -26,6 +26,9 @@
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/camp_spells.h"
 #include "wizardry/game/equip.h"
+#include "wizardry/ui/battle_screens.h"
+#include "wizardry/ui/maze_screens.h"
+#include "wizardry/ui/sheet_screens.h"
 #include "wizardry/wizardry.h"
 #include "wizardry/views/town/equip.h"
 #include "wizardry/views/town/spell_books.h"
@@ -413,9 +416,11 @@ void SheetView::open(uint rosterIndex, Mode mode) {
 	view->addView();
 }
 
-void SheetView::drawWerdnaCamp(TownScreens &screens) {
+void SheetView::drawWerdnaCamp(Screens &screens) {
+	MazeScreens mazeScreens(screens);
+
 	// CAMP 73 opens its windows over the maze view
-	screens.drawMaze(_G(mazeLevel), _G(mazeState), false, false, 0);
+	mazeScreens.drawMaze(_G(mazeLevel), _G(mazeState), false, false, 0);
 	screens.drawCampHeading();
 }
 
@@ -423,7 +428,7 @@ Character &SheetView::character() {
 	return _G(party).rosterEntry(_rosterIndex);
 }
 
-void SheetView::drawBackground(TownScreens &screens) {
+void SheetView::drawBackground(Screens &screens) {
 	// The sheet takes the place of the party
 	if (_mode == kFromTraining)
 		screens.drawTrainingBackground();
@@ -435,15 +440,18 @@ void SheetView::drawBackground(TownScreens &screens) {
 		screens.drawBackground(false);
 }
 
-void SheetView::drawTown(TownScreens &screens) {
+void SheetView::drawTown(Screens &screens) {
+	SheetScreens sheetScreens(screens);
+	BattleScreens battleScreens(screens);
+
 	const MessageData &messages = _G(messages);
 	Common::Array<Common::String> lines;
 
-	screens.drawSheet(character());
+	sheetScreens.drawSheet(character());
 
 	switch (_state) {
 	case kMenu:
-		screens.drawSheetMenu(_mode == kFromTraining ? kMsgMenuTraining :
+		sheetScreens.drawSheetMenu(_mode == kFromTraining ? kMsgMenuTraining :
 			(fullMenu() ? kMsgMenuCamp : kMsgMenuTavern), _menu);
 		break;
 
@@ -451,16 +459,16 @@ void SheetView::drawTown(TownScreens &screens) {
 		lines.push_back(messages.get(kMsgCastWhatSpell));
 		lines.push_back(messages.get(kMsgReturnToLeave));
 		const Common::String input = messages.get(kMsgSpellPrompt) + _input;
-		screens.drawSheetPopup(lines, &input);
+		sheetScreens.drawSheetPopup(lines, &input);
 		break;
 	}
 
 	case kSpellPick:
-		screens.drawSpellPick(character(), _matches);
+		battleScreens.drawSpellPick(character(), _matches);
 		break;
 
 	case kKandiName:
-		screens.drawKandiName(_input);
+		sheetScreens.drawKandiName(_input);
 		break;
 
 	case kFavour:
@@ -468,11 +476,11 @@ void SheetView::drawTown(TownScreens &screens) {
 			lines.push_back(messages.get(kMsgFirstFavour + _favours[i] - 1));
 		lines.push_back("");
 		lines.push_back(messages.get(kMsgWhichFavour));
-		screens.drawSheetPopup(lines, nullptr);
+		sheetScreens.drawSheetPopup(lines, nullptr);
 		break;
 
 	case kReport:
-		screens.drawReport(_report);
+		sheetScreens.drawReport(_report);
 		break;
 
 	case kSpellTarget:
@@ -480,51 +488,51 @@ void SheetView::drawTown(TownScreens &screens) {
 		lines.push_back("");
 		lines.push_back(messages.get(kMsgCastOnWhom));
 		lines.push_back(messages.get(kMsgReturnToLeave));
-		screens.drawSheetPopup(lines, nullptr);
+		sheetScreens.drawSheetPopup(lines, nullptr);
 		break;
 
 	case kMalor:
-		screens.drawMalor(_malor[0], _malor[1], _malor[2], _menu);
+		sheetScreens.drawMalor(_malor[0], _malor[1], _malor[2], _menu);
 		break;
 
 	case kMalorSaid:
 		if (!_report.empty())
-			screens.drawSheetPopup(_report, nullptr);
+			sheetScreens.drawSheetPopup(_report, nullptr);
 		break;
 
 	case kIdentifyWhich:
 		lines.push_back(messages.get(kMsgIdentifyWhat));
 		lines.push_back(messages.get(kMsgIdentifyItem));
 		lines.push_back(messages.get(kMsgIdentifyLeave));
-		screens.drawSheetPopup(lines, nullptr);
+		sheetScreens.drawSheetPopup(lines, nullptr);
 		break;
 
 	case kUseWhich:
 		lines.push_back(messages.get(kMsgUseWhich));
 		lines.push_back(messages.get(kMsgReturnToLeave));
-		screens.drawSheetPopup(lines, nullptr);
+		sheetScreens.drawSheetPopup(lines, nullptr);
 		break;
 
 	case kBlackBox:
-		screens.drawBlackBox(character(), _G(werdnaGame));
+		sheetScreens.drawBlackBox(character(), _G(werdnaGame));
 		break;
 
 	case kTextPages:
-		screens.drawTextPages(_firstPage);
+		sheetScreens.drawTextPages(_firstPage);
 		break;
 
 	case kOblivionAsk:
-		screens.drawTextPages(kMsgOblivionAsk, 5, 10);
+		sheetScreens.drawTextPages(kMsgOblivionAsk, 5, 10);
 		break;
 
 	case kOblivion:
-		screens.drawTextPages(kMsgOblivion, 5, 10);
+		sheetScreens.drawTextPages(kMsgOblivion, 5, 10);
 		break;
 
 	case kDropWhich:
 		lines.push_back(messages.get(kMsgDropWhich));
 		lines.push_back(messages.get(kMsgReturnToLeave));
-		screens.drawSheetPopup(lines, nullptr);
+		sheetScreens.drawSheetPopup(lines, nullptr);
 		break;
 
 	case kTradeWho:
@@ -533,25 +541,25 @@ void SheetView::drawTown(TownScreens &screens) {
 		lines.push_back("");
 		lines.push_back(messages.get(kMsgTradeWithWhom));
 		lines.push_back(messages.get(kMsgReturnToLeave));
-		screens.drawSheetPopup(lines, nullptr);
+		sheetScreens.drawSheetPopup(lines, nullptr);
 		break;
 
 	case kTradeGold: {
 		lines.push_back(messages.get(kMsgTradeGold));
 		lines.push_back(messages.get(kMsgReturnToLeave));
 		const Common::String input = messages.get(kMsgArrow) + _input;
-		screens.drawSheetPopup(lines, &input);
+		sheetScreens.drawSheetPopup(lines, &input);
 		break;
 	}
 
 	case kTradeItem:
 		lines.push_back(messages.get(kMsgTradeItem));
 		lines.push_back(messages.get(kMsgReturnToLeave));
-		screens.drawSheetPopup(lines, nullptr);
+		sheetScreens.drawSheetPopup(lines, nullptr);
 		break;
 
 	case kSaid:
-		screens.drawSheetNotice(_said);
+		sheetScreens.drawSheetNotice(_said);
 		break;
 	}
 }
