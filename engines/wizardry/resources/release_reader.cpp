@@ -22,7 +22,7 @@
 #include "wizardry/resources/release_reader.h"
 #include "wizardry/resources/charset.h"
 #include "wizardry/resources/files.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/format/message_format.h"
 #include "wizardry/resources/scenario_file.h"
 #include "wizardry/resources/tile_image.h"
 
@@ -44,8 +44,8 @@ bool ReleaseReader::openCharSet(const GfxSet &gfx, CharSet &charset) const {
 	return count != 0;
 }
 
-void ReleaseReader::openText(MessageFile &messages, TextSetup &setup) {
-	if (!messages.open(_profile.asciiText, _profile.huffman))
+void ReleaseReader::openText(MessageData &messages, TextSetup &setup) {
+	if (!MessageFormat::openOriginal(_profile.asciiText, _profile.huffman, messages))
 		error("Could not load the messages from %s", _profile.asciiText);
 
 	for (int i = 0; i < TextSetup::kTitleLines; ++i)

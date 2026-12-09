@@ -108,7 +108,7 @@ void characterLines(Common::Array<Common::String> &lines, const Character &c) {
 	lines.push_back(Common::String::format("GOLD %lld  EXP %lld", (long long)c.gold, (long long)c.experience));
 }
 
-void itemLines(Common::Array<Common::String> &lines, const Character &c, const MessageFile &messages,
+void itemLines(Common::Array<Common::String> &lines, const Character &c, const MessageData &messages,
 		const ItemList &items) {
 	if (c.itemCount <= 0)
 		lines.push_back("ITEMS  -");
@@ -142,7 +142,7 @@ void wordLines(Common::Array<Common::String> &lines, const Common::String &head,
 
 } // End of anonymous namespace
 
-void DataPages::drawItem(TextWindow &window, const MessageFile &messages, const ItemList &items, uint id) {
+void DataPages::drawItem(TextWindow &window, const MessageData &messages, const ItemList &items, uint id) {
 	if (!items.size()) {
 		window.printCentered(1, "NO ITEMS IN THIS SCENARIO");
 		return;
@@ -183,7 +183,7 @@ void DataPages::drawItem(TextWindow &window, const MessageFile &messages, const 
 	printLines(window, lines);
 }
 
-void DataPages::drawMonster(TextWindow &window, const MessageFile &messages, const MonsterList &monsters, uint id) {
+void DataPages::drawMonster(TextWindow &window, const MessageData &messages, const MonsterList &monsters, uint id) {
 	if (!monsters.size()) {
 		window.printCentered(1, "NO MONSTERS IN THIS SCENARIO");
 		return;
@@ -246,7 +246,7 @@ void DataPages::drawMonster(TextWindow &window, const MessageFile &messages, con
 	printLines(window, lines);
 }
 
-void DataPages::drawReward(TextWindow &window, const MessageFile &messages, const RewardList &rewards, uint id) {
+void DataPages::drawReward(TextWindow &window, const MessageData &messages, const RewardList &rewards, uint id) {
 	if (!rewards.size()) {
 		window.printCentered(1, "NO REWARDS IN THIS SCENARIO");
 		return;
@@ -276,31 +276,24 @@ void DataPages::drawReward(TextWindow &window, const MessageFile &messages, cons
 	printLines(window, lines);
 }
 
-uint DataPages::characterCount(const ScenarioFile &scenario) {
+uint DataPages::characterCount(const ScenarioData &scenario) {
 	if (g_engine->getGameType() != kWizardry4)
 		return 0;
-	return scenario.type(kRecordCharacter).count;
+	return scenario.adventurers.size();
 }
 
-void DataPages::drawCharacter(TextWindow &window, const MessageFile &messages, const ItemList &items,
-		const ScenarioFile &scenario, const PictureFile &pictures, uint id, int pictureRight) {
-	enum {
-		kWordPicture = 28,
-		kWordNext = 62
-	};
-
+void DataPages::drawCharacter(TextWindow &window, const MessageData &messages, const ItemList &items,
+		const ScenarioData &scenario, const PictureFile &pictures, uint id, int pictureRight) {
 	const uint count = characterCount(scenario);
-	const byte *record = (id < count) ? scenario.record(kRecordCharacter, id) : nullptr;
-	if (!record) {
+	if (id >= count) {
 		window.printCentered(1, "NO CHARACTERS IN THIS SCENARIO");
 		return;
 	}
 	window.printCentered(0, Common::String::format("CHARACTER %u OF %u", id, count - 1));
 
-	Character c;
-	c.load(record);
-	const int picture = READ_LE_INT16(record + kWordPicture * 2);
-	const int next = READ_LE_INT16(record + kWordNext * 2);
+	const Character &c = scenario.characters[id];
+	const int picture = scenario.adventurers[id].picture;
+	const int next = scenario.adventurers[id].next;
 
 	Common::Array<Common::String> lines;
 	characterLines(lines, c);
@@ -308,13 +301,13 @@ void DataPages::drawCharacter(TextWindow &window, const MessageFile &messages, c
 	itemLines(lines, c, messages, items);
 	printLines(window, lines);
 
-	// The fights show the picture of word 28, counted from 1
+	// The fights show the picture, counted from 1
 	TileImage image;
 	if (picture > 0 && pictures.load(picture, image))
 		window.showImage(image, pictureRight - image.cols, window.height() - 1 - image.rows);
 }
 
-void DataPages::drawCharacterWizardry5(TextWindow &window, const MessageFile &messages, const ItemList &items,
+void DataPages::drawCharacterWizardry5(TextWindow &window, const MessageData &messages, const ItemList &items,
 		const byte *record, uint id, uint count) {
 	if (!record) {
 		window.printCentered(1, "NO PLAYER.DATA");
@@ -332,7 +325,7 @@ void DataPages::drawCharacterWizardry5(TextWindow &window, const MessageFile &me
 	printLines(window, lines);
 }
 
-uint DataPages::drawPerson(TextWindow &window, const MessageFile &messages, const ScenarioFile &scenario, uint id,
+uint DataPages::drawPerson(TextWindow &window, const MessageData &messages, const ScenarioData &scenario, uint id,
 		uint first) {
 	enum {
 		kPersonNames = 11000,
@@ -345,13 +338,13 @@ uint DataPages::drawPerson(TextWindow &window, const MessageFile &messages, cons
 		kWords = 256
 	};
 
-	const ScenarioFile::Type &t = scenario.type(kRecordPerson);
-	const byte *record = (id < t.count) ? scenario.record(kRecordPerson, id) : nullptr;
-	if (!record || t.recordSize < kWords * 2) {
+	const uint count = scenario.people.size();
+	if (id >= count || scenario.people[id].size() < kWords * 2) {
 		window.printCentered(1, "NO PEOPLE IN THIS SCENARIO");
 		return 0;
 	}
-	window.printCentered(0, Common::String::format("PERSON %u OF %u", id, t.count - 1));
+	const byte *record = scenario.people[id].data();
+	window.printCentered(0, Common::String::format("PERSON %u OF %u", id, count - 1));
 
 	int16 w[kWords];
 	for (uint i = 0; i < kWords; ++i)
@@ -381,7 +374,7 @@ uint DataPages::drawPerson(TextWindow &window, const MessageFile &messages, cons
 	return lines.size();
 }
 
-void DataPages::drawRecord(TextWindow &window, const MessageFile &messages, const ScenarioFile &scenario,
+void DataPages::drawRecord(TextWindow &window, const MessageData &messages, const ScenarioFile &scenario,
 		RecordType type, uint id, uint first) {
 	enum {
 		kWordsPerRow = 5
@@ -425,7 +418,7 @@ int DataPages::spellsPerPage(const TextWindow &window) {
 	return (window.height() - 3) * 2;
 }
 
-void DataPages::drawSpells(TextWindow &window, const MessageFile &messages, int first) {
+void DataPages::drawSpells(TextWindow &window, const MessageData &messages, int first) {
 	window.printCentered(0, Common::String::format("SPELLS %d TO %d", first,
 		MIN<int>(first + spellsPerPage(window) - 1, kSpellCount)));
 

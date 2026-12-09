@@ -19,86 +19,84 @@
  *
  */
 
-#include "common/endian.h"
 #include "wizardry/game/maze.h"
+#include "wizardry/data/scenario_data.h"
+#include "wizardry/data/format/pascal_format.h"
 #include "wizardry/game/specials.h"
 
 namespace Wizardry {
 
-// Offsets in the record. The walls are four arrays of 60 words with two
-// bits for each square, indexed [x][y]; side 0 is north.
-enum {
-	kOfsWallsWest = 0,
-	kOfsWallsSouth = 120,
-	kOfsWallsEast = 240,
-	kOfsWallsNorth = 360,
-	kOfsFightSquares = 480,   // 40 words, one bit for each square
-	kOfsSquareIndex = 560,    // 100 words, four bits for each square
-	kOfsSquareType = 760,     // 4 words, four bits for each of the 16 kinds
-	kOfsAux = 768,            // three arrays of 16 words
-	kOfsEncounters = 864      // three tables of five words
-};
-
-static const uint16 WALL_OFFSETS[4] = { kOfsWallsNorth, kOfsWallsEast, kOfsWallsSouth, kOfsWallsWest };
+// Squares outside the level are those it wraps round to
+static int wrap(int n) {
+	return ((n % MazeLevel::kSize) + MazeLevel::kSize) % MazeLevel::kSize;
+}
 
 MazeLevel::MazeLevel() {
-	memset(_data, 0, sizeof(_data));
+	memset(_walls, 0, sizeof(_walls));
+	memset(_fightSquares, 0, sizeof(_fightSquares));
+	memset(_squareIndex, 0, sizeof(_squareIndex));
+	memset(_squareTypes, 0, sizeof(_squareTypes));
+	memset(_aux, 0, sizeof(_aux));
+	memset(_encounters, 0, sizeof(_encounters));
 }
 
-uint MazeLevel::word(uint offset) const {
-	return READ_LE_UINT16(_data + offset);
-}
-
-bool MazeLevel::load(const ScenarioFile &scenario, int level) {
-	// The first record is level 1
-	const ScenarioFile::Type &type = scenario.type(kRecordMaze);
-	const byte *src = (level >= 1) ? scenario.record(kRecordMaze, level - 1) : nullptr;
-	// Wizardry IV pads the same layout to 1024 bytes
-	if (!src || type.recordSize < kRecordSize)
+bool MazeLevel::load(const ScenarioData &scenario, int level) {
+	if (level < 1 || level > (int)scenario.levels.size())
 		return false;
-
-	memcpy(_data, src, kRecordSize);
+	*this = scenario.levels[level - 1];
 	return true;
 }
 
 void MazeLevel::synchronize(Common::Serializer &s) {
-	s.syncBytes(_data, kRecordSize);
+	byte record[kRecordSize];
+	if (s.isSaving())
+		PascalFormat::writeLevel(*this, record);
+	s.syncBytes(record, kRecordSize);
+	if (s.isLoading())
+		PascalFormat::readLevel(record, *this);
 }
 
 uint MazeLevel::wall(int x, int y, int side) const {
-	return (word(WALL_OFFSETS[side & 3] + (x * 3 + y / 8) * 2) >> ((y % 8) * 2)) & 3;
+	return _walls[side & 3][wrap(x)][wrap(y)];
 }
 
 void MazeLevel::setWall(int x, int y, int side, uint value) {
-	const uint offset = WALL_OFFSETS[side & 3] + (x * 3 + y / 8) * 2;
-	const uint shift = (y % 8) * 2;
-	WRITE_LE_UINT16(_data + offset, (word(offset) & ~(3 << shift)) | ((value & 3) << shift));
+	_walls[side & 3][wrap(x)][wrap(y)] = value & 3;
 }
 
 bool MazeLevel::isFightSquare(int x, int y) const {
-	return (word(kOfsFightSquares + (x * 2 + y / 16) * 2) >> (y % 16)) & 1;
+	return _fightSquares[wrap(x)][wrap(y)];
+}
+
+void MazeLevel::setFightSquare(int x, int y, bool fight) {
+	_fightSquares[wrap(x)][wrap(y)] = fight;
 }
 
 uint MazeLevel::squareIndex(int x, int y) const {
-	return (word(kOfsSquareIndex + (x * 5 + y / 4) * 2) >> ((y % 4) * 4)) & 15;
+	return _squareIndex[wrap(x)][wrap(y)];
+}
+
+void MazeLevel::setSquareIndex(int x, int y, uint index) {
+	_squareIndex[wrap(x)][wrap(y)] = index & 15;
 }
 
 uint MazeLevel::squareType(uint index) const {
-	return (word(kOfsSquareType + (index / 4) * 2) >> ((index % 4) * 4)) & 15;
+	return _squareTypes[index & 15];
 }
 
 int MazeLevel::aux(uint which, uint index) const {
-	if ((int)index == _squareAuxIndex && which < 3)
+	if ((int)index == _squareAuxIndex && which < kAuxCount)
 		return _squareAux[which];
 	return ownAux(which, index);
 }
 
 int MazeLevel::ownAux(uint which, uint index) const {
-	return (int16)word(kOfsAux + which * 32 + index * 2);
+	return which < kAuxCount ? _aux[which][index & 15] : 0;
 }
 
 void MazeLevel::setAux(uint which, uint index, int value) {
-	WRITE_LE_UINT16(_data + kOfsAux + which * 32 + index * 2, (uint16)value);
+	if (which < kAuxCount)
+		_aux[which][index & 15] = (int16)value;
 }
 
 void MazeLevel::setSquareAux(uint index, int aux0, int aux1, int aux2) {
@@ -109,13 +107,16 @@ void MazeLevel::setSquareAux(uint index, int aux0, int aux1, int aux2) {
 }
 
 void MazeLevel::setSquareType(uint index, uint type) {
-	const uint offset = kOfsSquareType + (index / 4) * 2;
-	const uint shift = (index % 4) * 4;
-	WRITE_LE_UINT16(_data + offset, (word(offset) & ~(15 << shift)) | ((type & 15) << shift));
+	_squareTypes[index & 15] = type & 15;
 }
 
 int MazeLevel::encounterTable(uint table, uint field) const {
-	return (int16)word(kOfsEncounters + (table * 5 + field) * 2);
+	return (table < kEncounterTables && field < kEncounterFields) ? _encounters[table][field] : 0;
+}
+
+void MazeLevel::setEncounterTable(uint table, uint field, int value) {
+	if (table < kEncounterTables && field < kEncounterFields)
+		_encounters[table][field] = (int16)value;
 }
 
 int Maze::pickMonster(const MazeLevel &level, Dice &dice) {
@@ -416,7 +417,7 @@ void Maze::wipedOut(Party &party, const MazeState &state, Dice &dice) {
 		party.remove(party.size() - 1);
 }
 
-Maze::MalorResult Maze::malor(const MessageFile &messages, Party &party, MazeState &state, int east,
+Maze::MalorResult Maze::malor(const MessageData &messages, Party &party, MazeState &state, int east,
 		int north, int up, Dice &dice, Common::Array<Common::String> &lines) {
 	enum {
 		kMsgRock = 200,
@@ -693,7 +694,7 @@ static Common::String fillIn(const Common::String &text, char mark, const Common
 	return result;
 }
 
-Common::Array<Common::String> Maze::locateBody(const MessageFile &messages, const Party &party,
+Common::Array<Common::String> Maze::locateBody(const MessageData &messages, const Party &party,
 		const Common::String &name) {
 	enum {
 		kMsgInMorgue = 909,
@@ -732,7 +733,7 @@ Common::Array<Common::String> Maze::locateBody(const MessageFile &messages, cons
 	return lines;
 }
 
-Common::Array<Common::String> Maze::position(const MessageFile &messages, const MazeState &state) {
+Common::Array<Common::String> Maze::position(const MessageData &messages, const MazeState &state) {
 	enum {
 		kMsgPosition = 21,
 		kMsgFacing = 22,

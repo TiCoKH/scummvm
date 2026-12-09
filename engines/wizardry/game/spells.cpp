@@ -91,7 +91,7 @@ Spells::Target Spells::target(int spell) {
 	return (spell >= 1 && spell <= kSpellCount) ? (Target)SPELL_INFO[spell].target : kTargetNone;
 }
 
-Common::String Spells::name(const MessageFile &messages, int spell) {
+Common::String Spells::name(const MessageData &messages, int spell) {
 	Common::String result = messages.get(5000 + spell);
 	if (!result.empty() && result[0] == '*')
 		result.deleteChar(0);
@@ -115,7 +115,7 @@ void Spells::spend(Character &c, int spell) {
 		--slots;
 }
 
-Common::Array<int> Spells::find(const MessageFile &messages, const Character &c, const Common::String &typed) {
+Common::Array<int> Spells::find(const MessageData &messages, const Character &c, const Common::String &typed) {
 	Common::Array<int> result;
 	if (typed.empty())
 		return result;
@@ -135,7 +135,7 @@ Common::Array<int> Spells::find(const MessageFile &messages, const Character &c,
 	return result;
 }
 
-Common::Array<int> Spells::findJapanese(const MessageFile &messages, const Common::String &typed) {
+Common::Array<int> Spells::findJapanese(const MessageData &messages, const Common::String &typed) {
 	Common::Array<int> result;
 	if (typed.empty())
 		return result;

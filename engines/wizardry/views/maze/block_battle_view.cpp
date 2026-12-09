@@ -178,7 +178,7 @@ void BlockBattleView::loadPicture() {
 
 void BlockBattleView::askMember(uint member) {
 	const Party &party = _G(party);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	while (member < party.size() && !_battle->canOrder(member))
 		++member;
@@ -353,7 +353,7 @@ uint BlockBattleView::lineFrames() const {
 }
 
 void BlockBattleView::finish() {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	_ending.clear();
 	_wiped = false;
 	_page = 0;
@@ -421,7 +421,7 @@ void BlockBattleView::placeAt(uint block, int x, int y) {
 }
 
 void BlockBattleView::victory() {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	Party &party = _G(party);
 
 	// REWARDS 75 and 79: with nobody standing, it is the party's end
@@ -513,7 +513,7 @@ void BlockBattleView::chestDone() {
 }
 
 void BlockBattleView::handOut() {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	Party &party = _G(party);
 	_ending.clear();
 	_page = 0;
@@ -553,7 +553,7 @@ void BlockBattleView::drawBackground(TownScreens &screens) {
 }
 
 void BlockBattleView::drawTown(TownScreens &screens) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	const TileImage &picture = _chestShown ? _chestPicture : _picture;
 	screens.drawBlockBattle(*_battle, picture.empty() ? nullptr : &picture);
@@ -865,7 +865,7 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 			BlockMaze level;
 			const BlockMazeState &state = _G(blockMazeState);
 			level.load(_G(scenario), state.level);
-			BlockBattle::wipeOut(_G(party), level, state, _G(scenario).type(kRecordMaze).count, _dice);
+			BlockBattle::wipeOut(_G(party), level, state, _G(scenario).levelCount(), _dice);
 			g_events->replaceView("Town.Castle", true);
 		} else {
 			close();

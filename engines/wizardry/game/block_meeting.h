@@ -29,10 +29,10 @@
 namespace Wizardry {
 
 class ItemList;
-class MessageFile;
+class MessageData;
 class Party;
 class RewardList;
-class ScenarioFile;
+struct ScenarioData;
 struct Monster;
 
 /**
@@ -105,7 +105,7 @@ public:
 
 private:
 	Party &_party;
-	const MessageFile &_messages;
+	const MessageData &_messages;
 	const RewardList &_rewards;
 	const ItemList &_items;
 	Dice &_dice;
@@ -218,7 +218,7 @@ private:
 	void trade(bool yes);
 
 public:
-	BlockMeeting(Party &party, const MessageFile &messages, const RewardList &rewards, const ItemList &items,
+	BlockMeeting(Party &party, const MessageData &messages, const RewardList &rewards, const ItemList &items,
 		Dice &dice);
 
 	/** RUNNER 51: a monster that is a person may be met instead of fought */
@@ -228,7 +228,7 @@ public:
 	 * ROLLER 1: the person's record, the name (one of a list for a gang),
 	 * a little more gold, and whether the party is of the other side
 	 */
-	bool begin(const ScenarioFile &scenario, BlockLevels &levels, BlockMazeState &state, uint person);
+	bool begin(const ScenarioData &scenario, BlockLevels &levels, BlockMazeState &state, uint person);
 	/** ROLLER 4: the record written back */
 	void end();
 

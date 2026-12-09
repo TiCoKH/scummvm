@@ -23,10 +23,11 @@
 #define WIZARDRY_GAME_BLOCK_SPELLS_H
 
 #include "common/str.h"
-#include "wizardry/resources/messages.h"
-#include "wizardry/resources/scenario_file.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
+
+struct ScenarioData;
 
 /**
  * Wizardry V's spells: the table of the scenario's first record (globals
@@ -61,14 +62,14 @@ public:
 		kTargetGroup
 	};
 
-	bool load(const ScenarioFile &scenario);
+	bool load(const ScenarioData &scenario);
 
 	int level(int spell) const;
 	Target target(int spell) const;
 	static bool isMage(int spell) { return spell > kNone && spell < kFirstPriest; }
 
 	/** The name, without the mark that starts a spell level in the list */
-	static Common::String name(const MessageFile &messages, int spell);
+	static Common::String name(const MessageData &messages, int spell);
 
 	/** CUTIL 25 */
 	static uint hash(const Common::String &typed);
@@ -78,7 +79,7 @@ public:
 	 * is longer and begins with it
 	 * @returns kNone for none
 	 */
-	int find(const MessageFile &messages, const Common::String &typed) const;
+	int find(const MessageData &messages, const Common::String &typed) const;
 
 private:
 	uint16 _hashes[kCount] = {};

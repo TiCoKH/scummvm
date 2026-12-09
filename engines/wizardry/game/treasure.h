@@ -24,22 +24,20 @@
 
 #include "wizardry/game/items.h"
 #include "wizardry/game/maze.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
 
+struct ScenarioData;
+
 /**
- * What a fight may leave behind: record type 3 of the scenario file of
- * IBM-PC Wizardry I (168 bytes). Up to nine entries, each with a chance:
- * either gold (dice x a factor x dice) or an item from a range.
- * Wizardry V's records (114 bytes) are the same with six entries.
+ * What a fight may leave behind: record type 3 of the scenario file. Up
+ * to nine entries (six in Wizardry V), each with a chance: either gold
+ * (dice x a factor x dice) or an item from a range.
  */
 struct Reward {
 	enum {
-		kRecordSize = 168,
-		kMaxEntries = 9,
-		kRecordSizeWizardry5 = 114,
-		kEntriesWizardry5 = 6
+		kMaxEntries = 9
 	};
 
 	struct Entry {
@@ -59,7 +57,8 @@ private:
 	Common::Array<Reward> _rewards;
 
 public:
-	bool load(const ScenarioFile &scenario);
+	/** @returns false if the reward records are of no layout known */
+	bool load(const ScenarioData &scenario);
 
 	uint size() const { return _rewards.size(); }
 	const Reward &operator[](uint index) const { return _rewards[index]; }
@@ -92,7 +91,7 @@ private:
 	bool _inspected[Party::kMaxMembers];
 	bool _alarm = false;
 
-	void damage(Character &c, int amount, const MessageFile &messages, Common::Array<Common::String> &lines);
+	void damage(Character &c, int amount, const MessageData &messages, Common::Array<Common::String> &lines);
 	void classCurse(Party &party, int classType, Dice &dice);
 
 public:
@@ -118,7 +117,7 @@ public:
 	 * Opening it just so. With luck even a trapped chest does nothing.
 	 * @returns true if the trap went off
 	 */
-	bool open(Party &party, uint member, MazeState &maze, const MessageFile &messages, Dice &dice,
+	bool open(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
 		Common::Array<Common::String> &lines);
 
 	/**
@@ -128,7 +127,7 @@ public:
 	 * @returns the message with the trap's name as it seems, or 0 if this
 	 *          member has looked already
 	 */
-	uint inspect(Party &party, uint member, MazeState &maze, const MessageFile &messages, Dice &dice,
+	uint inspect(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
 		bool &sprung, Common::Array<Common::String> &lines);
 
 	/**
@@ -141,12 +140,12 @@ public:
 	 * Disarming needs the trap's name. The wrong name sets it off.
 	 */
 	DisarmResult disarm(Party &party, uint member, const Common::String &name, MazeState &maze,
-		const MessageFile &messages, Dice &dice, Common::Array<Common::String> &lines);
+		const MessageData &messages, Dice &dice, Common::Array<Common::String> &lines);
 
 	/**
 	 * The trap goes off on the member who touched the chest
 	 */
-	void spring(Party &party, uint member, MazeState &maze, const MessageFile &messages, Dice &dice,
+	void spring(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
 		Common::Array<Common::String> &lines);
 };
 
@@ -162,7 +161,7 @@ public:
 	 * @returns the gold each survivor got
 	 */
 	static int64 collect(Party &party, const Reward &reward, const ItemList &items, int goldFactor,
-		MazeState &maze, const MessageFile &messages, Dice &dice, Common::Array<Common::String> &lines);
+		MazeState &maze, const MessageData &messages, Dice &dice, Common::Array<Common::String> &lines);
 };
 
 } // End of namespace Wizardry

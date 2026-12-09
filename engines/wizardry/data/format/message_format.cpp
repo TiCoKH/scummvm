@@ -19,42 +19,53 @@
  *
  */
 
-#include "common/algorithm.h"
+#include "wizardry/data/format/message_format.h"
 #include "common/endian.h"
+#include "common/util.h"
 #include "wizardry/resources/files.h"
 #include "wizardry/resources/huffman.h"
-#include "wizardry/resources/messages.h"
 
 namespace Wizardry {
 
-bool MessageFile::open(const char *name, const char *huffmanTable) {
-	Common::Array<byte> data, table;
-	_entries.clear();
+enum {
+	kHeaderSize = 16,     // of the files of Wizardry I to V
+	kHuffmanTableSize = 768
+};
 
-	if (!name || !readFile(name, data) || data.size() < 16)
+bool MessageFormat::open(const char *name, MessageData &messages) const {
+	Common::Array<byte> data;
+	messages.clear();
+	if (!name || !readFile(name, data))
 		return false;
 
-	if (huffmanTable) {
-		if (!readFile(huffmanTable, table) || table.size() < 768)
-			return false;
-		loadHuffman(data, table);
-	} else {
-		loadPlain(data);
-	}
+	load(data, messages);
+	messages.sort();
+	return messages.size() > 0;
+}
 
-	sortEntries();
-	return !_entries.empty();
+bool MessageFormat::openOriginal(const char *name, const char *huffmanTable, MessageData &messages) {
+	if (!huffmanTable)
+		return PascalMessageFormat().open(name, messages);
+
+	Common::Array<byte> table;
+	messages.clear();
+	if (!readFile(huffmanTable, table))
+		return false;
+	return HuffmanMessageFormat(table).open(name, messages);
 }
 
 /**
- * Wizardry I to III. Header: block and byte count of the index, block and
- * byte count of the range table. A range is five words: first id, last id,
- * index of the first id, and two links the game uses for searching. An index
- * entry is the position of a string in words. A string is a length byte and
- * then its bytes, which are scrambled with the message number and the
- * position in the string.
+ * Header: block and byte count of the index, block and byte count of the
+ * range table. A range is five words: first id, last id, index of the first
+ * id, and two links the game uses for searching. An index entry is the
+ * position of a string in words. A string is a length byte and then its
+ * bytes, which are scrambled with the message number and the position in
+ * the string.
  */
-void MessageFile::loadPlain(const Common::Array<byte> &data) {
+void PascalMessageFormat::load(const Common::Array<byte> &data, MessageData &messages) const {
+	if (data.size() < kHeaderSize)
+		return;
+
 	const uint indexPos = READ_LE_UINT16(&data[0]) * BLOCK_SIZE;
 	const uint indexCount = READ_LE_UINT16(&data[2]) / 2;
 	const uint rangePos = READ_LE_UINT16(&data[4]) * BLOCK_SIZE;
@@ -88,26 +99,25 @@ void MessageFile::loadPlain(const Common::Array<byte> &data) {
 			char text[256];
 			for (uint j = 0; j < length; ++j)
 				text[j] = (char)(data[offset + 1 + j] - key - 23 * (j + 1));
-
-			Entry e;
-			e.id = id;
-			e.text = Common::String(text, length);
-			_entries.push_back(e);
+			messages.add(id, Common::String(text, length));
 		}
 	}
 }
 
 /**
- * Wizardry IV and V. Header: block and byte count of the index, which has
- * one word per data block: the number of its first message. Messages are
- * packed from the start of each block, each starting on a byte boundary;
- * the first decoded byte is the length. A directory is read backwards from
- * the last byte of the block: the number of runs, then for each run the
- * number of messages and one byte length for each. Between two runs is the
- * gap in message numbers, in one byte, or in two when bit 7 of the first is
- * set. The next run starts at: first id of this run + count - 1 + gap.
+ * Header: block and byte count of the index, which has one word per data
+ * block: the number of its first message. Messages are packed from the
+ * start of each block, each starting on a byte boundary; the first decoded
+ * byte is the length. A directory is read backwards from the last byte of
+ * the block: the number of runs, then for each run the number of messages
+ * and one byte length for each. Between two runs is the gap in message
+ * numbers, in one byte, or in two when bit 7 of the first is set. The next
+ * run starts at: first id of this run + count - 1 + gap.
  */
-void MessageFile::loadHuffman(const Common::Array<byte> &data, const Common::Array<byte> &table) {
+void HuffmanMessageFormat::load(const Common::Array<byte> &data, MessageData &messages) const {
+	if (data.size() < kHeaderSize || _table.size() < kHuffmanTableSize)
+		return;
+
 	const uint indexBlock = READ_LE_UINT16(&data[0]);
 	const uint indexCount = READ_LE_UINT16(&data[2]) / 2;
 	const uint indexPos = indexBlock * BLOCK_SIZE;
@@ -127,17 +137,13 @@ void MessageFile::loadHuffman(const Common::Array<byte> &data, const Common::Arr
 			for (uint i = 0; i < count; ++i) {
 				const uint length = data[dir--];
 
-				HuffmanReader reader(&table[0], &data[0], data.size(), pos);
+				HuffmanReader reader(&_table[0], &data[0], data.size(), pos);
 				// Built in one go: some messages hold data with zero bytes
 				char text[256];
 				const uint size = reader.symbol();
 				for (uint n = 0; n < size && !reader.failed(); ++n)
 					text[n] = (char)reader.symbol();
-
-				Entry e;
-				e.id = id + i;
-				e.text = reader.failed() ? Common::String("?") : Common::String(text, size);
-				_entries.push_back(e);
+				messages.add(id + i, reader.failed() ? Common::String("?") : Common::String(text, size));
 
 				pos += length;
 			}
@@ -150,52 +156,6 @@ void MessageFile::loadHuffman(const Common::Array<byte> &data, const Common::Arr
 			}
 		}
 	}
-}
-
-void MessageFile::sortEntries() {
-	// Keep the order of loading for equal ids, then let the last one win
-	Common::Array<uint> order;
-	for (uint i = 0; i < _entries.size(); ++i)
-		order.push_back(i);
-
-	const Common::Array<Entry> &entries = _entries;
-	struct Less {
-		const Common::Array<Entry> &_e;
-		Less(const Common::Array<Entry> &e) : _e(e) {}
-		bool operator()(uint a, uint b) const {
-			return _e[a].id != _e[b].id ? _e[a].id < _e[b].id : a < b;
-		}
-	};
-	Common::sort(order.begin(), order.end(), Less(entries));
-
-	Common::Array<Entry> sorted;
-	for (uint i = 0; i < order.size(); ++i) {
-		const Entry &e = _entries[order[i]];
-		if (!sorted.empty() && sorted.back().id == e.id)
-			sorted.back() = e;
-		else
-			sorted.push_back(e);
-	}
-
-	_entries = sorted;
-}
-
-bool MessageFile::contains(uint id) const {
-	return &get(id) != &_empty;
-}
-
-const Common::String &MessageFile::get(uint id) const {
-	uint low = 0, high = _entries.size();
-
-	while (low < high) {
-		const uint mid = (low + high) / 2;
-		if (_entries[mid].id < id)
-			low = mid + 1;
-		else
-			high = mid;
-	}
-
-	return (low < _entries.size() && _entries[low].id == id) ? _entries[low].text : _empty;
 }
 
 } // End of namespace Wizardry

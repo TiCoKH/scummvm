@@ -24,20 +24,16 @@
 
 #include "common/array.h"
 #include "wizardry/game/character.h"
-#include "wizardry/resources/scenario_file.h"
 
 namespace Wizardry {
 
+struct ScenarioData;
+
 /**
- * A kind of monster: record type 2 of the scenario file of IBM-PC
- * Wizardry I (94 bytes), or of Wizardry V (118 bytes)
+ * A kind of monster: what record type 2 of the scenario file holds
  */
 struct Monster {
 	enum {
-		kRecordSize = 94,
-		kRecordSizeWizardry4 = 76,   ///< without picture, experience, rewards, partner and unique count
-		kRecordSizeWizardry5 = 118,
-		kNameBytes = 64,     ///< four names of 16 bytes before the record in Japanese Wizardry I
 		kMaxAttacks = 7,     ///< in the records of I to IV
 		kAttackSlots = 9,    ///< in those of V
 		kPartners = 3        ///< Wizardry V: the groups that may come along
@@ -93,15 +89,9 @@ class MonsterList {
 private:
 	Common::Array<Monster> _monsters;
 
-	bool loadWizardry4(const ScenarioFile &scenario);
-	bool loadWizardry5(const ScenarioFile &scenario);
-
 public:
-	/**
-	 * @param keptExperience  The records give what each monster is worth,
-	 *                        as in Wizardry II and III
-	 */
-	bool load(const ScenarioFile &scenario, bool keptExperience = false);
+	/** @returns false if the monster records are of no layout known */
+	bool load(const ScenarioData &scenario);
 
 	uint size() const { return _monsters.size(); }
 	const Monster &operator[](uint id) const { return _monsters[id]; }

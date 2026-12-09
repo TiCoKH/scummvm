@@ -53,7 +53,7 @@ enum {
 	kBlocks = 16
 };
 
-BlockChest::BlockChest(Party &party, const MessageFile &messages, Dice &dice) :
+BlockChest::BlockChest(Party &party, const MessageData &messages, Dice &dice) :
 		_party(party), _messages(messages), _dice(dice) {
 	memset(_inspected, 0, sizeof(_inspected));
 }

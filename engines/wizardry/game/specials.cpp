@@ -50,7 +50,7 @@ Specials::Event Specials::begin(MazeLevel &level, uint index) {
 	return e;
 }
 
-Common::Array<Common::String> Specials::text(const MessageFile &messages, int text) {
+Common::Array<Common::String> Specials::text(const MessageData &messages, int text) {
 	// The lines of a text are messages one after another; the next
 	// text starts fifty numbers on
 	Common::Array<Common::String> lines;
@@ -218,7 +218,7 @@ void Specials::wade(Character &c, int effect, Dice &dice) {
 	}
 }
 
-bool Specials::riddleSolved(const MessageFile &messages, int text, const Common::String &answer) {
+bool Specials::riddleSolved(const MessageData &messages, int text, const Common::String &answer) {
 	// The answers follow one another until a number with no message
 	for (uint id = 15000 + text * 50; messages.contains(id); ++id) {
 		const Common::String &line = messages.get(id);
@@ -232,7 +232,7 @@ bool Specials::riddleSolved(const MessageFile &messages, int text, const Common:
 	return false;
 }
 
-Specials::Fee Specials::fee(const MessageFile &messages, int text) {
+Specials::Fee Specials::fee(const MessageData &messages, int text) {
 	Fee f;
 	f.amount = 0;
 	f.destination = 0;

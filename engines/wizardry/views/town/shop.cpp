@@ -76,7 +76,7 @@ bool ShopView::msgFocus(const FocusMessage &msg) {
 }
 
 void ShopView::drawTown(TownScreens &screens) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	const State shown = (_state == kSaid) ? _afterSaid : _state;
 
 	switch (shown) {
@@ -156,7 +156,7 @@ void ShopView::openPack(Shop::Service service) {
 
 void ShopView::choose(int result, uint16 ascii) {
 	Party &party = _G(party);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	switch (_state) {
 	case kWho:

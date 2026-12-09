@@ -29,7 +29,7 @@
 
 namespace Wizardry {
 
-class MessageFile;
+class MessageData;
 class Party;
 struct Character;
 
@@ -76,7 +76,8 @@ public:
 	};
 
 private:
-	Common::Array<byte> _changed[BlockMaze::kLevels];
+	BlockMaze _changed[BlockMaze::kLevels];
+	bool _isChanged[BlockMaze::kLevels];
 	uint16 _flags[BlockMaze::kLevels][BlockMaze::kFlagWords];
 	Common::Array<byte> _people[kMostPeople];
 	uint64 _killed;
@@ -88,7 +89,7 @@ public:
 	 * A new game: no level changed, the flags as the scenario's header
 	 * (global 1759, the file's first bytes) has them
 	 */
-	void reset(const ScenarioFile &scenario);
+	void reset(const ScenarioData &scenario);
 
 	/** A level as loaded, with what changed on it */
 	void apply(BlockMaze &level, int number) const;
@@ -109,14 +110,14 @@ public:
 	 * scenario
 	 * @returns false if there is no such person
 	 */
-	bool person(const ScenarioFile &scenario, uint number, byte *record) const;
+	bool person(const ScenarioData &scenario, uint number, byte *record) const;
 	/** ROLLER 4: a person's record written back */
 	void keepPerson(uint number, const byte *record);
 
 	/** Global 1848: whether a person was killed */
 	bool killed(uint number) const;
 	/** REWARDS 77: a person killed, unless one of a gang */
-	void killPerson(const ScenarioFile &scenario, uint number);
+	void killPerson(const ScenarioData &scenario, uint number);
 	/** SHOPS 11: a person raised in the temple */
 	void raisePerson(uint number);
 
@@ -395,7 +396,7 @@ public:
 	 * @param lines    Gets what is said, a line at a time
 	 * @param monster  Set to the monster fought, or -1
 	 */
-	static void dive(Party &party, uint member, int16 script, uint depth, const MessageFile &messages, Dice &dice,
+	static void dive(Party &party, uint member, int16 script, uint depth, const MessageData &messages, Dice &dice,
 		Common::Array<Common::String> &lines, int &monster);
 
 	/** SPECIAL 24: nobody is left awake */

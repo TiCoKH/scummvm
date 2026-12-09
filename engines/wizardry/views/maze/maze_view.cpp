@@ -106,7 +106,7 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 	MazeState &state = _G(mazeState);
 
 	state = start ? *start : MazeState();
-	state.lastLevel = _G(scenario).type(kRecordMaze).count;
+	state.lastLevel = _G(scenario).levelCount();
 	state.rules = _G(rules);
 	state.knightPieces = (g_engine->getGameType() == kWizardry2) ? Specials::knightPiecesOwned(party) : -1;
 	MazeView *view = static_cast<MazeView *>(g_events->findView(viewName()));
@@ -545,7 +545,7 @@ void MazeView::backToTown() {
 }
 
 Common::String MazeView::endingText(uint first, bool withLast) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	// The text ends with a line "!END!"; the one after asks for RETURN
 	_mainText.clear();
@@ -699,7 +699,7 @@ bool MazeView::typeAnswer(uint16 ascii, uint maxLength) {
 void MazeView::chooseEvent(uint16 ascii) {
 	MazeState &state = _G(mazeState);
 	Party &party = _G(party);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	switch (_state) {
 	case kEventPool: {
@@ -868,7 +868,7 @@ void MazeView::enterSquare() {
 	MazeState &state = _G(mazeState);
 	const MazeLevel &level = _G(mazeLevel);
 	Party &party = _G(party);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	EngineDice dice;
 
 	const uint index = level.squareIndex(state.x, state.y);
@@ -978,7 +978,7 @@ void MazeView::squareEncounter(uint index) {
 
 void MazeView::choose(int result, uint16 ascii) {
 	MazeState &state = _G(mazeState);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	Party &party = _G(party);
 
 	switch (_state) {

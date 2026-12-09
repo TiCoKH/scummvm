@@ -21,6 +21,7 @@
 
 #include "common/endian.h"
 #include "wizardry/game/werdna_battle.h"
+#include "wizardry/data/scenario_data.h"
 
 namespace Wizardry {
 
@@ -108,11 +109,7 @@ enum {
 	kMsgCannotSpeak = 1133,
 	kMsgFizzles = 1134,
 	kMsgCasts = 1136,
-	kMsgRestoredOne = 1140,
-
-	// Words of an adventurer's record that the fight reads besides the character
-	kWordPicture = 28,
-	kWordNext = 62
+	kMsgRestoredOne = 1140
 };
 
 enum {
@@ -165,7 +162,7 @@ enum Boon {
 } // End of anonymous namespace
 
 WerdnaBattle::WerdnaBattle(Party &party, const MonsterList &monsters, const ItemList &items,
-		const MessageFile &messages, MazeState &maze, const WerdnaSaveGame &game, Dice &dice) :
+		const MessageData &messages, MazeState &maze, const WerdnaSaveGame &game, Dice &dice) :
 		_party(party), _monsters(monsters), _items(items), _messages(messages), _maze(maze),
 		_game(game), _dice(dice) {
 	for (int g = 0; g < kGroupCount; ++g) {
@@ -184,7 +181,7 @@ WerdnaBattle::WerdnaBattle(Party &party, const MonsterList &monsters, const Item
 	}
 }
 
-Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::adventurerParty(const ScenarioFile &scenario, int first,
+Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::adventurerParty(const ScenarioData &scenario, int first,
 		const Werdna::Fates &fates) {
 	Common::Array<Adventurer> party;
 	Common::Array<int> ids;
@@ -193,14 +190,13 @@ Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::adventurerParty(const Scen
 		bool again = false;
 		for (uint i = 0; i < ids.size(); ++i)
 			again |= ids[i] == id;
-		const byte *record = (id >= 0) ? scenario.record(kRecordCharacter, id) : nullptr;
-		if (again || !record)
+		if (again || id < 0 || id >= (int)scenario.adventurers.size())
 			break;
 
 		Adventurer a;
-		a.c.load(record);
-		a.picture = READ_LE_INT16(record + kWordPicture * 2);
-		a.next = READ_LE_INT16(record + kWordNext * 2);
+		a.c = scenario.characters[id];
+		a.picture = scenario.adventurers[id].picture;
+		a.next = scenario.adventurers[id].next;
 		a.number = id;
 		a.c.status = fates.partyStatus(id, party.empty());
 		party.push_back(a);
@@ -211,7 +207,7 @@ Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::adventurerParty(const Scen
 	return party;
 }
 
-Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::randomParty(const ScenarioFile &scenario,
+Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::randomParty(const ScenarioData &scenario,
 		const MazeLevel &level, int kind, int first, const Werdna::Fates &fates, Dice &dice) {
 	Common::Array<Adventurer> party;
 	Common::Array<int> ids;
@@ -230,15 +226,14 @@ Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::randomParty(const Scenario
 		tries = kind;
 		id = Werdna::pickAdventurer(level, kind, dice);
 
-		const byte *record = (drawn >= 0) ? scenario.record(kRecordCharacter, drawn) : nullptr;
-		if (!record || fates.isSlain(drawn))
+		if (drawn < 0 || drawn >= (int)scenario.adventurers.size() || fates.isSlain(drawn))
 			continue;
 		Adventurer a;
-		a.c.load(record);
+		a.c = scenario.characters[drawn];
 		if (a.c.name == "UNSET")
 			continue;
-		a.picture = READ_LE_INT16(record + kWordPicture * 2);
-		a.next = READ_LE_INT16(record + kWordNext * 2);
+		a.picture = scenario.adventurers[drawn].picture;
+		a.next = scenario.adventurers[drawn].next;
 		a.number = drawn;
 		a.c.status = fates.status(drawn);
 		party.push_back(a);

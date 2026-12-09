@@ -22,13 +22,16 @@
 #ifndef WIZARDRY_GAME_BLOCK_MAZE_H
 #define WIZARDRY_GAME_BLOCK_MAZE_H
 
-#include "wizardry/resources/scenario_file.h"
+#include "common/scummsys.h"
 
 namespace Wizardry {
 
+struct ScenarioData;
+
 /**
- * One level of the maze of Wizardry V: records of type 1 (922 bytes) and
- * type 8 (752 bytes) with the same number. A level is up to 16 blocks of
+ * One level of the maze of Wizardry V; DragonFormat reads and writes it as
+ * the original's records of type 1 (922 bytes) and type 8 (752 bytes)
+ * with the same number. A level is up to 16 blocks of
  * 8 x 8 squares, each placed at its own corner; the squares between them
  * are solid rock. Coordinates go east (x) and north (y) from 0 to 255;
  * facing 0 is north, and turning right adds one.
@@ -43,6 +46,10 @@ public:
 		kBlockSize = 8,
 		kSquares = 96,
 		kEncounterTables = 12,
+		kEncounterFields = 5,
+		kAreaSets = 3,
+		kAreaSeeds = 5,
+		kTablesOfBlock = 4,
 		kDataSize = kRecordSize + kExtraSize,
 		kLevels = 8,       ///< globals 988 and 1816: four words of flags a level
 		kFlagWords = 4
@@ -85,25 +92,29 @@ public:
 	};
 
 private:
-	byte _data[kRecordSize + kExtraSize];
+	/** [0] the east wall, [1] the north wall of each square of a block */
+	byte _walls[2][kBlocks][kBlockSize][kBlockSize];
+	byte _blockX[kBlocks];
+	byte _blockY[kBlocks];
+	byte _seedX[kAreaSets][kBlocks][kAreaSeeds];
+	byte _seedY[kAreaSets][kBlocks][kAreaSeeds];
+	byte _tableOf[kBlocks][kTablesOfBlock];
+	byte _encounterChance[kBlocks][2];
+	uint16 _noMalor;
+	int16 _encounterTables[kEncounterTables][kEncounterFields];
 	Square _squares[kSquares];
 
-	uint word(uint offset) const;
-	/** The field of an array of fields of @p bits bits, @p perWord to a word */
-	uint field(uint offset, uint index, uint perWord, uint bits) const;
-	void parseSquares();
+	/** The block and its square holding a side's wall */
+	bool findWall(int x, int y, int side, uint &which, uint &block, int &bx, int &by) const;
 
 public:
 	BlockMaze();
 
-	bool load(const ScenarioFile &scenario, int level);
-
-	/** Both records as one, as the original writes them back (REWARDS 11, 12) */
-	const byte *data() const { return _data; }
-	void setData(const byte *data);
+	bool load(const ScenarioData &scenario, int level);
 
 	int blockX(uint block) const;
 	int blockY(uint block) const;
+	void setBlock(uint block, int x, int y);
 
 	/**
 	 * RUNNER 2: the first block holding a square, and the square's place
@@ -117,9 +128,14 @@ public:
 	/** REWARDS 26: a wall changed, where a block is */
 	void setWall(int x, int y, int side, uint value);
 
+	/** The east (@p north false) or north wall of a square of a block */
+	uint blockWall(uint block, int bx, int by, bool north) const;
+	void setBlockWall(uint block, int bx, int by, bool north, uint value);
+
 	const Square &square(uint index) const { return _squares[index]; }
 	/** REWARDS 31: a square's c word changed */
 	void setSquareC(uint index, int16 c);
+	void setSquare(uint index, const Square &square);
 
 	/**
 	 * REWARDS 83: the five squares of a block that each area of a set
@@ -127,9 +143,11 @@ public:
 	 * @returns false for an unused one
 	 */
 	bool areaSeed(uint set, uint block, uint index, int &bx, int &by) const;
+	void setAreaSeed(uint set, uint block, uint index, int bx, int by);
 
 	/** UTILITIE 3: MALOR bounces off the block */
 	bool noMalor(uint block) const;
+	void setNoMalor(uint block, bool on);
 
 	/** A short name of a square's type */
 	static const char *typeName(uint type);
@@ -149,10 +167,12 @@ public:
 	 * tables, and the tables for each of the four (four bits each)
 	 */
 	uint encounterChance(uint block, uint which) const;
+	void setEncounterChance(uint block, uint which, uint chance);
 	uint encounterTableOf(uint block, uint which) const;
 	void setEncounterTableOf(uint block, uint which, uint table);
 	/** RUNNER 57: first monster, step, most steps, range, chance of a step */
 	int encounterTable(uint table, uint which) const;
+	void setEncounterTable(uint table, uint which, int value);
 };
 
 } // End of namespace Wizardry

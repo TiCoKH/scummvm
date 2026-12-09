@@ -27,7 +27,7 @@
 
 namespace Wizardry {
 
-class MessageFile;
+class MessageData;
 
 /**
  * Wizardry V: the texts of the special squares (SPECIAL 9, 14, 17), a run
@@ -61,13 +61,13 @@ public:
 	/**
 	 * @param wait  RETURN ends each full window and the last; else a pause
 	 */
-	static Common::Array<Screen> build(const MessageFile &messages, uint first, bool wait);
+	static Common::Array<Screen> build(const MessageData &messages, uint first, bool wait);
 
 	/** SPECIAL 17, 2: the lines of the window */
-	static int windowLines(const MessageFile &messages, uint first);
+	static int windowLines(const MessageData &messages, uint first);
 
 	/** True if the message after @p id is there (SPECIAL 14 stops at **ERR**) */
-	static bool hasLine(const MessageFile &messages, uint id);
+	static bool hasLine(const MessageData &messages, uint id);
 };
 
 } // End of namespace Wizardry

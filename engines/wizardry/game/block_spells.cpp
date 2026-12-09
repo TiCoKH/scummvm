@@ -20,27 +20,23 @@
  */
 
 #include "wizardry/game/block_spells.h"
-#include "common/endian.h"
+#include "wizardry/data/scenario_data.h"
 
 namespace Wizardry {
 
 enum {
-	kOfsHashes = 186,
-	kOfsLevels = 314,    // three bits each, five to a word
-	kOfsTargets = 340,   // two bits each, eight to a word
-	kTableEnd = 356,
 	kMsgSpellNames = 5000
 };
 
-bool BlockSpells::load(const ScenarioFile &scenario) {
-	const byte *src = scenario.record(kRecordHeader, 0);
-	if (!src || scenario.type(kRecordHeader).recordSize < kTableEnd)
+bool BlockSpells::load(const ScenarioData &scenario) {
+	if (!scenario.hasSpellTable)
 		return false;
 
+	const ScenarioData::SpellTable &table = scenario.spellTable;
 	for (uint i = 0; i < kCount; ++i) {
-		_hashes[i] = READ_LE_UINT16(src + kOfsHashes + i * 2);
-		_levels[i] = (READ_LE_UINT16(src + kOfsLevels + i / 5 * 2) >> (i % 5 * 3)) & 7;
-		_targets[i] = (READ_LE_UINT16(src + kOfsTargets + i / 8 * 2) >> (i % 8 * 2)) & 3;
+		_hashes[i] = table.hashes[i];
+		_levels[i] = table.levels[i];
+		_targets[i] = table.targets[i];
 	}
 	return true;
 }
@@ -53,7 +49,7 @@ BlockSpells::Target BlockSpells::target(int spell) const {
 	return (spell > kNone && spell < kCount) ? (Target)_targets[spell] : kTargetNone;
 }
 
-Common::String BlockSpells::name(const MessageFile &messages, int spell) {
+Common::String BlockSpells::name(const MessageData &messages, int spell) {
 	Common::String result = messages.get(kMsgSpellNames + spell);
 	if (!result.empty() && result[0] == '*')
 		result.deleteChar(0);
@@ -69,7 +65,7 @@ uint BlockSpells::hash(const Common::String &typed) {
 	return result & 0xffff;
 }
 
-int BlockSpells::find(const MessageFile &messages, const Common::String &typed) const {
+int BlockSpells::find(const MessageData &messages, const Common::String &typed) const {
 	if (typed.empty())
 		return kNone;
 

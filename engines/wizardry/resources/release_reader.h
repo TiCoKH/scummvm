@@ -27,7 +27,7 @@
 namespace Wizardry {
 
 class CharSet;
-class MessageFile;
+class MessageData;
 class ScenarioFile;
 class TileRenderer;
 class WideFont;
@@ -80,7 +80,7 @@ public:
 	 * Opens the messages in the language the game options ask for. Calls
 	 * error() if they cannot be read.
 	 */
-	virtual void openText(MessageFile &messages, TextSetup &setup);
+	virtual void openText(MessageData &messages, TextSetup &setup);
 
 	/** @returns false if the scenario is missing or not of the kind expected */
 	virtual bool openScenario(ScenarioFile &scenario) const;
@@ -109,7 +109,7 @@ public:
 	~Pc98Reader() override;
 
 	bool prefersHighSet() const override;
-	void openText(MessageFile &messages, TextSetup &setup) override;
+	void openText(MessageData &messages, TextSetup &setup) override;
 	bool openTitle(const GfxSet &gfx, TileImage &image) const override;
 };
 

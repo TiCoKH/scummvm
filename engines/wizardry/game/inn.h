@@ -25,10 +25,11 @@
 #include "common/array.h"
 #include "wizardry/game/character.h"
 #include "wizardry/game/random.h"
-#include "wizardry/resources/messages.h"
-#include "wizardry/resources/scenario_file.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
+
+struct ScenarioData;
 
 /**
  * Rules of the Adventurer's Inn of Wizardry I: resting, and what happens
@@ -49,8 +50,8 @@ public:
 	static const Room ROOMS[kRoomCount];
 
 private:
-	const ScenarioFile &_scenario;
-	const MessageFile &_messages;
+	const ScenarioData &_scenario;
+	const MessageData &_messages;
 	Dice &_dice;
 	bool _wizardry5;
 
@@ -65,7 +66,7 @@ private:
 
 public:
 	/** @param wizardry5  Wizardry V's rules (CASTLE 55-74) */
-	Inn(const ScenarioFile &scenario, const MessageFile &messages, Dice &dice, bool wizardry5 = false) :
+	Inn(const ScenarioData &scenario, const MessageData &messages, Dice &dice, bool wizardry5 = false) :
 		_scenario(scenario), _messages(messages), _dice(dice), _wizardry5(wizardry5) {}
 
 	/**

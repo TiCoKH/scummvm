@@ -19,8 +19,8 @@
  *
  */
 
-#ifndef WIZARDRY_RESOURCES_MESSAGES_H
-#define WIZARDRY_RESOURCES_MESSAGES_H
+#ifndef WIZARDRY_DATA_MESSAGE_DATA_H
+#define WIZARDRY_DATA_MESSAGE_DATA_H
 
 #include "common/array.h"
 #include "common/str.h"
@@ -28,13 +28,10 @@
 namespace Wizardry {
 
 /**
- * One message file (ASCII.KRN, KANA.KRN or KANJI.KRN). The three files of
- * a release use the same message numbers.
- *
- * Strings are returned as the bytes the game uses: plain ASCII, character
- * set glyph numbers for kana, Shift-JIS for kanji.
+ * The messages of a game by number, whatever file and layout they came
+ * from (see MessageFormat). The text is in the release's own coding.
  */
-class MessageFile {
+class MessageData {
 public:
 	struct Entry {
 		uint id;
@@ -42,20 +39,17 @@ public:
 	};
 
 private:
-	Common::Array<Entry> _entries;   // ordered by id
+	Common::Array<Entry> _entries;   // ordered by id once sorted
 	Common::String _empty;
 
-	void loadPlain(const Common::Array<byte> &data);
-	void loadHuffman(const Common::Array<byte> &data, const Common::Array<byte> &table);
-	void sortEntries();
-
 public:
-	/**
-	 * @param name          The message file
-	 * @param huffmanTable  File with the decoding table (Wizardry IV and V),
-	 *                      or nullptr for the layout of Wizardry I to III
-	 */
-	bool open(const char *name, const char *huffmanTable);
+	void clear() { _entries.clear(); }
+
+	/** Adds a message; sort() puts them in order */
+	void add(uint id, const Common::String &text);
+
+	/** Orders the messages by number; of two with the same, the later added wins */
+	void sort();
 
 	uint size() const { return _entries.size(); }
 	const Entry &entry(uint index) const { return _entries[index]; }

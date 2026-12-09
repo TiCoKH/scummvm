@@ -24,7 +24,7 @@
 
 #include "common/array.h"
 #include "wizardry/game/character.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
 
@@ -59,7 +59,7 @@ public:
 	static Target target(int spell);
 
 	/** The name, without the mark that starts a spell level in the list */
-	static Common::String name(const MessageFile &messages, int spell);
+	static Common::String name(const MessageData &messages, int spell);
 
 	/** True if the character knows the spell and can still cast one of its level */
 	static bool canCast(const Character &c, int spell);
@@ -71,7 +71,7 @@ public:
 	 * Finds the spells a typed name can mean: the one with exactly that
 	 * name, or else all those the character knows that begin with it
 	 */
-	static Common::Array<int> find(const MessageFile &messages, const Character &c, const Common::String &typed);
+	static Common::Array<int> find(const MessageData &messages, const Character &c, const Common::String &typed);
 
 	/**
 	 * Japanese Wizardry I's way: the spell with exactly that name, then
@@ -79,7 +79,7 @@ public:
 	 * in the order of their numbers. A fight takes the first; camp the
 	 * first that works in camp.
 	 */
-	static Common::Array<int> findJapanese(const MessageFile &messages, const Common::String &typed);
+	static Common::Array<int> findJapanese(const MessageData &messages, const Common::String &typed);
 };
 
 } // End of namespace Wizardry

@@ -23,6 +23,7 @@
 #define WIZARDRY_DATA_GLOBALS_H
 
 #include "common/file.h"
+#include "wizardry/data/scenario_data.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/items.h"
 #include "wizardry/game/maze.h"
@@ -32,10 +33,9 @@
 #include "wizardry/game/rules.h"
 #include "wizardry/game/werdna.h"
 #include "wizardry/game/werdna_save.h"
-#include "wizardry/resources/scenario_file.h"
 #include "wizardry/gfx/tile_renderer.h"
 #include "wizardry/gfx/tile_screen.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 #include "wizardry/resources/picture_file.h"
 
 namespace Wizardry {
@@ -44,10 +44,11 @@ struct Globals {
 	TileScreen _tiles;
 	TileRenderer _renderer;
 	PictureFile _pictures;
-	MessageFile _messages;
+	MessageData _messages;
 	Common::String _titleLines[5];             ///< the title's lines from the ASCII text
 	bool _kanaText = false;   ///< kana or kanji: the title shows its kana lines
-	ScenarioFile _scenario;
+	ScenarioFile _scenarioFile;               ///< the records as the release stores them
+	ScenarioData _scenario;                   ///< what the game reads of them
 	Rules _rules;                             ///< how the release's program differs from the others
 	Party _party;
 	ItemList _items;
