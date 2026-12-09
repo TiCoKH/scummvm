@@ -39,8 +39,9 @@ struct TitleFormat {
  * as plain screen rows of 80 bytes; its size is a whole number of tiles all
  * the same: 35 x 7 on the IBM-PC, 40 x 7 on the Japanese machines.
  *
- * The IBM-PC driver shows it at tile (2, 2). Where the Japanese drivers put
- * it has not been read from their code yet.
+ * The IBM-PC driver shows it at tile (2, 2). The PC-98 driver of I to III
+ * copies its whole rows from tile row 2, so its place across is in the
+ * data. The other Japanese drivers have not been read yet.
  *
  * @returns false if the set has no title
  */

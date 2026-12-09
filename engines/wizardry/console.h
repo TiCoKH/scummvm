@@ -33,6 +33,12 @@ private:
 	bool Cmd_dump(int argc, const char **argv);
 	bool Cmd_roster(int argc, const char **argv);
 	bool Cmd_experience(int argc, const char **argv);
+	bool Cmd_roundtrip(int argc, const char **argv);
+
+	/** One line on how many records of a kind came back as they were */
+	void reportRecords(const char *what, uint count, const Common::Array<Common::String> &changed);
+	/** One line on whether a part of the game came back as it was */
+	void reportPart(const char *what, const Common::String &ranges);
 public:
 	Console();
 	~Console() override;

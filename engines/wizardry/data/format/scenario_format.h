@@ -39,6 +39,9 @@ public:
 	/** The format of a game's records. The caller deletes it. */
 	static ScenarioFormat *create(GameType game);
 
+	/** What a game adds to the numbers of the items characters carry */
+	static int16 itemBase(GameType game);
+
 	/**
 	 * Fills @p data from the records. Records of a layout the format does
 	 * not know are left out and marked in ScenarioData::unknownLayouts.
