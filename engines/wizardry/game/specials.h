@@ -24,7 +24,7 @@
 
 #include "wizardry/game/maze.h"
 #include "wizardry/game/random.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
 
@@ -96,7 +96,7 @@ public:
 	 * '$' to stand at the left, or '^' to stand under the line before;
 	 * other lines are centred.
 	 */
-	static Common::Array<Common::String> text(const MessageFile &messages, int text);
+	static Common::Array<Common::String> text(const MessageData &messages, int text);
 
 	/** What a search finds: a monster to fight (above zero), or an item */
 	static int searchMonster(const Event &event);
@@ -156,13 +156,13 @@ public:
 	 * True if the answer is one of those of a text. An answer starting
 	 * with '$' needs only to be part of what was typed.
 	 */
-	static bool riddleSolved(const MessageFile &messages, int text, const Common::String &answer);
+	static bool riddleSolved(const MessageData &messages, int text, const Common::String &answer);
 
 	/**
 	 * The fee in the first line of a text: the amount, after a letter
 	 * from 'A' on that names the destination
 	 */
-	static Fee fee(const MessageFile &messages, int text);
+	static Fee fee(const MessageData &messages, int text);
 
 	static int64 partyGold(const Party &party);
 

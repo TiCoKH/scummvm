@@ -31,7 +31,7 @@
 #include "wizardry/game/shop.h"
 #include "wizardry/game/werdna_battle.h"
 #include "wizardry/gfx/tile_screen.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 #include "wizardry/ui/menu.h"
 
 namespace Wizardry {
@@ -49,7 +49,7 @@ public:
 
 private:
 	TileScreen &_screen;
-	const MessageFile &_messages;
+	const MessageData &_messages;
 	const Party &_party;
 	const ItemList &_items;
 	bool _japanese = false;
@@ -74,7 +74,7 @@ private:
 	uint equipMessageBase() const { return _wizardry5 ? 2000 : 0; }
 
 public:
-	TownScreens(TileScreen &screen, const MessageFile &messages, const Party &party, const ItemList &items) :
+	TownScreens(TileScreen &screen, const MessageData &messages, const Party &party, const ItemList &items) :
 		_screen(screen), _messages(messages), _party(party), _items(items) {}
 
 	/**

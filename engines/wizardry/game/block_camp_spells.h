@@ -58,18 +58,18 @@ public:
 		BlockMazeState &maze, Dice &dice, bool fromItem = false);
 
 	/** CAMP 52: DUMAPIC's lines */
-	static Common::Array<Common::String> position(const MessageFile &messages, const BlockMazeState &state);
+	static Common::Array<Common::String> position(const MessageData &messages, const BlockMazeState &state);
 
 	/** CAMP 51: KANDI's lines. The first is "^ IS...". */
-	static Common::Array<Common::String> locateBody(const MessageFile &messages, const Party &party,
-		const ScenarioFile &scenario, const BlockMazeState &state, const Common::String &name);
+	static Common::Array<Common::String> locateBody(const MessageData &messages, const Party &party,
+		const ScenarioData &scenario, const BlockMazeState &state, const Common::String &name);
 
 	/**
 	 * UTILITIE 2 and 3: MALOR cast in camp. The position and the party
 	 * are changed as the result says.
 	 * @param lines  Receives what is told of it
 	 */
-	static Maze::MalorResult malor(const MessageFile &messages, Party &party, const ScenarioFile &scenario,
+	static Maze::MalorResult malor(const MessageData &messages, Party &party, const ScenarioData &scenario,
 		BlockMazeState &state, int east, int north, int up, Dice &dice, Common::Array<Common::String> &lines);
 
 	/** CAMP 22: the favours IHALON may bestow on someone, 1 to 8 */

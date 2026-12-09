@@ -111,7 +111,7 @@ static Common::String isWord(const Common::String &text, const Common::String &n
 	return result;
 }
 
-Battle::Battle(Party &party, const MonsterList &monsters, const MessageFile &messages,
+Battle::Battle(Party &party, const MonsterList &monsters, const MessageData &messages,
 		MazeState &maze, Dice &dice) :
 		_party(party), _monsters(monsters), _messages(messages), _maze(maze), _dice(dice) {
 	for (int i = 0; i < kMaxInGroup; ++i)

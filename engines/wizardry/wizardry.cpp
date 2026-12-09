@@ -178,34 +178,31 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 		return Common::kNoError;
 	}
 
-	// What the original writes back into its scenario file: the
-	// characters, who is in the party, the stock of the trading post, and
-	// (from version 2) the maze levels as they are after what happened on
-	// them. Version 1 saves have no levels; the levels then start afresh.
-	// Version 3 adds the squares of each level the party has stood on,
-	// version 4 the game the save belongs to, version 5 Wizardry V's
-	// changed levels and the flags it keeps, version 6 its people met,
-	// version 7 the people killed.
+	// The game the save belongs to, then what the original writes back
+	// into its scenario file: the characters, who is in the party, the
+	// stock of the trading post and the maze levels as they are after what
+	// happened on them. Then the squares of each level the party has stood
+	// on, and Wizardry V's changed levels, flags and people.
 	enum {
-		kSaveVersion = 7,
+		kSaveVersion = 1,
 		kMaxLevels = 64
 	};
-	if (!s.syncVersion(kSaveVersion))
+	if (!s.syncVersion(kSaveVersion) || s.getVersion() != kSaveVersion)
 		return Common::kReadingFailed;
 
 	uint16 game = getGameType();
-	s.syncAsUint16LE(game, 4);
-	if (s.isLoading() && s.getVersion() >= 4 && game != getGameType())
+	s.syncAsUint16LE(game);
+	if (s.isLoading() && game != getGameType())
 		return Common::kReadingFailed;
 	if (hasWerdna())
-		return s.getVersion() >= 4 ? syncWerdna(s) : Common::kReadingFailed;
+		return syncWerdna(s);
 
 	if (s.isSaving()) {
 		_globals._party.synchronize(s, getGameType() == kWizardry5);
 		_globals._items.synchronize(s);
 
 		uint16 count = _globals._mazeLevels.size();
-		s.syncAsUint16LE(count, 2);
+		s.syncAsUint16LE(count);
 		for (uint i = 0; i < count; ++i)
 			_globals._mazeLevels[i].synchronize(s);
 		_globals._explored.synchronize(s, count);
@@ -222,7 +219,7 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 		return Common::kReadingFailed;
 
 	uint16 count = 0;
-	s.syncAsUint16LE(count, 2);
+	s.syncAsUint16LE(count);
 	if (count > kMaxLevels)
 		return Common::kReadingFailed;
 
@@ -231,11 +228,10 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	for (uint i = 0; i < count; ++i)
 		levels[i].synchronize(s);
 	ExploredMap explored;
-	if (s.getVersion() >= 3)
-		explored.synchronize(s, count);
+	explored.synchronize(s, count);
 	BlockLevels blockLevels;
 	blockLevels.reset(_globals._scenario);
-	if (getGameType() == kWizardry5 && s.getVersion() >= 5 && !blockLevels.synchronize(s))
+	if (getGameType() == kWizardry5 && !blockLevels.synchronize(s))
 		return Common::kReadingFailed;
 	if (s.err())
 		return Common::kReadingFailed;

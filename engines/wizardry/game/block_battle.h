@@ -29,7 +29,7 @@
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/party.h"
 #include "wizardry/game/random.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
 
@@ -124,7 +124,7 @@ public:
 		Monster record;
 	};
 
-	BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells, const MessageFile &messages,
+	BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells, const MessageData &messages,
 		Dice &dice);
 
 	/**
@@ -247,7 +247,7 @@ private:
 	Party &_party;
 	const MonsterList &_monsters;
 	const BlockSpells &_spells;
-	const MessageFile &_messages;
+	const MessageData &_messages;
 	Dice &_dice;
 	BlockMazeState *_maze = nullptr;
 

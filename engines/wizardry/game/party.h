@@ -25,9 +25,10 @@
 #include "common/array.h"
 #include "common/serializer.h"
 #include "wizardry/game/character.h"
-#include "wizardry/resources/scenario_file.h"
 
 namespace Wizardry {
+
+struct ScenarioData;
 
 /**
  * Wizardry IV: a group of monsters Werdna summoned
@@ -59,18 +60,10 @@ private:
 
 public:
 	/**
-	 * Reads the roster from the scenario file. The party starts empty.
-	 * @returns false if the character records are not the kind this
-	 * class knows (IBM-PC Wizardry I)
+	 * Takes the roster the scenario starts with. The party starts empty.
+	 * @returns false if the character records are of no layout known
 	 */
-	bool loadRoster(const ScenarioFile &scenario, int16 itemBase = 0);
-
-	/**
-	 * Wizardry V: reads the roster from PLAYER.DATA, @p count records of
-	 * 246 bytes one after the other. The party starts empty.
-	 * @returns false if the file is too short
-	 */
-	bool loadRosterWizardry5(const byte *data, uint size, uint count);
+	bool loadRoster(const ScenarioData &scenario);
 
 	/** A roster of these characters only, and nobody in the party */
 	void setRoster(const Common::Array<Character> &roster);

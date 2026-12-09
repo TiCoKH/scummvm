@@ -180,7 +180,7 @@ void WerdnaBattleView::drawBackground(TownScreens &screens) {
 }
 
 void WerdnaBattleView::drawTown(TownScreens &screens) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	screens.drawWerdnaBattle(*_battle, _pictures,
 		_state == kTelling || _state == kBoon);
@@ -388,7 +388,7 @@ void WerdnaBattleView::finish() {
 }
 
 void WerdnaBattleView::showNightmares() {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	_ending.clear();
 	for (uint id = kMsgNightmares; id <= kMsgBeginAnew; ++id)
 		_ending.push_back(messages.get(id));

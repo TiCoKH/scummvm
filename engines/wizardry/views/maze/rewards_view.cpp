@@ -47,7 +47,7 @@ uint RewardsView::EngineDice::roll(uint count) {
 
 void RewardsView::start(int64 experience, int monsterId, int kind, const Common::Array<Common::String> &drained) {
 	RewardsView *view = static_cast<RewardsView *>(g_events->findView("Rewards"));
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	const Monster &monster = _G(monsters)[monsterId];
 	MazeState &maze = _G(mazeState);
 
@@ -80,7 +80,7 @@ void RewardsView::drawBackground(TownScreens &screens) {
 }
 
 void RewardsView::drawTown(TownScreens &screens) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	static const uint16 DEEDS[] = { kMsgOpen, kMsgInspect, kMsgCastCalfo, kMsgDisarm };
 
 	switch (_state) {
@@ -119,7 +119,7 @@ void RewardsView::tell(const Common::String &line) {
 }
 
 void RewardsView::handOut() {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	_chestDone = true;
 
 	if (!_reward || _noTreasure)
@@ -155,7 +155,7 @@ void RewardsView::afterTelling() {
 }
 
 void RewardsView::doDeed() {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	Party &party = _G(party);
 	MazeState &maze = _G(mazeState);
 	Common::Array<Common::String> harm;
@@ -217,7 +217,7 @@ void RewardsView::doDeed() {
 }
 
 void RewardsView::choose(int result, uint16 ascii) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	Party &party = _G(party);
 	MazeState &maze = _G(mazeState);
 

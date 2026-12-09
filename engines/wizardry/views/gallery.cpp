@@ -75,7 +75,7 @@ void Gallery::drawTiles(TextWindow &window) {
 		break;
 	case kPageRecords:
 		_recordPage = DataPages::recordBytesPerPage(window);
-		DataPages::drawRecord(window, _G(messages), _G(scenario), (RecordType)_recordType, _record, _recordFirst);
+		DataPages::drawRecord(window, _G(messages), _G(scenarioFile), (RecordType)_recordType, _record, _recordFirst);
 		break;
 	default:
 		drawPictures(window);
@@ -134,7 +134,7 @@ uint Gallery::characterCount() {
 	if (g_engine->getGameType() != kWizardry5)
 		return DataPages::characterCount(_G(scenario));
 	// The table of contents counts the records; the file holds them one after another
-	return MIN<uint>(_G(scenario).type(kRecordCharacter).count,
+	return MIN<uint>(_G(scenarioFile).type(kRecordCharacter).count,
 		players().size() / Character::kRecordSizeWizardry5);
 }
 
@@ -179,10 +179,10 @@ bool Gallery::pageShown(int page) {
 		// Only Wizardry IV and V have characters to show
 		return characterCount() > 0;
 	case kPagePeople:
-		return _G(scenario).type(kRecordPerson).count > 0;
+		return !_G(scenario).people.empty();
 	case kPageRecords:
 		// Only Wizardry V's file has the ninth type
-		return _G(scenario).type(kRecordMazeExtra).count > 0;
+		return _G(scenarioFile).type(kRecordMazeExtra).count > 0;
 	default:
 		return true;
 	}
@@ -220,7 +220,7 @@ void Gallery::drawCharset(TextWindow &window) {
 }
 
 void Gallery::drawMessages(TextWindow &window) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	window.printCentered(0, Common::String::format("MESSAGES: %u", messages.size()));
 
 	for (int line = 0; line < window.height() - 4; ++line) {
@@ -228,7 +228,7 @@ void Gallery::drawMessages(TextWindow &window) {
 		if (index >= messages.size())
 			break;
 
-		const MessageFile::Entry &e = messages.entry(index);
+		const MessageData::Entry &e = messages.entry(index);
 		window.PRINTSTR(0, 2 + line, Common::String::format("%5u ", e.id));
 		window.PRINTSTR(e.text);
 	}
@@ -288,7 +288,7 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 			case kPagePeople:
 				// Left and right change the person, up and down scroll
 				if (!vertical) {
-					_person = step(_person, by, _G(scenario).type(kRecordPerson).count);
+					_person = step(_person, by, _G(scenario).people.size());
 					_personFirst = 0;
 				} else if (back) {
 					_personFirst = (_personFirst > 10) ? _personFirst - 10 : 0;
@@ -304,7 +304,7 @@ bool Gallery::msgKeypress(const KeypressMessage &msg) {
 			}
 			case kPageRecords: {
 				// Left and right change the record, up and down scroll it
-				const ScenarioFile::Type &type = _G(scenario).type((RecordType)_recordType);
+				const ScenarioFile::Type &type = _G(scenarioFile).type((RecordType)_recordType);
 				if (!vertical) {
 					_record = step(_record, by, type.count);
 					_recordFirst = 0;

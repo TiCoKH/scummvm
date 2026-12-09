@@ -204,7 +204,7 @@ static Common::String fillIn(const Common::String &message, char mark, const Com
 }
 
 BlockBattle::BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells,
-		const MessageFile &messages, Dice &dice) :
+		const MessageData &messages, Dice &dice) :
 		_party(party), _monsters(monsters), _spells(spells), _messages(messages), _dice(dice) {
 	memset(_groups, 0, sizeof(_groups));
 	memset(_hidden, 0, sizeof(_hidden));

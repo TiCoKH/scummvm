@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/views/maze/werdna_maze_view.h"
+#include "wizardry/data/format/pascal_format.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/views/maze/werdna_battle_view.h"
 #include "wizardry/views/werdna_start.h"
@@ -501,7 +502,7 @@ void WerdnaMazeView::werdnaRiddle(int answers, int text) {
 }
 
 void WerdnaMazeView::werdnaAnswer() {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	if (_question) {
 		// SPECIALS 36 when right, else SPECIALS 24 with text 216
 		if (Specials::riddleSolved(messages, _event.param, _typed)) {
@@ -531,7 +532,7 @@ void WerdnaMazeView::werdnaAnswer() {
 
 void WerdnaMazeView::werdnaFee(uint16 ascii) {
 	// SPECIALS 90; with no square to go to, Werdna goes back
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	Character &werdna = _G(party).member(0);
 	if (ascii == (byte)messages.get(kMsgEventNo)[0]) {
 		_state = kWalking;
@@ -693,7 +694,7 @@ void WerdnaMazeView::werdnaGates() {
 }
 
 void WerdnaMazeView::werdnaAltar() {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	const WerdnaSaveGame &game = _G(werdnaGame);
 	_event.kind = kWerdnaAltar;
 	_sceneLines.clear();
@@ -858,7 +859,7 @@ void WerdnaMazeView::werdnaContinue() {
 }
 
 void WerdnaMazeView::chooseWerdnaEvent(uint16 ascii) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	Character &werdna = _G(party).member(0);
 	WerdnaSaveGame &game = _G(werdnaGame);
 
@@ -1113,7 +1114,7 @@ void WerdnaMazeView::werdnaScene() {
 	// SPECIALS 26 to 56: who, the item they give, the item they want
 	static const int kOrderTrades[][3] = { { 430, 108, 18 }, { 436, 109, 19 } };
 
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	MazeState &state = _G(mazeState);
 	Character &werdna = _G(party).member(0);
 	WerdnaSaveGame &game = _G(werdnaGame);
@@ -1625,7 +1626,7 @@ void WerdnaMazeView::tellFortune() {
 		kMsgLastFortune = 12398,   // the number dialed is no longer in service
 		kFlagFortunes = 16         // 2036[16]: fortunes told
 	};
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	WerdnaSaveGame &game = _G(werdnaGame);
 	const int told = game.flag(kFlagFortunes);
 	const uint msg = kMsgFirstFortune + 2 * told;
@@ -1919,7 +1920,7 @@ void WerdnaMazeView::backToTown() {
 
 void WerdnaMazeView::choose(int result, uint16 ascii) {
 	MazeState &state = _G(mazeState);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	if (_state == kCaught || _state == kGuardians || _state == kPatrols || _state == kTraps)
 		return;
@@ -2221,7 +2222,7 @@ void WerdnaMazeView::enterWerdna(const MazeState &place, bool windows, bool part
 	if (place.level == WerdnaSaveGame::kLevelStateLevel &&
 			state.size() >= MazeLevel::kRecordSize &&
 			place.level <= (int)_G(mazeLevels).size())
-		_G(mazeLevels)[place.level - 1].setData(state.data());
+		PascalFormat::readLevel(state.data(), _G(mazeLevels)[place.level - 1]);
 	enter(&place);
 }
 
@@ -2234,12 +2235,12 @@ Common::Array<byte> WerdnaMazeView::levelState() {
 	// The record's padding as the scenario has it, then the level as the
 	// specials wrote it back (RUNNER 87 drops its own copy)
 	state.resize(WerdnaSaveGame::kLevelStateSize, 0);
-	const ScenarioFile::Type &type = _G(scenario).type(kRecordMaze);
-	const byte *src = _G(scenario).record(kRecordMaze, level - 1);
+	const ScenarioFile::Type &type = _G(scenarioFile).type(kRecordMaze);
+	const byte *src = _G(scenarioFile).record(kRecordMaze, level - 1);
 	if (src)
 		memcpy(state.data(), src, MIN<uint>(type.recordSize, state.size()));
 	if (level <= (int)_G(mazeLevels).size())
-		memcpy(state.data(), _G(mazeLevels)[level - 1].data(), MazeLevel::kRecordSize);
+		PascalFormat::writeLevel(_G(mazeLevels)[level - 1], state.data());
 	return state;
 }
 

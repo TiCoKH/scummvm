@@ -234,7 +234,7 @@ void Werdna::restore(Character &werdna, int mazeLevel) {
 }
 
 Common::Array<SummonedGroup> Werdna::summon(const Common::Array<uint> &chosen,
-		const Pentagram &pentagram, const MonsterList &monsters, const MessageFile &messages,
+		const Pentagram &pentagram, const MonsterList &monsters, const MessageData &messages,
 		Dice &dice) {
 	enum {
 		kMostInGroup = 9,
@@ -734,7 +734,7 @@ void Werdna::squareDamage(Character &werdna, const MazeLevel &level, uint index,
 	}
 }
 
-bool Werdna::indirectAux(const MessageFile &messages, int x, int y, int aux[3]) {
+bool Werdna::indirectAux(const MessageData &messages, int x, int y, int aux[3]) {
 	for (uint id = -aux[2]; messages.contains(id); ++id) {
 		const Common::String &record = messages.get(id);
 		if (record.size() < 10)

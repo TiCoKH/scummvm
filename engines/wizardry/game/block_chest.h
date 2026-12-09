@@ -27,7 +27,7 @@
 #include "common/str.h"
 #include "wizardry/game/party.h"
 #include "wizardry/game/random.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
 
@@ -56,7 +56,7 @@ public:
 		kTrapCount
 	};
 
-	BlockChest(Party &party, const MessageFile &messages, Dice &dice);
+	BlockChest(Party &party, const MessageData &messages, Dice &dice);
 
 	/** REWARDS 46: the trap, from the reward's word 1 */
 	void begin(uint16 traps, BlockMazeState &maze);
@@ -83,7 +83,7 @@ public:
 
 private:
 	Party &_party;
-	const MessageFile &_messages;
+	const MessageData &_messages;
 	Dice &_dice;
 	BlockMazeState *_maze = nullptr;
 	int _trap = kTrapless;

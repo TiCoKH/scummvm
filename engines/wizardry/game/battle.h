@@ -30,7 +30,7 @@
 namespace Wizardry {
 class Inn;
 }
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
 
@@ -111,7 +111,7 @@ public:
 private:
 	Party &_party;
 	const MonsterList &_monsters;
-	const MessageFile &_messages;
+	const MessageData &_messages;
 	MazeState &_maze;
 	Dice &_dice;
 
@@ -175,7 +175,7 @@ private:
 	void heal(int member, int count, int sides);
 
 public:
-	Battle(Party &party, const MonsterList &monsters, const MessageFile &messages,
+	Battle(Party &party, const MonsterList &monsters, const MessageData &messages,
 		MazeState &maze, Dice &dice);
 
 	/**

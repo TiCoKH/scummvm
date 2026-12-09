@@ -21,9 +21,11 @@
 
 #include "wizardry/data/globals.h"
 #include "common/file.h"
+#include "common/ptr.h"
 #include "common/system.h"
 #include "graphics/paletteman.h"
 #include "wizardry/wizardry.h"
+#include "wizardry/data/format/scenario_format.h"
 
 namespace Wizardry {
 
@@ -55,36 +57,40 @@ void Globals::setup() {
 
 	// The releases that can be played cannot do without their scenario
 	const bool wizardry5 = g_engine->getGameType() == kWizardry5;
-	const bool hasScenario = reader.openScenario(_scenario);
+	const bool hasScenario = reader.openScenario(_scenarioFile);
 	if (g_engine->hasTown() && !hasScenario)
 		error("Could not read %s: it is missing, or not a scenario file of the kind expected", profile.scenario);
-	const bool keptExperience = g_engine->getGameType() == kWizardry2 || g_engine->getGameType() == kWizardry3;
+
+	Common::ScopedPtr<ScenarioFormat> format(ScenarioFormat::create(g_engine->getGameType()));
+	_scenario.clear();
+	if (hasScenario)
+		format->load(_scenarioFile, _scenario);
+
 	if (hasScenario && g_engine->hasTown() && wizardry5) {
 		// The characters are in a file of their own, one record after
 		// another; the table of contents counts them
-		Common::File players;
+		const uint count = _scenarioFile.type(kRecordCharacter).count;
 		Common::Array<byte> data;
+		Common::File players;
 		if (players.open(Common::Path(kPlayerFileWizardry5)) && players.size() > 0) {
 			data.resize(players.size());
 			if (players.read(data.data(), data.size()) != data.size())
 				data.clear();
 		}
-		if (!_party.loadRosterWizardry5(data.data(), data.size(), _scenario.type(kRecordCharacter).count))
+		if (!format->loadPlayers(data.data(), data.size(), count, _scenario) || !_party.loadRoster(_scenario))
 			error("Could not read the characters of %s", kPlayerFileWizardry5);
-		if (!_items.load(_scenario) || !_monsters.load(_scenario, false) || !_rewards.load(_scenario))
+		if (!_items.load(_scenario) || !_monsters.load(_scenario) || !_rewards.load(_scenario))
 			error("%s does not have the expected item and monster records", profile.scenario);
 		_blockLevels.reset(_scenario);
 	} else if (hasScenario && g_engine->hasTown()) {
-		// Wizardry III keeps the items carried as their number plus 1000
-		const int16 itemBase = (g_engine->getGameType() == kWizardry3) ? 1000 : 0;
-		if (!_party.loadRoster(_scenario, itemBase) || !_items.load(_scenario) || !_monsters.load(_scenario, keptExperience) ||
+		if (!_party.loadRoster(_scenario) || !_items.load(_scenario) || !_monsters.load(_scenario) ||
 				!_rewards.load(_scenario))
 			error("%s does not have the expected character, item and monster records", profile.scenario);
 	} else if (hasScenario && (g_engine->hasScenarioData() || wizardry5)) {
-		// Only for the gallery. A list whose records are not of the
-		// expected size stays empty.
+		// Only for the gallery. A list whose records are of no layout
+		// known stays empty.
 		_items.load(_scenario);
-		_monsters.load(_scenario, keptExperience);
+		_monsters.load(_scenario);
 		_rewards.load(_scenario);
 	}
 }

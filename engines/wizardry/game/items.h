@@ -25,20 +25,16 @@
 #include "common/array.h"
 #include "common/serializer.h"
 #include "wizardry/game/character.h"
-#include "wizardry/resources/scenario_file.h"
 
 namespace Wizardry {
 
+struct ScenarioData;
+
 /**
- * An item, as kept in record type 4 of the scenario file of IBM-PC
- * Wizardry I (46 bytes), or of Wizardry V (58 bytes). Only what the
- * trading post needs is taken out.
+ * An item: what record type 4 of the scenario file holds
  */
 struct Item {
 	enum {
-		kRecordSize = 46,
-		kRecordSizeWizardry5 = 58,
-		kNameBytes = 32,      ///< two names of 16 bytes before the record in Japanese Wizardry I
 		kUnlimited = -1   ///< stock that never runs out
 	};
 
@@ -90,13 +86,9 @@ class ItemList {
 private:
 	Common::Array<Item> _items;
 
-	bool loadWizardry5(const ScenarioFile &scenario);
-
 public:
-	/**
-	 * @returns false if the item records are not the kind this class knows
-	 */
-	bool load(const ScenarioFile &scenario);
+	/** @returns false if the item records are of no layout known */
+	bool load(const ScenarioData &scenario);
 
 	/**
 	 * Saves or loads what changes during a game: the stock of the

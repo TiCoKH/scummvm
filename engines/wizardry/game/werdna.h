@@ -30,7 +30,7 @@
 #include "wizardry/game/party.h"
 #include "wizardry/game/random.h"
 #include "wizardry/game/werdna_save.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
 
@@ -78,7 +78,7 @@ public:
 
 	/** The groups of the monsters chosen, in an order left to chance */
 	static Common::Array<SummonedGroup> summon(const Common::Array<uint> &chosen,
-		const Pentagram &pentagram, const MonsterList &monsters, const MessageFile &messages,
+		const Pentagram &pentagram, const MonsterList &monsters, const MessageData &messages,
 		Dice &dice);
 
 	/** The ghost of Trebor, who hunts Werdna on every level */
@@ -273,7 +273,7 @@ public:
 	 * @param aux  aux 0 to 2, replaced if a message is for the square
 	 * @returns false if the messages end first ("IND ERR")
 	 */
-	static bool indirectAux(const MessageFile &messages, int x, int y, int aux[3]);
+	static bool indirectAux(const MessageData &messages, int x, int y, int aux[3]);
 
 	/** Global 2036[1]: the winged boots keep Werdna up, on levels 1 to 12 */
 	static bool levitates(const MazeState &state, const WerdnaSaveGame &game);

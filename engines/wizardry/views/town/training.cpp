@@ -136,7 +136,7 @@ bool TrainingView::nameFirst() const {
 }
 
 Common::String TrainingView::text(uint id) const {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	// Japanese Wizardry I has no texts of its own for the menu: these
 	// are those of the IBM-PC release
@@ -180,7 +180,7 @@ void TrainingView::startEdit() {
 }
 
 void TrainingView::startLegate() {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	const Character &c = _G(party).rosterEntry(_edited);
 
 	// Once only, and for one alive and in the castle
@@ -225,7 +225,7 @@ bool TrainingView::anyClassOpen() const {
 }
 
 void TrainingView::drawTown(TownScreens &screens) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	switch (_state) {
 	case kMenu:
@@ -436,7 +436,7 @@ void TrainingView::adjust(int by) {
 
 void TrainingView::choose(int result, uint16 ascii) {
 	Party &party = _G(party);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	switch (_state) {
 	case kMenu:

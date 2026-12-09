@@ -26,10 +26,11 @@
 #include "wizardry/game/party.h"
 #include "wizardry/game/random.h"
 #include "wizardry/game/rules.h"
-#include "wizardry/resources/messages.h"
-#include "wizardry/resources/scenario_file.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
+
+struct ScenarioData;
 
 enum Facing {
 	kNorth, kEast, kSouth, kWest
@@ -46,30 +47,37 @@ enum SquareType {
 };
 
 /**
- * One level of the maze: record type 1 of the scenario file of IBM-PC
- * Wizardry I (894 bytes). A level is 20 x 20 squares and wraps round at
- * its edges. Each square has a wall value for each side and a number
- * from 0 to 15, which says what kind of square it is and gives three
- * numbers whose meaning depends on the kind.
+ * One level of the maze of Wizardry I to IV. A level is 20 x 20 squares
+ * and wraps round at its edges. Each square has a wall value for each
+ * side and a number from 0 to 15, which says what kind of square it is
+ * and gives three numbers whose meaning depends on the kind.
+ * PascalFormat reads and writes it as the original's record.
  */
 class MazeLevel {
 public:
 	enum {
-		kRecordSize = 894,
-		kSize = 20
+		kRecordSize = 894,   ///< the original's record, which saves store
+		kSize = 20,
+		kKinds = 16,
+		kAuxCount = 3,
+		kEncounterTables = 3,
+		kEncounterFields = 5
 	};
 
 private:
-	byte _data[kRecordSize];
+	byte _walls[4][kSize][kSize];   ///< by Facing
+	bool _fightSquares[kSize][kSize];
+	byte _squareIndex[kSize][kSize];
+	byte _squareTypes[kKinds];
+	int16 _aux[kAuxCount][kKinds];
+	int16 _encounters[kEncounterTables][kEncounterFields];
 	int _squareAuxIndex = -1;   ///< the kind of square _squareAux stands in for
-	int16 _squareAux[3] = {};
-
-	uint word(uint offset) const;
+	int16 _squareAux[kAuxCount] = {};
 
 public:
 	MazeLevel();
 
-	bool load(const ScenarioFile &scenario, int level);
+	bool load(const ScenarioData &scenario, int level);
 
 	/**
 	 * Saves or loads the level as it is now: encounters and events that
@@ -77,10 +85,6 @@ public:
 	 * them back into its scenario file
 	 */
 	void synchronize(Common::Serializer &s);
-
-	/** The record bytes, in the scenario file's layout */
-	const byte *data() const { return _data; }
-	void setData(const byte *src) { memcpy(_data, src, kRecordSize); }
 
 	/**
 	 * The wall of a square on one side, as a Wall value
@@ -90,9 +94,11 @@ public:
 
 	/** True for a square of a room with guardians */
 	bool isFightSquare(int x, int y) const;
+	void setFightSquare(int x, int y, bool fight);
 
 	/** The number, 0 to 15, of the kind of a square */
 	uint squareIndex(int x, int y) const;
+	void setSquareIndex(int x, int y, uint index);
 	uint squareType(uint index) const;
 	uint squareTypeAt(int x, int y) const { return squareType(squareIndex(x, y)); }
 
@@ -119,6 +125,7 @@ public:
 	 * monster, step, most steps, range, chance in percent of each step
 	 */
 	int encounterTable(uint table, uint field) const;
+	void setEncounterTable(uint table, uint field, int value);
 };
 
 /**
@@ -308,14 +315,14 @@ public:
 	/**
 	 * KANDI: where the body of a character lies. The first line is "^ IS...".
 	 */
-	static Common::Array<Common::String> locateBody(const MessageFile &messages, const Party &party,
+	static Common::Array<Common::String> locateBody(const MessageData &messages, const Party &party,
 		const Common::String &name);
 
 	/**
 	 * DUMAPIC: which way the party faces, and where it is from the stairs
 	 * to the castle
 	 */
-	static Common::Array<Common::String> position(const MessageFile &messages, const MazeState &state);
+	static Common::Array<Common::String> position(const MessageData &messages, const MazeState &state);
 
 	enum MalorResult {
 		kMalorMoved,        ///< somewhere else in the maze
@@ -333,7 +340,7 @@ public:
 	 * position and the party are changed as the result says.
 	 * @param lines  Receives what is told of it
 	 */
-	static MalorResult malor(const MessageFile &messages, Party &party, MazeState &state, int east, int north, int up,
+	static MalorResult malor(const MessageData &messages, Party &party, MazeState &state, int east, int north, int up,
 		Dice &dice, Common::Array<Common::String> &lines);
 
 	/**

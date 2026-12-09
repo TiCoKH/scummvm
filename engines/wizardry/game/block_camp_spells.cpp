@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/game/block_camp_spells.h"
+#include "wizardry/data/scenario_data.h"
 #include "wizardry/game/block_maze.h"
 #include "wizardry/game/block_walk.h"
 
@@ -229,7 +230,7 @@ CampSpells::Result BlockCampSpells::cast(Party &party, uint caster, int spell, c
 	return CampSpells::kDone;
 }
 
-Common::Array<Common::String> BlockCampSpells::position(const MessageFile &messages, const BlockMazeState &state) {
+Common::Array<Common::String> BlockCampSpells::position(const MessageData &messages, const BlockMazeState &state) {
 	Common::Array<Common::String> lines;
 	lines.push_back(messages.get(kMsgPartyPosition));
 	lines.push_back(fillIn(messages.get(kMsgFacing), '^', messages.get(kMsgNorth + (state.facing & 3))));
@@ -245,8 +246,8 @@ Common::Array<Common::String> BlockCampSpells::position(const MessageFile &messa
 	return lines;
 }
 
-Common::Array<Common::String> BlockCampSpells::locateBody(const MessageFile &messages, const Party &party,
-		const ScenarioFile &scenario, const BlockMazeState &state, const Common::String &name) {
+Common::Array<Common::String> BlockCampSpells::locateBody(const MessageData &messages, const Party &party,
+		const ScenarioData &scenario, const BlockMazeState &state, const Common::String &name) {
 	Common::Array<Common::String> lines;
 	lines.push_back(fillIn(messages.get(kMsgBodyIs), '^', name));
 
@@ -283,7 +284,7 @@ Common::Array<Common::String> BlockCampSpells::locateBody(const MessageFile &mes
 	return lines;
 }
 
-Maze::MalorResult BlockCampSpells::malor(const MessageFile &messages, Party &party, const ScenarioFile &scenario,
+Maze::MalorResult BlockCampSpells::malor(const MessageData &messages, Party &party, const ScenarioData &scenario,
 		BlockMazeState &state, int east, int north, int up, Dice &dice, Common::Array<Common::String> &lines) {
 	const int x = state.x + east;
 	const int y = state.y + north;
@@ -292,7 +293,7 @@ Maze::MalorResult BlockCampSpells::malor(const MessageFile &messages, Party &par
 	state.previousY = state.y;
 	state.previousLevel = state.level;
 
-	bool rock = levelTo > (int)scenario.type(kRecordMaze).count;
+	bool rock = levelTo > (int)scenario.levelCount();
 	BlockMaze level;
 	uint block = 0;
 	int bx, by;

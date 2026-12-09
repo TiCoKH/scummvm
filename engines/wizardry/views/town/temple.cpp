@@ -156,7 +156,7 @@ void TempleView::choose(int result, uint16 ascii) {
 void TempleView::listPatients() {
 	_patients = Temple::patients(_G(party));
 	if (isWizardry5()) {
-		const uint people = MIN<uint>(_G(scenario).type(kRecordPerson).count, BlockLevels::kMostKilled);
+		const uint people = MIN<uint>(_G(scenario).people.size(), BlockLevels::kMostKilled);
 		for (uint i = 0; i < people; ++i) {
 			if (_G(blockLevels).killed(i))
 				_patients.push_back(kPerson | i);

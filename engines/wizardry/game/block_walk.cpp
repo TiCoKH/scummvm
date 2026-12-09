@@ -20,10 +20,12 @@
  */
 
 #include "wizardry/game/block_walk.h"
+#include "wizardry/data/format/dragon_format.h"
+#include "wizardry/data/scenario_data.h"
 #include "wizardry/game/block_battle.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/party.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
 
@@ -76,41 +78,25 @@ void BlockMazeState::setFlag(uint flag, bool on) {
 
 BlockLevels::BlockLevels() : _killed(0) {
 	memset(_flags, 0, sizeof(_flags));
+	memset(_isChanged, 0, sizeof(_isChanged));
 }
 
-void BlockLevels::reset(const ScenarioFile &scenario) {
-	enum {
-		kOfsFlags = (1816 - 1759) * 2,
-		kOfsKilled = (1848 - 1759) * 2
-	};
-
+void BlockLevels::reset(const ScenarioData &scenario) {
 	for (uint i = 0; i < BlockMaze::kLevels; ++i)
-		_changed[i].clear();
+		_isChanged[i] = false;
 	for (uint i = 0; i < kMostPeople; ++i)
 		_people[i].clear();
-	memset(_flags, 0, sizeof(_flags));
 
-	// A set of Pascal: word w bit b is element 16 w + b
-	_killed = 0;
-	const byte *killed = scenario.bytes(kOfsKilled, 8);
-	if (killed) {
-		for (uint w = 0; w < 4; ++w)
-			_killed |= (uint64)READ_LE_UINT16(killed + w * 2) << (w * 16);
-		_killed &= ((uint64)1 << kMostKilled) - 1;
-	}
-
-	const byte *flags = scenario.bytes(kOfsFlags, sizeof(_flags));
-	if (!flags)
-		return;
+	_killed = scenario.killedPeople & (((uint64)1 << kMostKilled) - 1);
 	for (uint i = 0; i < BlockMaze::kLevels; ++i) {
 		for (uint w = 0; w < BlockMaze::kFlagWords; ++w)
-			_flags[i][w] = READ_LE_UINT16(flags + (i * BlockMaze::kFlagWords + w) * 2);
+			_flags[i][w] = scenario.levelFlags[i][w];
 	}
 }
 
 void BlockLevels::apply(BlockMaze &level, int number) const {
-	if (number >= 1 && number <= BlockMaze::kLevels && _changed[number - 1].size() == BlockMaze::kDataSize)
-		level.setData(_changed[number - 1].data());
+	if (number >= 1 && number <= BlockMaze::kLevels && _isChanged[number - 1])
+		level = _changed[number - 1];
 }
 
 void BlockLevels::keep(const BlockMaze &level, int number, const BlockMazeState &state) {
@@ -120,8 +106,8 @@ void BlockLevels::keep(const BlockMaze &level, int number, const BlockMazeState 
 
 	if (number < 1 || number > BlockMaze::kLevels)
 		return;
-	_changed[number - 1].resize(BlockMaze::kDataSize);
-	memcpy(_changed[number - 1].data(), level.data(), BlockMaze::kDataSize);
+	_changed[number - 1] = level;
+	_isChanged[number - 1] = true;
 	if (number == kLastLevel)
 		memcpy(_flags[kLastLevel - 1], state.flags[kLastLevel - 1], sizeof(_flags[0]));
 }
@@ -158,19 +144,15 @@ void BlockLevels::changeFlag(BlockMazeState &state, uint level, uint flag, uint 
 	keptWord = (keptWord & ~bit) | (*word & bit);
 }
 
-bool BlockLevels::person(const ScenarioFile &scenario, uint number, byte *record) const {
+bool BlockLevels::person(const ScenarioData &scenario, uint number, byte *record) const {
 	if (number < kMostPeople && _people[number].size() == kPersonSize) {
 		memcpy(record, _people[number].data(), kPersonSize);
 		return true;
 	}
 
-	const ScenarioFile::Type &type = scenario.type(kRecordPerson);
-	if (number >= type.count || type.recordSize < kPersonSize)
+	if (number >= scenario.people.size())
 		return false;
-	const byte *src = scenario.record(kRecordPerson, number);
-	if (!src)
-		return false;
-	memcpy(record, src, kPersonSize);
+	memcpy(record, scenario.people[number].data(), kPersonSize);
 	return true;
 }
 
@@ -185,7 +167,7 @@ bool BlockLevels::killed(uint number) const {
 	return number < kMostKilled && (_killed & ((uint64)1 << number));
 }
 
-void BlockLevels::killPerson(const ScenarioFile &scenario, uint number) {
+void BlockLevels::killPerson(const ScenarioData &scenario, uint number) {
 	enum {
 		kOfsPersonFlags = 8,
 		kFlagGang = 1 << 0
@@ -205,20 +187,25 @@ void BlockLevels::raisePerson(uint number) {
 
 bool BlockLevels::synchronize(Common::Serializer &s) {
 	for (uint i = 0; i < BlockMaze::kLevels; ++i) {
-		uint16 size = _changed[i].size();
+		// The level as the original's records, or nothing if unchanged
+		uint16 size = _isChanged[i] ? BlockMaze::kDataSize : 0;
 		s.syncAsUint16LE(size);
 		if (size != 0 && size != BlockMaze::kDataSize)
 			return false;
-		_changed[i].resize(size);
-		if (size)
-			s.syncBytes(_changed[i].data(), size);
+		if (size) {
+			byte records[BlockMaze::kDataSize];
+			if (s.isSaving())
+				DragonFormat::writeLevel(_changed[i], records);
+			s.syncBytes(records, size);
+			if (s.isLoading())
+				DragonFormat::readLevel(records, _changed[i]);
+		}
+		_isChanged[i] = size != 0;
 		for (uint w = 0; w < BlockMaze::kFlagWords; ++w)
 			s.syncAsUint16LE(_flags[i][w]);
 	}
 
-	// From version 6: the people met
-	if (s.getVersion() < 6)
-		return true;
+	// The people met
 	for (uint i = 0; i < kMostPeople; ++i) {
 		uint16 size = _people[i].size();
 		s.syncAsUint16LE(size);
@@ -229,9 +216,7 @@ bool BlockLevels::synchronize(Common::Serializer &s) {
 			s.syncBytes(_people[i].data(), size);
 	}
 
-	// From version 7: the people killed
-	if (s.getVersion() < 7)
-		return true;
+	// The people killed
 	uint32 low = (uint32)_killed;
 	uint32 high = (uint32)(_killed >> 32);
 	s.syncAsUint32LE(low);
@@ -1012,7 +997,7 @@ private:
 
 	Party &_party;
 	Character &_c;
-	const MessageFile &_messages;
+	const MessageData &_messages;
 	Dice &_dice;
 	Common::Array<Common::String> &_lines;
 	bool _affectedSaid = false;   ///< L41
@@ -1059,7 +1044,7 @@ public:
 	bool nothing = true;   ///< L39: BUT NOTHING HAPPENS
 	int monster = -1;
 
-	Dive(Party &party, Character &c, const MessageFile &messages, Dice &dice, Common::Array<Common::String> &lines) :
+	Dive(Party &party, Character &c, const MessageData &messages, Dice &dice, Common::Array<Common::String> &lines) :
 		_party(party), _c(c), _messages(messages), _dice(dice), _lines(lines) {}
 
 	void line(uint message, int number = -1) {
@@ -1283,7 +1268,7 @@ struct PoolEffect {
 
 } // End of namespace
 
-void BlockWalk::dive(Party &party, uint member, int16 script, uint depth, const MessageFile &messages, Dice &dice,
+void BlockWalk::dive(Party &party, uint member, int16 script, uint depth, const MessageData &messages, Dice &dice,
 		Common::Array<Common::String> &lines, int &monster) {
 	enum {
 		kMsgEnters = 784,

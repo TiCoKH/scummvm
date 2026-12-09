@@ -122,7 +122,7 @@ void SheetView::sayText(const Common::String &text, State next) {
 
 void SheetView::castSpell(uint target) {
 	Party &party = _G(party);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	const int member = party.memberIndexOf(_rosterIndex);
 	if (member < 0)
 		return;
@@ -281,7 +281,7 @@ void SheetView::werdnaMalor() {
 	_report.clear();
 
 	switch (Werdna::malor(state, _malor[0], _malor[1], _malor[2], _G(werdnaGame).wallBlown(),
-			_G(scenario).type(kRecordMaze).count)) {
+			_G(scenario).levelCount())) {
 	case Werdna::kMalorOblivion:
 		_state = kOblivionAsk;
 		redraw();
@@ -436,7 +436,7 @@ void SheetView::drawBackground(TownScreens &screens) {
 }
 
 void SheetView::drawTown(TownScreens &screens) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	Common::Array<Common::String> lines;
 
 	screens.drawSheet(character());

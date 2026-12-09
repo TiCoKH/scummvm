@@ -28,8 +28,8 @@
 #include "wizardry/game/block_spells.h"
 #include "wizardry/game/party.h"
 #include "wizardry/game/treasure.h"
-#include "wizardry/resources/messages.h"
-#include "wizardry/resources/scenario_file.h"
+#include "wizardry/data/message_data.h"
+#include "wizardry/data/scenario_data.h"
 
 namespace Wizardry {
 
@@ -901,7 +901,7 @@ void BlockMeeting::trade(bool yes) {
 	react(kReactionTraded, item);
 }
 
-BlockMeeting::BlockMeeting(Party &party, const MessageFile &messages, const RewardList &rewards,
+BlockMeeting::BlockMeeting(Party &party, const MessageData &messages, const RewardList &rewards,
 		const ItemList &items, Dice &dice) :
 		_party(party), _messages(messages), _rewards(rewards), _items(items), _dice(dice) {
 	memset(_record, 0, sizeof(_record));
@@ -918,7 +918,7 @@ bool BlockMeeting::meets(const Monster &monster, Dice &dice) {
 	return !(monster.personFlags & kNamedAsMonster) || dice.roll(5) != 3;
 }
 
-bool BlockMeeting::begin(const ScenarioFile &scenario, BlockLevels &levels, BlockMazeState &state, uint person) {
+bool BlockMeeting::begin(const ScenarioData &scenario, BlockLevels &levels, BlockMazeState &state, uint person) {
 	_levels = &levels;
 	_state = &state;
 	_person = person;

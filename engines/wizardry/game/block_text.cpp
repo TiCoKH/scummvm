@@ -21,7 +21,7 @@
 
 #include "wizardry/game/block_text.h"
 #include "common/util.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
 
@@ -29,7 +29,7 @@ static bool isCode(char c) {
 	return c == '%' || c == '#' || c == '&' || c == '\\';
 }
 
-Common::Array<BlockText::Screen> BlockText::build(const MessageFile &messages, uint first, bool wait) {
+Common::Array<BlockText::Screen> BlockText::build(const MessageData &messages, uint first, bool wait) {
 	const int height = windowLines(messages, first);
 	Common::Array<Screen> screens;
 	Screen screen;
@@ -98,7 +98,7 @@ Common::Array<BlockText::Screen> BlockText::build(const MessageFile &messages, u
 	return screens;
 }
 
-int BlockText::windowLines(const MessageFile &messages, uint first) {
+int BlockText::windowLines(const MessageData &messages, uint first) {
 	int count = 0, most = 0;
 	bool picture = false;
 	for (uint id = first; hasLine(messages, id); ++id) {
@@ -121,7 +121,7 @@ int BlockText::windowLines(const MessageFile &messages, uint first) {
 	return CLIP<int>(most, 1, kMostLines);
 }
 
-bool BlockText::hasLine(const MessageFile &messages, uint id) {
+bool BlockText::hasLine(const MessageData &messages, uint id) {
 	return messages.contains(id);
 }
 

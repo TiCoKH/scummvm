@@ -129,7 +129,7 @@ static bool castMageSpell(Character &c, uint spell, uint level) {
 
 // SPECIAL 46: the text up to the next '/', going on into the next message
 // where none is left
-static Common::String nextToken(const MessageFile &messages, uint &id, Common::String &rest) {
+static Common::String nextToken(const MessageData &messages, uint &id, Common::String &rest) {
 	size_t slash = rest.findFirstOf('/');
 	if (slash == Common::String::npos) {
 		rest = messages.get(++id);
@@ -321,7 +321,7 @@ void BlockMazeView::upkeep() {
 
 bool BlockMazeView::passage() {
 	const BlockMazeState &state = _G(blockMazeState);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	uint indices[BlockMaze::kSquares];
 	const uint count = _level.squaresAt(state.x, state.y, indices, BlockMaze::kSquares, state.levelFlags());
@@ -565,7 +565,7 @@ bool BlockMazeView::runSpecial(uint index) {
 		}
 		return true;
 	} else if (s.type == BlockMaze::kSpecialPit) {
-		const MessageFile &messages = _G(messages);
+		const MessageData &messages = _G(messages);
 		if (state.levitate > 0 && (s.c & 0x1000)) {
 			say(fillIn(messages.get(kMsgFloat), '$', messages.get(s.a)));
 			return true;
@@ -593,7 +593,7 @@ void BlockMazeView::pitDone() {
 	// SPECIAL 24, then SHOPS 33 as after a fight
 	const BlockMazeState &state = _G(blockMazeState);
 	EngineDice dice;
-	BlockBattle::wipeOut(_G(party), _level, state, _G(scenario).type(kRecordMaze).count, dice);
+	BlockBattle::wipeOut(_G(party), _level, state, _G(scenario).levelCount(), dice);
 	g_events->replaceView("Town.Castle", true);
 }
 
@@ -646,7 +646,7 @@ void BlockMazeView::textPicture() {
 
 void BlockMazeView::startAsk() {
 	const BlockMaze::Square &s = _level.square(_special);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	_typed.clear();
 	if (s.type == BlockMaze::kSpecialRiddle) {
 		_ask = kAskAnswer;
@@ -681,7 +681,7 @@ void BlockMazeView::startAsk() {
 
 void BlockMazeView::answer() {
 	BlockMazeState &state = _G(blockMazeState);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	const BlockMaze::Square &s = _level.square(_special);
 
 	// Answers follow from a + c low byte; one starting $ need only be in it
@@ -720,7 +720,7 @@ void BlockMazeView::answer() {
 void BlockMazeView::feeDone() {
 	BlockMazeState &state = _G(blockMazeState);
 	Party &party = _G(party);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	const BlockMaze::Square &s = _level.square(_special);
 	_state = kWalking;
 
@@ -859,7 +859,7 @@ void BlockMazeView::startChoice() {
 		kMaxOptions = 15
 	};
 
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	const BlockMaze::Square &s = _level.square(_special);
 	const uint count = MIN<uint>(s.c & 15, kMaxOptions);
 
@@ -1021,7 +1021,7 @@ void BlockMazeView::pickChoice(int result) {
 void BlockMazeView::doerChosen(uint member) {
 	BlockMazeState &state = _G(blockMazeState);
 	Character &c = _G(party).member(member);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	EngineDice dice;
 
 	switch (_deed) {
@@ -1092,7 +1092,7 @@ void BlockMazeView::doerChosen(uint member) {
 
 void BlockMazeView::searchDone() {
 	BlockMazeState &state = _G(blockMazeState);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	Party &party = _G(party);
 	EngineDice dice;
 
@@ -1244,7 +1244,7 @@ void BlockMazeView::drawTown(TownScreens &screens) {
 		screens.drawBlockChoice(_choiceLines, _options, _chosen);
 		break;
 	case kAsk: {
-		const MessageFile &messages = _G(messages);
+		const MessageData &messages = _G(messages);
 		Common::Array<Common::String> lines;
 		if (_ask == kAskAnswer) {
 			lines.push_back(messages.get(kMsgAnswer));

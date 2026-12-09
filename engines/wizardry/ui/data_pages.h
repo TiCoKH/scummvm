@@ -22,12 +22,13 @@
 #ifndef WIZARDRY_UI_DATA_PAGES_H
 #define WIZARDRY_UI_DATA_PAGES_H
 
+#include "wizardry/data/scenario_data.h"
 #include "wizardry/game/items.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/treasure.h"
 #include "wizardry/gfx/text_window.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/message_data.h"
 #include "wizardry/resources/picture_file.h"
 #include "wizardry/resources/scenario_file.h"
 
@@ -42,25 +43,24 @@ namespace Wizardry {
  */
 class DataPages {
 public:
-	static void drawItem(TextWindow &window, const MessageFile &messages, const ItemList &items, uint id);
-	static void drawMonster(TextWindow &window, const MessageFile &messages, const MonsterList &monsters, uint id);
+	static void drawItem(TextWindow &window, const MessageData &messages, const ItemList &items, uint id);
+	static void drawMonster(TextWindow &window, const MessageData &messages, const MonsterList &monsters, uint id);
 	/** A reward table: its chest and traps, then each entry, gold or a range of items */
-	static void drawReward(TextWindow &window, const MessageFile &messages, const RewardList &rewards, uint id);
+	static void drawReward(TextWindow &window, const MessageData &messages, const RewardList &rewards, uint id);
 
-	/** Wizardry IV: the number of character records, the adventurers */
-	static uint characterCount(const ScenarioFile &scenario);
+	/** Wizardry IV: the number of adventurers */
+	static uint characterCount(const ScenarioData &scenario);
 
 	/**
-	 * Wizardry IV: an adventurer's record, with the picture of word 28
-	 * and the next of its party (word 62)
+	 * Wizardry IV: an adventurer, with its picture and the next of its party
 	 * @param pictureRight  Column after the picture, which ends on the
 	 * row above the last
 	 */
-	static void drawCharacter(TextWindow &window, const MessageFile &messages, const ItemList &items,
-		const ScenarioFile &scenario, const PictureFile &pictures, uint id, int pictureRight);
+	static void drawCharacter(TextWindow &window, const MessageData &messages, const ItemList &items,
+		const ScenarioData &scenario, const PictureFile &pictures, uint id, int pictureRight);
 
 	/** Wizardry V: a record of PLAYER.DATA, one of @p count */
-	static void drawCharacterWizardry5(TextWindow &window, const MessageFile &messages, const ItemList &items,
+	static void drawCharacterWizardry5(TextWindow &window, const MessageData &messages, const ItemList &items,
 		const byte *record, uint id, uint count);
 
 	/**
@@ -70,7 +70,7 @@ public:
 	 * @param first  First line shown
 	 * @returns the number of lines
 	 */
-	static uint drawPerson(TextWindow &window, const MessageFile &messages, const ScenarioFile &scenario, uint id,
+	static uint drawPerson(TextWindow &window, const MessageData &messages, const ScenarioData &scenario, uint id,
 		uint first);
 
 	/**
@@ -78,7 +78,7 @@ public:
 	 * with the name of an item or a monster. The layouts are still to be
 	 * read.
 	 */
-	static void drawRecord(TextWindow &window, const MessageFile &messages, const ScenarioFile &scenario,
+	static void drawRecord(TextWindow &window, const MessageData &messages, const ScenarioFile &scenario,
 		RecordType type, uint id, uint first);
 
 	/** How many bytes of a record drawRecord() shows at a time */
@@ -88,7 +88,7 @@ public:
 	 * The spells by number, from the first one given, as many as fit in
 	 * two columns
 	 */
-	static void drawSpells(TextWindow &window, const MessageFile &messages, int first);
+	static void drawSpells(TextWindow &window, const MessageData &messages, int first);
 
 	/** How many spells drawSpells() shows at a time */
 	static int spellsPerPage(const TextWindow &window);

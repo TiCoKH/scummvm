@@ -19,8 +19,8 @@
  *
  */
 
-#include "common/endian.h"
 #include "wizardry/game/inn.h"
+#include "wizardry/data/scenario_data.h"
 
 namespace Wizardry {
 
@@ -81,25 +81,15 @@ bool Inn::restOneWeek(Character &c, const Room &room, bool ages) {
 }
 
 int64 Inn::experienceForLevel(int classType, int level) const {
-	// Record type 7 has thirteen numbers for each class, each of three
-	// words of four decimal digits. Numbers 1 to 12 are the experience
-	// for levels 2 to 13; number 0 is what each further level costs.
-	const byte *table = _scenario.record(kRecordExperience, 0);
-	if (!table || classType < 0 || classType > kClassNinja || level <= 1)
+	// Numbers 1 to 12 are the experience for levels 2 to 13; number 0 is
+	// what each further level costs
+	if (!_scenario.hasExperience || classType < 0 || classType > kClassNinja || level <= 1)
 		return 0;
-	table += classType * 13 * 6;
+	const int64 *table = _scenario.experience[classType];
 
-	const int index = MIN(level - 1, 12);
-	const byte *entry = table + index * 6;
-	int64 needed = READ_LE_UINT16(entry) + READ_LE_UINT16(entry + 2) * (int64)10000 +
-		READ_LE_UINT16(entry + 4) * (int64)100000000;
-
-	if (level - 1 > 12) {
-		const int64 step = READ_LE_UINT16(table) + READ_LE_UINT16(table + 2) * (int64)10000 +
-			READ_LE_UINT16(table + 4) * (int64)100000000;
-		needed += step * (level - 1 - 12);
-	}
-
+	int64 needed = table[MIN(level - 1, 12)];
+	if (level - 1 > 12)
+		needed += table[0] * (level - 1 - 12);
 	return needed;
 }
 

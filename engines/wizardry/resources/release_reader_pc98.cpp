@@ -23,7 +23,7 @@
 #include "wizardry/resources/release_reader.h"
 #include "wizardry/detection.h"
 #include "wizardry/gfx/wide_font.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/format/message_format.h"
 #include "wizardry/resources/title_image.h"
 
 namespace Wizardry {
@@ -36,7 +36,7 @@ bool Pc98Reader::prefersHighSet() const {
 	return !ConfMan.hasKey("hires") || ConfMan.getBool("hires");
 }
 
-void Pc98Reader::openText(MessageFile &messages, TextSetup &setup) {
+void Pc98Reader::openText(MessageData &messages, TextSetup &setup) {
 	// The kana text where the release has it and the game option asks for
 	// it. Its two-byte characters are drawn from the character set, as the
 	// PC-98 driver does; the English text of the PC-98 has some too.
@@ -56,7 +56,7 @@ void Pc98Reader::openText(MessageFile &messages, TextSetup &setup) {
 	}
 
 	const char *name = kanji ? _profile.kanjiText : (kana ? _profile.kanaText : _profile.asciiText);
-	if (!messages.open(name, _profile.huffman))
+	if (!MessageFormat::openOriginal(name, _profile.huffman, messages))
 		error("Could not load the messages from %s", name);
 
 	setup.wideFont = kanji ? _kanjiFont : nullptr;
@@ -66,9 +66,9 @@ void Pc98Reader::openText(MessageFile &messages, TextSetup &setup) {
 
 	// The title is shown before the original asks for a language, so its
 	// lines always come from the ASCII text
-	MessageFile ascii;
-	const MessageFile *source = &messages;
-	if ((kana || kanji) && ascii.open(_profile.asciiText, _profile.huffman))
+	MessageData ascii;
+	const MessageData *source = &messages;
+	if ((kana || kanji) && MessageFormat::openOriginal(_profile.asciiText, _profile.huffman, ascii))
 		source = &ascii;
 	for (int i = 0; i < TextSetup::kTitleLines; ++i)
 		setup.titleLines[i] = source->get(TextSetup::kTitleFirst + i);

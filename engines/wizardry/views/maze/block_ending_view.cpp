@@ -58,7 +58,7 @@ void BlockEndingView::drawBackground(TownScreens &screens) {
 }
 
 void BlockEndingView::drawTown(TownScreens &screens) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	Common::Array<Common::String> ask;
 	if (_state == kAsk) {
 		ask.push_back(messages.get(kMsgHaveAbriel));
@@ -104,7 +104,7 @@ void BlockEndingView::backToTown() {
 	}
 
 	BlockEndingView *view = static_cast<BlockEndingView *>(g_events->findView("BlockEnding"));
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	view->_lines.clear();
 	uint id = kMsgEnding;
 	for (; messages.contains(id) && messages.get(id) != "!END!"; ++id)

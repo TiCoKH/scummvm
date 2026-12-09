@@ -21,7 +21,7 @@
 
 #include "wizardry/resources/charset.h"
 #include "wizardry/resources/dump.h"
-#include "wizardry/resources/messages.h"
+#include "wizardry/data/format/message_format.h"
 #include "wizardry/resources/picture_file.h"
 #include "wizardry/resources/scenario_file.h"
 #include "wizardry/wizardry.h"
@@ -85,15 +85,15 @@ static void dumpMessages(const char *label, const char *name, const char *huffma
 	if (!name)
 		return;
 
-	MessageFile messages;
-	if (!messages.open(name, huffman)) {
+	MessageData messages;
+	if (!MessageFormat::openOriginal(name, huffman, messages)) {
 		summary.writeString(Common::String::format("%s: NOT LOADED\n", name));
 		return;
 	}
 
 	Common::WriteStream *out = target.create(Common::String::format("messages_%s.txt", label).c_str());
 	for (uint i = 0; i < messages.size(); ++i) {
-		const MessageFile::Entry &e = messages.entry(i);
+		const MessageData::Entry &e = messages.entry(i);
 		Common::String line = Common::String::format("%u\t", e.id);
 		for (uint j = 0; j < e.text.size(); ++j)
 			line += Common::String::format("%02x", (byte)e.text[j]);

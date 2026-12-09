@@ -32,10 +32,11 @@
 #include "wizardry/game/spells.h"
 #include "wizardry/game/werdna.h"
 #include "wizardry/game/werdna_save.h"
-#include "wizardry/resources/messages.h"
-#include "wizardry/resources/scenario_file.h"
+#include "wizardry/data/message_data.h"
 
 namespace Wizardry {
+
+struct ScenarioData;
 
 /**
  * A fight of Wizardry IV (COMBAT, CINIT, CUTIL, SWINGASW): Werdna and his
@@ -131,7 +132,7 @@ private:
 	Party &_party;
 	const MonsterList &_monsters;
 	const ItemList &_items;
-	const MessageFile &_messages;
+	const MessageData &_messages;
 	MazeState &_maze;
 	const WerdnaSaveGame &_game;   ///< globals 69, 70 and 2036[19]
 	Dice &_dice;
@@ -251,21 +252,21 @@ private:
 
 public:
 	WerdnaBattle(Party &party, const MonsterList &monsters, const ItemList &items,
-		const MessageFile &messages, MazeState &maze, const WerdnaSaveGame &game, Dice &dice);
+		const MessageData &messages, MazeState &maze, const WerdnaSaveGame &game, Dice &dice);
 
 	/**
 	 * The party of adventurers starting with a character: each record names
 	 * the next one (word 62), six at most, until one comes again (CINIT 37).
 	 * Those slain on this visit to the level come dead.
 	 */
-	static Common::Array<Adventurer> adventurerParty(const ScenarioFile &scenario, int first,
+	static Common::Array<Adventurer> adventurerParty(const ScenarioData &scenario, int first,
 		const Werdna::Fates &fates);
 
 	/**
 	 * CINIT 38 and 39: a party of characters drawn one by one from a table
 	 * of the level, the first given, leaving out the slain and the unset
 	 */
-	static Common::Array<Adventurer> randomParty(const ScenarioFile &scenario, const MazeLevel &level,
+	static Common::Array<Adventurer> randomParty(const ScenarioData &scenario, const MazeLevel &level,
 		int kind, int first, const Werdna::Fates &fates, Dice &dice);
 
 	/**

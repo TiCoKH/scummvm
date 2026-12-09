@@ -19,8 +19,8 @@
  *
  */
 
-#include "common/endian.h"
 #include "wizardry/game/treasure.h"
+#include "wizardry/data/scenario_data.h"
 #include "wizardry/game/specials.h"
 #include "wizardry/game/spells.h"
 
@@ -33,38 +33,9 @@ enum {
 	kMsgIsSlain = 813
 };
 
-bool RewardList::load(const ScenarioFile &scenario) {
-	_rewards.clear();
-
-	const ScenarioFile::Type &type = scenario.type(kRecordReward);
-	uint entries;
-	if (type.recordSize == Reward::kRecordSize)
-		entries = Reward::kMaxEntries;
-	else if (type.recordSize == Reward::kRecordSizeWizardry5)
-		entries = Reward::kEntriesWizardry5;
-	else
-		return false;
-
-	for (uint i = 0; i < type.count; ++i) {
-		const byte *src = scenario.record(kRecordReward, i);
-		if (!src)
-			break;
-
-		Reward r;
-		r.hasChest = (READ_LE_UINT16(src) & 1) != 0;
-		r.traps = READ_LE_UINT16(src + 2);
-		r.count = CLIP<int>(READ_LE_INT16(src + 4), 0, entries);
-		for (uint e = 0; e < entries; ++e) {
-			const byte *p = src + 6 + e * 18;
-			r.entries[e].chance = READ_LE_INT16(p);
-			r.entries[e].isItem = READ_LE_INT16(p + 2);
-			for (uint v = 0; v < 7; ++v)
-				r.entries[e].values[v] = READ_LE_INT16(p + 4 + v * 2);
-		}
-		_rewards.push_back(r);
-	}
-
-	return true;
+bool RewardList::load(const ScenarioData &scenario) {
+	_rewards = scenario.rewards;
+	return scenario.knowsLayout(kRecordReward);
 }
 
 Chest::Chest() {
@@ -105,7 +76,7 @@ void Chest::pickTrap(const Reward &reward, int mazeLevel, Dice &dice) {
 	}
 }
 
-void Chest::damage(Character &c, int amount, const MessageFile &messages, Common::Array<Common::String> &lines) {
+void Chest::damage(Character &c, int amount, const MessageData &messages, Common::Array<Common::String> &lines) {
 	if (c.status >= kStatusDead)
 		return;
 
@@ -142,7 +113,7 @@ void Chest::classCurse(Party &party, int classType, Dice &dice) {
 	}
 }
 
-void Chest::spring(Party &party, uint member, MazeState &maze, const MessageFile &messages, Dice &dice,
+void Chest::spring(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
 		Common::Array<Common::String> &lines) {
 	Character &opener = party.member(member);
 
@@ -211,7 +182,7 @@ void Chest::spring(Party &party, uint member, MazeState &maze, const MessageFile
 	}
 }
 
-bool Chest::open(Party &party, uint member, MazeState &maze, const MessageFile &messages, Dice &dice,
+bool Chest::open(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
 		Common::Array<Common::String> &lines) {
 	if (_trap == kNoTrap || (int)dice.roll(1000) < party.member(member).level)
 		return false;
@@ -220,7 +191,7 @@ bool Chest::open(Party &party, uint member, MazeState &maze, const MessageFile &
 	return true;
 }
 
-uint Chest::inspect(Party &party, uint member, MazeState &maze, const MessageFile &messages, Dice &dice,
+uint Chest::inspect(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
 		bool &sprung, Common::Array<Common::String> &lines) {
 	sprung = false;
 	if (_inspected[member])
@@ -259,7 +230,7 @@ uint Chest::calfo(Character &c, Dice &dice) {
 }
 
 Chest::DisarmResult Chest::disarm(Party &party, uint member, const Common::String &name, MazeState &maze,
-		const MessageFile &messages, Dice &dice, Common::Array<Common::String> &lines) {
+		const MessageData &messages, Dice &dice, Common::Array<Common::String> &lines) {
 	const Character &c = party.member(member);
 
 	if (name != messages.get(trapNameMessage())) {
@@ -290,7 +261,7 @@ static int rollDice(Dice &dice, int count, int sides, int bonus) {
 }
 
 int64 Treasure::collect(Party &party, const Reward &reward, const ItemList &items, int goldFactor,
-		MazeState &maze, const MessageFile &messages, Dice &dice, Common::Array<Common::String> &lines) {
+		MazeState &maze, const MessageData &messages, Dice &dice, Common::Array<Common::String> &lines) {
 	int64 gold = 0;
 
 	for (int e = 0; e < reward.count; ++e) {

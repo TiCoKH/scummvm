@@ -93,7 +93,7 @@ void BattleView::drawBackground(TownScreens &screens) {
 }
 
 void BattleView::drawTown(TownScreens &screens) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	screens.drawBattle(*_battle, _picture.empty() ? nullptr : &_picture);
 	TextWindow window = screens.battleWindow();
@@ -194,7 +194,7 @@ void BattleView::nextRound() {
 }
 
 void BattleView::orderSpell(int spell) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	const Character &c = _G(party).member(_member);
 
 	// A refusal is shown below the name, which can then be typed again
@@ -250,7 +250,7 @@ void BattleView::useItem() {
 
 void BattleView::askMember(uint member) {
 	const Party &party = _G(party);
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	// On to the first one who can give an order
 	while (member < party.size() && !_battle->canOrder(member))
@@ -323,7 +323,7 @@ void BattleView::roundTold() {
 }
 
 void BattleView::finish() {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	_ending.clear();
 
 	switch (_battle->outcome()) {
@@ -387,7 +387,7 @@ void BattleView::timeout() {
 }
 
 void BattleView::choose(int result, uint16 ascii) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	Party &party = _G(party);
 
 	switch (_state) {

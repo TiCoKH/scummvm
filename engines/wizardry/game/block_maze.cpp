@@ -19,88 +19,46 @@
  *
  */
 
-#include "common/endian.h"
 #include "common/util.h"
 #include "wizardry/game/block_maze.h"
+#include "wizardry/data/scenario_data.h"
 #include "wizardry/game/maze.h"
 
 namespace Wizardry {
 
-// Offsets in the two records, the second after the first. The walls are
-// [block][x] words of eight two-bit y fields: north is along the fields,
-// as RUNNER 61 and 86 step and look.
-enum {
-	kOfsEastWalls = 0,
-	kOfsNorthWalls = 256,
-	kOfsBlockY = 512,          // a byte each
-	kOfsBlockX = 528,
-	kOfsAreaSeeds = 544,       // REWARDS 83: three sets of x, y words
-	kOfsEncounterTableOf = 736,  // a word each, four bits for each table
-	kOfsEncounterChance = 768,   // a byte pair each
-	kOfsNoMalor = 800,           // a bit for each block
-	kOfsEncounterTables = 802,   // twelve of five words
-	kOfsSquareType = BlockMaze::kRecordSize,   // four bits each
-	kOfsSquareY = kOfsSquareType + 48,         // three bits each, five to a word
-	kOfsSquareX = kOfsSquareType + 88,
-	kOfsSquareBlock = kOfsSquareType + 128,    // four bits each
-	kOfsSquareFlag = kOfsSquareType + 176,     // six bits each, two to a word
-	kOfsSquareA = kOfsSquareType + 272,
-	kOfsSquareB = kOfsSquareType + 464,
-	kOfsSquareC = kOfsSquareType + 560
-};
-
 BlockMaze::BlockMaze() {
-	memset(_data, 0, sizeof(_data));
+	memset(_walls, 0, sizeof(_walls));
+	memset(_blockX, 0, sizeof(_blockX));
+	memset(_blockY, 0, sizeof(_blockY));
+	memset(_seedX, 0, sizeof(_seedX));
+	memset(_seedY, 0, sizeof(_seedY));
+	memset(_tableOf, 0, sizeof(_tableOf));
+	memset(_encounterChance, 0, sizeof(_encounterChance));
+	_noMalor = 0;
+	memset(_encounterTables, 0, sizeof(_encounterTables));
 }
 
-uint BlockMaze::word(uint offset) const {
-	return READ_LE_UINT16(_data + offset);
-}
-
-uint BlockMaze::field(uint offset, uint index, uint perWord, uint bits) const {
-	return (word(offset + index / perWord * 2) >> (index % perWord * bits)) & ((1 << bits) - 1);
-}
-
-void BlockMaze::parseSquares() {
-	for (uint i = 0; i < kSquares; ++i) {
-		Square &s = _squares[i];
-		s.type = field(kOfsSquareType, i, 4, 4);
-		s.x = field(kOfsSquareX, i, 5, 3);
-		s.y = field(kOfsSquareY, i, 5, 3);
-		s.block = field(kOfsSquareBlock, i, 4, 4);
-		s.flag = field(kOfsSquareFlag, i, 2, 6);
-		s.a = READ_LE_INT16(_data + kOfsSquareA + i * 2);
-		s.b = _data[kOfsSquareB + i];
-		s.c = READ_LE_INT16(_data + kOfsSquareC + i * 2);
-	}
-}
-
-bool BlockMaze::load(const ScenarioFile &scenario, int level) {
-	if (level < 1 || scenario.type(kRecordMaze).recordSize < kRecordSize ||
-			scenario.type(kRecordMazeExtra).recordSize < kExtraSize)
-		return false;
-	const byte *first = scenario.record(kRecordMaze, level - 1);
-	const byte *second = scenario.record(kRecordMazeExtra, level - 1);
-	if (!first || !second)
+bool BlockMaze::load(const ScenarioData &scenario, int level) {
+	if (level < 1 || level > (int)scenario.blockLevels.size())
 		return false;
 
-	memcpy(_data, first, kRecordSize);
-	memcpy(_data + kRecordSize, second, kExtraSize);
-	parseSquares();
+	*this = scenario.blockLevels[level - 1];
 	return true;
 }
 
-void BlockMaze::setData(const byte *data) {
-	memcpy(_data, data, kDataSize);
-	parseSquares();
-}
-
 int BlockMaze::blockX(uint block) const {
-	return _data[kOfsBlockX + block];
+	return block < kBlocks ? _blockX[block] : 0;
 }
 
 int BlockMaze::blockY(uint block) const {
-	return _data[kOfsBlockY + block];
+	return block < kBlocks ? _blockY[block] : 0;
+}
+
+void BlockMaze::setBlock(uint block, int x, int y) {
+	if (block >= kBlocks)
+		return;
+	_blockX[block] = x;
+	_blockY[block] = y;
 }
 
 bool BlockMaze::findBlock(int x, int y, uint &block, int &bx, int &by) const {
@@ -115,74 +73,89 @@ bool BlockMaze::findBlock(int x, int y, uint &block, int &bx, int &by) const {
 	return false;
 }
 
-uint BlockMaze::wall(int x, int y, int side) const {
+bool BlockMaze::findWall(int x, int y, int side, uint &which, uint &block, int &bx, int &by) const {
 	// South and west are the north and east walls of the next square
-	uint offset = kOfsNorthWalls;
+	which = 1;
 	switch (side & 3) {
 	case kEast:
-		offset = kOfsEastWalls;
+		which = 0;
 		break;
 	case kSouth:
 		--y;
 		break;
 	case kWest:
-		offset = kOfsEastWalls;
+		which = 0;
 		--x;
 		break;
 	default:
 		break;
 	}
+	return findBlock(x, y, block, bx, by);
+}
 
-	uint block;
+uint BlockMaze::wall(int x, int y, int side) const {
+	uint which, block;
 	int bx, by;
-	if (!findBlock(x, y, block, bx, by))
+	if (!findWall(x, y, side, which, block, bx, by))
 		return kWall;
-	return (word(offset + (block * kBlockSize + bx) * 2) >> (by * 2)) & 3;
+	return _walls[which][block][bx][by];
 }
 
 void BlockMaze::setWall(int x, int y, int side, uint value) {
-	uint offset = kOfsNorthWalls;
-	switch (side & 3) {
-	case kEast:
-		offset = kOfsEastWalls;
-		break;
-	case kSouth:
-		--y;
-		break;
-	case kWest:
-		offset = kOfsEastWalls;
-		--x;
-		break;
-	default:
-		break;
-	}
-
-	uint block;
+	uint which, block;
 	int bx, by;
-	if (!findBlock(x, y, block, bx, by))
-		return;
-	byte *at = _data + offset + (block * kBlockSize + bx) * 2;
-	uint16 walls = READ_LE_UINT16(at);
-	walls = (walls & ~(3 << (by * 2))) | ((value & 3) << (by * 2));
-	WRITE_LE_UINT16(at, walls);
+	if (findWall(x, y, side, which, block, bx, by))
+		_walls[which][block][bx][by] = value & 3;
+}
+
+uint BlockMaze::blockWall(uint block, int bx, int by, bool north) const {
+	if (block >= kBlocks || bx < 0 || bx >= kBlockSize || by < 0 || by >= kBlockSize)
+		return kWall;
+	return _walls[north ? 1 : 0][block][bx][by];
+}
+
+void BlockMaze::setBlockWall(uint block, int bx, int by, bool north, uint value) {
+	if (block < kBlocks && bx >= 0 && bx < kBlockSize && by >= 0 && by < kBlockSize)
+		_walls[north ? 1 : 0][block][bx][by] = value & 3;
 }
 
 void BlockMaze::setSquareC(uint index, int16 c) {
-	if (index >= kSquares)
-		return;
-	WRITE_LE_INT16(_data + kOfsSquareC + index * 2, c);
-	_squares[index].c = c;
+	if (index < kSquares)
+		_squares[index].c = c;
+}
+
+void BlockMaze::setSquare(uint index, const Square &square) {
+	if (index < kSquares)
+		_squares[index] = square;
 }
 
 bool BlockMaze::areaSeed(uint set, uint block, uint index, int &bx, int &by) const {
-	const uint offset = kOfsAreaSeeds + set * 64 + block * 2;
-	bx = field(offset + 32, index, 5, 3);
-	by = field(offset, index, 5, 3);
+	bx = by = 0;
+	if (set >= kAreaSets || block >= kBlocks || index >= kAreaSeeds)
+		return false;
+	bx = _seedX[set][block][index];
+	by = _seedY[set][block][index];
 	return bx > 0 || by > 0;
 }
 
+void BlockMaze::setAreaSeed(uint set, uint block, uint index, int bx, int by) {
+	if (set >= kAreaSets || block >= kBlocks || index >= kAreaSeeds)
+		return;
+	_seedX[set][block][index] = bx & 7;
+	_seedY[set][block][index] = by & 7;
+}
+
 bool BlockMaze::noMalor(uint block) const {
-	return block < kBlocks && (word(kOfsNoMalor) & (1 << block)) != 0;
+	return block < kBlocks && (_noMalor & (1 << block)) != 0;
+}
+
+void BlockMaze::setNoMalor(uint block, bool on) {
+	if (block >= kBlocks)
+		return;
+	if (on)
+		_noMalor |= 1 << block;
+	else
+		_noMalor &= ~(1 << block);
 }
 
 const char *BlockMaze::typeName(uint type) {
@@ -218,24 +191,30 @@ uint BlockMaze::squaresAt(int x, int y, uint *indices, uint max, const uint16 *f
 }
 
 uint BlockMaze::encounterChance(uint block, uint which) const {
-	return _data[kOfsEncounterChance + block * 2 + which];
+	return (block < kBlocks && which < 2) ? _encounterChance[block][which] : 0;
+}
+
+void BlockMaze::setEncounterChance(uint block, uint which, uint chance) {
+	if (block < kBlocks && which < 2)
+		_encounterChance[block][which] = chance;
 }
 
 uint BlockMaze::encounterTableOf(uint block, uint which) const {
-	return field(kOfsEncounterTableOf + block * 2, which, 4, 4);
+	return (block < kBlocks && which < kTablesOfBlock) ? _tableOf[block][which] : 0;
 }
 
 void BlockMaze::setEncounterTableOf(uint block, uint which, uint table) {
-	if (block >= kBlocks || which >= 4)
-		return;
-	byte *at = _data + kOfsEncounterTableOf + block * 2;
-	uint16 tables = READ_LE_UINT16(at);
-	tables = (tables & ~(15 << (which * 4))) | ((table & 15) << (which * 4));
-	WRITE_LE_UINT16(at, tables);
+	if (block < kBlocks && which < kTablesOfBlock)
+		_tableOf[block][which] = table & 15;
 }
 
 int BlockMaze::encounterTable(uint table, uint which) const {
-	return READ_LE_INT16(_data + kOfsEncounterTables + (table * 5 + which) * 2);
+	return (table < kEncounterTables && which < kEncounterFields) ? _encounterTables[table][which] : 0;
+}
+
+void BlockMaze::setEncounterTable(uint table, uint which, int value) {
+	if (table < kEncounterTables && which < kEncounterFields)
+		_encounterTables[table][which] = (int16)value;
 }
 
 } // End of namespace Wizardry

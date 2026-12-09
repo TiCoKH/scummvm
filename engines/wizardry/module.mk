@@ -9,6 +9,11 @@ MODULE_OBJS = \
 	metaengine.o \
 	profile.o \
 	data/globals.o \
+	data/message_data.o \
+	data/format/dragon_format.o \
+	data/format/message_format.o \
+	data/format/pascal_format.o \
+	data/format/scenario_format.o \
 	game/battle.o \
 	game/block_battle.o \
 	game/block_chest.o \
@@ -41,7 +46,6 @@ MODULE_OBJS = \
 	resources/charset.o \
 	resources/dump.o \
 	resources/files.o \
-	resources/messages.o \
 	resources/picture_file.o \
 	resources/release_reader.o \
 	resources/release_reader_ibm.o \

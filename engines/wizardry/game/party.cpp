@@ -20,46 +20,17 @@
  */
 
 #include "wizardry/game/party.h"
+#include "wizardry/data/scenario_data.h"
 
 namespace Wizardry {
 
-bool Party::loadRoster(const ScenarioFile &scenario, int16 itemBase) {
-	_roster.clear();
+bool Party::loadRoster(const ScenarioData &scenario) {
+	_roster = scenario.characters;
 	_members.clear();
-
-	const ScenarioFile::Type &type = scenario.type(kRecordCharacter);
-	if (type.recordSize != Character::kRecordSize)
-		return false;
-
-	for (uint i = 0; i < type.count; ++i) {
-		const byte *record = scenario.record(kRecordCharacter, i);
-		if (!record)
-			break;
-
-		Character c;
-		c.load(record, itemBase);
-		// Nobody is out with a party when a game starts from the file
-		c.inMaze = false;
-		_roster.push_back(c);
-	}
-
-	return true;
-}
-
-bool Party::loadRosterWizardry5(const byte *data, uint size, uint count) {
-	_roster.clear();
-	_members.clear();
-	if (!data || size < count * Character::kRecordSizeWizardry5)
-		return false;
-
-	for (uint i = 0; i < count; ++i) {
-		Character c;
-		c.loadWizardry5(data + i * Character::kRecordSizeWizardry5);
-		// Nobody is out with a party when a game starts from the file
-		c.inMaze = false;
-		_roster.push_back(c);
-	}
-	return true;
+	// Nobody is out with a party when a game starts from the file
+	for (uint i = 0; i < _roster.size(); ++i)
+		_roster[i].inMaze = false;
+	return scenario.knowsLayout(kRecordCharacter);
 }
 
 void Party::setRoster(const Common::Array<Character> &roster) {

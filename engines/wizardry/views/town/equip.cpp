@@ -194,7 +194,7 @@ void EquipView::nextPower() {
 }
 
 void EquipView::showPowerText(int text) {
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 	_powerLines.clear();
 
 	if (text > Equip::kPowerScrying) {
@@ -228,7 +228,7 @@ void EquipView::finish() {
 
 void EquipView::choose(int result, uint16 ascii) {
 	Character &c = character();
-	const MessageFile &messages = _G(messages);
+	const MessageData &messages = _G(messages);
 
 	switch (_state) {
 	case kChoose:
