@@ -32,8 +32,35 @@ namespace Wizardry {
  * rather than asking which platform they run on.
  */
 struct Rules {
+	/** Which of the original programs the release runs */
+	enum Program {
+		kProgramMaze,     ///< Wizardry I to III: the town and the maze of 20 x 20 squares
+		kProgramWerdna,   ///< Wizardry IV: Werdna in the maze, no town
+		kProgramBlock     ///< Wizardry V: the maze of blocks, with its own records and routines
+	};
+
 	/** The game whose rules apply where they differ: 1 to 5 */
 	int16 scenario = 1;
+	Program program = kProgramMaze;
+
+	bool isWerdna() const { return program == kProgramWerdna; }
+	bool isBlockMaze() const { return program == kProgramBlock; }
+
+	/** The castle can be entered: Wizardry I to III and V */
+	bool town = true;
+	/** Training creates characters; Wizardry II and III take theirs from another scenario */
+	bool createsCharacters = true;
+	/** Wizardry III: characters are legacies, the tavern lists only those, training offers L)EGATE */
+	bool legacies = false;
+	/** Wizardry II: the pieces of the knight's armour the party owns are counted */
+	bool knightPieces = false;
+	/** The gallery can show the scenario's items and monsters: Wizardry I to IV */
+	bool galleryRecords = true;
+	/**
+	 * Wizardry IV with LINES.24 on the disk (global 2063): the party, the
+	 * sheet and its windows sit a row higher
+	 */
+	bool linesOf24 = false;
 
 	/**
 	 * Japanese Wizardry I, the 1985 program: its own screens, menus and

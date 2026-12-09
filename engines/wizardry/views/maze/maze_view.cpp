@@ -98,7 +98,7 @@ uint MazeView::EngineDice::roll(uint count) {
 }
 
 const char *MazeView::viewName() {
-	return g_engine->hasWerdna() ? "Werdna.Maze" : "Maze";
+	return _G(rules).isWerdna() ? "Werdna.Maze" : "Maze";
 }
 
 void MazeView::enter(const MazeState *start, bool inCamp) {
@@ -108,7 +108,7 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 	state = start ? *start : MazeState();
 	state.lastLevel = _G(scenario).levelCount();
 	state.rules = _G(rules);
-	state.knightPieces = (g_engine->getGameType() == kWizardry2) ? Specials::knightPiecesOwned(party) : -1;
+	state.knightPieces = (_G(rules).knightPieces) ? Specials::knightPiecesOwned(party) : -1;
 	MazeView *view = static_cast<MazeView *>(g_events->findView(viewName()));
 	view->_loadedLevel = -1;
 	view->_campFirst = inCamp;
@@ -1261,7 +1261,7 @@ void MazeView::chooseDelay(uint16 ascii) {
 		if (delay > 0 && delay < 100) {
 			_G(messageDelay) = delay;
 			// Wizardry IV keeps it in the save record, global 30
-			if (g_engine->hasWerdna())
+			if (_G(rules).isWerdna())
 				_G(werdnaGame).setGlobal(30, delay);
 		}
 		commandDone();

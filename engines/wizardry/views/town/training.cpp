@@ -86,12 +86,8 @@ public:
 	}
 };
 
-bool isWizardry5() {
-	return g_engine->getGameType() == kWizardry5;
-}
-
 int rollBonus(Dice &dice) {
-	return isWizardry5() ? Training::rollBonusWizardry5(dice) : Training::rollBonus(dice);
+	return _G(rules).isBlockMaze() ? Training::rollBonusWizardry5(dice) : Training::rollBonus(dice);
 }
 
 } // End of anonymous namespace
@@ -399,7 +395,7 @@ void TrainingView::startCreate() {
 	}
 
 	EngineDice dice;
-	if (isWizardry5())
+	if (_G(rules).isBlockMaze())
 		Training::newCharacterWizardry5(_draft);
 	else
 		Training::newCharacter(_draft, dice);
@@ -630,7 +626,7 @@ void TrainingView::choose(int result, uint16 ascii) {
 
 bool TrainingView::chooseMenu(int result) {
 	// The menus of Wizardry II and III have no C)REATE: their options start one later
-	if (result >= 0 && !g_engine->canCreateCharacters())
+	if (result >= 0 && !_G(rules).createsCharacters)
 		++result;
 
 	switch (result) {
@@ -736,7 +732,7 @@ bool TrainingView::chooseName(uint16 ascii) {
 		typeInto(ascii, false);
 		return true;
 	}
-	if (isWizardry5())
+	if (_G(rules).isBlockMaze())
 		Training::cleanNameWizardry5(_input);
 	// No name: no character
 	if (_input.empty()) {
@@ -801,7 +797,7 @@ bool TrainingView::chooseEditMenu(int result) {
 	// Results of "I)NSPECT/D)ELETE/C)HANGE CLASS/A)LTER PASSWORD/l)EAVE";
 	// Wizardry III has L)EGATE in front
 	int choice = result;
-	if (g_engine->getGameType() == kWizardry3) {
+	if (_G(rules).legacies) {
 		if (choice == 0) {
 			startLegate();
 			return true;
@@ -897,7 +893,7 @@ bool TrainingView::chooseEditClass(uint16 ascii) {
 
 	// A new class is a new start: level 1 and the attributes of the race
 	EngineDice dice;
-	if (isWizardry5())
+	if (_G(rules).isBlockMaze())
 		Training::setClassWizardry5(party.rosterEntry(_edited), ascii - 'A', dice);
 	else
 		Training::setClass(party.rosterEntry(_edited), ascii - 'A', dice);
@@ -931,7 +927,7 @@ bool TrainingView::chooseKeep(uint16 ascii) {
 
 	if (ascii == (byte)messages.get(kMsgYes)[0]) {
 		EngineDice dice;
-		if (isWizardry5())
+		if (_G(rules).isBlockMaze())
 			Training::finishWizardry5(_draft, _class, _attributes, dice);
 		else
 			Training::finish(_draft, _class, _attributes, dice);

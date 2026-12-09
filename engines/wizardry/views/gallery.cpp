@@ -53,7 +53,7 @@ void Gallery::drawTiles(TextWindow &window) {
 		DataPages::drawReward(window, _G(messages), _G(rewards), _reward);
 		break;
 	case kPageCharacters:
-		if (g_engine->getGameType() == kWizardry5) {
+		if (_G(rules).isBlockMaze()) {
 			const uint count = characterCount();
 			DataPages::drawCharacterWizardry5(window, _G(messages), _G(items),
 				_character < count ? players().data() + _character * Character::kRecordSizeWizardry5 : nullptr,
@@ -90,7 +90,7 @@ const Common::Array<MazeLevel> &Gallery::levels() {
 	if (!_G(mazeLevels).empty())
 		return _G(mazeLevels);
 
-	if (_levels.empty() && g_engine->hasScenarioData()) {
+	if (_levels.empty() && _G(rules).galleryRecords) {
 		for (int n = 1; n <= 64; ++n) {
 			MazeLevel one;
 			if (!one.load(_G(scenario), n))
@@ -102,7 +102,7 @@ const Common::Array<MazeLevel> &Gallery::levels() {
 }
 
 const Common::Array<BlockMaze> &Gallery::blockLevels() {
-	if (_blockLevels.empty() && g_engine->getGameType() == kWizardry5) {
+	if (_blockLevels.empty() && _G(rules).isBlockMaze()) {
 		for (int n = 1; n <= 64; ++n) {
 			BlockMaze one;
 			if (!one.load(_G(scenario), n))
@@ -114,11 +114,11 @@ const Common::Array<BlockMaze> &Gallery::blockLevels() {
 }
 
 uint Gallery::levelCount() {
-	return g_engine->getGameType() == kWizardry5 ? blockLevels().size() : levels().size();
+	return _G(rules).isBlockMaze() ? blockLevels().size() : levels().size();
 }
 
 const Common::Array<byte> &Gallery::players() {
-	if (!_playersRead && g_engine->getGameType() == kWizardry5) {
+	if (!_playersRead && _G(rules).isBlockMaze()) {
 		_playersRead = true;
 		Common::File f;
 		if (f.open(Common::Path(kPlayerFileWizardry5)) && f.size() > 0) {
@@ -131,7 +131,7 @@ const Common::Array<byte> &Gallery::players() {
 }
 
 uint Gallery::characterCount() {
-	if (g_engine->getGameType() != kWizardry5)
+	if (!_G(rules).isBlockMaze())
 		return DataPages::characterCount(_G(scenario));
 	// The table of contents counts the records; the file holds them one after another
 	return MIN<uint>(_G(scenarioFile).type(kRecordCharacter).count,

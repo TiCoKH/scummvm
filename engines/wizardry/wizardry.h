@@ -113,33 +113,19 @@ public:
 	 */
 	const GfxSet &getGfxSet() const;
 
-	/**
-	 * True for the releases whose town can be entered so far: Wizardry I
-	 * to III, and V (its castle and tavern), on the IBM-PC and the PC-98
-	 */
+	/** See Rules::town */
 	bool hasTown() const {
-		return (getGameType() >= kWizardry1 && getGameType() <= kWizardry3) || getGameType() == kWizardry5;
+		return _globals._rules.town;
 	}
 
-	/**
-	 * True for Wizardry IV on the IBM-PC and the PC-98, which starts in the
-	 * maze with Werdna and has no town
-	 */
+	/** Wizardry IV, which starts in the maze with Werdna and has no town */
 	bool hasWerdna() const {
-		return getGameType() == kWizardry4;
+		return _globals._rules.isWerdna();
 	}
 
 	/** Wizardry IV: the experience keys took since the game started */
 	int64 keyExperience() const { return _keyExperience; }
 	void clearKeyExperience() { _keyExperience = 0; }
-
-	/**
-	 * False for Wizardry II and III, whose characters all come from another
-	 * scenario: their training grounds have no C)REATE
-	 */
-	bool canCreateCharacters() const {
-		return getGameType() != kWizardry2 && getGameType() != kWizardry3;
-	}
 
 	/**
 	 * What wins the game when it is brought back to town; none where
@@ -158,14 +144,6 @@ public:
 		default:
 			return Maze::kGoalNone;
 		}
-	}
-
-	/**
-	 * True for the releases whose items and monsters the gallery can show:
-	 * those of hasTown(), and Wizardry IV
-	 */
-	bool hasScenarioData() const {
-		return getGameType() >= kWizardry1 && getGameType() <= kWizardry4;
 	}
 
 	/**

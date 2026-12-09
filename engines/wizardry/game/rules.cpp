@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/game/rules.h"
+#include "wizardry/game/werdna.h"
 
 namespace Wizardry {
 
@@ -29,6 +30,15 @@ Rules makeRules(const Profile &profile) {
 	const bool pc98 = profile.platform == Common::kPlatformPC98;
 
 	rules.scenario = game - kWizardry1 + 1;
+	rules.program = game == kWizardry4 ? Rules::kProgramWerdna :
+		(game == kWizardry5 ? Rules::kProgramBlock : Rules::kProgramMaze);
+
+	rules.town = !rules.isWerdna();
+	rules.createsCharacters = game != kWizardry2 && game != kWizardry3;
+	rules.legacies = game == kWizardry3;
+	rules.knightPieces = game == kWizardry2;
+	rules.galleryRecords = !rules.isBlockMaze();
+	rules.linesOf24 = rules.isWerdna() && Werdna::linesOf24();
 
 	// The 1985 program, older than the IBM-PC re-release. Its scenario
 	// records are those of the Apple II.

@@ -61,7 +61,7 @@ public:
 
 /** Wizardry V's texts for moving characters */
 static uint moveMessage(uint message) {
-	if (g_engine->getGameType() != kWizardry5)
+	if (!_G(rules).isBlockMaze())
 		return message;
 	switch (message) {
 	case kMsgSelectChars:
@@ -75,8 +75,7 @@ static uint moveMessage(uint message) {
 
 /** Wizardry V moved characters to and from the first three scenarios only */
 static bool mayReceive(uint8 from) {
-	const GameType game = g_engine->getGameType();
-	if (game == kWizardry5)
+	if (_G(rules).isBlockMaze())
 		return from == kWizardry5 || (from >= kWizardry1 && from <= kWizardry3);
 	return from != kWizardry4;
 }
@@ -168,7 +167,7 @@ void Utilities::timeout() {
 void Utilities::choose(int result, uint16 ascii) {
 	Party &party = _G(party);
 
-	if (g_engine->getGameType() == kWizardry5 && (_state == kRestart || _state == kRestartMark)) {
+	if (_G(rules).isBlockMaze() && (_state == kRestart || _state == kRestartMark)) {
 		chooseRestart5(ascii);
 		return;
 	}
@@ -216,7 +215,7 @@ void Utilities::choose(int result, uint16 ascii) {
 			// Nothing typed: the name stays
 			_state = kMenu;
 		} else {
-			const bool wizardry5 = g_engine->getGameType() == kWizardry5;
+			const bool wizardry5 = _G(rules).isBlockMaze();
 			if (wizardry5)
 				Training::cleanNameWizardry5(_typed);
 			const bool renamed = party.rename(_renamed, _typed);
@@ -250,11 +249,11 @@ void Utilities::choose(int result, uint16 ascii) {
 		// The original wrote characters straight onto another scenario
 		// disk. Here they wait in a file the other game reads
 		_transferRead = _transfer.load();
-		_state = g_engine->getGameType() == kWizardry5 ? kMoveWarning : kMoveMenu;
+		_state = _G(rules).isBlockMaze() ? kMoveWarning : kMoveMenu;
 		break;
 
 	case kRestartParty:
-		_out = g_engine->getGameType() == kWizardry5 ? BlockWalk::outCharacters(party) :
+		_out = _G(rules).isBlockMaze() ? BlockWalk::outCharacters(party) :
 			Maze::outCharacters(party);
 		_state = kRestart;
 		break;
@@ -472,10 +471,10 @@ void Utilities::receiveMarked() {
 			continue;
 
 		const TransferFile::Entry &e = _transfer._entries[_movable[i]];
-		if (game == kWizardry5 && e.game != kWizardry5) {
+		if (_G(rules).isBlockMaze() && e.game != kWizardry5) {
 			EngineDice dice;
 			answers[i] = party.receive(TransferFile::toWizardry5(e.character, dice), false);
-		} else if (game != kWizardry5 && e.game == kWizardry5) {
+		} else if (!_G(rules).isBlockMaze() && e.game == kWizardry5) {
 			answers[i] = party.receive(TransferFile::fromWizardry5(e.character), false);
 		} else {
 			answers[i] = party.receive(e.character, e.game != game);

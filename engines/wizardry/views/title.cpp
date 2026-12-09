@@ -84,7 +84,7 @@ bool Title::msgFocus(const FocusMessage &msg) {
 	g_engine->getReader()->openTitle(g_engine->getGfxSet(), _logo);
 	_key = 0;
 
-	if (g_engine->getGameType() == kWizardry5) {
+	if (_G(rules).isBlockMaze()) {
 		startBlockTitle();
 	} else if (isOriginal()) {
 		newPictures();
@@ -242,9 +242,9 @@ void Title::drawTiles(TextWindow &window) {
 
 void Title::leave() {
 	cancelDelay();
-	if (g_engine->hasTown()) {
+	if (_G(rules).town) {
 		replaceView("Town.Castle");
-	} else if (g_engine->hasWerdna()) {
+	} else if (_G(rules).isWerdna()) {
 		replaceView("Werdna.Start");
 	} else {
 		replaceView("Gallery");
@@ -254,7 +254,7 @@ void Title::leave() {
 bool Title::msgKeypress(const KeypressMessage &msg) {
 	if (_state == kStatic) {
 		// Wizardry IV and V: G opens the gallery, a feature for debugging
-		if ((g_engine->hasWerdna() || g_engine->getGameType() == kWizardry5) &&
+		if ((_G(rules).isWerdna() || _G(rules).isBlockMaze()) &&
 				(msg.ascii == 'g' || msg.ascii == 'G')) {
 			addView("Gallery");
 			return true;

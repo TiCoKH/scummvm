@@ -107,7 +107,7 @@ public:
 
 bool SheetView::fullMenu() const {
 	// Wizardry IV's camp has one menu for Werdna, however he is
-	if (_mode == kFromCamp && g_engine->getGameType() == kWizardry4)
+	if (_mode == kFromCamp && _G(rules).isWerdna())
 		return true;
 	return _mode == kFromCamp && _G(party).rosterEntry(_rosterIndex).status == kStatusOk;
 }
@@ -128,7 +128,7 @@ void SheetView::castSpell(uint target) {
 		return;
 
 	EngineDice dice;
-	const bool wizardry5 = g_engine->getGameType() == kWizardry5;
+	const bool wizardry5 = _G(rules).isBlockMaze();
 	const CampSpells::Result result = wizardry5 ?
 		BlockCampSpells::cast(party, member, _spell, _blockSpells, target, _G(blockMazeState), dice, _fromItem) :
 		CampSpells::cast(party, member, _spell, target, _G(mazeState), dice, _fromItem);
@@ -201,7 +201,7 @@ void SheetView::castSpell(uint target) {
 
 void SheetView::chooseSpell(int spell) {
 	const Character &c = character();
-	if (g_engine->getGameType() == kWizardry5) {
+	if (_G(rules).isBlockMaze()) {
 		// CAMP 17
 		if (!BlockCampSpells::isCampSpell(spell)) {
 			say(kMsgWhat, kMenu);
@@ -364,12 +364,12 @@ void SheetView::malorDone() {
 	_state = kMenu;
 
 	// Wizardry IV: into rock Werdna dies
-	if (g_engine->getGameType() == kWizardry4 && _malorResult == Maze::kMalorRock) {
+	if (_G(rules).isWerdna() && _malorResult == Maze::kMalorRock) {
 		WerdnaStart::nightmares(false);
 		return;
 	}
 
-	if (g_engine->getGameType() == kWizardry5) {
+	if (_G(rules).isBlockMaze()) {
 		switch (_malorResult) {
 		case Maze::kMalorMoved:
 		case Maze::kMalorBounced:
@@ -427,7 +427,7 @@ void SheetView::drawBackground(TownScreens &screens) {
 	// The sheet takes the place of the party
 	if (_mode == kFromTraining)
 		screens.drawTrainingBackground();
-	else if (_mode == kFromCamp && g_engine->getGameType() == kWizardry4)
+	else if (_mode == kFromCamp && _G(rules).isWerdna())
 		drawWerdnaCamp(screens);
 	else if (_mode == kFromCamp)
 		screens.drawCampBackground(false);
@@ -731,7 +731,7 @@ bool SheetView::chooseMenu(int result) {
 	if (!fullMenu() && result >= kIdentify && !_G(rules).tavernIdentifies)
 		++result;
 
-	if (g_engine->getGameType() == kWizardry4 && _mode == kFromCamp) {
+	if (_G(rules).isWerdna() && _mode == kFromCamp) {
 		// CAMP 73: "R)EAD/E)QUIP/D)ROP/S)PELL/U)SE/l)EAVE"
 		static const int WERDNA_MENU[] = { kRead, kEquip, kDrop, kCastSpell, kUseItem, kLeaveSheet };
 		if (result < 0 || result >= (int)ARRAYSIZE(WERDNA_MENU))
@@ -815,7 +815,7 @@ bool SheetView::chooseSpellName(uint16 ascii) {
 	}
 
 	// Wizardry V (CAMP 12): the name, or the only one it begins
-	if (g_engine->getGameType() == kWizardry5) {
+	if (_G(rules).isBlockMaze()) {
 		_blockSpells.load(_G(scenario));
 		chooseSpell(_blockSpells.find(_G(messages), _input));
 		return false;
@@ -867,7 +867,7 @@ bool SheetView::chooseKandiName(uint16 ascii) {
 		_state = kMenu;
 		return true;
 	}
-	if (g_engine->getGameType() == kWizardry5)
+	if (_G(rules).isBlockMaze())
 		_report = BlockCampSpells::locateBody(_G(messages), party, _G(scenario), _G(blockMazeState), _input);
 	else
 		_report = Maze::locateBody(_G(messages), party, _input);
@@ -894,14 +894,14 @@ bool SheetView::chooseMalor(int result) {
 	if (result != kTeleportNow)
 		return false;
 
-	if (g_engine->getGameType() == kWizardry4) {
+	if (_G(rules).isWerdna()) {
 		werdnaMalor();
 		return false;
 	}
 
 	EngineDice dice;
 	_report.clear();
-	if (g_engine->getGameType() == kWizardry5)
+	if (_G(rules).isBlockMaze())
 		_malorResult = BlockCampSpells::malor(_G(messages), party, _G(scenario), _G(blockMazeState),
 			_malor[0], _malor[1], _malor[2], dice, _report);
 	else
@@ -924,7 +924,7 @@ bool SheetView::chooseIdentifyWhich(uint16 ascii) {
 
 	EngineDice dice;
 	bool cursed = false;
-	const Equip::IdentifyResult identified = (g_engine->getGameType() == kWizardry5) ?
+	const Equip::IdentifyResult identified = (_G(rules).isBlockMaze()) ?
 		Equip::identifyWizardry5(c, ascii - '1', _G(items), dice, cursed) :
 		Equip::identify(c, ascii - '1', _G(items), dice, cursed);
 	switch (identified) {
@@ -957,7 +957,7 @@ bool SheetView::chooseUseWhich(uint16 ascii) {
 	if (ascii < '1' || ascii > '0' + c.itemCount)
 		return false;
 
-	if (g_engine->getGameType() == kWizardry4) {
+	if (_G(rules).isWerdna()) {
 		useWerdnaItem(ascii - '1');
 		return false;
 	}
@@ -967,7 +967,7 @@ bool SheetView::chooseUseWhich(uint16 ascii) {
 	if (slot.id < 0 || slot.id >= (int)_G(items).size())
 		return false;
 	const Item &item = _G(items)[slot.id];
-	if (g_engine->getGameType() == kWizardry5) {
+	if (_G(rules).isBlockMaze()) {
 		useBlockItem(slot);
 		return false;
 	}
@@ -1014,7 +1014,7 @@ bool SheetView::chooseDropWhich(uint16 ascii) {
 			say(kMsgEquipped, kMenu);
 			return false;
 		default:
-			if (g_engine->getGameType() == kWizardry4)
+			if (_G(rules).isWerdna())
 				Werdna::itemDropped(id, _G(mazeState), _G(werdnaGame));
 			say(kMsgDropped, kMenu);
 			return false;
