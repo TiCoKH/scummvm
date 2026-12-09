@@ -23,13 +23,17 @@
 
 namespace Wizardry {
 
-int Menu::textWidth(const Common::String &options) {
+int Menu::textWidth(const TileScreen &screen, const Common::String &options) {
 	int widest = 0, width = 0;
 
 	for (uint i = 0; i < options.size(); ++i) {
 		if (options[i] == '/') {
 			widest = MAX(widest, width);
 			width = 0;
+		} else if (screen.isLeadByte(options[i]) && i + 1 < options.size()) {
+			// An option that starts with one also shows its key
+			width += (width == 0) ? 2 : 1;
+			++i;
 		} else {
 			++width;
 		}
@@ -51,6 +55,7 @@ void Menu::print(TextWindow &window, const Common::String &options) {
 
 	for (uint i = 0; i < options.size(); ++i) {
 		byte c = options[i];
+		const bool twoByte = window.screen().isLeadByte(c) && i + 1 < options.size();
 
 		if (c == '/') {
 			widest = MAX(widest, window.cursorX());
@@ -70,16 +75,21 @@ void Menu::print(TextWindow &window, const Common::String &options) {
 		if (startOfOption) {
 			window.MVCURSOR(column, window.cursorY());
 
-			if (c > 0x60) {
+			byte key = c;
+			if (twoByte) {
+				// The PlayStation's options have no key letter: they get one
+				key = 'A' + _items.size();
+			} else if (c > 0x60) {
 				if (_defaultResult < 0) {
 					_defaultResult = result;
 					markCountdown = 1;
 				}
 				c -= 0x20;
+				key = c;
 			}
 
 			Item item;
-			item.key = c;
+			item.key = key;
 			item.col = window.innerLeft() + window.cursorX();
 			item.row = window.innerTop() + window.cursorY();
 			item.width = 0;
@@ -89,6 +99,13 @@ void Menu::print(TextWindow &window, const Common::String &options) {
 
 			result += item.party ? kPartySlots : 1;
 			startOfOption = false;
+			if (twoByte)
+				window.PRINTCHR(key);
+		}
+
+		if (twoByte) {
+			window.printWide((c << 8) | (byte)options[++i]);
+			continue;
 		}
 
 		window.PRINTCHR(markCountdown == 0 ? (uint16)kReturnGlyph : c);

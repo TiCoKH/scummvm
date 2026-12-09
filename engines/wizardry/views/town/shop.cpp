@@ -346,7 +346,10 @@ void ShopView::buy() {
 }
 
 void ShopView::doService() {
-	_shop.perform(_service, _G(party).member(_member), _chosen);
+	Character &c = _G(party).member(_member);
+	if (_service == Shop::kIdentify && !c.items[_chosen].identified)
+		_G(party).museum().addItem(c.items[_chosen].id);
+	_shop.perform(_service, c, _chosen);
 	// This message has its asterisks already
 	say(kMsgAnythingElse, kPack, false);
 }

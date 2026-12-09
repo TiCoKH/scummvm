@@ -37,6 +37,16 @@ namespace Wizardry {
 #define PC98_HIGH(TITLE) \
 	{ "400.CHARSET", "400.MONSTERS", TITLE, 16, 16, kPixelsPlanarBRG, 640, 400 }
 
+// PlayStation: the font of the Llylgamyn Saga, 12x12 cells. Its title is
+// shown by a view of its own.
+#define PSX_SET \
+	{ "WIZ/FONT.MTM", nullptr, "WIZ/TITLE.MTM", 12, 12, kPixelsPsxFont, 480, 300 }
+
+// Windows New Age of Llylgamyn: the PlayStation data, a font for Wizardry IV
+// and its arranged version and one for Wizardry V
+#define NEW_AGE_SET(FONT) \
+	{ FONT, nullptr, "wiz/TITLE/TITLE.MTM", 12, 12, kPixelsPsxFont, 480, 300 }
+
 static const Profile PROFILES[] = {
 	// IBM-PC. Wizardry II and III have no picture file for the two-colour
 	// mode, and Wizardry IV has neither pictures nor a title for it.
@@ -83,12 +93,41 @@ static const Profile PROFILES[] = {
 	{ kWizardry5, Common::kPlatformPC98, "SYSTEM.PASCAL", "SYSTEM.INTERP", "DRAGON.DATA",
 	  "ASCII.KRN", nullptr, "KANJI.KRN", "HEART.TABS",
 	  NO_SET, PC98_HIGH("200.TITLE"),
-	  12, 14, kPicturesPackedIndexed }
+	  12, 14, kPicturesPackedIndexed },
+
+	// PlayStation Llylgamyn Saga: one folder for each scenario. Its
+	// pictures are not read.
+	{ kWizardry1, Common::kPlatformPSX, nullptr, nullptr, "WIZ/W1/WIZ.DAT",
+	  "WIZ/W1/MSG.DBS", nullptr, nullptr, nullptr,
+	  PSX_SET, NO_SET,
+	  6, 5, kPicturesPlain },
+	{ kWizardry2, Common::kPlatformPSX, nullptr, nullptr, "WIZ/W2/WIZ.DAT",
+	  "WIZ/W2/MSG.DBS", nullptr, nullptr, nullptr,
+	  PSX_SET, NO_SET,
+	  6, 5, kPicturesPlain },
+	{ kWizardry3, Common::kPlatformPSX, nullptr, nullptr, "WIZ/W3/WIZ.DAT",
+	  "WIZ/W3/MSG.DBS", nullptr, nullptr, nullptr,
+	  PSX_SET, NO_SET,
+	  6, 5, kPicturesPlain },
+
+	// Windows New Age of Llylgamyn. Its records are not read yet.
+	{ kWizardry4, Common::kPlatformWindows, nullptr, nullptr, "wiz/W4/WIZ.DAT",
+	  "wiz/W4/MSG.DBS", nullptr, nullptr, nullptr,
+	  NEW_AGE_SET("wiz/FONT.MTM"), NO_SET,
+	  6, 5, kPicturesPlain, kEditionOriginal },
+	{ kWizardry4, Common::kPlatformWindows, nullptr, nullptr, "wiz/W6/WIZ.DAT",
+	  "wiz/W6/MSG.DBS", nullptr, nullptr, nullptr,
+	  NEW_AGE_SET("wiz/FONT.MTM"), NO_SET,
+	  6, 5, kPicturesPlain, kEditionArranged },
+	{ kWizardry5, Common::kPlatformWindows, nullptr, nullptr, "wiz/W5/Wiz.dat",
+	  "wiz/W5/MSG.DBS", nullptr, nullptr, nullptr,
+	  NEW_AGE_SET("wiz/W5/FONT.MTM"), NO_SET,
+	  12, 14, kPicturesPlain, kEditionOriginal }
 };
 
-const Profile *findProfile(GameType game, Common::Platform platform) {
+const Profile *findProfile(GameType game, Common::Platform platform, Edition edition) {
 	for (const Profile &p : PROFILES) {
-		if (p.game == game && p.platform == platform)
+		if (p.game == game && p.platform == platform && p.edition == edition)
 			return &p;
 	}
 

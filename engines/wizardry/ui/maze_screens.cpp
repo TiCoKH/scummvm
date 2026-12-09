@@ -47,7 +47,7 @@ enum {
 void MazeScreens::drawCampMenu(Menu &menu) {
 	const Common::String &options = _messages.get(kMsgCampMenu);
 
-	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(options), 4, 6), true);
+	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(_screen, options), 4, 6), true);
 	window.clear();
 	menu.print(window, options);
 }
@@ -170,7 +170,7 @@ void MazeScreens::drawBlockMenu(const Common::String &title, const Common::Strin
 	for (uint i = 0; i < options.size(); ++i)
 		rows += options[i] == '/';
 
-	const int half = (Menu::textWidth(options) + 1) / 2;
+	const int half = (Menu::textWidth(_screen, options) + 1) / 2;
 	TextWindow box = openWindow(18 - half, 3, 4 + half * 2, rows + 4);
 	box.MVCURSOR(1, 2);
 	menu.print(box, options);

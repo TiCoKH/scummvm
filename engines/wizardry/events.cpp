@@ -48,7 +48,10 @@ void Events::runGame() {
 	if (saveSlot != -1)
 		g_engine->loadGameState(saveSlot);
 
-	addView("Title");
+	if (g_engine->getReader()->sagaTitle())
+		addView(&views._sagaTitle);
+	else
+		addView(&views._title);
 
 	Common::Event e;
 	while (!_views.empty() && !shouldQuit()) {

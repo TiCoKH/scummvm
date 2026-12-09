@@ -73,6 +73,9 @@ protected:
 	/** Two columns of ten, lettered from A; an empty name is skipped */
 	void drawLettered(const Common::Array<Common::String> &names);
 	void printPartyLine(TextWindow &window, uint index);
+	/** The party list in narrow letters, at the columns of printPartyLine */
+	void printPartyHeaderHalves(TextWindow &window);
+	void printPartyLineHalves(TextWindow &window, uint index);
 
 	/** A window's top row, a row higher on 24 lines */
 	int row24(int row) const { return _rules.linesOf24 ? row - 1 : row; }

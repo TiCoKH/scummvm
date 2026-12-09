@@ -368,9 +368,12 @@ Equip::PowerText Equip::invokePower(Party &party, uint member, uint slot, const 
 	const Item &item = items[c.items[slot].id];
 	const int power = item.specialPower;
 
-	// The item may be used up
-	if ((int)dice.roll(100) < item.changeChance)
+	// The item may be used up. One known turns into one known.
+	if ((int)dice.roll(100) < item.changeChance) {
 		c.items[slot].id = item.changeTo;
+		if (c.items[slot].identified && item.changeTo > 0)
+			party.museum().addItem(item.changeTo);
+	}
 
 	return applyPower(party, member, power, dice);
 }

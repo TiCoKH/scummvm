@@ -69,6 +69,9 @@ void Castle::choose(int result, uint16 ascii) {
 		break;
 
 	default:
+		// The PlayStation's museum, which it offers before a game
+		if (ascii == 'M' && g_engine->getReader()->hasMuseum())
+			views()._sagaMuseum.send(GameMessage("MUSEUM", 0));
 		break;
 	}
 }

@@ -83,7 +83,7 @@ Common::String bits(uint value) {
 /** Prints lines from the third row on, each cut to the window */
 void printLines(TextWindow &window, const Common::Array<Common::String> &lines, uint first = 0) {
 	for (uint i = first; i < lines.size() && (int)(i - first) + 2 < window.height() - 1; ++i)
-		window.PRINTSTR(0, 2 + i - first, Common::String(lines[i].c_str(), MIN<uint>(lines[i].size(), window.width())));
+		window.PRINTSTR(0, 2 + i - first, window.screen().fitText(lines[i], window.width()));
 }
 
 /** Name, race, class, status, figures, spell slots, gold and experience */

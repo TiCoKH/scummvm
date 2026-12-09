@@ -20,7 +20,6 @@
  */
 
 #include "wizardry/data/globals.h"
-#include "common/file.h"
 #include "common/ptr.h"
 #include "common/system.h"
 #include "graphics/paletteman.h"
@@ -59,7 +58,7 @@ void Globals::setup() {
 	if (g_engine->hasTown() && !hasScenario)
 		error("Could not read %s: it is missing, or not a scenario file of the kind expected", profile.scenario);
 
-	Common::ScopedPtr<ScenarioFormat> format(ScenarioFormat::create(g_engine->getGameType()));
+	Common::ScopedPtr<ScenarioFormat> format(reader.createScenarioFormat());
 	_scenario.clear();
 	if (hasScenario)
 		format->load(_scenarioFile, _scenario);
@@ -69,21 +68,19 @@ void Globals::setup() {
 		// another; the table of contents counts them
 		const uint count = _scenarioFile.type(kRecordCharacter).count;
 		Common::Array<byte> data;
-		Common::File players;
-		if (players.open(Common::Path(kPlayerFileWizardry5)) && players.size() > 0) {
-			data.resize(players.size());
-			if (players.read(data.data(), data.size()) != data.size())
-				data.clear();
-		}
+		if (!reader.openPlayersWizardry5(_scenarioFile, data))
+			data.clear();
 		if (!format->loadPlayers(data.data(), data.size(), count, _scenario) || !_party.loadRoster(_scenario))
 			error("Could not read the characters of %s", kPlayerFileWizardry5);
 		if (!_items.load(_scenario) || !_monsters.load(_scenario) || !_rewards.load(_scenario))
 			error("%s does not have the expected item and monster records", profile.scenario);
+		reader.completeRoster(_party, _items);
 		_blockLevels.reset(_scenario);
 	} else if (hasScenario && g_engine->hasTown()) {
 		if (!_party.loadRoster(_scenario) || !_items.load(_scenario) || !_monsters.load(_scenario) ||
 				!_rewards.load(_scenario))
 			error("%s does not have the expected character, item and monster records", profile.scenario);
+		reader.completeRoster(_party, _items);
 	} else if (hasScenario && (_rules.galleryRecords || wizardry5)) {
 		// Only for the gallery. A list whose records are of no layout
 		// known stays empty.
@@ -91,6 +88,10 @@ void Globals::setup() {
 		_monsters.load(_scenario);
 		_rewards.load(_scenario);
 	}
+
+	if (hasScenario && g_engine->hasTown())
+		_party.museum().reset(_monsters.size(), _items.size(), _scenarioFile.monsterHistory(),
+			_scenarioFile.itemHistory());
 }
 
 void Globals::loadMessages() {
@@ -101,7 +102,7 @@ void Globals::loadMessages() {
 	_kanaText = text.kana;
 	for (int i = 0; i < TextSetup::kTitleLines; ++i)
 		_titleLines[i] = text.titleLines[i];
-	_tiles.setTwoByteText(text.twoByte);
+	_tiles.setTextCoding(text.coding);
 }
 
 void Globals::applyPalette() {

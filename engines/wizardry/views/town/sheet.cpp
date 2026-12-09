@@ -941,6 +941,7 @@ bool SheetView::chooseIdentifyWhich(uint16 ascii) {
 		_state = kMenu;
 		break;
 	case Equip::kIdentified:
+		_G(party).museum().addItem(c.items[ascii - '1'].id);
 		_equipAfter = cursed;
 		say(kMsgIdentified, kMenu);
 		return false;

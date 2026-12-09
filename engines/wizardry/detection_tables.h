@@ -201,7 +201,97 @@ const WizardryGameDescription gameDescriptions[] = {
 		kWizardry5
 	},
 
-	{ AD_TABLE_END_MARKER, 0 }
+	// Sony PlayStation: Llylgamyn Saga, the three scenarios on one disc
+	{
+		{
+			"wizardry1",
+			"Llylgamyn Saga",
+			AD_ENTRY2s("WIZ/W1/WIZ.DAT", "4bd2d25542b1285cb7f32bc3c54d0799", 29564,
+			           "WIZ/FONT.MTM", "0db99f5eec9536e4b9ab70b2f8ec5686", 96992),
+			Common::JA_JPN,
+			Common::kPlatformPSX,
+			ADGF_UNSTABLE,
+			GUIO1(GAMEOPTION_AUTOMAP)
+		},
+		kWizardry1
+	},
+
+	{
+		{
+			"wizardry2",
+			"Llylgamyn Saga",
+			AD_ENTRY2s("WIZ/W2/WIZ.DAT", "d6bf954ea0b35dac9fd6a5b9f7900674", 24720,
+			           "WIZ/FONT.MTM", "0db99f5eec9536e4b9ab70b2f8ec5686", 96992),
+			Common::JA_JPN,
+			Common::kPlatformPSX,
+			ADGF_UNSTABLE,
+			GUIO1(GAMEOPTION_AUTOMAP)
+		},
+		kWizardry2
+	},
+
+	{
+		{
+			"wizardry3",
+			"Llylgamyn Saga",
+			AD_ENTRY2s("WIZ/W3/WIZ.DAT", "92ce28654907b7aea80080ec5eb2cbf3", 23860,
+			           "WIZ/FONT.MTM", "0db99f5eec9536e4b9ab70b2f8ec5686", 96992),
+			Common::JA_JPN,
+			Common::kPlatformPSX,
+			ADGF_UNSTABLE,
+			GUIO1(GAMEOPTION_AUTOMAP)
+		},
+		kWizardry3
+	},
+
+	// Windows New Age of Llylgamyn: the PlayStation data of Wizardry IV, V
+	// and IV arranged, in the folder "wiz" of the installed game
+	{
+		{
+			"wizardry4",
+			"New Age of Llylgamyn",
+			AD_ENTRY2s("wiz/W4/WIZ.DAT", "a1b7a3b1af813791dbe86672e3f421af", 117452,
+			           "wiz/FONT.MTM", "3bf33bfb1b427b04a5d6637907e159f3", 89376),
+			Common::JA_JPN,
+			Common::kPlatformWindows,
+			ADGF_UNSTABLE,
+			GUIO2(GAMEOPTION_AUTOMAP, GAMEOPTION_KEY_EXPERIENCE)
+		},
+		kWizardry4,
+		kEditionOriginal
+	},
+
+	{
+		{
+			"wizardry4",
+			"New Age of Llylgamyn, arranged",
+			AD_ENTRY2s("wiz/W6/WIZ.DAT", "ce7365d38f83ef28a3aa34aa175fa207", 126684,
+			           "wiz/FONT.MTM", "3bf33bfb1b427b04a5d6637907e159f3", 89376),
+			Common::JA_JPN,
+			Common::kPlatformWindows,
+			ADGF_UNSTABLE,
+			GUIO2(GAMEOPTION_AUTOMAP, GAMEOPTION_KEY_EXPERIENCE)
+		},
+		kWizardry4,
+		kEditionArranged
+	},
+
+	{
+		{
+			"wizardry5",
+			"New Age of Llylgamyn",
+			AD_ENTRY2s("wiz/W5/Wiz.dat", "8a8baab02ffd5f394613d345a2446c0f", 71204,
+			           "wiz/W5/FONT.MTM", "0f5c64f85ae23d9f623f689f3c0b6515", 95848),
+			Common::JA_JPN,
+			Common::kPlatformWindows,
+			ADGF_UNSTABLE,
+			GUIO0()
+		},
+		kWizardry5,
+		kEditionOriginal
+	},
+
+	{ AD_TABLE_END_MARKER, 0, 0 }
 };
 
 } // End of namespace Wizardry

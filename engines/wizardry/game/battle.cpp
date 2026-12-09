@@ -357,6 +357,9 @@ void Battle::updateEnemies() {
 			if (g.members[i].status < kStatusDead && g.members[i].hp > 0)
 				g.members[kept++] = g.members[i];
 		}
+		// The museum counts a recognised group when its last one falls
+		if (g.aliveCount > 0 && kept == 0 && g.identified)
+			_party.museum().addMonsters(g.monsterId, g.startCount);
 		g.aliveCount = kept;
 
 		for (int i = 0; i < kept; ++i) {

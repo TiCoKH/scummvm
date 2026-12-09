@@ -47,6 +47,8 @@ private:
 public:
 	TextWindow(TileScreen &screen, const Common::Rect &bounds, bool framed);
 
+	const TileScreen &screen() const { return _screen; }
+
 	int width() const { return _inner.width(); }
 	int height() const { return _inner.height(); }
 
@@ -73,6 +75,11 @@ public:
 	 * Prints a string; each byte is a glyph number
 	 */
 	void PRINTSTR(const Common::String &str);
+	/**
+	 * Prints a string as the PlayStation does: a byte below 0x80 in half a
+	 * tile, a two-byte character over two halves
+	 */
+	void printHalves(const Common::String &str);
 	void PRINTSTR(int x, int y, const Common::String &str) {
 		MVCURSOR(x, y);
 		PRINTSTR(str);

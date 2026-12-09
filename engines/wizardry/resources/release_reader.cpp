@@ -20,11 +20,13 @@
  */
 #include "common/textconsole.h"
 #include "wizardry/resources/release_reader.h"
+#include "wizardry/data/format/scenario_format.h"
 #include "wizardry/resources/charset.h"
 #include "wizardry/resources/files.h"
 #include "wizardry/data/format/message_format.h"
 #include "wizardry/resources/scenario_file.h"
 #include "wizardry/resources/tile_image.h"
+#include "wizardry/game/party.h"
 
 namespace Wizardry {
 
@@ -59,10 +61,23 @@ bool ReleaseReader::openScenario(ScenarioFile &scenario) const {
 	return scenario.open(_profile.scenario, packed, wizardry5);
 }
 
+ScenarioFormat *ReleaseReader::createScenarioFormat() const {
+	return ScenarioFormat::create((GameType)_profile.game);
+}
+
+bool ReleaseReader::openPlayersWizardry5(const ScenarioFile &scenario, Common::Array<byte> &data) const {
+	// The file may hold more than the table of contents counts
+	return readFile(kPlayerFileWizardry5, data);
+}
+
 ReleaseReader *createReleaseReader(const Profile &profile) {
 	switch (profile.platform) {
 	case Common::kPlatformPC98:
 		return new Pc98Reader(profile);
+	case Common::kPlatformPSX:
+		return new SagaReader(profile);
+	case Common::kPlatformWindows:
+		return new NewAgeReader(profile);
 	default:
 		return new IbmReader(profile);
 	}

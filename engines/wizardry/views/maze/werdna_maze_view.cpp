@@ -2415,11 +2415,15 @@ Common::Array<byte> WerdnaMazeView::levelState() {
 		return Common::Array<byte>();
 
 	// The record's padding as the scenario has it, then the level as the
-	// specials wrote it back
+	// specials wrote it back. New Age's records are of another layout and
+	// leave the padding empty.
 	const ScenarioFile &file = _G(scenarioFile);
+	const ScenarioFile::Type &type = file.type(kRecordMaze);
+	const byte *record = (type.recordSize <= WerdnaSaveGame::kLevelStateSize) ?
+		file.record(kRecordMaze, level - 1) : nullptr;
 	return WerdnaSaveGame::makeLevelState(
 		level <= (int)_G(mazeLevels).size() ? &_G(mazeLevels)[level - 1] : nullptr,
-		file.record(kRecordMaze, level - 1), file.type(kRecordMaze).recordSize);
+		record, type.recordSize);
 }
 
 } // End of namespace InMaze

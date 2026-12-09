@@ -42,6 +42,12 @@ public:
 	 * @returns false if the font has no such character
 	 */
 	virtual bool drawChar(uint16 code, byte *dst, uint pitch, uint width, uint height) const = 0;
+
+	/**
+	 * Draws a one-byte character, as the PlayStation's half-width ones
+	 * @returns false if the font has none
+	 */
+	virtual bool drawNarrow(byte c, byte *dst, uint pitch, uint width, uint height) const { return false; }
 };
 
 #ifdef USE_SJIS

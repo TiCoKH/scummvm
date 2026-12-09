@@ -103,6 +103,25 @@ uint TileRenderer::paletteSize() const {
 	}
 }
 
+void TileRenderer::drawHalf(uint16 code, bool right, byte *dst) const {
+	const uint half = _tileW / 2;
+	if (!code || !_wideFont)
+		return;
+
+	if (code < 0x80) {
+		_wideFont->drawNarrow(code, dst + (right ? half : 0), _tileW, half, _tileH);
+		return;
+	}
+
+	// The half of a two-byte character that falls here
+	byte glyph[32 * 32];
+	if (!_wideFont->drawChar(code, glyph, _tileW, _tileW, _tileH))
+		return;
+	const uint from = right ? 0 : half, to = right ? half : 0;
+	for (uint y = 0; y < _tileH; ++y)
+		memcpy(dst + y * _tileW + to, glyph + y * _tileW + from, half);
+}
+
 void TileRenderer::drawTile(const TileScreen &screen, int col, int row, byte *dst, uint pitch) const {
 	const TileScreen::Tile &tile = screen.tile(col, row);
 	const byte *src = nullptr;
@@ -121,6 +140,15 @@ void TileRenderer::drawTile(const TileScreen &screen, int col, int row, byte *ds
 			src = wide;
 		else
 			src = _charset.glyph('?');
+		break;
+
+	case TileScreen::kHalves:
+		if (_tileW * _tileH <= sizeof(wide)) {
+			memset(wide, 0, sizeof(wide));
+			drawHalf(tile.value, false, wide);
+			drawHalf(tile.value2, true, wide);
+			src = wide;
+		}
 		break;
 
 	case TileScreen::kSolid:

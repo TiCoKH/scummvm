@@ -62,7 +62,7 @@ void Pc98Reader::openText(MessageData &messages, TextSetup &setup) {
 	setup.wideFont = kanji ? _kanjiFont : nullptr;
 	setup.kana = kanji || kana;
 	// The driver of every game reads two-byte characters
-	setup.twoByte = true;
+	setup.coding = TileScreen::kShiftJis;
 
 	// The title is shown before the original asks for a language, so its
 	// lines always come from the ASCII text

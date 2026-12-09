@@ -12,7 +12,9 @@ MODULE_OBJS = \
 	data/message_data.o \
 	data/format/dragon_format.o \
 	data/format/message_format.o \
+	data/format/new_age_format.o \
 	data/format/pascal_format.o \
+	data/format/saga_format.o \
 	data/format/scenario_format.o \
 	game/battle.o \
 	game/block_battle.o \
@@ -30,6 +32,7 @@ MODULE_OBJS = \
 	game/items.o \
 	game/maze.o \
 	game/monsters.o \
+	game/museum.o \
 	game/party.o \
 	game/rules.o \
 	game/shop.o \
@@ -46,19 +49,26 @@ MODULE_OBJS = \
 	resources/charset.o \
 	resources/dump.o \
 	resources/files.o \
+	resources/mtm_file.o \
 	resources/picture_file.o \
+	resources/psx_picture.o \
 	resources/release_reader.o \
 	resources/release_reader_ibm.o \
+	resources/release_reader_new_age.o \
 	resources/release_reader_pc98.o \
+	resources/release_reader_saga.o \
 	resources/scenario_file.o \
 	resources/title_image.o \
 	gfx/tile_renderer.o \
 	gfx/wide_font.o \
+	gfx/psx_font.o \
 	gfx/tile_screen.o \
 	gfx/text_window.o \
 	views/view.o \
 	views/tile_view.o \
 	views/gallery.o \
+	views/saga_museum.o \
+	views/saga_title.o \
 	views/title.o \
 	views/werdna_start.o \
 	views/maze/battle_view.o \

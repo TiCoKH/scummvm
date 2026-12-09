@@ -59,6 +59,32 @@ enum RecordType {
  */
 class ScenarioFile {
 public:
+	/** The records of the Llylgamyn Saga */
+	enum {
+		kSagaLevelSize = 928,
+		kSagaMonsterSize = 78,
+		kSagaRewardSize = 148,
+		kSagaItemSize = 30,
+		kSagaCharacterSize = 176,
+		kSagaExperienceSize = 624
+	};
+
+	/** The records of New Age of Llylgamyn */
+	enum {
+		kNewAgeLevelSize = 1620,
+		kNewAgeMonsterSize = 78,
+		kNewAgeItemSize = 40,
+		kNewAgeCharacterSize = 144,
+		kNewAgeExperienceSize = 624,
+		kNewAgeLevel5Size = 1624,
+		kNewAgeSquares5Size = 768,
+		kNewAgeReward5Size = 128,
+		kNewAgeItem5Size = 44,
+		kNewAgePerson5Size = 382,
+		kNewAgeCharacter5Size = 212,
+		kNewAgeSpell5Size = 4
+	};
+
 	struct Type {
 		uint16 perPair;      ///< records in two blocks
 		uint16 count;        ///< number of records
@@ -73,8 +99,16 @@ private:
 	Type _types[kRecordTypeCount];
 	Common::Array<byte> _unpacked[kRecordTypeCount];
 	bool _contiguous = false;   ///< records may cross from one pair into the next
+	struct Section {
+		uint start;
+		uint size;
+	};
+	Common::Array<Section> _sections;   ///< Saga and New Age
+	Common::Array<uint16> _monsterHistory, _itemHistory;
+	Common::Array<byte> _monsterPictures, _itemPictures;
 
 	bool unpack(const char *huffmanTable);
+	void setUnpackedType(RecordType type, uint count, uint recordSize);
 
 public:
 	/**
@@ -85,11 +119,39 @@ public:
 	bool open(const char *name, const char *huffmanTable = nullptr, bool wizardry5 = false);
 
 	/**
+	 * A Llylgamyn Saga scenario (WIZ.DAT of the PlayStation release): its
+	 * records are kept as they are
+	 */
+	bool openSaga(const char *name);
+
+	/**
+	 * New Age of Llylgamyn (WIZ.DAT of W4, W5 and W6): its records are
+	 * kept as they are
+	 *
+	 * @param wizardry5  The sections of Wizardry V
+	 */
+	bool openNewAge(const char *name, bool wizardry5);
+
+	/**
 	 * The game title on the IBM-PC, a build mark on the Japanese machines
 	 */
 	const Common::String &title() const { return _title; }
 
 	const Type &type(RecordType t) const { return _types[t]; }
+
+	/**
+	 * Llylgamyn Saga: the museum's counts of each monster defeated and
+	 * each item identified that a new game starts with; empty elsewhere
+	 */
+	const Common::Array<uint16> &monsterHistory() const { return _monsterHistory; }
+	const Common::Array<uint16> &itemHistory() const { return _itemHistory; }
+
+	/**
+	 * Llylgamyn Saga: the number of the colour picture of a monster or an
+	 * item, or -1 if it has none
+	 */
+	int monsterPicture(uint id) const { return id < _monsterPictures.size() ? _monsterPictures[id] : -1; }
+	int itemPicture(uint id) const { return id < _itemPictures.size() ? _itemPictures[id] : -1; }
 
 	/**
 	 * Returns a record, or nullptr if there is none with this number
@@ -98,6 +160,13 @@ public:
 
 	/** Bytes of the file as it is, or nullptr past its end */
 	const byte *bytes(uint offset, uint size) const;
+
+	/**
+	 * Saga and New Age: the payload of a section after its count, or
+	 * nullptr if there is no such section
+	 * @param size  Bytes after the count
+	 */
+	const byte *section(uint index, uint &count, uint &size) const;
 };
 
 } // End of namespace Wizardry

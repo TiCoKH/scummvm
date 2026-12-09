@@ -31,7 +31,8 @@ enum PixelLayout {
 	kPixelsNone,
 	kPixelsCGA2bpp,    ///< 2 bits per pixel, 8 pixels per tile row
 	kPixelsMono,       ///< 1 bit per pixel, 16 pixels per tile row
-	kPixelsPlanarBRG   ///< glyphs 1 bit; picture tiles are three planes: blue, red, green
+	kPixelsPlanarBRG,  ///< glyphs 1 bit; picture tiles are three planes: blue, red, green
+	kPixelsPsxFont     ///< PlayStation: glyphs built from the 12x12 text font
 };
 
 enum PicturePacking {
@@ -64,7 +65,7 @@ struct Profile {
 	const char *codeFile;      ///< p-code file; not executed, kept for reference
 	const char *interpreter;   ///< native interpreter; holds the picture table of PC-98 Wizardry V
 	const char *scenario;      ///< SCENARIO.DATA, or DRAGON.DATA in Wizardry V
-	const char *asciiText;     ///< message files, nullptr when absent
+	const char *asciiText;     ///< message files, nullptr when absent; MSG.DBS on the PlayStation
 	const char *kanaText;
 	const char *kanjiText;
 	const char *huffman;       ///< decoding table for Wizardry IV and V text, else nullptr
@@ -72,12 +73,13 @@ struct Profile {
 	GfxSet high;               ///< the "400" set
 	uint8 pictureCols, pictureRows;   ///< picture size in tiles
 	uint8 picturePacking;      ///< PicturePacking
+	uint8 edition;             ///< Edition
 };
 
 /**
  * Returns the profile of a release, or nullptr if there is none.
  */
-extern const Profile *findProfile(GameType game, Common::Platform platform);
+extern const Profile *findProfile(GameType game, Common::Platform platform, Edition edition);
 
 } // End of namespace Wizardry
 

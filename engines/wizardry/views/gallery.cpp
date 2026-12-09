@@ -20,7 +20,6 @@
  */
 
 #include "wizardry/views/gallery.h"
-#include "common/file.h"
 #include "wizardry/game/character.h"
 #include "wizardry/game/party.h"
 #include "wizardry/game/spells.h"
@@ -120,12 +119,8 @@ uint Gallery::levelCount() {
 const Common::Array<byte> &Gallery::players() {
 	if (!_playersRead && _G(rules).isBlockMaze()) {
 		_playersRead = true;
-		Common::File f;
-		if (f.open(Common::Path(kPlayerFileWizardry5)) && f.size() > 0) {
-			_players.resize(f.size());
-			if (f.read(_players.data(), f.size()) != (uint32)f.size())
-				_players.clear();
-		}
+		if (!g_engine->getReader()->openPlayersWizardry5(_G(scenarioFile), _players))
+			_players.clear();
 	}
 	return _players;
 }

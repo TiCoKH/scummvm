@@ -69,10 +69,18 @@ void Screens::drawBackground(bool withParty) {
 void Screens::drawParty() {
 	// RUNNER 1
 	TextWindow window = openWindow(0, row24(16), 40, 9);
-	window.PRINTSTR(0, 0, _messages.get(kMsgPartyHeader));
+	const bool halves = _screen.textCoding() == TileScreen::kPsxCoding;
+	if (halves)
+		printPartyHeaderHalves(window);
+	else
+		window.PRINTSTR(0, 0, _messages.get(kMsgPartyHeader));
 
-	for (uint i = 0; i < _party.size(); ++i)
-		printPartyLine(window, i);
+	for (uint i = 0; i < _party.size(); ++i) {
+		if (halves)
+			printPartyLineHalves(window, i);
+		else
+			printPartyLine(window, i);
+	}
 
 	// Wizardry IV: Werdna's monsters under him (RUNNER 55)
 	const Common::Array<SummonedGroup> &groups = _party.summoned();
@@ -120,6 +128,101 @@ void Screens::printPartyLine(TextWindow &window, uint index) {
 		window.PRINTSTR(_messages.get(kMsgPoison));
 	else
 		window.printInt(c.hpMax, 4);
+}
+
+namespace {
+
+/*
+ * The party list in half-tile columns, at the tile columns of
+ * printPartyLine: the end of a right-aligned field is given
+ */
+enum {
+	kHalfColumnName = 4,
+	kHalfColumnClass = 36,
+	kHalfEndArmorClass = 52,
+	kHalfEndHits = 62,
+	kHalfColumnStatus = 64,
+	kHalfEndStatus = 72
+};
+
+void padTo(Common::String &line, int column) {
+	while ((int)line.size() < column)
+		line += ' ';
+}
+
+void appendRight(Common::String &line, int end, const Common::String &str) {
+	padTo(line, end - (int)str.size());
+	line += str;
+}
+
+} // End of anonymous namespace
+
+void Screens::printPartyHeaderHalves(TextWindow &window) {
+	const Common::String &header = _messages.get(kMsgPartyHeader);
+
+	// The words of the header, over their columns
+	Common::Array<Common::String> words;
+	for (uint i = 0; i < header.size(); ++i) {
+		if (header[i] == ' ')
+			continue;
+		uint end = i;
+		while (end < header.size() && header[end] != ' ')
+			++end;
+		words.push_back(header.substr(i, end - i));
+		i = end;
+	}
+	if (words.size() != 5) {
+		window.PRINTSTR(0, 0, header);
+		return;
+	}
+
+	// The name's word starts with a full-width space
+	Common::String line;
+	padTo(line, kHalfColumnName - 2);
+	line += words[0];
+	padTo(line, kHalfColumnClass);
+	line += words[1];
+	appendRight(line, kHalfEndArmorClass, words[2]);
+	appendRight(line, kHalfEndHits, words[3]);
+	padTo(line, kHalfColumnStatus);
+	line += words[4];
+	window.PRINTSTR(0, 0, line);
+}
+
+void Screens::printPartyLineHalves(TextWindow &window, uint index) {
+	// As the PlayStation abbreviates them
+	static const char *const classes[] = {
+		"FIG", "MAG", "PRI", "THI", "BIS", "SAM", "LOR", "NIN"
+	};
+	const Character &c = _party.member(index);
+
+	Common::String line = Common::String::format("%u", index + 1);
+	padTo(line, kHalfColumnName);
+	line += c.name;
+
+	padTo(line, kHalfColumnClass);
+	if (c.alignment >= kAlignGood && c.alignment <= kAlignEvil)
+		line += "GNE"[c.alignment - kAlignGood];
+	line += '-';
+	if (c.classType >= 0 && c.classType < (int)ARRAYSIZE(classes))
+		line += classes[c.classType];
+
+	if (c.armorClass < -9)
+		appendRight(line, kHalfEndArmorClass, _messages.get(kMsgArmorClassLow));
+	else
+		appendRight(line, kHalfEndArmorClass, Common::String::format("%d", c.armorClass));
+
+	appendRight(line, kHalfEndHits, Common::String::format("%d", MAX<int>(c.hp, 0)));
+
+	padTo(line, kHalfColumnStatus);
+	if (c.status != kStatusOk)
+		line += _messages.get(kMsgStatusNames + c.status);
+	else if (c.poison)
+		line += _messages.get(kMsgPoison);
+	else
+		appendRight(line, kHalfEndStatus, Common::String::format("%d", c.hpMax));
+
+	window.PRINTSTR(0, index + 1, line);
 }
 
 void Screens::drawNotice(const Common::String &text) {

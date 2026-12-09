@@ -67,6 +67,25 @@ public:
 	explicit HuffmanMessageFormat(const Common::Array<byte> &table) : _table(table) {}
 };
 
+/**
+ * MSG.DBS of the PlayStation Llylgamyn Saga and of New Age, in the codes
+ * of its font (see PsxFont)
+ */
+class DbsMessageFormat : public MessageFormat {
+private:
+	bool _english;
+
+protected:
+	void load(const Common::Array<byte> &data, MessageData &messages) const override;
+
+public:
+	/**
+	 * @param english  The English text where there is one, else the
+	 *                 Japanese; otherwise the Japanese where there is one
+	 */
+	explicit DbsMessageFormat(bool english) : _english(english) {}
+};
+
 } // End of namespace Wizardry
 
 #endif

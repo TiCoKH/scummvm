@@ -53,6 +53,8 @@ private:
 	const byte *_cgaPalette = nullptr;
 	const WideFont *_wideFont = nullptr;
 
+	/** One half of a kHalves tile into a tile of pixels */
+	void drawHalf(uint16 code, bool right, byte *dst) const;
 	void drawTile(const TileScreen &screen, int col, int row, byte *dst, uint pitch) const;
 
 public:

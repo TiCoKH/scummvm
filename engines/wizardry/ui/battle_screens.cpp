@@ -283,7 +283,7 @@ void BattleScreens::drawBattleOptions(const Character &c, const Common::String &
 		rows += options[i] == '/';
 
 	const Common::String title = c.name + _messages.get(kMsgOptionsOf);
-	const int width = MAX<int>(_screen.textWidth(title), Menu::textWidth(options));
+	const int width = MAX<int>(_screen.textWidth(title), Menu::textWidth(_screen, options));
 
 	TextWindow window(_screen, TextWindow::centeredBounds(width, 8, rows + 4), true);
 	window.clear();

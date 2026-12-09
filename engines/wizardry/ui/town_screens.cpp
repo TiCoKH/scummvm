@@ -83,7 +83,7 @@ enum {
 void TownScreens::drawCastleMenu(Menu &menu) {
 	const Common::String options = _messages.get(kMsgCastleMenu1) + _messages.get(kMsgCastleMenu2);
 
-	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(options), 4, 7), true);
+	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(_screen, options), 4, 7), true);
 	window.clear();
 	menu.print(window, options);
 }
@@ -91,7 +91,7 @@ void TownScreens::drawCastleMenu(Menu &menu) {
 void TownScreens::drawTavernMenu(Menu &menu) {
 	const Common::String &title = _messages.get(kMsgTavern);
 	const Common::String &options = _messages.get(kMsgTavernMenu);
-	const int width = MAX<int>(_screen.textWidth(title) + 1, Menu::textWidth(options));
+	const int width = MAX<int>(_screen.textWidth(title) + 1, Menu::textWidth(_screen, options));
 
 	TextWindow window(_screen, TextWindow::centeredBounds(width, 4, 9), true);
 	window.clear();
@@ -191,7 +191,7 @@ void TownScreens::drawInnResult(const Common::Array<Common::String> &lines) {
 void TownScreens::drawEdgeMenu(Menu &menu) {
 	const Common::String &options = _messages.get(kMsgEdgeMenu);
 
-	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(options), 4, 7), true);
+	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(_screen, options), 4, 7), true);
 	window.clear();
 	menu.print(window, options);
 }
@@ -208,7 +208,7 @@ void TownScreens::drawTrainingMenu(Menu &menu, const Common::String &options) {
 	heading.clear();
 	heading.PRINTSTR(title);
 
-	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(options), 8, 6), true);
+	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(_screen, options), 8, 6), true);
 	window.clear();
 	menu.print(window, options);
 }
@@ -337,7 +337,7 @@ void TownScreens::drawTrainingPoints(const int16 *attributes, int bonus, int cur
 			continue;
 
 		const Common::String &name = _messages.get(row == 7 ? (uint)kMsgBonus : kMsgAttributeNames + row);
-		stats.PRINTSTR(MAX<int>(8 - (int)name.size(), 0), row, name);
+		stats.PRINTSTR(MAX<int>(8 - _screen.textWidth(name), 0), row, name);
 		stats.MVCURSOR(9, row);
 		stats.printInt(row == 7 ? bonus : attributes[row], 2);
 	}
@@ -358,7 +358,7 @@ void TownScreens::drawTrainingPoints(const int16 *attributes, int bonus, int cur
 void TownScreens::drawEditMenu(Menu &menu) {
 	const Common::String &options = _messages.get(kMsgEditMenu);
 
-	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(options), 8, 7), true);
+	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(_screen, options), 8, 7), true);
 	window.clear();
 	menu.print(window, options);
 }
@@ -456,7 +456,7 @@ void TownScreens::drawMoveCharacters(const Common::Array<Common::String> &prompt
 		list.MVCURSOR((i / perColumn) * 19, i % perColumn);
 		list.PRINTCHR('A' + i);
 		list.PRINTSTR(i < marked.size() && marked[i] ? ")*" : ") ");
-		list.PRINTSTR(Common::String(listed[i].c_str(), MIN<uint>(listed[i].size(), width)));
+		list.PRINTSTR(_screen.fitText(listed[i], width));
 	}
 }
 
@@ -490,7 +490,7 @@ void TownScreens::drawUtilities(Menu &menu) {
 
 	const uint menuMessage = _rules.isBlockMaze() ? kMsgMenu5 : kMsgMenu;
 	const Common::String options = _messages.get(menuMessage) + _messages.get(menuMessage + 1);
-	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(options), 8, 6), true);
+	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(_screen, options), 8, 6), true);
 	window.clear();
 	menu.print(window, options);
 }
@@ -651,7 +651,7 @@ void TownScreens::drawShopLineWizardry5(TextWindow &window, const Character &c, 
 	// SHOPS 19: the price ends at column 27, then whether it is of use,
 	// and the kind, and for a weapon its range
 	const Common::String price = Common::String::format("%lld", (long long)item.price);
-	window.MVCURSOR(kPriceEnd - price.size(), line);
+	window.MVCURSOR(kPriceEnd - _screen.textWidth(price), line);
 	window.PRINTSTR(price);
 	if (!item.usableBy(c)) {
 		window.PRINTSTR(_messages.get(kMsgUseless));

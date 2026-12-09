@@ -186,7 +186,7 @@ void TitleScreens::drawWerdnaWelcome(Menu &menu) {
 	}
 
 	const Common::String &options = _messages.get(kMsgMenu);
-	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(options), 0, 5), true);
+	TextWindow window(_screen, TextWindow::centeredBounds(Menu::textWidth(_screen, options), 0, 5), true);
 	window.clear();
 	menu.print(window, options);
 }

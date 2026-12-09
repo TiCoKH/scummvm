@@ -26,7 +26,7 @@ namespace Wizardry {
 TileScreen::TileScreen() {
 	for (int row = 0; row < kRows; ++row) {
 		for (int col = 0; col < kCols; ++col) {
-			Tile c = { kBlank, 0, 0 };
+			Tile c = { kBlank, 0, 0, 0 };
 			_tiles[row][col] = c;
 			_dirty[row][col] = true;
 		}
@@ -37,7 +37,22 @@ void TileScreen::setTile(int col, int row, TileType type, uint16 value, uint8 sl
 	if (!contains(col, row))
 		return;
 
-	const Tile c = { (uint8)type, slot, value };
+	const Tile c = { (uint8)type, slot, value, 0 };
+	if (!(_tiles[row][col] == c)) {
+		_tiles[row][col] = c;
+		_dirty[row][col] = true;
+	}
+}
+
+void TileScreen::setHalves(int col, int row, uint16 left, uint16 right) {
+	if (!contains(col, row))
+		return;
+	if (!left && !right) {
+		setBlank(col, row);
+		return;
+	}
+
+	const Tile c = { kHalves, 0, left, right };
 	if (!(_tiles[row][col] == c)) {
 		_tiles[row][col] = c;
 		_dirty[row][col] = true;
@@ -61,17 +76,38 @@ void TileScreen::clear() {
 		_images[i].used = false;
 }
 
-static bool isLeadByte(byte b) {
-	return b >= 0x81 && b <= 0x9f;
+bool TileScreen::isLeadByte(byte b) const {
+	switch (_coding) {
+	case kShiftJis:
+		return b >= 0x81 && b <= 0x9f;
+	case kPsxCoding:
+		return b >= 0x80;
+	default:
+		return false;
+	}
 }
 
 int TileScreen::textWidth(const Common::String &str) const {
+	if (_coding == kPsxCoding)
+		return (str.size() + 1) / 2;
+
 	int width = 0;
 	for (uint i = 0; i < str.size(); ++i, ++width) {
-		if (_twoByte && isLeadByte(str[i]) && i + 1 < str.size())
+		if (isLeadByte(str[i]) && i + 1 < str.size())
 			++i;
 	}
 	return width;
+}
+
+Common::String TileScreen::fitText(const Common::String &str, int tiles) const {
+	uint end = 0;
+	for (uint i = 0; i < str.size();) {
+		i += (isLeadByte(str[i]) && i + 1 < str.size()) ? 2 : 1;
+		if (textWidth(Common::String(str.c_str(), i)) > tiles)
+			break;
+		end = i;
+	}
+	return Common::String(str.c_str(), end);
 }
 
 uint16 TileScreen::twoByteGlyph(byte lead, byte trail) {

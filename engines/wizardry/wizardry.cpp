@@ -30,6 +30,7 @@
 #include "common/config-manager.h"
 #include "common/debug-channels.h"
 #include "common/events.h"
+#include "common/savefile.h"
 #include "common/system.h"
 #include "engines/util.h"
 #include "graphics/paletteman.h"
@@ -105,22 +106,34 @@ const GfxSet &WizardryEngine::getGfxSet() const {
 	return high ? _profile->high : _profile->low;
 }
 
+void WizardryEngine::initTileScreen() {
+	// The 640 wide sets are shown at 640x400; see TileRenderer. The others
+	// at their own size.
+	const GfxSet &gfx = getGfxSet();
+	const int height = gfx.screenW == 640 ? 400 : gfx.screenH;
+	initGraphics(gfx.screenW, height);
+
+	// The title of the PlayStation has a mode of its own
+	if (getScreen()) {
+		getScreen()->create(gfx.screenW, height, Graphics::PixelFormat::createFormatCLUT8());
+		_globals.applyPalette();
+		_globals._tiles.markAllDirty();
+	}
+}
+
 Common::String WizardryEngine::getGameId() const {
 	return _gameDescription->desc.gameId;
 }
 
 Common::Error WizardryEngine::run() {
-	_profile = findProfile(getGameType(), getPlatform());
+	_profile = findProfile(getGameType(), getPlatform(), (Edition)_gameDescription->edition);
 	if (!_profile)
 		error("No profile for %s on %s", getGameId().c_str(),
 			Common::getPlatformDescription(getPlatform()));
 	_reader = createReleaseReader(*_profile);
 	_globals._rules = makeRules(*_profile);
 
-	// 320x200 for the four-colour CGA set. Everything else is 640 wide and
-	// is shown at 640x400; see TileRenderer.
-	const GfxSet &gfx = getGfxSet();
-	initGraphics(gfx.screenW, gfx.screenW == 320 ? 200 : 400);
+	initTileScreen();
 
 	// Set the engine's debugger console
 	setDebugger(new Console());
@@ -184,7 +197,7 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	// into its scenario file: the characters, who is in the party, the
 	// stock of the trading post and the maze levels as they are after what
 	// happened on them. Then the squares of each level the party has stood
-	// on, and Wizardry V's changed levels, flags and people.
+	// on, Wizardry V's changed levels, flags and people, and the museum.
 	enum {
 		kSaveVersion = 1,
 		kMaxLevels = 64
@@ -210,6 +223,7 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 		_globals._explored.synchronize(s, count);
 		if (getGameType() == kWizardry5)
 			_globals._blockLevels.synchronize(s);
+		_globals._party.museum().synchronize(s);
 		return Common::kNoError;
 	}
 
@@ -235,10 +249,18 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	blockLevels.reset(_globals._scenario);
 	if (getGameType() == kWizardry5 && !blockLevels.synchronize(s))
 		return Common::kReadingFailed;
+	Museum museum = _globals._party.museum();
+	if (!museum.synchronize(s))
+		return Common::kReadingFailed;
 	if (s.err())
 		return Common::kReadingFailed;
+	if (_museumOnly) {
+		*_museumOnly = museum;
+		return Common::kNoError;
+	}
 
 	_globals._party = party;
+	_globals._party.museum() = museum;
 	_globals._items = items;
 	_globals._mazeLevels = levels;
 	_globals._explored = explored;
@@ -249,6 +271,38 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 		replaceView(&g_events->views()._townCastle, true);
 
 	return Common::kNoError;
+}
+
+bool WizardryEngine::readSavedMuseum(Museum &museum) {
+	// The newest save: dates and times sort as text
+	const Common::String target = ConfMan.getActiveDomainName();
+	const SaveStateList saves = getMetaEngine()->listSaves(target.c_str());
+	int newest = -1;
+	Common::String newestWhen;
+	for (const SaveStateDescriptor &save : saves) {
+		const SaveStateDescriptor info = getMetaEngine()->querySaveMetaInfos(target.c_str(), save.getSaveSlot());
+		const Common::String when = info.getSaveDate() + " " + info.getSaveTime();
+		if (newest < 0 || when >= newestWhen) {
+			newest = save.getSaveSlot();
+			newestWhen = when;
+		}
+	}
+	if (newest < 0)
+		return false;
+
+	Common::InSaveFile *file = getSaveFileManager()->openForLoading(getSaveStateName(newest));
+	if (!file)
+		return false;
+	Museum read = museum;
+	_museumOnly = &read;
+	Common::Serializer s(file, nullptr);
+	const bool ok = syncGame(s).getCode() == Common::kNoError;
+	_museumOnly = nullptr;
+	delete file;
+
+	if (ok)
+		museum = read;
+	return ok;
 }
 
 Common::Error WizardryEngine::syncWerdna(Common::Serializer &s) {

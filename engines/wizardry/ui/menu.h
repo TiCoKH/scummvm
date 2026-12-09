@@ -24,6 +24,7 @@
 
 #include "common/array.h"
 #include "wizardry/gfx/text_window.h"
+#include "wizardry/gfx/tile_screen.h"
 
 namespace Wizardry {
 
@@ -40,6 +41,8 @@ namespace Wizardry {
  * - An option that starts with '#' stands for the party members: it is
  *   chosen with the digits 1 to the size of the party and takes six places
  *   in the numbering of the results.
+ * - An option in two-byte text (the PlayStation's) has no key letter: the
+ *   letters from A are shown in front of the options in order.
  * - Options go one below the other from the cursor. When the window is
  *   full, they go on in a new column to the right.
  */
@@ -66,7 +69,7 @@ public:
 	/**
 	 * Width in tiles of the widest option
 	 */
-	static int textWidth(const Common::String &options);
+	static int textWidth(const TileScreen &screen, const Common::String &options);
 
 	/**
 	 * Prints the options at the cursor of the window and remembers where

@@ -34,6 +34,8 @@
 #include "wizardry/views/maze/rewards_view.h"
 #include "wizardry/views/maze/werdna_battle_view.h"
 #include "wizardry/views/maze/werdna_maze_view.h"
+#include "wizardry/views/saga_museum.h"
+#include "wizardry/views/saga_title.h"
 #include "wizardry/views/title.h"
 #include "wizardry/views/werdna_start.h"
 #include "wizardry/views/town/castle.h"
@@ -52,6 +54,8 @@ namespace Wizardry {
 
 struct Views {
 	Title _title;
+	SagaTitle _sagaTitle;
+	SagaMuseum _sagaMuseum;
 	WerdnaStart _werdnaStart;
 	Gallery _gallery;
 	Town::Castle _townCastle;
