@@ -66,9 +66,13 @@ ScenarioFormat *ScenarioFormat::create(GameType game) {
 	case kWizardry5:
 		return new DragonFormat(true);
 	default:
-		// Wizardry III keeps the items carried as their number plus 1000
-		return new PascalFormat(game == kWizardry2 || game == kWizardry3, game == kWizardry3 ? 1000 : 0);
+		return new PascalFormat(game == kWizardry2 || game == kWizardry3, itemBase(game));
 	}
+}
+
+int16 ScenarioFormat::itemBase(GameType game) {
+	// Wizardry III keeps the items carried as their number plus 1000
+	return game == kWizardry3 ? 1000 : 0;
 }
 
 Dice3 ScenarioFormat::readDice(const byte *src) {
