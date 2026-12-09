@@ -111,24 +111,24 @@ public:
 
 	void test_rules_of_releases() {
 		using namespace Wizardry;
-		const Rules dos1 = makeRules(*findProfile(kWizardry1, Common::kPlatformDOS));
+		const Rules dos1 = makeRules(*findProfile(kWizardry1, Common::kPlatformDOS, kEditionOriginal));
 		TS_ASSERT_EQUALS(dos1.goal, kGoalAmulet);
 		TS_ASSERT(dos1.town && dos1.createsCharacters && !dos1.japaneseScreens);
 
-		const Rules japanese1 = makeRules(*findProfile(kWizardry1, Common::kPlatformPC98));
+		const Rules japanese1 = makeRules(*findProfile(kWizardry1, Common::kPlatformPC98, kEditionOriginal));
 		TS_ASSERT_EQUALS(japanese1.goal, kGoalAmulet);
 		TS_ASSERT(japanese1.japaneseScreens && !japanese1.restAges);
 		TS_ASSERT(japanese1.poisonEveryStep && !dos1.poisonEveryStep);
 
-		const Rules dos2 = makeRules(*findProfile(kWizardry2, Common::kPlatformDOS));
+		const Rules dos2 = makeRules(*findProfile(kWizardry2, Common::kPlatformDOS, kEditionOriginal));
 		TS_ASSERT_EQUALS(dos2.goal, kGoalStaff);
 		TS_ASSERT(dos2.spellsSkipDead && !dos2.createsCharacters);
 
-		const Rules japanese3 = makeRules(*findProfile(kWizardry3, Common::kPlatformPC98));
+		const Rules japanese3 = makeRules(*findProfile(kWizardry3, Common::kPlatformPC98, kEditionOriginal));
 		TS_ASSERT_EQUALS(japanese3.goal, kGoalOrb);
 		TS_ASSERT(japanese3.legacies && japanese3.asleepStillStand);
 
-		const Rules dos5 = makeRules(*findProfile(kWizardry5, Common::kPlatformDOS));
+		const Rules dos5 = makeRules(*findProfile(kWizardry5, Common::kPlatformDOS, kEditionOriginal));
 		TS_ASSERT_EQUALS(dos5.goal, kGoalSorn);
 		TS_ASSERT(dos5.isBlockMaze() && dos5.town);
 	}

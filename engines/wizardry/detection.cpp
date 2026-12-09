@@ -40,6 +40,12 @@ const DebugChannelDef WizardryMetaEngineDetection::debugFlagList[] = {
 
 WizardryMetaEngineDetection::WizardryMetaEngineDetection() : AdvancedMetaEngineDetection<Wizardry::WizardryGameDescription>(
 	Wizardry::gameDescriptions, Wizardry::wizardryGames) {
+	// The PlayStation disc and New Age of Llylgamyn keep each scenario in
+	// a folder of its own
+	static const char *const DIRECTORY_GLOBS[] = { "WIZ", "W1", "W2", "W3", "W4", "W5", "W6", nullptr };
+	_directoryGlobs = DIRECTORY_GLOBS;
+	_flags = kADFlagMatchFullPaths;
+	_maxScanDepth = 3;
 }
 
 REGISTER_PLUGIN_STATIC(WIZARDRY_DETECTION, PLUGIN_TYPE_ENGINE_DETECTION, WizardryMetaEngineDetection);

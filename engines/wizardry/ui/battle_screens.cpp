@@ -56,7 +56,9 @@ void BattleScreens::printLines(TextWindow &window, const MessageLines::Screen &l
 }
 
 void BattleScreens::printWrapped(TextWindow &window, const Common::String &text) {
-	const uint limit = window.width();
+	// On the PlayStation a byte is half a tile
+	const bool halves = window.screen().textCoding() == TileScreen::kPsxCoding;
+	const uint limit = window.width() * (halves ? 2 : 1);
 	Common::String rest = text;
 
 	while (!rest.empty()) {
@@ -70,14 +72,19 @@ void BattleScreens::printWrapped(TextWindow &window, const Common::String &text)
 			if (rest[pos] == ' ')
 				split = pos;
 			// A Shift-JIS pair counts once
-			if ((byte)rest[pos] >= 0x81 && (byte)rest[pos] <= 0x9F)
+			if (halves && window.screen().isLeadByte(rest[pos])) {
 				++pos;
+				++count;
+			} else if (!halves && (byte)rest[pos] >= 0x81 && (byte)rest[pos] <= 0x9F) {
+				++pos;
+			}
 		}
 
 		if (split < 0) {
 			// No space to break at, where the original would hang
-			window.printCenteredLine(rest.substr(0, limit));
-			rest = rest.size() > limit ? rest.substr(limit) : Common::String();
+			const uint cut = halves ? pos : limit;
+			window.printCenteredLine(rest.substr(0, cut));
+			rest = rest.size() > cut ? rest.substr(cut) : Common::String();
 			continue;
 		}
 

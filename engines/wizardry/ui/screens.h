@@ -72,6 +72,9 @@ protected:
 	void printPartyLine(TextWindow &window, uint index, bool sign);
 	/** The name, with + after it for "level_ready" when the inn would give a level */
 	void printName(TextWindow &window, const Character &c);
+	/** The party list in narrow letters, at the columns of printPartyLine */
+	void printPartyHeaderHalves(TextWindow &window);
+	void printPartyLineHalves(TextWindow &window, uint index, bool sign);
 
 	int row24(int row) const { return _rules.linesOf24 ? row - 1 : row; }
 

@@ -21,14 +21,21 @@
 #ifndef WIZARDRY_RESOURCES_RELEASE_READER_H
 #define WIZARDRY_RESOURCES_RELEASE_READER_H
 
+#include "common/array.h"
 #include "common/str.h"
+#include "wizardry/gfx/tile_screen.h"
 #include "wizardry/profile.h"
 
 namespace Wizardry {
 
 class CharSet;
+class ItemList;
 class MessageData;
+class Party;
+class PsxFont;
+class PsxPicture;
 class ScenarioFile;
+class ScenarioFormat;
 class TileRenderer;
 class WideFont;
 struct TileImage;
@@ -40,7 +47,7 @@ struct TextSetup {
 	};
 
 	const WideFont *wideFont = nullptr;   ///< two-byte characters the character set does not have
-	bool twoByte = false;                 ///< the text holds two-byte (Shift-JIS) characters
+	TileScreen::TextCoding coding = TileScreen::kOneByte;
 	bool kana = false;                    ///< the kana or kanji text is shown
 	Common::String titleLines[kTitleLines];   ///< the title's lines, from the ASCII text
 };
@@ -66,6 +73,18 @@ public:
 	/** Whether the machine beeps with its speaker, as the original does */
 	virtual bool hasSpeaker() const { return true; }
 
+	/** Whether the title is the Llylgamyn Saga's, not the original's */
+	virtual bool sagaTitle() const { return false; }
+
+	/** Whether the release has a museum of the monsters and items met */
+	virtual bool hasMuseum() const { return false; }
+
+	/**
+	 * A colour picture of the museum
+	 * @param picture  From ScenarioFile::monsterPicture() or itemPicture()
+	 */
+	virtual bool openMuseumPicture(bool item, uint picture, PsxPicture &out) const { return false; }
+
 	/** Whether the title is built as the original program builds it */
 	virtual bool hasOriginalTitle() const { return true; }
 
@@ -73,6 +92,15 @@ public:
 	virtual void openText(MessageData &messages, TextSetup &setup);
 
 	virtual bool openScenario(ScenarioFile &scenario) const;
+
+	/** The caller deletes it */
+	virtual ScenarioFormat *createScenarioFormat() const;
+
+	/** Wizardry V: the characters, which the original keeps in PLAYER.DATA */
+	virtual bool openPlayersWizardry5(const ScenarioFile &scenario, Common::Array<byte> &data) const;
+
+	/** Works out what the characters read lack */
+	virtual void completeRoster(Party &party, const ItemList &items) const {}
 
 	virtual bool openTitle(const GfxSet &gfx, TileImage &image) const = 0;
 };
@@ -98,6 +126,49 @@ public:
 	bool prefersHighSet() const override;
 	void openText(MessageData &messages, TextSetup &setup) override;
 	bool openTitle(const GfxSet &gfx, TileImage &image) const override;
+};
+
+/**
+ * The PlayStation Llylgamyn Saga: its records are turned into those of the
+ * IBM-PC, and its glyphs built from its text font
+ */
+class SagaReader : public ReleaseReader {
+private:
+	PsxFont *_font = nullptr;
+
+public:
+	explicit SagaReader(const Profile &profile) : ReleaseReader(profile) {}
+	~SagaReader() override;
+
+	bool openCharSet(const GfxSet &gfx, CharSet &charset) const override;
+	bool prefersHighSet() const override { return false; }
+	bool hasSpeaker() const override { return false; }
+	bool sagaTitle() const override { return true; }
+	bool hasMuseum() const override { return true; }
+	bool openMuseumPicture(bool item, uint picture, PsxPicture &out) const override;
+	bool hasOriginalTitle() const override { return false; }
+	void openText(MessageData &messages, TextSetup &setup) override;
+	bool openScenario(ScenarioFile &scenario) const override;
+	ScenarioFormat *createScenarioFormat() const override;
+	void completeRoster(Party &party, const ItemList &items) const override;
+	bool openTitle(const GfxSet &gfx, TileImage &image) const override { return false; }
+};
+
+/**
+ * Windows New Age of Llylgamyn: the PlayStation data of Wizardry IV, V and
+ * IV arranged. Its text and font are read as the Saga's, its records
+ * turned into the IBM-PC ones.
+ */
+class NewAgeReader : public SagaReader {
+public:
+	explicit NewAgeReader(const Profile &profile) : SagaReader(profile) {}
+
+	bool hasMuseum() const override { return false; }
+	bool openMuseumPicture(bool item, uint picture, PsxPicture &out) const override { return false; }
+	bool openScenario(ScenarioFile &scenario) const override;
+	ScenarioFormat *createScenarioFormat() const override;
+	bool openPlayersWizardry5(const ScenarioFile &scenario, Common::Array<byte> &data) const override;
+	void completeRoster(Party &party, const ItemList &items) const override;
 };
 
 ReleaseReader *createReleaseReader(const Profile &profile);

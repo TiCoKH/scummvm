@@ -44,7 +44,9 @@ void Pc98Reader::openText(MessageData &messages, TextSetup &setup) {
 
 	// Kanji needs a font of them; without one the kana text is shown
 	if (kanji && !_kanjiFont) {
-		_kanjiFont = WideFont::create();
+#ifdef USE_SJIS
+		_kanjiFont = createPC98WideFont();
+#endif
 		if (!_kanjiFont) {
 			warning("No kanji font (FONT.ROM, FONT.BMP or SJIS.FNT): showing the kana text");
 			kanji = false;
@@ -58,7 +60,7 @@ void Pc98Reader::openText(MessageData &messages, TextSetup &setup) {
 	setup.wideFont = kanji ? _kanjiFont : nullptr;
 	setup.kana = kanji || kana;
 	// The driver of every game reads two-byte characters
-	setup.twoByte = true;
+	setup.coding = TileScreen::kShiftJis;
 
 	// The title comes before the language question, so its lines are the ASCII text's
 	MessageData ascii;

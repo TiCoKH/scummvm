@@ -43,10 +43,17 @@ enum GameType {
 	kWizardry5
 };
 
+/** Releases of one game on one machine that differ in their data */
+enum Edition {
+	kEditionOriginal = 0,
+	kEditionArranged      ///< New Age of Llylgamyn: Wizardry IV arranged
+};
+
 struct WizardryGameDescription {
 	AD_GAME_DESCRIPTION_HELPERS(desc);
 	ADGameDescription desc;
 	uint8 game;      ///< GameType
+	uint8 edition;   ///< Edition
 };
 
 extern const PlainGameDescriptor wizardryGames[];

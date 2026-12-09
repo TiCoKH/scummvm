@@ -41,16 +41,31 @@ public:
 		kGlyph,   ///< value is a glyph of the character set
 		kSolid,   ///< filled tile
 		kImage,   ///< value is a tile of the image in the given slot, counted row by row
-		kWide     ///< value is a two-byte (Shift-JIS) character from the kanji font
+		kWide,    ///< value is a two-byte (Shift-JIS) character from the kanji font
+		/**
+		 * Two halves, as the PlayStation draws text: value is the left one,
+		 * value2 the right one. A half is blank (0), a one-byte character
+		 * (below 0x80), or the half of a two-byte one that falls there: its
+		 * right half on the left, its left half on the right.
+		 */
+		kHalves
+	};
+
+	/** How text bytes make characters */
+	enum TextCoding {
+		kOneByte,
+		kShiftJis,   ///< the PC-98: a byte 0x81 to 0x9F starts a two-byte character
+		kPsxCoding   ///< the PlayStation: one from 0x80 does; its first byte is above
 	};
 
 	struct Tile {
 		uint8 type;
 		uint8 slot;
 		uint16 value;
+		uint16 value2;
 
 		bool operator==(const Tile &c) const {
-			return type == c.type && slot == c.slot && value == c.value;
+			return type == c.type && slot == c.slot && value == c.value && value2 == c.value2;
 		}
 	};
 
@@ -61,7 +76,7 @@ private:
 	};
 
 	Tile _tiles[kRows][kCols];
-	bool _twoByte = false;
+	TextCoding _coding = kOneByte;
 	bool _dirty[kRows][kCols];
 	Common::Array<Image> _images;
 
@@ -74,12 +89,21 @@ public:
 
 	const Tile &tile(int col, int row) const { return _tiles[row][col]; }
 
-	/** A byte 0x81 to 0x9F starts a two-byte character, which takes one tile */
-	void setTwoByteText(bool twoByte) { _twoByte = twoByte; }
-	bool twoByteText() const { return _twoByte; }
+	/** A two-byte character takes one tile */
+	void setTextCoding(TextCoding coding) { _coding = coding; }
+	TextCoding textCoding() const { return _coding; }
 
-	/** Tiles a string takes: a two-byte character counts once */
+	/** Whether a byte of text starts a two-byte character */
+	bool isLeadByte(byte b) const;
+
+	/**
+	 * Tiles a string takes: a two-byte character counts once. On the
+	 * PlayStation every byte is half a tile.
+	 */
 	int textWidth(const Common::String &str) const;
+
+	/** The start of a string that fits the given tiles, whole characters only */
+	Common::String fitText(const Common::String &str, int tiles) const;
 
 	/** The PC-98 driver's table (offset 0x10AA); 0 for kanji and symbols */
 	static uint16 twoByteGlyph(byte lead, byte trail);
@@ -87,6 +111,9 @@ public:
 	void setTile(int col, int row, TileType type, uint16 value = 0, uint8 slot = 0);
 
 	void setBlank(int col, int row) { setTile(col, row, kBlank); }
+
+	/** Two halves (kHalves); both blank make a blank tile */
+	void setHalves(int col, int row, uint16 left, uint16 right);
 
 	/** Glyphs 0 and 32 are always blank, as in the original driver */
 	void setGlyph(int col, int row, uint16 glyph);

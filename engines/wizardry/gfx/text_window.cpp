@@ -81,12 +81,18 @@ void TextWindow::printWide(uint16 code) {
 }
 
 void TextWindow::PRINTSTR(const Common::String &str) {
+	if (_screen.textCoding() == TileScreen::kPsxCoding) {
+		printHalves(str);
+		return;
+	}
+
 	for (uint i = 0; i < str.size(); ++i) {
 		const byte b = str[i];
 		// A two-byte character takes one tile
-		if (_screen.twoByteText() && b >= 0x81 && b <= 0x9f && i + 1 < str.size()) {
+		if (_screen.isLeadByte(b) && i + 1 < str.size()) {
 			const byte trail = str[++i];
-			const uint16 glyph = TileScreen::twoByteGlyph(b, trail);
+			const uint16 glyph = (_screen.textCoding() == TileScreen::kShiftJis) ?
+				TileScreen::twoByteGlyph(b, trail) : 0;
 			if (glyph)
 				PRINTCHR(glyph);
 			else
@@ -94,6 +100,40 @@ void TextWindow::PRINTSTR(const Common::String &str) {
 			continue;
 		}
 		PRINTCHR(b);
+	}
+}
+
+void TextWindow::printHalves(const Common::String &str) {
+	uint16 left = 0;
+	bool half = false;   // the left half of the cursor's tile is taken
+
+	for (uint i = 0; i < str.size(); ++i) {
+		const byte b = str[i];
+		const bool twoByte = b >= 0x80 && i + 1 < str.size();
+		uint16 code = twoByte ? (b << 8) | (byte)str[++i] : b;
+		// The PlayStation leaves a space and 0x01 empty
+		if (code == ' ' || code == 1)
+			code = 0;
+
+		if (!half && twoByte) {
+			printWide(code);
+		} else if (!half) {
+			left = code;
+			half = true;
+		} else {
+			if (_cursor.x >= 0 && _cursor.x < width() && _cursor.y >= 0 && _cursor.y < height())
+				_screen.setHalves(_inner.left + _cursor.x, _inner.top + _cursor.y, left, code);
+			++_cursor.x;
+			// A two-byte character goes on into the next tile
+			left = code;
+			half = twoByte;
+		}
+	}
+
+	if (half) {
+		if (_cursor.x >= 0 && _cursor.x < width() && _cursor.y >= 0 && _cursor.y < height())
+			_screen.setHalves(_inner.left + _cursor.x, _inner.top + _cursor.y, left, 0);
+		++_cursor.x;
 	}
 }
 
@@ -115,8 +155,9 @@ void TextWindow::printCenteredLine(const Common::String &str) {
 
 void TextWindow::printInt(int value, int fieldWidth) {
 	const Common::String str = Common::String::format("%d", value);
+	const int used = _screen.textWidth(str);
 
-	if ((int)str.size() > fieldWidth) {
+	if (used > fieldWidth) {
 		if (value < 0) {
 			PRINTCHR('-');
 			--fieldWidth;
@@ -124,7 +165,7 @@ void TextWindow::printInt(int value, int fieldWidth) {
 		for (; fieldWidth > 0; --fieldWidth)
 			PRINTCHR('*');
 	} else {
-		for (int i = str.size(); i < fieldWidth; ++i)
+		for (int i = used; i < fieldWidth; ++i)
 			PRINTCHR(' ');
 		PRINTSTR(str);
 	}

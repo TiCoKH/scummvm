@@ -24,28 +24,28 @@
 
 #include "common/scummsys.h"
 
-namespace Graphics {
-class FontSJIS;
-}
-
 namespace Wizardry {
 
 /** Kanji and full-width symbols, which the PC-98 takes from its kanji ROM */
 class WideFont {
-private:
-	Graphics::FontSJIS *_font;
-
-	explicit WideFont(Graphics::FontSJIS *font) : _font(font) {}
-
 public:
-	~WideFont();
-
-	/** FONT.BMP, FONT.ROM or SJIS.FNT; nullptr if there is none */
-	static WideFont *create();
+	virtual ~WideFont() {}
 
 	/** @p code is Shift-JIS, lead byte above */
-	bool drawChar(uint16 code, byte *dst, uint pitch, uint width, uint height) const;
+	virtual bool drawChar(uint16 code, byte *dst, uint pitch, uint width, uint height) const = 0;
+
+	/** A one-byte character, as the PlayStation's half-width ones */
+	virtual bool drawNarrow(byte c, byte *dst, uint pitch, uint width, uint height) const { return false; }
 };
+
+#ifdef USE_SJIS
+/**
+ * Creates the font from what ScummVM can find for the PC-98: FONT.BMP,
+ * FONT.ROM or its own SJIS.FNT
+ * @returns nullptr if there is none
+ */
+WideFont *createPC98WideFont();
+#endif
 
 } // End of namespace Wizardry
 

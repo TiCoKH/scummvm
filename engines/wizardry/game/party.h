@@ -25,6 +25,7 @@
 #include "common/array.h"
 #include "common/serializer.h"
 #include "wizardry/game/character.h"
+#include "wizardry/game/museum.h"
 
 namespace Wizardry {
 
@@ -54,6 +55,7 @@ private:
 	Common::Array<Character> _roster;
 	Common::Array<uint> _members;   ///< roster numbers
 	Common::Array<SummonedGroup> _summoned;
+	Museum _museum;
 
 public:
 	bool loadRoster(const ScenarioData &scenario);
@@ -70,6 +72,10 @@ public:
 	/** Wizardry IV: Werdna's monsters, three groups once summoned */
 	const Common::Array<SummonedGroup> &summoned() const { return _summoned; }
 	void setSummoned(const Common::Array<SummonedGroup> &groups) { _summoned = groups; }
+
+	/** Llylgamyn Saga: what the museum shows; kept apart from the roster when saved */
+	Museum &museum() { return _museum; }
+	const Museum &museum() const { return _museum; }
 
 	uint size() const { return _members.size(); }
 	bool isFull() const { return _members.size() >= kMaxMembers; }

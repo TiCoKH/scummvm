@@ -24,13 +24,15 @@
 
 #include "common/array.h"
 #include "wizardry/gfx/text_window.h"
+#include "wizardry/gfx/tile_screen.h"
 
 namespace Wizardry {
 
 /**
  * A menu in one string: "A)DD/R)EMOVE/#)INSPECT/l)EAVE".
  * A lower case letter marks the option RETURN chooses. '#' stands for the party
- * members and takes six places in the numbering of the results
+ * members and takes six places in the numbering of the results.
+ * Options in two-byte text (the PlayStation's) get the letters from A
  */
 class Menu {
 public:
@@ -52,7 +54,7 @@ private:
 	int _defaultResult = -1;
 
 public:
-	static int textWidth(const Common::String &options);
+	static int textWidth(const TileScreen &screen, const Common::String &options);
 
 	void print(TextWindow &window, const Common::String &options);
 

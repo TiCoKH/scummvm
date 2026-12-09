@@ -69,7 +69,11 @@ void Castle::choose(int result, uint16 ascii) {
 		break;
 
 	default:
-		rejectKey();
+		// The PlayStation's museum, which it offers before a game
+		if (ascii == 'M' && g_engine->getReader()->hasMuseum())
+			SagaMuseum::open(false, false);
+		else
+			rejectKey();
 		break;
 	}
 }

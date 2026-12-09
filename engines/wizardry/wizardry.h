@@ -54,6 +54,8 @@ private:
 	ReleaseReader *_reader = nullptr;
 	Audio::PCSpeaker *_speaker = nullptr;
 	int64 _keyExperience = 0;   ///< Wizardry IV: the experience keys took
+	/** When set, loading a save only reads its museum into it */
+	Museum *_museumOnly = nullptr;
 
 protected:
 	// Engine APIs
@@ -93,6 +95,9 @@ public:
 	/** The "200" or the "400" set, as the game options choose */
 	const GfxSet &getGfxSet() const;
 
+	/** Sets the screen mode of the tile screen, and draws it again */
+	void initTileScreen();
+
 	bool hasTown() const {
 		return _globals._rules.town;
 	}
@@ -131,6 +136,13 @@ public:
 	Common::Error syncGame(Common::Serializer &s);
 	/** The save game of SHOPS 7, then the maze as it is for "restore_maze" */
 	Common::Error syncWerdna(Common::Serializer &s);
+
+	/**
+	 * Llylgamyn Saga: reads the museum of the newest save, as the original
+	 * reads its memory card before a game
+	 * @returns false if there is no save, or it cannot be read
+	 */
+	bool readSavedMuseum(Museum &museum);
 
 	Common::Error saveGameStream(Common::WriteStream *stream, bool isAutosave = false) override {
 		Common::Serializer s(nullptr, stream);
