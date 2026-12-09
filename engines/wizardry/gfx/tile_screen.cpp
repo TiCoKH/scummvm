@@ -100,8 +100,14 @@ int TileScreen::addImage(const TileImage &image, int col, int row, bool skipBlan
 	if (slot == _images.size())
 		_images.push_back(Image());
 
+	// The same picture again (each redraw adds it anew) is neither copied
+	// nor drawn again; setTile() still marks the squares that change
 	Image &entry = _images[slot];
-	entry.image = image;
+	const bool same = entry.image.cols == image.cols && entry.image.rows == image.rows &&
+		entry.image.tileW == image.tileW && entry.image.tileH == image.tileH &&
+		entry.image.pixels == image.pixels;
+	if (!same)
+		entry.image = image;
 	entry.col = col;
 	entry.row = row;
 	entry.used = true;
@@ -113,7 +119,8 @@ int TileScreen::addImage(const TileImage &image, int col, int row, bool skipBlan
 					continue;
 				setTile(col + x, row + y, kImage, y * image.cols + x, slot);
 				// The slot may have held another image before
-				_dirty[row + y][col + x] = true;
+				if (!same)
+					_dirty[row + y][col + x] = true;
 			}
 		}
 	}

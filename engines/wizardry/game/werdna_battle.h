@@ -156,7 +156,6 @@ private:
 	const Character &werdna() const { return _party.member(0); }
 	Fighter &werdnaFighter() { return _groups[0].members[kWerdnaPlace]; }
 
-	int rollDice(const Dice3 &dice);
 	void say(const Common::String &line);
 	Common::String format(uint message, const Common::String &name, const Common::String &verb = Common::String(),
 		const Common::String &victim = Common::String(), int hits = 0, int damage = 0) const;

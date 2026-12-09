@@ -243,15 +243,6 @@ Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::randomParty(const Scenario
 	return party;
 }
 
-int WerdnaBattle::rollDice(const Dice3 &dice) {
-	int result = dice.bonus;
-	for (int i = 0; i < dice.count; ++i) {
-		if (dice.sides > 0)
-			result += _dice.roll(dice.sides) + 1;
-	}
-	return result;
-}
-
 void WerdnaBattle::say(const Common::String &line) {
 	if (_lines)
 		_lines->push_back(line);
@@ -379,7 +370,7 @@ void WerdnaBattle::loadMonsterGroups() {
 		for (int i = 0; i < group.aliveCount; ++i) {
 			Fighter &f = group.members[i];
 			f.level = group.enemy.hitDice.count;
-			f.hp = rollDice(group.enemy.hitDice);
+			f.hp = group.enemy.hitDice.roll(_dice);
 			f.acModifier = 0;
 			f.status = kStatusOk;
 			f.initiative = -1;
@@ -1250,7 +1241,7 @@ void WerdnaBattle::werdnaAttacks() {
 	int hits = 0, damage = 0;
 	for (int i = 0; i < w.swingCount; ++i) {
 		if ((int)_dice.roll(20) >= need) {
-			damage += rollDice(w.damage);
+			damage += w.damage.roll(_dice);
 			++hits;
 		}
 	}
@@ -1315,7 +1306,7 @@ void WerdnaBattle::monsterAttacks(int gi, int index) {
 	int hits = 0, damage = 0;
 	for (int i = 0; i < MIN<int>(g.enemy.attackCount, Monster::kMaxAttacks); ++i) {
 		if ((int)_dice.roll(20) >= need) {
-			damage += rollDice(g.enemy.attackDamage[i]);
+			damage += g.enemy.attackDamage[i].roll(_dice);
 			++hits;
 		}
 	}
@@ -1462,7 +1453,7 @@ void WerdnaBattle::callForHelp(int gi, int index) {
 	f.target = 0;
 	f.action = kParry;
 	f.initiative = -1;
-	f.hp = rollDice(g.enemy.hitDice);
+	f.hp = g.enemy.hitDice.roll(_dice);
 	f.acModifier = 0;
 	f.level = g.enemy.hitDice.count;
 	f.status = kStatusOk;
@@ -1907,7 +1898,7 @@ void WerdnaBattle::spellDamage(int group, int index, int damage) {
 void WerdnaBattle::spellDamageDice(int group, int index, int count, int sides) {
 	// CASTASPE 18, 21
 	const Dice3 dice = { (int16)count, (int16)sides, 0 };
-	spellDamage(group, index, rollDice(dice));
+	spellDamage(group, index, dice.roll(_dice));
 }
 
 void WerdnaBattle::spellDamageGroup(int group, int count, int sides, int element) {
@@ -1981,7 +1972,7 @@ void WerdnaBattle::heal(int group, int index, int count, int sides) {
 		return;
 
 	const Dice3 dice = { (int16)count, (int16)sides, 0 };
-	const int amount = rollDice(dice);
+	const int amount = dice.roll(_dice);
 	const int hpMax = hpMaxOf(index);
 	f.hp = MIN(f.hp + amount, hpMax);
 	if (f.hp == hpMax)

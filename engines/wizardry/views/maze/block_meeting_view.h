@@ -50,7 +50,7 @@ private:
 
 	enum {
 		/** WIZARDRY 16: 20 timer ticks of the PC */
-		kTickFrames = FRAME_RATE * 20 / 18,
+		kTickFrames = kFrameRate * 20 / 18,
 		kGoldDigits = 12
 	};
 

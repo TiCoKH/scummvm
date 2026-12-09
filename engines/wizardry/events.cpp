@@ -66,7 +66,7 @@ void Events::runGame() {
 
 		g_system->delayMillis(10);
 		if ((currTime = g_system->getMillis()) >= nextFrameTime) {
-			nextFrameTime = currTime + FRAME_DELAY;
+			nextFrameTime = currTime + kFrameDelay;
 			tick();
 			drawElements();
 			_screen->update();
@@ -330,7 +330,7 @@ int UIElement::getRandomNumber(int maxNumber) {
 }
 
 void UIElement::delaySeconds(uint seconds) {
-	_timeoutCtr = seconds * FRAME_RATE;
+	_timeoutCtr = seconds * kFrameRate;
 }
 
 void UIElement::delayFrames(uint frames) {

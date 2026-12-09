@@ -35,7 +35,7 @@ namespace Town {
 class Edge : public TownView {
 private:
 	enum {
-		kEnteringFrames = FRAME_RATE    ///< how long "ENTERING" shows
+		kEnteringFrames = kFrameRate    ///< how long "ENTERING" shows
 	};
 
 	bool _entering = false;   ///< "ENTERING" is shown, the maze comes next

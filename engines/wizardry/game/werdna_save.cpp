@@ -25,6 +25,7 @@
 #include "common/system.h"
 #include "wizardry/game/werdna_save.h"
 #include "wizardry/game/werdna.h"
+#include "wizardry/data/format/pascal_format.h"
 
 namespace Wizardry {
 
@@ -271,6 +272,24 @@ void WerdnaSaveGame::setBlock(const byte *block) {
 	memcpy(_block, block, kBlockSize);
 	// SHOPS 7 writes only the record; the rest of the block is zero
 	memset(_block + kRecordBytes, 0, kBlockSize - kRecordBytes);
+}
+
+Common::Array<byte> WerdnaSaveGame::makeLevelState(const MazeLevel *level, const byte *record, uint recordSize) {
+	// RUNNER 87 drops its own copy of the level
+	Common::Array<byte> state;
+	state.resize(kLevelStateSize, 0);
+	if (record)
+		memcpy(state.data(), record, MIN<uint>(recordSize, state.size()));
+	if (level)
+		PascalFormat::writeLevel(*level, state.data());
+	return state;
+}
+
+bool WerdnaSaveGame::readLevelState(MazeLevel &level) const {
+	if (_levelState.size() < MazeLevel::kRecordSize)
+		return false;
+	PascalFormat::readLevel(_levelState.data(), level);
+	return true;
 }
 
 Common::String WerdnaSaveFile::copyName() {

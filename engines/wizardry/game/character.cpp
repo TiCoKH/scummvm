@@ -25,6 +25,15 @@
 
 namespace Wizardry {
 
+int Dice3::roll(Dice &dice) const {
+	int result = bonus;
+	for (int i = 0; i < count; ++i) {
+		if (sides > 0)
+			result += dice.roll(sides) + 1;
+	}
+	return result;
+}
+
 // Offsets in the record
 enum {
 	kOfsName = 0,          // length byte and 15 characters

@@ -30,8 +30,8 @@ enum {
 	kMsgRoomKeys = 441,   // "ABCDEPL": five rooms, pool gold, leave
 
 	// The original waits 16 timer ticks of the PC (18.2 a second) for a week
-	kWeekFrames = FRAME_RATE * 16 / 18,
-	kNapFrames = FRAME_RATE * 2
+	kWeekFrames = kFrameRate * 16 / 18,
+	kNapFrames = kFrameRate * 2
 };
 
 namespace {

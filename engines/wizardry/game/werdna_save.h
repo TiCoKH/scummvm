@@ -125,6 +125,19 @@ public:
 	/** The level-5 state, or empty */
 	const Common::Array<byte> &levelState() const { return _levelState; }
 	void setLevelState(const Common::Array<byte> &state) { _levelState = state; }
+
+	/**
+	 * SHOPS 7: the level-5 state (CXP 1,4: 1024 bytes), the scenario's
+	 * record for its padding with the level as play left it over it
+	 * @param level   The level, or nullptr to keep the record as it is
+	 * @param record  The scenario's record of the level, or nullptr
+	 */
+	static Common::Array<byte> makeLevelState(const MazeLevel *level, const byte *record, uint recordSize);
+	/**
+	 * SHOPS 7 loading: the level-5 state back into the level (CXP 1,5)
+	 * @returns false if the game holds none
+	 */
+	bool readLevelState(MazeLevel &level) const;
 };
 
 /**

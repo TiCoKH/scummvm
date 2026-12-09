@@ -269,6 +269,12 @@ void ExploredMap::synchronize(Common::Serializer &s, uint levelCount) {
 }
 
 void Maze::offset(int &x, int &y, int facing, int right, int forward) {
+	shift(x, y, facing, right, forward);
+	x = (x + MazeLevel::kSize) % MazeLevel::kSize;
+	y = (y + MazeLevel::kSize) % MazeLevel::kSize;
+}
+
+void Maze::shift(int &x, int &y, int facing, int right, int forward) {
 	switch (facing & 3) {
 	case kNorth:
 		x += right;
@@ -287,9 +293,6 @@ void Maze::offset(int &x, int &y, int facing, int right, int forward) {
 		y += right;
 		break;
 	}
-
-	x = (x + MazeLevel::kSize) % MazeLevel::kSize;
-	y = (y + MazeLevel::kSize) % MazeLevel::kSize;
 }
 
 bool Maze::forward(MazeState &state, const MazeLevel &level) {
