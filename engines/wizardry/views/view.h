@@ -52,6 +52,12 @@ private:
 	 */
 	UIElement *getElementAtPos(const Common::Point &pos) const;
 
+protected:
+	/** All views of the game, to switch to or to ask */
+	static Views &views() {
+		return g_events->views();
+	}
+
 public:
 	View(const Common::String &name, UIElement *uiParent) :
 		UIElement(name, uiParent) {

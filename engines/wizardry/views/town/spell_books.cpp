@@ -23,6 +23,7 @@
 #include "wizardry/data/globals.h"
 #include "wizardry/ui/sheet_screens.h"
 #include "wizardry/views/maze/maze_view.h"
+#include "wizardry/views/views.h"
 
 namespace Wizardry {
 namespace Town {
@@ -33,7 +34,7 @@ enum {
 };
 
 void SpellBooks::open(uint rosterIndex, bool inTraining) {
-	SpellBooks *view = static_cast<SpellBooks *>(g_events->findView("Town.SpellBooks"));
+	SpellBooks *view = &views()._townSpellBooks;
 	view->_rosterIndex = rosterIndex;
 	view->_inTraining = inTraining;
 	view->_state = kMenu;
@@ -43,7 +44,7 @@ void SpellBooks::open(uint rosterIndex, bool inTraining) {
 void SpellBooks::drawBackground(Screens &screens) {
 	if (_inTraining)
 		screens.drawTrainingBackground();
-	else if (g_events->isPresent(InMaze::MazeView::viewName()))
+	else if (g_events->isPresent(&InMaze::MazeView::current()))
 		screens.drawCampBackground(false);
 	else
 		screens.drawBackground(false);

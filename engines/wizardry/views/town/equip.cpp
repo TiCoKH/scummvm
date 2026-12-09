@@ -24,6 +24,7 @@
 #include "wizardry/game/werdna.h"
 #include "wizardry/ui/sheet_screens.h"
 #include "wizardry/views/maze/maze_view.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -54,7 +55,7 @@ public:
 } // End of anonymous namespace
 
 void EquipView::open(uint rosterIndex) {
-	EquipView *view = static_cast<EquipView *>(g_events->findView("Town.Equip"));
+	EquipView *view = &views()._townEquip;
 	view->_rosterIndex = rosterIndex;
 	view->_anyApplied = false;
 	view->_kind = -1;
@@ -82,7 +83,7 @@ Character &EquipView::character() {
 }
 
 void EquipView::drawBackground(Screens &screens) {
-	if (g_events->isPresent(InMaze::MazeView::viewName()))
+	if (g_events->isPresent(&InMaze::MazeView::current()))
 		screens.drawCampBackground(false);
 	else
 		screens.drawBackground(false);
@@ -202,7 +203,7 @@ void EquipView::showPowerText(int text) {
 			line += messages.get(kMsgScryDot);
 		_powerLines.push_back(line);
 		_powerLines.push_back("");
-		_powerLines.push_back(messages.get(g_events->isPresent(InMaze::MazeView::viewName()) ? kMsgScryNothing : kMsgScryCastle));
+		_powerLines.push_back(messages.get(g_events->isPresent(&InMaze::MazeView::current()) ? kMsgScryNothing : kMsgScryCastle));
 	} else {
 		const int first = (text == Equip::kPowerBalance) ? kMsgBalance :
 			(text == Equip::kPowerPerish ? kMsgPerish : kMsgExtremes);

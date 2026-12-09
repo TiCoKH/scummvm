@@ -22,6 +22,7 @@
 #include "wizardry/views/title.h"
 #include "wizardry/game/werdna.h"
 #include "wizardry/ui/title_screens.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -165,7 +166,7 @@ void Title::keyAfterSlide(uint16 key) {
 	// debugging, not mentioned on screen. Escape there comes back here.
 	// Wizardry IV: G, as before the title was read, does the same
 	if (key && (key == titleKey(kMsgMakeDisk) || (isWerdnaTitle() && key == 'G'))) {
-		addView("Gallery");
+		addView(&views()._gallery);
 		return;
 	}
 
@@ -209,7 +210,7 @@ void Title::blockKey(uint16 key) {
 	if (key == start)
 		leave();
 	else if (key == makeDisk || key == 'G')
-		addView("Gallery");
+		addView(&views()._gallery);
 }
 
 void Title::drawTiles(TextWindow &window) {
@@ -241,11 +242,11 @@ void Title::drawTiles(TextWindow &window) {
 void Title::leave() {
 	cancelDelay();
 	if (_G(rules).town) {
-		replaceView("Town.Castle");
+		replaceView(&views()._townCastle);
 	} else if (_G(rules).isWerdna()) {
-		replaceView("Werdna.Start");
+		replaceView(&views()._werdnaStart);
 	} else {
-		replaceView("Gallery");
+		replaceView(&views()._gallery);
 	}
 }
 
@@ -254,7 +255,7 @@ bool Title::msgKeypress(const KeypressMessage &msg) {
 		// Wizardry IV and V: G opens the gallery, a feature for debugging
 		if ((_G(rules).isWerdna() || _G(rules).isBlockMaze()) &&
 				(msg.ascii == 'g' || msg.ascii == 'G')) {
-			addView("Gallery");
+			addView(&views()._gallery);
 			return true;
 		}
 		leave();

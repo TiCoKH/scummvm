@@ -26,6 +26,7 @@
 #include "wizardry/wizardry.h"
 #include "wizardry/views/town/equip.h"
 #include "wizardry/views/town/sheet.h"
+#include "wizardry/views/views.h"
 
 namespace Wizardry {
 namespace InMaze {
@@ -53,11 +54,11 @@ bool CampView::msgFocus(const FocusMessage &msg) {
 
 	// Coming back from equipping one member while equipping all: the
 	// next one, but not from in here, where the views are being changed
-	if (!(msg._priorView && msg._priorView == g_events->findView("Town.Equip")))
+	if (!(msg._priorView && msg._priorView == &views()._townEquip))
 		_equipNext = -1;
 
 	if (_G(rules).isWerdna()) {
-		const bool fromSheet = msg._priorView && msg._priorView == g_events->findView("Town.Sheet");
+		const bool fromSheet = msg._priorView && msg._priorView == &views()._townSheet;
 		_werdnaSheet = fromSheet ? 2 : 1;
 	}
 

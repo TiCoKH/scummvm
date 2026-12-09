@@ -22,6 +22,7 @@
 
 #include "wizardry/views/maze/werdna_battle_view.h"
 #include "wizardry/ui/battle_screens.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -56,7 +57,7 @@ uint WerdnaBattleView::EngineDice::roll(uint count) {
 }
 
 bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
-	WerdnaBattleView *view = static_cast<WerdnaBattleView *>(g_events->findView("WerdnaBattle"));
+	WerdnaBattleView *view = &views()._werdnaBattle;
 	// CINIT 36
 	const Common::Array<WerdnaBattle::Adventurer> adventurers = (kind < Werdna::kPartyFixed) ?
 		WerdnaBattle::randomParty(_G(scenario), _G(mazeLevel), kind, firstAdventurer,
@@ -103,7 +104,7 @@ bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 }
 
 bool WerdnaBattleView::takeRearm() {
-	WerdnaBattleView *view = static_cast<WerdnaBattleView *>(g_events->findView("WerdnaBattle"));
+	WerdnaBattleView *view = &views()._werdnaBattle;
 	const bool rearm = view && view->_rearm;
 	if (view)
 		view->_rearm = false;
@@ -111,7 +112,7 @@ bool WerdnaBattleView::takeRearm() {
 }
 
 bool WerdnaBattleView::takeRanAway() {
-	WerdnaBattleView *view = static_cast<WerdnaBattleView *>(g_events->findView("WerdnaBattle"));
+	WerdnaBattleView *view = &views()._werdnaBattle;
 	const bool ranAway = view && view->_ranAway;
 	if (view)
 		view->_ranAway = false;
@@ -564,7 +565,7 @@ void WerdnaBattleView::choose(int result, uint16 ascii) {
 	case kOver:
 		// Werdna is dead: SHOPS 4 goes back to the menu
 		if (ascii == kKeyReturn)
-			g_events->replaceView("Werdna.Start", true);
+			g_events->replaceView(&views()._werdnaStart, true);
 		return;
 
 	default:

@@ -41,6 +41,7 @@ void Events::runGame() {
 	uint currTime, nextFrameTime = 0;
 	_screen = new Graphics::Screen();
 	Views views;	// Loads all views in the structure
+	_allViews = &views;
 
 	// Run the game
 	int saveSlot = ConfMan.getInt("save_slot");
@@ -73,6 +74,7 @@ void Events::runGame() {
 		}
 	}
 
+	_allViews = nullptr;
 	delete _screen;
 }
 
@@ -168,6 +170,15 @@ void Events::redrawViews() {
 bool Events::isPresent(const Common::String &name) const {
 	for (uint i = 0; i < _views.size(); ++i) {
 		if (_views[i]->_name == name)
+			return true;
+	}
+
+	return false;
+}
+
+bool Events::isPresent(const UIElement *ui) const {
+	for (uint i = 0; i < _views.size(); ++i) {
+		if (_views[i] == ui)
 			return true;
 	}
 

@@ -35,6 +35,7 @@ enum {
 };
 
 class Events;
+struct Views;
 
 /**
  * Implements a thunk layer around an element's bounds,
@@ -258,6 +259,7 @@ class Events : public UIElement {
 private:
 	Graphics::Screen *_screen = nullptr;
 	Common::Stack<UIElement *> _views;
+	Views *_allViews = nullptr;
 protected:
 	/**
 	 * Process an event
@@ -344,6 +346,12 @@ public:
 	 * at all in the visible view stack
 	 */
 	bool isPresent(const Common::String &name) const;
+	bool isPresent(const UIElement *ui) const;
+
+	/** All views of the game, while it runs */
+	Views &views() const {
+		return *_allViews;
+	}
 
 	/**
 	 * Returns true if combat is active

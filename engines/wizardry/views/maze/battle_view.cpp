@@ -23,6 +23,7 @@
 #include "wizardry/game/inn.h"
 #include "wizardry/ui/battle_screens.h"
 #include "wizardry/views/maze/rewards_view.h"
+#include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -62,7 +63,7 @@ uint BattleView::EngineDice::roll(uint count) {
 }
 
 void BattleView::start(int monsterId, bool canRun, int kind) {
-	BattleView *view = static_cast<BattleView *>(g_events->findView("Battle"));
+	BattleView *view = &views()._battle;
 	view->_monsterId = monsterId;
 	view->_kind = kind;
 
@@ -341,7 +342,7 @@ void BattleView::finish() {
 
 	case Battle::kRecalled:
 		// LOKTOFEIT: home
-		g_events->replaceView("Town.Castle", true);
+		g_events->replaceView(&views()._townCastle, true);
 		return;
 
 	default: {
@@ -467,7 +468,7 @@ void BattleView::choose(int result, uint16 ascii) {
 			return;
 		if (_battle->outcome() == Battle::kDefeat) {
 			Maze::wipedOut(party, _G(mazeState), _dice);
-			g_events->replaceView("Town.Castle", true);
+			g_events->replaceView(&views()._townCastle, true);
 		} else {
 			close();
 		}

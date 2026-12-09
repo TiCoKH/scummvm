@@ -191,10 +191,8 @@ public:
 	bool msgFocus(const FocusMessage &msg) override;
 	bool msgKeypress(const KeypressMessage &msg) override;
 
-	/**
-	 * The view of the maze of the game played: "Maze", or "Werdna.Maze"
-	 */
-	static const char *viewName();
+	/** The view of the maze of the game played: Wizardry IV's or the classic one */
+	static MazeView &current();
 
 	/**
 	 * Sends the party into the maze
