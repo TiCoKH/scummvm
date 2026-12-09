@@ -23,6 +23,7 @@
 #ifndef WIZARDRY_VIEWS_MAZE_WERDNA_BATTLE_VIEW_H
 #define WIZARDRY_VIEWS_MAZE_WERDNA_BATTLE_VIEW_H
 
+#include "common/ptr.h"
 #include "wizardry/game/werdna_battle.h"
 #include "wizardry/views/town/town_view.h"
 
@@ -59,7 +60,7 @@ private:
 	};
 
 	EngineDice _dice;
-	WerdnaBattle *_battle = nullptr;
+	Common::ScopedPtr<WerdnaBattle> _battle;
 	int _kind = Werdna::kPartyFixed;   ///< global 31
 	bool _wandering = false;           ///< global 20
 	bool _rearm = false;               ///< ran from a kind 3 party
@@ -110,7 +111,6 @@ protected:
 
 public:
 	WerdnaBattleView() : TownView("WerdnaBattle") {}
-	~WerdnaBattleView() override;
 
 	/**
 	 * Starts a fight against a party of adventurers over the current view

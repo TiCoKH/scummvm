@@ -60,17 +60,12 @@ uint BattleView::EngineDice::roll(uint count) {
 	return g_engine->getRandomNumber(count - 1);
 }
 
-BattleView::~BattleView() {
-	delete _battle;
-}
-
 void BattleView::start(int monsterId, bool canRun, int kind) {
 	BattleView *view = static_cast<BattleView *>(g_events->findView("Battle"));
 	view->_monsterId = monsterId;
 	view->_kind = kind;
 
-	delete view->_battle;
-	view->_battle = new Battle(_G(party), _G(monsters), _G(messages), _G(mazeState), view->_dice);
+	view->_battle.reset(new Battle(_G(party), _G(monsters), _G(messages), _G(mazeState), view->_dice));
 	view->_battle->begin(monsterId, canRun, kind);
 
 	// The picture of the first group. The number in the monster record
@@ -391,68 +386,9 @@ void BattleView::choose(int result, uint16 ascii) {
 	Party &party = _G(party);
 
 	switch (_state) {
-	case kOptions: {
-		// The lists differ from member to member, so go by the letter.
-		// RETURN is the option marked for it.
-		uint16 key = ascii;
-		if (ascii == kKeyReturn)
-			key = _battle->mayFight(_member) ? 'F' : 'P';
-
-		switch (key) {
-		case 'F':
-		case 'D':
-			if (key == 'F' ? !_battle->mayFight(_member) : !_battle->mayDispel(_member))
-				return;
-			_dispelling = (key == 'D');
-			// With one group there is nothing to ask
-			if (_battle->enemyGroups() == 1) {
-				if (_dispelling)
-					_battle->orderDispel(_member, 1);
-				else
-					_battle->orderFight(_member, 1);
-				nextMember();
-			} else {
-				_state = kWhichGroup;
-				redraw();
-			}
-			return;
-
-		case 'P':
-			_battle->orderParry(_member);
-			nextMember();
-			return;
-
-		case 'S':
-			_typed.clear();
-			_refusal.clear();
-			_state = kSpellName;
-			redraw();
-			return;
-
-		case 'R':
-			if (_battle->tryRun())
-				finish();
-			else
-				playRound();
-			return;
-
-		case 'T':
-			_battle->startOrders();
-			askMember(0);
-			return;
-
-		case 'U':
-			// Nothing in the pack: nothing to ask
-			if (party.member(_member).itemCount == 0)
-				return;
-			_state = kUseWhich;
-			redraw();
-			return;
-
-		default:
-			return;
-		}
-	}
+	case kOptions:
+		chooseOptions(ascii);
+		return;
 
 	case kWhichGroup: {
 		const int group = ascii - '0';
@@ -477,58 +413,9 @@ void BattleView::choose(int result, uint16 ascii) {
 		}
 		return;
 
-	case kSpellName: {
-		if (ascii == kKeyBackspace) {
-			if (!_typed.empty())
-				_typed.deleteLastChar();
-		} else if (ascii == kKeyEscape) {
-			_typed.clear();
-		} else if (ascii != kKeyReturn) {
-			if (ascii >= 'A' && ascii <= 'Z' && _typed.size() < 12)
-				_typed += (char)ascii;
-		} else if (_typed.empty()) {
-			// No name: back to the choices
-			askMember(_member);
-			return;
-		} else {
-			// The name, or as much of it as tells it from the others known;
-			// when several known spells begin alike, a list to pick from
-			const Common::String typed = _typed;
-			_typed.clear();
-			if (_G(rules).spellByFirstFit) {
-				// The first spell the name fits; with none, the choices again
-				const Common::Array<int> fits = Spells::findJapanese(messages, typed);
-				if (fits.empty()) {
-					askMember(_member);
-					return;
-				}
-				orderSpell(fits[0]);
-				if (_state != kSpellName)
-					return;
-				redraw();
-				return;
-			}
-			const Common::Array<int> found = Spells::find(messages, party.member(_member), typed);
-
-			if (found.size() > 1) {
-				_matches = found;
-				_state = kSpellPick;
-				redraw();
-				return;
-			}
-			if (found.empty()) {
-				_refusal = messages.get(kMsgDontKnowSpell);
-			} else {
-				orderSpell(found[0]);
-				if (_state != kSpellName)
-					return;
-			}
-		}
-		if (ascii != kKeyReturn)
-			_refusal.clear();
-		redraw();
+	case kSpellName:
+		chooseSpellName(ascii);
 		return;
-	}
 
 	case kBoon: {
 		const int number = ascii - '0';
@@ -541,79 +428,21 @@ void BattleView::choose(int result, uint16 ascii) {
 		return;
 	}
 
-	case kSpellPick: {
-		if (ascii == kKeyReturn) {
-			askMember(_member);
-			return;
-		}
-		const int which = ascii - 'A';
-		if (which < 0 || which >= (int)_matches.size()) {
-			g_engine->speakerCue(WizardryEngine::kCueBeep);
-			return;
-		}
-		_state = kSpellName;
-		_refusal.clear();
-		orderSpell(_matches[which]);
-		if (_state == kSpellName)
-			redraw();
+	case kSpellPick:
+		chooseSpellPick(ascii);
 		return;
-	}
 
-	case kUseWhich: {
-		if (ascii == kKeyReturn || ascii == '0') {
-			askMember(_member);
-			return;
-		}
-		const int number = ascii - '0';
-		const Character &c = party.member(_member);
-		if (number < 1 || number > c.itemCount)
-			return;
-		const ItemSlot &slot = c.items[number - 1];
-		if (slot.id < 0 || slot.id >= (int)_G(items).size())
-			return;
-		const Item &item = _G(items)[slot.id];
-		if (_G(rules).anyItemWithSpellInFight ? item.spellPower == 0 : !item.usableInFight(slot))
-			return;
-
-		_itemSlot = number - 1;
-		useItem();
+	case kUseWhich:
+		chooseUseWhich(ascii);
 		return;
-	}
 
-	case kItemTarget: {
-		const Item &item = _G(items)[party.member(_member).items[_itemSlot].id];
-		if (ascii == kKeyReturn || ascii == '0') {
-			askMember(_member);
-			return;
-		}
-		const int number = ascii - '0';
-		if (Spells::target(_spell) == Spells::kTargetMember) {
-			if (number < 1 || number > (int)party.size())
-				return;
-			_battle->orderUseItem(_member, _itemSlot, item, number - 1);
-		} else {
-			if (number < 1 || number > _battle->enemyGroups())
-				return;
-			_battle->orderUseItem(_member, _itemSlot, item, number);
-		}
-		nextMember();
+	case kItemTarget:
+		chooseItemTarget(ascii);
 		return;
-	}
 
-	case kSpellTarget: {
-		const int number = ascii - '0';
-		if (Spells::target(_spell) == Spells::kTargetMember) {
-			if (number < 1 || number > (int)party.size())
-				return;
-			_battle->orderCast(_member, _spell, number - 1);
-		} else {
-			if (number < 1 || number > _battle->enemyGroups())
-				return;
-			_battle->orderCast(_member, _spell, number);
-		}
-		nextMember();
+	case kSpellTarget:
+		chooseSpellTarget(ascii);
 		return;
-	}
 
 	case kConfirm:
 		if (ascii == kKeyReturn) {
@@ -644,6 +473,202 @@ void BattleView::choose(int result, uint16 ascii) {
 	default:
 		return;
 	}
+}
+
+void BattleView::chooseOptions(uint16 ascii) {
+	Party &party = _G(party);
+
+	// The lists differ from member to member, so go by the letter.
+	// RETURN is the option marked for it.
+	uint16 key = ascii;
+	if (ascii == kKeyReturn)
+		key = _battle->mayFight(_member) ? 'F' : 'P';
+
+	switch (key) {
+	case 'F':
+	case 'D':
+		if (key == 'F' ? !_battle->mayFight(_member) : !_battle->mayDispel(_member))
+			return;
+		_dispelling = (key == 'D');
+		// With one group there is nothing to ask
+		if (_battle->enemyGroups() == 1) {
+			if (_dispelling)
+				_battle->orderDispel(_member, 1);
+			else
+				_battle->orderFight(_member, 1);
+			nextMember();
+		} else {
+			_state = kWhichGroup;
+			redraw();
+		}
+		return;
+
+	case 'P':
+		_battle->orderParry(_member);
+		nextMember();
+		return;
+
+	case 'S':
+		_typed.clear();
+		_refusal.clear();
+		_state = kSpellName;
+		redraw();
+		return;
+
+	case 'R':
+		if (_battle->tryRun())
+			finish();
+		else
+			playRound();
+		return;
+
+	case 'T':
+		_battle->startOrders();
+		askMember(0);
+		return;
+
+	case 'U':
+		// Nothing in the pack: nothing to ask
+		if (party.member(_member).itemCount == 0)
+			return;
+		_state = kUseWhich;
+		redraw();
+		return;
+
+	default:
+		return;
+	}
+}
+
+void BattleView::chooseSpellName(uint16 ascii) {
+	const MessageData &messages = _G(messages);
+	Party &party = _G(party);
+
+	if (ascii == kKeyBackspace) {
+		if (!_typed.empty())
+			_typed.deleteLastChar();
+	} else if (ascii == kKeyEscape) {
+		_typed.clear();
+	} else if (ascii != kKeyReturn) {
+		if (ascii >= 'A' && ascii <= 'Z' && _typed.size() < 12)
+			_typed += (char)ascii;
+	} else if (_typed.empty()) {
+		// No name: back to the choices
+		askMember(_member);
+		return;
+	} else {
+		// The name, or as much of it as tells it from the others known;
+		// when several known spells begin alike, a list to pick from
+		const Common::String typed = _typed;
+		_typed.clear();
+		if (_G(rules).spellByFirstFit) {
+			// The first spell the name fits; with none, the choices again
+			const Common::Array<int> fits = Spells::findJapanese(messages, typed);
+			if (fits.empty()) {
+				askMember(_member);
+				return;
+			}
+			orderSpell(fits[0]);
+			if (_state != kSpellName)
+				return;
+			redraw();
+			return;
+		}
+		const Common::Array<int> found = Spells::find(messages, party.member(_member), typed);
+
+		if (found.size() > 1) {
+			_matches = found;
+			_state = kSpellPick;
+			redraw();
+			return;
+		}
+		if (found.empty()) {
+			_refusal = messages.get(kMsgDontKnowSpell);
+		} else {
+			orderSpell(found[0]);
+			if (_state != kSpellName)
+				return;
+		}
+	}
+	if (ascii != kKeyReturn)
+		_refusal.clear();
+	redraw();
+}
+
+void BattleView::chooseSpellPick(uint16 ascii) {
+	if (ascii == kKeyReturn) {
+		askMember(_member);
+		return;
+	}
+	const int which = ascii - 'A';
+	if (which < 0 || which >= (int)_matches.size()) {
+		g_engine->speakerCue(WizardryEngine::kCueBeep);
+		return;
+	}
+	_state = kSpellName;
+	_refusal.clear();
+	orderSpell(_matches[which]);
+	if (_state == kSpellName)
+		redraw();
+}
+
+void BattleView::chooseUseWhich(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii == kKeyReturn || ascii == '0') {
+		askMember(_member);
+		return;
+	}
+	const int number = ascii - '0';
+	const Character &c = party.member(_member);
+	if (number < 1 || number > c.itemCount)
+		return;
+	const ItemSlot &slot = c.items[number - 1];
+	if (slot.id < 0 || slot.id >= (int)_G(items).size())
+		return;
+	const Item &item = _G(items)[slot.id];
+	if (_G(rules).anyItemWithSpellInFight ? item.spellPower == 0 : !item.usableInFight(slot))
+		return;
+
+	_itemSlot = number - 1;
+	useItem();
+}
+
+void BattleView::chooseItemTarget(uint16 ascii) {
+	Party &party = _G(party);
+
+	const Item &item = _G(items)[party.member(_member).items[_itemSlot].id];
+	if (ascii == kKeyReturn || ascii == '0') {
+		askMember(_member);
+		return;
+	}
+	const int number = ascii - '0';
+	if (Spells::target(_spell) == Spells::kTargetMember) {
+		if (number < 1 || number > (int)party.size())
+			return;
+		_battle->orderUseItem(_member, _itemSlot, item, number - 1);
+	} else {
+		if (number < 1 || number > _battle->enemyGroups())
+			return;
+		_battle->orderUseItem(_member, _itemSlot, item, number);
+	}
+	nextMember();
+}
+
+void BattleView::chooseSpellTarget(uint16 ascii) {
+	Party &party = _G(party);
+
+	const int number = ascii - '0';
+	if (Spells::target(_spell) == Spells::kTargetMember) {
+		if (number < 1 || number > (int)party.size())
+			return;
+		_battle->orderCast(_member, _spell, number - 1);
+	} else {
+		if (number < 1 || number > _battle->enemyGroups())
+			return;
+		_battle->orderCast(_member, _spell, number);
+	}
+	nextMember();
 }
 
 } // End of namespace InMaze

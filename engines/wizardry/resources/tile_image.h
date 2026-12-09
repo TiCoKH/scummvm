@@ -19,8 +19,8 @@
  *
  */
 
-#ifndef WIZARDRY_RESOURCES_CELL_IMAGE_H
-#define WIZARDRY_RESOURCES_CELL_IMAGE_H
+#ifndef WIZARDRY_RESOURCES_TILE_IMAGE_H
+#define WIZARDRY_RESOURCES_TILE_IMAGE_H
 
 #include "common/array.h"
 #include "common/scummsys.h"

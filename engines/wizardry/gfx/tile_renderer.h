@@ -19,8 +19,8 @@
  *
  */
 
-#ifndef WIZARDRY_GFX_CELL_RENDERER_H
-#define WIZARDRY_GFX_CELL_RENDERER_H
+#ifndef WIZARDRY_GFX_TILE_RENDERER_H
+#define WIZARDRY_GFX_TILE_RENDERER_H
 
 #include "common/rect.h"
 #include "wizardry/gfx/tile_screen.h"
@@ -66,8 +66,8 @@ public:
 	uint tileHeight() const { return _tileH * _rowScale; }
 
 	/** Size of the output: 320x200 or 640x400 */
-	uint width() const { return TileScreen::COLS * tileWidth(); }
-	uint height() const { return TileScreen::ROWS * tileHeight(); }
+	uint width() const { return TileScreen::kCols * tileWidth(); }
+	uint height() const { return TileScreen::kRows * tileHeight(); }
 
 	/** Size of a tile in the files; images shown must have tiles of this size */
 	uint8 dataTileWidth() const { return _tileW; }

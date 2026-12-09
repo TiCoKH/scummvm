@@ -22,6 +22,7 @@
 #ifndef WIZARDRY_VIEWS_MAZE_BLOCK_BATTLE_VIEW_H
 #define WIZARDRY_VIEWS_MAZE_BLOCK_BATTLE_VIEW_H
 
+#include "common/ptr.h"
 #include "wizardry/game/block_battle.h"
 #include "wizardry/game/block_chest.h"
 #include "wizardry/views/town/town_view.h"
@@ -62,7 +63,7 @@ private:
 
 	EngineDice _dice;
 	BlockSpells _spells;
-	BlockBattle *_battle = nullptr;
+	Common::ScopedPtr<BlockBattle> _battle;
 	TileImage _picture;
 	int _pictureMonster = -1;   ///< the picture loaded
 	State _state = kAnnounce;
@@ -83,7 +84,7 @@ private:
 	Common::Array<Common::String> _ending;
 	bool _wiped = false;   ///< nobody is left standing
 	uint _page = 0;        ///< of the lines of the ending, a window full at a time
-	BlockChest *_chest = nullptr;
+	Common::ScopedPtr<BlockChest> _chest;
 	const Reward *_reward = nullptr;   ///< handed out after the experience, or the chest
 	int _goldFactor = 1;
 	bool _chestFirst = false;
@@ -128,6 +129,14 @@ private:
 	/** REWARDS 34: the treasure, unless nobody is standing */
 	void handOut();
 
+	void chooseOptions(uint16 ascii);
+	void chooseUseWhich(uint16 ascii);
+	void chooseWhichGroup(uint16 ascii);
+	void chooseSpellName(uint16 ascii);
+	void chooseOver(uint16 ascii);
+	void chooseChest(uint16 ascii);
+	void chooseChestWho(uint16 ascii);
+
 protected:
 	void drawBackground(TownScreens &screens) override;
 	void drawTown(TownScreens &screens) override;
@@ -136,7 +145,6 @@ protected:
 
 public:
 	BlockBattleView() : TownView("BlockBattle") {}
-	~BlockBattleView() override;
 
 	/** RUNNER 51: a fight over the maze view */
 	static void start(int monsterId, int roomKind);

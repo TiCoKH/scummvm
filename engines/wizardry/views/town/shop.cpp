@@ -171,81 +171,19 @@ void ShopView::choose(int result, uint16 ascii) {
 		break;
 
 	case kMenu:
-		switch (result) {
-		case kBuy:
-			_shop.pageStart();
-			_state = kCatalog;
-			break;
-		case kSellItems:
-			openPack(Shop::kSell);
-			break;
-		case kUncurseItems:
-			openPack(Shop::kUncurse);
-			break;
-		case kIdentifyItems:
-			openPack(Shop::kIdentify);
-			break;
-		case kPoolGold:
-			party.poolGold(_member);
-			break;
-		case kLeaveShop:
-			_state = kWho;
-			break;
-		default:
+		if (!chooseMenu(result))
 			return;
-		}
 		break;
 
 	case kCatalog:
-		switch (result) {
-		case kPurchase:
-			_state = kBuyWhich;
-			break;
-		case kForward:
-			_shop.pageForward();
-			break;
-		case kBackward:
-			_shop.pageBack();
-			break;
-		case kStart:
-			_shop.pageStart();
-			break;
-		case kLeaveCatalog:
-			_state = kMenu;
-			break;
-		default:
+		if (!chooseCatalog(result))
 			return;
-		}
 		break;
 
-	case kBuyWhich: {
-		if (ascii == 13 || ascii == '0') {
-			say(kMsgPerhapsAnother, kCatalog);
+	case kBuyWhich:
+		if (!chooseBuyWhich(ascii))
 			return;
-		}
-		if (ascii < '1' || ascii > '0' + Shop::kCatalogLines)
-			return;
-
-		_chosen = _shop._lines[ascii - '1'];
-		switch (_shop.checkPurchase(party.member(_member), _chosen)) {
-		case Shop::kSoldOut:
-			say(kMsgBoughtLastOne, kCatalog);
-			return;
-		case Shop::kPackFull:
-			say(kMsgCannotCarry, kCatalog);
-			return;
-		case Shop::kCannotAfford:
-			say(kMsgCannotAfford, kCatalog);
-			return;
-		case Shop::kUnusable:
-			_state = kBuyConfirm;
-			break;
-		default:
-			buy();
-			return;
-		}
 		break;
-	}
 
 	case kBuyConfirm:
 		if (ascii == (byte)messages.get(kMsgYes)[0])
@@ -254,45 +192,10 @@ void ShopView::choose(int result, uint16 ascii) {
 			say(kMsgMistakes, kCatalog);
 		return;
 
-	case kPack: {
-		if (ascii == 13 || ascii == '0') {
-			_state = kMenu;
-			break;
-		}
-		const Character &c = party.member(_member);
-		if (ascii < '1' || ascii > '0' + c.itemCount)
+	case kPack:
+		if (!choosePack(ascii))
 			return;
-
-		_chosen = ascii - '1';
-		switch (_shop.checkService(_service, c, _chosen)) {
-		case Shop::kNotInterested:
-			say(kMsgNotInterested, kPack);
-			return;
-		case Shop::kNoCursedItems:
-			say(kMsgNoCursedItems, kPack);
-			return;
-		case Shop::kNotCursed:
-			say(kMsgNotCursed, kPack);
-			return;
-		case Shop::kAlreadyIdentified:
-			say(kMsgAlreadyIdentified, kPack);
-			return;
-		case Shop::kCannotAfford:
-			say(kMsgCannotAffordFee, kPack);
-			return;
-		case Shop::kEquipped:
-			if (!_G(rules).sellEquippedAsks) {
-				doService();
-				return;
-			}
-			_state = kSellConfirm;
-			break;
-		default:
-			doService();
-			return;
-		}
 		break;
-	}
 
 	case kSellConfirm: {
 		const Common::String &keys = messages.get(kMsgEquippedKeys);
@@ -308,6 +211,131 @@ void ShopView::choose(int result, uint16 ascii) {
 	}
 
 	redraw();
+}
+
+bool ShopView::chooseMenu(int result) {
+	Party &party = _G(party);
+
+	switch (result) {
+	case kBuy:
+		_shop.pageStart();
+		_state = kCatalog;
+		break;
+	case kSellItems:
+		openPack(Shop::kSell);
+		break;
+	case kUncurseItems:
+		openPack(Shop::kUncurse);
+		break;
+	case kIdentifyItems:
+		openPack(Shop::kIdentify);
+		break;
+	case kPoolGold:
+		party.poolGold(_member);
+		break;
+	case kLeaveShop:
+		_state = kWho;
+		break;
+	default:
+		return false;
+	}
+	return true;
+}
+
+bool ShopView::chooseCatalog(int result) {
+	switch (result) {
+	case kPurchase:
+		_state = kBuyWhich;
+		break;
+	case kForward:
+		_shop.pageForward();
+		break;
+	case kBackward:
+		_shop.pageBack();
+		break;
+	case kStart:
+		_shop.pageStart();
+		break;
+	case kLeaveCatalog:
+		_state = kMenu;
+		break;
+	default:
+		return false;
+	}
+	return true;
+}
+
+bool ShopView::chooseBuyWhich(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii == 13 || ascii == '0') {
+		say(kMsgPerhapsAnother, kCatalog);
+		return false;
+	}
+	if (ascii < '1' || ascii > '0' + Shop::kCatalogLines)
+		return false;
+
+	_chosen = _shop._lines[ascii - '1'];
+	switch (_shop.checkPurchase(party.member(_member), _chosen)) {
+	case Shop::kSoldOut:
+		say(kMsgBoughtLastOne, kCatalog);
+		return false;
+	case Shop::kPackFull:
+		say(kMsgCannotCarry, kCatalog);
+		return false;
+	case Shop::kCannotAfford:
+		say(kMsgCannotAfford, kCatalog);
+		return false;
+	case Shop::kUnusable:
+		_state = kBuyConfirm;
+		break;
+	default:
+		buy();
+		return false;
+	}
+	return true;
+}
+
+bool ShopView::choosePack(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii == 13 || ascii == '0') {
+		_state = kMenu;
+		return true;
+	}
+	const Character &c = party.member(_member);
+	if (ascii < '1' || ascii > '0' + c.itemCount)
+		return false;
+
+	_chosen = ascii - '1';
+	switch (_shop.checkService(_service, c, _chosen)) {
+	case Shop::kNotInterested:
+		say(kMsgNotInterested, kPack);
+		return false;
+	case Shop::kNoCursedItems:
+		say(kMsgNoCursedItems, kPack);
+		return false;
+	case Shop::kNotCursed:
+		say(kMsgNotCursed, kPack);
+		return false;
+	case Shop::kAlreadyIdentified:
+		say(kMsgAlreadyIdentified, kPack);
+		return false;
+	case Shop::kCannotAfford:
+		say(kMsgCannotAffordFee, kPack);
+		return false;
+	case Shop::kEquipped:
+		if (!_G(rules).sellEquippedAsks) {
+			doService();
+			return false;
+		}
+		_state = kSellConfirm;
+		break;
+	default:
+		doService();
+		return false;
+	}
+	return true;
 }
 
 void ShopView::buy() {

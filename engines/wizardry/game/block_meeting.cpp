@@ -707,7 +707,7 @@ bool BlockMeeting::personWord(const Common::String &said) {
 }
 
 void BlockMeeting::giveWhat(uint16 key) {
-	if (key == '') {
+	if (key == '\r') {
 		_ask = kAskNone;
 	} else if (key == 'G') {
 		const Character &c = _party.member(_member);

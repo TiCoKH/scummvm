@@ -173,6 +173,16 @@ protected:
 	void drawBackground(TownScreens &screens) override;
 	void drawTown(TownScreens &screens) override;
 	void choose(int result, uint16 ascii) override;
+	void chooseStairs(uint16 ascii);
+	void chooseInspect(int result);
+	void chooseInspectWho(uint16 ascii);
+	void chooseMainText(uint16 ascii);
+	void chooseOrbAsk(uint16 ascii);
+	void chooseKnights(uint16 ascii);
+	void chooseElevator(uint16 ascii);
+	void chooseEventSearch(uint16 ascii);
+	void chooseDelay(uint16 ascii);
+	void chooseCommand(uint16 ascii);
 	void timeout() override;
 
 public:

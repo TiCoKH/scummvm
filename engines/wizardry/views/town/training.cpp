@@ -440,27 +440,8 @@ void TrainingView::choose(int result, uint16 ascii) {
 
 	switch (_state) {
 	case kMenu:
-		// The menus of Wizardry II and III have no C)REATE: their options start one later
-		if (result >= 0 && !g_engine->canCreateCharacters())
-			++result;
-
-		switch (result) {
-		case kCreate:
-			startCreate();
-			break;
-		case kInspect:
-			startEdit();
-			break;
-		case kShowRoster:
-			_state = kRoster;
-			break;
-		case kLeaveTraining:
-			// Back to the castle, which lies below this view
-			close();
+		if (!chooseMenu(result))
 			return;
-		default:
-			return;
-		}
 		break;
 
 	case kRoster:
@@ -470,92 +451,24 @@ void TrainingView::choose(int result, uint16 ascii) {
 		goHome();
 		break;
 
-	case kJapaneseName: {
-		if (ascii != kKeyReturn) {
-			typeInto(ascii, false);
-			break;
-		}
-		// Nothing: to the castle; "*": the roster
-		if (_input.empty()) {
-			close();
+	case kJapaneseName:
+		if (!chooseJapaneseName(ascii))
 			return;
-		}
-		if (_input == "*") {
-			_input.clear();
-			_state = kRoster;
-			break;
-		}
-
-		// A character of that name not lost is looked after; else one is
-		// made in the first free place, if there is one
-		_japaneseName = _input;
-		_input.clear();
-		int found = -1;
-		for (uint i = 0; i < party.rosterSize() && found < 0; ++i) {
-			if (!party.rosterEntry(i).isFree() && party.rosterEntry(i).name == _japaneseName)
-				found = i;
-		}
-		if (found >= 0) {
-			_edited = found;
-			_marks = 0;
-			_state = party.rosterEntry(_edited).password.empty() ? kEditMenu : kJapanesePassword;
-		} else if (party.freeSlot() >= 0) {
-			_state = kJapaneseCreate;
-		} else {
-			_state = kRosterFull;
-		}
 		break;
-	}
 
 	case kJapaneseCreate:
-		if (ascii == (byte)messages.get(kMsgCreateYes)[0]) {
-			startCreate();
-			if (_state != kName)
-				break;
-			// The name is the one typed: on to the password
-			_draft.name = _japaneseName;
-			_input.clear();
-			_marks = 0;
-			_state = kPassword;
-		} else if (ascii == (byte)messages.get(kMsgCreateNo)[0]) {
-			goHome();
-		} else {
+		if (!chooseJapaneseCreate(ascii))
 			return;
-		}
 		break;
 
 	case kJapanesePassword:
-		if (ascii != kKeyReturn) {
-			typeInto(ascii, true);
-			break;
-		}
-		// A wrong password goes back to the name, without a word
-		if (_input == party.rosterEntry(_edited).password) {
-			_input.clear();
-			_state = kEditMenu;
-		} else {
-			goHome();
-		}
+		if (!chooseJapanesePassword(ascii))
+			return;
 		break;
 
 	case kName:
-		if (ascii != kKeyReturn) {
-			typeInto(ascii, false);
-			break;
-		}
-		if (isWizardry5())
-			Training::cleanNameWizardry5(_input);
-		// No name: no character
-		if (_input.empty()) {
-			goHome();
-		} else if (party.nameInUse(_input)) {
-			_state = kNameInUse;
-		} else {
-			_draft.name = _input;
-			_input.clear();
-			_marks = 0;
-			_state = kPassword;
-		}
+		if (!chooseName(ascii))
+			return;
 		break;
 
 	case kNameInUse:
@@ -611,25 +524,8 @@ void TrainingView::choose(int result, uint16 ascii) {
 	}
 
 	case kPoints:
-		if (ascii == kKeyReturn) {
-			_cursor = (_cursor + 1) % kAttributeCount;
-		} else if (ascii == kKeyBackspace) {
-			_cursor = (_cursor + kAttributeCount - 1) % kAttributeCount;
-		} else if (ascii == kKeyUp || ascii == '+' || ascii == '=') {
-			adjust(1);
-		} else if (ascii == kKeyDown || ascii == '-') {
-			adjust(-1);
-		} else if (ascii == 'R') { // Cheat: bonus re-roll
-			EngineDice dice;
-			startPoints(rollBonus(dice));
-		} else if (ascii == 'C' || ascii == kKeyEscape) {
-			// All points must be spent and some class must be open
-			if (_bonus != 0 || !anyClassOpen())
-				return;
-			_state = kClass;
-		} else {
+		if (!choosePoints(ascii))
 			return;
-		}
 		break;
 
 	case kClass:
@@ -642,25 +538,10 @@ void TrainingView::choose(int result, uint16 ascii) {
 		_state = kKeep;
 		break;
 
-	case kEditChoose: {
-		if (ascii == kKeyReturn) {
-			goHome();
-			break;
-		}
-		if (ascii < 'A' || ascii >= 'A' + (int)_listed.size())
+	case kEditChoose:
+		if (!chooseEditChoose(ascii))
 			return;
-
-		_letter = ascii - 'A';
-		_edited = _listed[_letter];
-		if (party.rosterEntry(_edited).password.empty()) {
-			_state = kEditMenu;
-		} else {
-			_input.clear();
-			_marks = 0;
-			_state = kEditPassword;
-		}
 		break;
-	}
 
 	case kEditPassword:
 		if (ascii != kKeyReturn) {
@@ -675,46 +556,10 @@ void TrainingView::choose(int result, uint16 ascii) {
 		}
 		break;
 
-	case kEditMenu: {
-		// Results of "I)NSPECT/D)ELETE/C)HANGE CLASS/A)LTER PASSWORD/l)EAVE";
-		// Wizardry III has L)EGATE in front
-		int choice = result;
-		if (g_engine->getGameType() == kWizardry3) {
-			if (choice == 0) {
-				startLegate();
-				break;
-			}
-			--choice;
-		}
-
-		switch (choice) {
-		case 0:
-			SheetView::open(_edited, SheetView::kFromTraining);
+	case kEditMenu:
+		if (!chooseEditMenu(result))
 			return;
-		case 1:
-			_state = kEditDelete;
-			break;
-		case 2: {
-			bool open[kClassCount], any = false;
-			openClasses(open);
-			for (int i = 0; i < kClassCount; ++i)
-				any |= open[i];
-			_state = any ? kEditClass : kEditNoClass;
-			break;
-		}
-		case 3:
-			_input.clear();
-			_marks = _marks2 = 0;
-			_state = kEditNewPassword;
-			break;
-		case 4:
-			goHome();
-			break;
-		default:
-			return;
-		}
 		break;
-	}
 
 	case kLegateNotice:
 		if (ascii != kKeyReturn)
@@ -722,43 +567,15 @@ void TrainingView::choose(int result, uint16 ascii) {
 		_state = kEditMenu;
 		break;
 
-	case kLegateRite: {
-		if (ascii != kKeyReturn)
+	case kLegateRite:
+		if (!chooseLegateRite(ascii))
 			return;
-		EngineDice dice;
-		_legateChoices = Training::legate(party.rosterEntry(_edited), dice);
-		if (!_legateChoices) {
-			_state = kEditMenu;
-			break;
-		}
-
-		_legateLines.clear();
-		_legateLines.push_back(messages.get(kMsgLegateAlignment));
-		_legateLines.push_back("");
-		for (int i = 0; i < 3; ++i) {
-			if (_legateChoices & (1 << i))
-				_legateLines.push_back(messages.get(kMsgLegateGood + i));
-		}
-		_legateLines.push_back("");
-		_legateLines.push_back(messages.get(kMsgLegatePrompt));
-		_state = kLegateAlignment;
 		break;
-	}
 
-	case kLegateAlignment: {
-		// A, B or C for good, neutral or evil, if the class allows it
-		const Common::String &keys = messages.get(kMsgLegateKeys);
-		int chosen = -1;
-		for (uint i = 0; i < 3 && i < keys.size(); ++i) {
-			if (ascii == (byte)keys[i] && (_legateChoices & (1 << i)))
-				chosen = i;
-		}
-		if (chosen < 0)
+	case kLegateAlignment:
+		if (!chooseLegateAlignment(ascii))
 			return;
-		party.rosterEntry(_edited).alignment = kAlignGood + chosen;
-		_state = kEditMenu;
 		break;
-	}
 
 	case kEditDelete:
 		if (ascii == (byte)messages.get(kMsgEditYes)[0]) {
@@ -771,26 +588,10 @@ void TrainingView::choose(int result, uint16 ascii) {
 		}
 		break;
 
-	case kEditClass: {
-		if (ascii == kKeyReturn) {
-			_state = kEditMenu;
-			break;
-		}
-
-		bool open[kClassCount];
-		openClasses(open);
-		if (ascii < 'A' || ascii > 'H' || !open[ascii - 'A'])
+	case kEditClass:
+		if (!chooseEditClass(ascii))
 			return;
-
-		// A new class is a new start: level 1 and the attributes of the race
-		EngineDice dice;
-		if (isWizardry5())
-			Training::setClassWizardry5(party.rosterEntry(_edited), ascii - 'A', dice);
-		else
-			Training::setClass(party.rosterEntry(_edited), ascii - 'A', dice);
-		_state = kEditMenu;
 		break;
-	}
 
 	case kEditNoClass:
 	case kEditPasswordResult:
@@ -811,34 +612,13 @@ void TrainingView::choose(int result, uint16 ascii) {
 		break;
 
 	case kEditNewPasswordAgain:
-		if (ascii != kKeyReturn) {
-			// typeInto() counts into _marks; keep the first row as it is
-			const uint first = _marks;
-			_marks = _marks2;
-			typeInto(ascii, true);
-			_marks2 = _marks;
-			_marks = first;
-			break;
-		}
-		_passwordChanged = (_input == _password);
-		if (_passwordChanged)
-			party.rosterEntry(_edited).password = _password;
-		_input.clear();
-		_state = kEditPasswordResult;
+		if (!chooseEditNewPasswordAgain(ascii))
+			return;
 		break;
 
 	case kKeep:
-		if (ascii == (byte)messages.get(kMsgYes)[0]) {
-			EngineDice dice;
-			if (isWizardry5())
-				Training::finishWizardry5(_draft, _class, _attributes, dice);
-			else
-				Training::finish(_draft, _class, _attributes, dice);
-			party.rosterEntry(_slot) = _draft;
-		} else if (ascii != (byte)messages.get(kMsgNo)[0]) {
+		if (!chooseKeep(ascii))
 			return;
-		}
-		goHome();
 		break;
 
 	default:
@@ -846,6 +626,321 @@ void TrainingView::choose(int result, uint16 ascii) {
 	}
 
 	redraw();
+}
+
+bool TrainingView::chooseMenu(int result) {
+	// The menus of Wizardry II and III have no C)REATE: their options start one later
+	if (result >= 0 && !g_engine->canCreateCharacters())
+		++result;
+
+	switch (result) {
+	case kCreate:
+		startCreate();
+		break;
+	case kInspect:
+		startEdit();
+		break;
+	case kShowRoster:
+		_state = kRoster;
+		break;
+	case kLeaveTraining:
+		// Back to the castle, which lies below this view
+		close();
+		return false;
+	default:
+		return false;
+	}
+	return true;
+}
+
+bool TrainingView::chooseJapaneseName(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii != kKeyReturn) {
+		typeInto(ascii, false);
+		return true;
+	}
+	// Nothing: to the castle; "*": the roster
+	if (_input.empty()) {
+		close();
+		return false;
+	}
+	if (_input == "*") {
+		_input.clear();
+		_state = kRoster;
+		return true;
+	}
+
+	// A character of that name not lost is looked after; else one is
+	// made in the first free place, if there is one
+	_japaneseName = _input;
+	_input.clear();
+	int found = -1;
+	for (uint i = 0; i < party.rosterSize() && found < 0; ++i) {
+		if (!party.rosterEntry(i).isFree() && party.rosterEntry(i).name == _japaneseName)
+			found = i;
+	}
+	if (found >= 0) {
+		_edited = found;
+		_marks = 0;
+		_state = party.rosterEntry(_edited).password.empty() ? kEditMenu : kJapanesePassword;
+	} else if (party.freeSlot() >= 0) {
+		_state = kJapaneseCreate;
+	} else {
+		_state = kRosterFull;
+	}
+	return true;
+}
+
+bool TrainingView::chooseJapaneseCreate(uint16 ascii) {
+	const MessageData &messages = _G(messages);
+
+	if (ascii == (byte)messages.get(kMsgCreateYes)[0]) {
+		startCreate();
+		if (_state != kName)
+			return true;
+		// The name is the one typed: on to the password
+		_draft.name = _japaneseName;
+		_input.clear();
+		_marks = 0;
+		_state = kPassword;
+	} else if (ascii == (byte)messages.get(kMsgCreateNo)[0]) {
+		goHome();
+	} else {
+		return false;
+	}
+	return true;
+}
+
+bool TrainingView::chooseJapanesePassword(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii != kKeyReturn) {
+		typeInto(ascii, true);
+		return true;
+	}
+	// A wrong password goes back to the name, without a word
+	if (_input == party.rosterEntry(_edited).password) {
+		_input.clear();
+		_state = kEditMenu;
+	} else {
+		goHome();
+	}
+	return true;
+}
+
+bool TrainingView::chooseName(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii != kKeyReturn) {
+		typeInto(ascii, false);
+		return true;
+	}
+	if (isWizardry5())
+		Training::cleanNameWizardry5(_input);
+	// No name: no character
+	if (_input.empty()) {
+		goHome();
+	} else if (party.nameInUse(_input)) {
+		_state = kNameInUse;
+	} else {
+		_draft.name = _input;
+		_input.clear();
+		_marks = 0;
+		_state = kPassword;
+	}
+	return true;
+}
+
+bool TrainingView::choosePoints(uint16 ascii) {
+	if (ascii == kKeyReturn) {
+		_cursor = (_cursor + 1) % kAttributeCount;
+	} else if (ascii == kKeyBackspace) {
+		_cursor = (_cursor + kAttributeCount - 1) % kAttributeCount;
+	} else if (ascii == kKeyUp || ascii == '+' || ascii == '=') {
+		adjust(1);
+	} else if (ascii == kKeyDown || ascii == '-') {
+		adjust(-1);
+	} else if (ascii == 'R') { // Cheat: bonus re-roll
+		EngineDice dice;
+		startPoints(rollBonus(dice));
+	} else if (ascii == 'C' || ascii == kKeyEscape) {
+		// All points must be spent and some class must be open
+		if (_bonus != 0 || !anyClassOpen())
+			return false;
+		_state = kClass;
+	} else {
+		return false;
+	}
+	return true;
+}
+
+bool TrainingView::chooseEditChoose(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii == kKeyReturn) {
+		goHome();
+		return true;
+	}
+	if (ascii < 'A' || ascii >= 'A' + (int)_listed.size())
+		return false;
+
+	_letter = ascii - 'A';
+	_edited = _listed[_letter];
+	if (party.rosterEntry(_edited).password.empty()) {
+		_state = kEditMenu;
+	} else {
+		_input.clear();
+		_marks = 0;
+		_state = kEditPassword;
+	}
+	return true;
+}
+
+bool TrainingView::chooseEditMenu(int result) {
+	// Results of "I)NSPECT/D)ELETE/C)HANGE CLASS/A)LTER PASSWORD/l)EAVE";
+	// Wizardry III has L)EGATE in front
+	int choice = result;
+	if (g_engine->getGameType() == kWizardry3) {
+		if (choice == 0) {
+			startLegate();
+			return true;
+		}
+		--choice;
+	}
+
+	switch (choice) {
+	case 0:
+		SheetView::open(_edited, SheetView::kFromTraining);
+		return false;
+	case 1:
+		_state = kEditDelete;
+		break;
+	case 2: {
+		bool open[kClassCount], any = false;
+		openClasses(open);
+		for (int i = 0; i < kClassCount; ++i)
+			any |= open[i];
+		_state = any ? kEditClass : kEditNoClass;
+		break;
+	}
+	case 3:
+		_input.clear();
+		_marks = _marks2 = 0;
+		_state = kEditNewPassword;
+		break;
+	case 4:
+		goHome();
+		break;
+	default:
+		return false;
+	}
+	return true;
+}
+
+bool TrainingView::chooseLegateRite(uint16 ascii) {
+	Party &party = _G(party);
+	const MessageData &messages = _G(messages);
+
+	if (ascii != kKeyReturn)
+		return false;
+	EngineDice dice;
+	_legateChoices = Training::legate(party.rosterEntry(_edited), dice);
+	if (!_legateChoices) {
+		_state = kEditMenu;
+		return true;
+	}
+
+	_legateLines.clear();
+	_legateLines.push_back(messages.get(kMsgLegateAlignment));
+	_legateLines.push_back("");
+	for (int i = 0; i < 3; ++i) {
+		if (_legateChoices & (1 << i))
+			_legateLines.push_back(messages.get(kMsgLegateGood + i));
+	}
+	_legateLines.push_back("");
+	_legateLines.push_back(messages.get(kMsgLegatePrompt));
+	_state = kLegateAlignment;
+	return true;
+}
+
+bool TrainingView::chooseLegateAlignment(uint16 ascii) {
+	Party &party = _G(party);
+	const MessageData &messages = _G(messages);
+
+	// A, B or C for good, neutral or evil, if the class allows it
+	const Common::String &keys = messages.get(kMsgLegateKeys);
+	int chosen = -1;
+	for (uint i = 0; i < 3 && i < keys.size(); ++i) {
+		if (ascii == (byte)keys[i] && (_legateChoices & (1 << i)))
+			chosen = i;
+	}
+	if (chosen < 0)
+		return false;
+	party.rosterEntry(_edited).alignment = kAlignGood + chosen;
+	_state = kEditMenu;
+	return true;
+}
+
+bool TrainingView::chooseEditClass(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii == kKeyReturn) {
+		_state = kEditMenu;
+		return true;
+	}
+
+	bool open[kClassCount];
+	openClasses(open);
+	if (ascii < 'A' || ascii > 'H' || !open[ascii - 'A'])
+		return false;
+
+	// A new class is a new start: level 1 and the attributes of the race
+	EngineDice dice;
+	if (isWizardry5())
+		Training::setClassWizardry5(party.rosterEntry(_edited), ascii - 'A', dice);
+	else
+		Training::setClass(party.rosterEntry(_edited), ascii - 'A', dice);
+	_state = kEditMenu;
+	return true;
+}
+
+bool TrainingView::chooseEditNewPasswordAgain(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii != kKeyReturn) {
+		// typeInto() counts into _marks; keep the first row as it is
+		const uint first = _marks;
+		_marks = _marks2;
+		typeInto(ascii, true);
+		_marks2 = _marks;
+		_marks = first;
+		return true;
+	}
+	_passwordChanged = (_input == _password);
+	if (_passwordChanged)
+		party.rosterEntry(_edited).password = _password;
+	_input.clear();
+	_state = kEditPasswordResult;
+	return true;
+}
+
+bool TrainingView::chooseKeep(uint16 ascii) {
+	Party &party = _G(party);
+	const MessageData &messages = _G(messages);
+
+	if (ascii == (byte)messages.get(kMsgYes)[0]) {
+		EngineDice dice;
+		if (isWizardry5())
+			Training::finishWizardry5(_draft, _class, _attributes, dice);
+		else
+			Training::finish(_draft, _class, _attributes, dice);
+		party.rosterEntry(_slot) = _draft;
+	} else if (ascii != (byte)messages.get(kMsgNo)[0]) {
+		return false;
+	}
+	goHome();
+	return true;
 }
 
 } // End of namespace Town

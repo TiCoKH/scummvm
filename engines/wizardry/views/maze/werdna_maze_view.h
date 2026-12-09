@@ -178,6 +178,13 @@ protected:
 	/** The next queued text, or what follows them */
 	void werdnaContinue();
 	void chooseWerdnaEvent(uint16 ascii);
+	void chooseGates(uint16 ascii);
+	void chooseWade(uint16 ascii);
+	void chooseVoidDoor(uint16 ascii);
+	void chooseGatesEnter(uint16 ascii);
+	void chooseAltar(uint16 ascii);
+	void chooseAltarGold(uint16 ascii);
+	void chooseItemChoice(uint16 ascii);
 	/**
 	 * SPECIALS 60, 61, 62, 66 and 68: texts and questions of kind
 	 * _event.kind, step _sceneStep
@@ -232,6 +239,9 @@ protected:
 	void backToTown() override;
 
 	void choose(int result, uint16 ascii) override;
+	void chooseWerdnaElevator(uint16 ascii);
+	void chooseWerdnaEventSearch(uint16 ascii);
+	void chooseWerdnaIndError(uint16 ascii);
 	void timeout() override;
 
 public:

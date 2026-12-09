@@ -24,8 +24,8 @@
 namespace Wizardry {
 
 TileScreen::TileScreen() {
-	for (int row = 0; row < ROWS; ++row) {
-		for (int col = 0; col < COLS; ++col) {
+	for (int row = 0; row < kRows; ++row) {
+		for (int col = 0; col < kCols; ++col) {
 			Tile c = { kBlank, 0, 0 };
 			_tiles[row][col] = c;
 			_dirty[row][col] = true;
@@ -52,8 +52,8 @@ void TileScreen::setGlyph(int col, int row, uint16 glyph) {
 }
 
 void TileScreen::clear() {
-	for (int row = 0; row < ROWS; ++row) {
-		for (int col = 0; col < COLS; ++col)
+	for (int row = 0; row < kRows; ++row) {
+		for (int col = 0; col < kCols; ++col)
 			setTile(col, row, kBlank);
 	}
 
@@ -138,15 +138,15 @@ void TileScreen::removeImage(int slot) {
 }
 
 void TileScreen::clearDirty() {
-	for (int row = 0; row < ROWS; ++row) {
-		for (int col = 0; col < COLS; ++col)
+	for (int row = 0; row < kRows; ++row) {
+		for (int col = 0; col < kCols; ++col)
 			_dirty[row][col] = false;
 	}
 }
 
 void TileScreen::markAllDirty() {
-	for (int row = 0; row < ROWS; ++row) {
-		for (int col = 0; col < COLS; ++col)
+	for (int row = 0; row < kRows; ++row) {
+		for (int col = 0; col < kCols; ++col)
 			_dirty[row][col] = true;
 	}
 }

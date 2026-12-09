@@ -594,137 +594,17 @@ void SheetView::timeout() {
 
 void SheetView::choose(int result, uint16 ascii) {
 	Party &party = _G(party);
-	Character &c = character();
 
 	switch (_state) {
 	case kMenu:
-		if (_mode == kFromTraining) {
-			// "R)EAD/l)EAVE"
-			if (result == 0)
-				SpellBooks::open(_rosterIndex, true);
-			else if (result == 1)
-				close();
+		if (!chooseMenu(result))
 			return;
-		}
-
-		// Without I)DENTIFY in the tavern's menu the later choices move up
-		if (!fullMenu() && result >= kIdentify && !_G(rules).tavernIdentifies)
-			++result;
-
-		if (g_engine->getGameType() == kWizardry4 && _mode == kFromCamp) {
-			// CAMP 73: "R)EAD/E)QUIP/D)ROP/S)PELL/U)SE/l)EAVE"
-			static const int WERDNA_MENU[] = { kRead, kEquip, kDrop, kCastSpell, kUseItem, kLeaveSheet };
-			if (result < 0 || result >= (int)ARRAYSIZE(WERDNA_MENU))
-				return;
-			result = WERDNA_MENU[result];
-		} else if (fullMenu() && result >= kLeaveSheet) {
-			// With the long menu, casting and using come before leaving
-			result = (result == kLeaveSheet) ? kCastSpell : (result == kLeaveSheet + 1 ? kUseItem : kLeaveSheet);
-		}
-
-		switch (result) {
-		case kCastSpell:
-			_input.clear();
-			_fromItem = false;
-			_state = kSpellName;
-			break;
-		case kUseItem:
-			if (c.itemCount == 0)
-				return;
-			_state = kUseWhich;
-			break;
-		case kRead:
-			SpellBooks::open(_rosterIndex, false);
-			return;
-		case kEquip:
-			if (c.itemCount > 0)
-				EquipView::open(_rosterIndex);
-			return;
-		case kIdentify:
-			// Only bishops can, and only with something to look at
-			if (c.classType != kClassBishop || c.itemCount == 0)
-				return;
-			_state = kIdentifyWhich;
-			break;
-		case kTrade:
-			// There must be someone else to trade with
-			if (party.size() < 2)
-				return;
-			_state = kTradeWho;
-			break;
-		case kDrop:
-			if (c.itemCount == 0)
-				return;
-			_state = kDropWhich;
-			break;
-		case kPoolGold: {
-			const int member = party.memberIndexOf(_rosterIndex);
-			if (member >= 0)
-				party.poolGold(member);
-			break;
-		}
-		case kLeaveSheet:
-			close();
-			return;
-		default:
-			return;
-		}
 		break;
 
-	case kSpellName: {
-		if (ascii == kKeyBackspace) {
-			if (!_input.empty())
-				_input.deleteLastChar();
-			break;
-		}
-		if (ascii == kKeyEscape) {
-			_input.clear();
-			break;
-		}
-		if (ascii != kKeyReturn) {
-			if (ascii >= 'A' && ascii <= 'Z' && _input.size() < 15)
-				_input += (char)ascii;
-			break;
-		}
-		if (_input.empty()) {
-			_state = kMenu;
-			break;
-		}
-
-		// Wizardry V (CAMP 12): the name, or the only one it begins
-		if (g_engine->getGameType() == kWizardry5) {
-			_blockSpells.load(_G(scenario));
-			chooseSpell(_blockSpells.find(_G(messages), _input));
+	case kSpellName:
+		if (!chooseSpellName(ascii))
 			return;
-		}
-
-		// The first spell the name fits that works in camp; with none, "WHAT?"
-		if (_G(rules).spellByFirstFit) {
-			const Common::Array<int> fits = Spells::findJapanese(_G(messages), _input);
-			for (uint i = 0; i < fits.size(); ++i) {
-				if (CampSpells::isCampSpell(fits[i])) {
-					chooseSpell(fits[i]);
-					return;
-				}
-			}
-			say(kMsgWhat, kMenu);
-			return;
-		}
-
-		// When several known spells begin alike, a list to pick from
-		const Common::Array<int> found = Spells::find(_G(messages), c, _input);
-		if (found.size() > 1) {
-			_matches = found;
-			_state = kSpellPick;
-			break;
-		}
-		if (found.empty()) {
-			say(kMsgWhat, kMenu);
-			return;
-		}
-		chooseSpell(found[0]);
-		return;
-	}
+		break;
 
 	case kSpellPick: {
 		if (ascii == kKeyReturn) {
@@ -739,26 +619,8 @@ void SheetView::choose(int result, uint16 ascii) {
 	}
 
 	case kKandiName:
-		if (ascii == kKeyBackspace) {
-			if (!_input.empty())
-				_input.deleteLastChar();
-			break;
-		}
-		if (ascii != kKeyReturn) {
-			if (ascii >= ' ' && ascii < 127 && _input.size() < 15)
-				_input += (char)ascii;
-			break;
-		}
-		// No name: the casting is spent all the same
-		if (_input.empty()) {
-			_state = kMenu;
-			break;
-		}
-		if (g_engine->getGameType() == kWizardry5)
-			_report = BlockCampSpells::locateBody(_G(messages), party, _G(scenario), _G(blockMazeState), _input);
-		else
-			_report = Maze::locateBody(_G(messages), party, _input);
-		_state = kReport;
+		if (!chooseKandiName(ascii))
+			return;
 		break;
 
 	case kFavour: {
@@ -790,184 +652,39 @@ void SheetView::choose(int result, uint16 ascii) {
 		castSpell(ascii - '1');
 		return;
 
-	case kMalor: {
-		// "E)AST/W)EST/N)ORTH/S)OUTH/U)P/D)OWN/T)ELEPORT/Q)UIT"
-		enum {
-			kTeleportNow = 6,
-			kQuit = 7
-		};
-		if (result >= 0 && result < kTeleportNow) {
-			_malor[result / 2] += (result % 2) ? -1 : 1;
-			break;
-		}
-		if (result == kQuit) {
-			_state = kMenu;
-			break;
-		}
-		if (result != kTeleportNow)
+	case kMalor:
+		if (!chooseMalor(result))
 			return;
-
-		if (g_engine->getGameType() == kWizardry4) {
-			werdnaMalor();
-			return;
-		}
-
-		EngineDice dice;
-		_report.clear();
-		if (g_engine->getGameType() == kWizardry5)
-			_malorResult = BlockCampSpells::malor(_G(messages), party, _G(scenario), _G(blockMazeState),
-				_malor[0], _malor[1], _malor[2], dice, _report);
-		else
-			_malorResult = Maze::malor(_G(messages), party, _G(mazeState), _malor[0], _malor[1], _malor[2], dice,
-				_report);
-		_state = kMalorSaid;
-		delayFrames(_report.empty() ? 1 : kPauseFrames * 2);
 		break;
-	}
 
-	case kIdentifyWhich: {
-		if (ascii == kKeyReturn || ascii == '0') {
-			_state = kMenu;
-			break;
-		}
-		if (ascii < '1' || ascii > '0' + c.itemCount)
+	case kIdentifyWhich:
+		if (!chooseIdentifyWhich(ascii))
 			return;
-
-		EngineDice dice;
-		bool cursed = false;
-		const Equip::IdentifyResult identified = (g_engine->getGameType() == kWizardry5) ?
-			Equip::identifyWizardry5(c, ascii - '1', _G(items), dice, cursed) :
-			Equip::identify(c, ascii - '1', _G(items), dice, cursed);
-		switch (identified) {
-		case Equip::kAlreadyKnown:
-			_state = kMenu;
-			break;
-		case Equip::kIdentified:
-			_equipAfter = cursed;
-			say(kMsgIdentified, kMenu);
-			return;
-		case Equip::kNoClue:
-			_equipAfter = cursed;
-			say(kMsgNoClue, kMenu);
-			return;
-		case Equip::kTouched:
-			_equipAfter = cursed;
-			say(kMsgTouched, kMenu);
-			return;
-		}
 		break;
-	}
 
-	case kUseWhich: {
-		if (ascii == kKeyReturn || ascii == '0') {
-			_state = kMenu;
-			break;
-		}
-		if (ascii < '1' || ascii > '0' + c.itemCount)
+	case kUseWhich:
+		if (!chooseUseWhich(ascii))
 			return;
-
-		if (g_engine->getGameType() == kWizardry4) {
-			useWerdnaItem(ascii - '1');
-			return;
-		}
-
-		// It must hold a spell, and be equipped unless it is special
-		ItemSlot &slot = c.items[ascii - '1'];
-		if (slot.id < 0 || slot.id >= (int)_G(items).size())
-			return;
-		const Item &item = _G(items)[slot.id];
-		if (g_engine->getGameType() == kWizardry5) {
-			useBlockItem(slot);
-			return;
-		}
-		if (item.spellPower <= 0) {
-			say(kMsgPowerless, kMenu);
-			return;
-		}
-		if (item.kind != 5 && !slot.equipped) {
-			say(kMsgNotEquipped, kMenu);
-			return;
-		}
-
-		// It may break first; then its spell is cast
-		EngineDice dice;
-		_spell = item.spellPower;
-		if ((int)dice.roll(100) < item.changeChance)
-			slot.id = item.changeTo;
-		_fromItem = true;
-		if (!CampSpells::needsTarget(_spell)) {
-			castSpell(0);
-			return;
-		}
-		_state = kSpellTarget;
 		break;
-	}
 
 	case kDropWhich:
-		if (ascii == kKeyReturn || ascii == '0') {
-			_state = kMenu;
-			break;
-		}
-		if (ascii < '1' || ascii > '0' + c.itemCount)
+		if (!chooseDropWhich(ascii))
 			return;
-
-		{
-			const int id = c.items[ascii - '1'].id;
-			switch (Party::dropItem(c, ascii - '1')) {
-			case Party::kTradeCursed:
-				say(kMsgCursed, kMenu);
-				return;
-			case Party::kTradeEquipped:
-				say(kMsgEquipped, kMenu);
-				return;
-			default:
-				if (g_engine->getGameType() == kWizardry4)
-					Werdna::itemDropped(id, _G(mazeState), _G(werdnaGame));
-				say(kMsgDropped, kMenu);
-				return;
-			}
-		}
+		break;
 
 	case kBlackBox:
-		// CAMP 61: 1-8 puts in, A-S takes out, RETURN closes
-		if (ascii == kKeyReturn) {
-			Werdna::closeBlackBox(c);
-			_state = kMenu;
-			break;
-		}
-		if (ascii >= '1' && ascii < '1' + Werdna::kBoxSlots) {
-			if (!Werdna::putInBox(c, ascii - '1', _G(werdnaGame)))
-				return;
-			break;
-		}
-		if (ascii >= 'A' && ascii < 'A' + WerdnaSaveGame::kBoxPlaces) {
-			if (!Werdna::takeFromBox(c, ascii - 'A' + 1, _G(werdnaGame)))
-				return;
-			break;
-		}
-		return;
+		if (!chooseBlackBox(ascii))
+			return;
+		break;
 
 	case kTextPages:
 		_state = kMenu;
 		break;
 
-	case kOblivionAsk: {
-		// "YN"
-		const Common::String &keys = _G(messages).get(kMsgOblivionKeys);
-		if (keys.size() >= 2 && ascii == (byte)keys[1]) {
-			_state = kMenu;
-			InMaze::MazeView::enter(&_G(mazeState));
+	case kOblivionAsk:
+		if (!chooseOblivionAsk(ascii))
 			return;
-		}
-		if (keys.empty() || ascii != (byte)keys[0])
-			return;
-		WerdnaSaveFile file;
-		file.open();
-		if (!file.wipeGames())
-			warning("Could not write the Wizardry IV save games");
-		_state = kOblivion;
 		break;
-	}
 
 	case kOblivion:
 		// To the P)LAY menu
@@ -975,76 +692,19 @@ void SheetView::choose(int result, uint16 ascii) {
 		g_events->replaceView("Werdna.Start", true);
 		return;
 
-	case kTradeWho: {
-		if (ascii == kKeyReturn || ascii == '0') {
-			_state = kMenu;
-			break;
-		}
-		if (ascii < '1' || ascii > '0' + (int)party.size())
+	case kTradeWho:
+		if (!chooseTradeWho(ascii))
 			return;
-		// Not with oneself
-		const uint member = ascii - '1';
-		if ((int)member == party.memberIndexOf(_rosterIndex))
-			return;
-
-		_receiver = member;
-		_input.clear();
-		_state = kTradeGold;
 		break;
-	}
 
 	case kTradeGold:
-		if (ascii == kKeyBackspace) {
-			if (!_input.empty())
-				_input.deleteLastChar();
-			break;
-		}
-		if (ascii == kKeyEscape) {
-			_input.clear();
-			break;
-		}
-		if (ascii != kKeyReturn) {
-			if (ascii >= ' ' && ascii < 127 && _input.size() < kMaxAmount)
-				_input += (char)ascii;
-			break;
-		}
-
-		// Nothing typed: no gold, on to the items
-		switch (Party::giveGold(c, party.member(_receiver), _input)) {
-		case Party::kTradeBadAmount:
-			say(kMsgBadAmount, kMenu);
+		if (!chooseTradeGold(ascii))
 			return;
-		case Party::kTradeTooMuch:
-			say(kMsgTooMuch, kMenu);
-			return;
-		default:
-			break;
-		}
-		_state = kTradeItem;
 		break;
 
 	case kTradeItem:
-		if (ascii == kKeyReturn || ascii == '0') {
-			_state = kMenu;
-			break;
-		}
-		if (ascii < '1' || ascii > '0' + c.itemCount)
+		if (!chooseTradeItem(ascii))
 			return;
-
-		switch (Party::giveItem(c, party.member(_receiver), ascii - '1')) {
-		case Party::kTradeFull:
-			say(kMsgFull, kMenu);
-			return;
-		case Party::kTradeCursed:
-			say(kMsgTradeCursed, kMenu);
-			return;
-		case Party::kTradeEquipped:
-			say(kMsgTradeEquipped, kMenu);
-			return;
-		default:
-			break;
-		}
-		// The next item is asked for until RETURN
 		break;
 
 	default:
@@ -1052,6 +712,436 @@ void SheetView::choose(int result, uint16 ascii) {
 	}
 
 	redraw();
+}
+
+bool SheetView::chooseMenu(int result) {
+	Party &party = _G(party);
+	Character &c = character();
+
+	if (_mode == kFromTraining) {
+		// "R)EAD/l)EAVE"
+		if (result == 0)
+			SpellBooks::open(_rosterIndex, true);
+		else if (result == 1)
+			close();
+		return false;
+	}
+
+	// Without I)DENTIFY in the tavern's menu the later choices move up
+	if (!fullMenu() && result >= kIdentify && !_G(rules).tavernIdentifies)
+		++result;
+
+	if (g_engine->getGameType() == kWizardry4 && _mode == kFromCamp) {
+		// CAMP 73: "R)EAD/E)QUIP/D)ROP/S)PELL/U)SE/l)EAVE"
+		static const int WERDNA_MENU[] = { kRead, kEquip, kDrop, kCastSpell, kUseItem, kLeaveSheet };
+		if (result < 0 || result >= (int)ARRAYSIZE(WERDNA_MENU))
+			return false;
+		result = WERDNA_MENU[result];
+	} else if (fullMenu() && result >= kLeaveSheet) {
+		// With the long menu, casting and using come before leaving
+		result = (result == kLeaveSheet) ? kCastSpell : (result == kLeaveSheet + 1 ? kUseItem : kLeaveSheet);
+	}
+
+	switch (result) {
+	case kCastSpell:
+		_input.clear();
+		_fromItem = false;
+		_state = kSpellName;
+		break;
+	case kUseItem:
+		if (c.itemCount == 0)
+			return false;
+		_state = kUseWhich;
+		break;
+	case kRead:
+		SpellBooks::open(_rosterIndex, false);
+		return false;
+	case kEquip:
+		if (c.itemCount > 0)
+			EquipView::open(_rosterIndex);
+		return false;
+	case kIdentify:
+		// Only bishops can, and only with something to look at
+		if (c.classType != kClassBishop || c.itemCount == 0)
+			return false;
+		_state = kIdentifyWhich;
+		break;
+	case kTrade:
+		// There must be someone else to trade with
+		if (party.size() < 2)
+			return false;
+		_state = kTradeWho;
+		break;
+	case kDrop:
+		if (c.itemCount == 0)
+			return false;
+		_state = kDropWhich;
+		break;
+	case kPoolGold: {
+		const int member = party.memberIndexOf(_rosterIndex);
+		if (member >= 0)
+			party.poolGold(member);
+		break;
+	}
+	case kLeaveSheet:
+		close();
+		return false;
+	default:
+		return false;
+	}
+	return true;
+}
+
+bool SheetView::chooseSpellName(uint16 ascii) {
+	Character &c = character();
+
+	if (ascii == kKeyBackspace) {
+		if (!_input.empty())
+			_input.deleteLastChar();
+		return true;
+	}
+	if (ascii == kKeyEscape) {
+		_input.clear();
+		return true;
+	}
+	if (ascii != kKeyReturn) {
+		if (ascii >= 'A' && ascii <= 'Z' && _input.size() < 15)
+			_input += (char)ascii;
+		return true;
+	}
+	if (_input.empty()) {
+		_state = kMenu;
+		return true;
+	}
+
+	// Wizardry V (CAMP 12): the name, or the only one it begins
+	if (g_engine->getGameType() == kWizardry5) {
+		_blockSpells.load(_G(scenario));
+		chooseSpell(_blockSpells.find(_G(messages), _input));
+		return false;
+	}
+
+	// The first spell the name fits that works in camp; with none, "WHAT?"
+	if (_G(rules).spellByFirstFit) {
+		const Common::Array<int> fits = Spells::findJapanese(_G(messages), _input);
+		for (uint i = 0; i < fits.size(); ++i) {
+			if (CampSpells::isCampSpell(fits[i])) {
+				chooseSpell(fits[i]);
+				return false;
+			}
+		}
+		say(kMsgWhat, kMenu);
+		return false;
+	}
+
+	// When several known spells begin alike, a list to pick from
+	const Common::Array<int> found = Spells::find(_G(messages), c, _input);
+	if (found.size() > 1) {
+		_matches = found;
+		_state = kSpellPick;
+		return true;
+	}
+	if (found.empty()) {
+		say(kMsgWhat, kMenu);
+		return false;
+	}
+	chooseSpell(found[0]);
+	return false;
+}
+
+bool SheetView::chooseKandiName(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii == kKeyBackspace) {
+		if (!_input.empty())
+			_input.deleteLastChar();
+		return true;
+	}
+	if (ascii != kKeyReturn) {
+		if (ascii >= ' ' && ascii < 127 && _input.size() < 15)
+			_input += (char)ascii;
+		return true;
+	}
+	// No name: the casting is spent all the same
+	if (_input.empty()) {
+		_state = kMenu;
+		return true;
+	}
+	if (g_engine->getGameType() == kWizardry5)
+		_report = BlockCampSpells::locateBody(_G(messages), party, _G(scenario), _G(blockMazeState), _input);
+	else
+		_report = Maze::locateBody(_G(messages), party, _input);
+	_state = kReport;
+	return true;
+}
+
+bool SheetView::chooseMalor(int result) {
+	Party &party = _G(party);
+
+	// "E)AST/W)EST/N)ORTH/S)OUTH/U)P/D)OWN/T)ELEPORT/Q)UIT"
+	enum {
+		kTeleportNow = 6,
+		kQuit = 7
+	};
+	if (result >= 0 && result < kTeleportNow) {
+		_malor[result / 2] += (result % 2) ? -1 : 1;
+		return true;
+	}
+	if (result == kQuit) {
+		_state = kMenu;
+		return true;
+	}
+	if (result != kTeleportNow)
+		return false;
+
+	if (g_engine->getGameType() == kWizardry4) {
+		werdnaMalor();
+		return false;
+	}
+
+	EngineDice dice;
+	_report.clear();
+	if (g_engine->getGameType() == kWizardry5)
+		_malorResult = BlockCampSpells::malor(_G(messages), party, _G(scenario), _G(blockMazeState),
+			_malor[0], _malor[1], _malor[2], dice, _report);
+	else
+		_malorResult = Maze::malor(_G(messages), party, _G(mazeState), _malor[0], _malor[1], _malor[2], dice,
+			_report);
+	_state = kMalorSaid;
+	delayFrames(_report.empty() ? 1 : kPauseFrames * 2);
+	return true;
+}
+
+bool SheetView::chooseIdentifyWhich(uint16 ascii) {
+	Character &c = character();
+
+	if (ascii == kKeyReturn || ascii == '0') {
+		_state = kMenu;
+		return true;
+	}
+	if (ascii < '1' || ascii > '0' + c.itemCount)
+		return false;
+
+	EngineDice dice;
+	bool cursed = false;
+	const Equip::IdentifyResult identified = (g_engine->getGameType() == kWizardry5) ?
+		Equip::identifyWizardry5(c, ascii - '1', _G(items), dice, cursed) :
+		Equip::identify(c, ascii - '1', _G(items), dice, cursed);
+	switch (identified) {
+	case Equip::kAlreadyKnown:
+		_state = kMenu;
+		break;
+	case Equip::kIdentified:
+		_equipAfter = cursed;
+		say(kMsgIdentified, kMenu);
+		return false;
+	case Equip::kNoClue:
+		_equipAfter = cursed;
+		say(kMsgNoClue, kMenu);
+		return false;
+	case Equip::kTouched:
+		_equipAfter = cursed;
+		say(kMsgTouched, kMenu);
+		return false;
+	}
+	return true;
+}
+
+bool SheetView::chooseUseWhich(uint16 ascii) {
+	Character &c = character();
+
+	if (ascii == kKeyReturn || ascii == '0') {
+		_state = kMenu;
+		return true;
+	}
+	if (ascii < '1' || ascii > '0' + c.itemCount)
+		return false;
+
+	if (g_engine->getGameType() == kWizardry4) {
+		useWerdnaItem(ascii - '1');
+		return false;
+	}
+
+	// It must hold a spell, and be equipped unless it is special
+	ItemSlot &slot = c.items[ascii - '1'];
+	if (slot.id < 0 || slot.id >= (int)_G(items).size())
+		return false;
+	const Item &item = _G(items)[slot.id];
+	if (g_engine->getGameType() == kWizardry5) {
+		useBlockItem(slot);
+		return false;
+	}
+	if (item.spellPower <= 0) {
+		say(kMsgPowerless, kMenu);
+		return false;
+	}
+	if (item.kind != 5 && !slot.equipped) {
+		say(kMsgNotEquipped, kMenu);
+		return false;
+	}
+
+	// It may break first; then its spell is cast
+	EngineDice dice;
+	_spell = item.spellPower;
+	if ((int)dice.roll(100) < item.changeChance)
+		slot.id = item.changeTo;
+	_fromItem = true;
+	if (!CampSpells::needsTarget(_spell)) {
+		castSpell(0);
+		return false;
+	}
+	_state = kSpellTarget;
+	return true;
+}
+
+bool SheetView::chooseDropWhich(uint16 ascii) {
+	Character &c = character();
+
+	if (ascii == kKeyReturn || ascii == '0') {
+		_state = kMenu;
+		return true;
+	}
+	if (ascii < '1' || ascii > '0' + c.itemCount)
+		return false;
+
+	{
+		const int id = c.items[ascii - '1'].id;
+		switch (Party::dropItem(c, ascii - '1')) {
+		case Party::kTradeCursed:
+			say(kMsgCursed, kMenu);
+			return false;
+		case Party::kTradeEquipped:
+			say(kMsgEquipped, kMenu);
+			return false;
+		default:
+			if (g_engine->getGameType() == kWizardry4)
+				Werdna::itemDropped(id, _G(mazeState), _G(werdnaGame));
+			say(kMsgDropped, kMenu);
+			return false;
+		}
+	}
+}
+
+bool SheetView::chooseBlackBox(uint16 ascii) {
+	Character &c = character();
+
+	// CAMP 61: 1-8 puts in, A-S takes out, RETURN closes
+	if (ascii == kKeyReturn) {
+		Werdna::closeBlackBox(c);
+		_state = kMenu;
+		return true;
+	}
+	if (ascii >= '1' && ascii < '1' + Werdna::kBoxSlots) {
+		if (!Werdna::putInBox(c, ascii - '1', _G(werdnaGame)))
+			return false;
+		return true;
+	}
+	if (ascii >= 'A' && ascii < 'A' + WerdnaSaveGame::kBoxPlaces) {
+		if (!Werdna::takeFromBox(c, ascii - 'A' + 1, _G(werdnaGame)))
+			return false;
+		return true;
+	}
+	return false;
+}
+
+bool SheetView::chooseOblivionAsk(uint16 ascii) {
+	// "YN"
+	const Common::String &keys = _G(messages).get(kMsgOblivionKeys);
+	if (keys.size() >= 2 && ascii == (byte)keys[1]) {
+		_state = kMenu;
+		InMaze::MazeView::enter(&_G(mazeState));
+		return false;
+	}
+	if (keys.empty() || ascii != (byte)keys[0])
+		return false;
+	WerdnaSaveFile file;
+	file.open();
+	if (!file.wipeGames())
+		warning("Could not write the Wizardry IV save games");
+	_state = kOblivion;
+	return true;
+}
+
+bool SheetView::chooseTradeWho(uint16 ascii) {
+	Party &party = _G(party);
+
+	if (ascii == kKeyReturn || ascii == '0') {
+		_state = kMenu;
+		return true;
+	}
+	if (ascii < '1' || ascii > '0' + (int)party.size())
+		return false;
+	// Not with oneself
+	const uint member = ascii - '1';
+	if ((int)member == party.memberIndexOf(_rosterIndex))
+		return false;
+
+	_receiver = member;
+	_input.clear();
+	_state = kTradeGold;
+	return true;
+}
+
+bool SheetView::chooseTradeGold(uint16 ascii) {
+	Party &party = _G(party);
+	Character &c = character();
+
+	if (ascii == kKeyBackspace) {
+		if (!_input.empty())
+			_input.deleteLastChar();
+		return true;
+	}
+	if (ascii == kKeyEscape) {
+		_input.clear();
+		return true;
+	}
+	if (ascii != kKeyReturn) {
+		if (ascii >= ' ' && ascii < 127 && _input.size() < kMaxAmount)
+			_input += (char)ascii;
+		return true;
+	}
+
+	// Nothing typed: no gold, on to the items
+	switch (Party::giveGold(c, party.member(_receiver), _input)) {
+	case Party::kTradeBadAmount:
+		say(kMsgBadAmount, kMenu);
+		return false;
+	case Party::kTradeTooMuch:
+		say(kMsgTooMuch, kMenu);
+		return false;
+	default:
+		break;
+	}
+	_state = kTradeItem;
+	return true;
+}
+
+bool SheetView::chooseTradeItem(uint16 ascii) {
+	Party &party = _G(party);
+	Character &c = character();
+
+	if (ascii == kKeyReturn || ascii == '0') {
+		_state = kMenu;
+		return true;
+	}
+	if (ascii < '1' || ascii > '0' + c.itemCount)
+		return false;
+
+	switch (Party::giveItem(c, party.member(_receiver), ascii - '1')) {
+	case Party::kTradeFull:
+		say(kMsgFull, kMenu);
+		return false;
+	case Party::kTradeCursed:
+		say(kMsgTradeCursed, kMenu);
+		return false;
+	case Party::kTradeEquipped:
+		say(kMsgTradeEquipped, kMenu);
+		return false;
+	default:
+		break;
+	}
+	// The next item is asked for until RETURN
+	return true;
 }
 
 } // End of namespace Town

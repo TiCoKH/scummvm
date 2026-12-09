@@ -1741,7 +1741,7 @@ void TownScreens::drawTitle(const TileImage *logo, const Common::Array<TileImage
 			// The PC-98 driver copies whole lines of the screen into the
 			// red plane from tile row 2: the logo's place across is in its
 			// data, and the frame, in another plane, shows through
-			TextWindow screen(_screen, Common::Rect(TileScreen::COLS, TileScreen::ROWS), false);
+			TextWindow screen(_screen, Common::Rect(TileScreen::kCols, TileScreen::kRows), false);
 			screen.showImage(*logo, 0, 2, true);
 		} else {
 			main.showImage(*logo, 0, 0);
