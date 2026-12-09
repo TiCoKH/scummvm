@@ -52,6 +52,10 @@ namespace Ultima1 {
 
 struct Ultima1GameDescription;
 
+namespace Gfx {
+class TownsScreen;
+}
+
 class Ultima1Engine : public Engine, public Shared::Events {
 private:
 	const Ultima::UltimaGameDescription *_gameDescription;
@@ -66,6 +70,11 @@ private:
 protected:
 	// Engine APIs
 	Common::Error run() override;
+
+	/**
+	 * Runs the FM Towns version, which so far only has its intro
+	 */
+	Common::Error runFMTowns();
 
 	/**
 	 * Returns true if the game should quit
@@ -112,6 +121,7 @@ public:
 	// gating how often it advances (approachTimer)
 	int _cockpitTargetStage = 0;
 	int _cockpitApproachTimer = 0;
+	Gfx::TownsScreen *_townsScreen = nullptr;
 
 public:
 	Ultima1Engine(OSystem *syst, const Ultima::UltimaGameDescription *gameDesc);
@@ -123,6 +133,10 @@ public:
 	 * Returns the game Id
 	 */
 	Common::String getGameId() const;
+
+	bool isFMTowns() const {
+		return _gameDescription->desc.platform == Common::kPlatformFMTowns;
+	}
 
 	bool hasFeature(EngineFeature f) const override {
 		return
@@ -145,6 +159,8 @@ public:
 		return syncGame(s);
 	}
 	Common::Error loadGameStream(Common::SeekableReadStream *stream) override {
+		if (isFMTowns())
+			return Common::kReadingFailed;
 		Common::Serializer s(stream, nullptr);
 		return syncGame(s);
 	}

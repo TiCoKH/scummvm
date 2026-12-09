@@ -315,6 +315,10 @@ __pycache__/
 #Ignore vcpkg generated files
 /vcpkg_installed/
 
+**/.info/*
+**/.gradle/*
+dists/android/build/
+
 #Ignore Claude instruction files
 CLAUDE.md
 .claude
