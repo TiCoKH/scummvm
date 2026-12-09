@@ -21,6 +21,7 @@
 
 #include "wizardry/views/town/spell_books.h"
 #include "wizardry/data/globals.h"
+#include "wizardry/ui/sheet_screens.h"
 #include "wizardry/views/maze/maze_view.h"
 
 namespace Wizardry {
@@ -39,7 +40,7 @@ void SpellBooks::open(uint rosterIndex, bool inTraining) {
 	view->addView();
 }
 
-void SpellBooks::drawBackground(TownScreens &screens) {
+void SpellBooks::drawBackground(Screens &screens) {
 	if (_inTraining)
 		screens.drawTrainingBackground();
 	else if (g_events->isPresent(InMaze::MazeView::viewName()))
@@ -48,13 +49,15 @@ void SpellBooks::drawBackground(TownScreens &screens) {
 		screens.drawBackground(false);
 }
 
-void SpellBooks::drawTown(TownScreens &screens) {
+void SpellBooks::drawTown(Screens &screens) {
+	SheetScreens sheetScreens(screens);
+
 	const Character &c = _G(party).rosterEntry(_rosterIndex);
 
 	if (_state == kMenu)
-		screens.drawSpellBooks(c, _menu);
+		sheetScreens.drawSpellBooks(c, _menu);
 	else
-		screens.drawSpellList(c, _state == kMageList);
+		sheetScreens.drawSpellList(c, _state == kMageList);
 }
 
 void SpellBooks::choose(int result, uint16 ascii) {

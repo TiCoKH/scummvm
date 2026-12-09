@@ -22,7 +22,7 @@
 #ifndef WIZARDRY_VIEWS_TOWN_TOWN_VIEW_H
 #define WIZARDRY_VIEWS_TOWN_TOWN_VIEW_H
 
-#include "wizardry/ui/town_screens.h"
+#include "wizardry/ui/screens.h"
 #include "wizardry/views/tile_view.h"
 
 namespace Wizardry {
@@ -31,7 +31,7 @@ namespace Town {
 /**
  * Base class for the places in town. It turns keys and mouse clicks into
  * menu choices and shows short notices; what is on screen is drawn by
- * TownScreens.
+ * Screens.
  */
 class TownView : public TileView {
 private:
@@ -50,12 +50,12 @@ protected:
 	/**
 	 * Draws what lies behind the place: the castle heading and the party
 	 */
-	virtual void drawBackground(TownScreens &screens);
+	virtual void drawBackground(Screens &screens);
 
 	/**
 	 * Draws the place over the background
 	 */
-	virtual void drawTown(TownScreens &screens) = 0;
+	virtual void drawTown(Screens &screens) = 0;
 
 	/**
 	 * Codes of keys that are not characters, as the original gets them

@@ -20,6 +20,8 @@
  */
 
 #include "wizardry/views/maze/rewards_view.h"
+#include "wizardry/ui/battle_screens.h"
+#include "wizardry/ui/maze_screens.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -75,25 +77,30 @@ void RewardsView::start(int64 experience, int monsterId, int kind, const Common:
 	g_events->replaceView(view);
 }
 
-void RewardsView::drawBackground(TownScreens &screens) {
-	screens.drawMaze(_G(mazeLevel), _G(mazeState), false, true);
+void RewardsView::drawBackground(Screens &screens) {
+	MazeScreens mazeScreens(screens);
+
+	mazeScreens.drawMaze(_G(mazeLevel), _G(mazeState), false, true);
 }
 
-void RewardsView::drawTown(TownScreens &screens) {
+void RewardsView::drawTown(Screens &screens) {
+	BattleScreens battleScreens(screens);
+	MazeScreens mazeScreens(screens);
+
 	const MessageData &messages = _G(messages);
 	static const uint16 DEEDS[] = { kMsgOpen, kMsgInspect, kMsgCastCalfo, kMsgDisarm };
 
 	switch (_state) {
 	case kChest:
-		screens.drawChest(_menu);
+		battleScreens.drawChest(_menu);
 		break;
 
 	case kWho:
-		screens.drawChestWho(DEEDS[_deed]);
+		battleScreens.drawChestWho(DEEDS[_deed]);
 		break;
 
 	case kTrapName: {
-		TextWindow window = screens.chestWindow();
+		TextWindow window = battleScreens.chestWindow();
 		window.clear();
 		window.PRINTSTR(0, 1, messages.get(kMsgDisarm));
 		window.PRINTCHR(' ');
@@ -104,7 +111,7 @@ void RewardsView::drawTown(TownScreens &screens) {
 
 	case kTelling:
 		if (_line < _lines.size())
-			screens.drawMazePopup(_lines[_line]);
+			mazeScreens.drawMazePopup(_lines[_line]);
 		break;
 	}
 }

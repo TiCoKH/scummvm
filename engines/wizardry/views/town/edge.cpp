@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/views/town/edge.h"
+#include "wizardry/ui/town_screens.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/wizardry.h"
@@ -41,11 +42,13 @@ bool Edge::msgFocus(const FocusMessage &msg) {
 	return TownView::msgFocus(msg);
 }
 
-void Edge::drawTown(TownScreens &screens) {
+void Edge::drawTown(Screens &screens) {
+	TownScreens townScreens(screens);
+
 	if (_entering)
-		screens.drawEnteringMaze();
+		townScreens.drawEnteringMaze();
 	else
-		screens.drawEdgeMenu(_menu);
+		townScreens.drawEdgeMenu(_menu);
 }
 
 void Edge::choose(int result, uint16 ascii) {

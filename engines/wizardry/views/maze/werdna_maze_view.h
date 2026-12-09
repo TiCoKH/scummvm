@@ -226,7 +226,7 @@ protected:
 	void bumpedWall() override;
 	void windowsToggled() override;
 	void campOpening() override;
-	void drawState(TownScreens &screens) override;
+	void drawState(Screens &screens) override;
 	void extraMark(int &x, int &y) const override;
 	void extraMarkSeen(bool seen) override;
 	void stepped(const MazeState &from) override;

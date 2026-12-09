@@ -23,7 +23,7 @@
 #define WIZARDRY_VIEWS_TITLE_H
 
 #include "wizardry/resources/tile_image.h"
-#include "wizardry/ui/town_screens.h"
+#include "wizardry/ui/title_screens.h"
 #include "wizardry/views/tile_view.h"
 
 namespace Wizardry {
@@ -64,7 +64,7 @@ private:
 	Common::Array<TileImage> _pictures;
 	int _slide = 0;
 	uint16 _key = 0;      ///< key pressed while the creatures were on show
-	TownScreens::BlockTitlePage _page = TownScreens::kBlockTitleCredits;
+	TitleScreens::BlockTitlePage _page = TitleScreens::kBlockTitleCredits;
 	uint _ticks = 0;      ///< Wizardry V: waits since the page changed
 	bool _flash = false;  ///< Wizardry V: picture 83 for a moment
 

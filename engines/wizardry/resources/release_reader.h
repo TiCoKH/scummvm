@@ -36,7 +36,7 @@ struct TileImage;
 /** What the text of a release needs besides its messages */
 struct TextSetup {
 	enum {
-		kTitleFirst = 2018,   ///< message of the title's first line, TownScreens::kTitleFirst
+		kTitleFirst = 2018,   ///< message of the title's first line, TitleScreens::kTitleFirst
 		kTitleLines = 5
 	};
 

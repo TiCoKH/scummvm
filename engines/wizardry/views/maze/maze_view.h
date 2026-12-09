@@ -93,7 +93,7 @@ protected:
 	bool _stars = false;        ///< the choice is of stars, not knights
 	Common::Array<uint> _starParty;   ///< roster places of the party that brought the orb
 	Common::String _orbKeys;          ///< yes and no to giving it up
-	Common::Array<uint> _found;   ///< those lying in the room; TownScreens::kNobody once picked up
+	Common::Array<uint> _found;   ///< those lying in the room; Screens::kNobody once picked up
 	Common::String _typed;
 	Specials::Fee _fee;
 	MazeState _arrowFrom;       ///< where the party was, shown under the arrow
@@ -162,7 +162,7 @@ protected:
 	virtual void bumpedWall() {}
 	virtual void windowsToggled() {}
 	virtual void campOpening() {}
-	virtual void drawState(TownScreens &screens);
+	virtual void drawState(Screens &screens);
 	/** Another square drawn with a special's mark: x and y, or left at -1 */
 	virtual void extraMark(int &x, int &y) const {}
 	/** Whether the mark of extraMark() was in sight as the view was drawn */
@@ -170,8 +170,8 @@ protected:
 	/** A step forward was taken from @p from */
 	virtual void stepped(const MazeState &from) {}
 
-	void drawBackground(TownScreens &screens) override;
-	void drawTown(TownScreens &screens) override;
+	void drawBackground(Screens &screens) override;
+	void drawTown(Screens &screens) override;
 	void choose(int result, uint16 ascii) override;
 	void chooseStairs(uint16 ascii);
 	void chooseInspect(int result);

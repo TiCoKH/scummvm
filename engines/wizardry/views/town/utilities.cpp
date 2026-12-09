@@ -22,6 +22,7 @@
 #include "wizardry/views/town/utilities.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/training.h"
+#include "wizardry/ui/town_screens.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/wizardry.h"
@@ -85,33 +86,35 @@ bool Utilities::msgFocus(const FocusMessage &msg) {
 	return TownView::msgFocus(msg);
 }
 
-void Utilities::drawBackground(TownScreens &screens) {
+void Utilities::drawBackground(Screens &screens) {
 	// Each screen draws all of itself
 }
 
-void Utilities::drawTown(TownScreens &screens) {
+void Utilities::drawTown(Screens &screens) {
+	TownScreens townScreens(screens);
+
 	switch (_state) {
 	case kRestart:
-		screens.drawRestart(_out);
+		townScreens.drawRestart(_out);
 		break;
 	case kRestartMark: {
 		Common::String marks;
 		for (uint i = 0; i < _out.size(); ++i)
 			marks += _out[i] == _restartFirst ? '*' : (_restartOrder[_out[i]] ? '+' : ')');
-		screens.drawRestart(_out, marks);
+		townScreens.drawRestart(_out, marks);
 		break;
 	}
 	case kRenameWho:
-		screens.drawRename(_named, nullptr, "", "");
+		townScreens.drawRename(_named, nullptr, "", "");
 		break;
 	case kRenameTyping:
-		screens.drawRename(_named, &_G(party).rosterEntry(_renamed), _typed, "");
+		townScreens.drawRename(_named, &_G(party).rosterEntry(_renamed), _typed, "");
 		break;
 	case kRenameSaid:
-		screens.drawRename(_named, nullptr, "", _said);
+		townScreens.drawRename(_named, nullptr, "", _said);
 		break;
 	case kMoveWarning:
-		screens.drawMoveWarning();
+		townScreens.drawMoveWarning();
 		break;
 	case kMoveMenu: {
 		// The characters waiting in the transfer file are listed below
@@ -124,7 +127,7 @@ void Utilities::drawTown(TownScreens &screens) {
 		prompt.push_back("~ TO LEAVE");
 		for (const TransferFile::Entry &e : _transfer._entries)
 			listed.push_back(e.character.name);
-		screens.drawMoveCharacters(prompt, listed, Common::Array<bool>());
+		townScreens.drawMoveCharacters(prompt, listed, Common::Array<bool>());
 		break;
 	}
 	case kMoveSend:
@@ -135,7 +138,7 @@ void Utilities::drawTown(TownScreens &screens) {
 		for (uint index : _movable)
 			listed.push_back(_state == kMoveSend ? _G(party).rosterEntry(index).name :
 				_transfer._entries[index].character.name);
-		screens.drawMoveCharacters(prompt, listed, _marked);
+		townScreens.drawMoveCharacters(prompt, listed, _marked);
 		break;
 	}
 	case kMoveSaid: {
@@ -144,11 +147,11 @@ void Utilities::drawTown(TownScreens &screens) {
 		prompt.push_back(_moveSaid.empty() ? Common::String() : _moveSaid[0]);
 		if (_moveSaid.size() > 1)
 			prompt.push_back(_moveSaid[1]);
-		screens.drawMoveCharacters(prompt, Common::Array<Common::String>(), Common::Array<bool>());
+		townScreens.drawMoveCharacters(prompt, Common::Array<Common::String>(), Common::Array<bool>());
 		break;
 	}
 	default:
-		screens.drawUtilities(_menu);
+		townScreens.drawUtilities(_menu);
 		break;
 	}
 }

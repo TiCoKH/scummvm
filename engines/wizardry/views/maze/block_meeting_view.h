@@ -72,11 +72,11 @@ private:
 	void run();
 	void finish();
 	/** The window of what is said with @p typed in row @p row */
-	void drawTyped(TownScreens &screens, uint row);
+	void drawTyped(Screens &screens, uint row);
 
 protected:
-	void drawBackground(TownScreens &screens) override;
-	void drawTown(TownScreens &screens) override;
+	void drawBackground(Screens &screens) override;
+	void drawTown(Screens &screens) override;
 	void choose(int result, uint16 ascii) override;
 	void timeout() override;
 

@@ -24,6 +24,7 @@
 #include "wizardry/game/block_spells.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/game/maze.h"
+#include "wizardry/ui/maze_screens.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -53,11 +54,13 @@ void BlockEndingView::askNext() {
 	g_events->replaceView("Town.Castle", true);
 }
 
-void BlockEndingView::drawBackground(TownScreens &screens) {
+void BlockEndingView::drawBackground(Screens &screens) {
 	// Everything is drawn in drawTown()
 }
 
-void BlockEndingView::drawTown(TownScreens &screens) {
+void BlockEndingView::drawTown(Screens &screens) {
+	MazeScreens mazeScreens(screens);
+
 	const MessageData &messages = _G(messages);
 	Common::Array<Common::String> ask;
 	if (_state == kAsk) {
@@ -65,7 +68,7 @@ void BlockEndingView::drawTown(TownScreens &screens) {
 		ask.push_back(messages.get(kMsgHaveAbriel + 1));
 		ask.push_back(substCaret(messages.get(kMsgScribe), _G(party).rosterEntry(_asked).name));
 	}
-	screens.drawBlockEnding(_lines, _prompt, ask);
+	mazeScreens.drawBlockEnding(_lines, _prompt, ask);
 }
 
 void BlockEndingView::choose(int result, uint16 ascii) {

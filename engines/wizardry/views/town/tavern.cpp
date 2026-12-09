@@ -21,6 +21,7 @@
 
 #include "wizardry/views/town/tavern.h"
 #include "wizardry/data/globals.h"
+#include "wizardry/ui/town_screens.h"
 #include "wizardry/views/town/sheet.h"
 #include "wizardry/wizardry.h"
 
@@ -41,7 +42,7 @@ enum {
 	kMsgBadAlignment = 409,
 	kMsgIncorrectPassword = 411,
 	kMaxPassword = 15,
-	kTaken = TownScreens::kNobody
+	kTaken = Screens::kNobody
 };
 
 bool Tavern::msgFocus(const FocusMessage &msg) {
@@ -49,16 +50,18 @@ bool Tavern::msgFocus(const FocusMessage &msg) {
 	return TownView::msgFocus(msg);
 }
 
-void Tavern::drawTown(TownScreens &screens) {
-	screens.drawTavernMenu(_menu);
+void Tavern::drawTown(Screens &screens) {
+	TownScreens townScreens(screens);
+
+	townScreens.drawTavernMenu(_menu);
 
 	if (_state == kAdd) {
 		// Names already taken leave a gap, as in the original
-		screens.drawTavernAdd(_available);
+		townScreens.drawTavernAdd(_available);
 	} else if (_state == kPassword) {
-		screens.drawTavernPassword(_available, _letter, _marks);
+		townScreens.drawTavernPassword(_available, _letter, _marks);
 	} else if (_state == kRemove) {
-		screens.drawTavernRemove();
+		townScreens.drawTavernRemove();
 	}
 }
 

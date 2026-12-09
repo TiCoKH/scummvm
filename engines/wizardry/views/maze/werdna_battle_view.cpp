@@ -21,6 +21,7 @@
 
 
 #include "wizardry/views/maze/werdna_battle_view.h"
+#include "wizardry/ui/battle_screens.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -170,16 +171,18 @@ void WerdnaBattleView::announce() {
 	redraw();
 }
 
-void WerdnaBattleView::drawBackground(TownScreens &screens) {
+void WerdnaBattleView::drawBackground(Screens &screens) {
 	// Everything is drawn in drawTown()
 }
 
-void WerdnaBattleView::drawTown(TownScreens &screens) {
+void WerdnaBattleView::drawTown(Screens &screens) {
+	BattleScreens battleScreens(screens);
+
 	const MessageData &messages = _G(messages);
 
-	screens.drawWerdnaBattle(*_battle, _pictures,
+	battleScreens.drawWerdnaBattle(*_battle, _pictures,
 		_state == kTelling || _state == kBoon);
-	TextWindow window = screens.battleWindow();
+	TextWindow window = battleScreens.battleWindow();
 
 	switch (_state) {
 	case kAnnounceParty:
@@ -211,7 +214,7 @@ void WerdnaBattleView::drawTown(TownScreens &screens) {
 
 	case kSpellPick:
 		window.PRINTSTR(messages.get(kMsgSpellName));
-		screens.drawSpellPick(_G(party).member(0), _matches, kMsgWhichSpell, kMsgNotCast);
+		battleScreens.drawSpellPick(_G(party).member(0), _matches, kMsgWhichSpell, kMsgNotCast);
 		break;
 
 	case kRefusal:
@@ -219,14 +222,14 @@ void WerdnaBattleView::drawTown(TownScreens &screens) {
 		break;
 
 	case kBoon:
-		screens.drawBoons(_battle->boons());
+		battleScreens.drawBoons(_battle->boons());
 		break;
 
 	case kUseWhich:
 		window.PRINTSTR(messages.get(kMsgUseWhich));
 		window.newLine();
 		window.PRINTSTR(messages.get(kMsgUseLeave));
-		screens.drawUsableItems(_G(party).member(0), _usable);
+		battleScreens.drawUsableItems(_G(party).member(0), _usable);
 		break;
 
 	case kConfirm:

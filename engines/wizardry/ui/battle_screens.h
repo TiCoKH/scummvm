@@ -1,0 +1,100 @@
+/* ScummVM - Graphic Adventure Engine
+ *
+ * ScummVM is the legal property of its developers, whose names
+ * are too numerous to list here. Please refer to the COPYRIGHT
+ * file distributed with this source distribution.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+#ifndef WIZARDRY_UI_BATTLE_SCREENS_H
+#define WIZARDRY_UI_BATTLE_SCREENS_H
+
+#include "wizardry/game/battle.h"
+#include "wizardry/game/block_battle.h"
+#include "wizardry/game/werdna_battle.h"
+#include "wizardry/ui/screens.h"
+
+namespace Wizardry {
+
+/**
+ * Fights and the chests after them
+ */
+class BattleScreens : public Screens {
+public:
+	using Screens::Screens;
+	explicit BattleScreens(const Screens &screens) : Screens(screens) {}
+
+	/**
+	 * The fight: the list of monsters, the window for what is told and
+	 * asked, the picture of the first group, and the party
+	 * @param picture  Picture of the monsters, or nullptr
+	 */
+	void drawBattle(const Battle &battle, const TileImage *picture);
+	/** Wizardry V, COMBAT 1: the groups above, the messages below them */
+	void drawBlockBattle(const BlockBattle &battle, const TileImage *picture);
+
+	/**
+	 * A fight of Wizardry IV: Werdna's groups and Werdna himself above,
+	 * the pictures of up to four adventurers side by side, the adventurers
+	 * below (CUTIL 49, 50, CINIT 19)
+	 * @param ordersChosen  The adventurers' orders are shown; until then
+	 *                      those able to act show question marks (CUTIL 39)
+	 */
+	void drawWerdnaBattle(const WerdnaBattle &battle, const Common::Array<TileImage> &pictures,
+		bool ordersChosen);
+
+	/**
+	 * The window in which the fight is told, as it is, to print into
+	 */
+	TextWindow battleWindow();
+
+	/**
+	 * The items that can be used in a fight, numbered by their places in
+	 * the pack; nothing if there are none
+	 */
+	void drawUsableItems(const Character &c, const Common::Array<uint> &slots);
+
+	/**
+	 * The known spells a typed name fits, lettered from A, each with the
+	 * castings left of its level
+	 */
+	void drawSpellPick(const Character &c, const Common::Array<int> &spells,
+		uint title = 1040, uint leave = 1041);
+
+	/** The boons the gods offer for HAMAN or MAHAMAN, numbered from 1 */
+	void drawBoons(const Common::Array<int> &boons);
+
+	/**
+	 * A member's choices
+	 * @param options  The '/'-separated list built for this member
+	 */
+	void drawBattleOptions(const Character &c, const Common::String &options, Menu &menu);
+
+	/**
+	 * The window of the chest, as it is, to print into
+	 */
+	TextWindow chestWindow();
+	void drawChest(Menu &menu);
+
+	/**
+	 * "Who will open?" and the like
+	 * @param deed  Message with what is to be done
+	 */
+	void drawChestWho(uint deed);
+};
+
+} // End of namespace Wizardry
+
+#endif
