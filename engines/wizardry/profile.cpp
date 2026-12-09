@@ -62,8 +62,8 @@ static const Profile PROFILES[] = {
 	  12, 14, kPicturesPlain },
 
 	// NEC PC-98. Wizardry IV and V have only the "400" set and no kana text.
-	// Wizardry V keeps a title picture under the name 200.TITLE; how it is
-	// shown has not been looked at yet.
+	// Wizardry V's disk has 200.TITLE and IS.TITLE, which only IV's code
+	// reads (KANJIREA 38); V's title (KANJIREA 36) never shows them.
 	{ kWizardry1, Common::kPlatformPC98, "PC98.PASCAL", "SYSTEM.INTERP", "SCENARIO.DATA",
 	  "ASCII.KRN", "KANA.KRN", "KANJI.KRN", nullptr,
 	  PC98_LOW, PC98_HIGH("400.TITLE"),

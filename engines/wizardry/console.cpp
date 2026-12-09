@@ -26,7 +26,9 @@
 #include "wizardry/data/globals.h"
 #include "wizardry/data/format/dragon_format.h"
 #include "wizardry/data/format/pascal_format.h"
+#include "wizardry/game/werdna_save.h"
 #include "wizardry/resources/dump.h"
+#include "wizardry/views/werdna_start.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -224,6 +226,34 @@ Common::String syncsBack(const T &value, Sync sync) {
 	return differences(first.getData(), second.getData(), first.size());
 }
 
+/**
+ * A Wizardry IV save game with each part read and written back, and its
+ * level-5 state read into a level and made again
+ * @returns where they differ from the game; empty if nowhere
+ */
+Common::String werdnaChanges(const WerdnaSaveGame &game) {
+	WerdnaSaveGame copy;
+	copy.setBlock(game.block());
+	copy.setWerdna(copy.werdna());
+	copy.setPlace(copy.place());
+	copy.setGroups(copy.groups());
+	copy.setWindows(copy.windowsShown(), copy.partyShown());
+	Common::String ranges = differences(game.block(), copy.block(), WerdnaSaveGame::kBlockSize);
+
+	const Common::Array<byte> &state = game.levelState();
+	MazeLevel level;
+	if (game.readLevelState(level)) {
+		const Common::Array<byte> made = WerdnaSaveGame::makeLevelState(&level, state.data(), state.size());
+		const Common::String stateRanges = differences(state.data(), made.data(), MIN(state.size(), made.size()));
+		if (!stateRanges.empty()) {
+			if (!ranges.empty())
+				ranges += "; ";
+			ranges += "level 5 state: " + stateRanges;
+		}
+	}
+	return ranges;
+}
+
 } // End of anonymous namespace
 
 bool Console::Cmd_roundtrip(int argc, const char **argv) {
@@ -315,7 +345,29 @@ bool Console::Cmd_roundtrip(int argc, const char **argv) {
 	}
 
 	if (g_engine->hasWerdna()) {
-		debugPrintf("Wizardry IV keeps its game in its own save block, not checked here\n");
+		// Its game is a block of its own, kept in WERDNA.DATA or a save
+		WerdnaSaveFile saves;
+		if (saves.open()) {
+			debugPrintf("From WERDNA.DATA:\n");
+			changed.clear();
+			uint count = 0;
+			for (int slot = 1; slot <= WerdnaSaveFile::kSlots; ++slot) {
+				WerdnaSaveGame game;
+				if (!saves.read(slot, game) || game.isNewGame())
+					continue;
+				++count;
+				const Common::String ranges = werdnaChanges(game);
+				if (!ranges.empty())
+					changed.push_back(Common::String::format("%d: %s", slot, ranges.c_str()));
+			}
+			reportRecords("save games", count, changed);
+		}
+
+		debugPrintf("The game now:\n");
+		if (_G(party).size() == 0)
+			debugPrintf("  no game in play\n");
+		else
+			reportPart("save game", werdnaChanges(WerdnaStart::currentGame()));
 		return true;
 	}
 
