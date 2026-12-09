@@ -190,6 +190,20 @@ protected:
 	 * _event.kind, step _sceneStep
 	 */
 	void werdnaScene();
+	/** One scene; true to show the texts queued and walk on */
+	bool scenePortal(int step);
+	bool sceneNest(int step);
+	bool sceneBarons(int step);
+	bool sceneWitch(int step);
+	bool sceneShop(int step);
+	bool sceneDukes(int step);
+	bool sceneKadorto(int step);
+	bool sceneBoltac(int step);
+	bool sceneRose();
+	bool scenePelican();
+	bool sceneOrderTrade();
+	bool sceneChivalry();
+	bool sceneCaptains(int step);
 	void sceneText(int text);
 	/** SPECIALS 8: the queued texts, then the question */
 	void sceneAsk(uint message);

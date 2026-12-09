@@ -67,11 +67,10 @@ enum {
 	kRowServiceSaid = 11
 };
 
-ShopView::ShopView() : TownView("Town.Shop"), _shop(_G(items)) {
+ShopView::ShopView() : TownView("Town.Shop"), _shop(_G(items), _G(rules)) {
 }
 
 bool ShopView::msgFocus(const FocusMessage &msg) {
-	_shop.setWizardry5(_G(rules).isBlockMaze());
 	_state = kWho;
 	return TownView::msgFocus(msg);
 }

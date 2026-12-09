@@ -618,7 +618,7 @@ void TownScreens::drawShopCatalog(uint member, const Shop &shop, Menu *menu) {
 		window.printInt(line + 1, 1);
 		window.PRINTCHR(')');
 		window.PRINTSTR(_messages.get(ItemList::nameMessage(id, true)));
-		if (shop.isWizardry5()) {
+		if (_rules.isBlockMaze()) {
 			drawShopLineWizardry5(window, c, _items[id], line);
 			continue;
 		}

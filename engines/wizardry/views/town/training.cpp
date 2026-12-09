@@ -124,12 +124,8 @@ bool TrainingView::msgFocus(const FocusMessage &msg) {
 	return TownView::msgFocus(msg);
 }
 
-bool TrainingView::isJapanese() const {
-	return _G(rules).japaneseScreens;
-}
-
 bool TrainingView::nameFirst() const {
-	return isJapanese() && !ConfMan.getBool("dos_training");
+	return _G(rules).japaneseScreens && !ConfMan.getBool("dos_training");
 }
 
 Common::String TrainingView::text(uint id) const {
@@ -137,7 +133,7 @@ Common::String TrainingView::text(uint id) const {
 
 	// Japanese Wizardry I has no texts of its own for the menu: these
 	// are those of the IBM-PC release
-	if (isJapanese()) {
+	if (_G(rules).japaneseScreens) {
 		switch (id) {
 		case kMsgTrainingMenu:
 			return "C)REATE A CHARACTER/I)NSPECT A CHARACTER/R)OSTER OF CHARACTERS/l)EAVE";
@@ -434,9 +430,6 @@ void TrainingView::adjust(int by) {
 }
 
 void TrainingView::choose(int result, uint16 ascii) {
-	Party &party = _G(party);
-	const MessageData &messages = _G(messages);
-
 	switch (_state) {
 	case kMenu:
 		if (!chooseMenu(result))
@@ -477,27 +470,13 @@ void TrainingView::choose(int result, uint16 ascii) {
 		break;
 
 	case kPassword:
-		if (ascii != kKeyReturn) {
-			typeInto(ascii, true);
-			break;
-		}
-		_password = _input;
-		_input.clear();
-		_marks = 0;
-		// No password needs no second typing
-		_state = _password.empty() ? kRace : kPasswordAgain;
+		if (!choosePassword(ascii))
+			return;
 		break;
 
 	case kPasswordAgain:
-		if (ascii != kKeyReturn) {
-			typeInto(ascii, true);
-			break;
-		}
-		// Not the same: start again with the password
-		_state = (_input == _password) ? kRace : kPassword;
-		_draft.password = _password;
-		_input.clear();
-		_marks = 0;
+		if (!choosePasswordAgain(ascii))
+			return;
 		break;
 
 	case kRace:
@@ -507,20 +486,10 @@ void TrainingView::choose(int result, uint16 ascii) {
 		_state = kAlignment;
 		break;
 
-	case kAlignment: {
-		if (ascii < 'A' || ascii > 'C')
+	case kAlignment:
+		if (!chooseAlignment(ascii))
 			return;
-		_draft.alignment = kAlignGood + (ascii - 'A');
-
-		EngineDice dice;
-		const int16 *base = Training::raceBase(_draft.race);
-		for (int a = 0; a < kAttributeCount; ++a)
-			_attributes[a] = base[a];
-		_bonus = rollBonus(dice);
-		_cursor = 0;
-		_state = kPoints;
 		break;
-	}
 
 	case kPoints:
 		if (!choosePoints(ascii))
@@ -543,16 +512,8 @@ void TrainingView::choose(int result, uint16 ascii) {
 		break;
 
 	case kEditPassword:
-		if (ascii != kKeyReturn) {
-			typeInto(ascii, true);
-			break;
-		}
-		if (_input == party.rosterEntry(_edited).password) {
-			_state = kEditMenu;
-		} else {
-			notice(messages.get(kMsgIncorrectPassword));
+		if (!chooseEditPassword(ascii))
 			return;
-		}
 		break;
 
 	case kEditMenu:
@@ -577,14 +538,8 @@ void TrainingView::choose(int result, uint16 ascii) {
 		break;
 
 	case kEditDelete:
-		if (ascii == (byte)messages.get(kMsgEditYes)[0]) {
-			party.deleteCharacter(_edited);
-			goHome();
-		} else if (ascii == (byte)messages.get(kMsgEditNo)[0]) {
-			_state = kEditMenu;
-		} else {
+		if (!chooseEditDelete(ascii))
 			return;
-		}
 		break;
 
 	case kEditClass:
@@ -600,14 +555,8 @@ void TrainingView::choose(int result, uint16 ascii) {
 		break;
 
 	case kEditNewPassword:
-		if (ascii != kKeyReturn) {
-			typeInto(ascii, true);
-			break;
-		}
-		_password = _input;
-		_input.clear();
-		_marks2 = 0;
-		_state = kEditNewPasswordAgain;
+		if (!chooseEditNewPassword(ascii))
+			return;
 		break;
 
 	case kEditNewPasswordAgain:
@@ -751,6 +700,47 @@ bool TrainingView::chooseName(uint16 ascii) {
 	return true;
 }
 
+bool TrainingView::choosePassword(uint16 ascii) {
+	if (ascii != kKeyReturn) {
+		typeInto(ascii, true);
+		return true;
+	}
+	_password = _input;
+	_input.clear();
+	_marks = 0;
+	// No password needs no second typing
+	_state = _password.empty() ? kRace : kPasswordAgain;
+	return true;
+}
+
+bool TrainingView::choosePasswordAgain(uint16 ascii) {
+	if (ascii != kKeyReturn) {
+		typeInto(ascii, true);
+		return true;
+	}
+	// Not the same: start again with the password
+	_state = (_input == _password) ? kRace : kPassword;
+	_draft.password = _password;
+	_input.clear();
+	_marks = 0;
+	return true;
+}
+
+bool TrainingView::chooseAlignment(uint16 ascii) {
+	if (ascii < 'A' || ascii > 'C')
+		return false;
+	_draft.alignment = kAlignGood + (ascii - 'A');
+
+	EngineDice dice;
+	const int16 *base = Training::raceBase(_draft.race);
+	for (int a = 0; a < kAttributeCount; ++a)
+		_attributes[a] = base[a];
+	_bonus = rollBonus(dice);
+	_cursor = 0;
+	_state = kPoints;
+	return true;
+}
+
 bool TrainingView::choosePoints(uint16 ascii) {
 	if (ascii == kKeyReturn) {
 		_cursor = (_cursor + 1) % kAttributeCount;
@@ -793,6 +783,19 @@ bool TrainingView::chooseEditChoose(uint16 ascii) {
 		_marks = 0;
 		_state = kEditPassword;
 	}
+	return true;
+}
+
+bool TrainingView::chooseEditPassword(uint16 ascii) {
+	if (ascii != kKeyReturn) {
+		typeInto(ascii, true);
+		return true;
+	}
+	if (_input != _G(party).rosterEntry(_edited).password) {
+		notice(_G(messages).get(kMsgIncorrectPassword));
+		return false;
+	}
+	_state = kEditMenu;
 	return true;
 }
 
@@ -881,6 +884,20 @@ bool TrainingView::chooseLegateAlignment(uint16 ascii) {
 	return true;
 }
 
+bool TrainingView::chooseEditDelete(uint16 ascii) {
+	const MessageData &messages = _G(messages);
+
+	if (ascii == (byte)messages.get(kMsgEditYes)[0]) {
+		_G(party).deleteCharacter(_edited);
+		goHome();
+	} else if (ascii == (byte)messages.get(kMsgEditNo)[0]) {
+		_state = kEditMenu;
+	} else {
+		return false;
+	}
+	return true;
+}
+
 bool TrainingView::chooseEditClass(uint16 ascii) {
 	Party &party = _G(party);
 
@@ -901,6 +918,18 @@ bool TrainingView::chooseEditClass(uint16 ascii) {
 	else
 		Training::setClass(party.rosterEntry(_edited), ascii - 'A', dice);
 	_state = kEditMenu;
+	return true;
+}
+
+bool TrainingView::chooseEditNewPassword(uint16 ascii) {
+	if (ascii != kKeyReturn) {
+		typeInto(ascii, true);
+		return true;
+	}
+	_password = _input;
+	_input.clear();
+	_marks2 = 0;
+	_state = kEditNewPasswordAgain;
 	return true;
 }
 

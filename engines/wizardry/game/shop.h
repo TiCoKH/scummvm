@@ -23,6 +23,7 @@
 #define WIZARDRY_GAME_SHOP_H
 
 #include "wizardry/game/items.h"
+#include "wizardry/game/rules.h"
 
 namespace Wizardry {
 
@@ -56,7 +57,7 @@ public:
 
 private:
 	ItemList &_items;
-	bool _wizardry5 = false;
+	const Rules &_rules;   ///< Wizardry V has its own (SHOPS 15-29)
 
 	/** Next item on sale after or before an item; the list goes round */
 	int step(int id, int direction) const;
@@ -67,11 +68,7 @@ public:
 	/** The item records shown in the six catalogue lines */
 	int _lines[kCatalogLines];
 
-	Shop(ItemList &items);
-
-	/** Wizardry V's rules (SHOPS 15-29) */
-	void setWizardry5(bool wizardry5) { _wizardry5 = wizardry5; }
-	bool isWizardry5() const { return _wizardry5; }
+	Shop(ItemList &items, const Rules &rules);
 
 	bool isOnSale(int id) const;
 
