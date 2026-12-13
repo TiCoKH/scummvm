@@ -311,8 +311,11 @@ public:
 	/**
 	 * The characters lying in the room the party stands in: every square
 	 * reached through open sides counts. At most five.
+	 * @param passes  If given, how many passes over the level the search
+	 *                of the room took
 	 */
-	static Common::Array<uint> bodiesHere(const Party &party, const MazeLevel &level, const MazeState &state);
+	static Common::Array<uint> bodiesHere(const Party &party, const MazeLevel &level, const MazeState &state,
+		uint *passes = nullptr);
 
 	/**
 	 * A character found lying in the maze joins the party as it is

@@ -239,12 +239,8 @@ void WerdnaBattleView::drawTown(Screens &screens) {
 		break;
 
 	case kTelling:
-		if (_line < _lines.size()) {
-			// A line may be longer than the window: it goes on below
-			const Common::String &line = _lines[_line];
-			for (uint i = 0, row = 0; i < line.size(); i += window.width(), ++row)
-				window.PRINTSTR(0, row, line.substr(i, window.width()));
-		}
+		if (_line < _lines.size())
+			BattleScreens::printWrapped(window, _lines[_line]);
 		break;
 
 	case kInquisition:

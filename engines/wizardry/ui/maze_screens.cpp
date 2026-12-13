@@ -441,10 +441,10 @@ void MazeScreens::drawInspect(const Common::Array<uint> &found, Menu *menu) {
 		window.PRINTSTR(") ");
 		window.PRINTSTR(_party.rosterEntry(found[i]).name);
 	}
+	// SPECIALS 2 leaves at once when no one is found
 	if (found.empty()) {
 		window.PRINTSTR(0, 2, _messages.get(base + kMsgNoOne));
-		if (_rules.isBlockMaze())
-			return;
+		return;
 	}
 
 	window.MVCURSOR(0, 12);
@@ -454,6 +454,17 @@ void MazeScreens::drawInspect(const Common::Array<uint> &found, Menu *menu) {
 		window.PRINTSTR(_messages.get(base + kMsgGetWho));
 		window.PRINTSTR(0, 13, _messages.get(base + kMsgReturnToLeave));
 	}
+}
+
+void MazeScreens::drawSearching(int dots) {
+	enum {
+		kMsgSearching = 10
+	};
+
+	TextWindow window = openWindow(9, 2, 22, 16);
+	window.PRINTSTR(_messages.get(kMsgSearching));
+	for (int i = 0; i < dots; ++i)
+		window.PRINTCHR('.');
 }
 
 void MazeScreens::drawWerdnaCaught() {

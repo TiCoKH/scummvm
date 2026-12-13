@@ -645,7 +645,8 @@ void Maze::restartParty(Party &party, uint rosterIndex, MazeState &state) {
 	state.facing = kNorth;
 }
 
-Common::Array<uint> Maze::bodiesHere(const Party &party, const MazeLevel &level, const MazeState &state) {
+Common::Array<uint> Maze::bodiesHere(const Party &party, const MazeLevel &level, const MazeState &state,
+		uint *passes) {
 	enum {
 		kMaxFound = 5
 	};
@@ -655,8 +656,13 @@ Common::Array<uint> Maze::bodiesHere(const Party &party, const MazeLevel &level,
 	memset(reached, 0, sizeof(reached));
 	reached[state.x][state.y] = true;
 
+	// SPECIALS 7 prints a dot for each pass, the last one too
+	if (passes)
+		*passes = 0;
 	for (bool grew = true; grew;) {
 		grew = false;
+		if (passes)
+			++*passes;
 		for (int x = 0; x < MazeLevel::kSize; ++x) {
 			for (int y = 0; y < MazeLevel::kSize; ++y) {
 				if (!reached[x][y])

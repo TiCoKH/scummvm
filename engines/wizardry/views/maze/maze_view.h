@@ -53,6 +53,8 @@ protected:
 		kKnights,     ///< Wizardry II won: make this one a knight, yes or no;
 		              ///< Wizardry III: award a star
 		kOrbAsk,      ///< Wizardry III: give up the orb, yes or no
+		kSearching,   ///< SEARCHING. with its dots
+		kNoOne,       ///< no one found, for a moment
 		kInspect,     ///< those lying in the room: get one, or leave
 		kInspectWho,  ///< which of them
 		kDelay,       ///< typing the delay of the lines of a fight
@@ -61,7 +63,9 @@ protected:
 	};
 
 	enum {
-		kArrowFrames = 3    ///< how long the arrow shows, unless a key comes first
+		kArrowFrames = 3,   ///< how long the arrow shows, unless a key comes first
+		/** A pass of SPECIALS 7 over the room: about an eighth of a second on a PC-98 */
+		kSearchDotFrames = kFrameRate / 8
 	};
 
 	class EngineDice : public Dice {
@@ -78,6 +82,7 @@ protected:
 	int _encounterKind = 0;     ///< its EncounterKind
 	int _loadedLevel = -1;      ///< level whose rooms are being kept track of
 	bool _campFirst = false;    ///< camp opens as soon as the party is in
+	bool _fromCamp = false;     ///< camp is open over the maze
 	bool _fromMap = false;      ///< the automap is shown: nothing happens on its closing
 	Specials::Event _event;
 	Common::Array<Common::String> _eventLines;
@@ -94,6 +99,7 @@ protected:
 	Common::Array<uint> _starParty;   ///< roster places of the party that brought the orb
 	Common::String _orbKeys;          ///< yes and no to giving it up
 	Common::Array<uint> _found;   ///< those lying in the room; Screens::kNobody once picked up
+	uint _searchPasses = 0, _searchDots = 0;
 	Common::String _typed;
 	Specials::Fee _fee;
 	MazeState _arrowFrom;       ///< where the party was, shown under the arrow
