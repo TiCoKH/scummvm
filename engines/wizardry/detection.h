@@ -60,6 +60,7 @@ extern const WizardryGameDescription gameDescriptions[];
 #define GAMEOPTION_AUTOMAP           GUIO_GAMEOPTIONS5
 #define GAMEOPTION_DOS_TRAINING      GUIO_GAMEOPTIONS6
 #define GAMEOPTION_KEY_EXPERIENCE    GUIO_GAMEOPTIONS7
+#define GAMEOPTION_MAZE_SAVE         GUIO_GAMEOPTIONS8
 
 /**
  * The CGA palettes the IBM-PC releases can be shown in, all at high

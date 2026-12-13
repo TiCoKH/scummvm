@@ -76,6 +76,30 @@ void BlockMazeState::setFlag(uint flag, bool on) {
 		word &= ~(1 << (flag % 16));
 }
 
+void BlockMazeState::synchronize(Common::Serializer &s) {
+	s.syncAsSint16LE(x);
+	s.syncAsSint16LE(y);
+	s.syncAsSint16LE(level);
+	s.syncAsSint16LE(facing);
+	s.syncAsSint16LE(previousX);
+	s.syncAsSint16LE(previousY);
+	s.syncAsSint16LE(previousLevel);
+	s.syncAsSint16LE(light);
+	s.syncAsSint16LE(protectTime);
+	s.syncAsSint16LE(protect);
+	s.syncAsSint16LE(identify);
+	s.syncAsSint16LE(levitate);
+	for (int i = 0; i < 3; ++i)
+		s.syncAsSint16LE(timers[i]);
+	s.syncAsByte(windowsOff);
+	s.syncAsByte(partyShown);
+	for (int l = 0; l < BlockMaze::kLevels; ++l)
+		for (int w = 0; w < BlockMaze::kFlagWords; ++w)
+			s.syncAsUint16LE(flags[l][w]);
+	s.syncBytes(locks, sizeof(locks));
+	s.syncAsByte(flagsKept);
+}
+
 BlockLevels::BlockLevels() : _killed(0) {
 	memset(_flags, 0, sizeof(_flags));
 	memset(_isChanged, 0, sizeof(_isChanged));

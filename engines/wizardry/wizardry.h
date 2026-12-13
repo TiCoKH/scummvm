@@ -174,10 +174,16 @@ public:
 		return hasTown() || hasWerdna();
 	}
 	/**
-	 * In the castle; for Wizardry IV while Werdna waits for a command in
-	 * the maze
+	 * In the castle, or in the maze where mazeSaveAllowed(); for
+	 * Wizardry IV while Werdna waits for a command in the maze
 	 */
 	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override;
+
+	/**
+	 * The "maze_save" option: a save while the party waits for a command
+	 * in the maze, which the original does not allow
+	 */
+	bool mazeSaveAllowed() const;
 
 	/**
 	 * Uses a serializer to allow implementing savegame

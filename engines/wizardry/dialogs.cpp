@@ -88,6 +88,18 @@ const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	{
+		GAMEOPTION_MAZE_SAVE,
+		{
+			_s("Save in the maze"),
+			_s("Allow saving while the party waits for a command in the maze. "
+				"The original saves only in the castle."),
+			"maze_save",
+			true,
+			0,
+			0
+		}
+	},
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 

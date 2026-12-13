@@ -59,6 +59,9 @@ struct BlockMazeState {
 	const uint16 *levelFlags() const;
 	/** Sets or clears a flag of the level the party is on */
 	void setFlag(uint flag, bool on);
+
+	/** Everything above, for a save made in the maze */
+	void synchronize(Common::Serializer &s);
 };
 
 /**
