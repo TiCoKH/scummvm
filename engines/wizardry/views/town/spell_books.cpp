@@ -74,6 +74,7 @@ void SpellBooks::choose(int result, uint16 ascii) {
 		close();
 		return;
 	} else {
+		rejectKey();
 		return;
 	}
 

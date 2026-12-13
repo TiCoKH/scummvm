@@ -135,12 +135,10 @@ void ShopView::timeout() {
 		return;
 	}
 
+	// The list stays on its page after an attempt to buy: SHOPS 20 clears
+	// SHOPS 16's page-turn flag
 	_state = _afterSaid;
 
-	// Whatever came of it, the original turns the page after each
-	// attempt to buy
-	if (_state == kCatalog)
-		_shop.pageForward();
 	// With nothing left in the pack there is nothing more to offer
 	if (_state == kPack && _G(party).member(_member).itemCount == 0)
 		_state = kMenu;
@@ -241,6 +239,7 @@ bool ShopView::chooseMenu(int result) {
 		_state = kWho;
 		break;
 	default:
+		rejectKey();
 		return false;
 	}
 	return true;
@@ -264,6 +263,7 @@ bool ShopView::chooseCatalog(int result) {
 		_state = kMenu;
 		break;
 	default:
+		rejectKey();
 		return false;
 	}
 	return true;

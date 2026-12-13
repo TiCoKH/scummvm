@@ -800,6 +800,7 @@ bool SheetView::chooseMenu(int result) {
 		close();
 		return false;
 	default:
+		rejectKey();
 		return false;
 	}
 	return true;
@@ -912,8 +913,10 @@ bool SheetView::chooseMalor(int result) {
 		_state = kMenu;
 		return true;
 	}
-	if (result != kTeleportNow)
+	if (result != kTeleportNow) {
+		rejectKey();
 		return false;
+	}
 
 	if (_G(rules).isWerdna()) {
 		werdnaMalor();

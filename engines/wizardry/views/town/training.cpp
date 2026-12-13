@@ -627,6 +627,7 @@ bool TrainingView::chooseMenu(int result) {
 		close();
 		return false;
 	default:
+		rejectKey();
 		return false;
 	}
 	return true;
