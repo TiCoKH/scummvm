@@ -178,11 +178,20 @@ void WizardryEngine::applyGameSettings() {
 bool WizardryEngine::canSaveGameStateCurrently(Common::U32String *msg) {
 	// Not on the title screen, where there is nothing yet to save
 	if (hasTown())
-		return isPresent(&g_events->views()._townCastle);
+		return isPresent(&g_events->views()._townCastle) || mazeSaveAllowed();
 	if (!hasWerdna())
 		return false;
 	const InMaze::MazeView &maze = g_events->views()._werdnaMaze;
 	return focusedView() == &maze && maze.waitsForCommand();
+}
+
+bool WizardryEngine::mazeSaveAllowed() const {
+	if (!hasTown() || !ConfMan.getBool("maze_save"))
+		return false;
+	const Views &views = g_events->views();
+	if (getGameType() == kWizardry5)
+		return focusedView() == &views._blockMaze && views._blockMaze.waitsForCommand();
+	return focusedView() == &views._maze && views._maze.waitsForCommand();
 }
 
 Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
@@ -197,12 +206,13 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	// into its scenario file: the characters, who is in the party, the
 	// stock of the trading post and the maze levels as they are after what
 	// happened on them. Then the squares of each level the party has stood
-	// on, and Wizardry V's changed levels, flags and people.
+	// on, and Wizardry V's changed levels, flags and people. Version 2
+	// adds where the party is, for a save made in the maze.
 	enum {
-		kSaveVersion = 1,
+		kSaveVersion = 2,
 		kMaxLevels = 64
 	};
-	if (!s.syncVersion(kSaveVersion) || s.getVersion() != kSaveVersion)
+	if (!s.syncVersion(kSaveVersion))
 		return Common::kReadingFailed;
 
 	uint16 game = getGameType();
@@ -212,8 +222,17 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	if (hasWerdna())
 		return syncWerdna(s);
 
+	const bool wizardry5 = getGameType() == kWizardry5;
 	if (s.isSaving()) {
-		_globals._party.synchronize(s, getGameType() == kWizardry5);
+		// The level the party is on is kept back as on leaving it
+		byte inMaze = mazeSaveAllowed() ? 1 : 0;
+		const int level = _globals._mazeState.level;
+		if (inMaze && !wizardry5 && level >= 1 && level <= (int)_globals._mazeLevels.size()) {
+			_globals._mazeLevels[level - 1] = _globals._mazeLevel;
+			_globals._mazeLevels[level - 1].clearSquareAux();
+		}
+
+		_globals._party.synchronize(s, wizardry5);
 		_globals._items.synchronize(s);
 
 		uint16 count = _globals._mazeLevels.size();
@@ -221,8 +240,14 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 		for (uint i = 0; i < count; ++i)
 			_globals._mazeLevels[i].synchronize(s);
 		_globals._explored.synchronize(s, count);
-		if (getGameType() == kWizardry5)
+		if (wizardry5)
 			_globals._blockLevels.synchronize(s);
+
+		s.syncAsByte(inMaze, 2);
+		if (inMaze && wizardry5)
+			_globals._blockMazeState.synchronize(s);
+		else if (inMaze)
+			_globals._mazeState.synchronize(s);
 		return Common::kNoError;
 	}
 
@@ -246,9 +271,18 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	explored.synchronize(s, count);
 	BlockLevels blockLevels;
 	blockLevels.reset(_globals._scenario);
-	if (getGameType() == kWizardry5 && !blockLevels.synchronize(s))
+	if (wizardry5 && !blockLevels.synchronize(s))
 		return Common::kReadingFailed;
-	if (s.err())
+
+	byte inMaze = 0;
+	s.syncAsByte(inMaze, 2);
+	MazeState mazeState;
+	BlockMazeState blockMazeState;
+	if (inMaze && wizardry5)
+		blockMazeState.synchronize(s);
+	else if (inMaze)
+		mazeState.synchronize(s);
+	if (s.err() || (inMaze && !wizardry5 && (mazeState.level < 1 || mazeState.level > (int)count)))
 		return Common::kReadingFailed;
 
 	_globals._party = party;
@@ -258,8 +292,14 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	_globals._blockLevels = blockLevels;
 
 	// The view on screen may show what is no longer true
-	if (focusedView())
+	if (inMaze && wizardry5) {
+		_globals._blockMazeState = blockMazeState;
+		InMaze::BlockMazeView::resume();
+	} else if (inMaze) {
+		InMaze::MazeView::enter(&mazeState);
+	} else if (focusedView()) {
 		replaceView(&g_events->views()._townCastle, true);
+	}
 
 	return Common::kNoError;
 }

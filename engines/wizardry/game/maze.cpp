@@ -268,6 +268,18 @@ void ExploredMap::synchronize(Common::Serializer &s, uint levelCount) {
 	}
 }
 
+void MazeState::synchronize(Common::Serializer &s) {
+	s.syncAsSint16LE(x);
+	s.syncAsSint16LE(y);
+	s.syncAsSint16LE(level);
+	s.syncAsSint16LE(facing);
+	s.syncAsSint16LE(lightDuration);
+	s.syncAsSint16LE(monstersIdentified);
+	s.syncAsSint16LE(acBonus);
+	s.syncAsByte(spellsFizzle);
+	s.syncAsByte(alarm);
+}
+
 void Maze::offset(int &x, int &y, int facing, int right, int forward) {
 	shift(x, y, facing, right, forward);
 	x = (x + MazeLevel::kSize) % MazeLevel::kSize;

@@ -272,6 +272,9 @@ public:
 	 */
 	static void resume(int scanAfter = -1);
 
+	/** The party waits for a command, with nothing else on screen */
+	bool waitsForCommand() const { return _state == kWalking; }
+
 	/** REWARDS 50: SIRENS; RUNNER 1 sees global 45 and a fight comes (RUNNER 58) */
 	static void alarm();
 

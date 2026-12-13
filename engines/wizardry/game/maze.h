@@ -237,6 +237,12 @@ struct MazeState {
 	 * zero in the other games.
 	 */
 	int16 knightPieces = -1;
+
+	/**
+	 * Where the party is and what lasts, for a save made in the maze. The
+	 * rules, the last level and the knight's pieces are set on entering.
+	 */
+	void synchronize(Common::Serializer &s);
 };
 
 /**
