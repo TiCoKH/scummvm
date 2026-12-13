@@ -139,6 +139,7 @@ private:
 
 	Common::Array<Adventurer> _adventurers;
 	Group _groups[kGroupCount];   ///< group 0: the adventurers, and Werdna in place 6
+	Group _shown[kGroupCount];    ///< the groups as drawn at the start of the round
 	int _surprise = kNoSurprise;
 	Outcome _outcome = kUndecided;
 	bool _runFailed = false;
@@ -283,7 +284,16 @@ public:
 	const Fighter &adventurerFighter(uint index) const { return _groups[0].members[index]; }
 	const Fighter &werdnaFighter() const { return _groups[0].members[kWerdnaPlace]; }
 
-	/** The count and name of a group of monsters, and how many of them can act */
+	/**
+	 * The groups as CUTIL 49 and 50 drew them at the start of the round:
+	 * the original leaves the lists alone until the next one
+	 */
+	const Group &shownGroup(int index) const { return _shown[index]; }
+
+	/**
+	 * The count and name of a group of monsters, and how many of them can
+	 * act, as at the start of the round
+	 */
 	Common::String groupLine(int group, int &able) const;
 
 	/**

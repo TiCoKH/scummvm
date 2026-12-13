@@ -84,6 +84,11 @@ protected:
 	void notice(const Common::String &text);
 	virtual void noticeDone() {}
 
+	/**
+	 * WIZARDRY 2: the beep for a key that is not taken
+	 */
+	static void rejectKey();
+
 	enum {
 		/** The pause of the original after it has said something: 40 timer ticks of the PC */
 		kPauseFrames = kFrameRate * 40 / 18

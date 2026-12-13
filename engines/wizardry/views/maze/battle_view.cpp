@@ -396,8 +396,12 @@ void BattleView::choose(int result, uint16 ascii) {
 
 	case kWhichGroup: {
 		const int group = ascii - '0';
-		if (group < 1 || group > _battle->enemyGroups())
+		if (group < 1 || group > _battle->enemyGroups()) {
+			// WIZARDRY 32 takes RETURN and 0
+			if (ascii != kKeyReturn && ascii != '0')
+				rejectKey();
 			return;
+		}
 		if (_dispelling)
 			_battle->orderDispel(_member, group);
 		else
@@ -491,8 +495,11 @@ void BattleView::chooseOptions(uint16 ascii) {
 	switch (key) {
 	case 'F':
 	case 'D':
-		if (key == 'F' ? !_battle->mayFight(_member) : !_battle->mayDispel(_member))
+		// Not in this member's list: CUTIL 2's menu turns the key down
+		if (key == 'F' ? !_battle->mayFight(_member) : !_battle->mayDispel(_member)) {
+			rejectKey();
 			return;
+		}
 		_dispelling = (key == 'D');
 		// With one group there is nothing to ask
 		if (_battle->enemyGroups() == 1) {
@@ -540,6 +547,7 @@ void BattleView::chooseOptions(uint16 ascii) {
 		return;
 
 	default:
+		rejectKey();
 		return;
 	}
 }
@@ -551,11 +559,15 @@ void BattleView::chooseSpellName(uint16 ascii) {
 	if (ascii == kKeyBackspace) {
 		if (!_typed.empty())
 			_typed.deleteLastChar();
+		else
+			rejectKey();
 	} else if (ascii == kKeyEscape) {
 		_typed.clear();
 	} else if (ascii != kKeyReturn) {
 		if (ascii >= 'A' && ascii <= 'Z' && _typed.size() < 12)
 			_typed += (char)ascii;
+		else
+			rejectKey();
 	} else if (_typed.empty()) {
 		// No name: back to the choices
 		askMember(_member);
@@ -606,7 +618,7 @@ void BattleView::chooseSpellPick(uint16 ascii) {
 	}
 	const int which = ascii - 'A';
 	if (which < 0 || which >= (int)_matches.size()) {
-		g_engine->speakerCue(WizardryEngine::kCueBeep);
+		rejectKey();
 		return;
 	}
 	_state = kSpellName;
@@ -625,8 +637,10 @@ void BattleView::chooseUseWhich(uint16 ascii) {
 	}
 	const int number = ascii - '0';
 	const Character &c = party.member(_member);
-	if (number < 1 || number > c.itemCount)
+	if (number < 1 || number > c.itemCount) {
+		rejectKey();
 		return;
+	}
 	const ItemSlot &slot = c.items[number - 1];
 	if (slot.id < 0 || slot.id >= (int)_G(items).size())
 		return;
@@ -648,12 +662,16 @@ void BattleView::chooseItemTarget(uint16 ascii) {
 	}
 	const int number = ascii - '0';
 	if (Spells::target(_spell) == Spells::kTargetMember) {
-		if (number < 1 || number > (int)party.size())
+		if (number < 1 || number > (int)party.size()) {
+			rejectKey();
 			return;
+		}
 		_battle->orderUseItem(_member, _itemSlot, item, number - 1);
 	} else {
-		if (number < 1 || number > _battle->enemyGroups())
+		if (number < 1 || number > _battle->enemyGroups()) {
+			rejectKey();
 			return;
+		}
 		_battle->orderUseItem(_member, _itemSlot, item, number);
 	}
 	nextMember();
@@ -663,13 +681,20 @@ void BattleView::chooseSpellTarget(uint16 ascii) {
 	Party &party = _G(party);
 
 	const int number = ascii - '0';
+	const bool back = ascii == kKeyReturn || ascii == '0';
 	if (Spells::target(_spell) == Spells::kTargetMember) {
-		if (number < 1 || number > (int)party.size())
+		if (number < 1 || number > (int)party.size()) {
+			if (!back)
+				rejectKey();
 			return;
+		}
 		_battle->orderCast(_member, _spell, number - 1);
 	} else {
-		if (number < 1 || number > _battle->enemyGroups())
+		if (number < 1 || number > _battle->enemyGroups()) {
+			if (!back)
+				rejectKey();
 			return;
+		}
 		_battle->orderCast(_member, _spell, number);
 	}
 	nextMember();

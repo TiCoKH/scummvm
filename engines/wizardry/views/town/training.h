@@ -86,9 +86,13 @@ private:
 	uint _legateChoices = 0;          ///< Training::kLegateGood...
 
 	Common::String _japaneseName;     ///< the name typed for a new character
+	bool _pressShown = true;          ///< the roster's PRESS popup, which blinks
 
 	/** Back to where the grounds start: the menu, or the name prompt */
 	void goHome();
+
+	/** ROLLER 14: the roster, its PRESS popup shown and hidden in turn */
+	void showRoster();
 
 	/** Japanese Wizardry I as the original: the name first, no menu */
 	bool nameFirst() const;
@@ -141,6 +145,7 @@ public:
 
 protected:
 	void noticeDone() override;
+	void timeout() override;
 };
 
 } // End of namespace Town

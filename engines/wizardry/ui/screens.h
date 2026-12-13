@@ -107,6 +107,12 @@ public:
 	 */
 	void drawPopup(const Common::String &text, int y);
 
+	/**
+	 * What is being typed, with the Japanese releases' cursor after it
+	 * (KANJIREA 53: glyph 95, an arrow in their font)
+	 */
+	Common::String withCursor(const Common::String &typed) const;
+
 	void drawTrainingBackground();
 
 	/**

@@ -124,6 +124,13 @@ public:
 		Monster record;
 	};
 
+	/** A line of the list of monsters, as drawn at the start of the round */
+	struct ShownGroup {
+		uint group;
+		Common::String line;   ///< "count NAME"
+		int able;              ///< how many could fight
+	};
+
 	BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells, const MessageData &messages,
 		Dice &dice);
 
@@ -153,6 +160,14 @@ public:
 
 	/** CUTIL 47: "1) count NAME" of the summoned; empty without them */
 	Common::String alliesLine() const;
+
+	/**
+	 * The lists of CUTIL 43 and 47 as drawn at the start of the round.
+	 * The original leaves them alone until the next one, even after
+	 * CUTIL 48 has moved a group forward.
+	 */
+	const Common::Array<ShownGroup> &shownGroups() const { return _shown; }
+	const Common::String &shownAllies() const { return _shownAllies; }
 
 	/** CUTIL 37 and 44: the dead dropped, the party sorted, and the outcome */
 	void prepareRound();
@@ -250,6 +265,8 @@ private:
 	const MessageData &_messages;
 	Dice &_dice;
 	BlockMazeState *_maze = nullptr;
+	Common::Array<ShownGroup> _shown;
+	Common::String _shownAllies;
 
 	/** The spell being cast (CASTASPE 1's locals) */
 	struct Cast {
@@ -364,6 +381,7 @@ private:
 	void summon(int kind, Common::Array<Common::String> &lines);
 
 	Common::String monsterName(uint g, int count) const;
+	void showGroups();
 	Common::String withArticle(uint base, const Common::String &name) const;
 	Common::String attackLine(const Common::String &actor, uint verb, const Common::String &victim,
 		int hits, int damage) const;

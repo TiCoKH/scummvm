@@ -279,7 +279,7 @@ Common::String WerdnaBattle::format(uint message, const Common::String &name, co
 }
 
 Common::String WerdnaBattle::groupLine(int group, int &able) const {
-	const Group &g = _groups[group];
+	const Group &g = _shown[group];
 
 	able = 0;
 	for (int i = 0; i < g.aliveCount; ++i)
@@ -439,6 +439,8 @@ void WerdnaBattle::begin(const Common::Array<Adventurer> &adventurers, bool wand
 	w.hp = (w.status != kStatusDead) ? werdna().hp : 0;
 
 	sortAdventurers();
+	for (int g = 0; g < kGroupCount; ++g)
+		_shown[g] = _groups[g];
 }
 
 bool WerdnaBattle::werdnaMayAct() const {
@@ -1013,6 +1015,8 @@ void WerdnaBattle::prepareRound() {
 	mirrorWerdna();
 	sortAdventurers();
 	decide();
+	for (int g = 0; g < kGroupCount; ++g)
+		_shown[g] = _groups[g];
 }
 
 void WerdnaBattle::identifyGroups() {

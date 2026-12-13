@@ -701,8 +701,12 @@ bool MazeView::typeAnswer(uint16 ascii, uint maxLength) {
 	if (ascii == kKeyBackspace) {
 		if (!_typed.empty())
 			_typed.deleteLastChar();
+		else
+			rejectKey();
 	} else if (ascii >= ' ' && ascii < 127 && _typed.size() < maxLength) {
 		_typed += (char)ascii;
+	} else {
+		rejectKey();
 	}
 	redraw();
 	return false;
@@ -720,8 +724,10 @@ void MazeView::chooseEvent(uint16 ascii) {
 			redraw();
 			return;
 		}
-		if (ascii < '1' || ascii >= '1' + (int)party.size())
+		if (ascii < '1' || ascii >= '1' + (int)party.size()) {
+			rejectKey();
 			return;
+		}
 
 		EngineDice dice;
 		Specials::wade(party.member(ascii - '1'), _event.param, dice);
@@ -1259,9 +1265,13 @@ void MazeView::chooseDelay(uint16 ascii) {
 	if (ascii == kKeyBackspace) {
 		if (!_typed.empty())
 			_typed.deleteLastChar();
+		else
+			rejectKey();
 	} else if (ascii != kKeyReturn) {
 		if (ascii >= ' ' && ascii < 127 && _typed.size() < 2)
 			_typed += (char)ascii;
+		else
+			rejectKey();
 	} else {
 		// Only digits count, from 1 to 99
 		int delay = _typed.empty() ? 0 : 1;

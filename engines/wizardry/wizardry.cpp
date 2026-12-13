@@ -53,28 +53,41 @@ void WizardryEngine::speakerCue(int cue) {
 	// lengths are busy loops: 0x2000 and 0x400 rounds for the long and
 	// the short sound, 0x8000 between two short ones, here taken at the
 	// speed of a 4.77 MHz PC.
+	// The PC-98 driver (SYSTEM.INTERP 0x199C) turns the BIOS buzzer, a
+	// fixed 2 kHz, on and off around LOOP rounds: 3 x 0x400 for the long
+	// sound, 0x400 for the short one, 0x8000 between; 13 clocks a round
+	// on an 8 MHz V30.
 	enum {
 		kDivisor = 533,
 		kLongUs = 29000,
 		kShortUs = 4000,
-		kGapUs = 117000
+		kGapUs = 117000,
+		kPc98Hz = 2000,
+		kPc98LongUs = 3 * 0x400 * 13 / 8,
+		kPc98ShortUs = 0x400 * 13 / 8,
+		kPc98GapUs = 0x8000 * 13 / 8
 	};
-	const float freq = 1193182.0f / kDivisor;
 
 	if (!_speaker)
 		return;
 
+	const bool pc98 = getPlatform() == Common::kPlatformPC98;
+	const float freq = pc98 ? (float)kPc98Hz : 1193182.0f / kDivisor;
+	const uint32 longUs = pc98 ? kPc98LongUs : kLongUs;
+	const uint32 shortUs = pc98 ? kPc98ShortUs : kShortUs;
+	const uint32 gapUs = pc98 ? kPc98GapUs : kGapUs;
+
 	switch (cue) {
 	case kCueBeep:
-		_speaker->playQueue(Audio::PCSpeaker::kWaveFormSquare, freq, kLongUs);
+		_speaker->playQueue(Audio::PCSpeaker::kWaveFormSquare, freq, longUs);
 		break;
 	case kCueStep:
-		_speaker->playQueue(Audio::PCSpeaker::kWaveFormSquare, freq, kShortUs);
+		_speaker->playQueue(Audio::PCSpeaker::kWaveFormSquare, freq, shortUs);
 		break;
 	case kCueWall:
-		_speaker->playQueue(Audio::PCSpeaker::kWaveFormSquare, freq, kShortUs);
-		_speaker->playQueue(Audio::PCSpeaker::kWaveFormSilence, 0, kGapUs);
-		_speaker->playQueue(Audio::PCSpeaker::kWaveFormSquare, freq, kShortUs);
+		_speaker->playQueue(Audio::PCSpeaker::kWaveFormSquare, freq, shortUs);
+		_speaker->playQueue(Audio::PCSpeaker::kWaveFormSilence, 0, gapUs);
+		_speaker->playQueue(Audio::PCSpeaker::kWaveFormSquare, freq, shortUs);
 		break;
 	default:
 		break;

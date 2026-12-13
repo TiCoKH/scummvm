@@ -109,7 +109,7 @@ void Utilities::drawTown(Screens &screens) {
 		townScreens.drawRename(_named, nullptr, "", "");
 		break;
 	case kRenameTyping:
-		townScreens.drawRename(_named, &_G(party).rosterEntry(_renamed), _typed, "");
+		townScreens.drawRename(_named, &_G(party).rosterEntry(_renamed), townScreens.withCursor(_typed), "");
 		break;
 	case kRenameSaid:
 		townScreens.drawRename(_named, nullptr, "", _said);
@@ -210,11 +210,15 @@ void Utilities::choose(int result, uint16 ascii) {
 		if (ascii == kKeyBackspace) {
 			if (!_typed.empty())
 				_typed.deleteLastChar();
+			else
+				rejectKey();
 		} else if (ascii == kKeyEscape) {
 			_typed.clear();
 		} else if (ascii != kKeyReturn) {
 			if (ascii >= ' ' && ascii < 127 && _typed.size() < kMaxName)
 				_typed += (char)ascii;
+			else
+				rejectKey();
 		} else if (_typed.empty()) {
 			// Nothing typed: the name stays
 			_state = kMenu;
@@ -273,6 +277,7 @@ void Utilities::choose(int result, uint16 ascii) {
 		return;
 
 	default:
+		rejectKey();
 		return;
 	}
 

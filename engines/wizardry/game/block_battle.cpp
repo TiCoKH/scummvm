@@ -173,7 +173,7 @@ enum {
 	kDisruptable = 1 << 9,
 	kMayRun = 1 << 10,
 	kCallsHelp = 1 << 11,
-	kAlwaysMelee = 1 << 12
+	kReachesHidden = 1 << 12   // CINIT 2: may aim at a hidden member
 };
 
 enum {
@@ -283,6 +283,7 @@ void BlockBattle::begin(int monsterId, int roomKind, BlockMazeState &maze) {
 	}
 
 	checkFriendly();
+	showGroups();
 }
 
 void BlockBattle::answerFriendly(bool fight) {
@@ -406,6 +407,7 @@ void BlockBattle::prepareRound() {
 			_monsterStrength += able * monster(g).hitDice.count;
 		}
 	}
+	showGroups();
 }
 
 void BlockBattle::advanceGroups(Common::Array<Common::String> &lines) {
@@ -968,7 +970,7 @@ void BlockBattle::copyMember(uint g, uint &taken) {
 		copy.attackDamage[i] = c.damage;
 	copy.regeneration = c.healPoints;
 	if (c.weaponRange > 0)
-		copy.flags |= kAlwaysMelee;
+		copy.flags |= kReachesHidden;
 	if (c.criticalHits)
 		copy.flags |= kBlowBehead;
 	copy.resistChance[0] = c.resistChance[0];
@@ -1110,7 +1112,7 @@ void BlockBattle::monsterChoices() {
 				if (action != kParry) {
 					// Done
 				} else if (m <= 4 - (int)g || 60 - 10 * (int)g <= rnd(100)) {
-					if (_hidden[target] == -1 || (monster(g).flags & kAlwaysMelee)) {
+					if (_hidden[target] == -1 || (monster(g).flags & kReachesHidden)) {
 						action = kFight;
 					} else {
 						target = pickTarget(3);
@@ -2575,6 +2577,19 @@ Common::String BlockBattle::monsterName(uint g, int count) const {
 	if ((m.personFlags & kPersonFlag) && !(m.personFlags & kNamedAsMonster) && m.person >= 0)
 		return _messages.get(kMsgPersonNames + m.person);
 	return _messages.get(MonsterList::nameMessage(group.monsterId, group.identified, count > 1));
+}
+
+void BlockBattle::showGroups() {
+	_shown.clear();
+	for (uint g = 1; g < kGroups; ++g) {
+		if (_groups[g].alive <= 0)
+			continue;
+		ShownGroup shown;
+		shown.group = g;
+		shown.line = groupLine(g, shown.able);
+		_shown.push_back(shown);
+	}
+	_shownAllies = alliesLine();
 }
 
 Common::String BlockBattle::withArticle(uint base, const Common::String &name) const {

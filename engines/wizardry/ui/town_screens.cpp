@@ -238,7 +238,7 @@ void TownScreens::drawTrainingName(const Common::String &typed) {
 	drawMainLine(13, _messages.get(kMsgName) + typed, false, 13);
 }
 
-void TownScreens::drawRoster() {
+void TownScreens::drawRoster(bool press) {
 	TextWindow window = openWindow(1, 1, 38, 22);
 	int row = 0;
 
@@ -270,7 +270,8 @@ void TownScreens::drawRoster() {
 		}
 	}
 
-	drawPopup(_messages.get(kMsgRosterPress), 21);
+	if (press)
+		drawPopup(_messages.get(kMsgRosterPress), 21);
 }
 
 void TownScreens::drawCharacterHeader(const Character &c, int y) {

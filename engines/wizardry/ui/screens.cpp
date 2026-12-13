@@ -158,6 +158,10 @@ void Screens::drawPopup(const Common::String &text, int y) {
 	window.printCenteredLine(text);
 }
 
+Common::String Screens::withCursor(const Common::String &typed) const {
+	return _rules.japaneseScreens ? typed + '_' : typed;
+}
+
 void Screens::drawTrainingBackground() {
 	_screen.clear();
 	openWindow(1, 1, 38, 22);

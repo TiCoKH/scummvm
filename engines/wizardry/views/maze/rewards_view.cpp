@@ -260,8 +260,10 @@ void RewardsView::choose(int result, uint16 ascii) {
 			redraw();
 			return;
 		}
-		if (ascii < '1' || ascii > '0' + (int)party.size())
+		if (ascii < '1' || ascii > '0' + (int)party.size()) {
+			rejectKey();
 			return;
+		}
 		// It takes someone in good health
 		if (party.member(ascii - '1').status != kStatusOk)
 			return;
@@ -280,6 +282,8 @@ void RewardsView::choose(int result, uint16 ascii) {
 		if (ascii == kKeyBackspace) {
 			if (!_typed.empty())
 				_typed.deleteLastChar();
+			else
+				rejectKey();
 			redraw();
 			return;
 		}
@@ -287,6 +291,8 @@ void RewardsView::choose(int result, uint16 ascii) {
 			if (ascii >= ' ' && ascii < 127 && _typed.size() < 20) {
 				_typed += (char)ascii;
 				redraw();
+			} else {
+				rejectKey();
 			}
 			return;
 		}

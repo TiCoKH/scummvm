@@ -129,8 +129,10 @@ void TempleView::choose(int result, uint16 ascii) {
 			_state = _G(rules).isBlockMaze() ? kMenu : kChoose;
 			break;
 		}
-		if (ascii < '1' || ascii > '0' + (int)party.size())
+		if (ascii < '1' || ascii > '0' + (int)party.size()) {
+			rejectKey();
 			return;
+		}
 
 		_afterRitual = false;
 		if (!Temple::collect(party, ascii - '1', donation())) {

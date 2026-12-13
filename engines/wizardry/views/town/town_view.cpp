@@ -52,6 +52,10 @@ void TownView::notice(const Common::String &text) {
 	redraw();
 }
 
+void TownView::rejectKey() {
+	g_engine->speakerCue(WizardryEngine::kCueBeep);
+}
+
 void TownView::timeout() {
 	_notice.clear();
 	noticeDone();

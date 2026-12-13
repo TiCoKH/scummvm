@@ -41,7 +41,7 @@ enum {
 	kWordNext = 62
 };
 
-// Wizardry V monster record; words 41, 55 and 56 are not read yet
+// Wizardry V monster record; byte 113 is never used
 enum {
 	kOfs5Picture = 0,
 	kOfs5GroupSize = 2,
@@ -67,7 +67,7 @@ enum {
 	kOfs5Person = 114           // a bit, then the record (SWINGASW 4)
 };
 
-// Wizardry V item record; words 4 and 16 are not read yet
+// Wizardry V item record; word 4 is 0 in every record and never read
 enum {
 	kOfs5Kind = 0,
 	kOfs5Alignment = 2,

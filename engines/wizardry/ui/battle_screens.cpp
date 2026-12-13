@@ -103,18 +103,14 @@ void BattleScreens::drawBattle(const Battle &battle, const TileImage *picture) {
 		_screen.addImage(*picture, 2 + 15, 2 + 9);
 
 	TextWindow enemies = openWindow(2, 0, 36, 6);
-	for (int g = 1; g < Battle::kGroupCount; ++g) {
-		if (battle.group(g).aliveCount <= 0)
-			continue;
-
-		int able = 0;
-		const Common::String line = battle.groupLine(g, able);
-		enemies.printInt(g, 1);
+	const Common::Array<Battle::ShownGroup> &shown = battle.shownGroups();
+	for (uint i = 0; i < shown.size(); ++i) {
+		enemies.printInt(shown[i].group, 1);
 		enemies.PRINTSTR(") ");
-		enemies.PRINTSTR(line);
+		enemies.PRINTSTR(shown[i].line);
 		enemies.MVCURSOR(enemies.width() - 6, enemies.cursorY());
 		enemies.PRINTSTR(" (");
-		enemies.printInt(able, 1);
+		enemies.printInt(shown[i].able, 1);
 		enemies.PRINTCHR(')');
 		enemies.newLine();
 	}
@@ -131,24 +127,20 @@ void BattleScreens::drawBlockBattle(const BlockBattle &battle, const TileImage *
 
 	// CUTIL 43
 	TextWindow groups = openWindow(0, 0, 40, 6);
-	for (int g = 1; g < BlockBattle::kGroups; ++g) {
-		if (battle.group(g).alive <= 0)
-			continue;
-
-		int able = 0;
-		const Common::String line = battle.groupLine(g, able);
-		groups.printInt(g, 1);
+	const Common::Array<BlockBattle::ShownGroup> &shown = battle.shownGroups();
+	for (uint i = 0; i < shown.size(); ++i) {
+		groups.printInt(shown[i].group, 1);
 		groups.PRINTSTR(") ");
-		groups.PRINTSTR(line);
+		groups.PRINTSTR(shown[i].line);
 		groups.MVCURSOR(groups.width() - 6, groups.cursorY());
 		groups.PRINTSTR(" (");
-		groups.printInt(able, 1);
+		groups.printInt(shown[i].able, 1);
 		groups.PRINTCHR(')');
 		groups.newLine();
 	}
 
 	// CUTIL 47: the summoned, in a window of their own
-	const Common::String allies = battle.alliesLine();
+	const Common::String &allies = battle.shownAllies();
 	if (!allies.empty()) {
 		TextWindow window = openWindow(9, 14, 22, 3);
 		window.PRINTSTR(allies);
@@ -180,7 +172,7 @@ void BattleScreens::drawWerdnaBattle(const WerdnaBattle &battle, const Common::A
 
 	TextWindow enemies = openWindow(2, 0, 36, 6);
 	for (int g = 1; g < WerdnaBattle::kGroupCount; ++g) {
-		const WerdnaBattle::Group &group = battle.group(g);
+		const WerdnaBattle::Group &group = battle.shownGroup(g);
 		if (group.aliveCount <= 0)
 			continue;
 
@@ -200,7 +192,7 @@ void BattleScreens::drawWerdnaBattle(const WerdnaBattle &battle, const Common::A
 
 		// Werdna himself, with his armour class and hit points
 		const Character &w = _party.member(0);
-		const WerdnaBattle::Fighter &f = battle.werdnaFighter();
+		const WerdnaBattle::Fighter &f = battle.shownGroup(0).members[WerdnaBattle::kWerdnaPlace];
 		enemies.PRINTSTR(_messages.get(kMsgWerdnaName));
 		while (enemies.cursorX() < enemies.width() - 17)
 			enemies.PRINTCHR('.');
@@ -229,7 +221,7 @@ void BattleScreens::drawWerdnaBattle(const WerdnaBattle &battle, const Common::A
 	for (uint i = 0; i < battle.adventurerCount(); ++i) {
 		const WerdnaBattle::Adventurer &a = battle.adventurer(i);
 		const Character &c = a.c;
-		const WerdnaBattle::Fighter &f = battle.adventurerFighter(i);
+		const WerdnaBattle::Fighter &f = battle.shownGroup(0).members[i];
 		// Those who got away leave an empty line
 		if (f.status == kStatusLost)
 			continue;

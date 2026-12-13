@@ -108,6 +108,13 @@ public:
 		Monster enemy;
 	};
 
+	/** A line of the list of monsters, as drawn at the start of the round */
+	struct ShownGroup {
+		int group;
+		Common::String line;   ///< "3 SLIMES"
+		int able;              ///< how many of them could act
+	};
+
 private:
 	Party &_party;
 	const MonsterList &_monsters;
@@ -126,6 +133,7 @@ private:
 	bool _drained[Party::kMaxMembers];
 	int _partyStrength = 0, _enemyStrength = 0;
 	Common::Array<Common::String> *_lines = nullptr;
+	Common::Array<ShownGroup> _shown;
 
 	// Where the round stands, so it can wait for the choice of a boon
 	int _step = 11, _stepGroup = 0, _stepIndex = 0;
@@ -139,6 +147,8 @@ private:
 	Common::String format(uint message, const Common::String &name, const Common::String &verb = Common::String(),
 		const Common::String &victim = Common::String(), int hits = 0, int damage = 0) const;
 	Common::String monsterName(int group) const;
+	Common::String groupLine(int group, int &able) const;
+	void showGroups();
 	void writeBack();
 
 	void updateEnemies();
@@ -218,10 +228,11 @@ public:
 	int enemyGroups() const;
 
 	/**
-	 * One line of the list of monsters: "3 SLIMES", and how many of them
-	 * can act
+	 * The list of monsters as it was at the start of the round. The
+	 * original draws it only then (CUTIL 47), so those who fall or wake
+	 * during a round still count until the next one.
 	 */
-	Common::String groupLine(int group, int &able) const;
+	const Common::Array<ShownGroup> &shownGroups() const { return _shown; }
 
 	// ---- the party's orders
 

@@ -43,7 +43,7 @@ public:
 	 * to look after or to create
 	 */
 	void drawTrainingName(const Common::String &typed);
-	void drawRoster();
+	void drawRoster(bool press = true);
 
 	/**
 	 * The line at the top with what is known of the character so far

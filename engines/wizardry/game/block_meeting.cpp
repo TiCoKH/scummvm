@@ -941,7 +941,8 @@ bool BlockMeeting::begin(const ScenarioData &scenario, BlockLevels &levels, Bloc
 	Common::String text = _messages.get(kMsgName + person);
 	_name.clear();
 	if (word(kWordFlags) & kFlagGang) {
-		int left = _dice.roll(word(6) > 6 ? 3 : 5) + 1;
+		// One of the first five names; deeper than level 6 (global 9), of three
+		int left = _dice.roll(state.level > 6 ? 3 : 5) + 1;
 		uint index = 0;
 		int side = kAlignEvil;
 		for (;;) {
@@ -977,8 +978,9 @@ bool BlockMeeting::begin(const ScenarioData &scenario, BlockLevels &levels, Bloc
 	_wanted = word(kWordWanted);
 	_tradeFor = word(kWordTradeFor);
 
-	if (word(6) > 0)
-		setPersonGold(personGold() + _dice.roll(word(6) * 1000));
+	// ROLLER 1: rand % (global 9 x 1000) more gold, the deeper the richer
+	if (state.level > 0)
+		setPersonGold(personGold() + _dice.roll(state.level * 1000));
 	return true;
 }
 
