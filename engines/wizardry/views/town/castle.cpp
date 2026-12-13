@@ -69,6 +69,7 @@ void Castle::choose(int result, uint16 ascii) {
 		break;
 
 	default:
+		rejectKey();
 		break;
 	}
 }

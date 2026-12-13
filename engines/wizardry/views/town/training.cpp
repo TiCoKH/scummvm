@@ -32,6 +32,10 @@ namespace Wizardry {
 namespace Town {
 
 enum {
+	// ROLLER 14: eleven ticks shown, eleven hidden (the PC-98 counts
+	// 1112 looks at the keyboard instead)
+	kRosterBlinkFrames = kFrameRate * 11 * 10 / 182,
+
 	kMsgSureYouWant = 304,
 	kMsgEditYes = 306,
 	kMsgEditNo = 307,
@@ -157,10 +161,26 @@ void TrainingView::goHome() {
 	_state = nameFirst() ? kJapaneseName : kMenu;
 }
 
+void TrainingView::showRoster() {
+	_state = kRoster;
+	_pressShown = true;
+	delayFrames(kRosterBlinkFrames);
+}
+
 void TrainingView::noticeDone() {
 	// After a wrong password
 	if (_state == kEditPassword)
 		goHome();
+}
+
+void TrainingView::timeout() {
+	if (_state != kRoster) {
+		TownView::timeout();
+		return;
+	}
+	_pressShown = !_pressShown;
+	delayFrames(kRosterBlinkFrames);
+	redraw();
 }
 
 void TrainingView::startEdit() {
@@ -228,7 +248,7 @@ void TrainingView::drawTown(Screens &screens) {
 		townScreens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
 		return;
 	case kRoster:
-		townScreens.drawRoster();
+		townScreens.drawRoster(_pressShown);
 		return;
 	case kRosterFull:
 		if (nameFirst()) {
@@ -240,7 +260,7 @@ void TrainingView::drawTown(Screens &screens) {
 		screens.drawPopup(text(kMsgRosterFull), 12);
 		return;
 	case kJapaneseName:
-		townScreens.drawTrainingName(_input);
+		townScreens.drawTrainingName(screens.withCursor(_input));
 		return;
 	case kJapaneseCreate:
 		townScreens.drawTrainingName(_japaneseName);
@@ -404,9 +424,12 @@ void TrainingView::startCreate() {
 }
 
 void TrainingView::typeInto(uint16 ascii, bool hidden) {
-	if (ascii == kKeyBackspace) {
-		if (!_input.empty() && !hidden)
+	// ROLLER 2 takes any key for a password and beeps only when it is full
+	if (ascii == kKeyBackspace && !hidden) {
+		if (!_input.empty())
 			_input.deleteLastChar();
+		else
+			rejectKey();
 	} else if (ascii == kKeyEscape) {
 		if (!hidden)
 			_input.clear();
@@ -415,6 +438,8 @@ void TrainingView::typeInto(uint16 ascii, bool hidden) {
 		// One or two marks for each character of a password
 		if (hidden)
 			_marks += 1 + g_engine->getRandomNumber(1);
+	} else if (!hidden || _input.size() >= kMaxName) {
+		rejectKey();
 	}
 }
 
@@ -441,6 +466,7 @@ void TrainingView::choose(int result, uint16 ascii) {
 	case kRosterFull:
 		if (ascii != kKeyReturn)
 			return;
+		cancelDelay();
 		goHome();
 		break;
 
@@ -481,8 +507,10 @@ void TrainingView::choose(int result, uint16 ascii) {
 		break;
 
 	case kRace:
-		if (ascii < 'A' || ascii > 'E')
+		if (ascii < 'A' || ascii > 'E') {
+			rejectKey();
 			return;
+		}
 		_draft.race = kRaceHuman + (ascii - 'A');
 		_state = kAlignment;
 		break;
@@ -500,8 +528,10 @@ void TrainingView::choose(int result, uint16 ascii) {
 	case kClass:
 		// The original takes the letters A to F here, so a lord or a
 		// ninja cannot be made even when the list offers one
-		if (ascii < 'A' || ascii > 'F' || !Training::isEligible(ascii - 'A', _attributes, _draft.alignment))
+		if (ascii < 'A' || ascii > 'F' || !Training::isEligible(ascii - 'A', _attributes, _draft.alignment)) {
+			rejectKey();
 			return;
+		}
 		_class = ascii - 'A';
 		_draft.classType = _class;
 		_state = kKeep;
@@ -590,7 +620,7 @@ bool TrainingView::chooseMenu(int result) {
 		startEdit();
 		break;
 	case kShowRoster:
-		_state = kRoster;
+		showRoster();
 		break;
 	case kLeaveTraining:
 		// Back to the castle, which lies below this view
@@ -616,7 +646,7 @@ bool TrainingView::chooseJapaneseName(uint16 ascii) {
 	}
 	if (_input == "*") {
 		_input.clear();
-		_state = kRoster;
+		showRoster();
 		return true;
 	}
 
@@ -728,8 +758,10 @@ bool TrainingView::choosePasswordAgain(uint16 ascii) {
 }
 
 bool TrainingView::chooseAlignment(uint16 ascii) {
-	if (ascii < 'A' || ascii > 'C')
+	if (ascii < 'A' || ascii > 'C') {
+		rejectKey();
 		return false;
+	}
 	_draft.alignment = kAlignGood + (ascii - 'A');
 
 	EngineDice dice;
@@ -756,8 +788,10 @@ bool TrainingView::choosePoints(uint16 ascii) {
 		startPoints(rollBonus(dice));
 	} else if (ascii == 'C' || ascii == kKeyEscape) {
 		// All points must be spent and some class must be open
-		if (_bonus != 0 || !anyClassOpen())
+		if (_bonus != 0 || !anyClassOpen()) {
+			rejectKey();
 			return false;
+		}
 		_state = kClass;
 	} else {
 		return false;
@@ -772,8 +806,10 @@ bool TrainingView::chooseEditChoose(uint16 ascii) {
 		goHome();
 		return true;
 	}
-	if (ascii < 'A' || ascii >= 'A' + (int)_listed.size())
+	if (ascii < 'A' || ascii >= 'A' + (int)_listed.size()) {
+		rejectKey();
 		return false;
+	}
 
 	_letter = ascii - 'A';
 	_edited = _listed[_letter];
@@ -836,6 +872,7 @@ bool TrainingView::chooseEditMenu(int result) {
 		goHome();
 		break;
 	default:
+		rejectKey();
 		return false;
 	}
 	return true;

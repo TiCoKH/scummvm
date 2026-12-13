@@ -89,16 +89,20 @@ void Tavern::choose(int result, uint16 ascii) {
 			_typed += (char)ascii;
 			// One or two marks for each character, so the length stays unknown
 			_marks += 1 + g_engine->getRandomNumber(1);
+		} else {
+			rejectKey();
 		}
 		redraw();
 		return;
 
 	case kRemove:
 		// RETURN or 0 leaves
-		if (ascii >= '1' && ascii <= '0' + (int)party.size())
+		if (ascii >= '1' && ascii <= '0' + (int)party.size()) {
 			party.remove(ascii - '1');
-		else if (ascii != 13 && ascii != '0')
+		} else if (ascii != 13 && ascii != '0') {
+			rejectKey();
 			return;
+		}
 		_state = kMenu;
 		redraw();
 		return;

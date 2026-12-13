@@ -303,11 +303,15 @@ void WerdnaBattleView::typeSpell(uint16 ascii) {
 	if (ascii == kKeyBackspace) {
 		if (!_typed.empty())
 			_typed.deleteLastChar();
+		else
+			rejectKey();
 	} else if (ascii == kKeyEscape) {
 		_typed.clear();
 	} else if (ascii != kKeyReturn) {
 		if (ascii >= 'A' && ascii <= 'Z' && _typed.size() < 12)
 			_typed += (char)ascii;
+		else
+			rejectKey();
 	} else {
 		// CUTIL 12: no spell known by the name, back to the choices; when
 		// several begin alike, a list to pick from
@@ -518,6 +522,8 @@ void WerdnaBattleView::choose(int result, uint16 ascii) {
 		const int which = ascii - 'A';
 		if (which >= 0 && which < (int)_matches.size())
 			orderSpell(_matches[which]);
+		else
+			rejectKey();
 		return;
 	}
 

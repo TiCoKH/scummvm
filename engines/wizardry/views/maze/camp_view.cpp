@@ -108,8 +108,10 @@ void CampView::choose(int result, uint16 ascii) {
 	Party &party = _G(party);
 
 	if (_state == kReorder) {
-		if (ascii < '1' || ascii > '0' + (int)party.size())
+		if (ascii < '1' || ascii > '0' + (int)party.size()) {
+			rejectKey();
 			return;
+		}
 
 		// Nobody twice
 		const uint member = ascii - '1';
@@ -148,6 +150,8 @@ void CampView::choose(int result, uint16 ascii) {
 		_equipNext = 0;
 	} else if (result == kLeaveCamp) {
 		leave();
+	} else if (result < 0) {
+		rejectKey();
 	}
 }
 

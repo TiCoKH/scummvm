@@ -469,7 +469,7 @@ void SheetView::drawTown(Screens &screens) {
 		break;
 
 	case kKandiName:
-		sheetScreens.drawKandiName(_input);
+		sheetScreens.drawKandiName(sheetScreens.withCursor(_input));
 		break;
 
 	case kFavour:
@@ -621,8 +621,10 @@ void SheetView::choose(int result, uint16 ascii) {
 			break;
 		}
 		const int which = ascii - 'A';
-		if (which < 0 || which >= (int)_matches.size())
+		if (which < 0 || which >= (int)_matches.size()) {
+			rejectKey();
 			return;
+		}
 		chooseSpell(_matches[which]);
 		return;
 	}
@@ -656,8 +658,10 @@ void SheetView::choose(int result, uint16 ascii) {
 			say(kMsgOops - 3, kMenu);     // "OOPS"
 			return;
 		}
-		if (ascii < '1' || ascii > '0' + (int)party.size())
+		if (ascii < '1' || ascii > '0' + (int)party.size()) {
+			rejectKey();
 			return;
+		}
 		castSpell(ascii - '1');
 		return;
 
@@ -807,6 +811,8 @@ bool SheetView::chooseSpellName(uint16 ascii) {
 	if (ascii == kKeyBackspace) {
 		if (!_input.empty())
 			_input.deleteLastChar();
+		else
+			rejectKey();
 		return true;
 	}
 	if (ascii == kKeyEscape) {
@@ -816,6 +822,8 @@ bool SheetView::chooseSpellName(uint16 ascii) {
 	if (ascii != kKeyReturn) {
 		if (ascii >= 'A' && ascii <= 'Z' && _input.size() < 15)
 			_input += (char)ascii;
+		else
+			rejectKey();
 		return true;
 	}
 	if (_input.empty()) {
@@ -864,11 +872,15 @@ bool SheetView::chooseKandiName(uint16 ascii) {
 	if (ascii == kKeyBackspace) {
 		if (!_input.empty())
 			_input.deleteLastChar();
+		else
+			rejectKey();
 		return true;
 	}
 	if (ascii != kKeyReturn) {
 		if (ascii >= ' ' && ascii < 127 && _input.size() < 15)
 			_input += (char)ascii;
+		else
+			rejectKey();
 		return true;
 	}
 	// No name: the casting is spent all the same
@@ -928,8 +940,10 @@ bool SheetView::chooseIdentifyWhich(uint16 ascii) {
 		_state = kMenu;
 		return true;
 	}
-	if (ascii < '1' || ascii > '0' + c.itemCount)
+	if (ascii < '1' || ascii > '0' + c.itemCount) {
+		rejectKey();
 		return false;
+	}
 
 	EngineDice dice;
 	bool cursed = false;
@@ -963,8 +977,10 @@ bool SheetView::chooseUseWhich(uint16 ascii) {
 		_state = kMenu;
 		return true;
 	}
-	if (ascii < '1' || ascii > '0' + c.itemCount)
+	if (ascii < '1' || ascii > '0' + c.itemCount) {
+		rejectKey();
 		return false;
+	}
 
 	if (_G(rules).isWerdna()) {
 		useWerdnaItem(ascii - '1');
@@ -1010,8 +1026,10 @@ bool SheetView::chooseDropWhich(uint16 ascii) {
 		_state = kMenu;
 		return true;
 	}
-	if (ascii < '1' || ascii > '0' + c.itemCount)
+	if (ascii < '1' || ascii > '0' + c.itemCount) {
+		rejectKey();
 		return false;
+	}
 
 	{
 		const int id = c.items[ascii - '1'].id;
@@ -1078,8 +1096,10 @@ bool SheetView::chooseTradeWho(uint16 ascii) {
 		_state = kMenu;
 		return true;
 	}
-	if (ascii < '1' || ascii > '0' + (int)party.size())
+	if (ascii < '1' || ascii > '0' + (int)party.size()) {
+		rejectKey();
 		return false;
+	}
 	// Not with oneself
 	const uint member = ascii - '1';
 	if ((int)member == party.memberIndexOf(_rosterIndex))
@@ -1098,6 +1118,8 @@ bool SheetView::chooseTradeGold(uint16 ascii) {
 	if (ascii == kKeyBackspace) {
 		if (!_input.empty())
 			_input.deleteLastChar();
+		else
+			rejectKey();
 		return true;
 	}
 	if (ascii == kKeyEscape) {
@@ -1107,6 +1129,8 @@ bool SheetView::chooseTradeGold(uint16 ascii) {
 	if (ascii != kKeyReturn) {
 		if (ascii >= ' ' && ascii < 127 && _input.size() < kMaxAmount)
 			_input += (char)ascii;
+		else
+			rejectKey();
 		return true;
 	}
 
@@ -1133,8 +1157,10 @@ bool SheetView::chooseTradeItem(uint16 ascii) {
 		_state = kMenu;
 		return true;
 	}
-	if (ascii < '1' || ascii > '0' + c.itemCount)
+	if (ascii < '1' || ascii > '0' + c.itemCount) {
+		rejectKey();
 		return false;
+	}
 
 	switch (Party::giveItem(c, party.member(_receiver), ascii - '1')) {
 	case Party::kTradeFull:

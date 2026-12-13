@@ -247,6 +247,8 @@ void Battle::begin(int monsterId, bool canRun, int kind) {
 	else
 		_surprise = kPartySurprises;
 
+	showGroups();
+
 	// Sometimes the monsters are friendly, but never on the last level
 	_friendly = false;
 	if (_maze.level == _maze.lastLevel || _groups[1].monsterId < 0)
@@ -301,6 +303,7 @@ void Battle::begin(int monsterId, bool canRun, int kind) {
 	_surprise = kNoSurprise;
 	for (int g = 1; g < kGroupCount; ++g)
 		_groups[g].identified = true;
+	showGroups();
 }
 
 void Battle::answerFriendly(bool fight) {
@@ -337,6 +340,18 @@ Common::String Battle::groupLine(int group, int &able) const {
 	const Common::String &name = _messages.get(
 		MonsterList::nameMessage(g.monsterId, g.identified, g.aliveCount > 1));
 	return format(kMsgCountAndName, name, Common::String(), Common::String(), g.aliveCount);
+}
+
+void Battle::showGroups() {
+	_shown.clear();
+	for (int g = 1; g < kGroupCount; ++g) {
+		if (_groups[g].aliveCount <= 0)
+			continue;
+		ShownGroup shown;
+		shown.group = g;
+		shown.line = groupLine(g, shown.able);
+		_shown.push_back(shown);
+	}
 }
 
 void Battle::writeBack() {
@@ -480,6 +495,7 @@ void Battle::prepareRound() {
 				_enemyStrength += _groups[g].enemy.hitDice.count;
 		}
 	}
+	showGroups();
 
 	if (_outcome == kUndecided && !anyoneAble)
 		_outcome = kDefeat;

@@ -82,9 +82,13 @@ void InnView::choose(int result, uint16 ascii) {
 			close();
 			return;
 		}
-		// Only someone in good health can take a room
-		if (ascii >= '1' && ascii <= '0' + (int)party.size() &&
-				party.member(ascii - '1').status == kStatusOk) {
+		// WIZARDRY 32 turns down a digit beyond the party; only someone
+		// in good health can take a room
+		if (ascii < '1' || ascii > '0' + (int)party.size()) {
+			rejectKey();
+			return;
+		}
+		if (party.member(ascii - '1').status == kStatusOk) {
 			_member = ascii - '1';
 			_state = kRooms;
 		}

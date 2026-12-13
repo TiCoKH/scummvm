@@ -234,8 +234,10 @@ void EquipView::choose(int result, uint16 ascii) {
 			afterChoice();
 			return;
 		}
-		if (ascii < '1' || ascii > '0' + (int)_slots.size())
+		if (ascii < '1' || ascii > '0' + (int)_slots.size()) {
+			rejectKey();
 			return;
+		}
 
 		c.items[_slots[ascii - '1']].equipped = true;
 		applyItem(_slots[ascii - '1']);

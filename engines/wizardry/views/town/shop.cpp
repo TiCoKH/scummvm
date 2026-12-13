@@ -166,8 +166,10 @@ void ShopView::choose(int result, uint16 ascii) {
 			close();
 			return;
 		}
-		if (ascii < '1' || ascii > '0' + (int)party.size())
+		if (ascii < '1' || ascii > '0' + (int)party.size()) {
+			rejectKey();
 			return;
+		}
 		_member = ascii - '1';
 		_state = kMenu;
 		break;
@@ -274,8 +276,10 @@ bool ShopView::chooseBuyWhich(uint16 ascii) {
 		say(kMsgPerhapsAnother, kCatalog);
 		return false;
 	}
-	if (ascii < '1' || ascii > '0' + Shop::kCatalogLines)
+	if (ascii < '1' || ascii > '0' + Shop::kCatalogLines) {
+		rejectKey();
 		return false;
+	}
 
 	_chosen = _shop._lines[ascii - '1'];
 	switch (_shop.checkPurchase(party.member(_member), _chosen)) {
@@ -306,8 +310,10 @@ bool ShopView::choosePack(uint16 ascii) {
 		return true;
 	}
 	const Character &c = party.member(_member);
-	if (ascii < '1' || ascii > '0' + c.itemCount)
+	if (ascii < '1' || ascii > '0' + c.itemCount) {
+		rejectKey();
 		return false;
+	}
 
 	_chosen = ascii - '1';
 	switch (_shop.checkService(_service, c, _chosen)) {
