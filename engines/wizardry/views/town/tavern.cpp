@@ -135,6 +135,9 @@ void Tavern::choose(int result, uint16 ascii) {
 	} else if (result == kLeave) {
 		close();
 		return;
+	} else {
+		rejectKey();
+		return;
 	}
 
 	redraw();

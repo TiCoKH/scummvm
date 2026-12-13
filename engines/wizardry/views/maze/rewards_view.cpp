@@ -240,8 +240,10 @@ void RewardsView::choose(int result, uint16 ascii) {
 		return;
 
 	case kChest:
-		if (result < kOpen || result > kLeaveAlone)
+		if (result < kOpen || result > kLeaveAlone) {
+			rejectKey();
 			return;
+		}
 		if (result == kLeaveAlone) {
 			// No treasure at all
 			_chestDone = true;

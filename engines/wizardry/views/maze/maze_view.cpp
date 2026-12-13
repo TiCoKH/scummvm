@@ -1122,6 +1122,7 @@ void MazeView::chooseInspect(int result) {
 		commandDone();
 		return;
 	} else {
+		rejectKey();
 		return;
 	}
 	redraw();
