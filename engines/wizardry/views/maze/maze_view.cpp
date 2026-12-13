@@ -181,6 +181,15 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 		delayFrames(kPauseFrames);
 	}
 
+	// CAMP 1's L)EAVE sets global 41 to 23, so RUNNER 53 lets only
+	// stairs and an elevator under the party act
+	if (_fromCamp) {
+		_fromCamp = false;
+		const int type = _G(mazeLevel).squareTypeAt(state.x, state.y);
+		if (_state == kWalking && (type == kSquareStairs || type == kSquareElevator))
+			enterSquare();
+	}
+
 	// The original went in by way of the camp menu; it opens once the
 	// view has its focus
 	if (_campFirst) {
@@ -351,6 +360,10 @@ void MazeView::drawState(Screens &screens) {
 		mazeScreens.drawEventPrompt(lines, 8, 0, _G(messages).get(kMsgSphinxPrompt) + _typed);
 		break;
 	}
+	case kSearching:
+		mazeScreens.drawSearching(_searchDots);
+		break;
+	case kNoOne:
 	case kInspect:
 		mazeScreens.drawInspect(_found, &_menu);
 		break;
@@ -461,12 +474,31 @@ void MazeView::timeout() {
 	if (_campFirst) {
 		_campFirst = false;
 		campOpening();
+		_fromCamp = true;
 		addView(&views()._camp);
 		return;
 	}
 
 	if (_state == kArrow) {
 		arrowDone();
+		return;
+	}
+
+	if (_state == kSearching) {
+		if (_searchDots < _searchPasses) {
+			++_searchDots;
+			delayFrames(kSearchDotFrames);
+		} else if (_found.empty()) {
+			_state = kNoOne;
+			delayFrames(kPauseFrames);
+		} else {
+			_state = kInspect;
+		}
+		redraw();
+		return;
+	}
+	if (_state == kNoOne) {
+		commandDone();
 		return;
 	}
 
@@ -1004,6 +1036,10 @@ void MazeView::choose(int result, uint16 ascii) {
 		chooseStairs(ascii);
 		return;
 
+	case kSearching:
+	case kNoOne:
+		return;
+
 	case kInspect:
 		chooseInspect(result);
 		return;
@@ -1363,12 +1399,15 @@ void MazeView::chooseCommand(uint16 ascii) {
 		_state = kQuit;
 	} else if (command == kCmdCamp) {
 		campOpening();
+		_fromCamp = true;
 		addView(&views()._camp);
 		return;
 	} else if (command == kCmdInspect) {
 		// Who lies in the room, to be carried along
-		_found = Maze::bodiesHere(party, _G(mazeLevel), state);
-		_state = kInspect;
+		_found = Maze::bodiesHere(party, _G(mazeLevel), state, &_searchPasses);
+		_searchDots = 0;
+		_state = kSearching;
+		delayFrames(kSearchDotFrames);
 	} else if (command == kCmdDelay) {
 		_typed.clear();
 		_state = kDelay;

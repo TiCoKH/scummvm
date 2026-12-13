@@ -37,6 +37,42 @@ TextWindow BattleScreens::battleWindow() {
 	return TextWindow(_screen, Common::Rect(0, 5, 40, 11), true);
 }
 
+void BattleScreens::printWrapped(TextWindow &window, const Common::String &text) {
+	const uint limit = window.width();
+	Common::String rest = text;
+	int row = 0;
+
+	while (!rest.empty()) {
+		int split = -1;
+		uint pos = 0;
+		for (uint count = 0; count < limit; ++count, ++pos) {
+			if (pos >= rest.size()) {
+				split = rest.size();
+				break;
+			}
+			if (rest[pos] == ' ')
+				split = pos;
+			// A Shift-JIS pair counts once
+			if ((byte)rest[pos] >= 0x81 && (byte)rest[pos] <= 0x9F)
+				++pos;
+		}
+
+		if (split < 0) {
+			// No space to break at, where the original would hang
+			window.PRINTSTR(0, row++, rest.substr(0, limit));
+			rest = rest.size() > limit ? rest.substr(limit) : Common::String();
+			continue;
+		}
+
+		int start = 0;
+		while (start < split && rest[start] == ' ')
+			++start;
+		if (start < split)
+			window.PRINTSTR(0, row++, rest.substr(start, split - start));
+		rest = (uint)split + 1 < rest.size() ? rest.substr(split + 1) : Common::String();
+	}
+}
+
 void BattleScreens::drawUsableItems(const Character &c, const Common::Array<uint> &slots) {
 	if (slots.empty())
 		return;
@@ -115,6 +151,12 @@ void BattleScreens::drawBattle(const Battle &battle, const TileImage *picture) {
 		enemies.newLine();
 	}
 
+	battleWindow().clear();
+	drawParty();
+}
+
+void BattleScreens::drawBattleWindows() {
+	openWindow(2, 0, 36, 6);
 	battleWindow().clear();
 	drawParty();
 }

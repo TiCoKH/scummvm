@@ -42,6 +42,11 @@ public:
 	 * @param picture  Picture of the monsters, or nullptr
 	 */
 	void drawBattle(const Battle &battle, const TileImage *picture);
+	/**
+	 * COMBAT 1's windows as CINIT 17 finds them, over the maze: the list
+	 * of monsters still empty, the messages, and the party
+	 */
+	void drawBattleWindows();
 	/** Wizardry V, COMBAT 1: the groups above, the messages below them */
 	void drawBlockBattle(const BlockBattle &battle, const TileImage *picture);
 
@@ -59,6 +64,11 @@ public:
 	 * The window in which the fight is told, as it is, to print into
 	 */
 	TextWindow battleWindow();
+	/**
+	 * COMBAT 6-8: a line of the fight, broken at the last space that
+	 * fits; whole only if shorter than the window is wide
+	 */
+	static void printWrapped(TextWindow &window, const Common::String &text);
 
 	/**
 	 * The items that can be used in a fight, numbered by their places in

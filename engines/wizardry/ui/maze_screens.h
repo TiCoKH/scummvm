@@ -147,10 +147,13 @@ public:
 	/**
 	 * The search of a room for those lying there
 	 * @param found     Roster numbers, kNobody where one was picked up
-	 * @param menu      The menu below, or nullptr while asking who; for
-	 *                  Wizardry V, also when no one was found
+	 * @param menu      The menu below, or nullptr while asking who; none
+	 *                  is shown when no one was found
 	 */
 	void drawInspect(const Common::Array<uint> &found, Menu *menu);
+
+	/** SPECIALS 7: SEARCHING. and a dot for each pass over the room */
+	void drawSearching(int dots);
 
 	/**
 	 * A page of an event's text in a window at the top, with the prompt

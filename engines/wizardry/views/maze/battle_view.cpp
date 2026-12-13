@@ -22,6 +22,7 @@
 #include "wizardry/views/maze/battle_view.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/ui/battle_screens.h"
+#include "wizardry/ui/maze_screens.h"
 #include "wizardry/views/maze/rewards_view.h"
 #include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
@@ -94,7 +95,13 @@ void BattleView::drawTown(Screens &screens) {
 
 	const MessageData &messages = _G(messages);
 
-	battleScreens.drawBattle(*_battle, _picture.empty() ? nullptr : &_picture);
+	// CINIT 17 asks before the first round draws the monsters
+	if (_state == kFriendly) {
+		MazeScreens(screens).drawMaze(_G(mazeLevel), _G(mazeState), false, false);
+		battleScreens.drawBattleWindows();
+	} else {
+		battleScreens.drawBattle(*_battle, _picture.empty() ? nullptr : &_picture);
+	}
 	TextWindow window = battleScreens.battleWindow();
 
 	switch (_state) {
@@ -159,12 +166,8 @@ void BattleView::drawTown(Screens &screens) {
 		break;
 
 	case kTelling:
-		if (_line < _lines.size()) {
-			// A line may be longer than the window: it goes on below
-			const Common::String &line = _lines[_line];
-			for (uint i = 0, row = 0; i < line.size(); i += window.width(), ++row)
-				window.PRINTSTR(0, row, line.substr(i, window.width()));
-		}
+		if (_line < _lines.size())
+			BattleScreens::printWrapped(window, _lines[_line]);
 		break;
 
 	case kOver:
