@@ -59,6 +59,7 @@ private:
 	EngineDice _dice;
 	Common::ScopedPtr<Battle> _battle;
 	TileImage _picture;
+	int _pictureId = 0;            ///< the one in _picture, 0 for none
 	State _state = kAnnounce;
 	uint _member = 0;
 	bool _dispelling = false;
@@ -83,6 +84,8 @@ private:
 	int _monsterId = 0;
 	int _kind = 0;                 ///< an EncounterKind
 
+	/** CUTIL 38: the first group's picture, sent again when it changes */
+	void loadPicture();
 	void nextRound();
 	void askMember(uint member);
 	void nextMember();

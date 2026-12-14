@@ -100,6 +100,11 @@ public:
 	void drawBattleOptions(const Character &c, const Common::String &options, Menu &menu);
 
 	/**
+	 * A picture where the monsters' picture goes, over what is drawn
+	 */
+	void drawPicture(const TileImage &picture);
+
+	/**
 	 * The window of the chest, as it is, to print into
 	 */
 	TextWindow chestWindow();

@@ -330,6 +330,14 @@ int Battle::enemyGroups() const {
 	return count;
 }
 
+int Battle::picture() const {
+	for (int g = 1; g < kGroupCount; ++g) {
+		if (_groups[g].aliveCount > 0)
+			return _groups[g].enemy.pictureId & 0xff;
+	}
+	return 0;
+}
+
 Common::String Battle::groupLine(int group, int &able) const {
 	const Group &g = _groups[group];
 

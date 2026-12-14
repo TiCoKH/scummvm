@@ -342,6 +342,11 @@ void BattleScreens::drawBattleOptions(const Character &c, const Common::String &
 	menu.print(window, options);
 }
 
+void BattleScreens::drawPicture(const TileImage &picture) {
+	if (!picture.empty())
+		_screen.addImage(picture, 2 + 15, 2 + 9);
+}
+
 TextWindow BattleScreens::chestWindow() {
 	return TextWindow(_screen, Common::Rect(0, 2, 40, 8), true);
 }

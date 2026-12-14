@@ -62,6 +62,7 @@ void RewardsView::start(int64 experience, int monsterId, int kind, const Common:
 	view->_notes.clear();
 	view->_notes.resize(_G(party).size());
 	view->_goldFactor = (kind == kEncounterRoom) ? 2 : 1;
+	view->showPicture(0);
 
 	const int table = (kind == kEncounterGuardians) ? monster.rewardLair : monster.rewardWandering;
 	view->_reward = (table >= 0 && table < (int)_G(rewards).size()) ? &_G(rewards)[table] : nullptr;
@@ -93,6 +94,8 @@ void RewardsView::drawTown(Screens &screens) {
 
 	const MessageData &messages = _G(messages);
 	static const uint16 DEEDS[] = { kMsgOpen, kMsgInspect, kMsgCastCalfo, kMsgDisarm };
+
+	battleScreens.drawPicture(_picture);
 
 	switch (_state) {
 	case kChest:
@@ -143,6 +146,8 @@ void RewardsView::handOut() {
 	if (!_reward || _noTreasure)
 		return;
 
+	// REWARDS 6: the gold's picture while the treasure is shared out
+	showPicture(kGoldPicture);
 	Common::Array<Common::String> found;
 	const int64 share = Treasure::collect(_G(party), *_reward, _G(items), _goldFactor, _G(mazeState),
 		messages, _dice, found);
@@ -153,8 +158,19 @@ void RewardsView::handOut() {
 	_noTreasure = true;   // only once
 }
 
+void RewardsView::showPicture(int id) {
+	if (id == _pictureId)
+		return;
+	_pictureId = id;
+	_picture = TileImage();
+	if (id > 0)
+		_G(pictures).load(id, _picture);
+}
+
 void RewardsView::afterTelling() {
 	if (!_chestDone) {
+		// REWARDS 8: the chest's picture while it is dealt with
+		showPicture(kChestPicture);
 		_state = kChest;
 		redraw();
 		return;
