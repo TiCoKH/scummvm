@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/views/maze/rewards_view.h"
+#include "common/config-manager.h"
 #include "wizardry/ui/battle_screens.h"
 #include "wizardry/ui/maze_screens.h"
 #include "wizardry/views/views.h"
@@ -58,6 +59,8 @@ void RewardsView::start(int64 experience, int monsterId, int kind, const Common:
 	view->_line = 0;
 	view->_noTreasure = false;
 	view->_chest = Chest();
+	view->_notes.clear();
+	view->_notes.resize(_G(party).size());
 	view->_goldFactor = (kind == kEncounterRoom) ? 2 : 1;
 
 	const int table = (kind == kEncounterGuardians) ? monster.rewardLair : monster.rewardWandering;
@@ -94,10 +97,12 @@ void RewardsView::drawTown(Screens &screens) {
 	switch (_state) {
 	case kChest:
 		battleScreens.drawChest(_menu);
+		drawNotes(battleScreens);
 		break;
 
 	case kWho:
 		battleScreens.drawChestWho(DEEDS[_deed]);
+		drawNotes(battleScreens);
 		break;
 
 	case kTrapName: {
@@ -107,6 +112,11 @@ void RewardsView::drawTown(Screens &screens) {
 		window.PRINTCHR(' ');
 		window.PRINTSTR(messages.get(kMsgTrapPrompt));
 		window.PRINTSTR(_typed);
+		if (ConfMan.getBool("trap_picker"))
+			battleScreens.drawTrapPicker(trapNames(),
+				ConfMan.getBool("chest_notes") ? &_notes : nullptr);
+		else
+			drawNotes(battleScreens);
 		break;
 	}
 
@@ -184,6 +194,8 @@ void RewardsView::doDeed() {
 
 	case kInspect: {
 		const uint name = _chest.inspect(party, _member, maze, messages, _dice, sprung, harm);
+		if (name && _member < _notes.size())
+			_notes[_member] = messages.get(name);
 		if (!name)
 			tell(messages.get(kMsgAlreadyLooked));
 		else if (!sprung)
@@ -196,8 +208,11 @@ void RewardsView::doDeed() {
 	case kCalfo: {
 		const uint name = _chest.calfo(party.member(_member), _dice);
 		// Nothing is said to one who cannot cast it
-		if (name)
+		if (name) {
 			tell(messages.get(name));
+			if (_member < _notes.size())
+				_notes[_member] = messages.get(name);
+		}
 		break;
 	}
 
@@ -225,9 +240,7 @@ void RewardsView::doDeed() {
 }
 
 void RewardsView::choose(int result, uint16 ascii) {
-	const MessageData &messages = _G(messages);
 	Party &party = _G(party);
-	MazeState &maze = _G(mazeState);
 
 	switch (_state) {
 	case kTelling:
@@ -281,6 +294,19 @@ void RewardsView::choose(int result, uint16 ascii) {
 		return;
 
 	case kTrapName: {
+		if (ConfMan.getBool("trap_picker")) {
+			const Common::Array<Common::String> names = trapNames();
+			const int which = toupper(ascii) - 'A';
+			if (ascii == kKeyReturn || ascii == kKeyEscape) {
+				_state = kChest;
+				redraw();
+			} else if (which >= 0 && which < (int)names.size()) {
+				disarm(names[which]);
+			} else {
+				rejectKey();
+			}
+			return;
+		}
 		if (ascii == kKeyBackspace) {
 			if (!_typed.empty())
 				_typed.deleteLastChar();
@@ -303,38 +329,63 @@ void RewardsView::choose(int result, uint16 ascii) {
 			redraw();
 			return;
 		}
-
-		Common::Array<Common::String> harm;
-		_lines.clear();
-		_line = 0;
-
-		switch (_chest.disarm(party, _member, _typed, maze, messages, _dice, harm)) {
-		case Chest::kDisarmed:
-			_chestDone = true;
-			tell(messages.get(kMsgDisarmed));
-			break;
-		case Chest::kTryAgain:
-			tell(messages.get(kMsgCouldNotDisarm));
-			break;
-		default:
-			_chestDone = true;
-			tell(messages.get(kMsgTriggered));
-			tell(messages.get(_chest.trapNameMessage()));
-			for (uint i = 0; i < harm.size(); ++i)
-				tell(harm[i]);
-			if (_chest.alarmRang()) {
-				maze.alarm = true;
-				_noTreasure = true;
-			}
-			break;
-		}
-		redraw();
+		disarm(_typed);
 		return;
 	}
 
 	default:
 		return;
 	}
+}
+
+void RewardsView::disarm(const Common::String &name) {
+	const MessageData &messages = _G(messages);
+	Party &party = _G(party);
+	MazeState &maze = _G(mazeState);
+
+	Common::Array<Common::String> harm;
+	_lines.clear();
+	_line = 0;
+
+	switch (_chest.disarm(party, _member, name, maze, messages, _dice, harm)) {
+	case Chest::kDisarmed:
+		_chestDone = true;
+		tell(messages.get(kMsgDisarmed));
+		break;
+	case Chest::kTryAgain:
+		tell(messages.get(kMsgCouldNotDisarm));
+		break;
+	default:
+		_chestDone = true;
+		tell(messages.get(kMsgTriggered));
+		tell(messages.get(_chest.trapNameMessage()));
+		for (uint i = 0; i < harm.size(); ++i)
+			tell(harm[i]);
+		if (_chest.alarmRang()) {
+			maze.alarm = true;
+			_noTreasure = true;
+		}
+		break;
+	}
+	redraw();
+}
+
+void RewardsView::drawNotes(BattleScreens &battleScreens) {
+	if (ConfMan.getBool("chest_notes"))
+		battleScreens.drawChestNotes(10, _notes);
+}
+
+Common::Array<Common::String> RewardsView::trapNames() {
+	Common::Array<Common::String> names;
+	for (int trap = Chest::kNoTrap; trap <= Chest::kAlarm; ++trap) {
+		if (trap == Chest::kMechanical) {
+			for (int variant = Chest::kCrossbowBolt; variant <= Chest::kStunner; ++variant)
+				names.push_back(_G(messages).get(Chest::trapNameMessage(trap, variant)));
+		} else {
+			names.push_back(_G(messages).get(Chest::trapNameMessage(trap, 0)));
+		}
+	}
+	return names;
 }
 
 } // End of namespace InMaze

@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/views/maze/battle_view.h"
+#include "common/config-manager.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/ui/battle_screens.h"
 #include "wizardry/ui/maze_screens.h"
@@ -143,7 +144,8 @@ void BattleView::drawTown(Screens &screens) {
 
 	case kSpellPick:
 		window.PRINTSTR(messages.get(kMsgSpellName));
-		battleScreens.drawSpellPick(_G(party).member(_member), _matches);
+		battleScreens.drawSpellPick(_G(party).member(_member), _matches,
+			BattleScreens::kMsgSpellPickTitle, BattleScreens::kMsgSpellPickLeave, _pickPage);
 		break;
 
 	case kUseWhich: {
@@ -566,6 +568,20 @@ void BattleView::chooseSpellName(uint16 ascii) {
 			rejectKey();
 	} else if (ascii == kKeyEscape) {
 		_typed.clear();
+	} else if (ascii == '?' && ConfMan.getBool("spell_picker")) {
+		// Every spell the caster can cast now, to pick from
+		const Common::Array<int> all = Spells::castable(party.member(_member));
+		if (all.empty()) {
+			rejectKey();
+			return;
+		}
+		_typed.clear();
+		_refusal.clear();
+		_matches = all;
+		_pickPage = 0;
+		_state = kSpellPick;
+		redraw();
+		return;
 	} else if (ascii != kKeyReturn) {
 		if (ascii >= 'A' && ascii <= 'Z' && _typed.size() < 12)
 			_typed += (char)ascii;
@@ -597,6 +613,7 @@ void BattleView::chooseSpellName(uint16 ascii) {
 
 		if (found.size() > 1) {
 			_matches = found;
+			_pickPage = 0;
 			_state = kSpellPick;
 			redraw();
 			return;
@@ -619,8 +636,14 @@ void BattleView::chooseSpellPick(uint16 ascii) {
 		askMember(_member);
 		return;
 	}
-	const int which = ascii - 'A';
-	if (which < 0 || which >= (int)_matches.size()) {
+	if (ascii == ' ' && _matches.size() > BattleScreens::kSpellPickPage) {
+		const uint pages = (_matches.size() + BattleScreens::kSpellPickPage - 1) / BattleScreens::kSpellPickPage;
+		_pickPage = (_pickPage + 1) % pages;
+		redraw();
+		return;
+	}
+	const int which = _pickPage * BattleScreens::kSpellPickPage + ascii - 'A';
+	if (ascii < 'A' || ascii >= 'A' + BattleScreens::kSpellPickPage || which >= (int)_matches.size()) {
 		rejectKey();
 		return;
 	}

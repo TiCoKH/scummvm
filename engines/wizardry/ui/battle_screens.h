@@ -76,12 +76,19 @@ public:
 	 */
 	void drawUsableItems(const Character &c, const Common::Array<uint> &slots);
 
+	enum {
+		kSpellPickPage = 26,      ///< spells a page of the pick list holds, A to Z
+		kMsgSpellPickTitle = 1040,
+		kMsgSpellPickLeave = 1041
+	};
+
 	/**
 	 * The known spells a typed name fits, lettered from A, each with the
-	 * castings left of its level
+	 * castings left of its level. A long list goes in two columns, a
+	 * page of kSpellPickPage at a time.
 	 */
 	void drawSpellPick(const Character &c, const Common::Array<int> &spells,
-		uint title = 1040, uint leave = 1041);
+		uint title = kMsgSpellPickTitle, uint leave = kMsgSpellPickLeave, uint page = 0);
 
 	/** The boons the gods offer for HAMAN or MAHAMAN, numbered from 1 */
 	void drawBoons(const Common::Array<int> &boons);
@@ -103,6 +110,21 @@ public:
 	 * @param deed  Message with what is to be done
 	 */
 	void drawChestWho(uint deed);
+
+	/**
+	 * The "trap_picker" option: the trap names in two columns, each
+	 * with its letter, below the chest's question
+	 * @param marked  Names to mark with a star, or nullptr
+	 */
+	void drawTrapPicker(const Common::Array<Common::String> &names,
+		const Common::Array<Common::String> *marked = nullptr);
+
+	/**
+	 * The "chest_notes" option: the trap name each member was told,
+	 * by party number, in two columns
+	 * @param notes  One per member, empty for none
+	 */
+	void drawChestNotes(int top, const Common::Array<Common::String> &notes);
 };
 
 } // End of namespace Wizardry

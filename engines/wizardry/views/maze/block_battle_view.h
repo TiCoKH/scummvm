@@ -90,6 +90,7 @@ private:
 	bool _chestFirst = false;
 	int _deed = BlockChest::kOpen;
 	uint _chestMember = 0;
+	Common::Array<Common::String> _notes;   ///< "chest_notes": the name each member was told
 	BlockChest::Result _chestResult = BlockChest::kAgain;
 	TileImage _chestPicture;
 	bool _chestShown = false;   ///< REWARDS 38: the chest in place of the monsters

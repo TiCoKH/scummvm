@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/views/maze/block_battle_view.h"
+#include "common/config-manager.h"
 #include "wizardry/data/globals.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/maze.h"
@@ -449,6 +450,8 @@ void BlockBattleView::victory() {
 		if (_reward->hasChest) {
 			_chest.reset(new BlockChest(party, messages, _dice));
 			_chest->begin(_reward->traps, _G(blockMazeState));
+			_notes.clear();
+			_notes.resize(party.size());
 			_chestFirst = true;
 		}
 	}
@@ -462,10 +465,11 @@ void BlockBattleView::chestDeed(uint member) {
 		_chestResult = _chest->open(member, _lines);
 		break;
 	case BlockChest::kInspect:
-		_chestResult = _chest->inspect(member, _lines);
-		break;
 	case BlockChest::kCalfo:
-		_chestResult = _chest->calfo(member, _lines);
+		_chestResult = _deed == BlockChest::kInspect ?
+			_chest->inspect(member, _lines) : _chest->calfo(member, _lines);
+		if (!_chest->lastTold().empty() && member < _notes.size())
+			_notes[member] = _chest->lastTold();
 		break;
 	default:
 		_chestResult = _chest->disarm(member, _input, _lines);
@@ -631,6 +635,8 @@ void BlockBattleView::drawTown(Screens &screens) {
 		window.printCenteredLine(messages.get(kMsgChest));
 		window.newLine();
 		window.PRINTSTR(messages.get(kMsgChestOptions));
+		if (ConfMan.getBool("chest_notes"))
+			battleScreens.drawChestNotes(11, _notes);
 		break;
 
 	case kChestWho: {
@@ -645,6 +651,15 @@ void BlockBattleView::drawTown(Screens &screens) {
 
 	case kTrapName:
 		window.PRINTSTR(12, 2, messages.get(kMsgChestTrap) + _input);
+		if (ConfMan.getBool("trap_picker")) {
+			Common::Array<Common::String> names;
+			for (int trap = 0; trap < BlockChest::kTrapCount; ++trap)
+				names.push_back(_chest->trapName(trap));
+			battleScreens.drawTrapPicker(names,
+				ConfMan.getBool("chest_notes") ? &_notes : nullptr);
+		} else if (ConfMan.getBool("chest_notes")) {
+			battleScreens.drawChestNotes(11, _notes);
+		}
 		break;
 
 	case kChestTell:
@@ -740,6 +755,19 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 		return;
 
 	case kTrapName:
+		if (ConfMan.getBool("trap_picker")) {
+			const int which = toupper(ascii) - 'A';
+			if (ascii == kKeyReturn || ascii == kKeyEscape) {
+				_state = kChest;
+				redraw();
+			} else if (which >= 0 && which < BlockChest::kTrapCount) {
+				_input = _chest->trapName(which);
+				chestDeed(_chestMember);
+			} else {
+				rejectKey();
+			}
+			return;
+		}
 		if (ascii == kKeyReturn) {
 			chestDeed(_chestMember);
 		} else if (ascii == kKeyBackspace) {

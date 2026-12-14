@@ -21,6 +21,7 @@
 
 #include "wizardry/views/town/sheet.h"
 #include "common/algorithm.h"
+#include "common/config-manager.h"
 #include "wizardry/data/globals.h"
 #include "wizardry/game/block_camp_spells.h"
 #include "wizardry/game/block_walk.h"
@@ -465,7 +466,8 @@ void SheetView::drawTown(Screens &screens) {
 	}
 
 	case kSpellPick:
-		battleScreens.drawSpellPick(character(), _matches);
+		battleScreens.drawSpellPick(character(), _matches,
+			BattleScreens::kMsgSpellPickTitle, BattleScreens::kMsgSpellPickLeave, _pickPage);
 		break;
 
 	case kKandiName:
@@ -620,8 +622,13 @@ void SheetView::choose(int result, uint16 ascii) {
 			_state = kMenu;
 			break;
 		}
-		const int which = ascii - 'A';
-		if (which < 0 || which >= (int)_matches.size()) {
+		if (ascii == ' ' && _matches.size() > BattleScreens::kSpellPickPage) {
+			const uint pages = (_matches.size() + BattleScreens::kSpellPickPage - 1) / BattleScreens::kSpellPickPage;
+			_pickPage = (_pickPage + 1) % pages;
+			break;
+		}
+		const int which = _pickPage * BattleScreens::kSpellPickPage + ascii - 'A';
+		if (ascii < 'A' || ascii >= 'A' + BattleScreens::kSpellPickPage || which >= (int)_matches.size()) {
 			rejectKey();
 			return;
 		}
@@ -820,6 +827,23 @@ bool SheetView::chooseSpellName(uint16 ascii) {
 		_input.clear();
 		return true;
 	}
+	if (ascii == '?' && ConfMan.getBool("spell_picker") && !_G(rules).isBlockMaze()) {
+		// Every spell the caster can cast now that works in camp
+		_matches.clear();
+		const Common::Array<int> all = Spells::castable(c);
+		for (uint i = 0; i < all.size(); ++i) {
+			if (CampSpells::isCampSpell(all[i]))
+				_matches.push_back(all[i]);
+		}
+		if (_matches.empty()) {
+			rejectKey();
+			return true;
+		}
+		_input.clear();
+		_pickPage = 0;
+		_state = kSpellPick;
+		return true;
+	}
 	if (ascii != kKeyReturn) {
 		if (ascii >= 'A' && ascii <= 'Z' && _input.size() < 15)
 			_input += (char)ascii;
@@ -856,6 +880,7 @@ bool SheetView::chooseSpellName(uint16 ascii) {
 	const Common::Array<int> found = Spells::find(_G(messages), c, _input);
 	if (found.size() > 1) {
 		_matches = found;
+		_pickPage = 0;
 		_state = kSpellPick;
 		return true;
 	}
