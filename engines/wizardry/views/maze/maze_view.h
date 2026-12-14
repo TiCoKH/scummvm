@@ -65,7 +65,12 @@ protected:
 	enum {
 		kArrowFrames = 3,   ///< how long the arrow shows, unless a key comes first
 		/** A pass of SPECIALS 7 over the room: about an eighth of a second on a PC-98 */
-		kSearchDotFrames = kFrameRate / 8
+		kSearchDotFrames = kFrameRate / 8,
+		/**
+		 * SPECIALS 15: PRESS hides and shows after each timed wait of unit
+		 * 13 (operation 19) of 5, 10 timer ticks
+		 */
+		kPressBlinkFrames = kFrameRate * 10 * 10 / 182
 	};
 
 	class EngineDice : public Dice {
@@ -89,6 +94,8 @@ protected:
 	uint _eventPage = 0, _eventNext = 0;
 	bool _eventRefusal = false;      ///< the text shown is that of being turned back
 	TileImage _eventPicture;         ///< shown with the text, if not empty
+	uint _pressFrames = 0;
+	bool _pressHidden = false;       ///< PRESS blinks under the text
 	bool _canRun = true;
 	Common::Array<Common::String> _mainText;
 	bool _knightsNext = false;  ///< after the text, the choice of knights
@@ -175,6 +182,10 @@ protected:
 	virtual void extraMarkSeen(bool seen) {}
 	/** A step forward was taken from @p from */
 	virtual void stepped(const MazeState &from) {}
+	/** How long PRESS shows, and is hidden, under the text of an event */
+	virtual uint pressBlinkFrames() const { return kPressBlinkFrames; }
+	/** Each wait for RETURN starts with PRESS shown */
+	void restartPress();
 
 	void drawBackground(Screens &screens) override;
 	void drawTown(Screens &screens) override;
@@ -196,6 +207,7 @@ public:
 
 	bool msgFocus(const FocusMessage &msg) override;
 	bool msgKeypress(const KeypressMessage &msg) override;
+	bool tick() override;
 
 	/** The view of the maze of the game played: Wizardry IV's or the classic one */
 	static MazeView &current();

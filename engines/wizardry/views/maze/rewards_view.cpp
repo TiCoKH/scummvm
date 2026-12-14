@@ -58,6 +58,7 @@ void RewardsView::start(int64 experience, int monsterId, int kind, const Common:
 	view->_lines.clear();
 	view->_line = 0;
 	view->_noTreasure = false;
+	view->_chestLines = false;
 	view->_chest = Chest();
 	view->_notes.clear();
 	view->_notes.resize(_G(party).size());
@@ -80,6 +81,7 @@ void RewardsView::start(int64 experience, int monsterId, int kind, const Common:
 
 	view->_state = kTelling;
 	g_events->replaceView(view);
+	view->delayFrames(kPauseFrames);
 }
 
 void RewardsView::drawBackground(Screens &screens) {
@@ -90,7 +92,6 @@ void RewardsView::drawBackground(Screens &screens) {
 
 void RewardsView::drawTown(Screens &screens) {
 	BattleScreens battleScreens(screens);
-	MazeScreens mazeScreens(screens);
 
 	const MessageData &messages = _G(messages);
 	static const uint16 DEEDS[] = { kMsgOpen, kMsgInspect, kMsgCastCalfo, kMsgDisarm };
@@ -124,8 +125,12 @@ void RewardsView::drawTown(Screens &screens) {
 	}
 
 	case kTelling:
-		if (_line < _lines.size())
-			mazeScreens.drawMazePopup(_lines[_line]);
+		if (_line >= _lines.size())
+			break;
+		if (_chestLines)
+			battleScreens.drawChestSaid(_lines[_line]);
+		else
+			battleScreens.drawRewardLine(_lines[_line]);
 		break;
 	}
 }
@@ -139,6 +144,11 @@ void RewardsView::tell(const Common::String &line) {
 	_state = kTelling;
 }
 
+void RewardsView::startTelling() {
+	delayFrames(kPauseFrames);
+	redraw();
+}
+
 void RewardsView::handOut() {
 	const MessageData &messages = _G(messages);
 	_chestDone = true;
@@ -148,6 +158,7 @@ void RewardsView::handOut() {
 
 	// REWARDS 6: the gold's picture while the treasure is shared out
 	showPicture(kGoldPicture);
+	_chestLines = false;
 	Common::Array<Common::String> found;
 	const int64 share = Treasure::collect(_G(party), *_reward, _G(items), _goldFactor, _G(mazeState),
 		messages, _dice, found);
@@ -180,7 +191,7 @@ void RewardsView::afterTelling() {
 		_lines.clear();
 		_line = 0;
 		handOut();
-		redraw();
+		startTelling();
 		return;
 	}
 
@@ -197,6 +208,7 @@ void RewardsView::doDeed() {
 
 	_lines.clear();
 	_line = 0;
+	_chestLines = true;
 
 	switch (_deed) {
 	case kOpen:
@@ -252,7 +264,7 @@ void RewardsView::doDeed() {
 	if (_lines.empty())
 		afterTelling();
 	else
-		redraw();
+		startTelling();
 }
 
 void RewardsView::choose(int result, uint16 ascii) {
@@ -260,12 +272,9 @@ void RewardsView::choose(int result, uint16 ascii) {
 
 	switch (_state) {
 	case kTelling:
-		if (ascii != kKeyReturn)
-			return;
-		if (++_line < _lines.size())
-			redraw();
-		else
-			afterTelling();
+		// A key hurries the telling along
+		cancelDelay();
+		timeout();
 		return;
 
 	case kChest:
@@ -362,6 +371,7 @@ void RewardsView::disarm(const Common::String &name) {
 	Common::Array<Common::String> harm;
 	_lines.clear();
 	_line = 0;
+	_chestLines = true;
 
 	switch (_chest.disarm(party, _member, name, maze, messages, _dice, harm)) {
 	case Chest::kDisarmed:
@@ -383,7 +393,20 @@ void RewardsView::disarm(const Common::String &name) {
 		}
 		break;
 	}
-	redraw();
+	startTelling();
+}
+
+void RewardsView::timeout() {
+	if (_state != kTelling) {
+		TownView::timeout();
+		return;
+	}
+	if (++_line < _lines.size()) {
+		delayFrames(kPauseFrames);
+		redraw();
+	} else {
+		afterTelling();
+	}
 }
 
 void RewardsView::drawNotes(BattleScreens &battleScreens) {

@@ -73,10 +73,13 @@ private:
 	uint _line = 0;
 	bool _chestDone = true;      ///< no chest, or it is open, or left alone
 	bool _noTreasure = false;
+	bool _chestLines = false;    ///< the lines told are about the chest
 	TileImage _picture;
 	int _pictureId = 0;          ///< the one in _picture, 0 for none
 
 	void tell(const Common::String &line);
+	/** WIZARDRY 15: each line stays 40 timer ticks; a key cuts it short */
+	void startTelling();
 	void afterTelling();
 	void doDeed();
 	void handOut();
@@ -91,6 +94,7 @@ protected:
 	void drawBackground(Screens &screens) override;
 	void drawTown(Screens &screens) override;
 	void choose(int result, uint16 ascii) override;
+	void timeout() override;
 
 public:
 	RewardsView() : TownView("Rewards") {}

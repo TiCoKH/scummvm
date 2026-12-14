@@ -60,7 +60,7 @@ protected:
 		/** RUNNER 52: the ghost moves after 90 timer ticks without a key */
 		kGhostIdleFrames = kFrameRate * 90 * 10 / 182,
 		/** SPECIALS 9: PRESS shows and hides every 20 timer ticks */
-		kPressBlinkFrames = kFrameRate * 20 * 10 / 182,
+		kWerdnaPressFrames = kFrameRate * 20 * 10 / 182,
 		// UTILITIE 4 as long as on the PC-98: 0.37 and 0.2 seconds
 		kPatrolFrames = kFrameRate * 37 / 100,
 		kGuardianFrames = kFrameRate * 20 / 100,   // not measured
@@ -108,8 +108,6 @@ protected:
 	Common::String _ghostSaid;   ///< his call, shown until a key
 	bool _ghostAfterKey = false; ///< he moves once the command is done
 	uint _idleFrames = 0;
-	uint _pressFrames = 0;
-	bool _pressHidden = false;
 	bool _caughtWindow = false;  ///< his call shown, then how he kills
 	bool _squareFirst = false;   ///< the special of the square acts on arrival
 
@@ -244,6 +242,7 @@ protected:
 	void extraMark(int &x, int &y) const override;
 	void extraMarkSeen(bool seen) override;
 	void stepped(const MazeState &from) override;
+	uint pressBlinkFrames() const override { return kWerdnaPressFrames; }
 	void eventAfterText() override;
 	/**
 	 * RUNNER 61: 0 and -1 are levels 13 and 14, 15 is 1; level 5 comes

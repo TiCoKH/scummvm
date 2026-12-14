@@ -368,6 +368,19 @@ void BattleScreens::drawChestWho(uint deed) {
 	window.printCenteredLine(_messages.get(kMsgChestReturn));
 }
 
+void BattleScreens::drawChestSaid(const Common::String &line) {
+	TextWindow window = chestWindow();
+	window.clear();
+	window.printCenteredLine(_messages.get(kMsgChest));
+	window.MVCURSOR(0, 2);
+	window.printCenteredLine(line);
+}
+
+void BattleScreens::drawRewardLine(const Common::String &line) {
+	TextWindow window = openWindow(0, 2, 40, 3);
+	window.printCenteredLine(line);
+}
+
 void BattleScreens::drawTrapPicker(const Common::Array<Common::String> &names,
 		const Common::Array<Common::String> *marked) {
 	const int rows = (names.size() + 1) / 2;

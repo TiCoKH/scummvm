@@ -2120,11 +2120,8 @@ void WerdnaMazeView::choose(int result, uint16 ascii) {
 		return;
 
 	case kEventText:
-		// Each wait starts with PRESS shown
-		if (ascii == kKeyReturn) {
-			_pressFrames = 0;
-			_pressHidden = false;
-		}
+		if (ascii == kKeyReturn)
+			restartPress();
 		break;
 
 	case kEventSearch:
@@ -2374,16 +2371,6 @@ bool WerdnaMazeView::tick() {
 		_idleFrames = 0;
 	}
 
-	if (_state == kEventText) {
-		if (++_pressFrames >= kPressBlinkFrames) {
-			_pressFrames = 0;
-			_pressHidden = !_pressHidden;
-			redraw();
-		}
-	} else {
-		_pressFrames = 0;
-		_pressHidden = false;
-	}
 	return MazeView::tick();
 }
 

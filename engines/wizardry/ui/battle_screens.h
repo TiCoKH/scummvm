@@ -116,6 +116,15 @@ public:
 	 */
 	void drawChestWho(uint deed);
 
+	/** What came of a deed, under the chest's title (REWARDS 13-27) */
+	void drawChestSaid(const Common::String &line);
+
+	/**
+	 * A line of the treasure or the experience, in a window at the top
+	 * (REWARDS 5, 32, 42)
+	 */
+	void drawRewardLine(const Common::String &line);
+
 	/**
 	 * The "trap_picker" option: the trap names in two columns, each
 	 * with its letter, below the chest's question

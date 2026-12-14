@@ -214,6 +214,24 @@ bool MazeView::msgKeypress(const KeypressMessage &msg) {
 	return TownView::msgKeypress(msg);
 }
 
+void MazeView::restartPress() {
+	_pressFrames = 0;
+	_pressHidden = false;
+}
+
+bool MazeView::tick() {
+	if (_state == kEventText) {
+		if (++_pressFrames >= pressBlinkFrames()) {
+			_pressFrames = 0;
+			_pressHidden = !_pressHidden;
+			redraw();
+		}
+	} else {
+		restartPress();
+	}
+	return TownView::tick();
+}
+
 void MazeView::loadLevels() {
 	// The levels are kept as they are played, since they change
 	Common::Array<MazeLevel> &levels = _G(mazeLevels);
@@ -328,7 +346,7 @@ void MazeView::drawState(Screens &screens) {
 	}
 	case kEventText:
 		_eventNext = mazeScreens.drawEventText(_eventLines, _eventPage,
-			_eventPicture.empty() ? nullptr : &_eventPicture);
+			_eventPicture.empty() ? nullptr : &_eventPicture, !_pressHidden);
 		break;
 	case kEventSearch:
 		mazeScreens.drawEventLine("", _G(messages).get(kMsgWillYouSearch) + _G(messages).get(kMsgYesNo));
@@ -1067,6 +1085,7 @@ void MazeView::choose(int result, uint16 ascii) {
 	case kEventText:
 		if (ascii != kKeyReturn)
 			return;
+		restartPress();
 		if (_eventNext < _eventLines.size()) {
 			_eventPage = _eventNext;
 			redraw();
