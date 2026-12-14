@@ -80,6 +80,9 @@ public:
 	 * first that works in camp.
 	 */
 	static Common::Array<int> findJapanese(const MessageData &messages, const Common::String &typed);
+
+	/** The "spell_picker" option: every spell the character can cast now */
+	static Common::Array<int> castable(const Character &c);
 };
 
 } // End of namespace Wizardry

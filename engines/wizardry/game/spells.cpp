@@ -153,4 +153,13 @@ Common::Array<int> Spells::findJapanese(const MessageData &messages, const Commo
 	return result;
 }
 
+Common::Array<int> Spells::castable(const Character &c) {
+	Common::Array<int> result;
+	for (int spell = 1; spell <= kSpellCount; ++spell) {
+		if (canCast(c, spell))
+			result.push_back(spell);
+	}
+	return result;
+}
+
 } // End of namespace Wizardry

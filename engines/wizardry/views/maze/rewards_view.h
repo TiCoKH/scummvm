@@ -26,6 +26,9 @@
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
+
+class BattleScreens;
+
 namespace InMaze {
 
 /**
@@ -58,6 +61,7 @@ private:
 	int _deed = kOpen;
 	uint _member = 0;
 	Common::String _typed;
+	Common::Array<Common::String> _notes;   ///< "chest_notes": the name each member was told
 	Common::Array<Common::String> _lines;
 	uint _line = 0;
 	bool _chestDone = true;      ///< no chest, or it is open, or left alone
@@ -67,6 +71,11 @@ private:
 	void afterTelling();
 	void doDeed();
 	void handOut();
+	void disarm(const Common::String &name);
+	void drawNotes(BattleScreens &battleScreens);
+
+	/** The "trap_picker" option: names of every trap, to pick from */
+	static Common::Array<Common::String> trapNames();
 
 protected:
 	void drawBackground(Screens &screens) override;

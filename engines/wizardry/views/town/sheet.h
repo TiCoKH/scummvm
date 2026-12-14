@@ -75,6 +75,7 @@ private:
 	BlockSpells _blockSpells;   ///< Wizardry V
 	bool _fromItem = false;   ///< the spell is an item's: nothing is used up
 	Common::Array<int> _matches;   ///< the spells of the pick list
+	uint _pickPage = 0;            ///< page of a long pick list
 	uint _firstPage = 0;   ///< kTextPages: the first line's message
 
 	/** Casts a spell named or picked, asking for the target if needed */

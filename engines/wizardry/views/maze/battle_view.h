@@ -66,6 +66,7 @@ private:
 	int _spell = 0;
 	uint _itemSlot = 0;
 	Common::Array<int> _matches;   ///< the spells of the pick list
+	uint _pickPage = 0;            ///< page of a long pick list
 
 	/** Orders a spell named or picked, asking for the target if needed */
 	void orderSpell(int spell);

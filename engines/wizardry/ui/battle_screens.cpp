@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/ui/battle_screens.h"
+#include "common/algorithm.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/ui/title_screens.h"
 
@@ -105,28 +106,43 @@ void BattleScreens::drawBoons(const Common::Array<int> &boons) {
 }
 
 void BattleScreens::drawSpellPick(const Character &c, const Common::Array<int> &spells,
-		uint title, uint leave) {
+		uint title, uint leave, uint page) {
 	enum {
-		kCountColumn = 21
+		kCountColumn = 21,
+		kShortList = 12,
+		kColumnWidth = 19,
+		kTwoColumnCount = 15
 	};
 
-	const int n = spells.size();
-	TextWindow window = openWindow(7, 9 - (n + 1) / 2, 26, n + 6);
+	const uint first = page * kSpellPickPage;
+	const int n = MIN<int>(spells.size() - MIN<uint>(first, spells.size()), kSpellPickPage);
+	const bool columns = spells.size() > kShortList;
+	const int rows = columns ? (n + 1) / 2 : n;
+	TextWindow window = columns ? openWindow(1, 9 - (rows + 1) / 2, 38, rows + 6) :
+		openWindow(7, 9 - (rows + 1) / 2, 26, rows + 6);
 	window.printCenteredLine(_messages.get(title));
+	if (spells.size() > kSpellPickPage) {
+		const uint pages = (spells.size() + kSpellPickPage - 1) / kSpellPickPage;
+		const Common::String number = Common::String::format("%u/%u", page + 1, pages);
+		window.PRINTSTR(window.width() - number.size(), 0, number);
+	}
 
 	for (int i = 0; i < n; ++i) {
-		const int spell = spells[i];
+		const int spell = spells[first + i];
 		const int level = Spells::level(spell);
 		const int left = Spells::isMage(spell) ? c.mageSlots[level - 1] : c.priestSlots[level - 1];
 
 		Common::String line = Common::String::format("%c) ", 'A' + i) + Spells::name(_messages, spell);
-		while (line.size() < kCountColumn)
+		while (line.size() < (uint)(columns ? kTwoColumnCount : kCountColumn))
 			line += ' ';
 		line += Common::String::format("(%d)", left);
-		window.PRINTSTR(0, i + 2, line);
+		if (columns)
+			window.PRINTSTR(i < rows ? 0 : kColumnWidth, (i % rows) + 2, line);
+		else
+			window.PRINTSTR(0, i + 2, line);
 	}
 
-	window.PRINTSTR(0, n + 3, "");
+	window.PRINTSTR(0, rows + 3, "");
 	window.printCenteredLine(_messages.get(leave));
 }
 
@@ -345,6 +361,41 @@ void BattleScreens::drawChestWho(uint deed) {
 	window.MVCURSOR(0, 2);
 	window.printCenteredLine(substCaret(_messages.get(kMsgWhoWill), _messages.get(deed)));
 	window.printCenteredLine(_messages.get(kMsgChestReturn));
+}
+
+void BattleScreens::drawTrapPicker(const Common::Array<Common::String> &names,
+		const Common::Array<Common::String> *marked) {
+	const int rows = (names.size() + 1) / 2;
+	TextWindow window = openWindow(0, 10, 40, rows + 2);
+	for (uint i = 0; i < names.size(); ++i) {
+		window.MVCURSOR(i < (uint)rows ? 0 : 19, i % rows);
+		const bool star = marked && Common::find(marked->begin(), marked->end(), names[i]) != marked->end();
+		window.PRINTCHR(star ? '*' : ' ');
+		window.PRINTCHR('A' + i);
+		window.PRINTSTR(") ");
+		window.PRINTSTR(names[i].substr(0, 14));
+	}
+}
+
+void BattleScreens::drawChestNotes(int top, const Common::Array<Common::String> &notes) {
+	uint count = 0;
+	for (uint i = 0; i < notes.size(); ++i)
+		count += !notes[i].empty();
+	if (!count)
+		return;
+
+	const int rows = (count + 1) / 2;
+	TextWindow window = openWindow(0, top, 40, rows + 2);
+	uint n = 0;
+	for (uint i = 0; i < notes.size(); ++i) {
+		if (notes[i].empty())
+			continue;
+		window.MVCURSOR(n < (uint)rows ? 0 : 19, n % rows);
+		window.printInt(i + 1, 1);
+		window.PRINTCHR(' ');
+		window.PRINTSTR(notes[i].substr(0, 16));
+		++n;
+	}
 }
 
 } // End of namespace Wizardry

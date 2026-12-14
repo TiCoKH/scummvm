@@ -93,6 +93,7 @@ BlockChest::Result BlockChest::open(uint member, Common::Array<Common::String> &
 }
 
 BlockChest::Result BlockChest::inspect(uint member, Common::Array<Common::String> &lines) {
+	_told.clear();
 	if (!mayAct(member))
 		return kAgain;
 	if (_inspected[member]) {
@@ -119,6 +120,7 @@ BlockChest::Result BlockChest::inspect(uint member, Common::Array<Common::String
 }
 
 BlockChest::Result BlockChest::calfo(uint member, Common::Array<Common::String> &lines) {
+	_told.clear();
 	if (!mayAct(member))
 		return kAgain;
 	Character &c = _party.member(member);
@@ -159,7 +161,8 @@ bool BlockChest::teleported(uint &block, int &x, int &y) const {
 
 void BlockChest::tellName(bool right, Common::Array<Common::String> &lines) {
 	// A wrong one is any of the sixteen, even the right one
-	lines.push_back(trapName(right ? _trap : (int)_dice.roll(50) % kTrapCount));
+	_told = trapName(right ? _trap : (int)_dice.roll(50) % kTrapCount);
+	lines.push_back(_told);
 }
 
 BlockChest::Result BlockChest::setOff(uint member, Common::Array<Common::String> &lines) {

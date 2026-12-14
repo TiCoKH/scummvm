@@ -62,6 +62,8 @@ public:
 	void begin(uint16 traps, BlockMazeState &maze);
 
 	int trap() const { return _trap; }
+	/** The name the last inspection or CALFO gave, right or wrong; empty if it gave none */
+	const Common::String &lastTold() const { return _told; }
 	Common::String trapName(int trap) const;
 
 	/** Only a member in good health deals with the chest */
@@ -93,6 +95,7 @@ private:
 	uint _block = 0;
 	int _x = 0, _y = 0;
 	bool _ashes = false;   ///< ELECTRIC BOLT burns to ashes
+	Common::String _told;
 
 	/** REWARDS 62 and 63: the trap's name, or one at random */
 	void tellName(bool right, Common::Array<Common::String> &lines);

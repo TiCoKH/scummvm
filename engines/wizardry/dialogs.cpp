@@ -100,6 +100,42 @@ const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	{
+		GAMEOPTION_TRAP_PICKER,
+		{
+			_s("Pick the trap's name"),
+			_s("To disarm a chest, choose the trap's name from a list "
+				"instead of typing it. A wrong choice still sets it off."),
+			"trap_picker",
+			false,
+			0,
+			0
+		}
+	},
+	{
+		GAMEOPTION_CHEST_NOTES,
+		{
+			_s("Remember the chest's findings"),
+			_s("Show the trap name each member's inspection or CALFO gave, "
+				"right or wrong, while dealing with the chest."),
+			"chest_notes",
+			false,
+			0,
+			0
+		}
+	},
+	{
+		GAMEOPTION_SPELL_PICKER,
+		{
+			_s("Pick spells from a list"),
+			_s("Press ? at the spell name, in a fight or in camp, to choose "
+				"from the spells the caster can cast now. SPACE turns a long list."),
+			"spell_picker",
+			false,
+			0,
+			0
+		}
+	},
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 
