@@ -827,7 +827,8 @@ bool SheetView::chooseSpellName(uint16 ascii) {
 		_input.clear();
 		return true;
 	}
-	if (ascii == '?' && ConfMan.getBool("spell_picker") && !_G(rules).isBlockMaze()) {
+	if ((ascii == '?' || ascii == ' ') && ConfMan.getBool("spell_picker") &&
+			!_G(rules).isBlockMaze()) {
 		// Every spell the caster can cast now that works in camp
 		_matches.clear();
 		const Common::Array<int> all = Spells::castable(c);

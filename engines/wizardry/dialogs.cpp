@@ -128,8 +128,8 @@ const ADExtraGuiOptionsMap optionsList[] = {
 		GAMEOPTION_SPELL_PICKER,
 		{
 			_s("Pick spells from a list"),
-			_s("Press ? at the spell name, in a fight or in camp, to choose "
-				"from the spells the caster can cast now. SPACE turns a long list."),
+			_s("Press SPACE or ? at the spell name, in a fight or in camp, to "
+				"choose from the spells the caster can cast now. SPACE turns a long list."),
 			"spell_picker",
 			false,
 			0,
