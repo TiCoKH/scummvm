@@ -72,11 +72,9 @@ void BattleView::start(int monsterId, bool canRun, int kind) {
 	view->_battle.reset(new Battle(_G(party), _G(monsters), _G(messages), _G(mazeState), view->_dice));
 	view->_battle->begin(monsterId, canRun, kind);
 
-	// The picture of the first group. The number in the monster record
-	// is the picture's number as the game counts them, from 1.
 	view->_picture = TileImage();
-	if (monsterId >= 0 && monsterId < (int)_G(monsters).size())
-		_G(pictures).load(_G(monsters)[monsterId].pictureId & 0xff, view->_picture);
+	view->_pictureId = 0;
+	view->loadPicture();
 
 	view->addView();
 	if (view->_battle->isFriendly()) {
@@ -179,8 +177,21 @@ void BattleView::drawTown(Screens &screens) {
 	}
 }
 
+void BattleView::loadPicture() {
+	// The number in the monster record is the picture's number as the
+	// game counts them, from 1
+	const int id = _battle->picture();
+	if (id == _pictureId)
+		return;
+	_pictureId = id;
+	_picture = TileImage();
+	if (id > 0)
+		_G(pictures).load(id, _picture);
+}
+
 void BattleView::nextRound() {
 	_battle->prepareRound();
+	loadPicture();
 	if (_battle->outcome() != Battle::kUndecided) {
 		finish();
 		return;
@@ -568,7 +579,7 @@ void BattleView::chooseSpellName(uint16 ascii) {
 			rejectKey();
 	} else if (ascii == kKeyEscape) {
 		_typed.clear();
-	} else if (ascii == '?' && ConfMan.getBool("spell_picker")) {
+	} else if ((ascii == '?' || ascii == ' ') && ConfMan.getBool("spell_picker")) {
 		// Every spell the caster can cast now, to pick from
 		const Common::Array<int> all = Spells::castable(party.member(_member));
 		if (all.empty()) {

@@ -228,6 +228,12 @@ public:
 	int enemyGroups() const;
 
 	/**
+	 * CUTIL 38: the picture of the first group with anyone left, or 0
+	 * when none is
+	 */
+	int picture() const;
+
+	/**
 	 * The list of monsters as it was at the start of the round. The
 	 * original draws it only then (CUTIL 47), so those who fall or wake
 	 * during a round still count until the next one.

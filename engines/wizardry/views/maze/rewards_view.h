@@ -23,6 +23,7 @@
 #define WIZARDRY_VIEWS_MAZE_REWARDS_VIEW_H
 
 #include "wizardry/game/treasure.h"
+#include "wizardry/resources/tile_image.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -48,6 +49,12 @@ private:
 		kOpen, kInspect, kCalfo, kDisarm, kLeaveAlone
 	};
 
+	/** REWARDS 3: the pictures sent, as the game counts them */
+	enum {
+		kGoldPicture = 1,
+		kChestPicture = 2
+	};
+
 	class EngineDice : public Dice {
 	public:
 		uint roll(uint count) override;
@@ -66,11 +73,14 @@ private:
 	uint _line = 0;
 	bool _chestDone = true;      ///< no chest, or it is open, or left alone
 	bool _noTreasure = false;
+	TileImage _picture;
+	int _pictureId = 0;          ///< the one in _picture, 0 for none
 
 	void tell(const Common::String &line);
 	void afterTelling();
 	void doDeed();
 	void handOut();
+	void showPicture(int id);
 	void disarm(const Common::String &name);
 	void drawNotes(BattleScreens &battleScreens);
 
