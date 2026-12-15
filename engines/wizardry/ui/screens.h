@@ -31,6 +31,8 @@
 
 namespace Wizardry {
 
+struct ScenarioData;
+
 /**
  * Drawing of the original's screens, with its window positions and message
  * numbers. These classes only draw; they know nothing of the engine, keys or
@@ -66,6 +68,8 @@ protected:
 	const ItemList &_items;
 	const Rules &_rules;
 	Dice *_dice;
+	/** The "level_ready" option: the experience table to check names by */
+	const ScenarioData *_levelTable = nullptr;
 
 	TextWindow openWindow(int x, int y, int width, int height);
 	void printLong(TextWindow &window, int64 value);
@@ -73,6 +77,8 @@ protected:
 	/** Two columns of ten, lettered from A; an empty name is skipped */
 	void drawLettered(const Common::Array<Common::String> &names);
 	void printPartyLine(TextWindow &window, uint index);
+	/** The name, with + after it for "level_ready" when the inn would give a level */
+	void printName(TextWindow &window, const Character &c);
 
 	/** A window's top row, a row higher on 24 lines */
 	int row24(int row) const { return _rules.linesOf24 ? row - 1 : row; }
@@ -85,6 +91,9 @@ public:
 	Screens(TileScreen &screen, const MessageData &messages, const Party &party, const ItemList &items,
 		const Rules &rules, Dice *dice = nullptr) :
 		_screen(screen), _messages(messages), _party(party), _items(items), _rules(rules), _dice(dice) {}
+
+	/** Marks those who can gain a level, by this table; nullptr for none */
+	void markLevelReady(const ScenarioData *scenario) { _levelTable = scenario; }
 
 	/**
 	 * What every place in town shows: the main window, the "CASTLE"

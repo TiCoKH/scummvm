@@ -136,6 +136,19 @@ const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	{
+		GAMEOPTION_LEVEL_READY,
+		{
+			_s("Show who can gain a level"),
+			_s("Mark with + after the name, in the party list and on the "
+				"character sheet, everyone with experience enough for the inn "
+				"to give the next level."),
+			"level_ready",
+			false,
+			0,
+			0
+		}
+	},
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 

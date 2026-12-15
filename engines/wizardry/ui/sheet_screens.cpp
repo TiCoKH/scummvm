@@ -108,7 +108,7 @@ void SheetScreens::drawSheet(const Character &c) {
 	// CAMP 31
 	TextWindow window = openWindow(0, row24(4), 40, 17);
 
-	window.PRINTSTR(c.name);
+	printName(window, c);
 	window.PRINTSTR(" L");
 	window.printInt(c.level, 3);
 	window.PRINTCHR(' ');
@@ -253,12 +253,12 @@ void SheetScreens::drawBlackBox(const Character &werdna, const WerdnaSaveGame &g
 		window.PRINTSTR(_messages.get(ItemList::nameMessage(s.id, true)));
 	}
 
-	static const uint HELP[][2] = {
+	static const uint kHelp[][2] = {
 		{ kMsgPutIn, kMsgPutIn + 2 }, { kMsgTakeOut, kMsgTakeOut + 2 }, { kMsgClose, kMsgClose + 1 }
 	};
 	window.MVCURSOR(0, kHelpRow);
-	for (uint i = 0; i < ARRAYSIZE(HELP); ++i) {
-		for (uint msg = HELP[i][0]; msg <= HELP[i][1]; ++msg) {
+	for (uint i = 0; i < ARRAYSIZE(kHelp); ++i) {
+		for (uint msg = kHelp[i][0]; msg <= kHelp[i][1]; ++msg) {
 			window.PRINTSTR(_messages.get(msg));
 			window.newLine();
 		}

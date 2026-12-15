@@ -39,22 +39,22 @@ enum {
 	kMsgAttributeNames = 10020
 };
 
-const Inn::Room Inn::ROOMS[kRoomCount] = {
+const Inn::Room Inn::kRooms[kRoomCount] = {
 	{ 0, 0 }, { 1, 10 }, { 3, 50 }, { 7, 200 }, { 10, 500 }
 };
 
 // First and last spell of each spell level
-static const byte MAGE_SPELLS[7][2] = {
+static const byte kMageSpells[7][2] = {
 	{ 1, 4 }, { 5, 6 }, { 7, 8 }, { 9, 11 }, { 12, 14 }, { 15, 18 }, { 19, 21 }
 };
-static const byte PRIEST_SPELLS[7][2] = {
+static const byte kPriestSpells[7][2] = {
 	{ 22, 26 }, { 27, 30 }, { 31, 34 }, { 35, 38 }, { 39, 44 }, { 45, 48 }, { 49, 50 }
 };
 // Wizardry V (CASTLE 61, 62)
-static const byte MAGE_SPELLS_5[7][2] = {
+static const byte kMageSpells5[7][2] = {
 	{ 1, 4 }, { 5, 9 }, { 10, 13 }, { 14, 17 }, { 18, 22 }, { 23, 26 }, { 27, 31 }
 };
-static const byte PRIEST_SPELLS_5[7][2] = {
+static const byte kPriestSpells5[7][2] = {
 	{ 32, 36 }, { 37, 40 }, { 41, 45 }, { 46, 50 }, { 51, 55 }, { 56, 59 }, { 60, 63 }
 };
 
@@ -80,17 +80,22 @@ bool Inn::restOneWeek(Character &c, const Room &room, bool ages) {
 	return ages && c.age % 52 == 1;
 }
 
-int64 Inn::experienceForLevel(int classType, int level) const {
+int64 Inn::experienceForLevel(const ScenarioData &scenario, int classType, int level) {
 	// Numbers 1 to 12 are the experience for levels 2 to 13; number 0 is
 	// what each further level costs
-	if (!_scenario.hasExperience || classType < 0 || classType > kClassNinja || level <= 1)
+	if (!scenario.hasExperience || classType < 0 || classType > kClassNinja || level <= 1)
 		return 0;
-	const int64 *table = _scenario.experience[classType];
+	const int64 *table = scenario.experience[classType];
 
 	int64 needed = table[MIN(level - 1, 12)];
 	if (level - 1 > 12)
 		needed += table[0] * (level - 1 - 12);
 	return needed;
+}
+
+bool Inn::canGainLevel(const ScenarioData &scenario, const Character &c) {
+	const int64 needed = experienceForLevel(scenario, c.classType, c.level + 1);
+	return needed > 0 && needed <= c.experience;
 }
 
 void Inn::checkLevel(Character &c, bool birthday, Common::Array<Common::String> &lines) {
@@ -259,8 +264,8 @@ bool Inn::learnSpellLevel(Character &c, uint first, uint last, int attribute) {
 void Inn::learnSpells(Character &c, Common::Array<Common::String> &lines) {
 	bool learned = false;
 
-	const byte (*mage)[2] = _wizardry5 ? MAGE_SPELLS_5 : MAGE_SPELLS;
-	const byte (*priest)[2] = _wizardry5 ? PRIEST_SPELLS_5 : PRIEST_SPELLS;
+	const byte (*mage)[2] = _wizardry5 ? kMageSpells5 : kMageSpells;
+	const byte (*priest)[2] = _wizardry5 ? kPriestSpells5 : kPriestSpells;
 	for (uint level = 0; level < 7; ++level) {
 		if (c.mageSlots[level] > 0)
 			learned |= learnSpellLevel(c, mage[level][0], mage[level][1], c.attributes[kIQ]);
@@ -393,11 +398,11 @@ static void setSlotsBy(Character &c, const byte (*mage)[2], const byte (*priest)
 }
 
 void Inn::setSpellSlots(Character &c) {
-	setSlotsBy(c, MAGE_SPELLS, PRIEST_SPELLS, false);
+	setSlotsBy(c, kMageSpells, kPriestSpells, false);
 }
 
 void Inn::setSpellSlotsWizardry5(Character &c) {
-	setSlotsBy(c, MAGE_SPELLS_5, PRIEST_SPELLS_5, true);
+	setSlotsBy(c, kMageSpells5, kPriestSpells5, true);
 }
 
 } // End of namespace Wizardry

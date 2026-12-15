@@ -47,7 +47,7 @@ public:
 		int16 cost;   ///< gold a week; the stables are free and heal nothing
 	};
 
-	static const Room ROOMS[kRoomCount];
+	static const Room kRooms[kRoomCount];
 
 private:
 	const ScenarioData &_scenario;
@@ -85,7 +85,13 @@ public:
 	/**
 	 * Experience a character of a class needs to be of a level
 	 */
-	int64 experienceForLevel(int classType, int level) const;
+	int64 experienceForLevel(int classType, int level) const {
+		return experienceForLevel(_scenario, classType, level);
+	}
+	static int64 experienceForLevel(const ScenarioData &scenario, int classType, int level);
+
+	/** The inn would give the character the next level */
+	static bool canGainLevel(const ScenarioData &scenario, const Character &c);
 
 	/**
 	 * Experience needed for the level after the character's own

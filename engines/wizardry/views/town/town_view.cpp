@@ -20,18 +20,17 @@
  */
 
 #include "wizardry/views/town/town_view.h"
+#include "common/config-manager.h"
 #include "wizardry/data/globals.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
 namespace Town {
 
-uint TownView::DrawDice::roll(uint count) {
-	return g_engine->getRandomNumber(count - 1);
-}
-
 void TownView::drawTiles(TextWindow &window) {
 	Screens screens(_G(tiles), _G(messages), _G(party), _G(items), _G(rules), &_drawDice);
+	if (ConfMan.getBool("level_ready"))
+		screens.markLevelReady(&_G(scenario));
 	drawBackground(screens);
 
 	// The menu is printed again by drawTown() where there is one

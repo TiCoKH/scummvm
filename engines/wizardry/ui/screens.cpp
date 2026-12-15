@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/ui/screens.h"
+#include "wizardry/game/inn.h"
 
 namespace Wizardry {
 
@@ -97,7 +98,7 @@ void Screens::printPartyLine(TextWindow &window, uint index) {
 	window.MVCURSOR(0, index + 1);
 	window.printInt(index + 1, 1);
 	window.PRINTCHR(' ');
-	window.PRINTSTR(c.name);
+	printName(window, c);
 	while (window.cursorX() < 18)
 		window.PRINTCHR(' ');
 
@@ -120,6 +121,12 @@ void Screens::printPartyLine(TextWindow &window, uint index) {
 		window.PRINTSTR(_messages.get(kMsgPoison));
 	else
 		window.printInt(c.hpMax, 4);
+}
+
+void Screens::printName(TextWindow &window, const Character &c) {
+	window.PRINTSTR(c.name);
+	if (_levelTable && Inn::canGainLevel(*_levelTable, c))
+		window.PRINTCHR('+');
 }
 
 void Screens::drawNotice(const Common::String &text) {
