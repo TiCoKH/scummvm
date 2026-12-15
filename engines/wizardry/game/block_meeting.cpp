@@ -343,6 +343,36 @@ void BlockMeeting::runStep() {
 	command(word(at), word(at + 1));
 }
 
+bool BlockMeeting::payPerson(Character &who, int amount) {
+	if (who.gold < amount)
+		return false;
+	who.gold -= amount;
+	setPersonGold(personGold() + amount);
+	return true;
+}
+
+void BlockMeeting::changeFlag(int flag, bool on, bool kept) {
+	if (flag < 0 || flag >= 16)
+		return;
+	const uint16 bit = 1 << flag;
+	_flags = on ? (_flags | bit) : (_flags & ~bit);
+	if (kept)
+		setWord(kWordKeptFlags, on ? (word(kWordKeptFlags) | bit) : (word(kWordKeptFlags) & ~bit));
+}
+
+void BlockMeeting::sayCost(int amount) {
+	const Common::String &text = _messages.get(kMsgCost);
+	Common::String line;
+	for (uint i = 0; i < text.size(); ++i) {
+		if (text[i] == '$')
+			line += Common::String::format("%d", amount);
+		else
+			line += text[i];
+	}
+	scrollLine(line);
+	scrollLine(_messages.get(kMsgPayIt));
+}
+
 void BlockMeeting::command(int command, int arg) {
 	Character *who = (_member >= 0 && _member < (int)_party.size()) ? &_party.member(_member) : nullptr;
 	bool stop = false;
@@ -356,13 +386,9 @@ void BlockMeeting::command(int command, int arg) {
 		break;
 	case 3:
 		// The member pays
-		if (!who || who->gold < arg) {
+		stop = !who || !payPerson(*who, arg);
+		if (stop)
 			sayLines(kMsgNotEnoughGold, false);
-			stop = true;
-		} else {
-			who->gold -= arg;
-			setPersonGold(personGold() + arg);
-		}
 		break;
 	case 4:
 		// The member is paid
@@ -438,13 +464,7 @@ void BlockMeeting::command(int command, int arg) {
 	case 27:
 	case 28:
 		// The person's flags; 27 and 28 kept in the record too
-		if (arg >= 0 && arg < 16) {
-			const uint16 bit = 1 << arg;
-			const bool on = (command - 25) % 2;
-			_flags = on ? (_flags | bit) : (_flags & ~bit);
-			if (command >= 27)
-				setWord(kWordKeptFlags, on ? (word(kWordKeptFlags) | bit) : (word(kWordKeptFlags) & ~bit));
-		}
+		changeFlag(arg, (command - 25) % 2, command >= 27);
 		break;
 	case 29:
 		stop = levelFlag(arg);
@@ -466,19 +486,9 @@ void BlockMeeting::command(int command, int arg) {
 	case 35:
 		stop = (int)_dice.roll(100) > arg;
 		break;
-	case 36: {
-		const Common::String &text = _messages.get(kMsgCost);
-		Common::String line;
-		for (uint i = 0; i < text.size(); ++i) {
-			if (text[i] == '$')
-				line += Common::String::format("%d", arg);
-			else
-				line += text[i];
-		}
-		scrollLine(line);
-		scrollLine(_messages.get(kMsgPayIt));
+	case 36:
+		sayCost(arg);
 		break;
-	}
 	case 37:
 		waitKey();
 		break;

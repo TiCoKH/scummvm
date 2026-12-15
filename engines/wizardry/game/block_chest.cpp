@@ -388,13 +388,13 @@ void BlockChest::rainbowRay(Common::Array<Common::String> &lines) {
 
 void BlockChest::psionics(uint member, Common::Array<Common::String> &lines) {
 	// The attribute of the class
-	static const int ATTRIBUTE[8] = {
+	static const int kAttributeOf[8] = {
 		kStrength, kIQ, kPiety, kAgility, kIQ, kStrength, kVitality, kAgility
 	};
 
 	// The original reads REWARDS 50's member, not this one, for the throw
 	Character &c = _party.member(member);
-	const int attribute = ATTRIBUTE[CLIP<int>(c.classType, 0, 7)];
+	const int attribute = kAttributeOf[CLIP<int>(c.classType, 0, 7)];
 	if (affected(member, 4) && c.attributes[attribute] > 3)
 		--c.attributes[attribute];
 	say(member, kMsgFeelsDifferent, lines);

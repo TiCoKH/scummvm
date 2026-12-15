@@ -25,28 +25,28 @@
 namespace Wizardry {
 
 // The CGA palettes at high intensity. Colour 0 is the background, black.
-static const byte CGA_PALETTE_0[4 * 3] = {
+static const byte kCgaPalette0Rgb[4 * 3] = {
 	0x00, 0x00, 0x00,  0x55, 0xff, 0x55,  0xff, 0x55, 0x55,  0xff, 0xff, 0x55
 };
 
 // Video mode 5: the colour-burst bit off gives cyan, red and white on an
 // RGB monitor
-static const byte CGA_PALETTE_3[4 * 3] = {
+static const byte kCgaPalette3Rgb[4 * 3] = {
 	0x00, 0x00, 0x00,  0x55, 0xff, 0xff,  0xff, 0x55, 0x55,  0xff, 0xff, 0xff
 };
 
-static const byte CGA_PALETTE[4 * 3] = {
+static const byte kCgaPaletteRgb[4 * 3] = {
 	0x00, 0x00, 0x00,  0x55, 0xff, 0xff,  0xff, 0x55, 0xff,  0xff, 0xff, 0xff
 };
 
-static const byte MONO_PALETTE[2 * 3] = {
+static const byte kMonoPaletteRgb[2 * 3] = {
 	0x00, 0x00, 0x00,  0xff, 0xff, 0xff
 };
 
 // The colour number of a pixel is blue + 2 * red + 4 * green. The PC-98
 // driver sets the palette so that colours 1 and 7 change places: text, which
 // is drawn in the blue plane alone, comes out white.
-static const byte PLANAR_PALETTE[8 * 3] = {
+static const byte kPlanarPaletteRgb[8 * 3] = {
 	0x00, 0x00, 0x00,  0xff, 0xff, 0xff,  0xff, 0x00, 0x00,  0xff, 0x00, 0xff,
 	0x00, 0xff, 0x00,  0x00, 0xff, 0xff,  0xff, 0xff, 0x00,  0x00, 0x00, 0xff
 };
@@ -65,14 +65,14 @@ bool TileRenderer::open(const GfxSet &gfx, const ReleaseReader &reader) {
 void TileRenderer::setCgaPalette(int which) {
 	switch (which) {
 	case kCgaPalette0:
-		_cgaPalette = CGA_PALETTE_0;
+		_cgaPalette = kCgaPalette0Rgb;
 		break;
 	case kCgaPalette1:
-		_cgaPalette = CGA_PALETTE;
+		_cgaPalette = kCgaPaletteRgb;
 		break;
 	default:
 		// The original's own choice
-		_cgaPalette = CGA_PALETTE_3;
+		_cgaPalette = kCgaPalette3Rgb;
 		break;
 	}
 }
@@ -84,11 +84,11 @@ byte TileRenderer::inkColour() const {
 const byte *TileRenderer::palette() const {
 	switch (_layout) {
 	case kPixelsCGA2bpp:
-		return _cgaPalette ? _cgaPalette : CGA_PALETTE_3;
+		return _cgaPalette ? _cgaPalette : kCgaPalette3Rgb;
 	case kPixelsPlanarBRG:
-		return PLANAR_PALETTE;
+		return kPlanarPaletteRgb;
 	default:
-		return MONO_PALETTE;
+		return kMonoPaletteRgb;
 	}
 }
 

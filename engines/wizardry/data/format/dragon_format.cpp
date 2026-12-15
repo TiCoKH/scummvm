@@ -21,6 +21,7 @@
 
 #include "wizardry/data/format/dragon_format.h"
 #include "common/endian.h"
+#include "wizardry/game/werdna_save.h"
 
 namespace Wizardry {
 
@@ -142,6 +143,10 @@ void DragonFormat::load(const ScenarioFile &file, ScenarioData &data) const {
 		loadLevelsWizardry5(file, data);
 	else
 		loadLevels(file, data);
+
+	const byte *stateLevel = _wizardry5 ? nullptr : file.record(kRecordMaze, WerdnaSaveGame::kLevelStateLevel - 1);
+	if (stateLevel)
+		data.stateLevelRecord = Common::Array<byte>(stateLevel, file.type(kRecordMaze).recordSize);
 
 	const uint monsterSize = file.type(kRecordMonster).recordSize;
 	if (monsterSize == kMonster4Size)

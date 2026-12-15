@@ -64,6 +64,8 @@ struct ScenarioData {
 
 	Common::Array<MazeLevel> levels;        ///< Wizardry I to IV
 	Common::Array<BlockMaze> blockLevels;   ///< Wizardry V
+	/** Wizardry IV: the record of the level whose state a save game keeps, for its padding */
+	Common::Array<byte> stateLevelRecord;
 	Common::Array<Monster> monsters;
 	Common::Array<Reward> rewards;
 	Common::Array<Item> items;

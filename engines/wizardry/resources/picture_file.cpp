@@ -53,7 +53,7 @@ bool PictureFile::open(const Profile &profile, const GfxSet &gfx) {
 
 	default: {
 		// Records are a whole number of blocks
-		const uint recordSize = (pictureDataSize() + BLOCK_SIZE - 1) / BLOCK_SIZE * BLOCK_SIZE;
+		const uint recordSize = (pictureDataSize() + kFileBlockSize - 1) / kFileBlockSize * kFileBlockSize;
 		for (uint offset = 0; offset + recordSize <= _data.size(); offset += recordSize) {
 			Entry e = { offset, recordSize };
 			_index.push_back(e);
@@ -70,7 +70,7 @@ bool PictureFile::readTable(const Common::Array<byte> &interp) {
 	// (word), number of blocks (byte), zero. Its place differs between
 	// builds, so look for the longest run in which every picture starts
 	// where the one before it ends.
-	const uint fileBlocks = _data.size() / BLOCK_SIZE;
+	const uint fileBlocks = _data.size() / kFileBlockSize;
 	uint bestPos = 0, bestCount = 0;
 
 	for (uint base = 0; base + 8 < interp.size(); ++base) {
@@ -98,7 +98,7 @@ bool PictureFile::readTable(const Common::Array<byte> &interp) {
 
 	for (uint i = 0; i < bestCount; ++i) {
 		const byte *p = &interp[bestPos + i * 4];
-		Entry e = { READ_LE_UINT16(p) * BLOCK_SIZE, p[2] * BLOCK_SIZE };
+		Entry e = { READ_LE_UINT16(p) * kFileBlockSize, p[2] * kFileBlockSize };
 		_index.push_back(e);
 	}
 
@@ -119,9 +119,9 @@ void PictureFile::walkPictures() {
 	const uint groups = pictureDataSize() / 64;
 	Common::Array<byte> scratch;
 
-	for (uint pos = 0; pos < _data.size() && anyByteSet(_data, pos, 4 * BLOCK_SIZE);) {
+	for (uint pos = 0; pos < _data.size() && anyByteSet(_data, pos, 4 * kFileBlockSize);) {
 		const uint used = unpack(&_data[pos], _data.size() - pos, scratch, groups);
-		const uint size = (used + BLOCK_SIZE - 1) / BLOCK_SIZE * BLOCK_SIZE;
+		const uint size = (used + kFileBlockSize - 1) / kFileBlockSize * kFileBlockSize;
 		Entry e = { pos, size };
 		_index.push_back(e);
 		pos += size;

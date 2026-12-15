@@ -42,7 +42,7 @@ public:
 	};
 
 	/** The kinds of equipment, in the order they are asked for */
-	static const int16 KINDS[kKindCount];
+	static const int16 kKinds[kKindCount];
 
 	/**
 	 * The figures of a character with nothing equipped, and what comes

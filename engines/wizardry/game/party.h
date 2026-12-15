@@ -30,12 +30,12 @@ namespace Wizardry {
 
 struct ScenarioData;
 
-/**
- * Wizardry IV: a group of monsters Werdna summoned
- */
 /** Wizardry V: the file of the characters, beside the scenario */
 const char *const kPlayerFileWizardry5 = "PLAYER.DATA";
 
+/**
+ * Wizardry IV: a group of monsters Werdna summoned
+ */
 struct SummonedGroup {
 	int16 monster = 0;
 	int16 count = 0;   ///< none: the group is gone

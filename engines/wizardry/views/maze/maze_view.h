@@ -22,8 +22,8 @@
 #ifndef WIZARDRY_VIEWS_MAZE_MAZE_VIEW_H
 #define WIZARDRY_VIEWS_MAZE_MAZE_VIEW_H
 
-#include "wizardry/game/random.h"
 #include "wizardry/game/specials.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -71,11 +71,6 @@ protected:
 		 * 13 (operation 19) of 5, 10 timer ticks
 		 */
 		kPressBlinkFrames = kFrameRate * 10 * 10 / 182
-	};
-
-	class EngineDice : public Dice {
-	public:
-		uint roll(uint count) override;
 	};
 
 	int _state = kWalking;

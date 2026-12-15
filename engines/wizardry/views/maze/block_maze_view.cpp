@@ -149,10 +149,6 @@ static bool isKey(uint16 ascii, uint message) {
 	return !key.empty() && ascii == (byte)key[0];
 }
 
-uint BlockMazeView::EngineDice::roll(uint count) {
-	return g_engine->getRandomNumber(count - 1);
-}
-
 void BlockMazeView::loadLevel() {
 	const int level = _G(blockMazeState).level;
 	if (level == _loadedLevel)
@@ -1221,8 +1217,8 @@ void BlockMazeView::drawTown(Screens &screens) {
 		mazeScreens.drawBlockMenu(_G(messages).get(kMsgPickTitle), _G(messages).get(kMsgPickMenu), _menu);
 		break;
 	case kWho: {
-		static const uint ACTIONS[] = { kMsgPickTheLock, kMsgCastDesto, kMsgCastCalific, kMsgWade };
-		mazeScreens.drawBlockWho(_G(messages).get(ACTIONS[_deed]));
+		static const uint kActions[] = { kMsgPickTheLock, kMsgCastDesto, kMsgCastCalific, kMsgWade };
+		mazeScreens.drawBlockWho(_G(messages).get(kActions[_deed]));
 		break;
 	}
 	case kText:

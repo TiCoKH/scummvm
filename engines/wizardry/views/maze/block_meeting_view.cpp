@@ -33,10 +33,6 @@
 namespace Wizardry {
 namespace InMaze {
 
-uint BlockMeetingView::EngineDice::roll(uint count) {
-	return count ? g_engine->getRandomNumber(count - 1) : 0;
-}
-
 void BlockMeetingView::run() {
 	BlockMeeting::Output out;
 	if (_meeting->next(out)) {

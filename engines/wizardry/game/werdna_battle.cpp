@@ -610,11 +610,11 @@ void WerdnaBattle::adventurersChoose() {
 void WerdnaBattle::adventurerChooses(int index) {
 	// CUTIL 29. A thief may steal; then a spell of the highest level, from
 	// pairs by level; a priest dispels the undead; the first three fight.
-	static const uint8 MAGE[7][2] = {
+	static const uint8 kMage[7][2] = {
 		{ HALITO, KATINO }, { HALITO, KATINO }, { MAHALITO, MOLITO }, { DALTO, LAHALITO },
 		{ MAKANITO, MADALTO }, { LAKANITO, ZILWAN }, { TILTOWAIT, TILTOWAIT }
 	};
-	static const uint8 PRIEST[7][2] = {
+	static const uint8 kPriest[7][2] = {
 		{ DIOS, BADIOS }, { MONTINO, MONTINO }, { MONTINO, DIOS }, { DIAL, BADIAL },
 		{ LITOKAN, DIALMA }, { LORTO, MADI }, { MALIKTO, MADI }
 	};
@@ -637,8 +637,8 @@ void WerdnaBattle::adventurerChooses(int index) {
 				if (!chance(50))
 					continue;
 			}
-			if (tryPair(index, MAGE[level - 1][0], MAGE[level - 1][1]) ||
-					tryPair(index, PRIEST[level - 1][0], PRIEST[level - 1][1]))
+			if (tryPair(index, kMage[level - 1][0], kMage[level - 1][1]) ||
+					tryPair(index, kPriest[level - 1][0], kPriest[level - 1][1]))
 				return;
 		}
 	}
@@ -854,7 +854,7 @@ int WerdnaBattle::monsterSpell(int group) {
 int WerdnaBattle::pickMage(int group, int level) {
 	// CINIT 8: often a lower level; now and then the group loses its
 	// highest. Then the first of four that comes up.
-	static const uint8 LISTS[7][4] = {
+	static const uint8 kLists[7][4] = {
 		{ KATINO, HALITO, HALITO, MOGREF },
 		{ DILTO, DILTO, SOPIC, SOPIC },
 		{ MAHALITO, MOLITO, MAHALITO, MAHALITO },
@@ -863,7 +863,7 @@ int WerdnaBattle::pickMage(int group, int level) {
 		{ LAKANITO, MASOPIC, MASOPIC, MASOPIC },
 		{ TILTOWAIT, TILTOWAIT, TILTOWAIT, TILTOWAIT }
 	};
-	static const uint8 CHANCES[7] = { 50, 50, 50, 60, 60, 90, 100 };
+	static const uint8 kChances[7] = { 50, 50, 50, 60, 60, 90, 100 };
 
 	Group &g = _groups[group];
 	while (level > 1 && (int)_dice.roll(100) > 70)
@@ -874,15 +874,15 @@ int WerdnaBattle::pickMage(int group, int level) {
 	if (level < 1 || level > 7)
 		return kParry;
 	for (int i = 0; i < 4; ++i) {
-		if ((int)_dice.roll(100) <= CHANCES[level - 1])
-			return LISTS[level - 1][i];
+		if ((int)_dice.roll(100) <= kChances[level - 1])
+			return kLists[level - 1][i];
 	}
 	return kParry;
 }
 
 int WerdnaBattle::pickPriest(int group, int level) {
 	// CINIT 9: as for mages, but some spells only when Werdna needs them
-	static const uint8 CHANCES[7] = { 50, 50, 60, 50, 60, 55, 100 };
+	static const uint8 kChances[7] = { 50, 50, 60, 50, 60, 55, 100 };
 
 	Group &g = _groups[group];
 	while (level > 1 && (int)_dice.roll(100) > 70)
@@ -953,7 +953,7 @@ int WerdnaBattle::pickPriest(int group, int level) {
 	}
 
 	for (int i = 0; i < 4; ++i) {
-		if ((int)_dice.roll(100) <= CHANCES[level - 1] && usable[i])
+		if ((int)_dice.roll(100) <= kChances[level - 1] && usable[i])
 			return spells[i];
 	}
 	return kParry;

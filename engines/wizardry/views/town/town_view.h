@@ -23,6 +23,7 @@
 #define WIZARDRY_VIEWS_TOWN_TOWN_VIEW_H
 
 #include "wizardry/ui/screens.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/tile_view.h"
 
 namespace Wizardry {
@@ -38,11 +39,7 @@ private:
 	Common::String _notice;
 
 	/** The engine's random numbers, for what the drawing leaves to chance */
-	class DrawDice : public Dice {
-	public:
-		uint roll(uint count) override;
-	};
-	DrawDice _drawDice;
+	EngineDice _drawDice;
 
 protected:
 	Menu _menu;

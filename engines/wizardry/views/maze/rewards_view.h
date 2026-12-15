@@ -24,6 +24,7 @@
 
 #include "wizardry/game/treasure.h"
 #include "wizardry/resources/tile_image.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -53,11 +54,6 @@ private:
 	enum {
 		kGoldPicture = 1,
 		kChestPicture = 2
-	};
-
-	class EngineDice : public Dice {
-	public:
-		uint roll(uint count) override;
 	};
 
 	EngineDice _dice;

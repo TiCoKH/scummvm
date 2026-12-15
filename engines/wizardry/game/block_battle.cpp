@@ -910,8 +910,8 @@ const Monster &BlockBattle::monster(uint g) const {
 
 void BlockBattle::copyMember(uint g, uint &taken) {
 	// Picture and class of the record by the member's class
-	static const int16 PICTURE[8] = { 48, 11, 12, 9, 12, 29, 48, 39 };
-	static const int16 CLASS[8] = { 0, 1, 2, 3, 2, 0, 0, 4 };
+	static const int16 kPictures[8] = { 48, 11, 12, 9, 12, 29, 48, 39 };
+	static const int16 kClassOf[8] = { 0, 1, 2, 3, 2, 0, 0, 4 };
 
 	// The original looks for ever once the party is used up
 	if (taken == (1u << _party.size()) - 1)
@@ -927,8 +927,8 @@ void BlockBattle::copyMember(uint g, uint &taken) {
 	const int type = CLIP<int>(c.classType, 0, 7);
 	Monster copy = _monsters[group.monsterId];
 	copy.person = member;
-	copy.pictureId = PICTURE[type];
-	copy.monsterClass = CLASS[type];
+	copy.pictureId = kPictures[type];
+	copy.monsterClass = kClassOf[type];
 
 	int mage = 0, priest = 0, cast = 0;
 	switch (c.classType) {

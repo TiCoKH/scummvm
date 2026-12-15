@@ -45,10 +45,6 @@ enum {
 	kMsgEachSurvivorGetsXp = 926    // experience; the same
 };
 
-uint RewardsView::EngineDice::roll(uint count) {
-	return g_engine->getRandomNumber(count - 1);
-}
-
 void RewardsView::start(int64 experience, int monsterId, int kind, const Common::Array<Common::String> &drained) {
 	RewardsView *view = &views()._rewards;
 	const MessageData &messages = _G(messages);
@@ -94,7 +90,7 @@ void RewardsView::drawTown(Screens &screens) {
 	BattleScreens battleScreens(screens);
 
 	const MessageData &messages = _G(messages);
-	static const uint16 DEEDS[] = { kMsgOpen, kMsgInspect, kMsgCastCalfo, kMsgDisarm };
+	static const uint16 kDeeds[] = { kMsgOpen, kMsgInspect, kMsgCastCalfo, kMsgDisarm };
 
 	battleScreens.drawPicture(_picture);
 
@@ -105,7 +101,7 @@ void RewardsView::drawTown(Screens &screens) {
 		break;
 
 	case kWho:
-		battleScreens.drawChestWho(DEEDS[_deed]);
+		battleScreens.drawChestWho(kDeeds[_deed]);
 		drawNotes(battleScreens);
 		break;
 

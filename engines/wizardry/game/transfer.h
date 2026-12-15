@@ -52,7 +52,7 @@ public:
 		Character character;
 	};
 
-	static const char *const FILE_NAME;
+	static const char *const kFileName;
 
 	Common::Array<Entry> _entries;
 

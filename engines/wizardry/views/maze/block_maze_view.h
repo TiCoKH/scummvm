@@ -25,6 +25,7 @@
 #include "wizardry/game/block_text.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/resources/tile_image.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -106,11 +107,6 @@ private:
 
 	enum {
 		kArrowFrames = 3    ///< how long the arrow shows, unless a key comes first
-	};
-
-	class EngineDice : public Dice {
-	public:
-		uint roll(uint count) override;
 	};
 
 	State _state = kWalking;

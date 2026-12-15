@@ -27,7 +27,7 @@
 
 namespace Wizardry {
 
-constexpr uint BLOCK_SIZE = 512;
+constexpr uint kFileBlockSize = 512;
 
 /**
  * Reads a whole file of the game into memory. The resource classes get

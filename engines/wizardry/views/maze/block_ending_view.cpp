@@ -102,7 +102,7 @@ void BlockEndingView::backToTown() {
 			members[m] = r;
 	}
 
-	if (!Maze::returnToTown(party, Maze::kGoalSorn)) {
+	if (!Maze::returnToTown(party, kGoalSorn)) {
 		g_events->replaceView(&views()._townCastle, true);
 		return;
 	}

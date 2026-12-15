@@ -30,6 +30,7 @@
 #include "wizardry/ui/battle_screens.h"
 #include "wizardry/ui/maze_screens.h"
 #include "wizardry/ui/sheet_screens.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/wizardry.h"
 #include "wizardry/views/town/equip.h"
 #include "wizardry/views/town/spell_books.h"
@@ -98,17 +99,6 @@ enum {
 	kRead, kEquip, kTrade, kDrop, kPoolGold, kIdentify, kLeaveSheet,
 	kCastSpell = 100, kUseItem
 };
-
-namespace {
-
-class EngineDice : public Dice {
-public:
-	uint roll(uint count) override {
-		return g_engine->getRandomNumber(count - 1);
-	}
-};
-
-} // End of anonymous namespace
 
 bool SheetView::fullMenu() const {
 	// Wizardry IV's camp has one menu for Werdna, however he is
@@ -753,10 +743,10 @@ bool SheetView::chooseMenu(int result) {
 
 	if (_G(rules).isWerdna() && _mode == kFromCamp) {
 		// CAMP 73: "R)EAD/E)QUIP/D)ROP/S)PELL/U)SE/l)EAVE"
-		static const int WERDNA_MENU[] = { kRead, kEquip, kDrop, kCastSpell, kUseItem, kLeaveSheet };
-		if (result < 0 || result >= (int)ARRAYSIZE(WERDNA_MENU))
+		static const int kWerdnaMenu[] = { kRead, kEquip, kDrop, kCastSpell, kUseItem, kLeaveSheet };
+		if (result < 0 || result >= (int)ARRAYSIZE(kWerdnaMenu))
 			return false;
-		result = WERDNA_MENU[result];
+		result = kWerdnaMenu[result];
 	} else if (fullMenu() && result >= kLeaveSheet) {
 		// With the long menu, casting and using come before leaving
 		result = (result == kLeaveSheet) ? kCastSpell : (result == kLeaveSheet + 1 ? kUseItem : kLeaveSheet);

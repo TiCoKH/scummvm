@@ -336,10 +336,10 @@ void floodPatrol(SquareMap &marked, const MazeLevel &level, int x, int y) {
 		int8 x, y, back, depth;
 	};
 	// The sides in the order they are tried, and the side leading back
-	static const int SIDES[4] = { kEast, kWest, kSouth, kNorth };
-	static const int BACK[4] = { kWest, kEast, kNorth, kSouth };
-	static const int DX[4] = { 1, -1, 0, 0 };
-	static const int DY[4] = { 0, 0, -1, 1 };
+	static const int kSides[4] = { kEast, kWest, kSouth, kNorth };
+	static const int kBack[4] = { kWest, kEast, kNorth, kSouth };
+	static const int kDx[4] = { 1, -1, 0, 0 };
+	static const int kDy[4] = { 0, 0, -1, 1 };
 
 	Common::Array<Step> queue;
 	Step first = { (int8)x, (int8)y, -1, kPatrolDepth };
@@ -348,12 +348,12 @@ void floodPatrol(SquareMap &marked, const MazeLevel &level, int x, int y) {
 		const Step s = queue[i];
 		marked[s.x][s.y] = true;
 		for (int d = 0; d < 4; ++d) {
-			if (s.back == SIDES[d] || level.wall(s.x, s.y, SIDES[d]) != kOpen || s.depth == 1)
+			if (s.back == kSides[d] || level.wall(s.x, s.y, kSides[d]) != kOpen || s.depth == 1)
 				continue;
-			const int nx = wrap(s.x + DX[d]), ny = wrap(s.y + DY[d]);
+			const int nx = wrap(s.x + kDx[d]), ny = wrap(s.y + kDy[d]);
 			if (!level.isFightSquare(nx, ny) || marked[nx][ny])
 				continue;
-			Step next = { (int8)nx, (int8)ny, (int8)BACK[d], (int8)(s.depth - 1) };
+			Step next = { (int8)nx, (int8)ny, (int8)kBack[d], (int8)(s.depth - 1) };
 			queue.push_back(next);
 		}
 	}
@@ -700,12 +700,12 @@ void Werdna::leaveJail(MazeState &state, const MazeLevel &level, WerdnaSaveGame 
 		return;
 	game.setFlag(kFlagJailFree, 0);
 
-	static const int8 STEPS[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+	static const int8 kSteps[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
 	while (level.wall(state.x, state.y, kNorth) == kWall && level.wall(state.x, state.y, kSouth) == kWall &&
 			level.wall(state.x, state.y, kEast) == kWall && level.wall(state.x, state.y, kWest) == kWall) {
 		const uint d = dice.roll(4);
-		state.x = (state.x + STEPS[d][0] + MazeLevel::kSize) % MazeLevel::kSize;
-		state.y = (state.y + STEPS[d][1] + MazeLevel::kSize) % MazeLevel::kSize;
+		state.x = (state.x + kSteps[d][0] + MazeLevel::kSize) % MazeLevel::kSize;
+		state.y = (state.y + kSteps[d][1] + MazeLevel::kSize) % MazeLevel::kSize;
 	}
 }
 
@@ -865,15 +865,15 @@ Werdna::ItemUse Werdna::useItem(Character &c, uint slot, const ItemList &items,
 		return use;
 	}
 
-	static const int16 PAGES[][2] = {
+	static const int16 kPages[][2] = {
 		{ kItemChronicles, kMsgChronicles },
 		{ kItemArrowOfTruth, kMsgFickleFinger },
 		{ kItemOrbOfDreams, kMsgSlumber }
 	};
-	for (uint i = 0; i < ARRAYSIZE(PAGES); ++i) {
-		if (s.id == PAGES[i][0]) {
+	for (uint i = 0; i < ARRAYSIZE(kPages); ++i) {
+		if (s.id == kPages[i][0]) {
 			use.kind = kUsePages;
-			use.message = PAGES[i][1];
+			use.message = kPages[i][1];
 			return use;
 		}
 	}

@@ -1145,20 +1145,20 @@ void Battle::pickSpell(int gi, int index) {
 			--g.enemy.mageSpellLevel;
 
 		// One time in three the first of the two, else the second
-		static const uint8 CHOICES[7][2] = {
+		static const uint8 kChoices[7][2] = {
 			{ HALITO, KATINO }, { HALITO, DILTO }, { MAHALITO, MOLITO }, { LAHALITO, DALTO },
 			{ MADALTO, LAHALITO }, { ZILWAN, MADALTO }, { TILTOWAIT, TILTOWAIT }
 		};
-		f.action = CHOICES[CLIP(level, 1, 7) - 1][_dice.roll(100) < 34 ? 0 : 1];
+		f.action = kChoices[CLIP(level, 1, 7) - 1][_dice.roll(100) < 34 ? 0 : 1];
 	}
 
 	if (f.action == kParry && g.enemy.priestSpellLevel > 0 &&
 			(g.enemy.monsterClass == 2 || _dice.roll(100) < 75)) {
-		static const uint8 CHOICES[7][2] = {
+		static const uint8 kChoices[7][2] = {
 			{ BADIOS, BADIOS }, { MONTINO, MONTINO }, { BADIAL, BADIOS }, { BADIAL, BADIAL },
 			{ BADI, BADIALMA }, { MABADI, LORTO }, { MABADI, MABADI }
 		};
-		f.action = CHOICES[CLIP<int>(g.enemy.priestSpellLevel, 1, 7) - 1][_dice.roll(100) < 34 ? 0 : 1];
+		f.action = kChoices[CLIP<int>(g.enemy.priestSpellLevel, 1, 7) - 1][_dice.roll(100) < 34 ? 0 : 1];
 	}
 }
 

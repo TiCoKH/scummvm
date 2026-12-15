@@ -24,7 +24,7 @@
 namespace Wizardry {
 
 // Strength, IQ, piety, vitality, agility, luck
-static const int16 RACE_BASE[6][kAttributeCount] = {
+static const int16 kRaceBase[6][kAttributeCount] = {
 	{ 0, 0, 0, 0, 0, 0 },
 	{ 8, 8, 5, 8, 8, 9 },       // human
 	{ 7, 10, 10, 6, 9, 6 },     // elf
@@ -49,7 +49,7 @@ static const struct {
 };
 
 const int16 *Training::raceBase(int race) {
-	return RACE_BASE[(race >= kRaceHuman && race <= kRaceHobbit) ? race : 0];
+	return kRaceBase[(race >= kRaceHuman && race <= kRaceHobbit) ? race : 0];
 }
 
 void Training::newCharacter(Character &c, Dice &dice) {
@@ -307,14 +307,14 @@ void Training::finishWizardry5(Character &c, int classType, const int16 *attribu
 	c.hp = c.hpMax;
 
 	// A weapon and an armour, known; a ninja gets nothing
-	static const int16 ITEMS[kClassCount][2] = {
+	static const int16 kItems[kClassCount][2] = {
 		{ 7, 16 }, { 4, 15 }, { 5, 15 }, { 6, 16 },
 		{ 5, 15 }, { 7, 16 }, { 7, 16 }, { 0, 0 }
 	};
 	if (classType >= 0 && classType < kClassNinja) {
 		c.itemCount = 0;
-		c.addItem(ITEMS[classType][0], true);
-		c.addItem(ITEMS[classType][1], true);
+		c.addItem(kItems[classType][0], true);
+		c.addItem(kItems[classType][1], true);
 	}
 
 	for (int a = 0; a < kAttributeCount; ++a)

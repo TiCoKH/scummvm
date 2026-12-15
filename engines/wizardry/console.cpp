@@ -243,7 +243,7 @@ Common::String werdnaChanges(const WerdnaSaveGame &game) {
 	const Common::Array<byte> &state = game.levelState();
 	MazeLevel level;
 	if (game.readLevelState(level)) {
-		const Common::Array<byte> made = WerdnaSaveGame::makeLevelState(&level, state.data(), state.size());
+		const Common::Array<byte> made = WerdnaSaveGame::makeLevelState(&level, state);
 		const Common::String stateRanges = differences(state.data(), made.data(), MIN(state.size(), made.size()));
 		if (!stateRanges.empty()) {
 			if (!ranges.empty())

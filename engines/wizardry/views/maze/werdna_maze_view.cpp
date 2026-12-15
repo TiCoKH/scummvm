@@ -329,19 +329,7 @@ void WerdnaMazeView::startWerdnaEvent(uint index) {
 	_event.happens = true;
 
 	if (kind == kWerdnaGuards) {
-		// RUNNER 72: guards wait while their square is armed, and their
-		// patrol leaves as soon as the fight begins (RUNNER 53)
-		const MazeState &state = _G(mazeState);
-		if (!_patrols.armed[state.x][state.y] || fumesKeepAway())
-			return;
-		if (_G(werdnaGame).noPatrols() && state.level == 1)
-			return;
-		_adventurers = text;   // aux 1: the first of them
-		_adventurerKind = (level.aux(0, index) == -2) ? Werdna::kPartyForgotten : Werdna::kPartyFixed;
-		_adventurersWander = false;
-		_G(adventurerFates).revive(text);
-		Werdna::clearPatrol(_patrols, level, state.x, state.y, true);
-		say(_G(messages).get(kMsgEncounter));
+		werdnaGuards(text, level.aux(0, index) == -2);
 	} else if (kind == Specials::kTextOnly) {
 		_event = Specials::begin(level, index);
 		storeLevel();
@@ -350,24 +338,7 @@ void WerdnaMazeView::startWerdnaEvent(uint index) {
 	} else if (kind == kWerdnaStory || kind == kWerdnaPictures) {
 		werdnaStory(kind, level.aux(0, index), text);
 	} else if (kind == kWerdnaPool || kind == kWerdnaFountain) {
-		// SPECIALS 77: a fountain is open once item aux 1 % 100 has been
-		// worn there, and then shows text aux 1 / 100 first
-		WerdnaSaveGame &game = _G(werdnaGame);
-		_werdnaTexts.clear();
-		_werdnaPool = level.aux(0, index);
-		_werdnaNext = kNextWade;
-		if (kind == kWerdnaPool) {
-			_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * text);
-		} else if (game.flag(kFlagFountainOpen) == 1 ||
-				Werdna::hasItem(_G(party).member(0), text % 100, true, game)) {
-			game.setFlag(kFlagFountainOpen, 1);
-			_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * (text / 100));
-			_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * kTextFountainOpen);
-		} else {
-			_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * kTextFountainClosed);
-			_werdnaNext = kNextLeave;
-		}
-		werdnaContinue();
+		werdnaFountain(kind, level.aux(0, index), text);
 	} else if (kind == kWerdnaSearch) {
 		// SPECIALS 6 and 78: nothing at 0, nor once that one has fallen;
 		// aux 0 below 0 has no square in the data
@@ -394,15 +365,7 @@ void WerdnaMazeView::startWerdnaEvent(uint index) {
 			showEventText(_event.text);
 		}
 	} else if (kind == kWerdnaArmPatrols) {
-		// The squares around wrap at the maze edges; Werdna's own stays clear
-		const MazeState &state = _G(mazeState);
-		const int size = MazeLevel::kSize;
-		int reach = level.aux(0, index);
-		for (int i = -reach; i <= reach; i++)
-			for (int j = -reach; j <= reach; j++)
-				_patrols.armed[((state.x + i) % size + size) % size]
-						[((state.y + j) % size + size) % size] = true;
-		_patrols.armed[state.x][state.y] = false;
+		armPatrols(level.aux(0, index));
 		_werdnaTexts.clear();
 		_werdnaNext = kNextNone;
 		_event.kind = Specials::kNothing;
@@ -466,6 +429,54 @@ void WerdnaMazeView::startWerdnaEvent(uint index) {
 		else
 			werdnaAltar();
 	}
+}
+
+void WerdnaMazeView::werdnaGuards(int first, bool forgotten) {
+	// RUNNER 72: guards wait while their square is armed, and their
+	// patrol leaves as soon as the fight begins (RUNNER 53)
+	const MazeState &state = _G(mazeState);
+	if (!_patrols.armed[state.x][state.y] || fumesKeepAway())
+		return;
+	if (_G(werdnaGame).noPatrols() && state.level == 1)
+		return;
+	_adventurers = first;
+	_adventurerKind = forgotten ? Werdna::kPartyForgotten : Werdna::kPartyFixed;
+	_adventurersWander = false;
+	_G(adventurerFates).revive(first);
+	Werdna::clearPatrol(_patrols, _G(mazeLevel), state.x, state.y, true);
+	say(_G(messages).get(kMsgEncounter));
+}
+
+void WerdnaMazeView::werdnaFountain(int kind, int pool, int text) {
+	// SPECIALS 77: a fountain is open once item aux 1 % 100 has been
+	// worn there, and then shows text aux 1 / 100 first
+	WerdnaSaveGame &game = _G(werdnaGame);
+	_werdnaTexts.clear();
+	_werdnaPool = pool;
+	_werdnaNext = kNextWade;
+	if (kind == kWerdnaPool) {
+		_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * text);
+	} else if (game.flag(kFlagFountainOpen) == 1 ||
+			Werdna::hasItem(_G(party).member(0), text % 100, true, game)) {
+		game.setFlag(kFlagFountainOpen, 1);
+		_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * (text / 100));
+		_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * kTextFountainOpen);
+	} else {
+		_werdnaTexts.push_back(kFirstSpecialText + kSpecialTextStep * kTextFountainClosed);
+		_werdnaNext = kNextLeave;
+	}
+	werdnaContinue();
+}
+
+void WerdnaMazeView::armPatrols(int reach) {
+	// The squares around wrap at the maze edges; Werdna's own stays clear
+	const MazeState &state = _G(mazeState);
+	const int size = MazeLevel::kSize;
+	for (int i = -reach; i <= reach; i++)
+		for (int j = -reach; j <= reach; j++)
+			_patrols.armed[((state.x + i) % size + size) % size]
+					[((state.y + j) % size + size) % size] = true;
+	_patrols.armed[state.x][state.y] = false;
 }
 
 void WerdnaMazeView::werdnaStory(int kind, int aux0, int text) {
@@ -1146,7 +1157,7 @@ void WerdnaMazeView::chooseItemChoice(uint16 ascii) {
 		werdnaAltar();
 		return;
 	}
-	static const uint LINES[][2] = {
+	static const uint kLines[][2] = {
 		{ 0, 0 },   // kOfferVanishes, put together below
 		{ kMsgStonePlaced, kMsgStonePlaced + 2 },
 		{ kMsgStoneStruck, kMsgStoneStruck + 2 },
@@ -1158,7 +1169,7 @@ void WerdnaMazeView::chooseItemChoice(uint16 ascii) {
 		_sceneLines.push_back(substCaret(messages.get(kMsgVanishes), messages.get(kMsgItem)));
 		_sceneLines.push_back(messages.get(kMsgUponAltar));
 	} else {
-		for (uint msg = LINES[offering][0]; msg <= LINES[offering][1]; ++msg)
+		for (uint msg = kLines[offering][0]; msg <= kLines[offering][1]; ++msg)
 			_sceneLines.push_back(messages.get(msg));
 	}
 	_werdnaNext = (offering == Werdna::kOfferFatal) ? kNextDies : kNextAltar;
@@ -2403,10 +2414,9 @@ Common::Array<byte> WerdnaMazeView::levelState() {
 
 	// The record's padding as the scenario has it, then the level as the
 	// specials wrote it back
-	const ScenarioFile &file = _G(scenarioFile);
 	return WerdnaSaveGame::makeLevelState(
 		level <= (int)_G(mazeLevels).size() ? &_G(mazeLevels)[level - 1] : nullptr,
-		file.record(kRecordMaze, level - 1), file.type(kRecordMaze).recordSize);
+		_G(scenario).stateLevelRecord);
 }
 
 } // End of namespace InMaze

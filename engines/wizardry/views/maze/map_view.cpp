@@ -41,7 +41,7 @@ struct LegendEntry {
 	const char *text;
 };
 
-const LegendEntry LEGEND[] = {
+const LegendEntry kLegend[] = {
 	{ AutomapDrawer::kIconParty, "PARTY" },
 	{ AutomapDrawer::kIconStairsUp, "STAIRS UP" },
 	{ AutomapDrawer::kIconStairsDown, "STAIRS DOWN" },
@@ -58,7 +58,7 @@ const LegendEntry LEGEND[] = {
 	{ AutomapDrawer::kIconNone, "DOOR" }
 };
 
-const LegendEntry BLOCK_LEGEND[] = {
+const LegendEntry kBlockLegend[] = {
 	{ AutomapDrawer::kIconParty, "PARTY" },
 	{ AutomapDrawer::kIconSpecial, "SPECIAL" },
 	{ AutomapDrawer::kIconNone, "DOOR" }
@@ -124,15 +124,15 @@ void MapView::drawMap(TextWindow &window, const MazeLevel &level, int levelNumbe
 	drawer.drawLevel(kFrameCol + 1, frameRow + 1, level, levelNumber, explored, party);
 
 	const int legendRow = frameRow + kLegendOffset;
-	drawLegend(drawer, LEGEND, ARRAYSIZE(LEGEND), legendRow);
+	drawLegend(drawer, kLegend, ARRAYSIZE(kLegend), legendRow);
 
 	window.showImage(image, 0, 0, true);
 
 	window.PRINTSTR(kPanelCol, frameRow + 1, Common::String::format("LEVEL %d", levelNumber));
 	window.PRINTSTR(kPanelCol, frameRow + 3, Common::String::format("X %d / Y %d", party.x, party.y));
 	window.PRINTSTR(kPanelCol, frameRow + 4, Common::String::format("FACING %c", "NESW"[party.facing & 3]));
-	for (uint i = 0; i < ARRAYSIZE(LEGEND); ++i)
-		window.PRINTSTR(kPanelCol + 2, legendRow + i, LEGEND[i].text);
+	for (uint i = 0; i < ARRAYSIZE(kLegend); ++i)
+		window.PRINTSTR(kPanelCol + 2, legendRow + i, kLegend[i].text);
 }
 
 void MapView::drawBlockMap(TextWindow &window, const BlockMaze &level, int levelNumber,
@@ -171,8 +171,8 @@ void MapView::drawBlockMap(TextWindow &window, const BlockMaze &level, int level
 		}
 	}
 
-	const int legendRow = frameRow + kFrameSize - 1 - ARRAYSIZE(BLOCK_LEGEND);
-	drawLegend(drawer, BLOCK_LEGEND, ARRAYSIZE(BLOCK_LEGEND), legendRow);
+	const int legendRow = frameRow + kFrameSize - 1 - ARRAYSIZE(kBlockLegend);
+	drawLegend(drawer, kBlockLegend, ARRAYSIZE(kBlockLegend), legendRow);
 	window.showImage(image, 0, 0, true);
 
 	window.PRINTSTR(kPanelCol, frameRow + 1, Common::String::format("LEVEL %d", levelNumber));
@@ -204,8 +204,8 @@ void MapView::drawBlockMap(TextWindow &window, const BlockMaze &level, int level
 			window.PRINTSTR(kPanelCol, row + 2, Common::String::format(" C%d F%u", s.c, s.flag));
 	}
 
-	for (uint i = 0; i < ARRAYSIZE(BLOCK_LEGEND); ++i)
-		window.PRINTSTR(kPanelCol + 2, legendRow + i, BLOCK_LEGEND[i].text);
+	for (uint i = 0; i < ARRAYSIZE(kBlockLegend); ++i)
+		window.PRINTSTR(kPanelCol + 2, legendRow + i, kBlockLegend[i].text);
 }
 
 } // End of namespace InMaze

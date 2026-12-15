@@ -149,6 +149,12 @@ protected:
 	/** RUNNER 62: a pit (type 2) or a damage square (type 7) */
 	void werdnaHarm(uint index, uint type);
 	void startWerdnaEvent(uint index);
+	/** The guards of an armed square, from the first adventurer on */
+	void werdnaGuards(int first, bool forgotten);
+	/** A pool to wade in, or the fountain that opens for an item */
+	void werdnaFountain(int kind, int pool, int text);
+	/** Arms the squares within a distance of Werdna, but not his own */
+	void armPatrols(int reach);
 	/** SPECIALS 22: pictures and a text (kind 12 or 13), then perhaps a fight */
 	void werdnaStory(int kind, int aux0, int text);
 	/** SPECIALS 24: back to the square before, then text @p text unless -1 */

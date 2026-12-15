@@ -23,6 +23,7 @@
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/temple.h"
 #include "wizardry/ui/town_screens.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -37,17 +38,6 @@ enum {
 	kMsgMenuKeys = 516,   // "HNL"
 	kMsgPersonName = 11000
 };
-
-namespace {
-
-class EngineDice : public Dice {
-public:
-	uint roll(uint count) override {
-		return g_engine->getRandomNumber(count - 1);
-	}
-};
-
-} // End of anonymous namespace
 
 bool TempleView::msgFocus(const FocusMessage &msg) {
 	_state = _G(rules).isBlockMaze() ? kMenu : kChoose;
@@ -182,16 +172,8 @@ void TempleView::say(uint message, const Common::String &name) {
 }
 
 int64 TempleView::donation() const {
-	enum {
-		kOfsPersonLevel = 2
-	};
-
-	if (_patient & kPerson) {
-		byte record[BlockLevels::kPersonSize];
-		if (!_G(blockLevels).person(_G(scenario), _patient & ~kPerson, record))
-			return 0;
-		return Temple::donationPerson(READ_LE_INT16(record + kOfsPersonLevel));
-	}
+	if (_patient & kPerson)
+		return Temple::donationPerson(_G(blockLevels).personLevel(_G(scenario), _patient & ~kPerson));
 	const Character &c = _G(party).rosterEntry(_patient);
 	return _G(rules).isBlockMaze() ? Temple::donationWizardry5(c) : Temple::donation(c);
 }

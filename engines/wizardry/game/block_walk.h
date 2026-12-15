@@ -114,6 +114,8 @@ public:
 	 * @returns false if there is no such person
 	 */
 	bool person(const ScenarioData &scenario, uint number, byte *record) const;
+	/** A person's level, or 0 if there is no such person */
+	int personLevel(const ScenarioData &scenario, uint number) const;
 	/** ROLLER 4: a person's record written back */
 	void keepPerson(uint number, const byte *record);
 

@@ -25,6 +25,7 @@
 #include "common/ptr.h"
 #include "wizardry/game/block_battle.h"
 #include "wizardry/game/block_chest.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -54,11 +55,6 @@ private:
 		kChestWho,     ///< who of the party deals with it
 		kTrapName,     ///< the trap's name typed to disarm it
 		kChestTell     ///< what came of it, a line at a time
-	};
-
-	class EngineDice : public Dice {
-	public:
-		uint roll(uint count) override;
 	};
 
 	EngineDice _dice;

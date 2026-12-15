@@ -24,6 +24,21 @@
 
 namespace Wizardry {
 
+static Goal goalOf(GameType game) {
+	switch (game) {
+	case kWizardry1:
+		return kGoalAmulet;
+	case kWizardry2:
+		return kGoalStaff;
+	case kWizardry3:
+		return kGoalOrb;
+	case kWizardry5:
+		return kGoalSorn;
+	default:
+		return kGoalNone;
+	}
+}
+
 Rules makeRules(const Profile &profile) {
 	Rules rules;
 	const GameType game = (GameType)profile.game;
@@ -33,6 +48,7 @@ Rules makeRules(const Profile &profile) {
 	rules.program = game == kWizardry4 ? Rules::kProgramWerdna :
 		(game == kWizardry5 ? Rules::kProgramBlock : Rules::kProgramMaze);
 
+	rules.goal = goalOf(game);
 	rules.town = !rules.isWerdna();
 	rules.createsCharacters = game != kWizardry2 && game != kWizardry3;
 	rules.legacies = game == kWizardry3;

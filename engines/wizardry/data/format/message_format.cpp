@@ -66,9 +66,9 @@ void PascalMessageFormat::load(const Common::Array<byte> &data, MessageData &mes
 	if (data.size() < kHeaderSize)
 		return;
 
-	const uint indexPos = READ_LE_UINT16(&data[0]) * BLOCK_SIZE;
+	const uint indexPos = READ_LE_UINT16(&data[0]) * kFileBlockSize;
 	const uint indexCount = READ_LE_UINT16(&data[2]) / 2;
-	const uint rangePos = READ_LE_UINT16(&data[4]) * BLOCK_SIZE;
+	const uint rangePos = READ_LE_UINT16(&data[4]) * kFileBlockSize;
 	const uint rangeBytes = READ_LE_UINT16(&data[6]);
 
 	if (!indexPos || indexPos >= rangePos || rangePos + rangeBytes > data.size() ||
@@ -120,14 +120,14 @@ void HuffmanMessageFormat::load(const Common::Array<byte> &data, MessageData &me
 
 	const uint indexBlock = READ_LE_UINT16(&data[0]);
 	const uint indexCount = READ_LE_UINT16(&data[2]) / 2;
-	const uint indexPos = indexBlock * BLOCK_SIZE;
+	const uint indexPos = indexBlock * kFileBlockSize;
 
 	if (indexPos + indexCount * 2 > data.size())
 		return;
 
 	for (uint block = 0; block < MIN(indexBlock, indexCount); ++block) {
-		uint dir = (block + 1) * BLOCK_SIZE - 1;
-		uint pos = block * BLOCK_SIZE + (block == 0 ? 4 : 0);
+		uint dir = (block + 1) * kFileBlockSize - 1;
+		uint pos = block * kFileBlockSize + (block == 0 ? 4 : 0);
 		uint id = READ_LE_UINT16(&data[indexPos + block * 2]);
 
 		const uint runs = data[dir--];

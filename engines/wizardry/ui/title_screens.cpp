@@ -24,10 +24,10 @@
 namespace Wizardry {
 
 int TitleScreens::titlePictureColumn(int count, int index) {
-	static const int8 COLUMNS[4][4] = {
+	static const int8 kColumns[4][4] = {
 		{ 15, 0, 0, 0 }, { 11, 19, 0, 0 }, { 7, 15, 23, 0 }, { 3, 11, 19, 27 }
 	};
-	return COLUMNS[CLIP(count, 1, 4) - 1][CLIP(index, 0, 3)];
+	return kColumns[CLIP(count, 1, 4) - 1][CLIP(index, 0, 3)];
 }
 
 Common::String TitleScreens::titleText(uint id) const {
@@ -35,7 +35,7 @@ Common::String TitleScreens::titleText(uint id) const {
 	// English text the IBM-PC re-release's lines are shown instead, written
 	// here: its message file is not there when the PC-98 release is played.
 	// Line 2018 above them, the subtitle, is English in the original.
-	static const char *const ENGLISH[] = {
+	static const char *const kEnglish[] = {
 		"YOU CANNOT PLAY WITHOUT MAKING A",
 		"SCENARIO DISK!",
 		"S)TART GAME",
@@ -47,10 +47,10 @@ Common::String TitleScreens::titleText(uint id) const {
 
 	const Common::String &text = (_titleLines && id >= kTitleFirst && id < kTitleFirst + kTitleLines) ?
 		_titleLines[id - kTitleFirst] : _messages.get(id);
-	if (!_kanaTitle && id >= kFirst && id < kFirst + ARRAYSIZE(ENGLISH)) {
+	if (!_kanaTitle && id >= kFirst && id < kFirst + ARRAYSIZE(kEnglish)) {
 		for (uint i = 0; i < text.size(); ++i) {
 			if ((byte)text[i] >= 0x80)
-				return ENGLISH[id - kFirst];
+				return kEnglish[id - kFirst];
 		}
 	}
 	return text;

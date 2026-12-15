@@ -274,12 +274,12 @@ void WerdnaSaveGame::setBlock(const byte *block) {
 	memset(_block + kRecordBytes, 0, kBlockSize - kRecordBytes);
 }
 
-Common::Array<byte> WerdnaSaveGame::makeLevelState(const MazeLevel *level, const byte *record, uint recordSize) {
+Common::Array<byte> WerdnaSaveGame::makeLevelState(const MazeLevel *level, const Common::Array<byte> &record) {
 	// RUNNER 87 drops its own copy of the level
 	Common::Array<byte> state;
 	state.resize(kLevelStateSize, 0);
-	if (record)
-		memcpy(state.data(), record, MIN<uint>(recordSize, state.size()));
+	if (!record.empty())
+		memcpy(state.data(), record.data(), MIN(record.size(), state.size()));
 	if (level)
 		PascalFormat::writeLevel(*level, state.data());
 	return state;

@@ -24,10 +24,10 @@
 
 namespace Wizardry {
 
-const int16 Equip::KINDS[kKindCount] = { 0, 1, 2, 3, 4, 6 };
+const int16 Equip::kKinds[kKindCount] = { 0, 1, 2, 3, 4, 6 };
 
 // How much each class and race lowers the five saving throws
-static const int16 CLASS_SAVES[kClassCount][5] = {
+static const int16 kClassSaves[kClassCount][5] = {
 	{ 3, 0, 0, 0, 0 },    // fighter
 	{ 0, 0, 0, 0, 3 },    // mage
 	{ 0, 3, 0, 0, 0 },    // priest
@@ -37,7 +37,7 @@ static const int16 CLASS_SAVES[kClassCount][5] = {
 	{ 2, 2, 0, 0, 0 },    // lord
 	{ 3, 2, 4, 3, 2 }     // ninja
 };
-static const int16 RACE_SAVES[6][5] = {
+static const int16 kRaceSaves[6][5] = {
 	{ 0, 0, 0, 0, 0 },
 	{ 1, 0, 0, 0, 0 },    // human
 	{ 0, 0, 2, 0, 0 },    // elf
@@ -58,8 +58,8 @@ void Equip::begin(Character &c, const ItemList &items, bool unequip) {
 	const int base = MAX(20 - c.level / 5 - c.attributes[kLuck] / 6, 1);
 	for (int i = 0; i < 5; ++i) {
 		// Class and race lower it one after the other, never below 1
-		int save = MAX(base - CLASS_SAVES[classType][i], 1);
-		c.savingThrows[i] = MAX(save - RACE_SAVES[race][i], 1);
+		int save = MAX(base - kClassSaves[classType][i], 1);
+		c.savingThrows[i] = MAX(save - kRaceSaves[race][i], 1);
 	}
 
 	if (unequip) {
@@ -147,7 +147,7 @@ void Equip::recalc(Character &c, const ItemList &items) {
 }
 
 // Wizardry V: the bishop's piety save is lowered by 3, not 2
-static const int16 CLASS_SAVES_5[kClassCount][5] = {
+static const int16 kClassSaves5[kClassCount][5] = {
 	{ 3, 0, 0, 0, 0 },    // fighter
 	{ 0, 0, 0, 0, 3 },    // mage
 	{ 0, 3, 0, 0, 0 },    // priest
@@ -164,8 +164,8 @@ void Equip::beginWizardry5(Character &c, const ItemList &items, bool unequip) {
 
 	const int base = CLIP(20 - c.level / 5 - c.attributes[kLuck] / 6, 1, 16);
 	for (int i = 0; i < 5; ++i) {
-		int save = MAX(base - CLASS_SAVES_5[classType][i], 1);
-		c.savingThrows[i] = MAX(save - RACE_SAVES[race][i], 1);
+		int save = MAX(base - kClassSaves5[classType][i], 1);
+		c.savingThrows[i] = MAX(save - kRaceSaves[race][i], 1);
 	}
 
 	c.bodyArmor = 0;

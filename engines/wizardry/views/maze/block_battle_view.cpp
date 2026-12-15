@@ -102,10 +102,6 @@ static bool isKey(uint16 ascii, uint message) {
 	return !key.empty() && ascii == (byte)key[0];
 }
 
-uint BlockBattleView::EngineDice::roll(uint count) {
-	return g_engine->getRandomNumber(count - 1);
-}
-
 void BlockBattleView::start(int monsterId, int roomKind) {
 	BlockBattleView *view = &views()._blockBattle;
 
@@ -640,11 +636,11 @@ void BlockBattleView::drawTown(Screens &screens) {
 		break;
 
 	case kChestWho: {
-		static const uint DEEDS[4] = { kMsgChestOpen, kMsgChestInspect, kMsgChestCalfo, kMsgChestDisarm };
+		static const uint kDeeds[4] = { kMsgChestOpen, kMsgChestInspect, kMsgChestCalfo, kMsgChestDisarm };
 		const Common::String who = fillIn(messages.get(kMsgChestWho), '#',
 			Common::String::format("%d", _G(party).size()));
 		window.MVCURSOR(0, 2);
-		window.printCenteredLine(fillIn(who, '^', messages.get(DEEDS[_deed])));
+		window.printCenteredLine(fillIn(who, '^', messages.get(kDeeds[_deed])));
 		window.printCenteredLine(messages.get(kMsgChestLeave));
 		break;
 	}

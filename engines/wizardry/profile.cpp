@@ -37,7 +37,7 @@ namespace Wizardry {
 #define PC98_HIGH(TITLE) \
 	{ "400.CHARSET", "400.MONSTERS", TITLE, 16, 16, kPixelsPlanarBRG, 640, 400 }
 
-static const Profile PROFILES[] = {
+static const Profile kProfiles[] = {
 	// IBM-PC. Wizardry II and III have no picture file for the two-colour
 	// mode, and Wizardry IV has neither pictures nor a title for it.
 	{ kWizardry1, Common::kPlatformDOS, "SYSTEM.PASCAL", "SYSTEM.INTERP", "SCENARIO.DATA",
@@ -87,7 +87,7 @@ static const Profile PROFILES[] = {
 };
 
 const Profile *findProfile(GameType game, Common::Platform platform) {
-	for (const Profile &p : PROFILES) {
+	for (const Profile &p : kProfiles) {
 		if (p.game == game && p.platform == platform)
 			return &p;
 	}

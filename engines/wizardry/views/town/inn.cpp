@@ -22,6 +22,7 @@
 #include "wizardry/views/town/inn.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/ui/town_screens.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -34,17 +35,6 @@ enum {
 	kWeekFrames = kFrameRate * 16 / 18,
 	kNapFrames = kFrameRate * 2
 };
-
-namespace {
-
-class EngineDice : public Dice {
-public:
-	uint roll(uint count) override {
-		return g_engine->getRandomNumber(count - 1);
-	}
-};
-
-} // End of anonymous namespace
 
 bool InnView::msgFocus(const FocusMessage &msg) {
 	_state = kWho;
@@ -139,7 +129,7 @@ void InnView::startRest(int room) {
 	_room = room;
 	_birthday = false;
 
-	if (Inn::ROOMS[room].cost == 0) {
+	if (Inn::kRooms[room].cost == 0) {
 		_state = kNapping;
 		delayFrames(kNapFrames);
 		redraw();
@@ -152,12 +142,12 @@ void InnView::startRest(int room) {
 void InnView::restStep() {
 	Character &c = _G(party).member(_member);
 
-	if (!Inn::canRest(c, Inn::ROOMS[_room])) {
+	if (!Inn::canRest(c, Inn::kRooms[_room])) {
 		finishRest();
 		return;
 	}
 
-	_birthday |= Inn::restOneWeek(c, Inn::ROOMS[_room], _G(rules).restAges);
+	_birthday |= Inn::restOneWeek(c, Inn::kRooms[_room], _G(rules).restAges);
 	delayFrames(kWeekFrames);
 	redraw();
 }

@@ -27,33 +27,33 @@ namespace Wizardry {
 
 namespace {
 
-const char *const ITEM_KINDS[] = {
+const char *const kItemKinds[] = {
 	"WEAPON", "ARMOR", "SHIELD", "HELMET", "GAUNTLETS", "SPECIAL", "MISC"
 };
 
-const char *const ALIGNMENTS[] = { "ANY", "GOOD", "NEUTRAL", "EVIL" };
+const char *const kAlignments[] = { "ANY", "GOOD", "NEUTRAL", "EVIL" };
 
-const char *const MONSTER_CLASSES[] = {
+const char *const kMonsterClasses[] = {
 	"FIGHTER", "MAGE", "PRIEST", "THIEF", "MIDGET", "GIANT", "MYTHICAL",
 	"DRAGON", "ANIMAL", "WERE", "UNDEAD", "DEMON", "INSECT", "ENCHANTED"
 };
 
-const char *const RACES[] = { "-", "HUMAN", "ELF", "DWARF", "GNOME", "HOBBIT" };
+const char *const kRaces[] = { "-", "HUMAN", "ELF", "DWARF", "GNOME", "HOBBIT" };
 
-const char *const CLASSES[] = {
+const char *const kClasses[] = {
 	"FIGHTER", "MAGE", "PRIEST", "THIEF", "BISHOP", "SAMURAI", "LORD", "NINJA"
 };
 
-const char *const STATUSES[] = {
+const char *const kStatuses[] = {
 	"OK", "AFRAID", "ASLEEP", "PARALYZED", "STONED", "DEAD", "ASHES", "LOST"
 };
 
-const char *const MONSTER_FLAGS[] = {
+const char *const kMonsterFlags[] = {
 	"STONE", "POISON", "PARALYZE", "CRITICAL", "SLEEPS", "RUNS", "CALLS"
 };
 
 /** The classes by their first letters, in the order of the class bits */
-const char CLASS_LETTERS[] = "FMPTBSLN";
+const char kClassLetters[] = "FMPTBSLN";
 
 Common::String dice(const Dice3 &d) {
 	if (d.count == 0 && d.bonus == 0)
@@ -89,11 +89,11 @@ void printLines(TextWindow &window, const Common::Array<Common::String> &lines, 
 /** Name, race, class, status, figures, spell slots, gold and experience */
 void characterLines(Common::Array<Common::String> &lines, const Character &c) {
 	lines.push_back(c.name);
-	lines.push_back(named(RACES, ARRAYSIZE(RACES), c.race) + " " +
-		named(ALIGNMENTS, ARRAYSIZE(ALIGNMENTS), c.alignment));
-	lines.push_back(Common::String::format("%s  LEVEL %d", named(CLASSES, ARRAYSIZE(CLASSES), c.classType).c_str(),
+	lines.push_back(named(kRaces, ARRAYSIZE(kRaces), c.race) + " " +
+		named(kAlignments, ARRAYSIZE(kAlignments), c.alignment));
+	lines.push_back(Common::String::format("%s  LEVEL %d", named(kClasses, ARRAYSIZE(kClasses), c.classType).c_str(),
 		c.level));
-	lines.push_back(Common::String::format("STATUS %s", named(STATUSES, ARRAYSIZE(STATUSES), c.status).c_str()));
+	lines.push_back(Common::String::format("STATUS %s", named(kStatuses, ARRAYSIZE(kStatuses), c.status).c_str()));
 	lines.push_back(Common::String::format("HP %d/%d  AC %d", c.hp, c.hpMax, c.armorClass));
 	lines.push_back(Common::String::format("ST %d IQ %d PI %d VT %d AG %d LK %d", c.attributes[kStrength],
 		c.attributes[kIQ], c.attributes[kPiety], c.attributes[kVitality], c.attributes[kAgility],
@@ -152,15 +152,15 @@ void DataPages::drawItem(TextWindow &window, const MessageData &messages, const 
 
 	Common::String classes;
 	for (int c = 0; c < 8; ++c)
-		classes += ((item.classUse >> c) & 1) ? CLASS_LETTERS[c] : '-';
+		classes += ((item.classUse >> c) & 1) ? kClassLetters[c] : '-';
 
 	const bool wizardry5 = _G(rules).isBlockMaze();
 
 	Common::Array<Common::String> lines;
 	lines.push_back(messages.get(ItemList::nameMessage(id, true)));
 	lines.push_back("UNKNOWN AS " + messages.get(ItemList::nameMessage(id, false)));
-	lines.push_back("KIND      " + named(ITEM_KINDS, ARRAYSIZE(ITEM_KINDS), item.kind));
-	lines.push_back("ALIGNMENT " + named(ALIGNMENTS, ARRAYSIZE(ALIGNMENTS), item.alignment) +
+	lines.push_back("KIND      " + named(kItemKinds, ARRAYSIZE(kItemKinds), item.kind));
+	lines.push_back("ALIGNMENT " + named(kAlignments, ARRAYSIZE(kAlignments), item.alignment) +
 		(item.cursed ? "  CURSED" : "") + (item.knownWhenFound ? "  KNOWN" : ""));
 	lines.push_back("CLASSES   " + classes);
 	lines.push_back(Common::String::format("PRICE     %lld", (long long)item.price) +
@@ -198,9 +198,9 @@ void DataPages::drawMonster(TextWindow &window, const MessageData &messages, con
 	// Wizardry V's flags are not those of I to III
 	const bool wizardry5 = _G(rules).isBlockMaze();
 	Common::String flags = wizardry5 ? bits(m.flags) : "";
-	for (int b = 0; !wizardry5 && b < (int)ARRAYSIZE(MONSTER_FLAGS); ++b) {
+	for (int b = 0; !wizardry5 && b < (int)ARRAYSIZE(kMonsterFlags); ++b) {
 		if ((m.flags >> b) & 1)
-			flags += Common::String(flags.empty() ? "" : " ") + MONSTER_FLAGS[b];
+			flags += Common::String(flags.empty() ? "" : " ") + kMonsterFlags[b];
 	}
 
 	Common::Array<Common::String> lines;
@@ -208,7 +208,7 @@ void DataPages::drawMonster(TextWindow &window, const MessageData &messages, con
 		messages.get(MonsterList::nameMessage(id, true, true)));
 	lines.push_back(messages.get(MonsterList::nameMessage(id, false, false)) + " / " +
 		messages.get(MonsterList::nameMessage(id, false, true)));
-	lines.push_back("CLASS     " + named(MONSTER_CLASSES, ARRAYSIZE(MONSTER_CLASSES), m.monsterClass) +
+	lines.push_back("CLASS     " + named(kMonsterClasses, ARRAYSIZE(kMonsterClasses), m.monsterClass) +
 		(m.pictureId ? Common::String::format("   PICTURE %d", m.pictureId & 0xff) :
 			Common::String("   PICTURE -")));
 	lines.push_back("GROUP     " + dice(m.groupSize) + "   HIT DICE " + dice(m.hitDice));
@@ -422,7 +422,7 @@ void DataPages::drawSpells(TextWindow &window, const MessageData &messages, int 
 	window.printCentered(0, Common::String::format("SPELLS %d TO %d", first,
 		MIN<int>(first + spellsPerPage(window) - 1, kSpellCount)));
 
-	static const char TARGETS[] = "-PG";
+	static const char kTargets[] = "-PG";
 	const int rows = window.height() - 3;
 	const int columnWidth = window.width() / 2;
 
@@ -436,7 +436,7 @@ void DataPages::drawSpells(TextWindow &window, const MessageData &messages, int 
 		while ((int)line.size() < columnWidth - 5)
 			line += ' ';
 		line += Common::String::format("%c%d %c", Spells::isMage(spell) ? 'M' : 'P', Spells::level(spell),
-			TARGETS[Spells::target(spell)]);
+			kTargets[Spells::target(spell)]);
 		window.PRINTSTR((i / rows) * columnWidth, 2 + i % rows,
 			Common::String(line.c_str(), MIN<uint>(line.size(), columnWidth)));
 	}

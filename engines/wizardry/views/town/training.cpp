@@ -24,6 +24,7 @@
 #include "wizardry/game/inn.h"
 #include "wizardry/game/training.h"
 #include "wizardry/ui/town_screens.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/sheet.h"
 #include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
@@ -84,13 +85,6 @@ enum {
 };
 
 namespace {
-
-class EngineDice : public Dice {
-public:
-	uint roll(uint count) override {
-		return g_engine->getRandomNumber(count - 1);
-	}
-};
 
 int rollBonus(Dice &dice) {
 	return _G(rules).isBlockMaze() ? Training::rollBonusWizardry5(dice) : Training::rollBonus(dice);
@@ -278,82 +272,90 @@ void TrainingView::drawTown(Screens &screens) {
 		break;
 	}
 
-	if (_state >= kEditChoose) {
-		const Character &c = _G(party).rosterEntry(_edited);
-		Common::String marks;
+	if (_state >= kEditChoose)
+		drawEditing(townScreens);
+	else
+		drawMaking(screens, townScreens);
+}
 
-		switch (_state) {
-		case kEditChoose:
-			townScreens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
-			_menu = Menu();
-			townScreens.drawTavernAdd(_listed);
-			break;
+void TrainingView::drawEditing(TownScreens &townScreens) {
+	const MessageData &messages = _G(messages);
+	const Character &c = _G(party).rosterEntry(_edited);
+	Common::String marks;
 
-		case kEditPassword:
-			townScreens.drawTavernPassword(_listed, _letter, _marks);
-			break;
+	switch (_state) {
+	case kEditChoose:
+		townScreens.drawTrainingMenu(_menu, text(kMsgTrainingMenu));
+		_menu = Menu();
+		townScreens.drawTavernAdd(_listed);
+		break;
 
-		case kEditMenu:
-			townScreens.drawCharacterHeader(c, 4);
-			townScreens.drawEditMenu(_menu);
-			break;
+	case kEditPassword:
+		townScreens.drawTavernPassword(_listed, _letter, _marks);
+		break;
 
-		case kEditDelete:
-			townScreens.drawCharacterHeader(c, 4);
-			townScreens.drawMainLine(10, substCaret(messages.get(kMsgSureYouWant), messages.get(kMsgDelete)), true);
-			break;
+	case kEditMenu:
+		townScreens.drawCharacterHeader(c, 4);
+		townScreens.drawEditMenu(_menu);
+		break;
 
-		case kEditClass: {
-			bool open[kClassCount];
-			openClasses(open);
-			townScreens.drawCharacterHeader(c, 4);
-			townScreens.drawMainLine(7, messages.get(kMsgChangesLeave), true);
-			townScreens.drawClassChoices(open);
-			break;
-		}
+	case kEditDelete:
+		townScreens.drawCharacterHeader(c, 4);
+		townScreens.drawMainLine(10, substCaret(messages.get(kMsgSureYouWant), messages.get(kMsgDelete)), true);
+		break;
 
-		case kEditNoClass:
-			townScreens.drawCharacterHeader(c, 4);
-			townScreens.drawNoClassOpen();
-			break;
-
-		case kLegateNotice:
-		case kLegateRite:
-		case kLegateAlignment:
-			for (uint i = 0; i < _legateLines.size(); ++i)
-				townScreens.drawMainLine(10 + i, _legateLines[i], true);
-			break;
-
-		default:
-			// Changing the password, all in the main window
-			townScreens.drawCharacterHeader(c, 4);
-			townScreens.drawMainLine(8, messages.get(kMsgNewPassword), true);
-			for (uint i = 0; i < _marks; ++i)
-				marks += 'X';
-			townScreens.drawMainLine(10, marks, false, 10);
-
-			if (_state != kEditNewPassword) {
-				townScreens.drawMainLine(12, messages.get(kMsgNewPasswordAgain), true);
-				marks.clear();
-				for (uint i = 0; i < _marks2; ++i)
-					marks += 'X';
-				townScreens.drawMainLine(14, marks, false, 10);
-			}
-
-			if (_state == kEditPasswordResult) {
-				if (_passwordChanged) {
-					townScreens.drawMainLine(16, messages.get(kMsgPasswordChanged), true);
-				} else {
-					townScreens.drawMainLine(16, messages.get(kMsgNotTheSame1), false);
-					townScreens.drawMainLine(17, messages.get(kMsgNotTheSame2), false);
-				}
-			}
-			break;
-		}
-		return;
+	case kEditClass: {
+		bool open[kClassCount];
+		openClasses(open);
+		townScreens.drawCharacterHeader(c, 4);
+		townScreens.drawMainLine(7, messages.get(kMsgChangesLeave), true);
+		townScreens.drawClassChoices(open);
+		break;
 	}
 
-	// The rest is the making of a character
+	case kEditNoClass:
+		townScreens.drawCharacterHeader(c, 4);
+		townScreens.drawNoClassOpen();
+		break;
+
+	case kLegateNotice:
+	case kLegateRite:
+	case kLegateAlignment:
+		for (uint i = 0; i < _legateLines.size(); ++i)
+			townScreens.drawMainLine(10 + i, _legateLines[i], true);
+		break;
+
+	default:
+		// Changing the password, all in the main window
+		townScreens.drawCharacterHeader(c, 4);
+		townScreens.drawMainLine(8, messages.get(kMsgNewPassword), true);
+		for (uint i = 0; i < _marks; ++i)
+			marks += 'X';
+		townScreens.drawMainLine(10, marks, false, 10);
+
+		if (_state != kEditNewPassword) {
+			townScreens.drawMainLine(12, messages.get(kMsgNewPasswordAgain), true);
+			marks.clear();
+			for (uint i = 0; i < _marks2; ++i)
+				marks += 'X';
+			townScreens.drawMainLine(14, marks, false, 10);
+		}
+
+		if (_state == kEditPasswordResult) {
+			if (_passwordChanged) {
+				townScreens.drawMainLine(16, messages.get(kMsgPasswordChanged), true);
+			} else {
+				townScreens.drawMainLine(16, messages.get(kMsgNotTheSame1), false);
+				townScreens.drawMainLine(17, messages.get(kMsgNotTheSame2), false);
+			}
+		}
+		break;
+	}
+}
+
+void TrainingView::drawMaking(Screens &screens, TownScreens &townScreens) {
+	const MessageData &messages = _G(messages);
+
 	townScreens.drawCharacterHeader(_draft);
 
 	switch (_state) {

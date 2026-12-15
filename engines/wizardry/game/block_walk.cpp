@@ -35,6 +35,13 @@ enum {
 	kMostChance = 95     // REWARDS 32, 33
 };
 
+// A person's record
+enum {
+	kOfsPersonLevel = 2,
+	kOfsPersonFlags = 8,
+	kPersonGang = 1 << 0
+};
+
 // The levels' flags as one array of bits (global 988)
 static uint16 *flagWord(BlockMazeState &state, int level, uint flag) {
 	const uint w = level * BlockMaze::kFlagWords + flag / 16;
@@ -180,6 +187,11 @@ bool BlockLevels::person(const ScenarioData &scenario, uint number, byte *record
 	return true;
 }
 
+int BlockLevels::personLevel(const ScenarioData &scenario, uint number) const {
+	byte record[kPersonSize];
+	return person(scenario, number, record) ? READ_LE_INT16(record + kOfsPersonLevel) : 0;
+}
+
 void BlockLevels::keepPerson(uint number, const byte *record) {
 	if (number >= kMostPeople)
 		return;
@@ -192,15 +204,10 @@ bool BlockLevels::killed(uint number) const {
 }
 
 void BlockLevels::killPerson(const ScenarioData &scenario, uint number) {
-	enum {
-		kOfsPersonFlags = 8,
-		kFlagGang = 1 << 0
-	};
-
 	byte record[kPersonSize];
 	if (number >= kMostKilled || !person(scenario, number, record))
 		return;
-	if (!(READ_LE_UINT16(record + kOfsPersonFlags) & kFlagGang))
+	if (!(READ_LE_UINT16(record + kOfsPersonFlags) & kPersonGang))
 		_killed |= (uint64)1 << number;
 }
 
@@ -280,15 +287,15 @@ void BlockAreas::build(const BlockMaze &level, Dice &dice) {
 
 	// Between 2 and 3 in 6 of the fight areas have fights more often
 	const int spread = 12 + dice.roll(9);
-	static const uint SETS[] = { kAreaFight, kAreaUnknown, kAreaDark };
+	static const uint kSets[] = { kAreaFight, kAreaUnknown, kAreaDark };
 	for (uint block = 0; block < BlockMaze::kBlocks; ++block) {
 		for (uint i = 0; i < 5; ++i) {
-			for (uint set = 0; set < ARRAYSIZE(SETS); ++set) {
+			for (uint set = 0; set < ARRAYSIZE(kSets); ++set) {
 				int bx, by;
 				if (!level.areaSeed(set, block, i, bx, by))
 					continue;
 				const bool often = set == 0 && (int)dice.roll(100) < 100 / (40 / spread);
-				fill(level, block, bx, by, SETS[set], often);
+				fill(level, block, bx, by, kSets[set], often);
 			}
 		}
 	}

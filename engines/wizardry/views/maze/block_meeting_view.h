@@ -25,6 +25,7 @@
 #include "common/ptr.h"
 #include "wizardry/game/block_meeting.h"
 #include "wizardry/resources/tile_image.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -52,11 +53,6 @@ private:
 		/** WIZARDRY 16: 20 timer ticks of the PC */
 		kTickFrames = kFrameRate * 20 / 18,
 		kGoldDigits = 12
-	};
-
-	class EngineDice : public Dice {
-	public:
-		uint roll(uint count) override;
 	};
 
 	EngineDice _dice;

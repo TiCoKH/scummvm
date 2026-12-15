@@ -370,14 +370,6 @@ public:
 	 */
 	static void wipedOut(Party &party, const MazeState &state, Dice &dice);
 
-	enum Goal {
-		kGoalNone,
-		kGoalAmulet,   ///< Wizardry I: Werdna's amulet, item 94
-		kGoalStaff,    ///< Wizardry II: the Staff of Gnilda, item 124, by one alone
-		kGoalOrb,      ///< Wizardry III: the Orb of Earithin, item 1, if it is given up
-		kGoalSorn      ///< Wizardry V: item 131, the Sorn slain
-	};
-
 	/**
 	 * The party comes back to the castle. Those who cannot walk leave the
 	 * party, to wait for the temple.

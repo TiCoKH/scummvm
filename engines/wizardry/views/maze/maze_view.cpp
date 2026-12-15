@@ -95,10 +95,6 @@ enum {
 	kCmdQuit = 21
 };
 
-uint MazeView::EngineDice::roll(uint count) {
-	return g_engine->getRandomNumber(count - 1);
-}
-
 MazeView &MazeView::current() {
 	if (_G(rules).isWerdna())
 		return views()._werdnaMaze;
@@ -571,7 +567,7 @@ void MazeView::timeout() {
 
 void MazeView::backToTown() {
 	Party &party = _G(party);
-	const Maze::Goal goal = g_engine->goal();
+	const Goal goal = _G(rules).goal;
 
 	// Who goes first, before those who cannot walk leave the party
 	_winner = -1;
@@ -588,7 +584,7 @@ void MazeView::backToTown() {
 	}
 
 	if (Maze::returnToTown(party, goal)) {
-		if (goal == Maze::kGoalOrb) {
+		if (goal == kGoalOrb) {
 			// The question ends the text; the keys follow "!END!"
 			_orbKeys = endingText(kMsgCongratulations, false);
 			_state = kOrbAsk;
@@ -596,7 +592,7 @@ void MazeView::backToTown() {
 			return;
 		}
 		endingText(kMsgCongratulations, true);
-		_knightsNext = goal == Maze::kGoalStaff;
+		_knightsNext = goal == kGoalStaff;
 		_stars = false;
 		_state = kMainText;
 		redraw();

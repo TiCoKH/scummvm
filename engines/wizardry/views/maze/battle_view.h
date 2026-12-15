@@ -24,6 +24,7 @@
 
 #include "common/ptr.h"
 #include "wizardry/game/battle.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -49,11 +50,6 @@ private:
 		kConfirm,      ///< fight, or take the orders back
 		kTelling,      ///< the round, a line at a time
 		kOver          ///< how it ended, until RETURN
-	};
-
-	class EngineDice : public Dice {
-	public:
-		uint roll(uint count) override;
 	};
 
 	EngineDice _dice;

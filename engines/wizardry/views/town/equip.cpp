@@ -23,6 +23,7 @@
 #include "wizardry/game/equip.h"
 #include "wizardry/game/werdna.h"
 #include "wizardry/ui/sheet_screens.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
@@ -42,17 +43,6 @@ enum {
 	kMsgScryCastle = 1842,
 	kMsgScryNothing = 1843
 };
-
-namespace {
-
-class EngineDice : public Dice {
-public:
-	uint roll(uint count) override {
-		return g_engine->getRandomNumber(count - 1);
-	}
-};
-
-} // End of anonymous namespace
 
 void EquipView::open(uint rosterIndex) {
 	EquipView *view = &views()._townEquip;
@@ -115,7 +105,7 @@ void EquipView::nextKind() {
 	const Character &c = character();
 
 	while (++_kind < Equip::kKindCount) {
-		_slots = Equip::candidates(c, Equip::KINDS[_kind], _G(items));
+		_slots = Equip::candidates(c, Equip::kKinds[_kind], _G(items));
 		if (_slots.empty())
 			continue;
 

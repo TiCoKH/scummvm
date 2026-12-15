@@ -24,7 +24,7 @@
 namespace Wizardry {
 
 // 6x6 icons, bit 7 the leftmost pixel. The party faces north.
-static const byte ICONS[AutomapDrawer::kIconCount][6] = {
+static const byte kIcons[AutomapDrawer::kIconCount][6] = {
 	{ 0x30, 0x78, 0xfc, 0x30, 0x30, 0x30 },   // party
 	{ 0x0c, 0x0c, 0x3c, 0x3c, 0xfc, 0xfc },   // stairs up
 	{ 0xc0, 0xc0, 0xf0, 0xf0, 0xfc, 0xfc },   // stairs down
@@ -94,7 +94,7 @@ void AutomapDrawer::drawSquare(int col, int row, const uint walls[4], int icon, 
 				sx = sy;
 				sy = 5 - t;
 			}
-			if (ICONS[icon][sy] & (0x80 >> sx))
+			if (kIcons[icon][sy] & (0x80 >> sx))
 				plot(col, row, x + 1, y + 1);
 		}
 	}

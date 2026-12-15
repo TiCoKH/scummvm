@@ -175,6 +175,11 @@ private:
 	void call(int script);
 	/** ROLLER 28: the next step of the script running */
 	void runStep();
+	/** A member pays the person, if there is enough gold */
+	bool payPerson(Character &who, int amount);
+	/** The person's flags; @p kept for those that stay in the record */
+	void changeFlag(int flag, bool on, bool kept);
+	void sayCost(int amount);
 	/** ROLLER 29, 30 */
 	void command(int command, int arg);
 	/** ROLLER 17, 18: an item to a member, or to the first who can take it */

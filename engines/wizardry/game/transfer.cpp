@@ -27,7 +27,7 @@
 
 namespace Wizardry {
 
-const char *const TransferFile::FILE_NAME = "wizardry-tomove.dat";
+const char *const TransferFile::kFileName = "wizardry-tomove.dat";
 
 namespace {
 
@@ -62,7 +62,7 @@ void copyString(byte *dst, const byte *src) {
 	memcpy(dst, src, MIN<uint>(src[0], kNameBytes - 1) + 1);
 }
 
-const char MAGIC[4] = { 'W', 'Z', 'M', 'V' };
+const char kMagic[4] = { 'W', 'Z', 'M', 'V' };
 
 } // End of anonymous namespace
 
@@ -70,15 +70,15 @@ bool TransferFile::load() {
 	_entries.clear();
 
 	Common::SaveFileManager *saves = g_system->getSavefileManager();
-	if (!saves->exists(FILE_NAME))
+	if (!saves->exists(kFileName))
 		return true;
 
-	Common::InSaveFile *in = saves->openForLoading(FILE_NAME);
+	Common::InSaveFile *in = saves->openForLoading(kFileName);
 	if (!in)
 		return false;
 
 	char magic[4];
-	bool ok = in->read(magic, 4) == 4 && !memcmp(magic, MAGIC, 4);
+	bool ok = in->read(magic, 4) == 4 && !memcmp(magic, kMagic, 4);
 	const uint version = ok ? in->readUint16LE() : 0;
 	const uint count = ok ? in->readUint16LE() : 0;
 	ok = ok && version >= kFirstVersion && version <= kVersion && count <= kMaxEntries;
@@ -109,14 +109,14 @@ bool TransferFile::load() {
 bool TransferFile::save() const {
 	Common::SaveFileManager *saves = g_system->getSavefileManager();
 	if (_entries.empty())
-		return !saves->exists(FILE_NAME) || saves->removeSavefile(FILE_NAME);
+		return !saves->exists(kFileName) || saves->removeSavefile(kFileName);
 
 	// Not compressed, so that it can be copied by hand between save folders
-	Common::OutSaveFile *out = saves->openForSaving(FILE_NAME, false);
+	Common::OutSaveFile *out = saves->openForSaving(kFileName, false);
 	if (!out)
 		return false;
 
-	out->write(MAGIC, 4);
+	out->write(kMagic, 4);
 	out->writeUint16LE(kVersion);
 	out->writeUint16LE(_entries.size());
 	for (const Entry &e : _entries) {

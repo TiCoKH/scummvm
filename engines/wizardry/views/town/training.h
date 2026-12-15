@@ -25,6 +25,9 @@
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
+
+class TownScreens;
+
 namespace Town {
 
 /**
@@ -107,6 +110,12 @@ private:
 	void startEdit();
 	void startLegate();
 	void openClasses(bool *open) const;
+
+	/** Looking after a character, and legacies */
+	void drawEditing(TownScreens &townScreens);
+	/** The making of a character */
+	void drawMaking(Screens &screens, TownScreens &townScreens);
+
 	void typeInto(uint16 ascii, bool hidden);
 	void adjust(int by);
 	bool anyClassOpen() const;

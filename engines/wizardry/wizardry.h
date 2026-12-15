@@ -128,25 +128,6 @@ public:
 	void clearKeyExperience() { _keyExperience = 0; }
 
 	/**
-	 * What wins the game when it is brought back to town; none where
-	 * that is not known yet
-	 */
-	Maze::Goal goal() const {
-		switch (getGameType()) {
-		case kWizardry1:
-			return Maze::kGoalAmulet;
-		case kWizardry2:
-			return Maze::kGoalStaff;
-		case kWizardry3:
-			return Maze::kGoalOrb;
-		case kWizardry5:
-			return Maze::kGoalSorn;
-		default:
-			return Maze::kGoalNone;
-		}
-	}
-
-	/**
 	 * Returns the game Id
 	 */
 	Common::String getGameId() const;

@@ -26,6 +26,15 @@
 
 namespace Wizardry {
 
+/** What wins a game when it is brought back to town */
+enum Goal {
+	kGoalNone,
+	kGoalAmulet,   ///< Wizardry I: Werdna's amulet, item 94
+	kGoalStaff,    ///< Wizardry II: the Staff of Gnilda, item 124, by one alone
+	kGoalOrb,      ///< Wizardry III: the Orb of Earithin, item 1, if it is given up
+	kGoalSorn      ///< Wizardry V: item 131, the Sorn slain
+};
+
 /**
  * Where the program of one release works differently from the others,
  * worked out once from its profile. The game and the views read these
@@ -45,6 +54,9 @@ struct Rules {
 
 	bool isWerdna() const { return program == kProgramWerdna; }
 	bool isBlockMaze() const { return program == kProgramBlock; }
+
+	/** What wins the game; none in Wizardry IV, which ends in the maze */
+	Goal goal = kGoalNone;
 
 	/** The castle can be entered: Wizardry I to III and V */
 	bool town = true;

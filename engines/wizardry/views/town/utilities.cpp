@@ -23,6 +23,7 @@
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/training.h"
 #include "wizardry/ui/town_screens.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/views/views.h"
@@ -52,13 +53,6 @@ enum {
 // Results of "C)HANGE NAME/M)OVE CHARACTERS/R)ESTART AN "OUT" PARTY/l)EAVE UTILITIES"
 enum {
 	kChangeName, kMoveCharacters, kRestartParty, kLeaveUtilities
-};
-
-class EngineDice : public Dice {
-public:
-	uint roll(uint count) override {
-		return count ? g_engine->getRandomNumber(count - 1) : 0;
-	}
 };
 
 /** Wizardry V's texts for moving characters */

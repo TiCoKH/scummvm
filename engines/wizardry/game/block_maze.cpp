@@ -159,11 +159,11 @@ void BlockMaze::setNoMalor(uint block, bool on) {
 }
 
 const char *BlockMaze::typeName(uint type) {
-	static const char *const NAMES[] = {
+	static const char *const kNames[] = {
 		"UNUSED", "PASSAGE", "CONVEYOR", "FEE", "FIGHT", "NOTHING", "NEEDS ITEM", "EXITS",
 		"MESSAGE", "PIT", "SET WALLS", "SET FLAG", "CHOICE", "RIDDLE", "POOL", "OTHER"
 	};
-	return type < ARRAYSIZE(NAMES) ? NAMES[type] : "?";
+	return type < ARRAYSIZE(kNames) ? kNames[type] : "?";
 }
 
 void BlockMaze::decodePlace(int16 place, int &level, uint &block, int &x, int &y) {

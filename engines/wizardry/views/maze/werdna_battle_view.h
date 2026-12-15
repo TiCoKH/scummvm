@@ -25,6 +25,7 @@
 
 #include "common/ptr.h"
 #include "wizardry/game/werdna_battle.h"
+#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -52,11 +53,6 @@ private:
 		kSacrifice,       ///< Kadorto's verdict on Hawkwind's offering, for a moment
 		kHerald,          ///< the herald's trumpet, for a moment, then another fight
 		kOver             ///< how it ended, until RETURN
-	};
-
-	class EngineDice : public Dice {
-	public:
-		uint roll(uint count) override;
 	};
 
 	EngineDice _dice;

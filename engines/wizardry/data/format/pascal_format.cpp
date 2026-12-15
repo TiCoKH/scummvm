@@ -38,7 +38,7 @@ enum {
 	kOfsEncounters = 864      // three tables of five words
 };
 
-static const uint16 WALL_OFFSETS[4] = { kOfsWallsNorth, kOfsWallsEast, kOfsWallsSouth, kOfsWallsWest };
+static const uint16 kWallOffsets[4] = { kOfsWallsNorth, kOfsWallsEast, kOfsWallsSouth, kOfsWallsWest };
 
 /** A field of @p bits bits of an array of them, @p perWord to a word */
 static uint getField(const byte *src, uint offset, uint index, uint perWord, uint bits) {
@@ -70,7 +70,7 @@ void PascalFormat::readLevel(const byte *src, MazeLevel &level) {
 	for (int x = 0; x < kSize; ++x) {
 		for (int y = 0; y < kSize; ++y) {
 			for (int side = 0; side < 4; ++side)
-				level.setWall(x, y, side, getField(src, WALL_OFFSETS[side] + x * 6, y, 8, 2));
+				level.setWall(x, y, side, getField(src, kWallOffsets[side] + x * 6, y, 8, 2));
 			level.setFightSquare(x, y, getField(src, kOfsFightSquares + x * 4, y, 16, 1) != 0);
 			level.setSquareIndex(x, y, getField(src, kOfsSquareIndex + x * 10, y, 4, 4));
 		}
@@ -96,7 +96,7 @@ void PascalFormat::writeLevel(const MazeLevel &level, byte *dst) {
 	for (int x = 0; x < kSize; ++x) {
 		for (int y = 0; y < kSize; ++y) {
 			for (int side = 0; side < 4; ++side)
-				orField(dst, WALL_OFFSETS[side] + x * 6, y, 8, 2, level.wall(x, y, side));
+				orField(dst, kWallOffsets[side] + x * 6, y, 8, 2, level.wall(x, y, side));
 			orField(dst, kOfsFightSquares + x * 4, y, 16, 1, level.isFightSquare(x, y) ? 1 : 0);
 			orField(dst, kOfsSquareIndex + x * 10, y, 4, 4, level.squareIndex(x, y));
 		}

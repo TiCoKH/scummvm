@@ -52,10 +52,6 @@ enum {
 	kMsgSacrifice = 25150      // four lines
 };
 
-uint WerdnaBattleView::EngineDice::roll(uint count) {
-	return g_engine->getRandomNumber(count - 1);
-}
-
 bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 	WerdnaBattleView *view = &views()._werdnaBattle;
 	// CINIT 36

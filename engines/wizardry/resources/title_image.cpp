@@ -25,20 +25,20 @@
 namespace Wizardry {
 
 bool loadTitleImage(const GfxSet &gfx, const TitleFormat &format, TileImage &image) {
-	const uint STRIDE = 80;
+	const uint kStride = 80;
 	Common::Array<byte> data;
 
 	if (!gfx.title || !readFile(gfx.title, data))
 		return false;
 
 	const uint start = format.start;
-	const uint rowBytes = MIN<uint>(format.rowBytes, STRIDE);
+	const uint rowBytes = MIN<uint>(format.rowBytes, kStride);
 	const uint bitsPerPixel = (gfx.layout == kPixelsCGA2bpp) ? 2 : 1;
 	const byte ink = format.ink;
 
 	// The 640x400 title of the PC-98 has 112 rows; all others have 56
 	uint height = (data.size() > 5120) ? 112 : 56;
-	height = MIN<uint>(height, data.size() / STRIDE);
+	height = MIN<uint>(height, data.size() / kStride);
 
 	const uint width = rowBytes * 8 / bitsPerPixel;
 	image.create(width / gfx.tileW, (height + gfx.tileH - 1) / gfx.tileH, gfx.tileW, gfx.tileH);
@@ -47,7 +47,7 @@ bool loadTitleImage(const GfxSet &gfx, const TitleFormat &format, TileImage &ima
 		byte *dst = image.getBasePtr(0, y);
 
 		for (uint i = 0; i < rowBytes; ++i) {
-			const uint offset = start + y * STRIDE + i;
+			const uint offset = start + y * kStride + i;
 			const byte b = (offset < data.size()) ? data[offset] : 0;
 
 			if (bitsPerPixel == 2) {

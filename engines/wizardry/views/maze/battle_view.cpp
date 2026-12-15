@@ -60,10 +60,6 @@ enum {
 	kMsgTakeBackKey = 1037
 };
 
-uint BattleView::EngineDice::roll(uint count) {
-	return g_engine->getRandomNumber(count - 1);
-}
-
 void BattleView::start(int monsterId, bool canRun, int kind) {
 	BattleView *view = &views()._battle;
 	view->_monsterId = monsterId;
