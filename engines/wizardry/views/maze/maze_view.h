@@ -106,6 +106,8 @@ protected:
 	Specials::Fee _fee;
 	MazeState _arrowFrom;       ///< where the party was, shown under the arrow
 	uint16 _arrow = 0;          ///< glyph of the arrow
+	bool _poisonDue = false;    ///< poison works as soon as the party waits for a command
+	Common::Array<uint> _died;  ///< who died of it, still to be told
 	bool _arrowStep = false;    ///< a step, whose square acts once the arrow is gone
 
 	void startEvent(uint index);
@@ -138,6 +140,8 @@ protected:
 	void showArrow(const MazeState &from, uint16 glyph, bool step);
 	void arrowDone();
 	void afterStep();
+	/** Poison and healing items, if due, and who died of it */
+	void poisonStep();
 
 	/**
 	 * A command other than a move is done: what may come of it, else the

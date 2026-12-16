@@ -99,7 +99,7 @@ void MazeScreens::drawMaze(const MazeLevel &level, const MazeState &state, bool 
 	}
 
 	if (party)
-		drawParty();
+		drawParty(true);
 }
 
 void MazeScreens::drawWerdnaSpells(const MazeState &state) {
@@ -155,7 +155,7 @@ void MazeScreens::drawBlockMaze(const BlockMaze &level, const BlockAreas &areas,
 	}
 
 	if (party)
-		drawParty();
+		drawParty(true);
 }
 
 void MazeScreens::drawBlockPassage(const Common::String &first, const Common::String &second) {
@@ -214,7 +214,7 @@ void MazeScreens::drawBlockText(int rows, const Common::Array<BlockText::Line> &
 void MazeScreens::drawBlockPicture(const TileImage &picture, bool party) {
 	_screen.addImage(picture, 2 + 15, 2 + 9);
 	if (party)
-		drawParty();
+		drawParty(true);
 }
 
 void MazeScreens::drawMeetingApproach() {

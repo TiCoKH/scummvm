@@ -33,6 +33,9 @@ struct ScenarioData;
 /** Wizardry V: the file of the characters, beside the scenario */
 const char *const kPlayerFileWizardry5 = "PLAYER.DATA";
 
+/** In a fight, over the status of those who have no order yet */
+const char *const kNoOrderYet = "??????";
+
 /**
  * Wizardry IV: a group of monsters Werdna summoned
  */

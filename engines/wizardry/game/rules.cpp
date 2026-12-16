@@ -64,6 +64,7 @@ Rules makeRules(const Profile &profile) {
 	rules.trapDice = (japanese || game == kWizardry2) ? 7 : 0;
 	rules.spellByFirstFit = japanese;
 	rules.anyItemWithSpellInFight = japanese;
+	rules.poisonEveryStep = japanese;
 	rules.restAges = !japanese;
 	rules.tavernIdentifies = !japanese;
 	rules.sellEquippedAsks = !japanese;

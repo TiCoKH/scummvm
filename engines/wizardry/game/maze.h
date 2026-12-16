@@ -271,10 +271,14 @@ public:
 	static void turn(MazeState &state, int by);
 
 	/**
-	 * What comes after every step: for each member, one time in eight,
-	 * poison hurts and items that heal do so
+	 * RUNNER 51, after every step and on coming back to the maze: for
+	 * each member, one time in eight, poison hurts and items that heal
+	 * do so
+	 * @param everyStep  Always, not one time in eight
+	 * @param died       Receives the places of those who died of it
 	 */
-	static void poisonAndRegen(Party &party, Dice &dice);
+	static void poisonAndRegen(Party &party, bool everyStep, Dice &dice,
+		Common::Array<uint> *died = nullptr);
 
 	/**
 	 * A pit or another square that hurts. Each member not dead is hit

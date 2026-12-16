@@ -26,6 +26,12 @@
 namespace Wizardry {
 
 enum {
+	kMsgOrderDispel = 1029,
+	kMsgOrderFight = 1031,
+	kMsgOrderParry = 1032,
+	kMsgOrderHide = 1039,
+	kMsgOrderAmbush = 1041,
+	kMsgHidden = 1043,       // while no order is given
 	kMsgMisses = 1107,       // "^ ? % AND MISSES"
 	kMsgHitsOnce = 1108,
 	kMsgHitsTimes = 1109,
@@ -331,6 +337,9 @@ Common::String BlockBattle::alliesLine() const {
 }
 
 void BlockBattle::prepareRound() {
+	for (uint i = 0; i < Party::kMaxMembers; ++i)
+		_orderText[i].clear();
+
 	// CUTIL 37: the dead dropped, the living regain hit points
 	for (uint g = 1; g < kAllGroups; ++g) {
 		Group &group = _groups[g];
@@ -442,7 +451,17 @@ void BlockBattle::advanceGroups(Common::Array<Common::String> &lines) {
 	}
 }
 
+void BlockBattle::clearOrderTexts() {
+	for (uint i = 0; i < _party.size(); ++i) {
+		if (_party.member(i).status != kStatusOk)
+			_orderText[i].clear();
+		else
+			_orderText[i] = isHidden(i) ? _messages.get(kMsgHidden) : kNoOrderYet;
+	}
+}
+
 void BlockBattle::startOrders() {
+	clearOrderTexts();
 	for (uint i = 0; i < _party.size(); ++i) {
 		const Character &c = _party.member(i);
 		Fighter &f = _groups[kParty].members[i];
@@ -526,26 +545,31 @@ void BlockBattle::orderFight(uint member, int g) {
 	Fighter &f = _groups[kParty].members[member];
 	f.action = kFight;
 	f.target = g;
+	_orderText[member] = _messages.get(isHidden(member) ? kMsgOrderAmbush : kMsgOrderFight);
 }
 
 void BlockBattle::orderParry(uint member) {
 	_groups[kParty].members[member].action = kParry;
+	_orderText[member] = _messages.get(kMsgOrderParry);
 }
 
 void BlockBattle::orderHide(uint member) {
 	_groups[kParty].members[member].action = kHide;
+	_orderText[member] = _messages.get(kMsgOrderHide);
 }
 
 void BlockBattle::orderSpell(uint member, int spell, int target) {
 	Fighter &f = _groups[kParty].members[member];
 	f.action = spell;
 	f.target = target;
+	_orderText[member] = BlockSpells::name(_messages, spell);
 }
 
 void BlockBattle::orderDispel(uint member, int g) {
 	Fighter &f = _groups[kParty].members[member];
 	f.action = kDispel;
 	f.target = g;
+	_orderText[member] = _messages.get(kMsgOrderDispel);
 }
 
 void BlockBattle::orderItem(uint member, uint slot, const Item &item, int target) {
@@ -596,6 +620,8 @@ void BlockBattle::endOrders() {
 }
 
 bool BlockBattle::tryRun() {
+	clearOrderTexts();
+
 	int chance = 80;
 	const int size = _party.size();
 	if (size < 4)

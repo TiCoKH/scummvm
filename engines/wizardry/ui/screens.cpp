@@ -67,13 +67,13 @@ void Screens::drawBackground(bool withParty) {
 		drawParty();
 }
 
-void Screens::drawParty() {
+TextWindow Screens::drawParty(bool sign) {
 	// RUNNER 1
 	TextWindow window = openWindow(0, row24(16), 40, 9);
 	window.PRINTSTR(0, 0, _messages.get(kMsgPartyHeader));
 
 	for (uint i = 0; i < _party.size(); ++i)
-		printPartyLine(window, i);
+		printPartyLine(window, i, sign);
 
 	// Wizardry IV: Werdna's monsters under him (RUNNER 55)
 	const Common::Array<SummonedGroup> &groups = _party.summoned();
@@ -90,9 +90,11 @@ void Screens::drawParty() {
 		window.printInt(groups[i].count, 1);
 		window.PRINTCHR(')');
 	}
+
+	return window;
 }
 
-void Screens::printPartyLine(TextWindow &window, uint index) {
+void Screens::printPartyLine(TextWindow &window, uint index, bool sign) {
 	const Character &c = _party.member(index);
 
 	window.MVCURSOR(0, index + 1);
@@ -113,7 +115,8 @@ void Screens::printPartyLine(TextWindow &window, uint index) {
 		window.printInt(c.armorClass, 2);
 
 	window.printInt(c.hp, 5);
-	window.PRINTCHR(' ');
+	const int change = sign ? c.healPoints - c.poison : 0;
+	window.PRINTCHR(change < 0 ? '-' : (change > 0 ? '+' : ' '));
 
 	if (c.status != kStatusOk)
 		window.PRINTSTR(_messages.get(kMsgStatusNames + c.status).substr(0, 6));

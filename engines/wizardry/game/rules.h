@@ -104,6 +104,12 @@ struct Rules {
 	/** Japanese Wizardry I: any item with a spell is used in a fight, equipped or not */
 	bool anyItemWithSpellInFight = false;
 
+	/**
+	 * Japanese Wizardry I: poison and healing items work on everyone
+	 * after every step, elsewhere on each one time in eight
+	 */
+	bool poisonEveryStep = false;
+
 	/** A week at the inn makes a character older; not in Japanese Wizardry I */
 	bool restAges = true;
 

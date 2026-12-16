@@ -78,7 +78,8 @@ enum {
 	kMsgPit = 723,
 	kMsgQuit = 724,
 	kMsgQuitYes = 725,
-	kMsgQuitNo = 726
+	kMsgQuitNo = 726,
+	kMsgHasDied = 727       // not in Japanese Wizardry I
 };
 
 // Places in the string of command keys: four keys for each way to move
@@ -186,6 +187,11 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 			enterSquare();
 	}
 
+	// RUNNER starts with the step flag set: coming back from a fight or
+	// the camp counts as a step for poison. The camp on the way in is first.
+	_poisonDue = !_campFirst && !_G(rules).isWerdna();
+	_died.clear();
+
 	// The original went in by way of the camp menu; it opens once the
 	// view has its focus
 	if (_campFirst) {
@@ -225,6 +231,9 @@ bool MazeView::tick() {
 	} else {
 		restartPress();
 	}
+
+	// Once an event, the stairs or a message is done with
+	poisonStep();
 	return TownView::tick();
 }
 
@@ -443,8 +452,18 @@ void MazeView::afterStep() {
 	if (squareWaits())
 		return;
 
+	if (!_G(rules).isWerdna()) {
+		// RUNNER 53: a fight comes first; poison then works after it
+		_poisonDue = true;
+		if (_state == kWalking && stepEncounter())
+			return;
+		redraw();
+		poisonStep();
+		return;
+	}
+
 	EngineDice dice;
-	Maze::poisonAndRegen(party, dice);
+	Maze::poisonAndRegen(party, false, dice);
 
 	// The step may have been the party's last
 	if (!Maze::anyoneAlive(party, _G(mazeState)) && _state != kSaid) {
@@ -456,6 +475,32 @@ void MazeView::afterStep() {
 		return;
 
 	redraw();
+}
+
+void MazeView::poisonStep() {
+	if (_state != kWalking || _encounter >= 0 || g_events->focusedView() != this)
+		return;
+
+	Party &party = _G(party);
+	if (_poisonDue) {
+		EngineDice dice;
+		_poisonDue = false;
+		Maze::poisonAndRegen(party, _G(rules).poisonEveryStep, dice, &_died);
+		if (!Maze::anyoneAlive(party, _G(mazeState))) {
+			_died.clear();
+			partyWipedOut();
+			return;
+		}
+		redraw();
+	}
+
+	// One after the other
+	if (!_died.empty()) {
+		const uint member = _died.remove_at(0);
+		const Common::String &text = _G(messages).get(kMsgHasDied);
+		if (!text.empty())
+			say(substCaret(text, party.member(member).name));
+	}
 }
 
 bool MazeView::stepEncounter() {
@@ -504,9 +549,12 @@ void MazeView::timeout() {
 			delayFrames(kSearchDotFrames);
 		} else if (_found.empty()) {
 			_state = kNoOne;
+			// SPECIALS does the search, and RUNNER starts again after it
+			_poisonDue = !_G(rules).isWerdna();
 			delayFrames(kPauseFrames);
 		} else {
 			_state = kInspect;
+			_poisonDue = !_G(rules).isWerdna();
 		}
 		redraw();
 		return;

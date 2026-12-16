@@ -32,6 +32,13 @@ namespace Wizardry {
  * Fights and the chests after them
  */
 class BattleScreens : public Screens {
+private:
+	/**
+	 * CUTIL 4 and 5: what a member is to do, over the status column of
+	 * the party's window; nothing if empty
+	 */
+	void drawOrder(TextWindow &window, uint index, const Common::String &order);
+
 public:
 	using Screens::Screens;
 	explicit BattleScreens(const Screens &screens) : Screens(screens) {}
@@ -94,7 +101,7 @@ public:
 	void drawBoons(const Common::Array<int> &boons);
 
 	/**
-	 * A member's choices
+	 * A member's choices, in the message window
 	 * @param options  The '/'-separated list built for this member
 	 */
 	void drawBattleOptions(const Character &c, const Common::String &options, Menu &menu);

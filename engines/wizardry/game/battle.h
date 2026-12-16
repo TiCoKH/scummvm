@@ -131,6 +131,7 @@ private:
 	int16 _breakTo[kMaxInGroup];    ///< what that item turns into, or -1 if it holds
 	bool _friendly = false;
 	bool _drained[Party::kMaxMembers];
+	Common::String _orderText[Party::kMaxMembers];
 	int _partyStrength = 0, _enemyStrength = 0;
 	Common::Array<Common::String> *_lines = nullptr;
 	Common::Array<ShownGroup> _shown;
@@ -139,6 +140,7 @@ private:
 	int _step = 11, _stepGroup = 0, _stepIndex = 0;
 	Common::Array<int> _boons;   ///< the three boons offered; empty if none is asked for
 
+	void clearOrderTexts();
 	void castWish(int spell, int member);
 	void continueRound();
 
@@ -251,6 +253,12 @@ public:
 
 	/** Clears all orders and rolls everyone's initiative */
 	void startOrders();
+
+	/**
+	 * What the party list shows over a member's status from the first
+	 * order to the end of the round (CUTIL 4 and 6); else empty
+	 */
+	const Common::String &orderText(uint member) const { return _orderText[member]; }
 	void orderFight(uint member, int group);
 	void orderDispel(uint member, int group);
 	void orderParry(uint member);

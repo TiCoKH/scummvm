@@ -38,6 +38,19 @@ TextWindow BattleScreens::battleWindow() {
 	return TextWindow(_screen, Common::Rect(0, 5, 40, 11), true);
 }
 
+void BattleScreens::drawOrder(TextWindow &window, uint index, const Common::String &order) {
+	enum {
+		kOrderColumn = 32
+	};
+
+	if (order.empty())
+		return;
+
+	window.PRINTSTR(kOrderColumn, index + 1, order);
+	while (window.cursorX() < window.width())
+		window.PRINTCHR(' ');
+}
+
 void BattleScreens::printWrapped(TextWindow &window, const Common::String &text) {
 	const uint limit = window.width();
 	Common::String rest = text;
@@ -168,13 +181,15 @@ void BattleScreens::drawBattle(const Battle &battle, const TileImage *picture) {
 	}
 
 	battleWindow().clear();
-	drawParty();
+	TextWindow party = drawParty(true);
+	for (uint i = 0; i < _party.size(); ++i)
+		drawOrder(party, i, battle.orderText(i));
 }
 
 void BattleScreens::drawBattleWindows() {
 	openWindow(2, 0, 36, 6);
 	battleWindow().clear();
-	drawParty();
+	drawParty(true);
 }
 
 void BattleScreens::drawBlockBattle(const BlockBattle &battle, const TileImage *picture) {
@@ -205,7 +220,9 @@ void BattleScreens::drawBlockBattle(const BlockBattle &battle, const TileImage *
 	}
 
 	battleWindow().clear();
-	drawParty();
+	TextWindow party = drawParty(true);
+	for (uint i = 0; i < _party.size(); ++i)
+		drawOrder(party, i, battle.orderText(i));
 }
 
 void BattleScreens::drawWerdnaBattle(const WerdnaBattle &battle, const Common::Array<TileImage> &pictures,
@@ -215,8 +232,7 @@ void BattleScreens::drawWerdnaBattle(const WerdnaBattle &battle, const Common::A
 		kMsgWerdnaName = 1041,
 		kMsgWerdnaArmorClassLow = 1006,
 		kMsgPoison = 1005,
-		kMsgHawkwindArmorClass = 25154,
-		kOrderColumn = 32
+		kMsgHawkwindArmorClass = 25154
 	};
 
 	_screen.clear();
@@ -314,30 +330,17 @@ void BattleScreens::drawWerdnaBattle(const WerdnaBattle &battle, const Common::A
 			window.printInt(c.hpMax, 4);
 
 		// CUTIL 4, 39: over the last column, for the round
-		Common::String order;
 		if (ordersChosen)
-			order = battle.orderText(i);
+			drawOrder(window, i, battle.orderText(i));
 		else if (f.status == kStatusOk)
-			order = "??????";
-		if (!order.empty()) {
-			while (order.size() < 6)
-				order += ' ';
-			window.PRINTSTR(kOrderColumn, i + 1, order.substr(0, window.width() - kOrderColumn));
-		}
+			drawOrder(window, i, kNoOrderYet);
 	}
 }
 
 void BattleScreens::drawBattleOptions(const Character &c, const Common::String &options, Menu &menu) {
-	int rows = 1;
-	for (uint i = 0; i < options.size(); ++i)
-		rows += options[i] == '/';
-
-	const Common::String title = c.name + _messages.get(kMsgOptionsOf);
-	const int width = MAX<int>(_screen.textWidth(title), Menu::textWidth(options));
-
-	TextWindow window(_screen, TextWindow::centeredBounds(width, 8, rows + 4), true);
-	window.clear();
-	window.printCenteredLine(title);
+	// CUTIL 2: in the message window, the options in columns below the title
+	TextWindow window = battleWindow();
+	window.printCenteredLine(c.name + _messages.get(kMsgOptionsOf));
 	window.newLine();
 	menu.print(window, options);
 }

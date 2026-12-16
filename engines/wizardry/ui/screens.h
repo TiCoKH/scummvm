@@ -76,7 +76,7 @@ protected:
 	void drawLettered(const Common::Array<uint> &rosterNumbers);
 	/** Two columns of ten, lettered from A; an empty name is skipped */
 	void drawLettered(const Common::Array<Common::String> &names);
-	void printPartyLine(TextWindow &window, uint index);
+	void printPartyLine(TextWindow &window, uint index, bool sign);
 	/** The name, with + after it for "level_ready" when the inn would give a level */
 	void printName(TextWindow &window, const Character &c);
 
@@ -108,7 +108,13 @@ public:
 
 	/** Wizardry IV: the camp's heading over the maze view, which stays */
 	void drawCampHeading();
-	void drawParty();
+	/**
+	 * The party's window
+	 * @param sign  In the maze and in fights: after the hit points a minus
+	 *              if poison outweighs healing items, a plus the other way
+	 *              (RUNNER 46, CUTIL 43)
+	 */
+	TextWindow drawParty(bool sign = false);
 
 	/**
 	 * A framed window with one line centred in it, as the original

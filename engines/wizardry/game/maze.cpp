@@ -322,10 +322,11 @@ void Maze::turn(MazeState &state, int by) {
 	state.facing = (state.facing + by) & 3;
 }
 
-void Maze::poisonAndRegen(Party &party, Dice &dice) {
+void Maze::poisonAndRegen(Party &party, bool everyStep, Dice &dice,
+		Common::Array<uint> *died) {
 	for (uint i = 0; i < party.size(); ++i) {
 		Character &c = party.member(i);
-		if (dice.roll(8) != 0)
+		if (!everyStep && dice.roll(8) != 0)
 			continue;
 
 		if (c.poison > 0)
@@ -337,6 +338,8 @@ void Maze::poisonAndRegen(Party &party, Dice &dice) {
 			if (c.status < kStatusDead) {
 				c.hp = 0;
 				c.status = kStatusDead;
+				if (died)
+					died->push_back(i);
 			}
 		} else {
 			c.hp = MIN(c.hp, c.hpMax);

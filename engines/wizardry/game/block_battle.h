@@ -178,6 +178,12 @@ public:
 	/** CUTIL 2: everyone's initiative, and the orders cleared */
 	void startOrders();
 
+	/**
+	 * CUTIL 16 and 18: what the party list shows over a member's status
+	 * from the first order to the end of the round; else empty
+	 */
+	const Common::String &orderText(uint member) const { return _orderText[member]; }
+
 	bool canOrder(uint member) const;
 	bool mayFight(uint member) const;
 	bool mayDispel(uint member) const;
@@ -281,6 +287,7 @@ private:
 
 	Group _groups[kAllGroups];
 	int8 _hidden[Party::kMaxMembers];   ///< global 957: 1 hidden, -1 seen
+	Common::String _orderText[Party::kMaxMembers];
 	Surprise _surprise = kNoSurprise;
 	Outcome _outcome = kUndecided;
 	bool _friendly = false;
@@ -304,6 +311,7 @@ private:
 	uint _teleportBlock = 0;
 	int _teleportX = 0, _teleportY = 0;
 
+	void clearOrderTexts();
 	int rnd(int count);
 	int rollDice(const Dice3 &dice);
 	const Monster &monster(uint g) const;

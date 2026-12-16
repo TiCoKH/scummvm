@@ -36,7 +36,6 @@ enum {
 	kMsgOptFight = 1022,       // "f)IGHT/"
 	kMsgOptSpell = 1024,       // "S)PELL/"
 	kMsgOptRest = 1025,        // "U)SE ITEM/p)ARRY/R)UN"
-	kMsgOptionsOf = 1027,      // "'S OPTIONS"
 	kMsgUseWhich = 1013,
 	kMsgUseLeave = 1014,
 	kMsgFightWhich = 1030,
@@ -194,10 +193,7 @@ void WerdnaBattleView::drawTown(Screens &screens) {
 		break;
 
 	case kOptions:
-		// CUTIL 2: in the message window, the options in columns below
-		window.printCenteredLine(_G(party).member(0).name + messages.get(kMsgOptionsOf));
-		window.newLine();
-		_menu.print(window, _options);
+		battleScreens.drawBattleOptions(_G(party).member(0), _options, _menu);
 		break;
 
 	case kWhichEnemy:

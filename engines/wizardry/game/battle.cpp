@@ -26,6 +26,9 @@
 namespace Wizardry {
 
 enum {
+	kMsgOrderDispel = 1029,
+	kMsgOrderFight = 1031,
+	kMsgOrderParry = 1032,
 	kMsgDrainedOne = 1100,
 	kMsgDrainedMany = 1101,
 	kMsgIs = 1102,
@@ -472,6 +475,9 @@ void Battle::sortParty() {
 }
 
 void Battle::prepareRound() {
+	for (uint i = 0; i < Party::kMaxMembers; ++i)
+		_orderText[i].clear();
+
 	updateEnemies();
 	updateParty();
 	sortParty();
@@ -520,7 +526,13 @@ bool Battle::mayDispel(uint member) const {
 		(c.classType == kClassLord && c.level >= 9);
 }
 
+void Battle::clearOrderTexts() {
+	for (uint i = 0; i < _party.size(); ++i)
+		_orderText[i] = (_party.member(i).status == kStatusOk) ? kNoOrderYet : "";
+}
+
 void Battle::startOrders() {
+	clearOrderTexts();
 	for (uint i = 0; i < _party.size(); ++i) {
 		Fighter &f = _groups[0].members[i];
 		f.action = kNotChosen;
@@ -566,20 +578,24 @@ void Battle::startOrders() {
 }
 
 void Battle::orderFight(uint member, int group) {
+	_orderText[member] = _messages.get(kMsgOrderFight);
 	_groups[0].members[member].action = kFight;
 	_groups[0].members[member].target = group;
 }
 
 void Battle::orderDispel(uint member, int group) {
+	_orderText[member] = _messages.get(kMsgOrderDispel);
 	_groups[0].members[member].action = kDispel;
 	_groups[0].members[member].target = group;
 }
 
 void Battle::orderParry(uint member) {
+	_orderText[member] = _messages.get(kMsgOrderParry);
 	_groups[0].members[member].action = kParry;
 }
 
 void Battle::orderCast(uint member, int spell, int target) {
+	_orderText[member] = Spells::name(_messages, spell);
 	_groups[0].members[member].action = spell;
 	_groups[0].members[member].target = target;
 	_itemSlot[member] = _breakTo[member] = -1;
@@ -593,6 +609,8 @@ void Battle::orderUseItem(uint member, uint slot, const Item &item, int target) 
 }
 
 bool Battle::tryRun() {
+	clearOrderTexts();
+
 	// Wizardry III: from the last monster the party always gets away, to
 	// a level of its outlook; a neutral one to the castle
 	if (isLastMonster(1)) {
@@ -816,7 +834,8 @@ bool Battle::inflict(int gi, int victim, int kind, int save, int resistBit) {
 	Character &c = _party.member(victim);
 	Fighter &f = _groups[0].members[victim];
 
-	if ((int)_dice.roll(20) <= c.savingThrows[save])
+	// SWINGASW 14: the lower the number, the better
+	if ((int)_dice.roll(20) > c.savingThrows[save])
 		return false;
 	if (kind == kAfflictDeath && (int)_dice.roll(100) > MIN(_groups[gi].enemy.hitDice.count * 2, 50))
 		return false;

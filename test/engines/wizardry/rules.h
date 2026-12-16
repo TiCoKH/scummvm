@@ -1,5 +1,6 @@
 #include <cxxtest/TestSuite.h>
 #include "wizardry/data/scenario_data.h"
+#include "wizardry/game/battle.h"
 #include "wizardry/game/block_spells.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/game/maze.h"
@@ -127,17 +128,36 @@ public:
 
 		const uint rolls[] = { 1, 0 };
 		FixedDice dice(rolls);
-		Wizardry::Maze::poisonAndRegen(party, dice);
+		Wizardry::Maze::poisonAndRegen(party, false, dice);
 		TS_ASSERT_EQUALS(party.member(0).hp, 10);
-		Wizardry::Maze::poisonAndRegen(party, dice);
+		Wizardry::Maze::poisonAndRegen(party, false, dice);
 		TS_ASSERT_EQUALS(party.member(0).hp, 8);
 
 		party.member(0).hp = 2;
 		const uint last[] = { 0 };
 		FixedDice lastDice(last);
-		Wizardry::Maze::poisonAndRegen(party, lastDice);
+		Common::Array<uint> died;
+		Wizardry::Maze::poisonAndRegen(party, false, lastDice, &died);
+		TS_ASSERT_EQUALS(died.size(), 1u);
 		TS_ASSERT_EQUALS(party.member(0).status, (int16)Wizardry::kStatusDead);
 		TS_ASSERT_EQUALS(party.member(0).poison, 0);
+	}
+
+	void test_poison_every_step() {
+		Wizardry::Party party;
+		Wizardry::Character c = healthy(60);
+		c.poison = 1;
+		makeParty(party, c);
+
+		// No roll at all; a tenth above 50 points
+		const uint rolls[] = { 0 };
+		FixedDice dice(rolls);
+		Wizardry::Maze::poisonAndRegen(party, true, dice);
+		TS_ASSERT_EQUALS(party.member(0).hp, 54);
+		party.member(0).hp = 50;
+		Wizardry::Maze::poisonAndRegen(party, true, dice);
+		TS_ASSERT_EQUALS(party.member(0).hp, 49);
+		TS_ASSERT(!dice.allUsed());
 	}
 
 	void test_pit_leaves_a_member_alive_at_zero() {
@@ -205,6 +225,38 @@ public:
 		TS_ASSERT_EQUALS(Wizardry::BlockSpells::hash("KATINO"), 3983u);
 	}
 
+	void test_order_texts() {
+		using namespace Wizardry;
+		Party party;
+		makeParty(party, healthy(8));
+		MonsterList monsters;
+		MessageData messages;
+		messages.add(1031, "FIGHT ");
+		messages.add(1032, "PARRY ");
+		messages.add(5001, "*HALITO");
+		messages.sort();
+		MazeState maze;
+		const uint rolls[] = { 4, 4, 99 };
+		FixedDice dice(rolls);
+		Battle battle(party, monsters, messages, maze, dice);
+
+		TS_ASSERT(battle.orderText(0).empty());
+		battle.startOrders();
+		TS_ASSERT_EQUALS(battle.orderText(0), kNoOrderYet);
+		battle.orderFight(0, 1);
+		TS_ASSERT_EQUALS(battle.orderText(0), "FIGHT ");
+		battle.orderCast(0, 1, 1);
+		TS_ASSERT_EQUALS(battle.orderText(0), "HALITO");
+
+		// Orders taken back, and an escape that fails
+		battle.startOrders();
+		TS_ASSERT_EQUALS(battle.orderText(0), kNoOrderYet);
+		battle.orderParry(0);
+		TS_ASSERT_EQUALS(battle.orderText(0), "PARRY ");
+		TS_ASSERT(!battle.tryRun());
+		TS_ASSERT_EQUALS(battle.orderText(0), kNoOrderYet);
+	}
+
 	void test_rules_of_releases() {
 		using namespace Wizardry;
 		const Rules dos1 = makeRules(*findProfile(kWizardry1, Common::kPlatformDOS));
@@ -214,6 +266,7 @@ public:
 		const Rules japanese1 = makeRules(*findProfile(kWizardry1, Common::kPlatformPC98));
 		TS_ASSERT_EQUALS(japanese1.goal, kGoalAmulet);
 		TS_ASSERT(japanese1.japaneseScreens && !japanese1.restAges);
+		TS_ASSERT(japanese1.poisonEveryStep && !dos1.poisonEveryStep);
 
 		const Rules dos2 = makeRules(*findProfile(kWizardry2, Common::kPlatformDOS));
 		TS_ASSERT_EQUALS(dos2.goal, kGoalStaff);

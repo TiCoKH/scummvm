@@ -120,7 +120,7 @@ struct Character {
 
 	// Battle figures. They follow from level, class, race and what is
 	// equipped, and are worked out again by Equip::recalc().
-	int16 savingThrows[5] = {};   ///< a roll of 1 to 20 must not be above them
+	int16 savingThrows[5] = {};   ///< lower is better: a roll of 0 to 19 above it saves
 	int16 hitBonus = 0;
 	int16 healPoints = 0;         ///< hit points regained every round
 	bool criticalHits = false;
