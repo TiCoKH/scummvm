@@ -232,6 +232,9 @@ protected:
 	void levelEntered() override;
 	bool squareNumbers(uint index) override;
 	bool squareWaits() override;
+	void squareDone() override;
+	/** Nothing: squareDone() does it with the step itself */
+	void poisonStep() override {}
 	void squareHarm(uint index, uint type) override;
 	void squareSpecial(uint index) override;
 	void squareEncounter(uint index) override;
@@ -242,6 +245,7 @@ protected:
 	void otherKey() override;
 	void bumpedWall() override;
 	void windowsToggled() override;
+	void delaySet(int delay) override;
 	void campOpening() override;
 	void drawState(Screens &screens) override;
 	void extraMark(int &x, int &y) const override;

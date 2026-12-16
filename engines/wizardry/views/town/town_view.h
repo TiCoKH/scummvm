@@ -37,8 +37,6 @@ class TownView : public TileView {
 private:
 	Common::String _notice;
 
-	/** The engine's random numbers, for what the drawing leaves to chance */
-
 protected:
 	Menu _menu;
 

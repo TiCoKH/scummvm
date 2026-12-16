@@ -62,7 +62,6 @@ public:
 private:
 	struct Image {
 		TileImage image;
-		int16 col, row;
 		bool used;
 	};
 
@@ -119,14 +118,8 @@ public:
 	 * @param skipBlank  Leave the tiles below the image's empty ones as they
 	 *                   are: an image in a bit plane of its own, as the
 	 *                   PC-98 title, lets them show through
-	 * @returns the slot, for removeImage()
 	 */
-	int addImage(const TileImage &image, int col, int row, bool skipBlank = false);
-
-	/**
-	 * Takes an image off the screen. Its tiles that still show it turn blank.
-	 */
-	void removeImage(int slot);
+	void addImage(const TileImage &image, int col, int row, bool skipBlank = false);
 
 	const TileImage &image(uint slot) const { return _images[slot].image; }
 

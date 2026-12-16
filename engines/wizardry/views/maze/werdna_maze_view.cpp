@@ -1864,6 +1864,22 @@ bool WerdnaMazeView::squareWaits() {
 	return true;
 }
 
+void WerdnaMazeView::squareDone() {
+	Party &party = _G(party);
+	Maze::poisonAndRegen(party, false);
+
+	// The step may have been Werdna's last
+	if (!Maze::anyoneAlive(party, _G(mazeState)) && _state != kSaid) {
+		partyWipedOut();
+		return;
+	}
+
+	if (_state == kWalking && stepEncounter())
+		return;
+
+	redraw();
+}
+
 void WerdnaMazeView::squareHarm(uint index, uint type) {
 	werdnaHarm(index, type);
 }
@@ -1948,6 +1964,11 @@ void WerdnaMazeView::bumpedWall() {
 void WerdnaMazeView::windowsToggled() {
 	// RUNNER 60: the party comes and goes with them
 	_partyShown = _windows;
+}
+
+void WerdnaMazeView::delaySet(int delay) {
+	// The save record keeps it, global 30
+	_G(werdnaGame).setGlobal(30, delay);
 }
 
 void WerdnaMazeView::campOpening() {

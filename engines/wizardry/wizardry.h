@@ -77,8 +77,6 @@ public:
 	WizardryEngine(OSystem *syst, const WizardryGameDescription *gameDesc);
 	~WizardryEngine() override;
 
-	uint32 getFeatures() const;
-
 	enum SpeakerCue {
 		kCueBeep = 0,     ///< a key that is not taken
 		kCueStep = 1,     ///< a step forward in the maze

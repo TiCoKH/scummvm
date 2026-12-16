@@ -102,7 +102,6 @@ public:
 	 * sometimes none on the upper levels
 	 */
 	void pickTrap(const Reward &reward, int mazeLevel);
-	void setTrap(int trap, int variant) { _trap = trap; _variant = variant; }
 
 	int trap() const { return _trap; }
 

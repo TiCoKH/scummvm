@@ -94,10 +94,6 @@ void WizardryEngine::speakerCue(int cue) {
 	}
 }
 
-uint32 WizardryEngine::getFeatures() const {
-	return _gameDescription->desc.flags;
-}
-
 GameType WizardryEngine::getGameType() const {
 	return (GameType)_gameDescription->game;
 }

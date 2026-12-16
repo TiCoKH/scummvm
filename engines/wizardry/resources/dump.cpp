@@ -19,8 +19,9 @@
  *
  */
 
-#include "wizardry/resources/charset.h"
 #include "wizardry/resources/dump.h"
+#include "common/file.h"
+#include "wizardry/resources/charset.h"
 #include "wizardry/data/format/message_format.h"
 #include "wizardry/resources/picture_file.h"
 #include "wizardry/resources/scenario_file.h"
@@ -28,7 +29,15 @@
 
 namespace Wizardry {
 
-static void dumpGfxSet(const Profile &profile, const GfxSet &gfx, DumpTarget &target,
+/** A new file in the folder "dumps". The caller deletes it. */
+static Common::WriteStream *createDump(const Common::String &name) {
+	Common::DumpFile *file = new Common::DumpFile();
+	if (!file->open(Common::Path("dumps").appendComponent(name), true))
+		error("Could not create dumps/%s", name.c_str());
+	return file;
+}
+
+static void dumpGfxSet(const Profile &profile, const GfxSet &gfx,
 		Common::WriteStream &summary) {
 	if (!gfx.isPresent())
 		return;
@@ -40,7 +49,7 @@ static void dumpGfxSet(const Profile &profile, const GfxSet &gfx, DumpTarget &ta
 
 	CharSet charset;
 	if (g_engine->getReader()->openCharSet(gfx, charset)) {
-		Common::WriteStream *out = target.create(("charset_" + set + ".bin").c_str());
+		Common::WriteStream *out = createDump("charset_" + set + ".bin");
 		for (uint i = 0; i < charset.size(); ++i)
 			out->write(charset.glyph(i), gfx.tileW * gfx.tileH);
 		delete out;
@@ -53,7 +62,7 @@ static void dumpGfxSet(const Profile &profile, const GfxSet &gfx, DumpTarget &ta
 	if (!gfx.pictures) {
 		summary.writeString("  no picture file\n");
 	} else if (pictures.open(profile, gfx)) {
-		Common::WriteStream *out = target.create(("pictures_" + set + ".bin").c_str());
+		Common::WriteStream *out = createDump("pictures_" + set + ".bin");
 		TileImage image;
 		for (uint id = 1; id <= pictures.size(); ++id) {
 			pictures.load(id, image);
@@ -70,7 +79,7 @@ static void dumpGfxSet(const Profile &profile, const GfxSet &gfx, DumpTarget &ta
 	if (!gfx.title) {
 		summary.writeString("  no title file\n");
 	} else if (g_engine->getReader()->openTitle(gfx, title)) {
-		Common::WriteStream *out = target.create(("title_" + set + ".bin").c_str());
+		Common::WriteStream *out = createDump("title_" + set + ".bin");
 		out->write(&title.pixels[0], title.pixels.size());
 		delete out;
 		summary.writeString(Common::String::format("  %s: %ux%u tiles, %ux%u pixels\n",
@@ -81,7 +90,7 @@ static void dumpGfxSet(const Profile &profile, const GfxSet &gfx, DumpTarget &ta
 }
 
 static void dumpMessages(const char *label, const char *name, const char *huffman,
-		DumpTarget &target, Common::WriteStream &summary) {
+		Common::WriteStream &summary) {
 	if (!name)
 		return;
 
@@ -91,7 +100,7 @@ static void dumpMessages(const char *label, const char *name, const char *huffma
 		return;
 	}
 
-	Common::WriteStream *out = target.create(Common::String::format("messages_%s.txt", label).c_str());
+	Common::WriteStream *out = createDump(Common::String::format("messages_%s.txt", label));
 	for (uint i = 0; i < messages.size(); ++i) {
 		const MessageData::Entry &e = messages.entry(i);
 		Common::String line = Common::String::format("%u\t", e.id);
@@ -105,7 +114,7 @@ static void dumpMessages(const char *label, const char *name, const char *huffma
 	summary.writeString(Common::String::format("%s: %u messages\n", name, messages.size()));
 }
 
-static void dumpScenario(const char *name, const char *huffman, bool wizardry5, DumpTarget &target,
+static void dumpScenario(const char *name, const char *huffman, bool wizardry5,
 		Common::WriteStream &summary) {
 	ScenarioFile scenario;
 	if (!scenario.open(name, huffman, wizardry5)) {
@@ -113,8 +122,8 @@ static void dumpScenario(const char *name, const char *huffman, bool wizardry5, 
 		return;
 	}
 
-	Common::WriteStream *text = target.create("scenario.txt");
-	Common::WriteStream *records = target.create("scenario.bin");
+	Common::WriteStream *text = createDump("scenario.txt");
+	Common::WriteStream *records = createDump("scenario.bin");
 
 	for (uint j = 0; j < scenario.title().size(); ++j)
 		text->writeString(Common::String::format("%02x", (byte)scenario.title()[j]));
@@ -145,17 +154,17 @@ static void dumpScenario(const char *name, const char *huffman, bool wizardry5, 
 	summary.writeString(Common::String::format("%s: %u records\n", name, total));
 }
 
-void dumpResources(const Profile &profile, DumpTarget &target) {
-	Common::WriteStream *summary = target.create("summary.txt");
+void dumpResources(const Profile &profile) {
+	Common::WriteStream *summary = createDump("summary.txt");
 
-	dumpGfxSet(profile, profile.low, target, *summary);
-	dumpGfxSet(profile, profile.high, target, *summary);
-	dumpMessages("ascii", profile.asciiText, profile.huffman, target, *summary);
-	dumpMessages("kana", profile.kanaText, profile.huffman, target, *summary);
-	dumpMessages("kanji", profile.kanjiText, profile.huffman, target, *summary);
+	dumpGfxSet(profile, profile.low, *summary);
+	dumpGfxSet(profile, profile.high, *summary);
+	dumpMessages("ascii", profile.asciiText, profile.huffman, *summary);
+	dumpMessages("kana", profile.kanaText, profile.huffman, *summary);
+	dumpMessages("kanji", profile.kanjiText, profile.huffman, *summary);
 	const bool packed = g_engine->getGameType() == kWizardry4 || g_engine->getGameType() == kWizardry5;
 	dumpScenario(profile.scenario, packed ? profile.huffman : nullptr, g_engine->getGameType() == kWizardry5,
-		target, *summary);
+		*summary);
 
 	delete summary;
 }

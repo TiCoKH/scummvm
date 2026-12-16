@@ -189,7 +189,7 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 
 	// RUNNER starts with the step flag set: coming back from a fight or
 	// the camp counts as a step for poison. The camp on the way in is first.
-	_poisonDue = !_campFirst && !_G(rules).isWerdna();
+	_poisonDue = !_campFirst;
 	_died.clear();
 
 	// The original went in by way of the camp menu; it opens once the
@@ -441,37 +441,22 @@ void MazeView::arrowDone() {
 }
 
 void MazeView::afterStep() {
-	Party &party = _G(party);
-
-	// A step taken: the square acts, poison and healing items work
 	enterSquare();
 	if (g_events->focusedView() != this)
 		return;
 	if (squareWaits())
 		return;
 
-	if (!_G(rules).isWerdna()) {
-		// RUNNER 53: a fight comes first; poison then works after it
-		_poisonDue = true;
-		if (_state == kWalking && stepEncounter())
-			return;
-		redraw();
-		poisonStep();
-		return;
-	}
+	squareDone();
+}
 
-	Maze::poisonAndRegen(party, false);
-
-	// The step may have been the party's last
-	if (!Maze::anyoneAlive(party, _G(mazeState)) && _state != kSaid) {
-		partyWipedOut();
-		return;
-	}
-
+void MazeView::squareDone() {
+	// RUNNER 53: a fight comes first; poison then works after it
+	_poisonDue = true;
 	if (_state == kWalking && stepEncounter())
 		return;
-
 	redraw();
+	poisonStep();
 }
 
 void MazeView::poisonStep() {
@@ -545,11 +530,11 @@ void MazeView::timeout() {
 		} else if (_found.empty()) {
 			_state = kNoOne;
 			// SPECIALS does the search, and RUNNER starts again after it
-			_poisonDue = !_G(rules).isWerdna();
+			_poisonDue = true;
 			delayFrames(kPauseFrames);
 		} else {
 			_state = kInspect;
-			_poisonDue = !_G(rules).isWerdna();
+			_poisonDue = true;
 		}
 		redraw();
 		return;
@@ -1372,9 +1357,7 @@ void MazeView::chooseDelay(uint16 ascii) {
 		}
 		if (delay > 0 && delay < 100) {
 			_G(messageDelay) = delay;
-			// Wizardry IV keeps it in the save record, global 30
-			if (_G(rules).isWerdna())
-				_G(werdnaGame).setGlobal(30, delay);
+			delaySet(delay);
 		}
 		commandDone();
 		return;

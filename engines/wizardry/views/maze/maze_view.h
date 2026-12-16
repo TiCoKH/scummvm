@@ -139,8 +139,10 @@ protected:
 	void showArrow(const MazeState &from, uint16 glyph, bool step);
 	void arrowDone();
 	void afterStep();
+	/** The square stepped on has acted: an encounter, then poison */
+	virtual void squareDone();
 	/** Poison and healing items, if due, and who died of it */
-	void poisonStep();
+	virtual void poisonStep();
 
 	/**
 	 * A command other than a move is done: what may come of it, else the
@@ -172,6 +174,8 @@ protected:
 	virtual void otherKey() {}
 	virtual void bumpedWall() {}
 	virtual void windowsToggled() {}
+	/** The delay of the lines of a fight was typed */
+	virtual void delaySet(int delay) {}
 	virtual void campOpening() {}
 	virtual void drawState(Screens &screens);
 	/** Another square drawn with a special's mark: x and y, or left at -1 */

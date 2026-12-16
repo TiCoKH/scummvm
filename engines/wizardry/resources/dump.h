@@ -22,27 +22,14 @@
 #ifndef WIZARDRY_RESOURCES_DUMP_H
 #define WIZARDRY_RESOURCES_DUMP_H
 
-#include "common/stream.h"
 #include "wizardry/profile.h"
 
 namespace Wizardry {
 
 /**
- * Where dumpResources() puts its files
- */
-class DumpTarget {
-public:
-	virtual ~DumpTarget() {}
-
-	/**
-	 * Creates an output file. The caller deletes the stream.
-	 */
-	virtual Common::WriteStream *create(const char *name) = 0;
-};
-
-/**
  * Loads every resource of a release through the resource classes and
- * writes what they return, for comparing with pcode_tools/wiz_extract.py:
+ * writes what they return to the folder "dumps", for comparing with
+ * pcode_tools/wiz_extract.py:
  *
  *   charset_NNN.bin    all glyphs, one after another, a byte per pixel
  *   pictures_NNN.bin   all pictures, one after another, a byte per pixel
@@ -54,7 +41,7 @@ public:
  *
  * NNN is "200" or "400". Both sets are written if the release has them.
  */
-extern void dumpResources(const Profile &profile, DumpTarget &target);
+extern void dumpResources(const Profile &profile);
 
 } // End of namespace Wizardry
 

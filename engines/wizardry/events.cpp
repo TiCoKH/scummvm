@@ -160,13 +160,6 @@ void Events::popView() {
 	}
 }
 
-void Events::redrawViews() {
-	for (uint i = 0; i < _views.size(); ++i) {
-		_views[i]->redraw();
-		_views[i]->draw();
-	}
-}
-
 bool Events::isPresent(const Common::String &name) const {
 	for (uint i = 0; i < _views.size(); ++i) {
 		if (_views[i]->_name == name)
@@ -192,15 +185,6 @@ void Events::clearViews() {
 	_views.clear();
 }
 
-void Events::addKeypress(const Common::KeyCode kc) {
-	Common::KeyState ks;
-	ks.keycode = kc;
-	if (kc >= Common::KEYCODE_SPACE && kc <= Common::KEYCODE_TILDE)
-		ks.ascii = kc;
-
-	focusedView()->msgKeypress(KeypressMessage(ks));
-}
-
 /*------------------------------------------------------------------------*/
 
 Bounds::Bounds(Common::Rect &innerBounds) :
@@ -213,14 +197,7 @@ Bounds::Bounds(Common::Rect &innerBounds) :
 Bounds &Bounds::operator=(const Common::Rect &r) {
 	_bounds = r;
 	_innerBounds = r;
-	_innerBounds.grow(-_borderSize);
 	return *this;
-}
-
-void Bounds::setBorderSize(size_t borderSize) {
-	_borderSize = borderSize;
-	_innerBounds = *this;
-	_innerBounds.grow(-_borderSize);
 }
 
 /*------------------------------------------------------------------------*/
@@ -258,10 +235,6 @@ UIElement *UIElement::findViewGlobally(const Common::String &name) {
 	return g_events->findView(name);
 }
 
-void UIElement::focus() {
-	g_events->replaceView(this);
-}
-
 void UIElement::close() {
 	assert(g_events->focusedView() == this);
 	g_events->popView();
@@ -269,11 +242,6 @@ void UIElement::close() {
 
 bool UIElement::isFocused() const {
 	return g_events->focusedView() == this;
-}
-
-void UIElement::clearSurface() {
-	Graphics::ManagedSurface s = getSurface();
-	s.fillRect(Common::Rect(s.w, s.h), 0);
 }
 
 void UIElement::draw() {
@@ -326,10 +294,6 @@ void UIElement::addView(const Common::String &name) {
 
 void UIElement::addView() {
 	g_events->addView(this);
-}
-
-Graphics::ManagedSurface UIElement::getSurface() const {
-	return Graphics::ManagedSurface(*g_events->getScreen(), _bounds);
 }
 
 int UIElement::getRandomNumber(int minNumber, int maxNumber) {

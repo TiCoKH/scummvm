@@ -93,7 +93,7 @@ uint16 TileScreen::twoByteGlyph(byte lead, byte trail) {
 	return 0;
 }
 
-int TileScreen::addImage(const TileImage &image, int col, int row, bool skipBlank) {
+void TileScreen::addImage(const TileImage &image, int col, int row, bool skipBlank) {
 	uint slot = 0;
 	while (slot < _images.size() && _images[slot].used)
 		++slot;
@@ -108,8 +108,6 @@ int TileScreen::addImage(const TileImage &image, int col, int row, bool skipBlan
 		entry.image.pixels == image.pixels;
 	if (!same)
 		entry.image = image;
-	entry.col = col;
-	entry.row = row;
 	entry.used = true;
 
 	for (int y = 0; y < image.rows; ++y) {
@@ -124,24 +122,6 @@ int TileScreen::addImage(const TileImage &image, int col, int row, bool skipBlan
 			}
 		}
 	}
-
-	return slot;
-}
-
-void TileScreen::removeImage(int slot) {
-	if (slot < 0 || slot >= (int)_images.size() || !_images[slot].used)
-		return;
-
-	const Image &entry = _images[slot];
-	for (int y = 0; y < entry.image.rows; ++y) {
-		for (int x = 0; x < entry.image.cols; ++x) {
-			const int col = entry.col + x, row = entry.row + y;
-			if (contains(col, row) && _tiles[row][col].type == kImage && _tiles[row][col].slot == slot)
-				setTile(col, row, kBlank);
-		}
-	}
-
-	_images[slot].used = false;
 }
 
 void TileScreen::clearDirty() {

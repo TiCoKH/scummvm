@@ -46,7 +46,6 @@ struct Bounds {
 private:
 	Common::Rect _bounds;
 	Common::Rect &_innerBounds;
-	int _borderSize = 0;
 public:
 	const int16 &left;
 	const int16 &top;
@@ -56,8 +55,6 @@ public:
 	Bounds(Common::Rect &innerBounds);
 	operator const Common::Rect &() const { return _bounds; }
 	Bounds &operator=(const Common::Rect &r);
-	void setBorderSize(size_t borderSize);
-	size_t borderSize() const { return _borderSize; }
 	int16 width() const { return _bounds.width(); }
 	int16 height() const { return _bounds.height(); }
 };
@@ -88,13 +85,6 @@ protected:
 	void delayFrames(uint frames);
 
 	/**
-	 * Returns true if a delay is active
-	 */
-	bool isDelayActive() const {
-		return _timeoutCtr != 0;
-	}
-
-	/**
 	 * Cancels any active delay
 	 */
 	void cancelDelay() {
@@ -123,19 +113,9 @@ public:
 	virtual ~UIElement() {}
 
 	/**
-	 * Returns true if the elements needs to be redrawn
-	 */
-	bool needsRedraw() const { return _needsRedraw; }
-
-	/**
 	 * Sets that the element needs to be redrawn
 	 */
 	void redraw();
-
-	/**
-	 * Focuses the element as the current view
-	 */
-	void focus();
 
 	/**
 	 * Closes the current view. The view must have been added
@@ -181,16 +161,6 @@ public:
 	Common::Rect getBounds() const {
 		return _bounds;
 	}
-
-	/**
-	 * Returns a surface for drawing the element
-	 */
-	Graphics::ManagedSurface getSurface() const;
-
-	/**
-	 * Clear the surface
-	 */
-	virtual void clearSurface();
 
 	/**
 	 * Draws the element
@@ -243,8 +213,6 @@ public:
 	MESSAGE(MouseDown);
 	MESSAGE(MouseUp);
 	MESSAGE(Action);
-	MESSAGE(Game);
-	MESSAGE(Value);
 	#undef MESSAGE
 };
 
@@ -320,13 +288,6 @@ public:
 	void popView();
 
 	/**
-	 * Redraws the views in order. This is used in rare cases
-	 * where a view draws outside it's defined area, and needs
-	 * to restore whether the background was before
-	 */
-	void redrawViews();
-
-	/**
 	 * Returns the currently focused view, if any
 	 */
 	UIElement *focusedView() const {
@@ -367,11 +328,6 @@ public:
 		if (!_views.empty())
 			focusedView()->drawElements();
 	}
-
-	/**
-	 * Add a keypress to the event queue
-	 */
-	void addKeypress(const Common::KeyCode kc);
 
 	/**
 	 * Events manager doesn't have any intrinsic drawing

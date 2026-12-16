@@ -46,9 +46,7 @@ void Pc98Reader::openText(MessageData &messages, TextSetup &setup) {
 
 	// Kanji needs a font of them; without one the kana text is shown
 	if (kanji && !_kanjiFont) {
-#ifdef USE_SJIS
-		_kanjiFont = createPC98WideFont();
-#endif
+		_kanjiFont = WideFont::create();
 		if (!_kanjiFont) {
 			warning("No kanji font (FONT.ROM, FONT.BMP or SJIS.FNT): showing the kana text");
 			kanji = false;

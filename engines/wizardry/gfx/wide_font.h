@@ -24,6 +24,10 @@
 
 #include "common/scummsys.h"
 
+namespace Graphics {
+class FontSJIS;
+}
+
 namespace Wizardry {
 
 /**
@@ -32,8 +36,20 @@ namespace Wizardry {
  * symbols. Each takes one tile.
  */
 class WideFont {
+private:
+	Graphics::FontSJIS *_font;
+
+	explicit WideFont(Graphics::FontSJIS *font) : _font(font) {}
+
 public:
-	virtual ~WideFont() {}
+	~WideFont();
+
+	/**
+	 * Opens the font ScummVM can find for the PC-98: FONT.BMP, FONT.ROM
+	 * or its own SJIS.FNT
+	 * @returns nullptr if there is none. The caller deletes it.
+	 */
+	static WideFont *create();
 
 	/**
 	 * Draws a character into a tile, one byte a pixel: 1 for the ink,
@@ -41,17 +57,8 @@ public:
 	 * @param code  Shift-JIS, lead byte above
 	 * @returns false if the font has no such character
 	 */
-	virtual bool drawChar(uint16 code, byte *dst, uint pitch, uint width, uint height) const = 0;
+	bool drawChar(uint16 code, byte *dst, uint pitch, uint width, uint height) const;
 };
-
-#ifdef USE_SJIS
-/**
- * Creates the font from what ScummVM can find for the PC-98: FONT.BMP,
- * FONT.ROM or its own SJIS.FNT
- * @returns nullptr if there is none
- */
-WideFont *createPC98WideFont();
-#endif
 
 } // End of namespace Wizardry
 
