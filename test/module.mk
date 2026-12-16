@@ -57,6 +57,12 @@ ifeq ($(ENABLE_TWINE), STATIC_PLUGIN)
 	TEST_LIBS += engines/twine/libtwine.a
 endif
 
+# Before the common libraries, which it needs more of than the other tests
+ifeq ($(ENABLE_WIZARDRY), STATIC_PLUGIN)
+	TESTS += $(srcdir)/test/engines/wizardry/*.h
+	TEST_LIBS := engines/wizardry/libwizardry.a $(TEST_LIBS)
+endif
+
 #
 TEST_FLAGS   := --runner=StdioPrinter --no-std --no-eh
 TEST_CFLAGS  := $(CFLAGS) -I$(srcdir)/test/cxxtest
