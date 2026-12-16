@@ -325,7 +325,7 @@ Common::String BlockBattle::groupLine(uint g, int &able) const {
 		able += group.members[i].status < kStatusAsleep;
 
 	const Common::String name = monsterName(g, group.alive);
-	return fillIn(withArticle(kMsgCountName, name), '#', Common::String::format("%d", group.alive));
+	return fillIn(_messages.withArticle(kMsgCountName, name), '#', Common::String::format("%d", group.alive));
 }
 
 Common::String BlockBattle::alliesLine() const {
@@ -420,7 +420,7 @@ void BlockBattle::prepareRound() {
 	showGroups();
 }
 
-void BlockBattle::advanceGroups(Common::Array<Common::String> &lines) {
+void BlockBattle::advanceGroups(MessageLines &lines) {
 	// The groups' strength: hit points of those fit to fight, less for
 	// the spells left to them
 	int strength[kGroups] = {};
@@ -446,7 +446,7 @@ void BlockBattle::advanceGroups(Common::Array<Common::String> &lines) {
 		Common::String name = monsterName(g, group.alive);
 		if (!(monster(g).personFlags & kProperName))
 			name = fillIn(_messages.get(kMsgThe), '^', name);
-		lines.push_back(fillIn(_messages.get(group.alive > 1 ? kMsgAdvance : kMsgAdvance + 1), '^', name));
+		lines.addLine(fillIn(_messages.get(group.alive > 1 ? kMsgAdvance : kMsgAdvance + 1), '^', name));
 		SWAP(_groups[g], _groups[g - 1]);
 		SWAP(strength[g], strength[g - 1]);
 	}
@@ -644,7 +644,7 @@ bool BlockBattle::tryRun() {
 	return true;
 }
 
-bool BlockBattle::runRound(Common::Array<Common::String> &lines) {
+bool BlockBattle::runRound(MessageLines &lines) {
 	monsterChoices();
 	allyChoices();
 	_roundStep = 1;
@@ -653,7 +653,7 @@ bool BlockBattle::runRound(Common::Array<Common::String> &lines) {
 	return continueRound(lines);
 }
 
-bool BlockBattle::continueRound(Common::Array<Common::String> &lines) {
+bool BlockBattle::continueRound(MessageLines &lines) {
 	// COMBAT 6: by initiative, the party first
 	for (; _roundStep <= kMaxInitiative; ++_roundStep, _roundGroup = 0) {
 		for (; _roundGroup < kAllGroups; ++_roundGroup, _roundMember = 0) {
@@ -1340,7 +1340,7 @@ void BlockBattle::compactGroups() {
 	}
 }
 
-void BlockBattle::partySwing(uint member, Common::Array<Common::String> &lines) {
+void BlockBattle::partySwing(uint member, MessageLines &lines) {
 	// SWINGASW 20
 	Character &c = _party.member(member);
 	const Fighter &f = _groups[kParty].members[member];
@@ -1390,15 +1390,16 @@ void BlockBattle::partySwing(uint member, Common::Array<Common::String> &lines) 
 
 	const bool proper = (m.personFlags & kProperName) != 0;
 	const Common::String name = monsterName(f.target, 1);
-	lines.push_back(attackLine(fillIn(_messages.get(kMsgActorName), '^', c.name), verb,
-		withArticle(proper ? kMsgName : kMsgArticle, name), hits, damage));
+	lines.addLine(attackLine(fillIn(_messages.get(kMsgActorName), '^', c.name), verb,
+		_messages.withArticle(proper ? kMsgName : kMsgArticle, name), hits, damage));
 
 	victim.hp -= damage;
-	const Common::String fallen = withArticle(proper ? kMsgVictimName : kMsgThe, name);
+	const Common::String fallen = _messages.withArticle(proper ? kMsgVictimName : kMsgThe, name);
+	uint killed = kMsgKilled;
 	if (c.criticalHits && damage > 0) {
 		const int chance = MIN(2 * c.level, 50);
 		if (rnd(100) < chance && rnd(35) > m.hitDice.count + 10) {
-			lines.push_back(fillIn(_messages.get(kMsgBeheaded), '^', fallen));
+			killed = kMsgBeheaded;
 			victim.hp = 0;
 		}
 	}
@@ -1406,11 +1407,11 @@ void BlockBattle::partySwing(uint member, Common::Array<Common::String> &lines) 
 		// SWINGASW 2
 		victim.hp = 0;
 		victim.status = kStatusDead;
-		lines.push_back(fillIn(_messages.get(kMsgKilled), '^', fallen));
+		lines.addNext(fillIn(_messages.get(killed), '^', fallen));
 	}
 }
 
-void BlockBattle::monsterSwing(uint g, uint m, Common::Array<Common::String> &lines) {
+void BlockBattle::monsterSwing(uint g, uint m, MessageLines &lines) {
 	// SWINGASW 11: now and then at the summoned
 	if (_groups[kAllies].alive > 0 && rnd(7) == 2) {
 		swingAtGroup(g, m, kAllies, lines);
@@ -1445,12 +1446,12 @@ void BlockBattle::monsterSwing(uint g, uint m, Common::Array<Common::String> &li
 		damage += rnd(damage + 1);
 
 	const bool proper = (mon.personFlags & kProperName) != 0;
-	const Common::String actor = withArticle(proper ? kMsgName : kMsgArticle, monsterName(g, 1));
+	const Common::String actor = _messages.withArticle(proper ? kMsgName : kMsgArticle, monsterName(g, 1));
 	if (f.action == kSteal) {
 		steal(g, m, hits, actor, lines);
 		return;
 	}
-	lines.push_back(attackLine(actor, monsterVerb(mon.monsterClass),
+	lines.addLine(attackLine(actor, monsterVerb(mon.monsterClass),
 		fillIn(_messages.get(kMsgName), '^', c.name), hits, damage));
 	if (damage != 0 && blowEffects(g, m, f.target, lines))
 		return;
@@ -1458,12 +1459,12 @@ void BlockBattle::monsterSwing(uint g, uint m, Common::Array<Common::String> &li
 	c.hp -= damage;
 	if (c.hp <= 0) {
 		slay(kParty, f.target);
-		lines.push_back(fillIn(_messages.get(kMsgKilled), '^',
+		lines.addNext(fillIn(_messages.get(kMsgKilled), '^',
 			fillIn(_messages.get(kMsgVictimName), '^', c.name)));
 	}
 }
 
-void BlockBattle::swingAtGroup(uint g, uint m, uint target, Common::Array<Common::String> &lines) {
+void BlockBattle::swingAtGroup(uint g, uint m, uint target, MessageLines &lines) {
 	if (target < 1 || target >= kAllGroups || _groups[target].alive <= 0)
 		return;
 	const uint i = m % _groups[target].alive;
@@ -1490,17 +1491,17 @@ void BlockBattle::swingAtGroup(uint g, uint m, uint target, Common::Array<Common
 		damage += rnd(damage + 1);
 
 	const bool proper = (mon.personFlags & kProperName) != 0;
-	const Common::String actor = withArticle(proper ? kMsgName : kMsgArticle, monsterName(g, 1));
+	const Common::String actor = _messages.withArticle(proper ? kMsgName : kMsgArticle, monsterName(g, 1));
 	const bool victimProper = (monster(target).personFlags & kProperName) != 0;
 	const Common::String name = monsterName(target, 1);
-	lines.push_back(attackLine(actor, monsterVerb(mon.monsterClass),
-		withArticle(victimProper ? kMsgName : kMsgArticle, name), hits, damage));
+	lines.addLine(attackLine(actor, monsterVerb(mon.monsterClass),
+		_messages.withArticle(victimProper ? kMsgName : kMsgArticle, name), hits, damage));
 
 	defender.hp -= damage;
 	if (defender.hp <= 0) {
 		slay(target, i);
-		lines.push_back(fillIn(_messages.get(kMsgKilled), '^', withArticle(victimProper ? kMsgVictimName : kMsgThe,
-			name)));
+		lines.addNext(fillIn(_messages.get(kMsgKilled), '^',
+			_messages.withArticle(victimProper ? kMsgVictimName : kMsgThe, name)));
 	}
 }
 
@@ -1545,7 +1546,7 @@ void BlockBattle::slay(uint g, uint i) {
 	}
 }
 
-bool BlockBattle::blowEffects(uint g, uint m, uint target, Common::Array<Common::String> &lines) {
+bool BlockBattle::blowEffects(uint g, uint m, uint target, MessageLines &lines) {
 	// SWINGASW 13: what a monster's hit may do besides
 	const Monster &mon = monster(g);
 	if (mon.flags & kBlowSleep)
@@ -1568,7 +1569,7 @@ bool BlockBattle::blowEffects(uint g, uint m, uint target, Common::Array<Common:
 }
 
 bool BlockBattle::blowStatus(uint g, uint m, uint target, int kind, uint save, uint element, uint message,
-		Common::Array<Common::String> &lines) {
+		MessageLines &lines) {
 	// SWINGASW 17
 	Character &c = _party.member(target);
 	if (rnd(24) > c.savingThrows[save] || (element > 0 && ((c.elementResistWizardry5() >> element) & 1)) ||
@@ -1577,7 +1578,7 @@ bool BlockBattle::blowStatus(uint g, uint m, uint target, int kind, uint save, u
 	if (kind == kBlowKindBehead && rnd(100) > MIN(2 * monster(g).hitDice.count, 50))
 		return false;
 
-	lines.push_back(fillIn(fillIn(_messages.get(kMsgBlowIs), '^', c.name), '&', _messages.get(message)));
+	lines.addNext(fillIn(fillIn(_messages.get(kMsgBlowIs), '^', c.name), '&', _messages.get(message)));
 	switch (kind) {
 	case kBlowKindSleep:
 		if (c.status < kStatusAsleep)
@@ -1603,7 +1604,7 @@ bool BlockBattle::blowStatus(uint g, uint m, uint target, int kind, uint save, u
 	return false;
 }
 
-void BlockBattle::destroyArmor(uint target, Common::Array<Common::String> &lines) {
+void BlockBattle::destroyArmor(uint target, MessageLines &lines) {
 	// SWINGASW 16: the body armour worn is gone, and what it gave
 	Character &c = _party.member(target);
 	if (((c.elementResistWizardry5() >> 5) & 1) || rnd(32) > c.savingThrows[4])
@@ -1615,11 +1616,11 @@ void BlockBattle::destroyArmor(uint target, Common::Array<Common::String> &lines
 		s.id = 0;
 		s.equipped = s.cursed = s.armor = false;
 		c.armorClass += c.bodyArmor;
-		lines.push_back(fillIn(_messages.get(kMsgArmorDestroyed), '^', c.name));
+		lines.addNext(fillIn(_messages.get(kMsgArmorDestroyed), '^', c.name));
 	}
 }
 
-void BlockBattle::drainAttribute(uint g, uint target, Common::Array<Common::String> &lines) {
+void BlockBattle::drainAttribute(uint g, uint target, MessageLines &lines) {
 	// SWINGASW 15: not below 3
 	Character &c = _party.member(target);
 	if (((c.elementResistWizardry5() >> 4) & 1) || rnd(32) > c.savingThrows[4] || c.status >= kStatusDead)
@@ -1630,11 +1631,11 @@ void BlockBattle::drainAttribute(uint g, uint target, Common::Array<Common::Stri
 	if (c.attributes[attribute] < 4)
 		return;
 	--c.attributes[attribute];
-	lines.push_back(fillIn(fillIn(_messages.get(kMsgDrained), '^', c.name), '$',
+	lines.addNext(fillIn(fillIn(_messages.get(kMsgDrained), '^', c.name), '$',
 		_messages.get(kMsgAttributes + attribute)));
 }
 
-void BlockBattle::drainLevel(uint g, uint target, Common::Array<Common::String> &lines) {
+void BlockBattle::drainLevel(uint g, uint target, MessageLines &lines) {
 	// SWINGASW 14: once a fight; the hit points shrink with the level
 	Character &c = _party.member(target);
 	if (_drained[target] || ((c.elementResistWizardry5() >> 4) & 1) || rnd(32) > c.savingThrows[3] ||
@@ -1647,7 +1648,7 @@ void BlockBattle::drainLevel(uint g, uint target, Common::Array<Common::String> 
 	_groups[kParty].members[target].level = c.level;
 	Common::String line = _messages.get(drain == 1 ? kMsgDrainedOne : kMsgDrainedLevels);
 	line = fillIn(line, '#', Common::String::format("%d", drain));
-	lines.push_back(fillIn(line, '^', c.name));
+	lines.addNext(fillIn(line, '^', c.name));
 
 	if (c.level < 1) {
 		c.level = 0;
@@ -1663,7 +1664,7 @@ void BlockBattle::drainLevel(uint g, uint target, Common::Array<Common::String> 
 }
 
 void BlockBattle::steal(uint g, uint m, int hits, const Common::String &actor,
-		Common::Array<Common::String> &lines) {
+		MessageLines &lines) {
 	// SWINGASW 19: an item not worn, else gold; the thief is gone with it
 	Character &c = _party.member(_groups[g].members[m].target);
 	if ((c.protectVs2Wizardry5() >> 3) & 1)
@@ -1691,15 +1692,15 @@ void BlockBattle::steal(uint g, uint m, int hits, const Common::String &actor,
 		_groups[g].members[m].hp = 0;
 		_groups[g].members[m].status = kStatusDead;
 	}
-	lines.push_back(fillIn(fillIn(_messages.get(message), '$', c.name), '^', actor));
+	lines.addLine(fillIn(fillIn(_messages.get(message), '$', c.name), '^', actor));
 }
 
-void BlockBattle::runAway(uint g, uint m, Common::Array<Common::String> &lines) {
+void BlockBattle::runAway(uint g, uint m, MessageLines &lines) {
 	// SWINGASW 23: gone, and worth nothing
 	const bool proper = (monster(g).personFlags & kProperName) != 0;
 	const Common::String name = monsterName(g, 1);
-	lines.push_back(fillIn(_messages.get(kMsgRunsAway), '^',
-		proper ? fillIn(_messages.get(kMsgActorName), '^', name) : withArticle(kMsgRunnerArticle, name)));
+	lines.addLine(fillIn(_messages.get(kMsgRunsAway), '^',
+		proper ? fillIn(_messages.get(kMsgActorName), '^', name) : _messages.withArticle(kMsgRunnerArticle, name)));
 
 	Group &group = _groups[g];
 	--group.start;
@@ -1707,17 +1708,17 @@ void BlockBattle::runAway(uint g, uint m, Common::Array<Common::String> &lines) 
 	group.members[m].status = kStatusDead;
 }
 
-void BlockBattle::callHelp(uint g, Common::Array<Common::String> &lines) {
+void BlockBattle::callHelp(uint g, MessageLines &lines) {
 	// SWINGASW 21: one more of them, if any hear
 	Group &group = _groups[g];
 	const Monster &mon = monster(g);
 	const bool proper = (mon.personFlags & kProperName) != 0;
 	const Common::String name = monsterName(g, 1);
 	const Common::String caller = proper ? fillIn(_messages.get(kMsgActorName), '^', name) :
-		withArticle(kMsgHelperArticle, name);
+		_messages.withArticle(kMsgHelperArticle, name);
 
 	if (group.alive >= kMaxMembers || rnd(18) > mon.hitDice.count) {
-		lines.push_back(fillIn(_messages.get(kMsgNoHelp), '^', caller));
+		lines.addLine(fillIn(_messages.get(kMsgNoHelp), '^', caller));
 		return;
 	}
 
@@ -1734,10 +1735,10 @@ void BlockBattle::callHelp(uint g, Common::Array<Common::String> &lines) {
 	f.hp = rollDice(mon.hitDice);
 	++group.alive;
 	++group.start;
-	lines.push_back(fillIn(_messages.get(kMsgHelpArrives), '^', caller));
+	lines.addLine(fillIn(_messages.get(kMsgHelpArrives), '^', caller));
 }
 
-void BlockBattle::dispel(uint member, Common::Array<Common::String> &lines) {
+void BlockBattle::dispel(uint member, MessageLines &lines) {
 	// SWINGASW 24: only the undead go, and those awake
 	const Character &c = _party.member(member);
 	const int g = _groups[kParty].members[member].target;
@@ -1766,7 +1767,7 @@ void BlockBattle::dispel(uint member, Common::Array<Common::String> &lines) {
 
 	const uint message = count == 0 ? kMsgDispelFails : (count == 1 ? kMsgDispelsOne : kMsgDispelsMany);
 	Common::String line = fillIn(_messages.get(message), '^', c.name);
-	lines.push_back(fillIn(line, '#', Common::String::format("%d", count)));
+	lines.addLine(fillIn(line, '#', Common::String::format("%d", count)));
 }
 
 bool BlockBattle::saves(uint member, uint which, uint sides) {
@@ -1774,7 +1775,7 @@ bool BlockBattle::saves(uint member, uint which, uint sides) {
 	return rnd(sides) > _party.member(member).savingThrows[which];
 }
 
-void BlockBattle::breathe(uint g, uint m, Common::Array<Common::String> &lines) {
+void BlockBattle::breathe(uint g, uint m, MessageLines &lines) {
 	// CASTASPE 24: half the breather's hit points on everyone
 	const Fighter &f = _groups[g].members[m];
 	const int breathType = monster(g).breathType;
@@ -1785,7 +1786,7 @@ void BlockBattle::breathe(uint g, uint m, Common::Array<Common::String> &lines) 
 	_cast.victim = 0;
 	_cast.spell = BlockSpells::kNone;
 
-	lines.push_back(fillIn(_messages.get(kMsgBreathes), '^', victimName(g, m, kMsgCasterName,
+	lines.addLine(fillIn(_messages.get(kMsgBreathes), '^', victimName(g, m, kMsgCasterName,
 		kMsgBreatherArticle)));
 	_groups[kParty].resistBonus /= 2;
 
@@ -1841,7 +1842,7 @@ void BlockBattle::breathe(uint g, uint m, Common::Array<Common::String> &lines) 
 			break;
 		}
 		if (is)
-			lines.push_back(fillIn(fillIn(_messages.get(is), '^', c.name), '&', _messages.get(what)));
+			lines.addNext(fillIn(fillIn(_messages.get(is), '^', c.name), '&', _messages.get(what)));
 	}
 }
 
@@ -1921,10 +1922,10 @@ Common::String BlockBattle::victimName(uint g, uint i, uint properBase, uint pla
 	const Common::String name = monsterName(g, 1);
 	if (monster(g).personFlags & kProperName)
 		return fillIn(_messages.get(properBase), '^', name);
-	return withArticle(plainBase, name);
+	return _messages.withArticle(plainBase, name);
 }
 
-void BlockBattle::castSpell(uint g, uint m, Common::Array<Common::String> &lines) {
+void BlockBattle::castSpell(uint g, uint m, MessageLines &lines) {
 	// CASTASPE 1
 	const Fighter &f = _groups[g].members[m];
 	_cast.group = g;
@@ -1954,7 +1955,7 @@ void BlockBattle::castSpell(uint g, uint m, Common::Array<Common::String> &lines
 	else if (_maze->timers[0] > 0 || (_maze->timers[1] > 0 && rnd(100) < 50) ||
 			rnd(own.antiMagic + _cast.level + 1) < own.antiMagic)
 		message = kMsgFizzles;
-	lines.push_back(fillIn(fillIn(_messages.get(message), '^', caster), '?', spellName));
+	lines.addLine(fillIn(fillIn(_messages.get(message), '^', caster), '?', spellName));
 	if (message != kMsgCasts)
 		return;
 
@@ -1982,7 +1983,7 @@ void BlockBattle::castSpell(uint g, uint m, Common::Array<Common::String> &lines
 	case BlockSpells::kDi:
 	case BlockSpells::kKadorto:
 	case BlockSpells::kIhalon:
-		lines.push_back(_messages.get(kMsgSpellFails));
+		lines.addNext(_messages.get(kMsgSpellFails));
 		break;
 	default:
 		break;
@@ -1994,7 +1995,7 @@ void BlockBattle::castSpell(uint g, uint m, Common::Array<Common::String> &lines
 		priestEffect(lines);
 }
 
-void BlockBattle::mageEffect(Common::Array<Common::String> &lines) {
+void BlockBattle::mageEffect(MessageLines &lines) {
 	// CASTASPE 19
 	const bool byParty = _cast.group == kParty;
 	const bool partySide = byParty || _cast.group == kAllies;
@@ -2110,7 +2111,7 @@ void BlockBattle::mageEffect(Common::Array<Common::String> &lines) {
 		// The first one in the Sorn's fight takes her shield, whoever casts it
 		if (_sorn && !_abrielSummons) {
 			_abrielSummons = true;
-			lines.push_back(_messages.get(kMsgShieldVaporized));
+			lines.addNext(_messages.get(kMsgShieldVaporized));
 			break;
 		}
 		if (!byParty)
@@ -2140,7 +2141,7 @@ void BlockBattle::mageEffect(Common::Array<Common::String> &lines) {
 	}
 }
 
-void BlockBattle::priestEffect(Common::Array<Common::String> &lines) {
+void BlockBattle::priestEffect(MessageLines &lines) {
 	// CASTASPE 17
 	const bool byParty = _cast.group == kParty;
 	const bool partySide = byParty || _cast.group == kAllies;
@@ -2182,7 +2183,7 @@ void BlockBattle::priestEffect(Common::Array<Common::String> &lines) {
 			const bool cured = c.status == kStatusAsleep || c.status == kStatusParalysed;
 			if (cured)
 				c.status = kStatusOk;
-			lines.push_back(fillIn(_messages.get(cured ? kMsgCured : kMsgNotCured), '^',
+			lines.addNext(fillIn(_messages.get(cured ? kMsgCured : kMsgNotCured), '^',
 				victimName(kParty, target, kMsgCuredName, kMsgCuredName)));
 		}
 		break;
@@ -2202,7 +2203,7 @@ void BlockBattle::priestEffect(Common::Array<Common::String> &lines) {
 		break;
 	case BlockSpells::kLatumofis:
 		if (onMember) {
-			lines.push_back(fillIn(_messages.get(kMsgCured), '^',
+			lines.addNext(fillIn(_messages.get(kMsgCured), '^',
 				victimName(kParty, target, kMsgCuredName, kMsgCuredName)));
 			_party.member(target).poison = 0;
 		}
@@ -2229,7 +2230,7 @@ void BlockBattle::priestEffect(Common::Array<Common::String> &lines) {
 		break;
 	case BlockSpells::kLoktofeit:
 		if (rnd(100) > 65 + _cast.level)
-			lines.push_back(_messages.get(kMsgSpellFails));
+			lines.addNext(_messages.get(kMsgSpellFails));
 		else
 			_outcome = kRecalled;
 		break;
@@ -2285,7 +2286,7 @@ void BlockBattle::priestEffect(Common::Array<Common::String> &lines) {
 	}
 }
 
-bool BlockBattle::resists(uint g, uint i, uint which, Common::Array<Common::String> &lines) {
+bool BlockBattle::resists(uint g, uint i, uint which, MessageLines &lines) {
 	// CASTASPE 5: the party has only CORTU
 	int chance = _groups[g].resistBonus;
 	if (g != kParty)
@@ -2293,7 +2294,7 @@ bool BlockBattle::resists(uint g, uint i, uint which, Common::Array<Common::Stri
 	const bool shield = g != kParty && _groups[g].monsterId == kSorn && !_abrielSummons;
 	if (!shield && chance <= rnd(100))
 		return false;
-	lines.push_back(fillIn(_messages.get(kMsgResists), '^', victimName(g, i, kMsgResisterName,
+	lines.addNext(fillIn(_messages.get(kMsgResists), '^', victimName(g, i, kMsgResisterName,
 		kMsgResisterArticle)));
 	return true;
 }
@@ -2303,22 +2304,23 @@ int BlockBattle::resistChance(uint g, uint i, int base) const {
 	return base + 5 * (levelOf(g, i) - _cast.level);
 }
 
-void BlockBattle::spellDamage(uint g, uint i, int damage, Common::Array<Common::String> &lines) {
+void BlockBattle::spellDamage(uint g, uint i, int damage, MessageLines &lines) {
 	// CASTASPE 8
 	if (statusOf(g, i) >= kStatusDead || resists(g, i, 0, lines))
 		return;
 
 	int16 &hp = hpOf(g, i);
 	hp -= damage;
-	lines.push_back(fillIn(fillIn(_messages.get(kMsgTakesDamage), '^',
+	lines.addNext(fillIn(fillIn(_messages.get(kMsgTakesDamage), '^',
 		victimName(g, i, kMsgDamagedName, kMsgDamagedArticle)), '#', Common::String::format("%d", damage)));
 	if (hp <= 0) {
 		spellKill(g, i);
-		lines.push_back(fillIn(_messages.get(kMsgIsDead), '^', victimName(g, i, kMsgDamagedName, kMsgThe)));
+		// On the same screen as the damage
+		lines.addRow(fillIn(_messages.get(kMsgIsDead), '^', victimName(g, i, kMsgDamagedName, kMsgThe)));
 	}
 }
 
-void BlockBattle::diceDamage(uint g, uint i, int count, int sides, Common::Array<Common::String> &lines) {
+void BlockBattle::diceDamage(uint g, uint i, int count, int sides, MessageLines &lines) {
 	// CASTASPE 13 and 14
 	if (i >= sizeOf(g))
 		return;
@@ -2351,7 +2353,7 @@ void BlockBattle::changeArmor(uint g, int delta, uint from, uint to) {
 }
 
 void BlockBattle::statusSpell(uint g, uint i, int chance, uint message, int kind,
-		Common::Array<Common::String> &lines) {
+		MessageLines &lines) {
 	// CASTASPE 10: chance is that it does not work
 	if (resists(g, i, 1, lines))
 		return;
@@ -2360,7 +2362,7 @@ void BlockBattle::statusSpell(uint g, uint i, int chance, uint message, int kind
 	const int duration = MAX(3, _cast.level - levelOf(g, i));
 	const Common::String name = victimName(g, i, kMsgAffectedName, kMsgAffectedArticle);
 	if (rnd(100) < chance) {
-		lines.push_back(fillIn(fillIn(_messages.get(kMsgIsNot), '^', name), '&', _messages.get(message)));
+		lines.addNext(fillIn(fillIn(_messages.get(kMsgIsNot), '^', name), '&', _messages.get(message)));
 		return;
 	}
 
@@ -2395,7 +2397,7 @@ void BlockBattle::statusSpell(uint g, uint i, int chance, uint message, int kind
 	default:
 		break;
 	}
-	lines.push_back(fillIn(fillIn(_messages.get(kMsgIs), '^', name), '&', _messages.get(message)));
+	lines.addNext(fillIn(fillIn(_messages.get(kMsgIs), '^', name), '&', _messages.get(message)));
 }
 
 void BlockBattle::drainMagic(uint g, uint i) {
@@ -2429,7 +2431,7 @@ void BlockBattle::drainMagic(uint g, uint i) {
 }
 
 void BlockBattle::groupStatusSpell(uint g, int base, bool susceptible, int below, uint message, int kind,
-		Common::Array<Common::String> &lines) {
+		MessageLines &lines) {
 	// CASTASPE 12
 	if (g >= kGroups)
 		return;
@@ -2441,7 +2443,7 @@ void BlockBattle::groupStatusSpell(uint g, int base, bool susceptible, int below
 	}
 }
 
-void BlockBattle::elementSpell(uint g, int count, int sides, uint element, Common::Array<Common::String> &lines) {
+void BlockBattle::elementSpell(uint g, int count, int sides, uint element, MessageLines &lines) {
 	// CASTASPE 15: who resists the element takes about half
 	if (g >= kGroups)
 		return;
@@ -2453,7 +2455,7 @@ void BlockBattle::elementSpell(uint g, int count, int sides, uint element, Commo
 	}
 }
 
-void BlockBattle::heal(uint i, int count, int sides, Common::Array<Common::String> &lines) {
+void BlockBattle::heal(uint i, int count, int sides, MessageLines &lines) {
 	// CASTASPE 18
 	Character &c = _party.member(i);
 	if (c.status >= kStatusDead)
@@ -2467,9 +2469,9 @@ void BlockBattle::heal(uint i, int count, int sides, Common::Array<Common::Strin
 
 	const Common::String name = victimName(kParty, i, kMsgHealedName, kMsgHealedName);
 	if (c.hp >= c.hpMax)
-		lines.push_back(fillIn(_messages.get(kMsgHealed), '^', name));
+		lines.addNext(fillIn(_messages.get(kMsgHealed), '^', name));
 	else
-		lines.push_back(fillIn(fillIn(_messages.get(kMsgRestored), '#', Common::String::format("%d", amount)),
+		lines.addNext(fillIn(fillIn(_messages.get(kMsgRestored), '#', Common::String::format("%d", amount)),
 			'^', name));
 }
 
@@ -2481,7 +2483,7 @@ void BlockBattle::sideArmor(int delta) {
 		changeArmor(_cast.group, delta, 0, sizeOf(_cast.group));
 }
 
-void BlockBattle::vaskyre(uint g, Common::Array<Common::String> &lines) {
+void BlockBattle::vaskyre(uint g, MessageLines &lines) {
 	// CASTASPE 20: each one gets something else
 	if (g >= kGroups)
 		return;
@@ -2526,11 +2528,11 @@ void BlockBattle::malor() {
 	_outcome = kTeleported;
 }
 
-void BlockBattle::mahaman(Common::Array<Common::String> &lines) {
+void BlockBattle::mahaman(MessageLines &lines) {
 	// CASTASPE 22: a level for three boons to choose from
 	Character &c = _party.member(_cast.member);
 	if (c.level < kMahamanLevel) {
-		lines.push_back(_messages.get(kMsgGodsDoNotHear));
+		lines.addNext(_messages.get(kMsgGodsDoNotHear));
 		return;
 	}
 	--c.level;
@@ -2552,12 +2554,12 @@ void BlockBattle::mahaman(Common::Array<Common::String> &lines) {
 	_boonPending = true;
 }
 
-void BlockBattle::summon(int kind, Common::Array<Common::String> &lines) {
+void BlockBattle::summon(int kind, MessageLines &lines) {
 	// CASTASPE 16: one kind of creature at a time
 	Group &allies = _groups[kAllies];
 	if (allies.alive > 0) {
 		if (!_abrielSummons)
-			lines.push_back(_messages.get(kMsgSpellFails));
+			lines.addNext(_messages.get(kMsgSpellFails));
 		return;
 	}
 
@@ -2586,12 +2588,12 @@ void BlockBattle::summon(int kind, Common::Array<Common::String> &lines) {
 	}
 
 	if (_sorn) {
-		lines.push_back(_messages.get(kMsgGatekeeperReturns));
+		lines.addNext(_messages.get(kMsgGatekeeperReturns));
 		return;
 	}
 	Common::String line = fillIn(_messages.get(allies.alive == 1 ? kMsgAppears : kMsgAppears + 1), '^',
 		_messages.get(MonsterList::nameMessage(id, true, allies.alive > 1)));
-	lines.push_back(fillIn(line, '$', Common::String::format("%d", allies.alive)));
+	lines.addNext(fillIn(line, '$', Common::String::format("%d", allies.alive)));
 }
 
 Common::String BlockBattle::monsterName(uint g, int count) const {
@@ -2616,13 +2618,6 @@ void BlockBattle::showGroups() {
 		_shown.push_back(shown);
 	}
 	_shownAllies = alliesLine();
-}
-
-Common::String BlockBattle::withArticle(uint base, const Common::String &name) const {
-	// WIZARDRY 32: the first form before a vowel, the second before anything else
-	const char first = name.empty() ? ' ' : name[0];
-	const bool vowel = first == 'A' || first == 'E' || first == 'I' || first == 'O' || first == 'U';
-	return fillIn(_messages.get(vowel ? base : base + 1), '^', name);
 }
 
 Common::String BlockBattle::attackLine(const Common::String &actor, uint verb, const Common::String &victim,

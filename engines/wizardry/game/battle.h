@@ -24,6 +24,7 @@
 
 #include "wizardry/game/items.h"
 #include "wizardry/game/maze.h"
+#include "wizardry/game/message_lines.h"
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/spells.h"
 
@@ -132,7 +133,7 @@ private:
 	bool _drained[Party::kMaxMembers];
 	Common::String _orderText[Party::kMaxMembers];
 	int _partyStrength = 0, _enemyStrength = 0;
-	Common::Array<Common::String> *_lines = nullptr;
+	MessageLines *_lines = nullptr;
 	Common::Array<ShownGroup> _shown;
 
 	// Where the round stands, so it can wait for the choice of a boon
@@ -144,10 +145,10 @@ private:
 	void continueRound();
 
 	void loadEnemyGroup(int monsterId, int group);
-	void say(const Common::String &line);
 	Common::String format(uint message, const Common::String &name, const Common::String &verb = Common::String(),
 		const Common::String &victim = Common::String(), int hits = 0, int damage = 0) const;
-	Common::String monsterName(int group) const;
+	/** @param article  Message with the article, see MessageData::withArticle() */
+	Common::String monsterName(int group, uint article) const;
 	Common::String groupLine(int group, int &able) const;
 	void showGroups();
 	void writeBack();
@@ -174,7 +175,7 @@ private:
 	void cast(int group, int index);
 	void applyMage(int spell, int group, int index, int targetGroup, int targetMember, int casterLevel);
 	void applyPriest(int spell, int group, int index, int targetGroup, int targetMember, int casterLevel);
-	Common::String fighterName(int group, int index) const;
+	Common::String fighterName(int group, int index, uint article) const;
 	bool groupResists(int group, int index);
 	void spellKill(int group, int index);
 	void spellDamage(int group, int index, int damage);
@@ -286,7 +287,7 @@ public:
 	 * Plays the round
 	 * @param lines  Receives what is told of it, in order
 	 */
-	void runRound(Common::Array<Common::String> &lines);
+	void runRound(MessageLines &lines);
 
 	/**
 	 * True while the round waits for the choice of a boon: HAMAN or
@@ -300,7 +301,7 @@ public:
 	 * @param which  0 to 2
 	 * @param lines  Receives what is told of the rest of the round
 	 */
-	void chooseBoon(uint which, Common::Array<Common::String> &lines);
+	void chooseBoon(uint which, MessageLines &lines);
 
 	/**
 	 * After a victory or an escape: those who lost levels in the fight get

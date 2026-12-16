@@ -84,7 +84,7 @@ bool BlockChest::mayAct(uint member) const {
 	return member < _party.size() && _party.member(member).status == kStatusOk;
 }
 
-BlockChest::Result BlockChest::open(uint member, Common::Array<Common::String> &lines) {
+BlockChest::Result BlockChest::open(uint member, MessageLines &lines) {
 	if (!mayAct(member))
 		return kAgain;
 	if (_trap == kTrapless || (int)roll(1000) < _party.member(member).level)
@@ -92,12 +92,12 @@ BlockChest::Result BlockChest::open(uint member, Common::Array<Common::String> &
 	return setOff(member, lines);
 }
 
-BlockChest::Result BlockChest::inspect(uint member, Common::Array<Common::String> &lines) {
+BlockChest::Result BlockChest::inspect(uint member, MessageLines &lines) {
 	_told.clear();
 	if (!mayAct(member))
 		return kAgain;
 	if (_inspected[member]) {
-		lines.push_back(_messages.get(kMsgAlreadyLooked));
+		lines.addLine(_messages.get(kMsgAlreadyLooked));
 		return kAgain;
 	}
 	_inspected[member] = true;
@@ -119,7 +119,7 @@ BlockChest::Result BlockChest::inspect(uint member, Common::Array<Common::String
 	return kAgain;
 }
 
-BlockChest::Result BlockChest::calfo(uint member, Common::Array<Common::String> &lines) {
+BlockChest::Result BlockChest::calfo(uint member, MessageLines &lines) {
 	_told.clear();
 	if (!mayAct(member))
 		return kAgain;
@@ -132,7 +132,7 @@ BlockChest::Result BlockChest::calfo(uint member, Common::Array<Common::String> 
 	return kAgain;
 }
 
-BlockChest::Result BlockChest::disarm(uint member, const Common::String &typed, Common::Array<Common::String> &lines) {
+BlockChest::Result BlockChest::disarm(uint member, const Common::String &typed, MessageLines &lines) {
 	if (!mayAct(member))
 		return kAgain;
 	if (typed != trapName(_trap))
@@ -141,14 +141,14 @@ BlockChest::Result BlockChest::disarm(uint member, const Common::String &typed, 
 	const Character &c = _party.member(member);
 	const bool skilled = c.classType == kClassThief || c.classType == kClassNinja;
 	if ((int)roll(100) < c.level - _maze->level + (skilled ? 60 : 0)) {
-		lines.push_back(_messages.get(kMsgDisarmed));
+		lines.addLine(_messages.get(kMsgDisarmed));
 		return kTreasure;
 	}
 	if ((int)roll(20) + (skilled ? 0 : 5) < c.attributes[kAgility]) {
-		lines.push_back(_messages.get(kMsgNotDisarmed));
+		lines.addLine(_messages.get(kMsgNotDisarmed));
 		return kAgain;
 	}
-	lines.push_back(_messages.get(kMsgTriggered));
+	lines.addLine(_messages.get(kMsgTriggered));
 	return setOff(member, lines);
 }
 
@@ -159,20 +159,20 @@ bool BlockChest::teleported(uint &block, int &x, int &y) const {
 	return _teleport;
 }
 
-void BlockChest::tellName(bool right, Common::Array<Common::String> &lines) {
+void BlockChest::tellName(bool right, MessageLines &lines) {
 	// A wrong one is any of the sixteen, even the right one
 	_told = trapName(right ? _trap : (int)roll(50) % kTrapCount);
-	lines.push_back(_told);
+	lines.addLine(_told);
 }
 
-BlockChest::Result BlockChest::setOff(uint member, Common::Array<Common::String> &lines) {
+BlockChest::Result BlockChest::setOff(uint member, MessageLines &lines) {
 	const int level = _maze->level;
 
 	if (_trap != kTrapless) {
-		lines.push_back(_messages.get(kMsgOops));
-		lines.push_back(trapName(_trap));
+		lines.addLine(_messages.get(kMsgOops));
+		lines.addLine(trapName(_trap));
 	} else {
-		lines.push_back(_messages.get(kMsgNotTrapped));
+		lines.addLine(_messages.get(kMsgNotTrapped));
 	}
 
 	switch (_trap) {
@@ -313,11 +313,11 @@ bool BlockChest::down() const {
 	return true;
 }
 
-void BlockChest::say(uint member, uint message, Common::Array<Common::String> &lines) {
-	lines.push_back(substCaret(_messages.get(message), _party.member(member).name));
+void BlockChest::say(uint member, uint message, MessageLines &lines) {
+	lines.addLine(substCaret(_messages.get(message), _party.member(member).name));
 }
 
-void BlockChest::kill(uint member, uint message, Common::Array<Common::String> &lines) {
+void BlockChest::kill(uint member, uint message, MessageLines &lines) {
 	Character &c = _party.member(member);
 	c.hp = 0;
 	c.status = _ashes ? kStatusAshes : kStatusDead;
@@ -325,7 +325,7 @@ void BlockChest::kill(uint member, uint message, Common::Array<Common::String> &
 	say(member, message, lines);
 }
 
-void BlockChest::damage(uint member, int count, int sides, Common::Array<Common::String> &lines) {
+void BlockChest::damage(uint member, int count, int sides, MessageLines &lines) {
 	sides = MAX(sides, 1);
 	int amount = 0;
 	for (int i = 0; i < count; ++i)
@@ -337,7 +337,7 @@ void BlockChest::damage(uint member, int count, int sides, Common::Array<Common:
 		kill(member, kMsgIsDead, lines);
 }
 
-void BlockChest::afflict(uint member, uint word, int status, Common::Array<Common::String> &lines) {
+void BlockChest::afflict(uint member, uint word, int status, MessageLines &lines) {
 	Character &c = _party.member(member);
 	if (status >= 0) {
 		if (c.status >= status)
@@ -349,15 +349,15 @@ void BlockChest::afflict(uint member, uint word, int status, Common::Array<Commo
 	const size_t pos = line.findFirstOf('&');
 	if (pos != Common::String::npos)
 		line = line.substr(0, pos) + _messages.get(word) + line.substr(pos + 1);
-	lines.push_back(line);
+	lines.addLine(line);
 }
 
-void BlockChest::poison(uint member, Common::Array<Common::String> &lines) {
+void BlockChest::poison(uint member, MessageLines &lines) {
 	_party.member(member).poison += _maze->level;
 	afflict(member, kMsgPoisoned, -1, lines);
 }
 
-void BlockChest::rainbowRay(Common::Array<Common::String> &lines) {
+void BlockChest::rainbowRay(MessageLines &lines) {
 	for (uint i = 0; i < _party.size(); ++i) {
 		if (_party.member(i).status >= kStatusDead || !affected(i, 2))
 			continue;
@@ -386,7 +386,7 @@ void BlockChest::rainbowRay(Common::Array<Common::String> &lines) {
 	}
 }
 
-void BlockChest::psionics(uint member, Common::Array<Common::String> &lines) {
+void BlockChest::psionics(uint member, MessageLines &lines) {
 	// The attribute of the class
 	static const int kAttributeOf[8] = {
 		kStrength, kIQ, kPiety, kAgility, kIQ, kStrength, kVitality, kAgility
@@ -400,7 +400,7 @@ void BlockChest::psionics(uint member, Common::Array<Common::String> &lines) {
 	say(member, kMsgFeelsDifferent, lines);
 }
 
-void BlockChest::magnetics(uint member, Common::Array<Common::String> &lines) {
+void BlockChest::magnetics(uint member, MessageLines &lines) {
 	Character &c = _party.member(member);
 	if (c.itemCount == 0)
 		return;

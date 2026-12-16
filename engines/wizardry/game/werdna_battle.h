@@ -26,6 +26,7 @@
 #include "wizardry/game/character.h"
 #include "wizardry/game/items.h"
 #include "wizardry/game/maze.h"
+#include "wizardry/game/message_lines.h"
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/party.h"
 #include "wizardry/game/spells.h"
@@ -142,7 +143,7 @@ private:
 	Outcome _outcome = kUndecided;
 	bool _runFailed = false;
 	bool _wandering = false;   ///< global 20: met roaming, not lying in wait
-	Common::Array<Common::String> *_lines = nullptr;
+	MessageLines *_lines = nullptr;
 	int _step = 11, _stepGroup = 0, _stepIndex = 0;   ///< where the round goes on
 	Common::Array<int> _boons;   ///< offered by HAMAN or MAHAMAN; empty if none is asked for
 	int _casterGroup = 0, _casterIndex = 0, _casterLevel = 0;
@@ -155,12 +156,10 @@ private:
 	const Character &werdna() const { return _party.member(0); }
 	Fighter &werdnaFighter() { return _groups[0].members[kWerdnaPlace]; }
 
-	void say(const Common::String &line);
 	Common::String format(uint message, const Common::String &name, const Common::String &verb = Common::String(),
 		const Common::String &victim = Common::String(), int hits = 0, int damage = 0) const;
-	Common::String monsterName(int group) const;
-	/** The name after "AN" or "A" (message base or the one after it) */
-	Common::String withArticle(uint base, const Common::String &name) const;
+	/** @param article  Message with the article, see MessageData::withArticle() */
+	Common::String monsterName(int group, uint article) const;
 	int agilityBonus(const Character &c);
 	int initiative(const Character &c);
 
@@ -211,9 +210,9 @@ private:
 	void hawkwindActs();
 	bool validTarget(int group, int index) const;
 	int aliveIn(int group) const;
-	Common::String fighterName(int group, int index) const;
+	Common::String fighterName(int group, int index, uint article) const;
 	Common::String about(uint other, uint werdnaMessage, int group, int index,
-		const Common::String &what = Common::String(), int number = 0) const;
+		uint article = 0, const Common::String &what = Common::String(), int number = 0) const;
 	/** A message with ^ for the one it is about and & for a word */
 	Common::String aboutWord(uint other, uint werdnaMessage, int group, int index, uint word) const;
 	int16 *poisonOf(int index);
@@ -351,13 +350,13 @@ public:
 	 * The adventurers and the monsters choose, and the round is played
 	 * (COMBAT 7). It stops when HAMAN or MAHAMAN offers boons.
 	 */
-	void runRound(Common::Array<Common::String> &lines);
+	void runRound(MessageLines &lines);
 
 	bool boonPending() const { return !_boons.empty(); }
 	const Common::Array<int> &boons() const { return _boons; }
 
 	/** Grants one of the boons offered (CASTASPE 10-16), and the round goes on */
-	void chooseBoon(uint which, Common::Array<Common::String> &lines);
+	void chooseBoon(uint which, MessageLines &lines);
 
 	/** The party is the Inquisition, whom no one expects (CINIT 35) */
 	bool inquisition() const { return _inquisition; }

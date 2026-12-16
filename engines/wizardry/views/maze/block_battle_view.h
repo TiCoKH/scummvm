@@ -73,7 +73,8 @@ private:
 	uint _refusal = 0;
 	int _reachable = 1;
 	Common::String _options;
-	Common::Array<Common::String> _lines;
+	MessageLines _lines;
+	Party _partyBefore;            ///< as it was when the round began, shown until it is told
 	uint _line = 0;
 	Common::Array<Common::String> _ending;
 	bool _wiped = false;   ///< nobody is left standing
@@ -85,6 +86,7 @@ private:
 	int _deed = BlockChest::kOpen;
 	uint _chestMember = 0;
 	Common::Array<Common::String> _notes;   ///< "chest_notes": the name each member was told
+	bool _notesShown = false;               ///< SPACE shows and hides them
 	BlockChest::Result _chestResult = BlockChest::kAgain;
 	TileImage _chestPicture;
 	bool _chestShown = false;   ///< REWARDS 38: the chest in place of the monsters
@@ -135,6 +137,7 @@ private:
 protected:
 	void drawBackground(Screens &screens) override;
 	void drawTown(Screens &screens) override;
+	const Party &shownParty() const override;
 	void choose(int result, uint16 ascii) override;
 	void timeout() override;
 

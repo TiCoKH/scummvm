@@ -116,8 +116,8 @@ const ADExtraGuiOptionsMap optionsList[] = {
 		GAMEOPTION_CHEST_NOTES,
 		{
 			_s("Remember the chest's findings"),
-			_s("Show the trap name each member's inspection or CALFO gave, "
-				"right or wrong, while dealing with the chest."),
+			_s("Press SPACE at the chest to show or hide the trap name each "
+				"member's inspection or CALFO gave, right or wrong."),
 			"chest_notes",
 			false,
 			0,

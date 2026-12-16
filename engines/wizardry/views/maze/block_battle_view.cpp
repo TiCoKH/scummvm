@@ -317,6 +317,7 @@ Common::Array<uint> BlockBattleView::usableItems() {
 
 void BlockBattleView::playRound() {
 	_battle->endOrders();
+	_partyBefore = _G(party);
 	_lines.clear();
 	_battle->runRound(_lines);
 	_line = 0;
@@ -448,6 +449,7 @@ void BlockBattleView::victory() {
 			_chest->begin(_reward->traps, _G(blockMazeState));
 			_notes.clear();
 			_notes.resize(party.size());
+			_notesShown = false;
 			_chestFirst = true;
 		}
 	}
@@ -572,7 +574,7 @@ void BlockBattleView::drawTown(Screens &screens) {
 
 	case kAdvance:
 		if (_line < _lines.size())
-			window.printCenteredLine(_lines[_line]);
+			window.printCenteredLine(_lines[_line][0]);
 		break;
 
 	case kOptions:
@@ -615,7 +617,7 @@ void BlockBattleView::drawTown(Screens &screens) {
 
 	case kTelling:
 		if (_line < _lines.size())
-			BattleScreens::printWrapped(window, _lines[_line]);
+			BattleScreens::printLines(window, _lines[_line]);
 		break;
 
 	case kBoon:
@@ -631,7 +633,7 @@ void BlockBattleView::drawTown(Screens &screens) {
 		window.printCenteredLine(messages.get(kMsgChest));
 		window.newLine();
 		window.PRINTSTR(messages.get(kMsgChestOptions));
-		if (ConfMan.getBool("chest_notes"))
+		if (_notesShown && ConfMan.getBool("chest_notes"))
 			battleScreens.drawChestNotes(11, _notes);
 		break;
 
@@ -653,7 +655,7 @@ void BlockBattleView::drawTown(Screens &screens) {
 				names.push_back(_chest->trapName(trap));
 			battleScreens.drawTrapPicker(names,
 				ConfMan.getBool("chest_notes") ? &_notes : nullptr);
-		} else if (ConfMan.getBool("chest_notes")) {
+		} else if (_notesShown && ConfMan.getBool("chest_notes")) {
 			battleScreens.drawChestNotes(11, _notes);
 		}
 		break;
@@ -661,10 +663,14 @@ void BlockBattleView::drawTown(Screens &screens) {
 	case kChestTell:
 		if (_line < _lines.size()) {
 			window.MVCURSOR(0, 2);
-			window.printCenteredLine(_lines[_line]);
+			window.printCenteredLine(_lines[_line][0]);
 		}
 		break;
 	}
+}
+
+const Party &BlockBattleView::shownParty() const {
+	return (_state == kTelling || _state == kBoon) ? _partyBefore : _G(party);
 }
 
 void BlockBattleView::choose(int result, uint16 ascii) {
@@ -935,6 +941,12 @@ void BlockBattleView::chooseOver(uint16 ascii) {
 }
 
 void BlockBattleView::chooseChest(uint16 ascii) {
+	if (ascii == ' ' && ConfMan.getBool("chest_notes")) {
+		_notesShown = !_notesShown;
+		redraw();
+		return;
+	}
+
 	// The letters before each ')' of the options, in order
 	const Common::String &options = _G(messages).get(kMsgChestOptions);
 	int deed = 0;

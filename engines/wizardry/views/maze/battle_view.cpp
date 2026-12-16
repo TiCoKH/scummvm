@@ -163,7 +163,7 @@ void BattleView::drawTown(Screens &screens) {
 
 	case kTelling:
 		if (_line < _lines.size())
-			BattleScreens::printWrapped(window, _lines[_line]);
+			BattleScreens::printLines(window, _lines[_line]);
 		break;
 
 	case kOver:
@@ -171,6 +171,10 @@ void BattleView::drawTown(Screens &screens) {
 			window.printCenteredLine(_ending[i]);
 		break;
 	}
+}
+
+const Party &BattleView::shownParty() const {
+	return (_state == kTelling || _state == kBoon) ? _partyBefore : _G(party);
 }
 
 void BattleView::loadPicture() {
@@ -301,6 +305,7 @@ void BattleView::nextMember() {
 }
 
 void BattleView::playRound() {
+	_partyBefore = _G(party);
 	_lines.clear();
 	_battle->runRound(_lines);
 	_line = 0;

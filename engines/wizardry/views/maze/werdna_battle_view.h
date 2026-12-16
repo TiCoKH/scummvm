@@ -68,7 +68,7 @@ private:
 	Common::String _refusal;
 	Common::Array<int> _matches;   ///< the spells of the pick list
 	Common::Array<uint> _usable;   ///< Werdna's items that can be used
-	Common::Array<Common::String> _lines;
+	MessageLines _lines;
 	uint _line = 0;
 	Common::Array<Common::String> _ending;
 

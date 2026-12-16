@@ -51,10 +51,14 @@ void BattleScreens::drawOrder(TextWindow &window, uint index, const Common::Stri
 		window.PRINTCHR(' ');
 }
 
+void BattleScreens::printLines(TextWindow &window, const MessageLines::Screen &lines) {
+	for (uint i = 0; i < lines.size(); ++i)
+		printWrapped(window, lines[i]);
+}
+
 void BattleScreens::printWrapped(TextWindow &window, const Common::String &text) {
 	const uint limit = window.width();
 	Common::String rest = text;
-	int row = 0;
 
 	while (!rest.empty()) {
 		int split = -1;
@@ -73,7 +77,7 @@ void BattleScreens::printWrapped(TextWindow &window, const Common::String &text)
 
 		if (split < 0) {
 			// No space to break at, where the original would hang
-			window.PRINTSTR(0, row++, rest.substr(0, limit));
+			window.printCenteredLine(rest.substr(0, limit));
 			rest = rest.size() > limit ? rest.substr(limit) : Common::String();
 			continue;
 		}
@@ -82,7 +86,7 @@ void BattleScreens::printWrapped(TextWindow &window, const Common::String &text)
 		while (start < split && rest[start] == ' ')
 			++start;
 		if (start < split)
-			window.PRINTSTR(0, row++, rest.substr(start, split - start));
+			window.printCenteredLine(rest.substr(start, split - start));
 		rest = (uint)split + 1 < rest.size() ? rest.substr(split + 1) : Common::String();
 	}
 }

@@ -73,6 +73,18 @@ enum {
 	kMsgPartyVerbs = 1155,     // five of them
 	kMsgCountAndName = 1300,   // "# ^"
 
+	// "AN ^" with "A ^" after it, or "THE ^"
+	kMsgAttacker = 1330,
+	kMsgAttacked = 1370,
+	kMsgFallen = 1380,
+	kMsgCaller = 1390,
+	kMsgRunner = 1400,
+	kMsgResister = 1420,
+	kMsgAffected = 1430,
+	kMsgDamaged = 1460,
+	kMsgCaster = 1500,
+	kMsgBreather = 1510,
+
 	kClassUndead = 10,
 
 	// Saving throws
@@ -130,11 +142,6 @@ Battle::Battle(Party &party, const MonsterList &monsters, const MessageData &mes
 		_drained[i] = false;
 }
 
-void Battle::say(const Common::String &line) {
-	if (_lines)
-		_lines->push_back(line);
-}
-
 Common::String Battle::format(uint message, const Common::String &name, const Common::String &verb,
 		const Common::String &victim, int hits, int damage) const {
 	// ^ who, ? what is done, % to whom, # how often, & how much
@@ -167,9 +174,9 @@ Common::String Battle::format(uint message, const Common::String &name, const Co
 	return result;
 }
 
-Common::String Battle::monsterName(int group) const {
+Common::String Battle::monsterName(int group, uint article) const {
 	const Group &g = _groups[group];
-	return _messages.get(MonsterList::nameMessage(g.monsterId, g.identified, false));
+	return _messages.withArticle(article, _messages.get(MonsterList::nameMessage(g.monsterId, g.identified, false)));
 }
 
 void Battle::loadEnemyGroup(int monsterId, int group) {
@@ -728,6 +735,7 @@ void Battle::memberAttacks(int member) {
 	Fighter &victim = g.members[member % g.aliveCount];
 	if (victim.status >= kStatusDead)
 		return;
+	const Common::String verb = _messages.get(kMsgPartyVerbs + roll(5));
 
 	// Groups further back are harder to reach
 	int need = 21 - g.enemy.armorClass - c.hitBonus + victim.acModifier - 3 * gi;
@@ -747,9 +755,8 @@ void Battle::memberAttacks(int member) {
 	if ((c.doubleDamageVs >> g.enemy.monsterClass) & 1)
 		damage *= 2;
 
-	const Common::String verb = _messages.get(kMsgPartyVerbs + roll(5));
-	const uint message = !hits ? kMsgMisses : (hits == 1 ? kMsgHitsOnce : kMsgHitsTimes);
-	say(format(message, c.name, verb, monsterName(gi), hits, damage));
+	const uint message = !damage ? kMsgMisses : (hits == 1 ? kMsgHitsOnce : kMsgHitsTimes);
+	_lines->addLine(format(message, c.name, verb, monsterName(gi, kMsgAttacked), hits, damage));
 
 	victim.hp -= damage;
 
@@ -757,7 +764,7 @@ void Battle::memberAttacks(int member) {
 	if (c.criticalHits && damage > 0 && (int)roll(100) < MIN(c.level * 2, 50) &&
 			(int)roll(35) > g.enemy.hitDice.count + 10) {
 		victim.hp = 0;
-		say(format(kMsgDecapitated, monsterName(gi)));
+		_lines->addNext(format(kMsgDecapitated, monsterName(gi, kMsgFallen)));
 		victim.status = kStatusDead;
 		return;
 	}
@@ -765,7 +772,7 @@ void Battle::memberAttacks(int member) {
 	if (victim.hp < 1) {
 		victim.hp = 0;
 		victim.status = kStatusDead;
-		say(format(kMsgIsKilled, monsterName(gi)));
+		_lines->addNext(format(kMsgIsKilled, monsterName(gi, kMsgFallen)));
 	}
 }
 
@@ -773,7 +780,7 @@ void Battle::killMember(int victim, uint message) {
 	Fighter &f = _groups[0].members[victim];
 	f.hp = 0;
 	f.status = kStatusDead;
-	say(format(message, _party.member(victim).name));
+	_lines->addNext(format(message, _party.member(victim).name));
 }
 
 void Battle::monsterAttacks(int gi, int index) {
@@ -786,6 +793,24 @@ void Battle::monsterAttacks(int gi, int index) {
 	const Character &c = _party.member(target);
 	if (victim.status >= kStatusDead)
 		return;
+
+	// SWINGASW 15: the verbs go by the kind of monster
+	uint verbs = kMsgPartyVerbs;
+	switch (g.enemy.monsterClass) {
+	case 6:
+	case 8:
+	case 12:
+	case 13:
+		verbs = kMsgMonsterVerbs;
+		break;
+	case 7:
+	case 9:
+		verbs = (roll(2) == 1) ? kMsgMonsterVerbs : kMsgPartyVerbs;
+		break;
+	default:
+		break;
+	}
+	const Common::String verb = _messages.get(verbs + roll(5));
 
 	int need = 20 - c.armorClass - g.enemy.hitDice.count + _maze.acBonus + victim.acModifier;
 	if (victim.action == kParry)
@@ -802,9 +827,8 @@ void Battle::monsterAttacks(int gi, int index) {
 	if (victim.status == kStatusAsleep)
 		damage *= 2;
 
-	const Common::String verb = _messages.get(kMsgMonsterVerbs + roll(5));
-	const uint message = !hits ? kMsgMisses : (hits == 1 ? kMsgHitsOnce : kMsgHitsTimes);
-	say(format(message, monsterName(gi), verb, c.name, hits, damage));
+	const uint message = !damage ? kMsgMisses : (hits == 1 ? kMsgHitsOnce : kMsgHitsTimes);
+	_lines->addLine(format(message, monsterName(gi, kMsgAttacker), verb, c.name, hits, damage));
 
 	if (damage > 0) {
 		hitSideEffects(gi, target);
@@ -848,15 +872,15 @@ bool Battle::inflict(int gi, int victim, int kind, int save, int resistBit) {
 	switch (kind) {
 	case kAfflictPoison:
 		c.poison = 1;
-		say(isWord(_messages.get(kMsgIs), c.name, _messages.get(kMsgPoisoned)));
+		_lines->addNext(isWord(_messages.get(kMsgIs), c.name, _messages.get(kMsgPoisoned)));
 		break;
 	case kAfflictParalysis:
 		f.status = MAX<int>(f.status, kStatusParalysed);
-		say(isWord(_messages.get(kMsgIs), c.name, _messages.get(kMsgParalyzed)));
+		_lines->addNext(isWord(_messages.get(kMsgIs), c.name, _messages.get(kMsgParalyzed)));
 		break;
 	case kAfflictStoning:
 		f.status = MAX<int>(f.status, kStatusStoned);
-		say(isWord(_messages.get(kMsgIs), c.name, _messages.get(kMsgStoned)));
+		_lines->addNext(isWord(_messages.get(kMsgIs), c.name, _messages.get(kMsgStoned)));
 		break;
 	default:
 		killMember(victim, kMsgDecapitated);
@@ -875,7 +899,7 @@ void Battle::drainLevels(int gi, int victim) {
 	if (_drained[victim] || ((c.resist >> kResistDrain) & 1))
 		return;
 
-	say(format(levels == 1 ? kMsgDrainedOne : kMsgDrainedMany, c.name, Common::String(), Common::String(), levels));
+	_lines->addNext(format(levels == 1 ? kMsgDrainedOne : kMsgDrainedMany, c.name, Common::String(), Common::String(), levels));
 
 	c.level -= levels;
 	f.level = c.level;
@@ -917,14 +941,14 @@ void Battle::dispel(int member) {
 	}
 
 	const uint message = !count ? kMsgDispelFails : (count == 1 ? kMsgDispelsOne : kMsgDispelsMany);
-	say(format(message, c.name, Common::String(), Common::String(), count));
+	_lines->addLine(format(message, c.name, Common::String(), Common::String(), count));
 }
 
 void Battle::callForHelp(int gi, int index) {
 	Group &g = _groups[gi];
 
 	if (g.aliveCount >= kMaxInGroup || (int)roll(200) > g.enemy.hitDice.count * 10) {
-		say(format(kMsgNoHelpComes, monsterName(gi)));
+		_lines->addLine(format(kMsgNoHelpComes, monsterName(gi, kMsgCaller)));
 		return;
 	}
 
@@ -938,12 +962,12 @@ void Battle::callForHelp(int gi, int index) {
 	f.action = kParry;
 	++g.startCount;
 
-	say(format(kMsgHelpAppears, monsterName(gi)));
+	_lines->addLine(format(kMsgHelpAppears, monsterName(gi, kMsgCaller)));
 }
 
 void Battle::monsterRuns(int gi, int index) {
 	Group &g = _groups[gi];
-	say(format(kMsgRunsAway, monsterName(gi)));
+	_lines->addLine(format(kMsgRunsAway, monsterName(gi, kMsgRunner)));
 
 	--g.startCount;
 	g.members[index].status = kStatusDead;   // gone; cleared away with the fallen
@@ -952,12 +976,11 @@ void Battle::monsterRuns(int gi, int index) {
 
 void Battle::breathe(int gi, int index) {
 	Group &g = _groups[gi];
-	say(format(kMsgBreathes, monsterName(gi)));
+	_lines->addLine(format(kMsgBreathes, monsterName(gi, kMsgBreather)));
 
 	for (uint i = 0; i < _party.size(); ++i) {
 		const Character &c = _party.member(i);
-		Fighter &f = _groups[0].members[i];
-		if (f.status >= kStatusDead)
+		if (_groups[0].members[i].status >= kStatusDead)
 			continue;
 
 		// Half the breather's hit points; halved by a saving throw and by resistance
@@ -966,16 +989,11 @@ void Battle::breathe(int gi, int index) {
 			damage = (damage + 1) / 2;
 		if ((c.resist >> g.enemy.breathType) & 1)
 			damage = (damage + 1) / 2;
-		damage = MAX(damage, 1);
-
-		say(format(kMsgTakesDamage, c.name, Common::String(), Common::String(), damage));
-		f.hp -= damage;
-		if (f.hp < 1)
-			killMember(i, kMsgIsKilled);
+		spellDamage(0, i, damage);
 	}
 }
 
-void Battle::runRound(Common::Array<Common::String> &lines) {
+void Battle::runRound(MessageLines &lines) {
 	_lines = &lines;
 
 	// The spells ordered are paid for now, cast or not; an item that
@@ -1001,7 +1019,7 @@ void Battle::runRound(Common::Array<Common::String> &lines) {
 	_lines = nullptr;
 }
 
-void Battle::chooseBoon(uint which, Common::Array<Common::String> &lines) {
+void Battle::chooseBoon(uint which, MessageLines &lines) {
 	if (_boons.empty())
 		return;
 	const int boon = _boons[MIN<uint>(which, _boons.size() - 1)];
@@ -1010,7 +1028,7 @@ void Battle::chooseBoon(uint which, Common::Array<Common::String> &lines) {
 
 	// Wizardry II: nothing against the guardian of a piece
 	if (_maze.rules.scenario == 2 && Specials::isGuardian(_groups[1].monsterId)) {
-		say(_messages.get(kMsgDivineSnicker));
+		_lines->addLine(_messages.get(kMsgDivineSnicker));
 		return;
 	}
 
@@ -1068,7 +1086,7 @@ void Battle::chooseBoon(uint which, Common::Array<Common::String> &lines) {
 void Battle::castWish(int spell, int member) {
 	Character &c = _party.member(member);
 	if (c.level < 13) {
-		say(_messages.get(kMsgGodsDoNotHear));
+		_lines->addNext(_messages.get(kMsgGodsDoNotHear));
 		return;
 	}
 
@@ -1145,8 +1163,8 @@ void Battle::continueRound() {
 	writeBack();
 }
 
-Common::String Battle::fighterName(int group, int index) const {
-	return group == 0 ? _party.member(index).name : monsterName(group);
+Common::String Battle::fighterName(int group, int index, uint article) const {
+	return group == 0 ? _party.member(index).name : monsterName(group, article);
 }
 
 void Battle::pickSpell(int gi, int index) {
@@ -1185,20 +1203,20 @@ void Battle::pickSpell(int gi, int index) {
 void Battle::cast(int gi, int index) {
 	Fighter &f = _groups[gi].members[index];
 	const int spell = f.action;
-	const Common::String who = fighterName(gi, index);
+	const Common::String who = fighterName(gi, index, kMsgCaster);
 	const Common::String what = Spells::name(_messages, spell);
 
 	if (f.silencedRounds > 0) {
-		say(format(kMsgCannotSpeak, who, what));
+		_lines->addLine(format(kMsgCannotSpeak, who, what));
 		return;
 	}
 	if (_maze.spellsFizzle) {
-		say(format(kMsgFizzles, who, what));
+		_lines->addLine(format(kMsgFizzles, who, what));
 		return;
 	}
-	say(format(kMsgCasts, who, what));
+	_lines->addLine(format(kMsgCasts, who, what));
 	if (gi == 0 && isLastMonster(1)) {
-		say(_messages.get(kMsgNeutralized));
+		_lines->addLine(_messages.get(kMsgNeutralized));
 		return;
 	}
 
@@ -1224,7 +1242,7 @@ bool Battle::groupResists(int group, int index) {
 		return false;
 
 	if ((int)roll(100) < _groups[group].enemy.magicResistance) {
-		say(format(kMsgResists, monsterName(group)));
+		_lines->addNext(format(kMsgResists, monsterName(group, kMsgResister)));
 		return true;
 	}
 	return false;
@@ -1248,7 +1266,7 @@ void Battle::spellDamage(int group, int index, int damage) {
 	if (f.hp < 1)
 		spellKill(group, index);
 
-	say(format(f.hp < 1 ? kMsgSpellKilled : kMsgTakesDamage, fighterName(group, index),
+	_lines->addNext(format(f.hp < 1 ? kMsgSpellKilled : kMsgTakesDamage, fighterName(group, index, kMsgDamaged),
 		Common::String(), Common::String(), damage));
 }
 
@@ -1293,7 +1311,7 @@ void Battle::statusAttack(int group, int index, int resistChance, uint word, int
 		}
 	}
 
-	say(isWord(_messages.get(message), fighterName(group, index), _messages.get(word)));
+	_lines->addNext(isWord(_messages.get(message), fighterName(group, index, kMsgAffected), _messages.get(word)));
 }
 
 void Battle::adjustAC(int group, int by, int first, int last) {
@@ -1314,7 +1332,7 @@ void Battle::heal(int member, int count, int sides) {
 	const Character &c = _party.member(member);
 
 	f.hp = MIN<int>(f.hp + amount, c.hpMax);
-	say(format(f.hp == c.hpMax ? kMsgCompletelyHealed : kMsgRestored, c.name,
+	_lines->addNext(format(f.hp == c.hpMax ? kMsgCompletelyHealed : kMsgRestored, c.name,
 		Common::String(), Common::String(), amount));
 }
 
@@ -1402,7 +1420,7 @@ void Battle::applyMage(int spell, int gi, int index, int targetGroup, int target
 		if (gi == 0)
 			castWish(spell, index);
 		else
-			say(_messages.get(kMsgDoesNotWork));
+			_lines->addNext(_messages.get(kMsgDoesNotWork));
 		break;
 	case MALOR:
 		// Out of the fight to a place at random, perhaps some levels down
@@ -1478,7 +1496,7 @@ void Battle::applyPriest(int spell, int gi, int index, int targetGroup, int targ
 			const bool cured = f.status == kStatusParalysed || f.status == kStatusAsleep;
 			if (cured)
 				f.status = kStatusOk;
-			say(format(cured ? kMsgCured : kMsgNotCured, _party.member(member).name));
+			_lines->addNext(format(cured ? kMsgCured : kMsgNotCured, _party.member(member).name));
 		}
 		break;
 	case LATUMAPIC:
@@ -1497,7 +1515,7 @@ void Battle::applyPriest(int spell, int gi, int index, int targetGroup, int targ
 		break;
 	case LATUMOFIS:
 		if (validMember) {
-			say(format(kMsgCured, _party.member(member).name));
+			_lines->addNext(format(kMsgCured, _party.member(member).name));
 			_party.member(member).poison = 0;
 		}
 		break;
@@ -1517,7 +1535,7 @@ void Battle::applyPriest(int spell, int gi, int index, int targetGroup, int targ
 	case DI:
 	case KADORTO:
 		// These are for the camp
-		say(_messages.get(kMsgDoesNotWork));
+		_lines->addNext(_messages.get(kMsgDoesNotWork));
 		break;
 	case BADI: {
 		const int chance = (_groups[targetGroup].members[targetMember].level - casterLevel) * 5 + 50;
@@ -1545,7 +1563,7 @@ void Battle::applyPriest(int spell, int gi, int index, int targetGroup, int targ
 	case LOKTOFEIT: {
 		// Back to the castle, if it works: at the price of all items and most gold
 		if (MIN(casterLevel + 65, 95) < (int)roll(100)) {
-			say(_messages.get(kMsgNothingHappens));
+			_lines->addNext(_messages.get(kMsgNothingHappens));
 			break;
 		}
 		for (uint i = 0; i < _party.size(); ++i) {

@@ -77,4 +77,15 @@ const Common::String &MessageData::get(uint id) const {
 	return (low < _entries.size() && _entries[low].id == id) ? _entries[low].text : _empty;
 }
 
+Common::String MessageData::withArticle(uint base, const Common::String &name) const {
+	const char first = name.empty() ? ' ' : name[0];
+	if (first == '*')
+		return name;
+
+	const bool vowel = first == 'A' || first == 'E' || first == 'I' || first == 'O' || first == 'U';
+	Common::String text = get(vowel ? base : base + 1);
+	Common::replace(text, "^", name);
+	return text;
+}
+
 } // End of namespace Wizardry

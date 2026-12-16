@@ -71,9 +71,12 @@ public:
 	 * The window in which the fight is told, as it is, to print into
 	 */
 	TextWindow battleWindow();
+	/** A screen of the fight's story */
+	static void printLines(TextWindow &window, const MessageLines::Screen &lines);
+
 	/**
-	 * COMBAT 6-8: a line of the fight, broken at the last space that
-	 * fits; whole only if shorter than the window is wide
+	 * COMBAT 6-8: a line, centred and broken at the last space that fits;
+	 * whole only if shorter than the window is wide
 	 */
 	static void printWrapped(TextWindow &window, const Common::String &text);
 

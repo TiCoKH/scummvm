@@ -231,7 +231,7 @@ void WerdnaBattleView::drawTown(Screens &screens) {
 
 	case kTelling:
 		if (_line < _lines.size())
-			BattleScreens::printWrapped(window, _lines[_line]);
+			BattleScreens::printLines(window, _lines[_line]);
 		break;
 
 	case kInquisition:

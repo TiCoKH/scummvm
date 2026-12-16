@@ -29,6 +29,7 @@ MODULE_OBJS = \
 	game/inn.o \
 	game/items.o \
 	game/maze.o \
+	game/message_lines.o \
 	game/monsters.o \
 	game/party.o \
 	game/random.o \

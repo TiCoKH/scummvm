@@ -44,7 +44,18 @@ enum {
 	kMsgMonsterVerbs = 1150,   // five of them
 	kMsgPartyVerbs = 1155,     // five of them
 	kMsgAttack = 1160,
-	kMsgAttacker = 1330,       // "AN ^", or "A ^" after it
+
+	// "AN ^" with "A ^" after it, or "THE ^"
+	kMsgAttacker = 1330,
+	kMsgAttacked = 1370,
+	kMsgFallen = 1380,
+	kMsgCaller = 1390,
+	kMsgRunner = 1400,
+	kMsgResister = 1420,
+	kMsgAffected = 1430,
+	kMsgDamaged = 1460,
+	kMsgCaster = 1500,
+	kMsgBreather = 1510,
 
 	// The other actions
 	kMsgDrainedOne = 1100,
@@ -63,10 +74,6 @@ enum {
 	kMsgBreathes = 1135,
 	kMsgSteals = 1138,
 	kMsgStealFails = 1139,
-	kMsgCaller = 1390,
-	kMsgRunner = 1400,
-	kMsgCaster = 1500,
-	kMsgBreather = 1510,
 
 	// Lord Hawkwind
 	kMsgHawkwindDoes = 25050,  // "LORD HAWKWIND ^!", and what he does after it
@@ -244,11 +251,6 @@ Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::randomParty(const Scenario
 	return party;
 }
 
-void WerdnaBattle::say(const Common::String &line) {
-	if (_lines)
-		_lines->push_back(line);
-}
-
 Common::String WerdnaBattle::format(uint message, const Common::String &name, const Common::String &verb,
 		const Common::String &victim, int hits, int damage) const {
 	// ^ who, ? what is done, % to whom, # how often, & how much
@@ -298,18 +300,11 @@ Common::String WerdnaBattle::adventurersName() const {
 	return name;
 }
 
-Common::String WerdnaBattle::monsterName(int group) const {
+Common::String WerdnaBattle::monsterName(int group, uint article) const {
 	const Group &g = _groups[group];
 	if (g.monsterId < 0)
 		return _messages.get(kMsgYou);
-	return _messages.get(MonsterList::nameMessage(g.monsterId, g.identified, false));
-}
-
-Common::String WerdnaBattle::withArticle(uint base, const Common::String &name) const {
-	// WIZARDRY 29: "AN" before a vowel
-	const char first = name.empty() ? ' ' : name[0];
-	const bool vowel = first == 'A' || first == 'E' || first == 'I' || first == 'O' || first == 'U';
-	return format(vowel ? base : base + 1, name);
+	return _messages.withArticle(article, _messages.get(MonsterList::nameMessage(g.monsterId, g.identified, false)));
 }
 
 int WerdnaBattle::agilityBonus(const Character &c) {
@@ -1032,7 +1027,7 @@ void WerdnaBattle::identifyGroups() {
 	}
 }
 
-void WerdnaBattle::runRound(Common::Array<Common::String> &lines) {
+void WerdnaBattle::runRound(MessageLines &lines) {
 	_lines = &lines;
 
 	// Werdna's spell is paid for now, cast or not; an item may change
@@ -1113,7 +1108,7 @@ void WerdnaBattle::endRound() {
 	decide();
 }
 
-void WerdnaBattle::chooseBoon(uint which, Common::Array<Common::String> &lines) {
+void WerdnaBattle::chooseBoon(uint which, MessageLines &lines) {
 	if (_boons.empty())
 		return;
 	const int boon = _boons[MIN<uint>(which, _boons.size() - 1)];
@@ -1209,8 +1204,7 @@ void WerdnaBattle::adventurerAttacks(int index) {
 
 	const Common::String verb = _messages.get(kMsgPartyVerbs + roll(5));
 	const uint message = !damage ? kMsgMisses : (hits == 1 ? kMsgHitsOnce : kMsgHitsTimes);
-	const Common::String victimName = monsterName(gi);
-	say(format(message, c.name, verb, victimName, hits, damage));
+	_lines->addLine(format(message, c.name, verb, monsterName(gi, kMsgAttacked), hits, damage));
 
 	victim.hp -= damage;
 	uint killed = atWerdna ? kMsgYouAreKilled : kMsgIsKilled;
@@ -1222,7 +1216,7 @@ void WerdnaBattle::adventurerAttacks(int index) {
 	if (victim.hp <= 0) {
 		victim.hp = 0;
 		victim.status = kStatusDead;
-		say(format(killed, victimName));
+		_lines->addNext(format(killed, monsterName(gi, kMsgFallen)));
 	}
 }
 
@@ -1254,7 +1248,7 @@ void WerdnaBattle::werdnaAttacks() {
 		damage *= 2;
 
 	const uint message = !hits ? kMsgYouMiss : (hits == 1 ? kMsgYouHitOnce : kMsgYouHitTimes);
-	say(format(message, _messages.get(kMsgYou), _messages.get(kMsgAttack), c.name, hits, damage));
+	_lines->addLine(format(message, _messages.get(kMsgYou), _messages.get(kMsgAttack), c.name, hits, damage));
 
 	victim.hp -= damage;
 	uint killed = kMsgIsKilled;
@@ -1265,7 +1259,7 @@ void WerdnaBattle::werdnaAttacks() {
 	if (victim.hp <= 0) {
 		victim.hp = 0;
 		victim.status = kStatusDead;
-		say(format(killed, c.name));
+		_lines->addNext(format(killed, c.name));
 	}
 }
 
@@ -1321,7 +1315,7 @@ void WerdnaBattle::monsterAttacks(int gi, int index) {
 		damage = kDinkStab;
 
 	const uint message = !hits ? kMsgMisses : (hits == 1 ? kMsgHitsOnce : kMsgHitsTimes);
-	say(format(message, withArticle(kMsgAttacker, monsterName(gi)), verb, c.name, hits, damage));
+	_lines->addLine(format(message, monsterName(gi, kMsgAttacker), verb, c.name, hits, damage));
 
 	if (damage > 0) {
 		hitEffects(gi, target);
@@ -1329,10 +1323,11 @@ void WerdnaBattle::monsterAttacks(int gi, int index) {
 		if (victim.hp <= 0) {
 			victim.hp = 0;
 			victim.status = kStatusDead;
-			say(format(kMsgIsKilled, c.name));
+			_lines->addNext(format(kMsgIsKilled, c.name));
 			if (damage == kDinkStab) {
-				for (uint line = 0; line < 4; ++line)
-					say(_messages.get(kMsgHawkwindFalls + line));
+				_lines->addLine(_messages.get(kMsgHawkwindFalls));
+				for (uint line = 1; line < 4; ++line)
+					_lines->addRow(_messages.get(kMsgHawkwindFalls + line));
 			}
 		}
 	}
@@ -1341,7 +1336,7 @@ void WerdnaBattle::monsterAttacks(int gi, int index) {
 void WerdnaBattle::hawkwindActs() {
 	// SWINGASW 27: a line for each round, the last one Werdna's end
 	const int turn = CLIP(_hawkwindTurn, 1, (int)kHawkwindLastTurn);
-	say(format(kMsgHawkwindDoes, _messages.get(kMsgHawkwindDoes + turn)));
+	_lines->addLine(format(kMsgHawkwindDoes, _messages.get(kMsgHawkwindDoes + turn)));
 	if (turn == kHawkwindLastTurn)
 		spellKill(0, kWerdnaPlace);
 }
@@ -1386,7 +1381,7 @@ void WerdnaBattle::touch(int gi, int target, int effect, int save, int resistBit
 	if (victim.status >= kStatusDead)
 		return;
 
-	say(aboutWord(kMsgIsWord, kMsgYouAre, 0, target, word));
+	_lines->addNext(aboutWord(kMsgIsWord, kMsgYouAre, 0, target, word));
 	switch (effect) {
 	case kTouchStone:
 		victim.status = MAX<int16>(victim.status, kStatusStoned);
@@ -1412,7 +1407,7 @@ void WerdnaBattle::drainLevels(int gi, int target) {
 	victim.hp = 1 + victim.hp / 2;
 
 	const int levels = _groups[gi].enemy.levelDrain;
-	say(format(levels == 1 ? kMsgDrainedOne : kMsgDrained, c.name, Common::String(), Common::String(), levels));
+	_lines->addNext(format(levels == 1 ? kMsgDrainedOne : kMsgDrained, c.name, Common::String(), Common::String(), levels));
 }
 
 void WerdnaBattle::breathe(int gi, int index) {
@@ -1420,7 +1415,7 @@ void WerdnaBattle::breathe(int gi, int index) {
 	// halved by a saving throw and again by withstanding the element
 	const Monster &m = _groups[gi].enemy;
 	const int hp = _groups[gi].members[index].hp;
-	say(format(kMsgBreathes, withArticle(kMsgBreather, monsterName(gi))));
+	_lines->addLine(format(kMsgBreathes, monsterName(gi, kMsgBreather)));
 
 	_casterGroup = gi;
 	_casterIndex = index;
@@ -1440,9 +1435,9 @@ void WerdnaBattle::breathe(int gi, int index) {
 void WerdnaBattle::callForHelp(int gi, int index) {
 	// SWINGASW 20, 21: the stronger the monster, the likelier
 	Group &g = _groups[gi];
-	const Common::String caller = withArticle(kMsgCaller, monsterName(gi));
+	const Common::String caller = monsterName(gi, kMsgCaller);
 	if (g.aliveCount >= kMaxInGroup || (int)roll(200) > 50 + 6 * g.enemy.hitDice.count) {
-		say(format(kMsgNoHelpComes, caller));
+		_lines->addLine(format(kMsgNoHelpComes, caller));
 		return;
 	}
 
@@ -1465,12 +1460,12 @@ void WerdnaBattle::callForHelp(int gi, int index) {
 	f.silenced = g.members[index].silenced;
 	++g.aliveCount;
 	++g.startCount;
-	say(format(kMsgHelpComes, caller));
+	_lines->addLine(format(kMsgHelpComes, caller));
 }
 
 void WerdnaBattle::runAway(int gi, int index) {
 	// SWINGASW 22
-	say(format(kMsgRunsAway, withArticle(kMsgRunner, monsterName(gi))));
+	_lines->addLine(format(kMsgRunsAway, monsterName(gi, kMsgRunner)));
 	Fighter &f = _groups[gi].members[index];
 	f.hp = 0;
 	f.status = kStatusLost;
@@ -1500,7 +1495,7 @@ void WerdnaBattle::dispel(int index) {
 		}
 	}
 	const uint message = !count ? kMsgDispelFails : (count == 1 ? kMsgDispelsOne : kMsgDispels);
-	say(format(message, c.name, Common::String(), Common::String(), count));
+	_lines->addLine(format(message, c.name, Common::String(), Common::String(), count));
 }
 
 void WerdnaBattle::steal(int index) {
@@ -1514,11 +1509,11 @@ void WerdnaBattle::steal(int index) {
 			w.removeItem(slot);
 			_groups[0].members[index].status = kStatusLost;
 			thief.c.status = kStatusLost;
-			say(format(kMsgSteals, thief.c.name));
+			_lines->addLine(format(kMsgSteals, thief.c.name));
 			return;
 		}
 	}
-	say(format(kMsgStealFails, thief.c.name));
+	_lines->addLine(format(kMsgStealFails, thief.c.name));
 }
 
 bool WerdnaBattle::validTarget(int group, int index) const {
@@ -1529,17 +1524,17 @@ int WerdnaBattle::aliveIn(int group) const {
 	return (group >= 0 && group < kGroupCount) ? _groups[group].aliveCount : 0;
 }
 
-Common::String WerdnaBattle::fighterName(int group, int index) const {
+Common::String WerdnaBattle::fighterName(int group, int index, uint article) const {
 	if (group != 0)
-		return monsterName(group);
+		return monsterName(group, article);
 	if (index == kWerdnaPlace)
 		return _messages.get(kMsgYou);
 	return (index >= 0 && index < (int)_adventurers.size()) ? _adventurers[index].c.name : Common::String();
 }
 
 Common::String WerdnaBattle::about(uint other, uint werdnaMessage, int group, int index,
-		const Common::String &what, int number) const {
-	return format(isWerdna(group, index) ? werdnaMessage : other, fighterName(group, index), what,
+		uint article, const Common::String &what, int number) const {
+	return format(isWerdna(group, index) ? werdnaMessage : other, fighterName(group, index, article), what,
 		Common::String(), number);
 }
 
@@ -1548,7 +1543,7 @@ Common::String WerdnaBattle::aboutWord(uint other, uint werdnaMessage, int group
 	Common::String line;
 	for (uint i = 0; i < text.size(); ++i) {
 		if (text[i] == '^')
-			line += fighterName(group, index);
+			line += fighterName(group, index, kMsgAffected);
 		else if (text[i] == '&')
 			line += _messages.get(word);
 		else
@@ -1584,17 +1579,14 @@ void WerdnaBattle::castSpell(int gi, int index) {
 	const Common::String what = Spells::name(_messages, spell);
 
 	if (f.silenced > 0) {
-		say(about(kMsgCannotSpeak, kMsgYouCannotSpeak, gi, index, what));
+		_lines->addLine(about(kMsgCannotSpeak, kMsgYouCannotSpeak, gi, index, kMsgCaster, what));
 		return;
 	}
 	if (_maze.spellsFizzle) {
-		say(about(kMsgFizzles, kMsgYouFizzle, gi, index, what));
+		_lines->addLine(about(kMsgFizzles, kMsgYouFizzle, gi, index, kMsgCaster, what));
 		return;
 	}
-	if (gi == 0)
-		say(about(kMsgCasts, kMsgYouCast, gi, index, what));
-	else
-		say(format(kMsgCasts, withArticle(kMsgCaster, monsterName(gi)), what));
+	_lines->addLine(about(kMsgCasts, kMsgYouCast, gi, index, kMsgCaster, what));
 
 	// An adventurer aims at a group, and at the monster of it opposite;
 	// Werdna and the monsters at an adventurer, or at all of them
@@ -1620,7 +1612,7 @@ void WerdnaBattle::castSpell(int gi, int index) {
 		}
 		// CASTASPE 36
 		if (isHawkwind(targetIndex)) {
-			say(_messages.get(kMsgNoticethNot));
+			_lines->addNext(_messages.get(kMsgNoticethNot));
 			return;
 		}
 	} else {
@@ -1762,7 +1754,7 @@ void WerdnaBattle::castPriest(int spell, int tg, int tm) {
 		const bool cured = f.status == kStatusParalysed || f.status == kStatusAsleep;
 		if (cured)
 			f.status = kStatusOk;
-		say(cured ? about(kMsgCured, kMsgYouAreCured, 0, m) : about(kMsgNotCured, kMsgYouAreNotCured, 0, m));
+		_lines->addNext(cured ? about(kMsgCured, kMsgYouAreCured, 0, m) : about(kMsgNotCured, kMsgYouAreNotCured, 0, m));
 		break;
 	}
 	case LATUMAPIC:
@@ -1784,7 +1776,7 @@ void WerdnaBattle::castPriest(int spell, int tg, int tm) {
 		int16 *poison = poisonOf(m);
 		if (!poison)
 			break;
-		say(about(kMsgCured, kMsgYouAreCured, 0, m));
+		_lines->addNext(about(kMsgCured, kMsgYouAreCured, 0, m));
 		*poison = 0;
 		break;
 	}
@@ -1803,7 +1795,7 @@ void WerdnaBattle::castPriest(int spell, int tg, int tm) {
 	case KANDI:
 	case DI:
 	case KADORTO:
-		say(_messages.get(kMsgDoesNotWork));
+		_lines->addNext(_messages.get(kMsgDoesNotWork));
 		break;
 	case BADI:
 		badi(tg, tm);
@@ -1863,7 +1855,7 @@ bool WerdnaBattle::spellMisses(int group, int index) {
 	if (_groups[group].members[index].status >= kStatusDead)
 		return true;
 	if (group >= 1 && (int)roll(100) < _groups[group].enemy.magicResistance) {
-		say(format(kMsgResists, fighterName(group, index)));
+		_lines->addNext(format(kMsgResists, fighterName(group, index, kMsgResister)));
 		return true;
 	}
 	return false;
@@ -1894,9 +1886,9 @@ void WerdnaBattle::spellDamage(int group, int index, int damage) {
 	f.hp -= damage;
 	if (f.hp <= 0) {
 		spellKill(group, index);
-		say(about(kMsgSpellKilled, kMsgYouAreKilled, group, index));
+		_lines->addNext(about(kMsgSpellKilled, kMsgYouAreKilled, group, index, kMsgDamaged));
 	} else {
-		say(about(kMsgTakesDamage, kMsgYouTake, group, index, Common::String(), damage));
+		_lines->addNext(about(kMsgTakesDamage, kMsgYouTake, group, index, kMsgDamaged, Common::String(), damage));
 	}
 }
 
@@ -1946,7 +1938,7 @@ void WerdnaBattle::statusAttack(int group, int index, int chance, uint word, int
 		}
 		works = true;
 	}
-	say(works ? aboutWord(kMsgIs, kMsgYouAre, group, index, word) :
+	_lines->addNext(works ? aboutWord(kMsgIs, kMsgYouAre, group, index, word) :
 		aboutWord(kMsgIsNot, kMsgYouAreNot, group, index, word));
 }
 
@@ -1981,9 +1973,9 @@ void WerdnaBattle::heal(int group, int index, int count, int sides) {
 	const int hpMax = hpMaxOf(index);
 	f.hp = MIN(f.hp + amount, hpMax);
 	if (f.hp == hpMax)
-		say(about(kMsgHealed, kMsgYouAreHealed, 0, index));
+		_lines->addNext(about(kMsgHealed, kMsgYouAreHealed, 0, index));
 	else
-		say(format(amount == 1 ? kMsgRestoredOne : kMsgRestored, fighterName(0, index),
+		_lines->addNext(format(amount == 1 ? kMsgRestoredOne : kMsgRestored, fighterName(0, index, 0),
 			Common::String(), Common::String(), amount));
 }
 
@@ -2056,7 +2048,7 @@ void WerdnaBattle::castWish(int spell) {
 	// CASTASPE 9: it costs Werdna a level, which the pentagram gives back
 	Character &w = werdna();
 	if (!isWerdna(_casterGroup, _casterIndex) || w.level < 13) {
-		say(_messages.get(kMsgGodsDoNotHear));
+		_lines->addNext(_messages.get(kMsgGodsDoNotHear));
 		return;
 	}
 	--w.level;

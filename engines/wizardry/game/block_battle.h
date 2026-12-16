@@ -26,6 +26,7 @@
 #include "common/str.h"
 #include "wizardry/game/block_spells.h"
 #include "wizardry/game/items.h"
+#include "wizardry/game/message_lines.h"
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/party.h"
 #include "wizardry/data/message_data.h"
@@ -171,7 +172,7 @@ public:
 	void prepareRound();
 
 	/** CUTIL 48: a group further back may come forward, past the one before it */
-	void advanceGroups(Common::Array<Common::String> &lines);
+	void advanceGroups(MessageLines &lines);
 
 	/** CUTIL 2: everyone's initiative, and the orders cleared */
 	void startOrders();
@@ -224,10 +225,10 @@ public:
 	 * initiative
 	 * @returns false when MAHAMAN waits for a boon to be chosen
 	 */
-	bool runRound(Common::Array<Common::String> &lines);
+	bool runRound(MessageLines &lines);
 
 	/** The rest of the round, after the boon */
-	bool continueRound(Common::Array<Common::String> &lines);
+	bool continueRound(MessageLines &lines);
 
 	bool boonPending() const { return _boonPending; }
 	/** The three boons offered, numbers of CASTASPE 23 */
@@ -333,24 +334,24 @@ private:
 	void swapMembers(uint a, uint b);
 	void compactGroups();
 
-	void partySwing(uint member, Common::Array<Common::String> &lines);
-	void monsterSwing(uint g, uint m, Common::Array<Common::String> &lines);
+	void partySwing(uint member, MessageLines &lines);
+	void monsterSwing(uint g, uint m, MessageLines &lines);
 	/** SWINGASW 12 on a group of monsters or the summoned */
-	void swingAtGroup(uint g, uint m, uint target, Common::Array<Common::String> &lines);
+	void swingAtGroup(uint g, uint m, uint target, MessageLines &lines);
 	uint monsterVerb(int monsterClass);
 	void slay(uint g, uint i);
-	bool blowEffects(uint g, uint m, uint target, Common::Array<Common::String> &lines);
+	bool blowEffects(uint g, uint m, uint target, MessageLines &lines);
 	bool blowStatus(uint g, uint m, uint target, int kind, uint save, uint element, uint message,
-		Common::Array<Common::String> &lines);
-	void destroyArmor(uint target, Common::Array<Common::String> &lines);
-	void drainAttribute(uint g, uint target, Common::Array<Common::String> &lines);
-	void drainLevel(uint g, uint target, Common::Array<Common::String> &lines);
-	void steal(uint g, uint m, int hits, const Common::String &actor, Common::Array<Common::String> &lines);
-	void runAway(uint g, uint m, Common::Array<Common::String> &lines);
-	void callHelp(uint g, Common::Array<Common::String> &lines);
-	void dispel(uint member, Common::Array<Common::String> &lines);
+		MessageLines &lines);
+	void destroyArmor(uint target, MessageLines &lines);
+	void drainAttribute(uint g, uint target, MessageLines &lines);
+	void drainLevel(uint g, uint target, MessageLines &lines);
+	void steal(uint g, uint m, int hits, const Common::String &actor, MessageLines &lines);
+	void runAway(uint g, uint m, MessageLines &lines);
+	void callHelp(uint g, MessageLines &lines);
+	void dispel(uint member, MessageLines &lines);
 	bool saves(uint member, uint which, uint sides);
-	void breathe(uint g, uint m, Common::Array<Common::String> &lines);
+	void breathe(uint g, uint m, MessageLines &lines);
 
 	void recover(int16 &status, int chance);
 	void partyUpkeep();
@@ -363,30 +364,29 @@ private:
 	uint sizeOf(uint g) const;
 	Common::String victimName(uint g, uint i, uint properBase, uint plainBase) const;
 
-	void castSpell(uint g, uint m, Common::Array<Common::String> &lines);
-	void mageEffect(Common::Array<Common::String> &lines);
-	void priestEffect(Common::Array<Common::String> &lines);
-	bool resists(uint g, uint i, uint which, Common::Array<Common::String> &lines);
+	void castSpell(uint g, uint m, MessageLines &lines);
+	void mageEffect(MessageLines &lines);
+	void priestEffect(MessageLines &lines);
+	bool resists(uint g, uint i, uint which, MessageLines &lines);
 	int resistChance(uint g, uint i, int base) const;
-	void spellDamage(uint g, uint i, int damage, Common::Array<Common::String> &lines);
-	void diceDamage(uint g, uint i, int count, int sides, Common::Array<Common::String> &lines);
+	void spellDamage(uint g, uint i, int damage, MessageLines &lines);
+	void diceDamage(uint g, uint i, int count, int sides, MessageLines &lines);
 	void spellKill(uint g, uint i);
 	void changeArmor(uint g, int delta, uint from, uint to);
-	void statusSpell(uint g, uint i, int chance, uint message, int kind, Common::Array<Common::String> &lines);
+	void statusSpell(uint g, uint i, int chance, uint message, int kind, MessageLines &lines);
 	void drainMagic(uint g, uint i);
 	void groupStatusSpell(uint g, int base, bool susceptible, int below, uint message, int kind,
-		Common::Array<Common::String> &lines);
-	void elementSpell(uint g, int count, int sides, uint element, Common::Array<Common::String> &lines);
-	void heal(uint i, int count, int sides, Common::Array<Common::String> &lines);
+		MessageLines &lines);
+	void elementSpell(uint g, int count, int sides, uint element, MessageLines &lines);
+	void heal(uint i, int count, int sides, MessageLines &lines);
 	void sideArmor(int delta);
-	void vaskyre(uint g, Common::Array<Common::String> &lines);
+	void vaskyre(uint g, MessageLines &lines);
 	void malor();
-	void mahaman(Common::Array<Common::String> &lines);
-	void summon(int kind, Common::Array<Common::String> &lines);
+	void mahaman(MessageLines &lines);
+	void summon(int kind, MessageLines &lines);
 
 	Common::String monsterName(uint g, int count) const;
 	void showGroups();
-	Common::String withArticle(uint base, const Common::String &name) const;
 	Common::String attackLine(const Common::String &actor, uint verb, const Common::String &victim,
 		int hits, int damage) const;
 };

@@ -28,7 +28,7 @@ namespace Wizardry {
 namespace Town {
 
 void TownView::drawTiles(TextWindow &window) {
-	Screens screens(_G(tiles), _G(messages), _G(party), _G(items), _G(rules));
+	Screens screens(_G(tiles), _G(messages), shownParty(), _G(items), _G(rules));
 	if (ConfMan.getBool("level_ready"))
 		screens.markLevelReady(&_G(scenario));
 	drawBackground(screens);
@@ -43,6 +43,10 @@ void TownView::drawTiles(TextWindow &window) {
 
 void TownView::drawBackground(Screens &screens) {
 	screens.drawBackground();
+}
+
+const Party &TownView::shownParty() const {
+	return _G(party);
 }
 
 void TownView::notice(const Common::String &text) {

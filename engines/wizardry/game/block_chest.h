@@ -24,6 +24,7 @@
 
 #include "common/array.h"
 #include "common/str.h"
+#include "wizardry/game/message_lines.h"
 #include "wizardry/game/party.h"
 #include "wizardry/data/message_data.h"
 
@@ -68,13 +69,13 @@ public:
 	bool mayAct(uint member) const;
 
 	/** REWARDS 68 */
-	Result open(uint member, Common::Array<Common::String> &lines);
+	Result open(uint member, MessageLines &lines);
 	/** REWARDS 64: once for each member */
-	Result inspect(uint member, Common::Array<Common::String> &lines);
+	Result inspect(uint member, MessageLines &lines);
 	/** REWARDS 65: needs CALFO and a spell of level 2 left */
-	Result calfo(uint member, Common::Array<Common::String> &lines);
+	Result calfo(uint member, MessageLines &lines);
 	/** REWARDS 66, 67: the trap's name must be typed as it is */
-	Result disarm(uint member, const Common::String &typed, Common::Array<Common::String> &lines);
+	Result disarm(uint member, const Common::String &typed, MessageLines &lines);
 
 	/** SIRENS: a fight comes at once (global 45) */
 	bool alarm() const { return _alarm; }
@@ -95,28 +96,28 @@ private:
 	Common::String _told;
 
 	/** REWARDS 62 and 63: the trap's name, or one at random */
-	void tellName(bool right, Common::Array<Common::String> &lines);
+	void tellName(bool right, MessageLines &lines);
 	/** REWARDS 50 */
-	Result setOff(uint member, Common::Array<Common::String> &lines);
+	Result setOff(uint member, MessageLines &lines);
 	/** REWARDS 57: the saving throw failed */
 	bool affected(uint member, uint save);
 	/** REWARDS 54: one of those not dead, -1 for nobody */
 	int anyoneAlive();
 	bool down() const;
 	/** REWARDS 51 */
-	void say(uint member, uint message, Common::Array<Common::String> &lines);
+	void say(uint member, uint message, MessageLines &lines);
 	/** REWARDS 53: dead, or ashes */
-	void kill(uint member, uint message, Common::Array<Common::String> &lines);
+	void kill(uint member, uint message, MessageLines &lines);
 	/** REWARDS 55 */
-	void damage(uint member, int count, int sides, Common::Array<Common::String> &lines);
+	void damage(uint member, int count, int sides, MessageLines &lines);
 	/** REWARDS 56 and 52: "^ IS &" */
-	void afflict(uint member, uint word, int status, Common::Array<Common::String> &lines);
-	void poison(uint member, Common::Array<Common::String> &lines);
-	void rainbowRay(Common::Array<Common::String> &lines);
+	void afflict(uint member, uint word, int status, MessageLines &lines);
+	void poison(uint member, MessageLines &lines);
+	void rainbowRay(MessageLines &lines);
 	/** REWARDS 59 */
-	void psionics(uint member, Common::Array<Common::String> &lines);
+	void psionics(uint member, MessageLines &lines);
 	/** REWARDS 60 */
-	void magnetics(uint member, Common::Array<Common::String> &lines);
+	void magnetics(uint member, MessageLines &lines);
 	/** REWARDS 61: true if something was taken */
 	bool astralDemon(uint member);
 };

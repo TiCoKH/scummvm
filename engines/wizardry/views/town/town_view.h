@@ -51,6 +51,11 @@ protected:
 	virtual void drawTown(Screens &screens) = 0;
 
 	/**
+	 * The party as its window shows it
+	 */
+	virtual const Party &shownParty() const;
+
+	/**
 	 * Codes of keys that are not characters, as the original gets them
 	 * from its keyboard driver
 	 */

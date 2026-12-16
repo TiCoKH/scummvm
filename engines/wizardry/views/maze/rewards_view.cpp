@@ -58,6 +58,7 @@ void RewardsView::start(int64 experience, int monsterId, int kind, const Common:
 	view->_chest = Chest();
 	view->_notes.clear();
 	view->_notes.resize(_G(party).size());
+	view->_notesShown = false;
 	view->_goldFactor = (kind == kEncounterRoom) ? 2 : 1;
 	view->showPicture(0);
 
@@ -266,6 +267,12 @@ void RewardsView::doDeed() {
 void RewardsView::choose(int result, uint16 ascii) {
 	Party &party = _G(party);
 
+	if (ascii == ' ' && (_state == kChest || _state == kWho) && ConfMan.getBool("chest_notes")) {
+		_notesShown = !_notesShown;
+		redraw();
+		return;
+	}
+
 	switch (_state) {
 	case kTelling:
 		// A key hurries the telling along
@@ -406,7 +413,7 @@ void RewardsView::timeout() {
 }
 
 void RewardsView::drawNotes(BattleScreens &battleScreens) {
-	if (ConfMan.getBool("chest_notes"))
+	if (_notesShown && ConfMan.getBool("chest_notes"))
 		battleScreens.drawChestNotes(10, _notes);
 }
 

@@ -63,6 +63,7 @@ private:
 	uint _member = 0;
 	Common::String _typed;
 	Common::Array<Common::String> _notes;   ///< "chest_notes": the name each member was told
+	bool _notesShown = false;               ///< SPACE shows and hides them
 	Common::Array<Common::String> _lines;
 	uint _line = 0;
 	bool _chestDone = true;      ///< no chest, or it is open, or left alone

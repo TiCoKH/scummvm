@@ -72,7 +72,8 @@ private:
 	void useItem();
 	Common::String _refusal;       ///< why the spell cannot be cast
 	Common::String _options;
-	Common::Array<Common::String> _lines;
+	MessageLines _lines;
+	Party _partyBefore;            ///< as it was when the round began, shown until it is told
 	uint _line = 0;
 	Common::Array<Common::String> _ending;
 	int _monsterId = 0;
@@ -101,6 +102,7 @@ private:
 protected:
 	void drawBackground(Screens &screens) override;
 	void drawTown(Screens &screens) override;
+	const Party &shownParty() const override;
 	void choose(int result, uint16 ascii) override;
 	void timeout() override;
 

@@ -191,12 +191,13 @@ void SheetScreens::drawSheet(const Character &c) {
 
 	// The pack in two columns.
 	// * equipped, - equipped and cursed, ? not identified, # of no use to this class
+	const int secondColumn = _rules.japaneseScreens ? 18 : 19;
 	for (int i = 0; i < c.itemCount; ++i) {
 		const ItemSlot &slot = c.items[i];
 		if (slot.id < 0 || slot.id >= (int)_items.size())
 			continue;
 
-		window.MVCURSOR((i % 2) * 19, i / 2 + 11);
+		window.MVCURSOR((i % 2) * secondColumn, i / 2 + 11);
 		window.printInt(i + 1, 1);
 		window.PRINTCHR(')');
 		if (slot.equipped)

@@ -60,6 +60,13 @@ public:
 	 * Returns a message, or an empty string if there is none with this number
 	 */
 	const Common::String &get(uint id) const;
+
+	/**
+	 * WIZARDRY 31 (IV 29, V 32): a name with its article
+	 * @param base  Message for a name that starts with a vowel ("AN ^"),
+	 *              the one after it for all others ("A ^")
+	 */
+	Common::String withArticle(uint base, const Common::String &name) const;
 };
 
 } // End of namespace Wizardry
