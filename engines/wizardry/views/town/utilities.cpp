@@ -23,7 +23,6 @@
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/training.h"
 #include "wizardry/ui/town_screens.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/maze/block_maze_view.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/views/views.h"
@@ -475,8 +474,7 @@ void Utilities::receiveMarked() {
 
 		const TransferFile::Entry &e = _transfer._entries[_movable[i]];
 		if (_G(rules).isBlockMaze() && e.game != kWizardry5) {
-			EngineDice dice;
-			answers[i] = party.receive(TransferFile::toWizardry5(e.character, dice), false);
+			answers[i] = party.receive(TransferFile::toWizardry5(e.character), false);
 		} else if (!_G(rules).isBlockMaze() && e.game == kWizardry5) {
 			answers[i] = party.receive(TransferFile::fromWizardry5(e.character), false);
 		} else {

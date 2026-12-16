@@ -25,7 +25,6 @@
 #include "common/ptr.h"
 #include "wizardry/game/block_battle.h"
 #include "wizardry/game/block_chest.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -57,7 +56,6 @@ private:
 		kChestTell     ///< what came of it, a line at a time
 	};
 
-	EngineDice _dice;
 	BlockSpells _spells;
 	Common::ScopedPtr<BlockBattle> _battle;
 	TileImage _picture;

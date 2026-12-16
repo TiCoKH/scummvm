@@ -24,7 +24,6 @@
 
 #include "common/scummsys.h"
 #include "common/str.h"
-#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -70,7 +69,7 @@ struct Dice3 {
 	int16 count, sides, bonus;
 
 	/** Rolls them; dice with no sides add nothing */
-	int roll(Dice &dice) const;
+	int roll() const;
 };
 
 /**

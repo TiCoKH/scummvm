@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/game/specials.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -160,14 +161,14 @@ void Specials::lightOrArmor(MazeState &state, int param) {
 		state.acBonus = param;
 }
 
-void Specials::wade(Character &c, int effect, Dice &dice) {
+void Specials::wade(Character &c, int effect) {
 	enum {
 		kIQ = 1,
 		kPiety = 2
 	};
 
 	if (effect == -1)
-		effect = dice.roll(7);
+		effect = roll(7);
 
 	switch (effect) {
 	case 0:
@@ -205,7 +206,7 @@ void Specials::wade(Character &c, int effect, Dice &dice) {
 	case 6:
 		// The dead come back three times in ten; else they are ashes
 		if (c.status == kStatusDead) {
-			if (dice.roll(10) < 3) {
+			if (roll(10) < 3) {
 				c.status = kStatusOk;
 				c.hp = c.hpMax;
 			} else {

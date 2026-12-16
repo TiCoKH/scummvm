@@ -23,7 +23,6 @@
 #define WIZARDRY_UI_MAZE_VIEW_H
 
 #include "wizardry/game/maze.h"
-#include "wizardry/game/random.h"
 #include "wizardry/gfx/text_window.h"
 
 namespace Wizardry {
@@ -72,7 +71,6 @@ private:
 	const MazeState &_state;
 	bool _lit;
 	bool _japanese;
-	Dice *_dice;
 
 	// The view point and what was found around it
 	int _x, _y;
@@ -115,12 +113,11 @@ private:
 
 public:
 	/**
-	 * @param japanese  Draw as Japanese Wizardry I does
-	 * @param dice      For Japanese Wizardry I's hidden doors; without
-	 *                  dice they never show by luck
+	 * @param japanese  Draw as Japanese Wizardry I does: a hidden door
+	 *                  may show by luck
 	 */
 	MazeViewDrawer(TextWindow &window, const MazeLevel &level, const MazeState &state, bool lit,
-		bool japanese = false, Dice *dice = nullptr);
+		bool japanese = false);
 
 	/** Wizardry IV, RUNNER 13: a square drawn with a special's mark as well */
 	void setMark(int x, int y) {

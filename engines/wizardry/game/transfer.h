@@ -24,7 +24,6 @@
 
 #include "common/array.h"
 #include "wizardry/game/character.h"
-#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -73,7 +72,7 @@ public:
 	 * GAMEUTIL 19: a character of the first three scenarios as Wizardry V
 	 * takes it in, at level 1 with what its class starts with
 	 */
-	static Character toWizardry5(const Character &c, Dice &dice);
+	static Character toWizardry5(const Character &c);
 
 	/**
 	 * GAMEUTIL 21: a Wizardry V character for the first three scenarios,

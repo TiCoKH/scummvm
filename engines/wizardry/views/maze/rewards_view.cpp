@@ -73,7 +73,7 @@ void RewardsView::start(int64 experience, int monsterId, int kind, const Common:
 	view->_chestDone = !view->_reward || !view->_reward->hasChest || maze.alarm;
 	maze.alarm = false;
 	if (!view->_chestDone)
-		view->_chest.pickTrap(*view->_reward, maze.level, view->_dice);
+		view->_chest.pickTrap(*view->_reward, maze.level);
 
 	view->_state = kTelling;
 	g_events->replaceView(view);
@@ -157,7 +157,7 @@ void RewardsView::handOut() {
 	_chestLines = false;
 	Common::Array<Common::String> found;
 	const int64 share = Treasure::collect(_G(party), *_reward, _G(items), _goldFactor, _G(mazeState),
-		messages, _dice, found);
+		messages, found);
 	for (uint i = 0; i < found.size(); ++i)
 		tell(found[i]);
 	tell(messages.get(kMsgEachSurvivorGets) + Common::String::format("%lld", (long long)share) +
@@ -211,13 +211,13 @@ void RewardsView::doDeed() {
 		if (_chest.trap() == Chest::kNoTrap) {
 			_chestDone = true;
 		} else {
-			sprung = _chest.open(party, _member, maze, messages, _dice, harm);
+			sprung = _chest.open(party, _member, maze, messages, harm);
 			_chestDone = true;
 		}
 		break;
 
 	case kInspect: {
-		const uint name = _chest.inspect(party, _member, maze, messages, _dice, sprung, harm);
+		const uint name = _chest.inspect(party, _member, maze, messages, sprung, harm);
 		if (name && _member < _notes.size())
 			_notes[_member] = messages.get(name);
 		if (!name)
@@ -230,7 +230,7 @@ void RewardsView::doDeed() {
 	}
 
 	case kCalfo: {
-		const uint name = _chest.calfo(party.member(_member), _dice);
+		const uint name = _chest.calfo(party.member(_member));
 		// Nothing is said to one who cannot cast it
 		if (name) {
 			tell(messages.get(name));
@@ -369,7 +369,7 @@ void RewardsView::disarm(const Common::String &name) {
 	_line = 0;
 	_chestLines = true;
 
-	switch (_chest.disarm(party, _member, name, maze, messages, _dice, harm)) {
+	switch (_chest.disarm(party, _member, name, maze, messages, harm)) {
 	case Chest::kDisarmed:
 		_chestDone = true;
 		tell(messages.get(kMsgDisarmed));

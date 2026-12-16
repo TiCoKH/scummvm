@@ -65,7 +65,7 @@ void BattleView::start(int monsterId, bool canRun, int kind) {
 	view->_monsterId = monsterId;
 	view->_kind = kind;
 
-	view->_battle.reset(new Battle(_G(party), _G(monsters), _G(messages), _G(mazeState), view->_dice));
+	view->_battle.reset(new Battle(_G(party), _G(monsters), _G(messages), _G(mazeState)));
 	view->_battle->begin(monsterId, canRun, kind);
 
 	view->_picture = TileImage();
@@ -340,7 +340,7 @@ void BattleView::finish() {
 	switch (_battle->outcome()) {
 	case Battle::kVictory: {
 		// Experience, the chest and the treasure have their own view
-		Inn inn(_G(scenario), messages, _dice);
+		Inn inn(_G(scenario), messages);
 		Common::Array<Common::String> drained;
 		_battle->fixDrained(inn, drained);
 		RewardsView::start(_battle->awardExperience(), _monsterId, _kind, drained);
@@ -361,7 +361,7 @@ void BattleView::finish() {
 		// Ran away, or carried off by MALOR: back to the maze, which
 		// loads the level again when it gets the focus. Who was drained
 		// is told first, with their experience set for their new level.
-		Inn inn(_G(scenario), messages, _dice);
+		Inn inn(_G(scenario), messages);
 		_battle->fixDrained(inn, _ending);
 		if (_ending.empty()) {
 			close();
@@ -483,7 +483,7 @@ void BattleView::choose(int result, uint16 ascii) {
 		if (ascii != kKeyReturn)
 			return;
 		if (_battle->outcome() == Battle::kDefeat) {
-			Maze::wipedOut(party, _G(mazeState), _dice);
+			Maze::wipedOut(party, _G(mazeState));
 			g_events->replaceView(&views()._townCastle, true);
 		} else {
 			close();

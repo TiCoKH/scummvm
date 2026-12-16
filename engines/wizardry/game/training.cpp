@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/game/training.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -52,10 +53,10 @@ const int16 *Training::raceBase(int race) {
 	return kRaceBase[(race >= kRaceHuman && race <= kRaceHobbit) ? race : 0];
 }
 
-void Training::newCharacter(Character &c, Dice &dice) {
+void Training::newCharacter(Character &c) {
 	c = Character();
 	c.age = 500;
-	c.gold = 100 + dice.roll(100);
+	c.gold = 100 + roll(100);
 	c.status = kStatusOk;
 	c.hp = c.hpMax = 8;
 	c.classType = kClassNone;
@@ -65,11 +66,11 @@ void Training::newCharacter(Character &c, Dice &dice) {
 	c.armorClass = 10;
 }
 
-int Training::rollBonus(Dice &dice) {
-	int bonus = 5 + dice.roll(5);
-	if (dice.roll(20) == 10)
+int Training::rollBonus() {
+	int bonus = 5 + roll(5);
+	if (roll(20) == 10)
 		bonus += 10;
-	if (dice.roll(20) == 10)
+	if (roll(20) == 10)
 		bonus += 10;
 	return bonus;
 }
@@ -86,7 +87,7 @@ bool Training::isEligible(int classType, const int16 *attributes, int alignment)
 	return CLASS_NEEDS[classType].alignment[alignment - kAlignGood];
 }
 
-void Training::setClass(Character &c, int classType, Dice &dice) {
+void Training::setClass(Character &c, int classType) {
 	const int16 *base = raceBase(c.race);
 	for (int a = 0; a < kAttributeCount; ++a)
 		c.attributes[a] = base[a];
@@ -94,7 +95,7 @@ void Training::setClass(Character &c, int classType, Dice &dice) {
 	c.classType = classType;
 	c.level = 1;
 	c.experience = 0;
-	c.age += 52 * dice.roll(3) + 252;
+	c.age += 52 * roll(3) + 252;
 
 	// The first spells: two of the first level
 	if (classType == kClassMage || classType == kClassBishop) {
@@ -116,13 +117,13 @@ void Training::setClass(Character &c, int classType, Dice &dice) {
 
 // An attribute changed by so much, or by 0 to -by at random for a negative
 // amount, and kept within 6 to 15 (ROLLER proc 21 of Wizardry III)
-static void changeAttribute(Character &c, int attribute, int by, Dice &dice) {
+static void changeAttribute(Character &c, int attribute, int by) {
 	if (by < 0)
-		by = -(int)dice.roll(-by + 1);
+		by = -(int)roll(-by + 1);
 	c.attributes[attribute] = CLIP<int16>(c.attributes[attribute] + by, 6, 15);
 }
 
-uint Training::legate(Character &c, Dice &dice) {
+uint Training::legate(Character &c) {
 	enum {
 		kLastMageSpell = 21,
 		kLastSpell = 50
@@ -142,7 +143,7 @@ uint Training::legate(Character &c, Dice &dice) {
 	c.poison = c.lostPosition = c.lostLevel = 0;
 
 	for (int a = 0; a < kAttributeCount; ++a)
-		changeAttribute(c, a, -3, dice);
+		changeAttribute(c, a, -3);
 
 	// Every seven mage spells known are a point of IQ, every ten priest
 	// spells (rounded) one of piety; then all are forgotten
@@ -156,8 +157,8 @@ uint Training::legate(Character &c, Dice &dice) {
 		}
 		c.forgetSpell(spell);
 	}
-	changeAttribute(c, kIQ, mage / 7, dice);
-	changeAttribute(c, kPiety, (priest + 1) / 10, dice);
+	changeAttribute(c, kIQ, mage / 7);
+	changeAttribute(c, kPiety, (priest + 1) / 10);
 	for (int i = 0; i < 7; ++i)
 		c.mageSlots[i] = c.priestSlots[i] = 0;
 
@@ -168,40 +169,40 @@ uint Training::legate(Character &c, Dice &dice) {
 	switch (c.classType) {
 	case kClassFighter:
 		choices = kLegateGood | kLegateNeutral | kLegateEvil;
-		changeAttribute(c, kStrength, 2, dice);
+		changeAttribute(c, kStrength, 2);
 		break;
 	case kClassMage:
 		choices = kLegateGood | kLegateNeutral | kLegateEvil;
-		changeAttribute(c, kAgility, 2, dice);
+		changeAttribute(c, kAgility, 2);
 		mageSpells = true;
 		break;
 	case kClassPriest:
 		choices = kLegateGood | kLegateEvil;
-		changeAttribute(c, kVitality, 2, dice);
+		changeAttribute(c, kVitality, 2);
 		priestSpells = true;
 		break;
 	case kClassThief:
 		choices = kLegateNeutral | kLegateEvil;
-		changeAttribute(c, kAgility, 2, dice);
+		changeAttribute(c, kAgility, 2);
 		break;
 	case kClassBishop:
 		choices = kLegateGood | kLegateEvil;
-		changeAttribute(c, kVitality, 2, dice);
+		changeAttribute(c, kVitality, 2);
 		mageSpells = priestSpells = true;
 		break;
 	case kClassSamurai:
 		choices = kLegateGood | kLegateNeutral;
-		changeAttribute(c, kStrength, 2, dice);
+		changeAttribute(c, kStrength, 2);
 		mageSpells = true;
 		break;
 	case kClassLord:
 		c.alignment = kAlignGood;
-		changeAttribute(c, kStrength, 2, dice);
+		changeAttribute(c, kStrength, 2);
 		priestSpells = true;
 		break;
 	case kClassNinja:
 		c.alignment = kAlignEvil;
-		changeAttribute(c, kAgility, 2, dice);
+		changeAttribute(c, kAgility, 2);
 		break;
 	default:
 		break;
@@ -222,8 +223,8 @@ uint Training::legate(Character &c, Dice &dice) {
 	return choices;
 }
 
-void Training::finish(Character &c, int classType, const int16 *attributes, Dice &dice) {
-	setClass(c, classType, dice);
+void Training::finish(Character &c, int classType, const int16 *attributes) {
+	setClass(c, classType);
 	c.maxLevel = 1;
 	for (int a = 0; a < kAttributeCount; ++a)
 		c.attributes[a] = attributes[a];
@@ -240,16 +241,16 @@ void Training::newCharacterWizardry5(Character &c) {
 	c.armorClass = 10;
 }
 
-int Training::rollBonusWizardry5(Dice &dice) {
-	int bonus = 7 + dice.roll(4);
-	if (dice.roll(20) == 10)
+int Training::rollBonusWizardry5() {
+	int bonus = 7 + roll(4);
+	if (roll(20) == 10)
 		bonus += 10;
-	if (dice.roll(20) == 10)
+	if (roll(20) == 10)
 		bonus += 10;
 	return bonus;
 }
 
-void Training::setClassWizardry5(Character &c, int classType, Dice &dice) {
+void Training::setClassWizardry5(Character &c, int classType) {
 	const int16 *base = raceBase(c.race);
 	for (int a = 0; a < kAttributeCount; ++a)
 		c.attributes[a] = base[a];
@@ -259,7 +260,7 @@ void Training::setClassWizardry5(Character &c, int classType, Dice &dice) {
 	c.experience = 0;
 	c.marks = 0;
 	c.deaths = 0;
-	c.age += 52 * dice.roll(3) + 252;
+	c.age += 52 * roll(3) + 252;
 
 	for (int i = 0; i < 7; ++i)
 		c.mageSlots[i] = c.priestSlots[i] = 0;
@@ -279,26 +280,26 @@ void Training::setClassWizardry5(Character &c, int classType, Dice &dice) {
 	}
 }
 
-void Training::finishWizardry5(Character &c, int classType, const int16 *attributes, Dice &dice) {
-	setClassWizardry5(c, classType, dice);
+void Training::finishWizardry5(Character &c, int classType, const int16 *attributes) {
+	setClassWizardry5(c, classType);
 
 	switch (classType) {
 	case kClassFighter:
 	case kClassLord:
-		c.hpMax = 7 + dice.roll(4);
+		c.hpMax = 7 + roll(4);
 		break;
 	case kClassMage:
 		c.hpMax = 4;
 		break;
 	case kClassPriest:
-		c.hpMax = 5 + dice.roll(4);
+		c.hpMax = 5 + roll(4);
 		break;
 	case kClassThief:
 	case kClassBishop:
-		c.hpMax = 5 + dice.roll(3);
+		c.hpMax = 5 + roll(3);
 		break;
 	case kClassSamurai:
-		c.hpMax = 6 + dice.roll(6) + dice.roll(6);
+		c.hpMax = 6 + roll(6) + roll(6);
 		break;
 	default:
 		c.hpMax = 8;

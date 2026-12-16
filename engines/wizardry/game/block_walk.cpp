@@ -26,6 +26,7 @@
 #include "wizardry/game/maze.h"
 #include "wizardry/game/party.h"
 #include "wizardry/data/message_data.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -282,11 +283,11 @@ void BlockAreas::fill(const BlockMaze &level, uint block, int bx, int by, uint a
 		fill(level, block, bx - 1, by, area, often);
 }
 
-void BlockAreas::build(const BlockMaze &level, Dice &dice) {
+void BlockAreas::build(const BlockMaze &level) {
 	memset(_bits, 0, sizeof(_bits));
 
 	// Between 2 and 3 in 6 of the fight areas have fights more often
-	const int spread = 12 + dice.roll(9);
+	const int spread = 12 + roll(9);
 	static const uint kSets[] = { kAreaFight, kAreaUnknown, kAreaDark };
 	for (uint block = 0; block < BlockMaze::kBlocks; ++block) {
 		for (uint i = 0; i < 5; ++i) {
@@ -294,7 +295,7 @@ void BlockAreas::build(const BlockMaze &level, Dice &dice) {
 				int bx, by;
 				if (!level.areaSeed(set, block, i, bx, by))
 					continue;
-				const bool often = set == 0 && (int)dice.roll(100) < 100 / (40 / spread);
+				const bool often = set == 0 && (int)roll(100) < 100 / (40 / spread);
 				fill(level, block, bx, by, kSets[set], often);
 			}
 		}
@@ -386,13 +387,13 @@ void BlockWalk::darkness(BlockMazeState &state, const BlockMaze &level, const Bl
 		state.light = 0;
 }
 
-void BlockWalk::upkeep(Party &party, Dice &dice, Common::Array<uint> &died) {
+void BlockWalk::upkeep(Party &party, Common::Array<uint> &died) {
 	for (uint i = 0; i < party.size(); ++i) {
 		Character &c = party.member(i);
-		if (dice.roll(8) != 1 || c.status >= kStatusDead)
+		if (roll(8) != 1 || c.status >= kStatusDead)
 			continue;
 
-		const bool comesRound = (int)dice.roll(100) < c.level;
+		const bool comesRound = (int)roll(100) < c.level;
 		if (c.status <= kStatusAsleep && comesRound)
 			c.status = kStatusOk;
 
@@ -423,37 +424,37 @@ void BlockWalk::lostInRock(Party &party) {
 }
 
 bool BlockWalk::encounterDue(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state,
-		bool kicked, Dice &dice) {
-	if (dice.roll(99) == 35 || areas.has(BlockAreas::kAreaFightOften, level, state.x, state.y))
+		bool kicked) {
+	if (roll(99) == 35 || areas.has(BlockAreas::kAreaFightOften, level, state.x, state.y))
 		return true;
-	return kicked && areas.has(BlockAreas::kAreaFight, level, state.x, state.y) && dice.roll(8) == 3;
+	return kicked && areas.has(BlockAreas::kAreaFight, level, state.x, state.y) && roll(8) == 3;
 }
 
-int BlockWalk::encounterMonster(const BlockMaze &level, const BlockMazeState &state, Dice &dice) {
+int BlockWalk::encounterMonster(const BlockMaze &level, const BlockMazeState &state) {
 	uint block;
 	int bx, by;
 	if (!level.findBlock(state.x, state.y, block, bx, by))
 		return -1;
 
-	int r = dice.roll(100);
+	int r = roll(100);
 	uint which = 0;
 	while (which < 2 && r >= (int)level.encounterChance(block, which)) {
 		r -= level.encounterChance(block, which);
 		++which;
 	}
 
-	return tableMonster(level, level.encounterTableOf(block, which), dice);
+	return tableMonster(level, level.encounterTableOf(block, which));
 }
 
-int BlockWalk::tableMonster(const BlockMaze &level, uint table, Dice &dice) {
+int BlockWalk::tableMonster(const BlockMaze &level, uint table) {
 	// First monster, step, most steps, range, chance of a step
 	int e[5];
 	for (uint i = 0; i < 5; ++i)
 		e[i] = level.encounterTable(table, i);
 
-	const int offset = e[3] > 0 ? (int)dice.roll(e[3]) : 0;
+	const int offset = e[3] > 0 ? (int)roll(e[3]) : 0;
 	int steps = 0;
-	while ((int)dice.roll(100) < e[4] && steps < e[2])
+	while ((int)roll(100) < e[4] && steps < e[2])
 		++steps;
 	return e[0] + offset + e[1] * steps;
 }
@@ -600,7 +601,7 @@ bool BlockWalk::exits(const BlockMaze &level, BlockLevels &levels, BlockMazeStat
 	return (s.b & (1 << 5)) != 0;
 }
 
-int BlockWalk::searchRoll(const Party &party, int base, Dice &dice) {
+int BlockWalk::searchRoll(const Party &party, int base) {
 	for (uint i = 0; i < party.size(); ++i) {
 		const Character &c = party.member(i);
 		if (c.status != kStatusOk)
@@ -608,7 +609,7 @@ int BlockWalk::searchRoll(const Party &party, int base, Dice &dice) {
 		int chance = MAX(5 + base + c.level + (c.attributes[5] - 14) * 2 + c.race * kRaceChance, 0);
 		if (isThief(c))
 			chance += kThiefChance;
-		if ((int)dice.roll(100) < chance)
+		if ((int)roll(100) < chance)
 			return i;
 	}
 	return -1;
@@ -745,7 +746,7 @@ void BlockWalk::antiMagic(const BlockMaze &level, BlockMazeState &state, uint in
 		state.timers[1] = 0;
 }
 
-bool BlockWalk::conveyor(const BlockMaze &level, BlockMazeState &state, uint index, Dice &dice) {
+bool BlockWalk::conveyor(const BlockMaze &level, BlockMazeState &state, uint index) {
 	const BlockMaze::Square &s = level.square(index);
 	const uint ways = (s.c >> 8) & 15;
 	if (ways == 0)
@@ -754,7 +755,7 @@ bool BlockWalk::conveyor(const BlockMaze &level, BlockMazeState &state, uint ind
 	bool carried = false;
 	const uint pushes = s.c & 0xff;
 	for (uint p = 0; p < pushes; ++p) {
-		int way = dice.roll(4);
+		int way = roll(4);
 		while (!((ways >> way) & 1))
 			way = (way + 1) % 4;
 		state.facing = way;
@@ -766,7 +767,7 @@ bool BlockWalk::conveyor(const BlockMaze &level, BlockMazeState &state, uint ind
 		state.previousLevel = state.level;
 		memset(state.locks, 0, sizeof(state.locks));
 		int x = state.x, y = state.y;
-		offset(x, y, way, 0, dice.roll(s.b) + 1);
+		offset(x, y, way, 0, roll(s.b) + 1);
 		uint block;
 		int bx, by;
 		if (level.findBlock(x, y, block, bx, by)) {
@@ -813,7 +814,7 @@ void BlockWalk::stepBack(BlockMazeState &state, const BlockMaze &level) {
 	state.y = y;
 }
 
-void BlockWalk::pit(Party &party, const BlockMaze &level, const BlockMazeState &state, uint index, Dice &dice) {
+void BlockWalk::pit(Party &party, const BlockMaze &level, const BlockMazeState &state, uint index) {
 	enum {
 		kMaxMembers = 16
 	};
@@ -829,7 +830,7 @@ void BlockWalk::pit(Party &party, const BlockMaze &level, const BlockMazeState &
 
 	bool chosen[kMaxMembers] = {};
 	for (uint n = 0; n < falling;) {
-		const uint i = dice.roll(size);
+		const uint i = roll(size);
 		if (!chosen[i]) {
 			chosen[i] = true;
 			++n;
@@ -838,9 +839,9 @@ void BlockWalk::pit(Party &party, const BlockMaze &level, const BlockMazeState &
 
 	for (uint i = 0; i < size; ++i) {
 		Character &c = party.member(i);
-		if (!chosen[i] || (c.attributes[kAgility] >= (int)dice.roll(26) + state.level && status != kStatusAshes))
+		if (!chosen[i] || (c.attributes[kAgility] >= (int)roll(26) + state.level && status != kStatusAshes))
 			continue;
-		if ((int)dice.roll(20) < c.savingThrows[3] && c.status < status && c.status < kStatusDead) {
+		if ((int)roll(20) < c.savingThrows[3] && c.status < status && c.status < kStatusDead) {
 			if (status > kStatusStoned)
 				kill(c);
 			c.status = status;
@@ -850,16 +851,16 @@ void BlockWalk::pit(Party &party, const BlockMaze &level, const BlockMazeState &
 
 		int damage = 0;
 		for (int d = 0; d < count; ++d)
-			damage += dice.roll(sides);
+			damage += roll(sides);
 		c.hp -= damage;
-		if (s.b > 0 && (int)dice.roll(20) < c.savingThrows[3])
+		if (s.b > 0 && (int)roll(20) < c.savingThrows[3])
 			c.poison = MAX<int16>(c.poison, s.b);
 		if (c.hp <= 0)
 			kill(c);
 	}
 }
 
-int BlockWalk::giveItem(Party &party, int16 id, bool always, Dice &dice) {
+int BlockWalk::giveItem(Party &party, int16 id, bool always) {
 	enum {
 		kMaxMembers = 16,
 		kForcedItem = 131
@@ -871,7 +872,7 @@ int BlockWalk::giveItem(Party &party, int16 id, bool always, Dice &dice) {
 	if (always || !partyHas(party, id)) {
 		bool tried[kMaxMembers] = {};
 		for (uint n = 0; n < size;) {
-			const uint i = dice.roll(size);
+			const uint i = roll(size);
 			if (tried[i])
 				continue;
 			tried[i] = true;
@@ -891,7 +892,7 @@ int BlockWalk::giveItem(Party &party, int16 id, bool always, Dice &dice) {
 }
 
 int BlockWalk::fightSquare(const BlockMaze &level, BlockLevels &levels, BlockMazeState &state, uint index,
-		Common::Array<BlockStalker> &stalkers, Dice &dice) {
+		Common::Array<BlockStalker> &stalkers) {
 	enum {
 		kMaxStalkers = 3
 	};
@@ -900,9 +901,9 @@ int BlockWalk::fightSquare(const BlockMaze &level, BlockLevels &levels, BlockMaz
 	int monster = s.b;
 	int message = 0;
 	if (monster == 0) {
-		monster = tableMonster(level, (s.c >> 14) & 3, dice);
+		monster = tableMonster(level, (s.c >> 14) & 3);
 		if (s.a > 0)
-			message = dice.roll(3);
+			message = roll(3);
 	}
 	const uint off = (s.c >> 12) & 3;
 	if (off > 0)
@@ -920,28 +921,28 @@ int BlockWalk::fightSquare(const BlockMaze &level, BlockLevels &levels, BlockMaz
 	stalker.life = (s.c & 15) * 4;
 	stalker.delay = (s.c >> 4) & 7;
 	if (stalker.delay > 0)
-		stalker.delay += dice.roll(stalker.delay);
-	stalker.distance = away + dice.roll(away + 1);
+		stalker.delay += roll(stalker.delay);
+	stalker.distance = away + roll(away + 1);
 	stalker.direction = (s.c >> 10) & 3;
 	stalkers.push_back(stalker);
 	return -1;
 }
 
-int BlockWalk::stalk(Common::Array<BlockStalker> &stalkers, const BlockMazeState &state, bool stepped, Dice &dice,
+int BlockWalk::stalk(Common::Array<BlockStalker> &stalkers, const BlockMazeState &state, bool stepped,
 		Common::Array<int16> &messages) {
 	for (uint i = 0; i < stalkers.size();) {
 		BlockStalker &st = stalkers[i];
 		if (st.delay > 0) {
-			st.delay -= dice.roll(2);
+			st.delay -= roll(2);
 			++i;
 			continue;
 		}
 		--st.life;
-		if (st.life == 0 || (stepped && dice.roll(20) == 0)) {
+		if (st.life == 0 || (stepped && roll(20) == 0)) {
 			stalkers.remove_at(i);
 			continue;
 		}
-		if (st.message > 0 && dice.roll(st.distance + 1) == 0)
+		if (st.message > 0 && roll(st.distance + 1) == 0)
 			messages.push_back(st.message);
 
 		if (stepped) {
@@ -949,12 +950,12 @@ int BlockWalk::stalk(Common::Array<BlockStalker> &stalkers, const BlockMazeState
 			if (state.facing == st.direction) {
 				--st.distance;
 			} else if (state.facing == (st.direction + 2) % 4) {
-				st.distance += dice.roll(2);
+				st.distance += roll(2);
 			} else {
-				st.distance -= dice.roll(2);
+				st.distance -= roll(2);
 				st.direction = (state.facing + 2) % 4;
 			}
-		} else if (dice.roll(3) == 2) {
+		} else if (roll(3) == 2) {
 			--st.distance;
 		}
 
@@ -1012,7 +1013,6 @@ private:
 	Party &_party;
 	Character &_c;
 	const MessageData &_messages;
-	Dice &_dice;
 	Common::Array<Common::String> &_lines;
 	bool _affectedSaid = false;   ///< L41
 	bool _affected = false;       ///< L40
@@ -1058,8 +1058,8 @@ public:
 	bool nothing = true;   ///< L39: BUT NOTHING HAPPENS
 	int monster = -1;
 
-	Dive(Party &party, Character &c, const MessageData &messages, Dice &dice, Common::Array<Common::String> &lines) :
-		_party(party), _c(c), _messages(messages), _dice(dice), _lines(lines) {}
+	Dive(Party &party, Character &c, const MessageData &messages, Common::Array<Common::String> &lines) :
+		_party(party), _c(c), _messages(messages), _lines(lines) {}
 
 	void line(uint message, int number = -1) {
 		Common::String text = fill(_messages.get(message), '^', _c.name);
@@ -1083,13 +1083,13 @@ public:
 
 	/** SPECIAL 36's drowning, and the swimming learnt */
 	bool drowns(int depth, int swim) {
-		if ((int)_dice.roll(depth * 10) > swim && _c.status < kStatusDead) {
+		if ((int)roll(depth * 10) > swim && _c.status < kStatusDead) {
 			say(kMsgDrowned);
 			kill(_c);
 			return true;
 		}
 		if (_c.status == kStatusOk && _c.swimSkill < depth * 10 - 5 &&
-				(int)_dice.roll(24) < _c.attributes[kVitality])
+				(int)roll(24) < _c.attributes[kVitality])
 			++_c.swimSkill;
 		return false;
 	}
@@ -1172,7 +1172,7 @@ public:
 		case 10:
 			if (!BlockWalk::partyHas(_party, value) && _c.status == kStatusOk) {
 				nothing = false;
-				if (_dice.roll(3) == 2 && _c.addItem(value, true))
+				if (roll(3) == 2 && _c.addItem(value, true))
 					_lines.push_back(fill(_messages.get(kMsgGotItem), '^', _c.name));
 				else
 					_lines.push_back(_messages.get(kMsgOnTheBottom));
@@ -1282,7 +1282,7 @@ struct PoolEffect {
 
 } // End of namespace
 
-void BlockWalk::dive(Party &party, uint member, int16 script, uint depth, const MessageData &messages, Dice &dice,
+void BlockWalk::dive(Party &party, uint member, int16 script, uint depth, const MessageData &messages,
 		Common::Array<Common::String> &lines, int &monster) {
 	enum {
 		kMsgEnters = 784,
@@ -1291,7 +1291,7 @@ void BlockWalk::dive(Party &party, uint member, int16 script, uint depth, const 
 	};
 
 	Character &c = party.member(member);
-	Dive dive(party, c, messages, dice, lines);
+	Dive dive(party, c, messages, lines);
 	monster = -1;
 	dive.line(kMsgEnters);
 
@@ -1341,7 +1341,7 @@ void BlockWalk::dive(Party &party, uint member, int16 script, uint depth, const 
 			PoolEffect e;
 			e.bad = at(pos) == '-';
 			if (at(pos) == '?')
-				e.bad = dice.roll(2) == 1;
+				e.bad = roll(2) == 1;
 			++pos;
 			e.kind = number();
 			++pos;
@@ -1350,7 +1350,7 @@ void BlockWalk::dive(Party &party, uint member, int16 script, uint depth, const 
 				const int range = number();
 				++pos;
 				e.value = number();
-				e.value += (range > 0 ? (int)dice.roll(range) : 0) + 1;
+				e.value += (range > 0 ? (int)roll(range) : 0) + 1;
 			} else {
 				++pos;
 				e.value = number();

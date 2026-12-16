@@ -19,10 +19,10 @@
  *
  */
 
-
 #include "wizardry/game/block_chest.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/inn.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -53,8 +53,8 @@ enum {
 	kBlocks = 16
 };
 
-BlockChest::BlockChest(Party &party, const MessageData &messages, Dice &dice) :
-		_party(party), _messages(messages), _dice(dice) {
+BlockChest::BlockChest(Party &party, const MessageData &messages) :
+		_party(party), _messages(messages) {
 	memset(_inspected, 0, sizeof(_inspected));
 }
 
@@ -67,9 +67,9 @@ void BlockChest::begin(uint16 traps, BlockMazeState &maze) {
 	_ashes = false;
 
 	// Bit 0 lets the upper levels have no trap now and then
-	if (!traps || ((int)_dice.roll(18) > 11 + maze.level && (traps & 1)))
+	if (!traps || ((int)roll(18) > 11 + maze.level && (traps & 1)))
 		return;
-	for (int steps = _dice.roll(100) + 1; steps > 0; --steps) {
+	for (int steps = roll(100) + 1; steps > 0; --steps) {
 		do
 			_trap = _trap < kTrapCount - 1 ? _trap + 1 : 0;
 		while (!(traps & (1 << _trap)));
@@ -87,7 +87,7 @@ bool BlockChest::mayAct(uint member) const {
 BlockChest::Result BlockChest::open(uint member, Common::Array<Common::String> &lines) {
 	if (!mayAct(member))
 		return kAgain;
-	if (_trap == kTrapless || (int)_dice.roll(1000) < _party.member(member).level)
+	if (_trap == kTrapless || (int)roll(1000) < _party.member(member).level)
 		return kTreasure;
 	return setOff(member, lines);
 }
@@ -110,9 +110,9 @@ BlockChest::Result BlockChest::inspect(uint member, Common::Array<Common::String
 		chance *= 4;
 	chance = MIN(chance, 95);
 
-	if ((int)_dice.roll(100) < chance)
+	if ((int)roll(100) < chance)
 		tellName(true, lines);
-	else if ((int)_dice.roll(20) > c.attributes[kAgility])
+	else if ((int)roll(20) > c.attributes[kAgility])
 		return setOff(member, lines);
 	else
 		tellName(false, lines);
@@ -128,7 +128,7 @@ BlockChest::Result BlockChest::calfo(uint member, Common::Array<Common::String> 
 		return kAgain;
 
 	--c.priestSlots[1];
-	tellName(_dice.roll(100) < 95, lines);
+	tellName(roll(100) < 95, lines);
 	return kAgain;
 }
 
@@ -140,11 +140,11 @@ BlockChest::Result BlockChest::disarm(uint member, const Common::String &typed, 
 
 	const Character &c = _party.member(member);
 	const bool skilled = c.classType == kClassThief || c.classType == kClassNinja;
-	if ((int)_dice.roll(100) < c.level - _maze->level + (skilled ? 60 : 0)) {
+	if ((int)roll(100) < c.level - _maze->level + (skilled ? 60 : 0)) {
 		lines.push_back(_messages.get(kMsgDisarmed));
 		return kTreasure;
 	}
-	if ((int)_dice.roll(20) + (skilled ? 0 : 5) < c.attributes[kAgility]) {
+	if ((int)roll(20) + (skilled ? 0 : 5) < c.attributes[kAgility]) {
 		lines.push_back(_messages.get(kMsgNotDisarmed));
 		return kAgain;
 	}
@@ -161,7 +161,7 @@ bool BlockChest::teleported(uint &block, int &x, int &y) const {
 
 void BlockChest::tellName(bool right, Common::Array<Common::String> &lines) {
 	// A wrong one is any of the sixteen, even the right one
-	_told = trapName(right ? _trap : (int)_dice.roll(50) % kTrapCount);
+	_told = trapName(right ? _trap : (int)roll(50) % kTrapCount);
 	lines.push_back(_told);
 }
 
@@ -223,10 +223,10 @@ BlockChest::Result BlockChest::setOff(uint member, Common::Array<Common::String>
 		break;
 
 	case kTeleporter:
-		_block = _dice.roll(kBlocks);
-		_x = _dice.roll(7) + 1;
-		_y = _dice.roll(7) + 1;
-		_maze->facing = _dice.roll(4);
+		_block = roll(kBlocks);
+		_x = roll(7) + 1;
+		_y = roll(7) + 1;
+		_maze->facing = roll(4);
 		_teleport = true;
 		break;
 
@@ -278,8 +278,8 @@ BlockChest::Result BlockChest::setOff(uint member, Common::Array<Common::String>
 				continue;
 			say(i, kMsgMagicDrained, lines);
 			for (uint l = 0; l < ARRAYSIZE(c.mageSlots); ++l) {
-				c.mageSlots[l] = _dice.roll(c.mageSlots[l] + 1);
-				c.priestSlots[l] = _dice.roll(c.priestSlots[l] + 1);
+				c.mageSlots[l] = roll(c.mageSlots[l] + 1);
+				c.priestSlots[l] = roll(c.priestSlots[l] + 1);
 			}
 		}
 		break;
@@ -292,14 +292,14 @@ BlockChest::Result BlockChest::setOff(uint member, Common::Array<Common::String>
 }
 
 bool BlockChest::affected(uint member, uint save) {
-	return (int)_dice.roll(20) < _party.member(member).savingThrows[save];
+	return (int)roll(20) < _party.member(member).savingThrows[save];
 }
 
 int BlockChest::anyoneAlive() {
 	if (down())
 		return -1;
 	for (;;) {
-		const uint member = _dice.roll(_party.size());
+		const uint member = roll(_party.size());
 		if (_party.member(member).status < kStatusDead)
 			return member;
 	}
@@ -329,7 +329,7 @@ void BlockChest::damage(uint member, int count, int sides, Common::Array<Common:
 	sides = MAX(sides, 1);
 	int amount = 0;
 	for (int i = 0; i < count; ++i)
-		amount += _dice.roll(sides) + 1;
+		amount += roll(sides) + 1;
 
 	Character &c = _party.member(member);
 	c.hp -= amount;
@@ -361,7 +361,7 @@ void BlockChest::rainbowRay(Common::Array<Common::String> &lines) {
 	for (uint i = 0; i < _party.size(); ++i) {
 		if (_party.member(i).status >= kStatusDead || !affected(i, 2))
 			continue;
-		switch (_dice.roll(7)) {
+		switch (roll(7)) {
 		case 1:
 			afflict(i, kMsgSlept, kStatusAsleep, lines);
 			break;
@@ -410,7 +410,7 @@ void BlockChest::magnetics(uint member, Common::Array<Common::String> &lines) {
 	bool lost = false;
 	for (int i = 0; i < c.itemCount; ++i) {
 		ItemSlot &slot = c.items[i];
-		if (slot.equipped || _dice.roll(2) != 1)
+		if (slot.equipped || roll(2) != 1)
 			continue;
 		slot.id = 0;
 		slot.cursed = false;
@@ -426,18 +426,18 @@ bool BlockChest::astralDemon(uint member) {
 	Character &c = _party.member(member);
 	bool taken = false;
 
-	const int attribute = _dice.roll(6);
-	if (affected(member, 2) && _dice.roll(3) == 2 && c.attributes[attribute] > 3) {
+	const int attribute = roll(6);
+	if (affected(member, 2) && roll(3) == 2 && c.attributes[attribute] > 3) {
 		taken = true;
 		--c.attributes[attribute];
 	}
-	if (affected(member, 3) && _dice.roll(3) == 2) {
+	if (affected(member, 3) && roll(3) == 2) {
 		taken = true;
 		c.age += 52;
 	}
-	if (affected(member, 4) && _dice.roll(3) == 2) {
+	if (affected(member, 4) && roll(3) == 2) {
 		taken = true;
-		c.hpMax = MAX<int>(1, c.hpMax - (int)_dice.roll(4) - 1);
+		c.hpMax = MAX<int>(1, c.hpMax - (int)roll(4) - 1);
 		if (c.hp > c.hpMax)
 			c.hp = c.hpMax;
 	}

@@ -28,7 +28,6 @@
 #include "wizardry/game/camp_spells.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/party.h"
-#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -55,7 +54,7 @@ public:
 	 * @param fromItem  The spell of an item: no casting is used up
 	 */
 	static CampSpells::Result cast(Party &party, uint caster, int spell, const BlockSpells &spells, uint target,
-		BlockMazeState &maze, Dice &dice, bool fromItem = false);
+		BlockMazeState &maze, bool fromItem = false);
 
 	/** CAMP 52: DUMAPIC's lines */
 	static Common::Array<Common::String> position(const MessageData &messages, const BlockMazeState &state);
@@ -70,13 +69,13 @@ public:
 	 * @param lines  Receives what is told of it
 	 */
 	static Maze::MalorResult malor(const MessageData &messages, Party &party, const ScenarioData &scenario,
-		BlockMazeState &state, int east, int north, int up, Dice &dice, Common::Array<Common::String> &lines);
+		BlockMazeState &state, int east, int north, int up, Common::Array<Common::String> &lines);
 
 	/** CAMP 22: the favours IHALON may bestow on someone, 1 to 8 */
 	static Common::Array<int> favours(const Character &c);
 
 	/** CAMP 22 */
-	static void bestow(Character &c, int favour, Dice &dice);
+	static void bestow(Character &c, int favour);
 };
 
 } // End of namespace Wizardry

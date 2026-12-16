@@ -28,7 +28,7 @@ namespace Wizardry {
 namespace Town {
 
 void TownView::drawTiles(TextWindow &window) {
-	Screens screens(_G(tiles), _G(messages), _G(party), _G(items), _G(rules), &_drawDice);
+	Screens screens(_G(tiles), _G(messages), _G(party), _G(items), _G(rules));
 	if (ConfMan.getBool("level_ready"))
 		screens.markLevelReady(&_G(scenario));
 	drawBackground(screens);

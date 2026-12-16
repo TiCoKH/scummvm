@@ -22,14 +22,15 @@
 #include "common/endian.h"
 #include "common/util.h"
 #include "wizardry/game/character.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
-int Dice3::roll(Dice &dice) const {
+int Dice3::roll() const {
 	int result = bonus;
 	for (int i = 0; i < count; ++i) {
 		if (sides > 0)
-			result += dice.roll(sides) + 1;
+			result += Wizardry::roll(sides) + 1;
 	}
 	return result;
 }

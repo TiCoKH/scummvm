@@ -24,6 +24,7 @@
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/game/equip.h"
 #include "wizardry/game/inn.h"
+#include "wizardry/game/random.h"
 #include "wizardry/game/specials.h"
 #include "wizardry/ui/maze_screens.h"
 #include "wizardry/views/maze/battle_view.h"
@@ -131,7 +132,6 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 
 bool MazeView::msgFocus(const FocusMessage &msg) {
 	MazeState &state = _G(mazeState);
-	EngineDice dice;
 
 	if (_fromMap) {
 		_fromMap = false;
@@ -158,8 +158,8 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 	// After a teleporter the party comes down on a plain square
 	if (state.randomPosition) {
 		for (int tries = 0; tries < 1000 && _G(mazeLevel).squareTypeAt(state.x, state.y) != kSquareNormal; ++tries) {
-			state.x = dice.roll(MazeLevel::kSize);
-			state.y = dice.roll(MazeLevel::kSize);
+			state.x = roll(MazeLevel::kSize);
+			state.y = roll(MazeLevel::kSize);
 		}
 		state.randomPosition = false;
 	}
@@ -170,7 +170,7 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 	// An alarm brings its fight at once
 	if (state.alarm) {
 		_encounterKind = kEncounterGuardians;
-		_encounter = Maze::pickMonster(_G(mazeLevel), dice);
+		_encounter = Maze::pickMonster(_G(mazeLevel));
 		_canRun = true;
 		_said = _G(messages).get(kMsgEncounter);
 		_said2.clear();
@@ -264,12 +264,11 @@ bool MazeView::loadLevel() {
 	// Coming to a level, it is decided afresh which rooms are guarded,
 	// and a field where spells fizzle is left behind
 	if (_loadedLevel != level) {
-		EngineDice dice;
 		const bool arriving = _loadedLevel >= 0;
 		_loadedLevel = level;
-		_G(roomFights).reset(_G(mazeLevel), dice);
+		_G(roomFights).reset(_G(mazeLevel));
 		_G(mazeState).spellsFizzle = false;
-		levelEntered(dice);
+		levelEntered();
 
 		if (arriving && !Maze::mayEnter(_G(party), _G(mazeState))) {
 			_said = _G(messages).get(kMsgForbidden);
@@ -294,8 +293,7 @@ void MazeView::storeLevel() {
 }
 
 void MazeView::partyWipedOut() {
-	EngineDice dice;
-	Maze::wipedOut(_G(party), _G(mazeState), dice);
+	Maze::wipedOut(_G(party), _G(mazeState));
 
 	_mainText.clear();
 	_mainText.push_back(_G(messages).get(kMsgSlaughtered));
@@ -462,8 +460,7 @@ void MazeView::afterStep() {
 		return;
 	}
 
-	EngineDice dice;
-	Maze::poisonAndRegen(party, false, dice);
+	Maze::poisonAndRegen(party, false);
 
 	// The step may have been the party's last
 	if (!Maze::anyoneAlive(party, _G(mazeState)) && _state != kSaid) {
@@ -483,9 +480,8 @@ void MazeView::poisonStep() {
 
 	Party &party = _G(party);
 	if (_poisonDue) {
-		EngineDice dice;
 		_poisonDue = false;
-		Maze::poisonAndRegen(party, _G(rules).poisonEveryStep, dice, &_died);
+		Maze::poisonAndRegen(party, _G(rules).poisonEveryStep, &_died);
 		if (!Maze::anyoneAlive(party, _G(mazeState))) {
 			_died.clear();
 			partyWipedOut();
@@ -505,11 +501,10 @@ void MazeView::poisonStep() {
 
 bool MazeView::stepEncounter() {
 	// A fight: the guardians of a room for certain, others now and then
-	EngineDice dice;
-	_encounterKind = Maze::encounter(_G(mazeLevel), _G(mazeState), _G(roomFights), dice);
+	_encounterKind = Maze::encounter(_G(mazeLevel), _G(mazeState), _G(roomFights));
 	if (_encounterKind == kEncounterNone)
 		return false;
-	_encounter = Maze::pickMonster(_G(mazeLevel), dice);
+	_encounter = Maze::pickMonster(_G(mazeLevel));
 	_canRun = true;
 	say(_G(messages).get(kMsgEncounter));
 	return true;
@@ -823,8 +818,7 @@ void MazeView::chooseEvent(uint16 ascii) {
 			return;
 		}
 
-		EngineDice dice;
-		Specials::wade(party.member(ascii - '1'), _event.param, dice);
+		Specials::wade(party.member(ascii - '1'), _event.param);
 		if (!Maze::anyoneAlive(party, state)) {
 			partyWipedOut();
 			return;
@@ -981,7 +975,6 @@ void MazeView::enterSquare() {
 	const MazeLevel &level = _G(mazeLevel);
 	Party &party = _G(party);
 	const MessageData &messages = _G(messages);
-	EngineDice dice;
 
 	const uint index = level.squareIndex(state.x, state.y);
 	_G(explored).mark(state.level, state.x, state.y);
@@ -1009,7 +1002,7 @@ void MazeView::enterSquare() {
 		break;
 
 	case kSquareSpinner:
-		state.facing = dice.roll(4);
+		state.facing = roll(4);
 		break;
 
 	case kSquareDark:
@@ -1064,8 +1057,7 @@ void MazeView::enterSquare() {
 }
 
 void MazeView::squareHarm(uint index, uint type) {
-	EngineDice dice;
-	Maze::squareDamage(_G(party), _G(mazeLevel), index, _G(mazeState).level, dice);
+	Maze::squareDamage(_G(party), _G(mazeLevel), index, _G(mazeState).level);
 	say(_G(messages).get(type == kSquarePit ? kMsgPit : kMsgOuch));
 }
 
@@ -1075,8 +1067,7 @@ void MazeView::squareSpecial(uint index) {
 
 void MazeView::squareEncounter(uint index) {
 	MazeState &state = _G(mazeState);
-	EngineDice dice;
-	const int monster = Maze::fixedEncounter(_G(mazeLevel), state, _G(roomFights), dice);
+	const int monster = Maze::fixedEncounter(_G(mazeLevel), state, _G(roomFights));
 	storeLevel();
 	// Wizardry II: a piece is found once only
 	if (monster >= 0 && !Specials::guardianGone(state, monster)) {
@@ -1311,9 +1302,8 @@ void MazeView::chooseElevator(uint16 ascii) {
 
 	// Some elevators let the party out at a place at random
 	if (level.aux(0, index) > 0) {
-		EngineDice dice;
-		state.x = dice.roll(MazeLevel::kSize);
-		state.y = dice.roll(MazeLevel::kSize);
+		state.x = roll(MazeLevel::kSize);
+		state.y = roll(MazeLevel::kSize);
 	}
 	state.level = first + (ascii - 'A');
 	_state = kWalking;

@@ -22,6 +22,7 @@
 #include "wizardry/game/block_battle.h"
 #include "common/algorithm.h"
 #include "wizardry/game/block_walk.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -210,8 +211,8 @@ static Common::String fillIn(const Common::String &message, char mark, const Com
 }
 
 BlockBattle::BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells,
-		const MessageData &messages, Dice &dice) :
-		_party(party), _monsters(monsters), _spells(spells), _messages(messages), _dice(dice) {
+		const MessageData &messages) :
+		_party(party), _monsters(monsters), _spells(spells), _messages(messages) {
 	memset(_groups, 0, sizeof(_groups));
 	memset(_hidden, 0, sizeof(_hidden));
 	memset(&_cast, 0, sizeof(_cast));
@@ -852,8 +853,7 @@ int BlockBattle::rewardTable(int &goldFactor) const {
 	return kind == kRoom ? m.rewardWandering : m.rewardLair;
 }
 
-void BlockBattle::wipeOut(Party &party, const BlockMaze &level, const BlockMazeState &maze, int deepestLevel,
-		Dice &dice) {
+void BlockBattle::wipeOut(Party &party, const BlockMaze &level, const BlockMazeState &maze, int deepestLevel) {
 	uint block = 0;
 	int bx = 0, by = 0;
 	level.findBlock(maze.x, maze.y, block, bx, by);
@@ -866,15 +866,15 @@ void BlockBattle::wipeOut(Party &party, const BlockMaze &level, const BlockMazeS
 			++c.deaths;
 		}
 		c.inMaze = false;
-		c.gold = dice.roll((c.gold % 10000) / 2 + 1);
-		dropItems(c, dice);
+		c.gold = roll((c.gold % 10000) / 2 + 1);
+		dropItems(c);
 
-		if ((int)dice.roll(200) < maze.level) {
+		if ((int)roll(200) < maze.level) {
 			c.status = kStatusLost;
 			continue;
 		}
 
-		if (maze.level < deepestLevel && (int)dice.roll(30) > maze.level) {
+		if (maze.level < deepestLevel && (int)roll(30) > maze.level) {
 			c.lostPosition = bx | (by << 3) | (block << 6);
 			c.lostLevel = maze.level;
 			continue;
@@ -882,14 +882,14 @@ void BlockBattle::wipeOut(Party &party, const BlockMaze &level, const BlockMazeS
 
 		// Carried off somewhere deeper
 		int where = maze.level;
-		while (dice.roll(100) < 30)
+		while (roll(100) < 30)
 			++where;
 		where = MIN(where, deepestLevel);
-		const int x = dice.roll(7) + 1;
-		const int y = dice.roll(7) + 1;
-		int toBlock = dice.roll(16);
+		const int x = roll(7) + 1;
+		const int y = roll(7) + 1;
+		int toBlock = roll(16);
 		if (where == deepestLevel)
-			toBlock = dice.roll(7) + 9;
+			toBlock = roll(7) + 9;
 		c.lostPosition = x | (y << 3) | (toBlock << 6);
 		c.lostLevel = where;
 	}
@@ -898,7 +898,7 @@ void BlockBattle::wipeOut(Party &party, const BlockMaze &level, const BlockMazeS
 		party.remove(party.size() - 1);
 }
 
-void BlockBattle::dropItems(Character &c, Dice &dice) {
+void BlockBattle::dropItems(Character &c) {
 	enum {
 		kAlwaysLost1 = 130,
 		kAlwaysLost2 = 131
@@ -908,7 +908,7 @@ void BlockBattle::dropItems(Character &c, Dice &dice) {
 	int kept = 0;
 	for (int i = 0; i < c.itemCount; ++i) {
 		const ItemSlot &slot = c.items[i];
-		const bool lost = !slot.equipped && ((int)dice.roll(30) > c.attributes[kLuck] ||
+		const bool lost = !slot.equipped && ((int)roll(30) > c.attributes[kLuck] ||
 			slot.id == kAlwaysLost1 || slot.id == kAlwaysLost2);
 		if (!lost && slot.id > 0)
 			c.items[kept++] = slot;
@@ -919,7 +919,7 @@ void BlockBattle::dropItems(Character &c, Dice &dice) {
 }
 
 int BlockBattle::rnd(int count) {
-	return count > 0 ? (int)_dice.roll(count) : 0;
+	return count > 0 ? (int)roll(count) : 0;
 }
 
 int BlockBattle::rollDice(const Dice3 &dice) {
@@ -1086,7 +1086,7 @@ bool BlockBattle::notProtected(int target, uint g) const {
 	const int monsterClass = monster(g).monsterClass;
 	const bool protectedFrom = monsterClass >= 0 && monsterClass < 16 &&
 		(_party.member(target).protectVs & (1 << monsterClass));
-	return !protectedFrom || _dice.roll(100) < 50;
+	return !protectedFrom || roll(100) < 50;
 }
 
 void BlockBattle::monsterChoices() {

@@ -28,7 +28,6 @@
 #include "wizardry/game/maze.h"
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/party.h"
-#include "wizardry/game/random.h"
 #include "wizardry/game/spells.h"
 #include "wizardry/game/werdna.h"
 #include "wizardry/game/werdna_save.h"
@@ -135,7 +134,6 @@ private:
 	const MessageData &_messages;
 	MazeState &_maze;
 	const WerdnaSaveGame &_game;   ///< globals 69, 70 and 2036[19]
-	Dice &_dice;
 
 	Common::Array<Adventurer> _adventurers;
 	Group _groups[kGroupCount];   ///< group 0: the adventurers, and Werdna in place 6
@@ -252,7 +250,7 @@ private:
 
 public:
 	WerdnaBattle(Party &party, const MonsterList &monsters, const ItemList &items,
-		const MessageData &messages, MazeState &maze, const WerdnaSaveGame &game, Dice &dice);
+		const MessageData &messages, MazeState &maze, const WerdnaSaveGame &game);
 
 	/**
 	 * The party of adventurers starting with a character: each record names
@@ -267,7 +265,7 @@ public:
 	 * of the level, the first given, leaving out the slain and the unset
 	 */
 	static Common::Array<Adventurer> randomParty(const ScenarioData &scenario, const MazeLevel &level,
-		int kind, int first, const Werdna::Fates &fates, Dice &dice);
+		int kind, int first, const Werdna::Fates &fates);
 
 	/**
 	 * Sets up the fight (CINIT 30, 31, 35)

@@ -25,7 +25,6 @@
 #include "common/ptr.h"
 #include "wizardry/game/block_meeting.h"
 #include "wizardry/resources/tile_image.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -55,7 +54,6 @@ private:
 		kGoldDigits = 12
 	};
 
-	EngineDice _dice;
 	Common::ScopedPtr<BlockMeeting> _meeting;
 	TileImage _picture;
 	State _state = kApproach;

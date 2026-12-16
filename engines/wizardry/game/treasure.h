@@ -92,7 +92,7 @@ private:
 	bool _alarm = false;
 
 	void damage(Character &c, int amount, const MessageData &messages, Common::Array<Common::String> &lines);
-	void classCurse(Party &party, int classType, Dice &dice);
+	void classCurse(Party &party, int classType);
 
 public:
 	Chest();
@@ -101,7 +101,7 @@ public:
 	 * Chooses the trap: none where the reward allows none, and
 	 * sometimes none on the upper levels
 	 */
-	void pickTrap(const Reward &reward, int mazeLevel, Dice &dice);
+	void pickTrap(const Reward &reward, int mazeLevel);
 	void setTrap(int trap, int variant) { _trap = trap; _variant = variant; }
 
 	int trap() const { return _trap; }
@@ -117,7 +117,7 @@ public:
 	 * Opening it just so. With luck even a trapped chest does nothing.
 	 * @returns true if the trap went off
 	 */
-	bool open(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
+	bool open(Party &party, uint member, MazeState &maze, const MessageData &messages,
 		Common::Array<Common::String> &lines);
 
 	/**
@@ -127,25 +127,25 @@ public:
 	 * @returns the message with the trap's name as it seems, or 0 if this
 	 *          member has looked already
 	 */
-	uint inspect(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
+	uint inspect(Party &party, uint member, MazeState &maze, const MessageData &messages,
 		bool &sprung, Common::Array<Common::String> &lines);
 
 	/**
 	 * CALFO tells the trap, and is right 19 times in 20
 	 * @returns the message with the trap's name, or 0 if the member cannot cast it
 	 */
-	uint calfo(Character &c, Dice &dice);
+	uint calfo(Character &c);
 
 	/**
 	 * Disarming needs the trap's name. The wrong name sets it off.
 	 */
 	DisarmResult disarm(Party &party, uint member, const Common::String &name, MazeState &maze,
-		const MessageData &messages, Dice &dice, Common::Array<Common::String> &lines);
+		const MessageData &messages, Common::Array<Common::String> &lines);
 
 	/**
 	 * The trap goes off on the member who touched the chest
 	 */
-	void spring(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
+	void spring(Party &party, uint member, MazeState &maze, const MessageData &messages,
 		Common::Array<Common::String> &lines);
 };
 
@@ -161,7 +161,7 @@ public:
 	 * @returns the gold each survivor got
 	 */
 	static int64 collect(Party &party, const Reward &reward, const ItemList &items, int goldFactor,
-		MazeState &maze, const MessageData &messages, Dice &dice, Common::Array<Common::String> &lines);
+		MazeState &maze, const MessageData &messages, Common::Array<Common::String> &lines);
 };
 
 } // End of namespace Wizardry

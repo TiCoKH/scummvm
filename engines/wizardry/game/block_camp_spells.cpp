@@ -23,6 +23,7 @@
 #include "wizardry/data/scenario_data.h"
 #include "wizardry/game/block_maze.h"
 #include "wizardry/game/block_walk.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -116,7 +117,7 @@ bool BlockCampSpells::canCast(const Character &c, const BlockSpells &spells, int
 }
 
 CampSpells::Result BlockCampSpells::cast(Party &party, uint caster, int spell, const BlockSpells &spells,
-		uint target, BlockMazeState &maze, Dice &dice, bool fromItem) {
+		uint target, BlockMazeState &maze, bool fromItem) {
 	if (!isCampSpell(spell) || caster >= party.size())
 		return CampSpells::kNotACampSpell;
 	if (needsTarget(spell) && target >= party.size())
@@ -141,7 +142,7 @@ CampSpells::Result BlockCampSpells::cast(Party &party, uint caster, int spell, c
 		else
 			--c.priestSlots[level - 1];
 	}
-	if (maze.timers[0] > 0 || (maze.timers[1] > 0 && dice.roll(100) > 50))
+	if (maze.timers[0] > 0 || (maze.timers[1] > 0 && roll(100) > 50))
 		return CampSpells::kFizzled;
 
 	switch (spell) {
@@ -149,7 +150,7 @@ CampSpells::Result BlockCampSpells::cast(Party &party, uint caster, int spell, c
 		maze.identify = 2000;
 		break;
 	case BlockSpells::kMilwa:
-		maze.light += 35 + dice.roll(35);
+		maze.light += 35 + roll(35);
 		break;
 	case BlockSpells::kDumapic:
 		return CampSpells::kShowPosition;
@@ -185,7 +186,7 @@ CampSpells::Result BlockCampSpells::cast(Party &party, uint caster, int spell, c
 		} else {
 			const int count = spell == BlockSpells::kDios ? 1 : (spell == BlockSpells::kDial ? 2 : 3);
 			for (int i = 0; i < count; ++i)
-				amount += dice.roll(8) + 1;
+				amount += roll(8) + 1;
 		}
 		t.hp = MIN<int>(t.hp + amount, t.hpMax);
 		return CampSpells::kHealed;
@@ -196,12 +197,12 @@ CampSpells::Result BlockCampSpells::cast(Party &party, uint caster, int spell, c
 		// CAMP 20 and 21
 		if (spell == BlockSpells::kDi && t.status != kStatusDead)
 			return CampSpells::kTryKadorto;
-		if ((int)dice.roll(80) <= 4 * t.attributes[kVitality]) {
+		if ((int)roll(80) <= 4 * t.attributes[kVitality]) {
 			t.status = kStatusOk;
 			t.poison = 0;
 			t.hp = (spell == BlockSpells::kDi) ? 1 : t.hpMax;
-			t.age += dice.roll(52) + 1;
-			if (dice.roll(2) == 0 && t.attributes[kVitality] > 3)
+			t.age += roll(52) + 1;
+			if (roll(2) == 0 && t.attributes[kVitality] > 3)
 				--t.attributes[kVitality];
 		}
 		if (t.status == kStatusOk)
@@ -285,7 +286,7 @@ Common::Array<Common::String> BlockCampSpells::locateBody(const MessageData &mes
 }
 
 Maze::MalorResult BlockCampSpells::malor(const MessageData &messages, Party &party, const ScenarioData &scenario,
-		BlockMazeState &state, int east, int north, int up, Dice &dice, Common::Array<Common::String> &lines) {
+		BlockMazeState &state, int east, int north, int up, Common::Array<Common::String> &lines) {
 	const int x = state.x + east;
 	const int y = state.y + north;
 	const int levelTo = state.level - up;
@@ -333,7 +334,7 @@ Maze::MalorResult BlockCampSpells::malor(const MessageData &messages, Party &par
 		lines.push_back(messages.get(kMsgMoat + 1));
 		for (uint i = 0; i < party.size(); ++i) {
 			Character &c = party.member(i);
-			if (c.status < kStatusDead && (int)dice.roll(25) > c.attributes[kAgility]) {
+			if (c.status < kStatusDead && (int)roll(25) > c.attributes[kAgility]) {
 				c.hp = 0;
 				c.status = kStatusDead;
 				c.poison = 0;
@@ -375,11 +376,11 @@ Common::Array<int> BlockCampSpells::favours(const Character &c) {
 	return result;
 }
 
-void BlockCampSpells::bestow(Character &c, int favour, Dice &dice) {
+void BlockCampSpells::bestow(Character &c, int favour) {
 	if (favour >= 1 && favour <= kAttributeCount) {
 		++c.attributes[favour - 1];
 	} else if (favour == kFavourAge) {
-		c.age = MAX<int>(c.age - (dice.roll(4) + 5) * 52, kMinimumAge);
+		c.age = MAX<int>(c.age - (roll(4) + 5) * 52, kMinimumAge);
 	} else if (favour == kFavourUncurse) {
 		for (int i = 0; i < c.itemCount; ++i) {
 			ItemSlot &s = c.items[i];

@@ -19,13 +19,11 @@
  *
  */
 
-
 #ifndef WIZARDRY_VIEWS_MAZE_WERDNA_BATTLE_VIEW_H
 #define WIZARDRY_VIEWS_MAZE_WERDNA_BATTLE_VIEW_H
 
 #include "common/ptr.h"
 #include "wizardry/game/werdna_battle.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -55,7 +53,6 @@ private:
 		kOver             ///< how it ended, until RETURN
 	};
 
-	EngineDice _dice;
 	Common::ScopedPtr<WerdnaBattle> _battle;
 	int _kind = Werdna::kPartyFixed;   ///< global 31
 	bool _wandering = false;           ///< global 20

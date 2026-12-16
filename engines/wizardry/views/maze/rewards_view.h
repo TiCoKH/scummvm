@@ -24,7 +24,6 @@
 
 #include "wizardry/game/treasure.h"
 #include "wizardry/resources/tile_image.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -56,7 +55,6 @@ private:
 		kChestPicture = 2
 	};
 
-	EngineDice _dice;
 	State _state = kTelling;
 	Chest _chest;
 	const Reward *_reward = nullptr;

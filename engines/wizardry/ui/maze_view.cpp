@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/ui/maze_view.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -49,8 +50,8 @@ const MazeViewDrawer::FeatureShape kFeatureAhead = {
 };
 
 MazeViewDrawer::MazeViewDrawer(TextWindow &window, const MazeLevel &level, const MazeState &state, bool lit,
-		bool japanese, Dice *dice) :
-		_window(window), _level(level), _state(state), _lit(lit), _japanese(japanese), _dice(dice),
+		bool japanese) :
+		_window(window), _level(level), _state(state), _lit(lit), _japanese(japanese),
 		_x(state.x), _y(state.y), _squareLit(true), _front(0), _left(0), _right(0),
 		_leftWall(false), _rightWall(false), _aheadVisible(true),
 		_leftVisible(true), _rightVisible(true), _leftAheadVisible(true), _rightAheadVisible(true),
@@ -130,7 +131,7 @@ uint MazeViewDrawer::showHidden(uint wall) const {
 	// A hidden door shows as a door only with light, and not in darkness
 	if (wall == kHiddenDoor) {
 		if (_japanese)
-			return (_squareLit && (_lit || (_dice && _dice->roll(6) == 3))) ? kDoor : kWall;
+			return (_squareLit && (_lit || roll(6) == 3)) ? kDoor : kWall;
 		return (_squareLit && _lit) ? kDoor : kWall;
 	}
 	return wall;

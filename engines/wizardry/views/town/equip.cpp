@@ -23,7 +23,6 @@
 #include "wizardry/game/equip.h"
 #include "wizardry/game/werdna.h"
 #include "wizardry/ui/sheet_screens.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
@@ -238,13 +237,12 @@ void EquipView::choose(int result, uint16 ascii) {
 		// Wizardry V's messages are 2000 further on
 		const uint base = _G(rules).isBlockMaze() ? kMsgWizardry5 : 0;
 		if (ascii == (byte)messages.get(base + kMsgYes)[0]) {
-			EngineDice dice;
 			const int member = _G(party).memberIndexOf(_rosterIndex);
 			if (member >= 0 && _G(rules).isBlockMaze()) {
-				Equip::invokePowerWizardry5(_G(party), member, _powerSlot, _G(items), dice);
+				Equip::invokePowerWizardry5(_G(party), member, _powerSlot, _G(items));
 			} else if (member >= 0 && _G(rules).isWerdna()) {
 				const int text = Werdna::invokeItem(_G(party), member, _powerSlot, _G(items),
-					_G(mazeState), _G(werdnaGame), dice);
+					_G(mazeState), _G(werdnaGame));
 				// Power 37 sets the T)IME delay, global 30
 				_G(messageDelay) = _G(werdnaGame).global(30);
 				if (text != Werdna::kPowerNoText) {
@@ -252,7 +250,7 @@ void EquipView::choose(int result, uint16 ascii) {
 					return;
 				}
 			} else if (member >= 0) {
-				const Equip::PowerText text = Equip::invokePower(_G(party), member, _powerSlot, _G(items), dice);
+				const Equip::PowerText text = Equip::invokePower(_G(party), member, _powerSlot, _G(items));
 				if (text != Equip::kPowerSilent) {
 					showPowerText(text);
 					return;

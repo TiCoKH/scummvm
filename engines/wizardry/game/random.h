@@ -27,18 +27,9 @@
 namespace Wizardry {
 
 /**
- * Where the rules get their dice from, so that they can be run with the
- * engine's generator or with a fixed sequence
+ * Returns a number from 0 to count - 1; a roll of none gives 0
  */
-class Dice {
-public:
-	virtual ~Dice() {}
-
-	/**
-	 * Returns a number from 0 to count - 1
-	 */
-	virtual uint roll(uint count) = 0;
-};
+uint roll(uint count);
 
 } // End of namespace Wizardry
 

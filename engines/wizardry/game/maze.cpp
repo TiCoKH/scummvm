@@ -22,6 +22,7 @@
 #include "wizardry/game/maze.h"
 #include "wizardry/data/scenario_data.h"
 #include "wizardry/data/format/pascal_format.h"
+#include "wizardry/game/random.h"
 #include "wizardry/game/specials.h"
 
 namespace Wizardry {
@@ -119,9 +120,9 @@ void MazeLevel::setEncounterTable(uint table, uint field, int value) {
 		_encounters[table][field] = (int16)value;
 }
 
-int Maze::pickMonster(const MazeLevel &level, Dice &dice) {
+int Maze::pickMonster(const MazeLevel &level) {
 	uint table = 0;
-	while (dice.roll(4) == 2 && table < 2)
+	while (roll(4) == 2 && table < 2)
 		++table;
 
 	const int first = level.encounterTable(table, 0), step = level.encounterTable(table, 1);
@@ -129,22 +130,22 @@ int Maze::pickMonster(const MazeLevel &level, Dice &dice) {
 	const int stepChance = level.encounterTable(table, 4);
 
 	int steps = 0;
-	while ((int)dice.roll(100) < stepChance && steps < maxSteps)
+	while ((int)roll(100) < stepChance && steps < maxSteps)
 		++steps;
 
-	return first + step * steps + dice.roll(MAX(range, 1));
+	return first + step * steps + roll(MAX(range, 1));
 }
 
 EncounterKind Maze::encounter(const MazeLevel &level, const MazeState &state,
-		const RoomFights &rooms, Dice &dice) {
+		const RoomFights &rooms) {
 	const bool room = level.isFightSquare(state.x, state.y);
-	const bool wandering = dice.roll(99) == 35;
+	const bool wandering = roll(99) == 35;
 
 	if (rooms.isPending(state.x, state.y))
 		return kEncounterGuardians;
 	if (wandering)
 		return room ? kEncounterRoom : kEncounterCorridor;
-	if (room && dice.roll(8) == 3)
+	if (room && roll(8) == 3)
 		return kEncounterRoom;
 	return kEncounterNone;
 }
@@ -172,13 +173,13 @@ static void floodRoom(const MazeLevel &level, bool marked[MazeLevel::kSize][Maze
 		floodRoom(level, marked, x - 1, y);
 }
 
-void RoomFights::reset(const MazeLevel &level, Dice &dice) {
+void RoomFights::reset(const MazeLevel &level) {
 	const int total = MazeLevel::kSize * MazeLevel::kSize;
 	memset(_pending, 0, sizeof(_pending));
 
 	for (int room = 0; room < 16; ++room) {
 		// A room square not yet marked, searching on from a place at random
-		const int start = dice.roll(total);
+		const int start = roll(total);
 		int found = -1;
 		for (int n = 0; n < total && found < 0; ++n) {
 			const int at = (start + n) % total;
@@ -322,11 +323,11 @@ void Maze::turn(MazeState &state, int by) {
 	state.facing = (state.facing + by) & 3;
 }
 
-void Maze::poisonAndRegen(Party &party, bool everyStep, Dice &dice,
+void Maze::poisonAndRegen(Party &party, bool everyStep,
 		Common::Array<uint> *died) {
 	for (uint i = 0; i < party.size(); ++i) {
 		Character &c = party.member(i);
-		if (!everyStep && dice.roll(8) != 0)
+		if (!everyStep && roll(8) != 0)
 			continue;
 
 		if (c.poison > 0)
@@ -347,19 +348,19 @@ void Maze::poisonAndRegen(Party &party, bool everyStep, Dice &dice,
 	}
 }
 
-void Maze::squareDamage(Party &party, const MazeLevel &level, uint index, int mazeLevel, Dice &dice) {
+void Maze::squareDamage(Party &party, const MazeLevel &level, uint index, int mazeLevel) {
 	const int bonus = level.aux(0, index), sides = level.aux(1, index), count = level.aux(2, index);
 
 	for (uint i = 0; i < party.size(); ++i) {
 		Character &c = party.member(i);
 		if (c.status >= kStatusDead)
 			continue;
-		if (c.attributes[kAgility] >= (int)dice.roll(25) + mazeLevel)
+		if (c.attributes[kAgility] >= (int)roll(25) + mazeLevel)
 			continue;
 
 		int damage = bonus;
 		for (int d = 0; d < count; ++d)
-			damage += dice.roll(MAX(sides, 1)) + 1;
+			damage += roll(MAX(sides, 1)) + 1;
 
 		c.hp -= damage;
 		// Below zero, not at zero: the original leaves a member alive
@@ -383,7 +384,7 @@ void Maze::quitHere(Party &party, const MazeState &state) {
 		party.remove(party.size() - 1);
 }
 
-int Maze::fixedEncounter(MazeLevel &level, const MazeState &state, RoomFights &rooms, Dice &dice) {
+int Maze::fixedEncounter(MazeLevel &level, const MazeState &state, RoomFights &rooms) {
 	const uint index = level.squareIndex(state.x, state.y);
 	const int times = level.aux(0, index);
 
@@ -392,7 +393,7 @@ int Maze::fixedEncounter(MazeLevel &level, const MazeState &state, RoomFights &r
 
 	int monster = level.aux(2, index);
 	if (level.aux(1, index) > 1)
-		monster += dice.roll(level.aux(1, index));
+		monster += roll(level.aux(1, index));
 
 	// A number above zero is how often it is still there; below, always
 	if (times > 0) {
@@ -405,7 +406,7 @@ int Maze::fixedEncounter(MazeLevel &level, const MazeState &state, RoomFights &r
 	return monster;
 }
 
-void Maze::wipedOut(Party &party, const MazeState &state, Dice &dice) {
+void Maze::wipedOut(Party &party, const MazeState &state) {
 	for (uint i = 0; i < party.size(); ++i) {
 		Character &c = party.member(i);
 
@@ -418,11 +419,11 @@ void Maze::wipedOut(Party &party, const MazeState &state, Dice &dice) {
 		// the special objects always
 		for (int item = c.itemCount - 1; item >= 0; --item) {
 			const bool special = state.rules.scenario == 3 && c.items[item].id <= Specials::kShipInBottle;
-			if (!c.items[item].cursed && ((int)dice.roll(21) > c.attributes[kLuck] || special))
+			if (!c.items[item].cursed && ((int)roll(21) > c.attributes[kLuck] || special))
 				c.removeItem(item);
 		}
 
-		if ((int)dice.roll(50) < state.level) {
+		if ((int)roll(50) < state.level) {
 			c.status = kStatusLost;
 		} else {
 			// The body stays, for another party to find
@@ -436,7 +437,7 @@ void Maze::wipedOut(Party &party, const MazeState &state, Dice &dice) {
 }
 
 Maze::MalorResult Maze::malor(const MessageData &messages, Party &party, MazeState &state, int east,
-		int north, int up, Dice &dice, Common::Array<Common::String> &lines) {
+		int north, int up, Common::Array<Common::String> &lines) {
 	enum {
 		kMsgRock = 200,
 		kMsgAboveGround = 201,   // and the two after it
@@ -500,7 +501,7 @@ Maze::MalorResult Maze::malor(const MessageData &messages, Party &party, MazeSta
 	lines.push_back(messages.get(kMsgMoat + 1));
 	for (uint i = 0; i < party.size(); ++i) {
 		Character &c = party.member(i);
-		if (c.status < kStatusDead && c.attributes[kAgility] < (int)dice.roll(25))
+		if (c.status < kStatusDead && c.attributes[kAgility] < (int)roll(25))
 			c.status = kStatusDead;
 	}
 	return kMalorMoat;

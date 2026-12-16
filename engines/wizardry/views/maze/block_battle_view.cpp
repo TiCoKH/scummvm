@@ -107,7 +107,7 @@ void BlockBattleView::start(int monsterId, int roomKind) {
 
 	view->_battle.reset();
 	view->_spells.load(_G(scenario));
-	view->_battle.reset(new BlockBattle(_G(party), _G(monsters), view->_spells, _G(messages), view->_dice));
+	view->_battle.reset(new BlockBattle(_G(party), _G(monsters), view->_spells, _G(messages)));
 	view->_battle->begin(monsterId, roomKind, _G(blockMazeState));
 
 	view->_pictureMonster = -1;
@@ -444,7 +444,7 @@ void BlockBattleView::victory() {
 	if (table >= 0 && table < (int)_G(rewards).size()) {
 		_reward = &_G(rewards)[table];
 		if (_reward->hasChest) {
-			_chest.reset(new BlockChest(party, messages, _dice));
+			_chest.reset(new BlockChest(party, messages));
 			_chest->begin(_reward->traps, _G(blockMazeState));
 			_notes.clear();
 			_notes.resize(party.size());
@@ -531,7 +531,7 @@ void BlockBattleView::handOut() {
 		MazeState unused;
 		Common::Array<Common::String> found;
 		const int64 gold = Treasure::collect(party, *_reward, _G(items), _goldFactor, unused,
-			messages, _dice, found);
+			messages, found);
 		for (uint i = 0; i < found.size(); ++i)
 			_ending.push_back(found[i]);
 		_ending.push_back(messages.get(kMsgEachGetsGold) +
@@ -927,7 +927,7 @@ void BlockBattleView::chooseOver(uint16 ascii) {
 		BlockMaze level;
 		const BlockMazeState &state = _G(blockMazeState);
 		level.load(_G(scenario), state.level);
-		BlockBattle::wipeOut(_G(party), level, state, _G(scenario).levelCount(), _dice);
+		BlockBattle::wipeOut(_G(party), level, state, _G(scenario).levelCount());
 		g_events->replaceView(&views()._townCastle, true);
 	} else {
 		close();

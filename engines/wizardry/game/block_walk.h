@@ -25,7 +25,6 @@
 #include "common/array.h"
 #include "common/serializer.h"
 #include "wizardry/game/block_maze.h"
-#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -153,7 +152,7 @@ private:
 public:
 	BlockAreas();
 
-	void build(const BlockMaze &level, Dice &dice);
+	void build(const BlockMaze &level);
 	bool has(uint area, const BlockMaze &level, int x, int y) const;
 	void set(uint area, const BlockMaze &level, int x, int y, bool on);
 };
@@ -215,7 +214,7 @@ public:
 	 * asleep or afraid may come round, poison hurts and healing works
 	 * @param died  Gets the members who died of it
 	 */
-	static void upkeep(Party &party, Dice &dice, Common::Array<uint> &died);
+	static void upkeep(Party &party, Common::Array<uint> &died);
 
 	/** RUNNER 59: in rock, everyone is lost for good */
 	static void lostInRock(Party &party);
@@ -225,12 +224,12 @@ public:
 	 * rooms, and now and then in others when the door was kicked in
 	 */
 	static bool encounterDue(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state,
-		bool kicked, Dice &dice);
+		bool kicked);
 
 	/** RUNNER 58 and 57: the monster from one of the block's encounter tables */
-	static int encounterMonster(const BlockMaze &level, const BlockMazeState &state, Dice &dice);
+	static int encounterMonster(const BlockMaze &level, const BlockMazeState &state);
 	/** RUNNER 57: the monster from encounter table @p table */
-	static int tableMonster(const BlockMaze &level, uint table, Dice &dice);
+	static int tableMonster(const BlockMaze &level, uint table);
 
 	/** RUNNER 51: a BlockBattle::RoomKind */
 	static int roomKind(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state);
@@ -282,7 +281,7 @@ public:
 	 * chance from @p base, level, luck, race and thieving
 	 * @returns the member, or -1
 	 */
-	static int searchRoll(const Party &party, int base, Dice &dice);
+	static int searchRoll(const Party &party, int base);
 
 	/**
 	 * REWARDS 22: a square of kind 8 where the party is, which I)NSPECT's
@@ -342,7 +341,7 @@ public:
 	 * 1 to b squares that way (RUNNER 61, 62)
 	 * @returns true if the party was carried
 	 */
-	static bool conveyor(const BlockMaze &level, BlockMazeState &state, uint index, Dice &dice);
+	static bool conveyor(const BlockMaze &level, BlockMazeState &state, uint index);
 
 	/**
 	 * CAMP 42: the square where the party stands that an item is used
@@ -363,7 +362,7 @@ public:
 	 * damage of c bits 4-7 dice of 0 to c bits 0-3, poison b, status c
 	 * bits 8-11 on a saving throw
 	 */
-	static void pit(Party &party, const BlockMaze &level, const BlockMazeState &state, uint index, Dice &dice);
+	static void pit(Party &party, const BlockMaze &level, const BlockMazeState &state, uint index);
 
 	/**
 	 * SPECIAL 27: item @p id to a member chosen at random, unless the
@@ -371,7 +370,7 @@ public:
 	 * first member
 	 * @returns the member, or -1
 	 */
-	static int giveItem(Party &party, int16 id, bool always, Dice &dice);
+	static int giveItem(Party &party, int16 id, bool always);
 
 	/**
 	 * RUNNER 77: a fight square; the monster b, or from table c bits
@@ -381,7 +380,7 @@ public:
 	 * @returns the monster to fight at once, or -1
 	 */
 	static int fightSquare(const BlockMaze &level, BlockLevels &levels, BlockMazeState &state, uint index,
-		Common::Array<BlockStalker> &stalkers, Dice &dice);
+		Common::Array<BlockStalker> &stalkers);
 
 	/**
 	 * RUNNER 78, 79: each command the monsters coming after the party
@@ -390,7 +389,7 @@ public:
 	 * @param messages  Gets what is said as they come near
 	 * @returns the monster that reaches the party, or -1
 	 */
-	static int stalk(Common::Array<BlockStalker> &stalkers, const BlockMazeState &state, bool stepped, Dice &dice,
+	static int stalk(Common::Array<BlockStalker> &stalkers, const BlockMazeState &state, bool stepped,
 		Common::Array<int16> &messages);
 
 	/**
@@ -401,7 +400,7 @@ public:
 	 * @param lines    Gets what is said, a line at a time
 	 * @param monster  Set to the monster fought, or -1
 	 */
-	static void dive(Party &party, uint member, int16 script, uint depth, const MessageData &messages, Dice &dice,
+	static void dive(Party &party, uint member, int16 script, uint depth, const MessageData &messages,
 		Common::Array<Common::String> &lines, int &monster);
 
 	/** SPECIAL 24: nobody is left awake */

@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/game/equip.h"
+#include "wizardry/game/random.h"
 #include "wizardry/game/training.h"
 
 namespace Wizardry {
@@ -304,24 +305,24 @@ bool Equip::hasPower(const Character &c, uint slot, const ItemList &items) {
 	return id > 0 && id < (int)items.size() && items[id].specialPower > 0 && items[id].usableBy(c);
 }
 
-Equip::IdentifyResult Equip::identify(Character &c, uint slot, const ItemList &items, Dice &dice,
+Equip::IdentifyResult Equip::identify(Character &c, uint slot, const ItemList &items,
 		bool &cursed) {
 	cursed = false;
 	ItemSlot &s = c.items[slot];
 	if (s.identified)
 		return kAlreadyKnown;
 
-	s.identified = (int)dice.roll(100) > 90 - 5 * c.level;
+	s.identified = (int)roll(100) > 90 - 5 * c.level;
 	const IdentifyResult result = s.identified ? kIdentified : kNoClue;
 
-	if ((int)dice.roll(100) < 35 - 3 * c.level && s.id >= 0 && s.id < (int)items.size()) {
+	if ((int)roll(100) < 35 - 3 * c.level && s.id >= 0 && s.id < (int)items.size()) {
 		s.cursed = items[s.id].cursed;
 		cursed = s.cursed;
 	}
 	return result;
 }
 
-Equip::IdentifyResult Equip::identifyWizardry5(Character &c, uint slot, const ItemList &items, Dice &dice,
+Equip::IdentifyResult Equip::identifyWizardry5(Character &c, uint slot, const ItemList &items,
 		bool &cursed) {
 	cursed = false;
 	ItemSlot &s = c.items[slot];
@@ -330,9 +331,9 @@ Equip::IdentifyResult Equip::identifyWizardry5(Character &c, uint slot, const It
 
 	const Item &item = items[s.id];
 	const int chance = CLIP<int>(20 * (c.level - item.identifyLevel + 1), 5, 75);
-	s.identified = (int)dice.roll(100) < chance;
+	s.identified = (int)roll(100) < chance;
 
-	const bool touched = (int)dice.roll(100) < (95 - chance) / 4;
+	const bool touched = (int)roll(100) < (95 - chance) / 4;
 	if (item.identifyLevel * 2 > c.level && touched) {
 		if (c.status < kStatusAfraid)
 			c.status = kStatusAfraid;
@@ -363,19 +364,19 @@ void drainHitPoints(Character &c, int levels) {
 
 } // End of anonymous namespace
 
-Equip::PowerText Equip::invokePower(Party &party, uint member, uint slot, const ItemList &items, Dice &dice) {
+Equip::PowerText Equip::invokePower(Party &party, uint member, uint slot, const ItemList &items) {
 	Character &c = party.member(member);
 	const Item &item = items[c.items[slot].id];
 	const int power = item.specialPower;
 
 	// The item may be used up
-	if ((int)dice.roll(100) < item.changeChance)
+	if ((int)roll(100) < item.changeChance)
 		c.items[slot].id = item.changeTo;
 
-	return applyPower(party, member, power, dice);
+	return applyPower(party, member, power);
 }
 
-Equip::PowerText Equip::applyPower(Party &party, uint member, int power, Dice &dice) {
+Equip::PowerText Equip::applyPower(Party &party, uint member, int power) {
 	Character &c = party.member(member);
 	if (power >= 1 && power <= 12) {
 		// An attribute up or down, as long as it stays within 3 to 18
@@ -427,11 +428,11 @@ Equip::PowerText Equip::applyPower(Party &party, uint member, int power, Dice &d
 		break;
 	case 24:
 		// Samurai, lord or ninja
-		c.classType = kClassSamurai + dice.roll(3);
+		c.classType = kClassSamurai + roll(3);
 		break;
 	case 25:
 		// One of the first five classes, at the price of one's life
-		c.classType = kClassFighter + dice.roll(5);
+		c.classType = kClassFighter + roll(5);
 		c.status = kStatusDead;
 		c.hp = 0;
 		break;
@@ -497,14 +498,14 @@ Equip::PowerText Equip::applyPower(Party &party, uint member, int power, Dice &d
 	return kPowerSilent;
 }
 
-void Equip::invokePowerWizardry5(Party &party, uint member, uint slot, const ItemList &items, Dice &dice) {
+void Equip::invokePowerWizardry5(Party &party, uint member, uint slot, const ItemList &items) {
 	Character &c = party.member(member);
 	const Item &item = items[c.items[slot].id];
 
-	if ((int)dice.roll(100) < item.changeChance)
+	if ((int)roll(100) < item.changeChance)
 		c.items[slot].id = item.changeTo;
 
-	applyPowerWizardry5(party, member, item.specialPower, item.spellPower, dice);
+	applyPowerWizardry5(party, member, item.specialPower, item.spellPower);
 }
 
 namespace {
@@ -542,17 +543,17 @@ void youngerByAYear(Character &c) {
 		c.age -= 52;
 }
 
-void raiseHpMax(Character &c, Dice &dice) {
-	c.hpMax += dice.roll(4) + 1;
+void raiseHpMax(Character &c) {
+	c.hpMax += roll(4) + 1;
 }
 
-void lowerHpMax(Character &c, Dice &dice) {
-	c.hpMax = MAX<int>(c.hpMax - (int)dice.roll(4) - 1, 0);
+void lowerHpMax(Character &c) {
+	c.hpMax = MAX<int>(c.hpMax - (int)roll(4) - 1, 0);
 }
 
 } // End of anonymous namespace
 
-void Equip::applyPowerWizardry5(Party &party, uint member, int power, int spell, Dice &dice) {
+void Equip::applyPowerWizardry5(Party &party, uint member, int power, int spell) {
 	Character &c = party.member(member);
 
 	if (power >= 1 && power <= 6) {
@@ -579,10 +580,10 @@ void Equip::applyPowerWizardry5(Party &party, uint member, int power, int spell,
 			heal(party.member(i));
 		break;
 	case 17:
-		raiseHpMax(c, dice);
+		raiseHpMax(c);
 		break;
 	case 18:
-		lowerHpMax(c, dice);
+		lowerHpMax(c);
 		youngerByAYear(c);
 		break;
 	case 19:
@@ -622,11 +623,11 @@ void Equip::applyPowerWizardry5(Party &party, uint member, int power, int spell,
 		c.age += 52;
 		break;
 	case 28:
-		lowerHpMax(c, dice);
+		lowerHpMax(c);
 		changeAttribute(c, kVitality, 1);
 		break;
 	case 29:
-		raiseHpMax(c, dice);
+		raiseHpMax(c);
 		kill(c, kStatusAshes);
 		break;
 	case 30:
@@ -634,7 +635,7 @@ void Equip::applyPowerWizardry5(Party &party, uint member, int power, int spell,
 			heal(c);
 		break;
 	case 31:
-		raiseHpMax(c, dice);
+		raiseHpMax(c);
 		changeAttribute(c, kVitality, -1);
 		break;
 	case 32:

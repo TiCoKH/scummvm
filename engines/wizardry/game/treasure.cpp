@@ -21,6 +21,7 @@
 
 #include "wizardry/game/treasure.h"
 #include "wizardry/data/scenario_data.h"
+#include "wizardry/game/random.h"
 #include "wizardry/game/specials.h"
 #include "wizardry/game/spells.h"
 
@@ -51,19 +52,19 @@ uint Chest::trapNameMessage(int trap, int variant) {
 	return kMsgTrapNames + 2 + trap;
 }
 
-void Chest::pickTrap(const Reward &reward, int mazeLevel, Dice &dice) {
-	_variant = dice.roll(3);
+void Chest::pickTrap(const Reward &reward, int mazeLevel) {
+	_variant = roll(3);
 	_trap = kNoTrap;
 
 	if (!(reward.traps & 0xfe))
 		return;
 	// On the upper levels some chests have no trap; from level 3 all have
-	if ((int)dice.roll(15) > mazeLevel + 11)
+	if ((int)roll(15) > mazeLevel + 11)
 		return;
 
 	// Round the kinds allowed until the steps are used up. Leaving the
 	// mechanical kind costs three, so the kind after it comes up more.
-	int steps = dice.roll(100);
+	int steps = roll(100);
 	while (steps > 0) {
 		do {
 			if (_trap < kAlarm) {
@@ -93,7 +94,7 @@ void Chest::damage(Character &c, int amount, const MessageData &messages, Common
 	}
 }
 
-void Chest::classCurse(Party &party, int classType, Dice &dice) {
+void Chest::classCurse(Party &party, int classType) {
 	// The class the trap is made for is paralysed, or turned to stone
 	// if the saving throw fails; a kindred class is paralysed if it
 	// fails. A state is only ever made worse.
@@ -101,7 +102,7 @@ void Chest::classCurse(Party &party, int classType, Dice &dice) {
 
 	for (uint i = 0; i < party.size(); ++i) {
 		Character &c = party.member(i);
-		const bool saved = (int)dice.roll(20) < c.savingThrows[4];
+		const bool saved = (int)roll(20) < c.savingThrows[4];
 
 		int status = kStatusOk;
 		if (c.classType == classType)
@@ -113,7 +114,7 @@ void Chest::classCurse(Party &party, int classType, Dice &dice) {
 	}
 }
 
-void Chest::spring(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
+void Chest::spring(Party &party, uint member, MazeState &maze, const MessageData &messages,
 		Common::Array<Common::String> &lines) {
 	Character &opener = party.member(member);
 
@@ -125,7 +126,7 @@ void Chest::spring(Party &party, uint member, MazeState &maze, const MessageData
 	case kGasBomb:
 		// As the original has it: poisoned on a roll under the saving throw
 		for (uint i = 0; i < party.size(); ++i) {
-			if ((int)dice.roll(20) < party.member(i).savingThrows[0])
+			if ((int)roll(20) < party.member(i).savingThrows[0])
 				party.member(i).poison = 1;
 		}
 		break;
@@ -135,19 +136,19 @@ void Chest::spring(Party &party, uint member, MazeState &maze, const MessageData
 		if (_variant == kCrossbowBolt) {
 			int amount = 0;
 			for (int d = 0; d < count; ++d)
-				amount += dice.roll(8) + 1;
+				amount += roll(8) + 1;
 			damage(opener, amount, messages, lines);
 		} else if (_variant == kExplodingBox) {
 			for (uint i = 0; i < party.size(); ++i) {
 				int sides = 0;
-				if (dice.roll(100) < 50)
+				if (roll(100) < 50)
 					sides = 8;
-				else if (dice.roll(100) < 50)
+				else if (roll(100) < 50)
 					sides = 5;
 
 				int amount = 0;
 				for (int d = 0; sides && d < count; ++d)
-					amount += dice.roll(sides) + 1;
+					amount += roll(sides) + 1;
 				if (amount)
 					damage(party.member(i), amount, messages, lines);
 			}
@@ -159,18 +160,18 @@ void Chest::spring(Party &party, uint member, MazeState &maze, const MessageData
 
 	case kTeleporter:
 		// To a place at random on the level
-		maze.x = dice.roll(MazeLevel::kSize);
-		maze.y = dice.roll(MazeLevel::kSize);
-		maze.facing = dice.roll(4);
+		maze.x = roll(MazeLevel::kSize);
+		maze.y = roll(MazeLevel::kSize);
+		maze.facing = roll(4);
 		maze.randomPosition = true;
 		break;
 
 	case kMageBlaster:
-		classCurse(party, kClassMage, dice);
+		classCurse(party, kClassMage);
 		break;
 
 	case kPriestBlaster:
-		classCurse(party, kClassPriest, dice);
+		classCurse(party, kClassPriest);
 		break;
 
 	case kAlarm:
@@ -182,16 +183,16 @@ void Chest::spring(Party &party, uint member, MazeState &maze, const MessageData
 	}
 }
 
-bool Chest::open(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
+bool Chest::open(Party &party, uint member, MazeState &maze, const MessageData &messages,
 		Common::Array<Common::String> &lines) {
-	if (_trap == kNoTrap || (int)dice.roll(1000) < party.member(member).level)
+	if (_trap == kNoTrap || (int)roll(1000) < party.member(member).level)
 		return false;
 
-	spring(party, member, maze, messages, dice, lines);
+	spring(party, member, maze, messages, lines);
 	return true;
 }
 
-uint Chest::inspect(Party &party, uint member, MazeState &maze, const MessageData &messages, Dice &dice,
+uint Chest::inspect(Party &party, uint member, MazeState &maze, const MessageData &messages,
 		bool &sprung, Common::Array<Common::String> &lines) {
 	sprung = false;
 	if (_inspected[member])
@@ -206,35 +207,35 @@ uint Chest::inspect(Party &party, uint member, MazeState &maze, const MessageDat
 		chance *= 4;
 	chance = MIN(chance, 95);
 
-	if ((int)dice.roll(100) < chance)
+	if ((int)roll(100) < chance)
 		return trapNameMessage();
 
-	if ((int)dice.roll(20) > c.attributes[kAgility]) {
+	if ((int)roll(20) > c.attributes[kAgility]) {
 		sprung = true;
-		spring(party, member, maze, messages, dice, lines);
+		spring(party, member, maze, messages, lines);
 		return trapNameMessage();
 	}
 
 	// A wrong answer, which looks just like a right one
-	return trapNameMessage(dice.roll(8), dice.roll(3));
+	return trapNameMessage(roll(8), roll(3));
 }
 
-uint Chest::calfo(Character &c, Dice &dice) {
+uint Chest::calfo(Character &c) {
 	if (!Spells::canCast(c, CALFO))
 		return 0;
 	Spells::spend(c, CALFO);
 
-	if (dice.roll(100) < 95)
+	if (roll(100) < 95)
 		return trapNameMessage();
-	return trapNameMessage(dice.roll(8), dice.roll(3));
+	return trapNameMessage(roll(8), roll(3));
 }
 
 Chest::DisarmResult Chest::disarm(Party &party, uint member, const Common::String &name, MazeState &maze,
-		const MessageData &messages, Dice &dice, Common::Array<Common::String> &lines) {
+		const MessageData &messages, Common::Array<Common::String> &lines) {
 	const Character &c = party.member(member);
 
 	if (name != messages.get(trapNameMessage())) {
-		spring(party, member, maze, messages, dice, lines);
+		spring(party, member, maze, messages, lines);
 		return kSetOff;
 	}
 
@@ -242,51 +243,51 @@ Chest::DisarmResult Chest::disarm(Party &party, uint member, const Common::Strin
 	if (c.classType == kClassThief || c.classType == kClassNinja)
 		chance += 50;
 
-	if ((int)dice.roll(70) < chance)
+	if ((int)roll(70) < chance)
 		return kDisarmed;
-	if ((int)dice.roll(20) < c.attributes[kAgility])
+	if ((int)roll(20) < c.attributes[kAgility])
 		return kTryAgain;
 
-	spring(party, member, maze, messages, dice, lines);
+	spring(party, member, maze, messages, lines);
 	return kSetOff;
 }
 
-static int rollDice(Dice &dice, int count, int sides, int bonus) {
+static int rollDice(int count, int sides, int bonus) {
 	int result = bonus;
 	for (int i = 0; i < count; ++i) {
 		if (sides > 0)
-			result += dice.roll(sides) + 1;
+			result += roll(sides) + 1;
 	}
 	return result;
 }
 
 int64 Treasure::collect(Party &party, const Reward &reward, const ItemList &items, int goldFactor,
-		MazeState &maze, const MessageData &messages, Dice &dice, Common::Array<Common::String> &lines) {
+		MazeState &maze, const MessageData &messages, Common::Array<Common::String> &lines) {
 	int64 gold = 0;
 
 	for (int e = 0; e < reward.count; ++e) {
 		const Reward::Entry &entry = reward.entries[e];
-		if ((int)dice.roll(100) > entry.chance)
+		if ((int)roll(100) > entry.chance)
 			continue;
 
 		const int16 *v = entry.values;
 		if (!entry.isItem) {
-			gold += (int64)rollDice(dice, v[0], v[1], v[2]) * v[3] * rollDice(dice, v[4], v[5], v[6]) * goldFactor;
+			gold += (int64)rollDice(v[0], v[1], v[2]) * v[3] * rollDice(v[4], v[5], v[6]) * goldFactor;
 			continue;
 		}
 
 		// An item from a range, further along it now and then
 		int steps = 0;
-		while ((int)dice.roll(100) + 1 <= v[4] && steps < v[2])
+		while ((int)roll(100) + 1 <= v[4] && steps < v[2])
 			++steps;
 		int id = v[0] + v[1] * steps;
 		if (v[3] > 0)
-			id += dice.roll(v[3]);
+			id += roll(v[3]);
 		id = MIN<int>(id, items.size() - 1);
 
 		// To the first healthy member with room, starting with one at
 		// random; lost if nobody has room
-		const uint first = dice.roll(party.size());
+		const uint first = roll(party.size());
 		for (uint n = 0; n < party.size(); ++n) {
 			Character &c = party.member((first + n) % party.size());
 			if (c.status != kStatusOk || c.itemCount >= Character::kMaxItems)

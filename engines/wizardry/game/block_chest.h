@@ -19,14 +19,12 @@
  *
  */
 
-
 #ifndef WIZARDRY_GAME_BLOCK_CHEST_H
 #define WIZARDRY_GAME_BLOCK_CHEST_H
 
 #include "common/array.h"
 #include "common/str.h"
 #include "wizardry/game/party.h"
-#include "wizardry/game/random.h"
 #include "wizardry/data/message_data.h"
 
 namespace Wizardry {
@@ -56,7 +54,7 @@ public:
 		kTrapCount
 	};
 
-	BlockChest(Party &party, const MessageData &messages, Dice &dice);
+	BlockChest(Party &party, const MessageData &messages);
 
 	/** REWARDS 46: the trap, from the reward's word 1 */
 	void begin(uint16 traps, BlockMazeState &maze);
@@ -86,7 +84,6 @@ public:
 private:
 	Party &_party;
 	const MessageData &_messages;
-	Dice &_dice;
 	BlockMazeState *_maze = nullptr;
 	int _trap = kTrapless;
 	bool _inspected[Party::kMaxMembers];

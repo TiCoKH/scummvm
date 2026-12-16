@@ -19,7 +19,6 @@
  *
  */
 
-
 #ifndef WIZARDRY_VIEWS_MAZE_WERDNA_MAZE_VIEW_H
 #define WIZARDRY_VIEWS_MAZE_WERDNA_MAZE_VIEW_H
 
@@ -230,7 +229,7 @@ protected:
 	void tellFortune();
 
 	void levelCopied() override;
-	void levelEntered(Dice &dice) override;
+	void levelEntered() override;
 	bool squareNumbers(uint index) override;
 	bool squareWaits() override;
 	void squareHarm(uint index, uint type) override;

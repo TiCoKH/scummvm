@@ -19,25 +19,13 @@
  *
  */
 
-#ifndef WIZARDRY_VIEWS_ENGINE_DICE_H
-#define WIZARDRY_VIEWS_ENGINE_DICE_H
-
 #include "wizardry/game/random.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
 
-/**
- * Dice rolled with the engine's generator
- */
-class EngineDice : public Dice {
-public:
-	/** A roll of none gives 0 */
-	uint roll(uint count) override {
-		return count ? g_engine->getRandomNumber(count - 1) : 0;
-	}
-};
+uint roll(uint count) {
+	return count ? g_engine->getRandomNumber(count - 1) : 0;
+}
 
 } // End of namespace Wizardry
-
-#endif

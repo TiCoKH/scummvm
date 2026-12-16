@@ -24,7 +24,6 @@
 
 #include "wizardry/game/items.h"
 #include "wizardry/game/party.h"
-#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -110,22 +109,22 @@ public:
 	 * item first, then the power takes effect.
 	 * @param member  Place of the character in the party
 	 */
-	static PowerText invokePower(Party &party, uint member, uint slot, const ItemList &items, Dice &dice);
+	static PowerText invokePower(Party &party, uint member, uint slot, const ItemList &items);
 
 	/** What a power does, once the item is invoked */
-	static PowerText applyPower(Party &party, uint member, int power, Dice &dice);
+	static PowerText applyPower(Party &party, uint member, int power);
 
 	/**
 	 * Wizardry V (UTILITIE 18): the item may break first, then its power
 	 * takes effect. It has nothing to say.
 	 */
-	static void invokePowerWizardry5(Party &party, uint member, uint slot, const ItemList &items, Dice &dice);
+	static void invokePowerWizardry5(Party &party, uint member, uint slot, const ItemList &items);
 
 	/**
 	 * Wizardry V's powers 1 to 36
 	 * @param spell  The item's spell, for powers 21 and 22
 	 */
-	static void applyPowerWizardry5(Party &party, uint member, int power, int spell, Dice &dice);
+	static void applyPowerWizardry5(Party &party, uint member, int power, int spell);
 
 	enum IdentifyResult {
 		kAlreadyKnown,   ///< nothing happens
@@ -141,14 +140,14 @@ public:
 	 * hold.
 	 * @param cursed  Set if a curse took hold: the item must be equipped
 	 */
-	static IdentifyResult identify(Character &c, uint slot, const ItemList &items, Dice &dice, bool &cursed);
+	static IdentifyResult identify(Character &c, uint slot, const ItemList &items, bool &cursed);
 
 	/**
 	 * Wizardry V (CAMP 53): it works below 20 x (level - the item's
 	 * identify level + 1), within 5 and 75. A bishop below twice the
 	 * identify level may touch it: that frightens an unharmed bishop.
 	 */
-	static IdentifyResult identifyWizardry5(Character &c, uint slot, const ItemList &items, Dice &dice,
+	static IdentifyResult identifyWizardry5(Character &c, uint slot, const ItemList &items,
 		bool &cursed);
 };
 

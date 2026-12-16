@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/game/camp_spells.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -45,15 +46,15 @@ bool CampSpells::needsTarget(int spell) {
 	}
 }
 
-static void heal(Character &c, int dice, int sides, Dice &source) {
+static void heal(Character &c, int dice, int sides) {
 	int amount = 0;
 	for (int i = 0; i < dice; ++i)
-		amount += source.roll(sides) + 1;
+		amount += roll(sides) + 1;
 	c.hp = MIN<int>(c.hp + amount, c.hpMax);
 }
 
 CampSpells::Result CampSpells::cast(Party &party, uint casterIndex, int spell, uint targetIndex,
-		MazeState &maze, Dice &dice, bool fromItem) {
+		MazeState &maze, bool fromItem) {
 	if (spell == LOKTOFEIT && fromItem && maze.rules.scenario == 3)
 		return kToCastle;
 	if (!isCampSpell(spell))
@@ -81,13 +82,13 @@ CampSpells::Result CampSpells::cast(Party &party, uint casterIndex, int spell, u
 
 	switch (spell) {
 	case DIOS:
-		heal(target, 1, 8, dice);
+		heal(target, 1, 8);
 		return kHealed;
 	case DIAL:
-		heal(target, 2, 8, dice);
+		heal(target, 2, 8);
 		return kHealed;
 	case DIALMA:
-		heal(target, 3, 8, dice);
+		heal(target, 3, 8);
 		return kHealed;
 	case MADI:
 		// All hit points, no poison, and any state short of death cured
@@ -98,7 +99,7 @@ CampSpells::Result CampSpells::cast(Party &party, uint casterIndex, int spell, u
 		return kHealed;
 
 	case MILWA:
-		maze.lightDuration += 30 + dice.roll(15);
+		maze.lightDuration += 30 + roll(15);
 		return kDone;
 	case LOMILWA:
 		maze.lightDuration = 10000;
@@ -134,7 +135,7 @@ CampSpells::Result CampSpells::cast(Party &party, uint casterIndex, int spell, u
 		return kTryKadorto;
 
 	const int vitality = target.attributes[kVitality];
-	if ((int)dice.roll(100) <= 4 * vitality) {
+	if ((int)roll(100) <= 4 * vitality) {
 		target.hp = (spell == DI) ? 1 : target.hpMax;
 
 		// It costs a point of vitality; one too frail does not come back.

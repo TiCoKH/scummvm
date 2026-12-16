@@ -21,6 +21,7 @@
 
 #include "wizardry/game/battle.h"
 #include "wizardry/game/inn.h"
+#include "wizardry/game/random.h"
 #include "wizardry/game/specials.h"
 
 namespace Wizardry {
@@ -115,8 +116,8 @@ static Common::String isWord(const Common::String &text, const Common::String &n
 }
 
 Battle::Battle(Party &party, const MonsterList &monsters, const MessageData &messages,
-		MazeState &maze, Dice &dice) :
-		_party(party), _monsters(monsters), _messages(messages), _maze(maze), _dice(dice) {
+		MazeState &maze) :
+		_party(party), _monsters(monsters), _messages(messages), _maze(maze) {
 	for (int i = 0; i < kMaxInGroup; ++i)
 		_itemSlot[i] = _breakTo[i] = -1;
 	for (int g = 0; g < kGroupCount; ++g) {
@@ -183,7 +184,7 @@ void Battle::loadEnemyGroup(int monsterId, int group) {
 	// the deeper the level, the more groups there can be
 	const int deepEnough = _maze.rules.fewerPartnerGroups ? group : group - 1;
 	if (group < 4 && deepEnough < _maze.level && g.enemy.partnerId > 0) {
-		bool comes = (int)_dice.roll(100) < g.enemy.partnerChance;
+		bool comes = (int)roll(100) < g.enemy.partnerChance;
 		// Wizardry III: the guardians of a room always come with theirs,
 		// and the last monster with nobody
 		if (_maze.rules.scenario == 3) {
@@ -212,7 +213,7 @@ void Battle::begin(int monsterId, bool canRun, int kind) {
 		if (g.monsterId < 0)
 			continue;
 
-		int count = g.enemy.groupSize.roll(_dice);
+		int count = g.enemy.groupSize.roll();
 		count = MIN(count, _maze.level + 4);
 		count = CLIP(count, 1, (int)kMaxInGroup);
 		g.startCount = g.aliveCount = count;
@@ -221,7 +222,7 @@ void Battle::begin(int monsterId, bool canRun, int kind) {
 		for (int i = 0; i < count; ++i) {
 			Fighter &f = g.members[i];
 			f.level = g.enemy.hitDice.count;
-			f.hp = g.enemy.hitDice.roll(_dice);
+			f.hp = g.enemy.hitDice.roll();
 			f.status = kStatusOk;
 			f.acModifier = 0;
 			f.silencedRounds = 0;
@@ -245,8 +246,8 @@ void Battle::begin(int monsterId, bool canRun, int kind) {
 	}
 
 	// About two fights in three start evenly
-	if (_dice.roll(100) < 81)
-		_surprise = (_dice.roll(100) < 81) ? kNoSurprise : kMonstersSurprise;
+	if (roll(100) < 81)
+		_surprise = (roll(100) < 81) ? kNoSurprise : kMonstersSurprise;
 	else
 		_surprise = kPartySurprises;
 
@@ -299,7 +300,7 @@ void Battle::begin(int monsterId, bool canRun, int kind) {
 		chance = 50;
 		break;
 	}
-	if ((int)_dice.roll(100) > chance)
+	if ((int)roll(100) > chance)
 		return;
 
 	_friendly = true;
@@ -312,7 +313,7 @@ void Battle::begin(int monsterId, bool canRun, int kind) {
 void Battle::answerFriendly(bool fight) {
 	for (uint i = 0; i < _party.size(); ++i) {
 		Character &c = _party.member(i);
-		if (_dice.roll(100) >= 5)
+		if (roll(100) >= 5)
 			continue;
 
 		if (fight && c.alignment == kAlignGood)
@@ -395,7 +396,7 @@ void Battle::updateEnemies() {
 			else if (f.status == kStatusParalysed)
 				chance = g.enemy.hitDice.count * 7;
 
-			if (chance && (int)_dice.roll(100) <= MIN(chance, 50))
+			if (chance && (int)roll(100) <= MIN(chance, 50))
 				f.status = kStatusOk;
 			f.hp += g.enemy.regeneration;
 		}
@@ -438,7 +439,7 @@ void Battle::updateParty() {
 			chance = c.level * 5;
 		else if (f.status == kStatusAsleep)
 			chance = c.level * 10;
-		if (chance && (int)_dice.roll(100) <= MIN(chance, 50))
+		if (chance && (int)roll(100) <= MIN(chance, 50))
 			f.status = kStatusOk;
 	}
 
@@ -499,8 +500,8 @@ void Battle::prepareRound() {
 			_partyStrength += c.level;
 		anyoneAble |= f.status < kStatusParalysed;
 
-		if ((int)_dice.roll(99) < c.attributes[kIQ] + c.attributes[kPiety] + c.level)
-			_groups[_dice.roll(4) + 1].identified = true;
+		if ((int)roll(99) < c.attributes[kIQ] + c.attributes[kPiety] + c.level)
+			_groups[roll(4) + 1].identified = true;
 	}
 
 	for (int g = 1; g < kGroupCount; ++g) {
@@ -545,7 +546,7 @@ void Battle::startOrders() {
 		}
 
 		// The lower, the sooner
-		int initiative = _dice.roll(10);
+		int initiative = roll(10);
 		switch (_party.member(i).attributes[kAgility]) {
 		case 3:
 			initiative += 3;
@@ -604,7 +605,7 @@ void Battle::orderCast(uint member, int spell, int target) {
 void Battle::orderUseItem(uint member, uint slot, const Item &item, int target) {
 	orderCast(member, item.spellPower, target);
 	_itemSlot[member] = slot;
-	if ((int)_dice.roll(100) < item.changeChance)
+	if ((int)roll(100) < item.changeChance)
 		_breakTo[member] = item.changeTo;
 }
 
@@ -639,7 +640,7 @@ bool Battle::tryRun() {
 	if (_enemyStrength < _partyStrength)
 		chance += 20;
 
-	if (!_canRun || (int)_dice.roll(100) > chance) {
+	if (!_canRun || (int)roll(100) > chance) {
 		// Caught: nobody in the party does anything this round
 		for (uint i = 0; i < _party.size(); ++i) {
 			_groups[0].members[i].initiative = -1;
@@ -659,7 +660,7 @@ bool Battle::enemyCanAffect(int group, int target) {
 	const Character &c = _party.member(target);
 	if (!((c.protectVs >> _groups[group].enemy.monsterClass) & 1))
 		return true;
-	return _dice.roll(100) < 50;
+	return roll(100) < 50;
 }
 
 void Battle::enemiesChoose() {
@@ -678,8 +679,8 @@ void Battle::enemiesChoose() {
 				continue;
 			}
 
-			f.initiative = _dice.roll(8) + 2;
-			f.target = _dice.roll(standing);
+			f.initiative = roll(8) + 2;
+			f.target = roll(standing);
 			f.action = kParry;
 
 			if (!enemyCanAffect(gi, f.target))
@@ -689,13 +690,13 @@ void Battle::enemiesChoose() {
 			if (_surprise == kNoSurprise)
 				pickSpell(gi, i);
 
-			if (f.action == kParry && g.enemy.breathType > 0 && _dice.roll(100) < 60)
+			if (f.action == kParry && g.enemy.breathType > 0 && roll(100) < 60)
 				f.action = kBreath;
 			if (f.action == kParry && (g.enemy.flags & Monster::kMayCallHelp) && g.aliveCount < 8 &&
-					_dice.roll(100) < 75)
+					roll(100) < 75)
 				f.action = kCallHelp;
 			if (f.action == kParry && (g.enemy.flags & Monster::kMayRun) && _enemyStrength < _partyStrength &&
-					_dice.roll(100) < 65)
+					roll(100) < 65)
 				f.action = kRunAway;
 
 			// A spell at someone whom spells cannot touch is wasted
@@ -703,7 +704,7 @@ void Battle::enemiesChoose() {
 				f.initiative = -1;
 
 			// Otherwise fight, but only from near the front
-			if (f.action == kParry && (i <= 4 - gi || (int)_dice.roll(100) >= 60 - 10 * gi)) {
+			if (f.action == kParry && (i <= 4 - gi || (int)roll(100) >= 60 - 10 * gi)) {
 				f.target %= 3;
 				if (f.target < (int)_party.size() && enemyCanAffect(gi, f.target))
 					f.action = kFight;
@@ -736,8 +737,8 @@ void Battle::memberAttacks(int member) {
 
 	int hits = 0, damage = 0;
 	for (int i = 0; i < c.swingCount; ++i) {
-		if ((int)_dice.roll(20) >= need) {
-			damage += c.damage.roll(_dice);
+		if ((int)roll(20) >= need) {
+			damage += c.damage.roll();
 			++hits;
 		}
 	}
@@ -746,15 +747,15 @@ void Battle::memberAttacks(int member) {
 	if ((c.doubleDamageVs >> g.enemy.monsterClass) & 1)
 		damage *= 2;
 
-	const Common::String verb = _messages.get(kMsgPartyVerbs + _dice.roll(5));
+	const Common::String verb = _messages.get(kMsgPartyVerbs + roll(5));
 	const uint message = !hits ? kMsgMisses : (hits == 1 ? kMsgHitsOnce : kMsgHitsTimes);
 	say(format(message, c.name, verb, monsterName(gi), hits, damage));
 
 	victim.hp -= damage;
 
 	// Ninjas and certain weapons may kill outright
-	if (c.criticalHits && damage > 0 && (int)_dice.roll(100) < MIN(c.level * 2, 50) &&
-			(int)_dice.roll(35) > g.enemy.hitDice.count + 10) {
+	if (c.criticalHits && damage > 0 && (int)roll(100) < MIN(c.level * 2, 50) &&
+			(int)roll(35) > g.enemy.hitDice.count + 10) {
 		victim.hp = 0;
 		say(format(kMsgDecapitated, monsterName(gi)));
 		victim.status = kStatusDead;
@@ -793,15 +794,15 @@ void Battle::monsterAttacks(int gi, int index) {
 
 	int hits = 0, damage = 0;
 	for (int i = 0; i < MIN<int>(g.enemy.attackCount, Monster::kMaxAttacks); ++i) {
-		if ((int)_dice.roll(20) >= need) {
-			damage += g.enemy.attackDamage[i].roll(_dice);
+		if ((int)roll(20) >= need) {
+			damage += g.enemy.attackDamage[i].roll();
 			++hits;
 		}
 	}
 	if (victim.status == kStatusAsleep)
 		damage *= 2;
 
-	const Common::String verb = _messages.get(kMsgMonsterVerbs + _dice.roll(5));
+	const Common::String verb = _messages.get(kMsgMonsterVerbs + roll(5));
 	const uint message = !hits ? kMsgMisses : (hits == 1 ? kMsgHitsOnce : kMsgHitsTimes);
 	say(format(message, monsterName(gi), verb, c.name, hits, damage));
 
@@ -835,9 +836,9 @@ bool Battle::inflict(int gi, int victim, int kind, int save, int resistBit) {
 	Fighter &f = _groups[0].members[victim];
 
 	// SWINGASW 14: the lower the number, the better
-	if ((int)_dice.roll(20) > c.savingThrows[save])
+	if ((int)roll(20) > c.savingThrows[save])
 		return false;
-	if (kind == kAfflictDeath && (int)_dice.roll(100) > MIN(_groups[gi].enemy.hitDice.count * 2, 50))
+	if (kind == kAfflictDeath && (int)roll(100) > MIN(_groups[gi].enemy.hitDice.count * 2, 50))
 		return false;
 	if (resistBit >= 0 && ((c.resist >> resistBit) & 1))
 		return false;
@@ -907,7 +908,7 @@ void Battle::dispel(int member) {
 	int count = 0;
 	for (int i = 0; i < g.aliveCount; ++i) {
 		Fighter &f = g.members[i];
-		if (f.status == kStatusOk && (int)_dice.roll(100) < chance && g.enemy.monsterClass == kClassUndead) {
+		if (f.status == kStatusOk && (int)roll(100) < chance && g.enemy.monsterClass == kClassUndead) {
 			f.status = kStatusDead;
 			f.hp = 0;
 			--g.startCount;
@@ -922,7 +923,7 @@ void Battle::dispel(int member) {
 void Battle::callForHelp(int gi, int index) {
 	Group &g = _groups[gi];
 
-	if (g.aliveCount >= kMaxInGroup || (int)_dice.roll(200) > g.enemy.hitDice.count * 10) {
+	if (g.aliveCount >= kMaxInGroup || (int)roll(200) > g.enemy.hitDice.count * 10) {
 		say(format(kMsgNoHelpComes, monsterName(gi)));
 		return;
 	}
@@ -930,7 +931,7 @@ void Battle::callForHelp(int gi, int index) {
 	// One more joins; it does nothing this round, and it pays experience too
 	Fighter &f = g.members[g.aliveCount++];
 	f = g.members[index];
-	f.hp = g.enemy.hitDice.roll(_dice);
+	f.hp = g.enemy.hitDice.roll();
 	f.status = kStatusOk;
 	f.acModifier = 0;
 	f.initiative = -1;
@@ -961,7 +962,7 @@ void Battle::breathe(int gi, int index) {
 
 		// Half the breather's hit points; halved by a saving throw and by resistance
 		int damage = g.members[index].hp / 2;
-		if ((int)_dice.roll(20) >= c.savingThrows[kSaveBreath])
+		if ((int)roll(20) >= c.savingThrows[kSaveBreath])
 			damage = (damage + 1) / 2;
 		if ((c.resist >> g.enemy.breathType) & 1)
 			damage = (damage + 1) / 2;
@@ -1023,7 +1024,7 @@ void Battle::chooseBoon(uint which, Common::Array<Common::String> &lines) {
 	case kBoonSilence:
 		for (int gi = 1; gi <= 3; ++gi) {
 			for (int i = 0; i < _groups[gi].aliveCount; ++i)
-				_groups[gi].members[i].silencedRounds = _dice.roll(5) + 5;
+				_groups[gi].members[i].silencedRounds = roll(5) + 5;
 		}
 		break;
 	case kBoonWeaken:
@@ -1079,7 +1080,7 @@ void Battle::castWish(int spell, int member) {
 	// drawn moves on to the next free one, past them if need be
 	bool drawn[kBoonCount] = {};
 	for (int n = 0; n < 3; ++n) {
-		int b = _dice.roll(spell == MAHAMAN ? 7 : 4);
+		int b = roll(spell == MAHAMAN ? 7 : 4);
 		while (drawn[b])
 			b = (b + 1) % kBoonCount;
 		drawn[b] = true;
@@ -1152,15 +1153,15 @@ void Battle::pickSpell(int gi, int index) {
 	Group &g = _groups[gi];
 	Fighter &f = g.members[index];
 
-	if (g.enemy.mageSpellLevel > 0 && (g.enemy.monsterClass == 1 || _dice.roll(100) < 75)) {
+	if (g.enemy.mageSpellLevel > 0 && (g.enemy.monsterClass == 1 || roll(100) < 75)) {
 		// Often a spell of a lower level than the highest
 		int level = g.enemy.mageSpellLevel;
-		while (level > 1 && _dice.roll(100) > 70)
+		while (level > 1 && roll(100) > 70)
 			--level;
 
 		// Now and then the group loses its highest spell level
 		// (the place of this roll among the others is not certain)
-		if (_dice.roll(g.aliveCount + 2) == 0)
+		if (roll(g.aliveCount + 2) == 0)
 			--g.enemy.mageSpellLevel;
 
 		// One time in three the first of the two, else the second
@@ -1168,16 +1169,16 @@ void Battle::pickSpell(int gi, int index) {
 			{ HALITO, KATINO }, { HALITO, DILTO }, { MAHALITO, MOLITO }, { LAHALITO, DALTO },
 			{ MADALTO, LAHALITO }, { ZILWAN, MADALTO }, { TILTOWAIT, TILTOWAIT }
 		};
-		f.action = kChoices[CLIP(level, 1, 7) - 1][_dice.roll(100) < 34 ? 0 : 1];
+		f.action = kChoices[CLIP(level, 1, 7) - 1][roll(100) < 34 ? 0 : 1];
 	}
 
 	if (f.action == kParry && g.enemy.priestSpellLevel > 0 &&
-			(g.enemy.monsterClass == 2 || _dice.roll(100) < 75)) {
+			(g.enemy.monsterClass == 2 || roll(100) < 75)) {
 		static const uint8 kChoices[7][2] = {
 			{ BADIOS, BADIOS }, { MONTINO, MONTINO }, { BADIAL, BADIOS }, { BADIAL, BADIAL },
 			{ BADI, BADIALMA }, { MABADI, LORTO }, { MABADI, MABADI }
 		};
-		f.action = kChoices[CLIP<int>(g.enemy.priestSpellLevel, 1, 7) - 1][_dice.roll(100) < 34 ? 0 : 1];
+		f.action = kChoices[CLIP<int>(g.enemy.priestSpellLevel, 1, 7) - 1][roll(100) < 34 ? 0 : 1];
 	}
 }
 
@@ -1222,7 +1223,7 @@ bool Battle::groupResists(int group, int index) {
 	if (group < 1)
 		return false;
 
-	if ((int)_dice.roll(100) < _groups[group].enemy.magicResistance) {
+	if ((int)roll(100) < _groups[group].enemy.magicResistance) {
 		say(format(kMsgResists, monsterName(group)));
 		return true;
 	}
@@ -1253,7 +1254,7 @@ void Battle::spellDamage(int group, int index, int damage) {
 
 void Battle::spellDamageDice(int group, int index, int count, int sides) {
 	const Dice3 dice = { (int16)count, (int16)sides, 0 };
-	spellDamage(group, index, dice.roll(_dice));
+	spellDamage(group, index, dice.roll());
 }
 
 void Battle::spellDamageGroup(int group, int count, int sides, int element) {
@@ -1277,14 +1278,14 @@ void Battle::statusAttack(int group, int index, int resistChance, uint word, int
 	resistChance = MAX(resistChance, 5);
 
 	uint message = kMsgIsNotWord;
-	if ((int)_dice.roll(100) >= resistChance) {
+	if ((int)roll(100) >= resistChance) {
 		message = kMsgIsWord;
 		switch (effect) {
 		case kEffectSleep:
 			f.status = kStatusAsleep;
 			break;
 		case kEffectSilence:
-			f.silencedRounds = _dice.roll(4) + 2;
+			f.silencedRounds = roll(4) + 2;
 			break;
 		default:
 			spellKill(group, index);
@@ -1308,7 +1309,7 @@ void Battle::heal(int member, int count, int sides) {
 		return;
 
 	const Dice3 dice = { (int16)count, (int16)sides, 0 };
-	const int amount = dice.roll(_dice);
+	const int amount = dice.roll();
 	Fighter &f = _groups[0].members[member];
 	const Character &c = _party.member(member);
 
@@ -1405,11 +1406,11 @@ void Battle::applyMage(int spell, int gi, int index, int targetGroup, int target
 		break;
 	case MALOR:
 		// Out of the fight to a place at random, perhaps some levels down
-		_maze.x = _dice.roll(MazeLevel::kSize);
-		_maze.y = _dice.roll(MazeLevel::kSize);
-		while (_dice.roll(100) <= 29)
+		_maze.x = roll(MazeLevel::kSize);
+		_maze.y = roll(MazeLevel::kSize);
+		while (roll(100) <= 29)
 			++_maze.level;
-		while (_dice.roll(100) <= 9)
+		while (roll(100) <= 9)
 			++_maze.level;
 		// Not to the level of the last fight, nor below it
 		if (_maze.level >= _maze.lastLevel)
@@ -1446,7 +1447,7 @@ void Battle::applyPriest(int spell, int gi, int index, int targetGroup, int targ
 		spellDamageDice(targetGroup, targetMember, 1, 8);
 		break;
 	case MILWA:
-		_maze.lightDuration += 30 + _dice.roll(15);
+		_maze.lightDuration += 30 + roll(15);
 		break;
 	case PORFIC:
 		adjustAC(0, 4, index, index);
@@ -1539,11 +1540,11 @@ void Battle::applyPriest(int spell, int gi, int index, int targetGroup, int targ
 	case MABADI:
 		// Leaves the victim with one to eight hit points
 		spellDamage(targetGroup, targetMember,
-			_groups[targetGroup].members[targetMember].hp - (int)_dice.roll(8) - 1);
+			_groups[targetGroup].members[targetMember].hp - (int)roll(8) - 1);
 		break;
 	case LOKTOFEIT: {
 		// Back to the castle, if it works: at the price of all items and most gold
-		if (MIN(casterLevel + 65, 95) < (int)_dice.roll(100)) {
+		if (MIN(casterLevel + 65, 95) < (int)roll(100)) {
 			say(_messages.get(kMsgNothingHappens));
 			break;
 		}
@@ -1586,7 +1587,6 @@ int64 Battle::awardExperience() {
 		survivors += _party.member(i).status == kStatusOk;
 	if (!survivors)
 		return 0;
-
 
 	int64 total = 0;
 	for (int g = 1; g < kGroupCount; ++g) {

@@ -24,7 +24,6 @@
 
 #include "common/ptr.h"
 #include "wizardry/game/battle.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -52,7 +51,6 @@ private:
 		kOver          ///< how it ended, until RETURN
 	};
 
-	EngineDice _dice;
 	Common::ScopedPtr<Battle> _battle;
 	TileImage _picture;
 	int _pictureId = 0;            ///< the one in _picture, 0 for none

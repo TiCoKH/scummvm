@@ -21,6 +21,7 @@
 
 #include "wizardry/views/maze/werdna_maze_view.h"
 #include "wizardry/game/inn.h"
+#include "wizardry/game/random.h"
 #include "wizardry/ui/maze_screens.h"
 #include "wizardry/ui/title_screens.h"
 #include "wizardry/views/maze/werdna_battle_view.h"
@@ -214,8 +215,7 @@ void WerdnaMazeView::moveGhost() {
 	if (_G(werdnaGame).ghostGone())
 		return;
 
-	EngineDice dice;
-	const Werdna::GhostMove move = Werdna::moveGhost(_ghost, _G(mazeState), dice);
+	const Werdna::GhostMove move = Werdna::moveGhost(_ghost, _G(mazeState));
 	if (move == Werdna::kGhostSilent)
 		return;
 
@@ -233,12 +233,11 @@ void WerdnaMazeView::moveGhost() {
 bool WerdnaMazeView::werdnaEncounter(bool stepped) {
 	// RUNNER 60, then 58 and 59
 	const MazeState &state = _G(mazeState);
-	EngineDice dice;
-	if (!Werdna::encounterChance(_patrols, _G(mazeLevel), state, stepped, dice))
+	if (!Werdna::encounterChance(_patrols, _G(mazeLevel), state, stepped))
 		return false;
 
 	const Werdna::Encounter met = Werdna::meetAdventurers(_patrols, _G(mazeLevel), state, stepped,
-		state.previousX, state.previousY, _G(adventurerFates), _G(werdnaGame).noPatrols(), dice);
+		state.previousX, state.previousY, _G(adventurerFates), _G(werdnaGame).noPatrols());
 	if (met.first < 0)
 		return false;
 	_adventurers = met.first;
@@ -281,7 +280,6 @@ void WerdnaMazeView::werdnaHarm(uint index, uint type) {
 	const MazeLevel &level = _G(mazeLevel);
 	Character &werdna = _G(party).member(0);
 	const bool flying = Werdna::levitates(state, _G(werdnaGame));
-	EngineDice dice;
 	uint message;
 
 	if (type == kSquarePit) {
@@ -296,19 +294,19 @@ void WerdnaMazeView::werdnaHarm(uint index, uint type) {
 		} else {
 			message = (state.level == kMineLevel) ? kMsgLandMine : kMsgPit;
 		}
-		Werdna::squareDamage(werdna, level, index, dice);
+		Werdna::squareDamage(werdna, level, index);
 	} else if (state.level == kZigguratLevel) {
 		// The edge of the ziggurat: a square to the south, unless flying
 		if (flying) {
 			say(_G(messages).get(kMsgFlying));
 			return;
 		}
-		Werdna::squareDamage(werdna, level, index, dice);
+		Werdna::squareDamage(werdna, level, index);
 		state.y = (state.y + MazeLevel::kSize - 1) % MazeLevel::kSize;
 		_squareAfterSaid = true;
 		message = kMsgZiggurat;
 	} else {
-		Werdna::squareDamage(werdna, level, index, dice);
+		Werdna::squareDamage(werdna, level, index);
 		message = kMsgOuch;
 	}
 
@@ -642,10 +640,9 @@ void WerdnaMazeView::startWerdnaEncounter(uint index) {
 	if (times == 0 || !_patrols.armed[state.x][state.y] || fumesKeepAway())
 		return;
 
-	EngineDice dice;
 	int first = level.aux(2, index);
 	if (level.aux(1, index) > 1)
-		first += dice.roll(level.aux(1, index));
+		first += roll(level.aux(1, index));
 	// Slain already: the patrol stays, as the square itself ends it
 	if (_G(adventurerFates).isSlain(first)) {
 		Werdna::clearPatrol(_patrols, level, state.x, state.y);
@@ -685,9 +682,8 @@ void WerdnaMazeView::startSummon() {
 
 	// SPECIALS 27: on levels 2-4 one time in a hundred the forgotten party
 	// comes instead
-	EngineDice dice;
 	const int level = _G(mazeState).level;
-	if (level >= 2 && level <= 4 && (int)dice.roll(100) == kForgottenRoll) {
+	if (level >= 2 && level <= 4 && (int)roll(100) == kForgottenRoll) {
 		sceneFight(kForgottenFighter);
 		return;
 	}
@@ -697,7 +693,7 @@ void WerdnaMazeView::startSummon() {
 	int kind = _event.kind;
 	_pentagramFighter = -1;
 	if (kind >= kFightFrom) {
-		if ((int)dice.roll(100) < _pentagramChance)
+		if ((int)roll(100) < _pentagramChance)
 			_pentagramFighter = _pentagramGroup;
 		else
 			kind -= 75;
@@ -738,9 +734,8 @@ void WerdnaMazeView::chooseSummon(uint16 ascii) {
 	} else if (ascii == (byte)keys[2] && _summonChosen.size() == Werdna::kGroupCount) {
 		// The groups are made in the order of the monsters
 		Common::sort(_summonChosen.begin(), _summonChosen.end());
-		EngineDice dice;
 		_G(party).setSummoned(Werdna::summon(_summonChosen, _pentagram, _G(monsters),
-			_G(messages), dice));
+			_G(messages)));
 		_state = kWalking;
 		if (_pentagramFighter >= 0) {
 			// SPECIALS 20 had set the fight; RUNNER starts it now
@@ -1693,10 +1688,9 @@ void WerdnaMazeView::sceneDeath(int text) {
 
 void WerdnaMazeView::placeFortune() {
 	// Five squares back to four ahead of Werdna on each axis
-	EngineDice dice;
 	const MazeState &state = _G(mazeState);
-	_fortuneX = (15 + state.x + dice.roll(10)) % MazeLevel::kSize;
-	_fortuneY = (15 + state.y + dice.roll(10)) % MazeLevel::kSize;
+	_fortuneX = (15 + state.x + roll(10)) % MazeLevel::kSize;
+	_fortuneY = (15 + state.y + roll(10)) % MazeLevel::kSize;
 }
 
 void WerdnaMazeView::fleeFortune(const MazeState &from) {
@@ -1712,12 +1706,11 @@ void WerdnaMazeView::fleeFortune(const MazeState &from) {
 	};
 	static const int kSteps[4][2] = { { 0, 1 }, { 1, 0 }, { 0, -1 }, { -1, 0 } };
 
-	EngineDice dice;
-	if ((int)dice.roll(100) < kStay)
+	if ((int)roll(100) < kStay)
 		return;
 	const MazeLevel &level = _G(mazeLevel);
 	const int start = Distance::to(_fortuneX, _fortuneY, from);
-	int dir = dice.roll(4);
+	int dir = roll(4);
 	for (int pass = 0; pass < 2; ++pass) {
 		for (int i = 0; i < 4; ++i) {
 			const int dx = kSteps[dir][0], dy = kSteps[dir][1];
@@ -1725,7 +1718,7 @@ void WerdnaMazeView::fleeFortune(const MazeState &from) {
 				// Through an open side, or on the second pass through a
 				// door or hidden door three times in four
 				const uint wall = level.wall(_fortuneX, _fortuneY, dir);
-				const bool through = (int)dice.roll(100) < kThrough;
+				const bool through = (int)roll(100) < kThrough;
 				if (wall == 0 || (pass == 1 && wall != 1 && through)) {
 					_fortuneX = (_fortuneX + dx + MazeLevel::kSize) % MazeLevel::kSize;
 					_fortuneY = (_fortuneY + dy + MazeLevel::kSize) % MazeLevel::kSize;
@@ -1766,7 +1759,6 @@ void WerdnaMazeView::chooseFortune(int choice) {
 	};
 	Character &werdna = _G(party).member(0);
 	WerdnaSaveGame &game = _G(werdnaGame);
-	EngineDice dice;
 	_state = kWalking;
 	_werdnaTexts.clear();
 	_werdnaNext = kNextLeave;
@@ -1784,7 +1776,7 @@ void WerdnaMazeView::chooseFortune(int choice) {
 		// SPECIALS 76
 		if (!Werdna::hasItem(werdna, kItemCard, false, game)) {
 			sceneText(kTextNoCard);
-		} else if ((int)dice.roll(100) < kCardWorks) {
+		} else if ((int)roll(100) < kCardWorks) {
 			tellFortune();
 			return;
 		} else {
@@ -1829,17 +1821,16 @@ void WerdnaMazeView::levelCopied() {
 	// jail card takes Werdna out of a closed square
 	if (_G(mazeState).level == 2 && _G(werdnaGame).wallBlown())
 		Werdna::blowWall(_G(mazeLevel));
-	EngineDice dice;
-	Werdna::leaveJail(_G(mazeState), _G(mazeLevel), _G(werdnaGame), dice);
+	Werdna::leaveJail(_G(mazeState), _G(mazeLevel), _G(werdnaGame));
 }
 
-void WerdnaMazeView::levelEntered(Dice &dice) {
+void WerdnaMazeView::levelEntered() {
 	// UTILITIE 2: the ghost of Trebor starts afresh on each level, the
 	// adventurers slain come back (UTILITIE 8), and UTILITIE 4 lays out
 	// the patrols and traps
-	Werdna::placeGhost(_ghost, dice);
+	Werdna::placeGhost(_ghost);
 	_G(adventurerFates).reset(_G(mazeState).level);
-	Werdna::layOutPatrols(_patrols, _G(mazeLevel), dice);
+	Werdna::layOutPatrols(_patrols, _G(mazeLevel));
 	_ghostSaid.clear();
 	_ghostAfterKey = false;
 	_idleFrames = 0;
@@ -2110,9 +2101,8 @@ void WerdnaMazeView::choose(int result, uint16 ascii) {
 	// RUNNER 52: a key takes the ghost's call away, and one key in ten
 	// lets him move once the command is done
 	if (_state == kWalking || _state == kArrow) {
-		EngineDice dice;
 		_idleFrames = 0;
-		if (dice.roll(10) == 5)
+		if (roll(10) == 5)
 			_ghostAfterKey = true;
 		if (!_ghostSaid.empty()) {
 			_ghostSaid.clear();
@@ -2242,9 +2232,8 @@ void WerdnaMazeView::chooseWerdnaElevator(uint16 ascii) {
 	if (ascii == '?' || (ascii != firstKey && ascii != secondKey))
 		return;
 	if (level.aux(0, index) > 0) {
-		EngineDice dice;
-		state.x = dice.roll(MazeLevel::kSize);
-		state.y = dice.roll(MazeLevel::kSize);
+		state.x = roll(MazeLevel::kSize);
+		state.y = roll(MazeLevel::kSize);
 		state.previousX = state.x;
 		state.previousY = state.y;
 	}

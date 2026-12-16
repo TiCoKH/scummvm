@@ -27,6 +27,7 @@
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/block_spells.h"
 #include "wizardry/game/party.h"
+#include "wizardry/game/random.h"
 #include "wizardry/game/treasure.h"
 #include "wizardry/data/message_data.h"
 #include "wizardry/data/scenario_data.h"
@@ -227,7 +228,7 @@ void BlockMeeting::leave(bool silent) {
 }
 
 void BlockMeeting::fight() {
-	if (!_hostile && _dice.roll(3) == 2)
+	if (!_hostile && roll(3) == 2)
 		takeSide(false);
 
 	// Globals 24, 37 and 39 (the room) for the fight are not modelled
@@ -248,10 +249,10 @@ void BlockMeeting::takeSide(bool withParty) {
 int BlockMeeting::contest(int thiefLevel, int victimLevel, bool mayWin) {
 	const int chance = CLIP(_stealChance + 5 * (thiefLevel - victimLevel), 5, 90);
 	const int caught = (100 - chance) / 2;
-	const int roll = _dice.roll(100);
-	if (roll < chance && mayWin)
+	const int luck = roll(100);
+	if (luck < chance && mayWin)
 		return 1;
-	if (roll > 100 - caught)
+	if (luck > 100 - caught)
 		return -1;
 	return 0;
 }
@@ -259,7 +260,7 @@ int BlockMeeting::contest(int thiefLevel, int victimLevel, bool mayWin) {
 void BlockMeeting::stealFrom(uint member) {
 	const Character &c = _party.member(member);
 	for (int slot = 0; slot < c.itemCount; ++slot) {
-		if (c.items[slot].id > 0 && !c.items[slot].equipped && _dice.roll(3) == 2) {
+		if (c.items[slot].id > 0 && !c.items[slot].equipped && roll(3) == 2) {
 			stealAttempt(member, slot);
 			return;
 		}
@@ -281,7 +282,7 @@ void BlockMeeting::stealAttempt(uint member, int slot) {
 				c.bodyArmor = 0;
 			item = ItemSlot();
 		} else {
-			int64 gold = (10 + _dice.roll(40)) * (int64)word(kWordLevel);
+			int64 gold = (10 + roll(40)) * (int64)word(kWordLevel);
 			gold = MIN(gold, c.gold);
 			c.gold -= gold;
 			setPersonGold(personGold() + gold);
@@ -300,7 +301,7 @@ void BlockMeeting::stealAttempt(uint member, int slot) {
 		return;
 	}
 
-	_stealChance -= _dice.roll(10) + c.level + 5;
+	_stealChance -= roll(10) + c.level + 5;
 }
 
 bool BlockMeeting::react(int kind, int value) {
@@ -484,7 +485,7 @@ void BlockMeeting::command(int command, int arg) {
 		stop = !BlockWalk::partyHas(_party, arg);
 		break;
 	case 35:
-		stop = (int)_dice.roll(100) > arg;
+		stop = (int)roll(100) > arg;
 		break;
 	case 36:
 		sayCost(arg);
@@ -532,8 +533,8 @@ bool BlockMeeting::takeItem(Character &c, int item) {
 }
 
 void BlockMeeting::afterOption() {
-	if (_hostile && _dice.roll(4) == 2) {
-		if (_dice.roll(2) == 1) {
+	if (_hostile && roll(4) == 2) {
+		if (roll(2) == 1) {
 			sayLine(named(kMsgAttacks, -1));
 			fight();
 		} else {
@@ -542,7 +543,7 @@ void BlockMeeting::afterOption() {
 		return;
 	}
 
-	if ((word(kWordFlags) & kFlagThief) && _member >= 0 && (_dice.roll(3) == 2 || _hostile))
+	if ((word(kWordFlags) & kFlagThief) && _member >= 0 && (roll(3) == 2 || _hostile))
 		stealFrom(_member);
 }
 
@@ -574,7 +575,7 @@ void BlockMeeting::steal() {
 	if (loot < _rewards.size()) {
 		const Reward &reward = _rewards[loot];
 		int e = 0;
-		while (e + 1 < reward.count && (int)_dice.roll(100) > reward.entries[e].chance)
+		while (e + 1 < reward.count && (int)roll(100) > reward.entries[e].chance)
 			++e;
 		const int16 *v = reward.entries[e].values;
 
@@ -595,11 +596,11 @@ void BlockMeeting::steal() {
 		} else {
 			// ROLLER 39: an item from a range, further along it now and then
 			int steps = 0;
-			while ((int)_dice.roll(100) <= v[4] && steps < v[2])
+			while ((int)roll(100) <= v[4] && steps < v[2])
 				++steps;
 			int item = v[0] + v[1] * steps;
 			if (v[3] > 0)
-				item += _dice.roll(v[3]);
+				item += roll(v[3]);
 			item = MIN<int>(item, _items.size() - 1);
 			if (takeItem(c, item))
 				sayLine(named(kMsgStoleItem, _member));
@@ -608,14 +609,14 @@ void BlockMeeting::steal() {
 		}
 	}
 
-	_stealChance -= _dice.roll(10) + 2 * level;
+	_stealChance -= roll(10) + 2 * level;
 }
 
 int BlockMeeting::rollDice(int count, int sides, int bonus) {
 	int result = bonus;
 	for (int i = 0; i < count; ++i) {
 		if (sides > 0)
-			result += _dice.roll(sides) + 1;
+			result += roll(sides) + 1;
 	}
 	return result;
 }
@@ -631,7 +632,7 @@ void BlockMeeting::katu() {
 	--c.priestSlots[kKatuLevel - 1];
 
 	// The spell's sound (unit write 3 to the unit of global 18) is not modelled
-	const bool charmed = (int)_dice.roll(100) < 50 + 5 * (c.level - word(kWordLevel)) &&
+	const bool charmed = (int)roll(100) < 50 + 5 * (c.level - word(kWordLevel)) &&
 		(word(kWordFlags) & kFlagCharmable);
 	if (charmed)
 		_hostile = false;
@@ -759,7 +760,7 @@ void BlockMeeting::giveItemAt(uint number) {
 	sayLine(_messages.get(kMsgThankYou));
 
 	react(kReactionItem, item);
-	if ((int)_dice.roll(word(kWordLevel) + 1) < 2)
+	if ((int)roll(word(kWordLevel) + 1) < 2)
 		takeSide(true);
 }
 
@@ -777,17 +778,17 @@ void BlockMeeting::rollWares() {
 	const Reward &reward = _rewards[loot];
 	for (int e = 0; e < reward.count && _wares.size() < kMostWares; ++e) {
 		const Reward::Entry &entry = reward.entries[e];
-		if (entry.isItem != 1 || (int)_dice.roll(100) >= entry.chance)
+		if (entry.isItem != 1 || (int)roll(100) >= entry.chance)
 			continue;
 
 		// ROLLER 39
 		const int16 *v = entry.values;
 		int steps = 0;
-		while ((int)_dice.roll(100) <= v[4] && steps < v[2])
+		while ((int)roll(100) <= v[4] && steps < v[2])
 			++steps;
 		int item = v[0] + v[1] * steps;
 		if (v[3] > 0)
-			item += _dice.roll(v[3]);
+			item += roll(v[3]);
 		_wares.push_back(MIN<int>(item, _items.size() - 1));
 	}
 }
@@ -912,12 +913,12 @@ void BlockMeeting::trade(bool yes) {
 }
 
 BlockMeeting::BlockMeeting(Party &party, const MessageData &messages, const RewardList &rewards,
-		const ItemList &items, Dice &dice) :
-		_party(party), _messages(messages), _rewards(rewards), _items(items), _dice(dice) {
+		const ItemList &items) :
+		_party(party), _messages(messages), _rewards(rewards), _items(items) {
 	memset(_record, 0, sizeof(_record));
 }
 
-bool BlockMeeting::meets(const Monster &monster, Dice &dice) {
+bool BlockMeeting::meets(const Monster &monster) {
 	enum {
 		kPerson = 1 << 0,
 		kNamedAsMonster = 1 << 3
@@ -925,7 +926,7 @@ bool BlockMeeting::meets(const Monster &monster, Dice &dice) {
 
 	if (!(monster.personFlags & kPerson) || monster.person < 0)
 		return false;
-	return !(monster.personFlags & kNamedAsMonster) || dice.roll(5) != 3;
+	return !(monster.personFlags & kNamedAsMonster) || roll(5) != 3;
 }
 
 bool BlockMeeting::begin(const ScenarioData &scenario, BlockLevels &levels, BlockMazeState &state, uint person) {
@@ -952,7 +953,7 @@ bool BlockMeeting::begin(const ScenarioData &scenario, BlockLevels &levels, Bloc
 	_name.clear();
 	if (word(kWordFlags) & kFlagGang) {
 		// One of the first five names; deeper than level 6 (global 9), of three
-		int left = _dice.roll(state.level > 6 ? 3 : 5) + 1;
+		int left = roll(state.level > 6 ? 3 : 5) + 1;
 		uint index = 0;
 		int side = kAlignEvil;
 		for (;;) {
@@ -990,7 +991,7 @@ bool BlockMeeting::begin(const ScenarioData &scenario, BlockLevels &levels, Bloc
 
 	// ROLLER 1: rand % (global 9 x 1000) more gold, the deeper the richer
 	if (state.level > 0)
-		setPersonGold(personGold() + _dice.roll(state.level * 1000));
+		setPersonGold(personGold() + roll(state.level * 1000));
 	return true;
 }
 
@@ -1159,7 +1160,7 @@ void BlockMeeting::talk(const Common::String &typed) {
 	}
 
 	if (_counter == 0)
-		scrollLine(_messages.get(kMsgNotUnderstood + _dice.roll(2)));
+		scrollLine(_messages.get(kMsgNotUnderstood + roll(2)));
 	else
 		scrollLine(_messages.get(kMsgNotAnswered));
 }
@@ -1197,7 +1198,7 @@ void BlockMeeting::giveGold(const Common::String &typed) {
 	const int value = amount > kMostValue ? (int)kMostValue : (int)amount;
 	react(kReactionGold, value);
 	// The original divides by 0 below 100 gold; nothing comes of it here
-	if (value >= 100 && (int)_dice.roll(value / 100) > word(kWordLevel))
+	if (value >= 100 && (int)roll(value / 100) > word(kWordLevel))
 		takeSide(true);
 }
 

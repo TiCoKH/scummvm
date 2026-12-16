@@ -24,7 +24,6 @@
 
 #include "common/serializer.h"
 #include "wizardry/game/party.h"
-#include "wizardry/game/random.h"
 #include "wizardry/game/rules.h"
 #include "wizardry/data/message_data.h"
 
@@ -148,7 +147,7 @@ public:
 	 * up to sixteen rooms picked at random, and the rooms of all fixed
 	 * encounters
 	 */
-	void reset(const MazeLevel &level, Dice &dice);
+	void reset(const MazeLevel &level);
 
 	/** Guards every square within a distance of a place, but not the place itself */
 	void arm(int x, int y, int distance);
@@ -277,7 +276,7 @@ public:
 	 * @param everyStep  Always, not one time in eight
 	 * @param died       Receives the places of those who died of it
 	 */
-	static void poisonAndRegen(Party &party, bool everyStep, Dice &dice,
+	static void poisonAndRegen(Party &party, bool everyStep,
 		Common::Array<uint> *died = nullptr);
 
 	/**
@@ -285,7 +284,7 @@ public:
 	 * unless nimble enough; deeper levels are harder to escape.
 	 * @param index  The number of the kind of the square
 	 */
-	static void squareDamage(Party &party, const MazeLevel &level, uint index, int mazeLevel, Dice &dice);
+	static void squareDamage(Party &party, const MazeLevel &level, uint index, int mazeLevel);
 
 	/**
 	 * Leaving the party where it stands: every member is marked as lying
@@ -355,8 +354,8 @@ public:
 	 * position and the party are changed as the result says.
 	 * @param lines  Receives what is told of it
 	 */
-	static MalorResult malor(const MessageData &messages, Party &party, MazeState &state, int east, int north, int up,
-		Dice &dice, Common::Array<Common::String> &lines);
+	static MalorResult malor(const MessageData &messages, Party &party, MazeState &state,
+		int east, int north, int up, Common::Array<Common::String> &lines);
 
 	/**
 	 * A fixed encounter on the party's square, if it is still there: its
@@ -364,7 +363,7 @@ public:
 	 * are there only so many times.
 	 * @returns the monster, or -1 for no fight
 	 */
-	static int fixedEncounter(MazeLevel &level, const MazeState &state, RoomFights &rooms, Dice &dice);
+	static int fixedEncounter(MazeLevel &level, const MazeState &state, RoomFights &rooms);
 
 	/**
 	 * The party is wiped out: everyone is dead at least, loses half the
@@ -372,7 +371,7 @@ public:
 	 * they are lost altogether, which is likelier the deeper it happened.
 	 * The party is empty afterwards.
 	 */
-	static void wipedOut(Party &party, const MazeState &state, Dice &dice);
+	static void wipedOut(Party &party, const MazeState &state);
 
 	/**
 	 * The party comes back to the castle. Those who cannot walk leave the
@@ -399,7 +398,7 @@ public:
 	 * Picks the monster of an encounter from the level's tables: the
 	 * first table three times in four, tougher monsters now and then
 	 */
-	static int pickMonster(const MazeLevel &level, Dice &dice);
+	static int pickMonster(const MazeLevel &level);
 
 	/**
 	 * Whether a step brings a fight, and of what kind: the guardians of a
@@ -407,7 +406,7 @@ public:
 	 * hundred anywhere, and one in eight in a room
 	 */
 	static EncounterKind encounter(const MazeLevel &level, const MazeState &state,
-		const RoomFights &rooms, Dice &dice);
+		const RoomFights &rooms);
 };
 
 } // End of namespace Wizardry

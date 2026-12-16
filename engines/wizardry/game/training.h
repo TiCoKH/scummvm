@@ -23,7 +23,6 @@
 #define WIZARDRY_GAME_TRAINING_H
 
 #include "wizardry/game/character.h"
-#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -51,13 +50,13 @@ public:
 	 * A new character before anything is chosen: 500 weeks old, 100 to
 	 * 199 gold, 8 hit points, armour class 10
 	 */
-	static void newCharacter(Character &c, Dice &dice);
+	static void newCharacter(Character &c);
 
 	/**
 	 * Points to share out over the attributes: 5 to 9, and twice a
 	 * chance of 1 in 20 of ten more
 	 */
-	static int rollBonus(Dice &dice);
+	static int rollBonus();
 
 	/**
 	 * True if a class is open to someone of these attributes and alignment
@@ -70,26 +69,26 @@ public:
 	 * first spells for a mage, bishop or priest, nothing equipped but
 	 * what is cursed. The original uses this for a change of class too.
 	 */
-	static void setClass(Character &c, int classType, Dice &dice);
+	static void setClass(Character &c, int classType);
 
 	/**
 	 * Ends the making of a character: the class, then the attributes
 	 * as they were shared out
 	 */
-	static void finish(Character &c, int classType, const int16 *attributes, Dice &dice);
+	static void finish(Character &c, int classType, const int16 *attributes);
 
 	/** Wizardry V (CASTLE 28): 686 weeks old, no gold, no hit points */
 	static void newCharacterWizardry5(Character &c);
 	/** Wizardry V (CASTLE 30): 7 to 10, and twice a chance of ten more */
-	static int rollBonusWizardry5(Dice &dice);
+	static int rollBonusWizardry5();
 	/**
 	 * Wizardry V (CASTLE 14), as setClass(): marks and deaths are cleared,
 	 * and a mage or bishop learns mage spells 1 and 2, a priest priest
 	 * spells 32 and 33, with two slots of the first level
 	 */
-	static void setClassWizardry5(Character &c, int classType, Dice &dice);
+	static void setClassWizardry5(Character &c, int classType);
 	/** Wizardry V (CASTLE 32): the hit points and two items of the class */
-	static void finishWizardry5(Character &c, int classType, const int16 *attributes, Dice &dice);
+	static void finishWizardry5(Character &c, int classType, const int16 *attributes);
 	/** Wizardry V (CASTLE 36, GAMEUTIL 30): # $ % & ? ^ in a name become * */
 	static void cleanNameWizardry5(Common::String &name);
 
@@ -105,7 +104,7 @@ public:
 	 * @returns the alignments it may choose (kLegateGood...), or 0 where
 	 * the class decides
 	 */
-	static uint legate(Character &c, Dice &dice);
+	static uint legate(Character &c);
 };
 
 } // End of namespace Wizardry

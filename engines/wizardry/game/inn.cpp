@@ -21,6 +21,7 @@
 
 #include "wizardry/game/inn.h"
 #include "wizardry/data/scenario_data.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -156,34 +157,34 @@ int Inn::rollHitDie(const Character &c) {
 		switch (c.classType) {
 		case kClassFighter:
 		case kClassLord:
-			die = _dice.roll(7) + 4;
+			die = roll(7) + 4;
 			break;
 		case kClassMage:
-			die = _dice.roll(3) + 2;
+			die = roll(3) + 2;
 			break;
 		case kClassPriest:
 		case kClassSamurai:
-			die = _dice.roll(6) + 3;
+			die = roll(6) + 3;
 			break;
 		default:
-			die = _dice.roll(4) + 3;
+			die = roll(4) + 3;
 			break;
 		}
 	} else {
 		switch (c.classType) {
 		case kClassFighter:
 		case kClassLord:
-			die = _dice.roll(10) + 1;
+			die = roll(10) + 1;
 			break;
 		case kClassMage:
-			die = _dice.roll(4) + 1;
+			die = roll(4) + 1;
 			break;
 		case kClassPriest:
 		case kClassSamurai:
-			die = _dice.roll(8) + 1;
+			die = roll(8) + 1;
 			break;
 		default:
-			die = _dice.roll(6) + 1;
+			die = roll(6) + 1;
 			break;
 		}
 	}
@@ -226,13 +227,13 @@ bool Inn::learnSpellLevel(Character &c, uint first, uint last, int attribute) {
 		if (!knowsOne) {
 			uint spell;
 			do {
-				spell = first + _dice.roll(last - first + 1);
+				spell = first + roll(last - first + 1);
 			} while (spell == kNotLearned);
 			c.learnSpellWizardry5(spell);
 			learned = true;
 		}
 		for (uint spell = first; spell <= last; ++spell) {
-			if (spell != kNotLearned && !c.knowsSpellWizardry5(spell) && (int)_dice.roll(30) < attribute) {
+			if (spell != kNotLearned && !c.knowsSpellWizardry5(spell) && (int)roll(30) < attribute) {
 				c.learnSpellWizardry5(spell);
 				learned = true;
 			}
@@ -251,7 +252,7 @@ bool Inn::learnSpellLevel(Character &c, uint first, uint last, int attribute) {
 			continue;
 
 		// The die is rolled even when the result does not matter
-		const bool rolled = (int)_dice.roll(30) < attribute;
+		const bool rolled = (int)roll(30) < attribute;
 		if (rolled || !knowsOne) {
 			c.learnSpell(spell);
 			knowsOne = learned = true;
@@ -283,16 +284,16 @@ void Inn::learnSpells(Character &c, Common::Array<Common::String> &lines) {
 bool Inn::changeAttributes(Character &c, Common::Array<Common::String> &lines) {
 	for (int a = 0; a < kAttributeCount; ++a) {
 		// Three times in four the attribute changes
-		if (_dice.roll(4) == 0)
+		if (roll(4) == 0)
 			continue;
 
 		const Common::String &name = _messages.get(kMsgAttributeNames + a);
 		int value = c.attributes[a];
 
 		// The older, the more likely it is to fall (age in years out of 130)
-		if ((int)_dice.roll(130) < c.age / 52) {
+		if ((int)roll(130) < c.age / 52) {
 			// An 18 is kept five times in six
-			const bool keep = (_dice.roll(6) != 4) && value == 18;
+			const bool keep = (roll(6) != 4) && value == 18;
 			if (!keep) {
 				--value;
 				lines.push_back(substCaret(_messages.get(kMsgYouLost), name));
@@ -316,17 +317,17 @@ bool Inn::changeAttributes(Character &c, Common::Array<Common::String> &lines) {
 
 bool Inn::changeAttributesWizardry5(Character &c, Common::Array<Common::String> &lines) {
 	for (int a = 0; a < kAttributeCount; ++a) {
-		if (_dice.roll(4) == 0)
+		if (roll(4) == 0)
 			continue;
 
 		const Common::String &name = _messages.get(kMsgAttributeNames + a);
 		int value = c.attributes[a];
 
-		if ((int)_dice.roll(150) < c.age / 52) {
+		if ((int)roll(150) < c.age / 52) {
 			if (value > 3) {
 				// Both rolls are made, whatever the first gives
-				const bool high = (int)_dice.roll(20) > value;
-				const bool level = (int)_dice.roll(c.level + 1) > 3;
+				const bool high = (int)roll(20) > value;
+				const bool level = (int)roll(c.level + 1) > 3;
 				if (high && level) {
 					--value;
 					lines.push_back(substCaret(_messages.get(kMsgYouLost), name));
@@ -337,7 +338,7 @@ bool Inn::changeAttributesWizardry5(Character &c, Common::Array<Common::String> 
 				c.hp = 0;
 				return false;
 			}
-		} else if (value < 18 && (int)_dice.roll(42) > value) {
+		} else if (value < 18 && (int)roll(42) > value) {
 			++value;
 			lines.push_back(substCaret(_messages.get(kMsgYouGained), name));
 		}

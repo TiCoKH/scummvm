@@ -23,7 +23,6 @@
 
 #include "wizardry/game/items.h"
 #include "wizardry/game/party.h"
-#include "wizardry/game/random.h"
 #include "wizardry/game/rules.h"
 #include "wizardry/gfx/tile_screen.h"
 #include "wizardry/data/message_data.h"
@@ -67,7 +66,6 @@ protected:
 	const Party &_party;
 	const ItemList &_items;
 	const Rules &_rules;
-	Dice *_dice;
 	/** The "level_ready" option: the experience table to check names by */
 	const ScenarioData *_levelTable = nullptr;
 
@@ -87,10 +85,9 @@ protected:
 	uint equipMessageBase() const { return _rules.isBlockMaze() ? 2000 : 0; }
 
 public:
-	/** @param dice  For what Japanese Wizardry I leaves to chance in drawing */
 	Screens(TileScreen &screen, const MessageData &messages, const Party &party, const ItemList &items,
-		const Rules &rules, Dice *dice = nullptr) :
-		_screen(screen), _messages(messages), _party(party), _items(items), _rules(rules), _dice(dice) {}
+		const Rules &rules) :
+		_screen(screen), _messages(messages), _party(party), _items(items), _rules(rules) {}
 
 	/** Marks those who can gain a level, by this table; nullptr for none */
 	void markLevelReady(const ScenarioData *scenario) { _levelTable = scenario; }

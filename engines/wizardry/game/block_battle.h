@@ -28,7 +28,6 @@
 #include "wizardry/game/items.h"
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/party.h"
-#include "wizardry/game/random.h"
 #include "wizardry/data/message_data.h"
 
 namespace Wizardry {
@@ -131,8 +130,7 @@ public:
 		int able;              ///< how many could fight
 	};
 
-	BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells, const MessageData &messages,
-		Dice &dice);
+	BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells, const MessageData &messages);
 
 	/**
 	 * CINIT 19, 16 and 23: the groups, who surprised whom and whether
@@ -259,17 +257,15 @@ public:
 	 * SHOPS 33: a wiped out party. The bodies stay in the maze, now
 	 * and then somewhere else.
 	 */
-	static void wipeOut(Party &party, const BlockMaze &level, const BlockMazeState &maze, int deepestLevel,
-		Dice &dice);
+	static void wipeOut(Party &party, const BlockMaze &level, const BlockMazeState &maze, int deepestLevel);
 	/** SHOPS 34: the items a wiped out member keeps */
-	static void dropItems(Character &c, Dice &dice);
+	static void dropItems(Character &c);
 
 private:
 	Party &_party;
 	const MonsterList &_monsters;
 	const BlockSpells &_spells;
 	const MessageData &_messages;
-	Dice &_dice;
 	BlockMazeState *_maze = nullptr;
 	Common::Array<ShownGroup> _shown;
 	Common::String _shownAllies;

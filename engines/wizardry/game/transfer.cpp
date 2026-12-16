@@ -24,6 +24,7 @@
 #include "wizardry/game/transfer.h"
 #include "wizardry/detection.h"
 #include "wizardry/game/block_spells.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -140,7 +141,7 @@ bool TransferFile::save() const {
 	return ok;
 }
 
-Character TransferFile::toWizardry5(const Character &c, Dice &dice) {
+Character TransferFile::toWizardry5(const Character &c) {
 	Character from = c;
 	byte s[Character::kRecordSize];
 	from.save(s);
@@ -180,20 +181,20 @@ Character TransferFile::toWizardry5(const Character &c, Dice &dice) {
 	switch (type) {
 	case kClassFighter:
 	case kClassLord:
-		hp = 7 + dice.roll(4);
+		hp = 7 + roll(4);
 		break;
 	case kClassMage:
 		hp = 4;
 		break;
 	case kClassPriest:
-		hp = 5 + dice.roll(4);
+		hp = 5 + roll(4);
 		break;
 	case kClassThief:
 	case kClassBishop:
-		hp = 5 + dice.roll(3);
+		hp = 5 + roll(3);
 		break;
 	case kClassSamurai:
-		hp = 6 + dice.roll(6) + dice.roll(6);
+		hp = 6 + roll(6) + roll(6);
 		break;
 	case kClassNinja:
 		hp = 8;

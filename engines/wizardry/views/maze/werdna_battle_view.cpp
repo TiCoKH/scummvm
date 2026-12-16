@@ -19,7 +19,6 @@
  *
  */
 
-
 #include "wizardry/views/maze/werdna_battle_view.h"
 #include "wizardry/ui/battle_screens.h"
 #include "wizardry/views/views.h"
@@ -56,7 +55,7 @@ bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 	// CINIT 36
 	const Common::Array<WerdnaBattle::Adventurer> adventurers = (kind < Werdna::kPartyFixed) ?
 		WerdnaBattle::randomParty(_G(scenario), _G(mazeLevel), kind, firstAdventurer,
-			_G(adventurerFates), view->_dice) :
+			_G(adventurerFates)) :
 		WerdnaBattle::adventurerParty(_G(scenario), firstAdventurer, _G(adventurerFates));
 	if (adventurers.empty())
 		return false;
@@ -66,7 +65,7 @@ bool WerdnaBattleView::start(int firstAdventurer, int kind, bool wandering) {
 	view->_rearm = false;
 	view->_ranAway = false;
 	view->_battle.reset(new WerdnaBattle(_G(party), _G(monsters), _G(items), _G(messages), _G(mazeState),
-		_G(werdnaGame), view->_dice));
+		_G(werdnaGame)));
 	view->_battle->begin(adventurers, wandering);
 
 	// CINIT 36: the name they go by, a backslash starting a new line

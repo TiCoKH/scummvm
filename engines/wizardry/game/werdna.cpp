@@ -23,6 +23,7 @@
 #include "common/file.h"
 #include "wizardry/game/werdna.h"
 #include "wizardry/game/equip.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -234,8 +235,7 @@ void Werdna::restore(Character &werdna, int mazeLevel) {
 }
 
 Common::Array<SummonedGroup> Werdna::summon(const Common::Array<uint> &chosen,
-		const Pentagram &pentagram, const MonsterList &monsters, const MessageData &messages,
-		Dice &dice) {
+		const Pentagram &pentagram, const MonsterList &monsters, const MessageData &messages) {
 	enum {
 		kMostInGroup = 9,
 		kNameLength = 15
@@ -249,7 +249,7 @@ Common::Array<SummonedGroup> Werdna::summon(const Common::Array<uint> &chosen,
 		g.count = size.bonus;
 		for (int d = 0; d < size.count; ++d) {
 			if (size.sides > 0)
-				g.count += 1 + dice.roll(size.sides);
+				g.count += 1 + roll(size.sides);
 		}
 		g.count = MIN<int16>(g.count, kMostInGroup);
 		g.name = messages.get(MonsterList::nameMessage(g.monster, true, g.count != 1));
@@ -266,27 +266,27 @@ Common::Array<SummonedGroup> Werdna::summon(const Common::Array<uint> &chosen,
 	}
 
 	for (int swap = 0; swap < 4 && !groups.empty(); ++swap) {
-		const uint a = dice.roll(groups.size());
-		const uint b = dice.roll(groups.size());
+		const uint a = roll(groups.size());
+		const uint b = roll(groups.size());
 		SWAP(groups[a], groups[b]);
 	}
 	return groups;
 }
 
-void Werdna::placeGhost(Ghost &ghost, Dice &dice) {
+void Werdna::placeGhost(Ghost &ghost) {
 	enum {
 		kFirstCall = 2500   // "W...E...R...D...N...A..."
 	};
 
-	ghost.x = (int)dice.roll(100) - 50;
-	ghost.y = (int)dice.roll(100) - 50;
+	ghost.x = (int)roll(100) - 50;
+	ghost.y = (int)roll(100) - 50;
 	ghost.message = kFirstCall;
 	ghost.reach = 16;
 }
 
-Werdna::GhostMove Werdna::moveGhost(Ghost &ghost, const MazeState &werdna, Dice &dice) {
+Werdna::GhostMove Werdna::moveGhost(Ghost &ghost, const MazeState &werdna) {
 	// Level with Werdna, he still steps on
-	if (dice.roll(2) == 0)
+	if (roll(2) == 0)
 		ghost.x += (ghost.x > werdna.x) ? -1 : 1;
 	else
 		ghost.y += (ghost.y > werdna.y) ? -1 : 1;
@@ -297,7 +297,7 @@ Werdna::GhostMove Werdna::moveGhost(Ghost &ghost, const MazeState &werdna, Dice 
 		ghost.reach /= 2;
 		++ghost.message;
 		move = kGhostCalls;
-	} else if (dice.roll(10) == 5) {
+	} else if (roll(10) == 5) {
 		move = kGhostCalls;
 	}
 
@@ -373,7 +373,7 @@ void reach(SquareMap &reached, bool &changed, const MazeLevel &level, int x, int
 
 } // End of anonymous namespace
 
-void Werdna::layOutPatrols(Patrols &patrols, const MazeLevel &level, Dice &dice) {
+void Werdna::layOutPatrols(Patrols &patrols, const MazeLevel &level) {
 	const int size = MazeLevel::kSize;
 	SquareMap marked;
 	memset(marked, 0, sizeof(marked));
@@ -381,8 +381,8 @@ void Werdna::layOutPatrols(Patrols &patrols, const MazeLevel &level, Dice &dice)
 	for (int n = 0; n < kPatrolCount; ++n) {
 		// UTILITIE 5: a fight square not yet marked, scanning on from one
 		// at random
-		int x = dice.roll(size);
-		int y = dice.roll(size);
+		int x = roll(size);
+		int y = roll(size);
 		bool found = false;
 		for (int i = 0; i < size * size && !found; ++i) {
 			if (level.isFightSquare(x, y) && !marked[x][y]) {
@@ -437,11 +437,11 @@ void Werdna::clearPatrol(Patrols &patrols, const MazeLevel &level, int x, int y,
 }
 
 bool Werdna::encounterChance(const Patrols &patrols, const MazeLevel &level,
-		const MazeState &werdna, bool stepped, Dice &dice) {
+		const MazeState &werdna, bool stepped) {
 	// The original rolls all three every time
-	const bool wandering = dice.roll(99) == 35;
-	const bool deep = dice.roll(50) == 35 && werdna.level == kStartLevel;
-	const bool fightSquare = dice.roll(8) == 3;
+	const bool wandering = roll(99) == 35;
+	const bool deep = roll(50) == 35 && werdna.level == kStartLevel;
+	const bool fightSquare = roll(8) == 3;
 
 	if (werdna.level >= 12 && werdna.level <= 14)
 		return false;
@@ -487,7 +487,7 @@ void Werdna::Fates::revive(int record) {
 
 Werdna::Encounter Werdna::meetAdventurers(Patrols &patrols, const MazeLevel &level,
 		const MazeState &werdna, bool stepped, int fromX, int fromY,
-		const Fates &fates, bool noPatrols, Dice &dice) {
+		const Fates &fates, bool noPatrols) {
 	Encounter met;
 	if (werdna.level == 1 || werdna.level >= 12)
 		return met;
@@ -502,13 +502,13 @@ Werdna::Encounter Werdna::meetAdventurers(Patrols &patrols, const MazeLevel &lev
 	else if (stepped && level.isFightSquare(werdna.x, werdna.y) && !level.isFightSquare(fromX, fromY))
 		met.kind = kPartyRandomMany;
 	else
-		met.kind = (dice.roll(10) == 5) ? kPartyRandomMany : kPartyRandomFew;
+		met.kind = (roll(10) == 5) ? kPartyRandomMany : kPartyRandomFew;
 
 	for (; met.kind >= 0; --met.kind) {
 		int first;
 		int tries = 4;
 		do {
-			first = pickAdventurer(level, met.kind, dice);
+			first = pickAdventurer(level, met.kind);
 		} while (--tries > 0 && fates.isSlain(first));
 		if (!fates.isSlain(first) && first >= 0 && first < Fates::kRecordCount) {
 			met.first = first;
@@ -521,16 +521,16 @@ Werdna::Encounter Werdna::meetAdventurers(Patrols &patrols, const MazeLevel &lev
 	return met;
 }
 
-int Werdna::pickAdventurer(const MazeLevel &level, int table, Dice &dice) {
+int Werdna::pickAdventurer(const MazeLevel &level, int table) {
 	// MINENEMY, MULTWORS, WORSE01, RANGE0N, PERCWORS
 	const int first = level.encounterTable(table, 0), step = level.encounterTable(table, 1);
 	const int maxSteps = level.encounterTable(table, 2), range = level.encounterTable(table, 3);
 	const int stepChance = level.encounterTable(table, 4);
 
 	int steps = 0;
-	while ((int)dice.roll(100) < stepChance && steps < maxSteps)
+	while ((int)roll(100) < stepChance && steps < maxSteps)
 		++steps;
-	return first + (int)dice.roll(MAX(range, 1)) + step * steps;
+	return first + (int)roll(MAX(range, 1)) + step * steps;
 }
 
 void Werdna::resetItemPowers(WerdnaSaveGame &game) {
@@ -553,13 +553,13 @@ bool Werdna::hasItemPower(const Character &c, uint slot, const ItemList &items) 
 }
 
 int Werdna::invokeItem(Party &party, uint member, uint slot, const ItemList &items,
-		MazeState &state, WerdnaSaveGame &game, Dice &dice) {
+		MazeState &state, WerdnaSaveGame &game) {
 	Character &c = party.member(member);
 	ItemSlot &s = c.items[slot];
 	const Item &item = items[s.id];
 	const int power = item.specialPower;
 
-	if (s.identified && (int)dice.roll(4000) < 40 * item.changeChance) {
+	if (s.identified && (int)roll(4000) < 40 * item.changeChance) {
 		// Items 1 to 5 are kept track of
 		if (s.id >= 1 && s.id <= WerdnaSaveGame::kFoundItemCount)
 			game.setItemFound(s.id, WerdnaSaveGame::kItemMissing);
@@ -654,7 +654,7 @@ int Werdna::invokeItem(Party &party, uint member, uint slot, const ItemList &ite
 	}
 
 	// The rest as in the earlier games
-	Equip::applyPower(party, member, power, dice);
+	Equip::applyPower(party, member, power);
 	return kPowerNoText;
 }
 
@@ -694,8 +694,7 @@ void Werdna::blowWall(MazeLevel &level) {
 	level.setWall(kWallX, kWallY + 1, kSouth, kOpen);
 }
 
-void Werdna::leaveJail(MazeState &state, const MazeLevel &level, WerdnaSaveGame &game,
-		Dice &dice) {
+void Werdna::leaveJail(MazeState &state, const MazeLevel &level, WerdnaSaveGame &game) {
 	if (game.flag(kFlagJailFree) != 1)
 		return;
 	game.setFlag(kFlagJailFree, 0);
@@ -703,13 +702,13 @@ void Werdna::leaveJail(MazeState &state, const MazeLevel &level, WerdnaSaveGame 
 	static const int8 kSteps[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
 	while (level.wall(state.x, state.y, kNorth) == kWall && level.wall(state.x, state.y, kSouth) == kWall &&
 			level.wall(state.x, state.y, kEast) == kWall && level.wall(state.x, state.y, kWest) == kWall) {
-		const uint d = dice.roll(4);
+		const uint d = roll(4);
 		state.x = (state.x + kSteps[d][0] + MazeLevel::kSize) % MazeLevel::kSize;
 		state.y = (state.y + kSteps[d][1] + MazeLevel::kSize) % MazeLevel::kSize;
 	}
 }
 
-void Werdna::squareDamage(Character &werdna, const MazeLevel &level, uint index, Dice &dice) {
+void Werdna::squareDamage(Character &werdna, const MazeLevel &level, uint index) {
 	if (werdna.status >= kStatusDead)
 		return;
 
@@ -720,11 +719,11 @@ void Werdna::squareDamage(Character &werdna, const MazeLevel &level, uint index,
 	if (aux1 >= 0) {
 		damage = aux0;
 		for (int i = 0; i < ABS(aux2); ++i)
-			damage += dice.roll(MAX(ABS(aux1), 1)) + 1;
+			damage += roll(MAX(ABS(aux1), 1)) + 1;
 	} else {
 		damage = aux2;
 		if (aux0 != 0)
-			damage += dice.roll(ABS(aux0));
+			damage += roll(ABS(aux0));
 	}
 
 	werdna.hp -= damage;
@@ -843,7 +842,7 @@ int Werdna::malor(MazeState &state, int east, int north, int up, bool wallBlown,
 }
 
 Werdna::ItemUse Werdna::useItem(Character &c, uint slot, const ItemList &items,
-		WerdnaSaveGame &game, Dice &dice) {
+		WerdnaSaveGame &game) {
 	ItemUse use;
 	ItemSlot &s = c.items[slot];
 	if (s.id < 0 || s.id >= (int)items.size()) {
@@ -857,7 +856,7 @@ Werdna::ItemUse Werdna::useItem(Character &c, uint slot, const ItemList &items,
 		return use;
 	}
 	if (item.spellPower == kPowerLaugh) {
-		use.message = kMsgLaugh + dice.roll(3);
+		use.message = kMsgLaugh + roll(3);
 		return use;
 	}
 	if (s.id == kItemMaintenanceCap) {
@@ -892,7 +891,7 @@ Werdna::ItemUse Werdna::useItem(Character &c, uint slot, const ItemList &items,
 		return use;
 	}
 
-	if ((int)dice.roll(4000) < 40 * item.changeChance)
+	if ((int)roll(4000) < 40 * item.changeChance)
 		s.id = item.changeTo;
 	use.kind = kUseSpell;
 	use.spell = item.spellPower;

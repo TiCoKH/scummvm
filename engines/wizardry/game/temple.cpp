@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/game/temple.h"
+#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -75,17 +76,17 @@ bool Temple::collect(Party &party, uint payer, int64 amount) {
 	return true;
 }
 
-Temple::Outcome Temple::ritual(Character &c, Dice &dice) {
+Temple::Outcome Temple::ritual(Character &c) {
 	const int vitality = c.attributes[kVitality];
 
 	if (c.status == kStatusDead) {
-		if ((int)dice.roll(100) > vitality * 3 + 50) {
+		if ((int)roll(100) > vitality * 3 + 50) {
 			c.status = kStatusAshes;
 			return kNowAshes;
 		}
 		c.hp = 1;
 	} else if (c.status == kStatusAshes) {
-		if ((int)dice.roll(100) > vitality * 3 + 40) {
+		if ((int)roll(100) > vitality * 3 + 40) {
 			c.status = kStatusLost;
 			return kNowLost;
 		}
@@ -93,7 +94,7 @@ Temple::Outcome Temple::ritual(Character &c, Dice &dice) {
 	}
 
 	// Age is counted in weeks
-	c.age += dice.roll(52) + 1;
+	c.age += roll(52) + 1;
 	c.poison = 0;
 	c.lostPosition = 0;
 	c.lostLevel = 0;
@@ -114,13 +115,13 @@ int64 Temple::donationPerson(int level) {
 	return donation(c);
 }
 
-Temple::Outcome Temple::ritualWizardry5(Character &c, Dice &dice) {
+Temple::Outcome Temple::ritualWizardry5(Character &c) {
 	const int vitality = c.attributes[kVitality];
 	Outcome outcome = kHealed;
 
 	if (c.status == kStatusDead || c.status == kStatusAshes) {
 		const bool dead = c.status == kStatusDead;
-		if ((int)dice.roll(100) > (dead ? 68 : 60) + 2 * vitality) {
+		if ((int)roll(100) > (dead ? 68 : 60) + 2 * vitality) {
 			c.status = dead ? kStatusAshes : kStatusLost;
 			c.inMaze = false;
 			return dead ? kNowAshes : kNowLost;
@@ -131,7 +132,7 @@ Temple::Outcome Temple::ritualWizardry5(Character &c, Dice &dice) {
 
 	// Age is counted in weeks
 	if (c.status > kStatusParalysed)
-		c.age += dice.roll(52) + 1;
+		c.age += roll(52) + 1;
 	c.status = kStatusOk;
 	c.poison = 0;
 	c.lostPosition = 0;

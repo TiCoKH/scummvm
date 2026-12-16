@@ -27,10 +27,10 @@
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/camp_spells.h"
 #include "wizardry/game/equip.h"
+#include "wizardry/game/random.h"
 #include "wizardry/ui/battle_screens.h"
 #include "wizardry/ui/maze_screens.h"
 #include "wizardry/ui/sheet_screens.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/wizardry.h"
 #include "wizardry/views/town/equip.h"
 #include "wizardry/views/town/spell_books.h"
@@ -122,11 +122,10 @@ void SheetView::castSpell(uint target) {
 	if (member < 0)
 		return;
 
-	EngineDice dice;
 	const bool wizardry5 = _G(rules).isBlockMaze();
 	const CampSpells::Result result = wizardry5 ?
-		BlockCampSpells::cast(party, member, _spell, _blockSpells, target, _G(blockMazeState), dice, _fromItem) :
-		CampSpells::cast(party, member, _spell, target, _G(mazeState), dice, _fromItem);
+		BlockCampSpells::cast(party, member, _spell, _blockSpells, target, _G(blockMazeState), _fromItem) :
+		CampSpells::cast(party, member, _spell, target, _G(mazeState), _fromItem);
 	switch (result) {
 	case CampSpells::kNotACampSpell:
 		say(kMsgWhat, kMenu);
@@ -236,8 +235,7 @@ void SheetView::chooseSpell(int spell) {
 
 void SheetView::useWerdnaItem(uint slot) {
 	Character &c = character();
-	EngineDice dice;
-	const Werdna::ItemUse use = Werdna::useItem(c, slot, _G(items), _G(werdnaGame), dice);
+	const Werdna::ItemUse use = Werdna::useItem(c, slot, _G(items), _G(werdnaGame));
 
 	switch (use.kind) {
 	case Werdna::kUseBlackBox:
@@ -311,7 +309,6 @@ void SheetView::useBlockItem(ItemSlot &slot) {
 	}
 
 	// CAMP 42, 37: the item a square where the party stands waits for
-	EngineDice dice;
 	const BlockMazeState &state = _G(blockMazeState);
 	BlockMaze level;
 	if (level.load(_G(scenario), state.level)) {
@@ -322,7 +319,7 @@ void SheetView::useBlockItem(ItemSlot &slot) {
 				say(kMsgUnknownItem, kMenu);
 				return;
 			}
-			if ((int)dice.roll(100) < item.changeChance)
+			if ((int)roll(100) < item.changeChance)
 				slot.id = item.changeTo;
 			const BlockMaze::Square &s = level.square(site);
 			_G(blockMazeState).setFlag(s.c & 0xff, false);
@@ -344,7 +341,7 @@ void SheetView::useBlockItem(ItemSlot &slot) {
 
 	// It may break before the spell comes; it stays as known as it was
 	const int spell = item.spellPower;
-	if ((int)dice.roll(100) < item.changeChance)
+	if ((int)roll(100) < item.changeChance)
 		slot.id = item.changeTo;
 	if (spell <= 0) {
 		say(kMsgPowerless, kMenu);
@@ -636,9 +633,8 @@ void SheetView::choose(int result, uint16 ascii) {
 		const int favour = ascii - '0';
 		if (Common::find(_favours.begin(), _favours.end(), favour) == _favours.end())
 			return;
-		EngineDice dice;
 		Character &target = party.member(_favourTarget);
-		BlockCampSpells::bestow(target, favour, dice);
+		BlockCampSpells::bestow(target, favour);
 		Equip::recalcWizardry5(target, _G(items));
 		_state = kMenu;
 		break;
@@ -939,13 +935,12 @@ bool SheetView::chooseMalor(int result) {
 		return false;
 	}
 
-	EngineDice dice;
 	_report.clear();
 	if (_G(rules).isBlockMaze())
 		_malorResult = BlockCampSpells::malor(_G(messages), party, _G(scenario), _G(blockMazeState),
-			_malor[0], _malor[1], _malor[2], dice, _report);
+			_malor[0], _malor[1], _malor[2], _report);
 	else
-		_malorResult = Maze::malor(_G(messages), party, _G(mazeState), _malor[0], _malor[1], _malor[2], dice,
+		_malorResult = Maze::malor(_G(messages), party, _G(mazeState), _malor[0], _malor[1], _malor[2],
 			_report);
 	_state = kMalorSaid;
 	delayFrames(_report.empty() ? 1 : kPauseFrames * 2);
@@ -964,11 +959,10 @@ bool SheetView::chooseIdentifyWhich(uint16 ascii) {
 		return false;
 	}
 
-	EngineDice dice;
 	bool cursed = false;
 	const Equip::IdentifyResult identified = (_G(rules).isBlockMaze()) ?
-		Equip::identifyWizardry5(c, ascii - '1', _G(items), dice, cursed) :
-		Equip::identify(c, ascii - '1', _G(items), dice, cursed);
+		Equip::identifyWizardry5(c, ascii - '1', _G(items), cursed) :
+		Equip::identify(c, ascii - '1', _G(items), cursed);
 	switch (identified) {
 	case Equip::kAlreadyKnown:
 		_state = kMenu;
@@ -1025,9 +1019,8 @@ bool SheetView::chooseUseWhich(uint16 ascii) {
 	}
 
 	// It may break first; then its spell is cast
-	EngineDice dice;
 	_spell = item.spellPower;
-	if ((int)dice.roll(100) < item.changeChance)
+	if ((int)roll(100) < item.changeChance)
 		slot.id = item.changeTo;
 	_fromItem = true;
 	if (!CampSpells::needsTarget(_spell)) {

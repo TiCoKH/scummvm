@@ -24,7 +24,6 @@
 #include "wizardry/game/inn.h"
 #include "wizardry/game/training.h"
 #include "wizardry/ui/town_screens.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/sheet.h"
 #include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
@@ -86,8 +85,8 @@ enum {
 
 namespace {
 
-int rollBonus(Dice &dice) {
-	return _G(rules).isBlockMaze() ? Training::rollBonusWizardry5(dice) : Training::rollBonus(dice);
+int rollBonus() {
+	return _G(rules).isBlockMaze() ? Training::rollBonusWizardry5() : Training::rollBonus();
 }
 
 } // End of anonymous namespace
@@ -416,11 +415,10 @@ void TrainingView::startCreate() {
 		return;
 	}
 
-	EngineDice dice;
 	if (_G(rules).isBlockMaze())
 		Training::newCharacterWizardry5(_draft);
 	else
-		Training::newCharacter(_draft, dice);
+		Training::newCharacter(_draft);
 	_input.clear();
 	_state = kName;
 }
@@ -767,11 +765,10 @@ bool TrainingView::chooseAlignment(uint16 ascii) {
 	}
 	_draft.alignment = kAlignGood + (ascii - 'A');
 
-	EngineDice dice;
 	const int16 *base = Training::raceBase(_draft.race);
 	for (int a = 0; a < kAttributeCount; ++a)
 		_attributes[a] = base[a];
-	_bonus = rollBonus(dice);
+	_bonus = rollBonus();
 	_cursor = 0;
 	_state = kPoints;
 	return true;
@@ -787,8 +784,7 @@ bool TrainingView::choosePoints(uint16 ascii) {
 	} else if (ascii == kKeyDown || ascii == '-') {
 		adjust(-1);
 	} else if (ascii == 'R') { // Cheat: bonus re-roll
-		EngineDice dice;
-		startPoints(rollBonus(dice));
+		startPoints(rollBonus());
 	} else if (ascii == 'C' || ascii == kKeyEscape) {
 		// All points must be spent and some class must be open
 		if (_bonus != 0 || !anyClassOpen()) {
@@ -887,8 +883,7 @@ bool TrainingView::chooseLegateRite(uint16 ascii) {
 
 	if (ascii != kKeyReturn)
 		return false;
-	EngineDice dice;
-	_legateChoices = Training::legate(party.rosterEntry(_edited), dice);
+	_legateChoices = Training::legate(party.rosterEntry(_edited));
 	if (!_legateChoices) {
 		_state = kEditMenu;
 		return true;
@@ -953,11 +948,10 @@ bool TrainingView::chooseEditClass(uint16 ascii) {
 		return false;
 
 	// A new class is a new start: level 1 and the attributes of the race
-	EngineDice dice;
 	if (_G(rules).isBlockMaze())
-		Training::setClassWizardry5(party.rosterEntry(_edited), ascii - 'A', dice);
+		Training::setClassWizardry5(party.rosterEntry(_edited), ascii - 'A');
 	else
-		Training::setClass(party.rosterEntry(_edited), ascii - 'A', dice);
+		Training::setClass(party.rosterEntry(_edited), ascii - 'A');
 	_state = kEditMenu;
 	return true;
 }
@@ -999,11 +993,10 @@ bool TrainingView::chooseKeep(uint16 ascii) {
 	const MessageData &messages = _G(messages);
 
 	if (ascii == (byte)messages.get(kMsgYes)[0]) {
-		EngineDice dice;
 		if (_G(rules).isBlockMaze())
-			Training::finishWizardry5(_draft, _class, _attributes, dice);
+			Training::finishWizardry5(_draft, _class, _attributes);
 		else
-			Training::finish(_draft, _class, _attributes, dice);
+			Training::finish(_draft, _class, _attributes);
 		party.rosterEntry(_slot) = _draft;
 	} else if (ascii != (byte)messages.get(kMsgNo)[0]) {
 		return false;

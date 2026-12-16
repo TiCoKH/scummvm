@@ -24,7 +24,6 @@
 
 #include "common/array.h"
 #include "wizardry/game/character.h"
-#include "wizardry/game/random.h"
 #include "wizardry/data/message_data.h"
 
 namespace Wizardry {
@@ -52,7 +51,6 @@ public:
 private:
 	const ScenarioData &_scenario;
 	const MessageData &_messages;
-	Dice &_dice;
 	bool _wizardry5;
 
 	int rollHitDie(const Character &c);
@@ -66,8 +64,8 @@ private:
 
 public:
 	/** @param wizardry5  Wizardry V's rules (CASTLE 55-74) */
-	Inn(const ScenarioData &scenario, const MessageData &messages, Dice &dice, bool wizardry5 = false) :
-		_scenario(scenario), _messages(messages), _dice(dice), _wizardry5(wizardry5) {}
+	Inn(const ScenarioData &scenario, const MessageData &messages, bool wizardry5 = false) :
+		_scenario(scenario), _messages(messages), _wizardry5(wizardry5) {}
 
 	/**
 	 * True if another week in the room would be paid for and would help

@@ -23,7 +23,6 @@
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/temple.h"
 #include "wizardry/ui/town_screens.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -195,10 +194,9 @@ void TempleView::timeout() {
 			return;
 		}
 
-		EngineDice dice;
 		Character &c = _G(party).rosterEntry(_patient);
 
-		switch (_G(rules).isBlockMaze() ? Temple::ritualWizardry5(c, dice) : Temple::ritual(c, dice)) {
+		switch (_G(rules).isBlockMaze() ? Temple::ritualWizardry5(c) : Temple::ritual(c)) {
 		case Temple::kNowLost:
 			say(kMsgWillBeBuried, c.name);
 			break;

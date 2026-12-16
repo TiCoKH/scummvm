@@ -120,7 +120,6 @@ private:
 	const MonsterList &_monsters;
 	const MessageData &_messages;
 	MazeState &_maze;
-	Dice &_dice;
 
 	Group _groups[kGroupCount];
 	int _surprise = kNoSurprise;
@@ -187,7 +186,7 @@ private:
 
 public:
 	Battle(Party &party, const MonsterList &monsters, const MessageData &messages,
-		MazeState &maze, Dice &dice);
+		MazeState &maze);
 
 	/**
 	 * Sets up the fight

@@ -28,7 +28,6 @@
 #include "wizardry/game/maze.h"
 #include "wizardry/game/monsters.h"
 #include "wizardry/game/party.h"
-#include "wizardry/game/random.h"
 #include "wizardry/game/werdna_save.h"
 #include "wizardry/data/message_data.h"
 
@@ -78,8 +77,7 @@ public:
 
 	/** The groups of the monsters chosen, in an order left to chance */
 	static Common::Array<SummonedGroup> summon(const Common::Array<uint> &chosen,
-		const Pentagram &pentagram, const MonsterList &monsters, const MessageData &messages,
-		Dice &dice);
+		const Pentagram &pentagram, const MonsterList &monsters, const MessageData &messages);
 
 	/** The ghost of Trebor, who hunts Werdna on every level */
 	struct Ghost {
@@ -96,10 +94,10 @@ public:
 	};
 
 	/** UTILITIE 2: somewhere around the level as it loads */
-	static void placeGhost(Ghost &ghost, Dice &dice);
+	static void placeGhost(Ghost &ghost);
 
 	/** RUNNER 51: one square nearer, along x or y */
-	static GhostMove moveGhost(Ghost &ghost, const MazeState &werdna, Dice &dice);
+	static GhostMove moveGhost(Ghost &ghost, const MazeState &werdna);
 
 	enum {
 		kGuardSquare = 600   ///< aux 2 of a special: the adventurers of aux 1 wait here
@@ -118,7 +116,7 @@ public:
 	 * square picked at random, and traps around every encounter and guard
 	 * square, up to three squares out through open sides
 	 */
-	static void layOutPatrols(Patrols &patrols, const MazeLevel &level, Dice &dice);
+	static void layOutPatrols(Patrols &patrols, const MazeLevel &level);
 
 	/**
 	 * RUNNER 53: the patrol a square is in leaves, as far as four squares
@@ -134,7 +132,7 @@ public:
 	 * in a patrol, or stepping onto a fight square
 	 */
 	static bool encounterChance(const Patrols &patrols, const MazeLevel &level,
-		const MazeState &werdna, bool stepped, Dice &dice);
+		const MazeState &werdna, bool stepped);
 
 	/**
 	 * Globals 2071 and 2174: what became of the adventurers met since
@@ -196,10 +194,10 @@ public:
 	 */
 	static Encounter meetAdventurers(Patrols &patrols, const MazeLevel &level,
 		const MazeState &werdna, bool stepped, int fromX, int fromY,
-		const Fates &fates, bool noPatrols, Dice &dice);
+		const Fates &fates, bool noPatrols);
 
 	/** RUNNER 59, CINIT 39: a character drawn from a table of the level */
-	static int pickAdventurer(const MazeLevel &level, int table, Dice &dice);
+	static int pickAdventurer(const MazeLevel &level, int table);
 
 	/**
 	 * UTILITIE 10: what Werdna's items did is undone when he equips; the
@@ -224,7 +222,7 @@ public:
 	 * @returns the message to show, or kPowerNoText or kPowerScrying
 	 */
 	static int invokeItem(Party &party, uint member, uint slot, const ItemList &items,
-		MazeState &state, WerdnaSaveGame &game, Dice &dice);
+		MazeState &state, WerdnaSaveGame &game);
 
 	/**
 	 * CAMP 71, after an item is dropped: the jeweled fruit with its pin
@@ -253,15 +251,14 @@ public:
 	 * maze is entered the card is spent, and while walls close Werdna in
 	 * on all four sides he moves a square in a random direction
 	 */
-	static void leaveJail(MazeState &state, const MazeLevel &level, WerdnaSaveGame &game,
-		Dice &dice);
+	static void leaveJail(MazeState &state, const MazeLevel &level, WerdnaSaveGame &game);
 
 	/**
 	 * RUNNER 69: a pit or a damage square hurts Werdna alone, no saving
 	 * roll: aux 0 + aux 2 times 1d aux 1, or with aux 1 below 0 aux 2 +
 	 * a roll of aux 0. At 0 hit points he dies.
 	 */
-	static void squareDamage(Character &werdna, const MazeLevel &level, uint index, Dice &dice);
+	static void squareDamage(Character &werdna, const MazeLevel &level, uint index);
 
 	enum {
 		kIndirectAux = -10000   ///< aux 2 below it points at the square's numbers
@@ -325,7 +322,7 @@ public:
 	 * then as in I-III, but an item breaks with 40 x its chance in 4000
 	 */
 	static ItemUse useItem(Character &c, uint slot, const ItemList &items,
-		WerdnaSaveGame &game, Dice &dice);
+		WerdnaSaveGame &game);
 
 	enum {
 		kBoxSlots = 8   ///< Werdna's own item places, all shown in the box

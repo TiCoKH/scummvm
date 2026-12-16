@@ -24,6 +24,7 @@
 #include "wizardry/game/block_spells.h"
 #include "wizardry/game/equip.h"
 #include "wizardry/game/maze.h"
+#include "wizardry/game/random.h"
 #include "wizardry/ui/maze_screens.h"
 #include "wizardry/views/maze/block_battle_view.h"
 #include "wizardry/views/maze/block_ending_view.h"
@@ -157,8 +158,7 @@ void BlockMazeView::loadLevel() {
 		error("There is no level %d in the maze", level);
 	_G(blockLevels).apply(_level, level);
 
-	EngineDice dice;
-	_areas.build(_level, dice);
+	_areas.build(_level);
 	_stalkers.clear();
 	_loadedLevel = level;
 }
@@ -200,11 +200,10 @@ void BlockMazeView::saidDone() {
 	case kAfterFight: {
 		// RUNNER 51: a person may be met instead; one killed is
 		// replaced by its partner (monster word 45)
-		EngineDice dice;
 		const Monster &m = _G(monsters)[_fightMonster];
 		if ((m.personFlags & 1) && m.person >= 0 && _G(blockLevels).killed(m.person))
 			_fightMonster = m.partnerId;
-		else if (BlockMeeting::meets(m, dice) && BlockMeetingView::start(m.person))
+		else if (BlockMeeting::meets(m) && BlockMeetingView::start(m.person))
 			break;
 		BlockBattleView::start(_fightMonster, _fightKind);
 		break;
@@ -307,9 +306,8 @@ void BlockMazeView::stepOn(uint first) {
 
 void BlockMazeView::upkeep() {
 	Party &party = _G(party);
-	EngineDice dice;
 	Common::Array<uint> died;
-	BlockWalk::upkeep(party, dice, died);
+	BlockWalk::upkeep(party, died);
 
 	for (uint i = 0; i < died.size(); ++i)
 		say(fillIn(_G(messages).get(kMsgDied), '^', party.member(died[i]).name));
@@ -392,14 +390,13 @@ void BlockMazeView::commandDone() {
 	const bool kicked = _kicked;
 	_kicked = false;
 
-	EngineDice dice;
 	if (_commandTaken) {
 		// RUNNER 78, before the next command
 		_commandTaken = false;
 		const bool stepped = _stepped;
 		_stepped = false;
 		Common::Array<int16> said;
-		const int monster = BlockWalk::stalk(_stalkers, _G(blockMazeState), stepped, dice, said);
+		const int monster = BlockWalk::stalk(_stalkers, _G(blockMazeState), stepped, said);
 		for (uint i = 0; i < said.size(); ++i)
 			say(_G(messages).get(said[i]));
 		if (monster >= 0) {
@@ -413,15 +410,14 @@ void BlockMazeView::commandDone() {
 		if (!said.empty())
 			return;
 	}
-	if (_G(party).size() && BlockWalk::encounterDue(_level, _areas, _G(blockMazeState), kicked, dice))
+	if (_G(party).size() && BlockWalk::encounterDue(_level, _areas, _G(blockMazeState), kicked))
 		encounter();
 	else
 		redraw();
 }
 
 void BlockMazeView::encounter() {
-	EngineDice dice;
-	fight(BlockWalk::encounterMonster(_level, _G(blockMazeState), dice));
+	fight(BlockWalk::encounterMonster(_level, _G(blockMazeState)));
 }
 
 void BlockMazeView::fight(int monster) {
@@ -455,8 +451,7 @@ bool BlockMazeView::squareSpecials(uint first) {
 				say(_G(messages).get(s.a), kAfterConveyor);
 				return true;
 			}
-			EngineDice dice;
-			if (BlockWalk::conveyor(_level, state, indices[i], dice) && ++carried < kMostCarried) {
+			if (BlockWalk::conveyor(_level, state, indices[i]) && ++carried < kMostCarried) {
 				// RUNNER 64 starts again with the squares where it lands
 				BlockWalk::darkness(state, _level, _areas);
 				count = _level.squaresAt(state.x, state.y, indices, BlockMaze::kSquares, state.levelFlags());
@@ -475,8 +470,7 @@ bool BlockMazeView::squareSpecials(uint first) {
 		} else if (s.type == BlockMaze::kSpecialOther && s.b == 3) {
 			BlockWalk::antiMagic(_level, state, indices[i]);
 		} else if (s.type == BlockMaze::kSpecialFight) {
-			EngineDice dice;
-			const int monster = BlockWalk::fightSquare(_level, _G(blockLevels), state, indices[i], _stalkers, dice);
+			const int monster = BlockWalk::fightSquare(_level, _G(blockLevels), state, indices[i], _stalkers);
 			if (monster >= 0) {
 				_areas.set(BlockAreas::kAreaFightOften, _level, state.x, state.y, true);
 				fight(monster);
@@ -497,8 +491,7 @@ bool BlockMazeView::squareSpecials(uint first) {
 
 void BlockMazeView::conveyorDone() {
 	BlockMazeState &state = _G(blockMazeState);
-	EngineDice dice;
-	const bool carried = BlockWalk::conveyor(_level, state, _special, dice);
+	const bool carried = BlockWalk::conveyor(_level, state, _special);
 	BlockWalk::darkness(state, _level, _areas);
 	stepOn(carried ? 0 : _scanNext);
 }
@@ -568,8 +561,7 @@ bool BlockMazeView::runSpecial(uint index) {
 			say(fillIn(messages.get(kMsgFloat), '$', messages.get(s.a)));
 			return true;
 		}
-		EngineDice dice;
-		BlockWalk::pit(_G(party), _level, state, index, dice);
+		BlockWalk::pit(_G(party), _level, state, index);
 		if (s.a > 0)
 			say(messages.get(s.a), kAfterPit);
 		else
@@ -590,8 +582,7 @@ void BlockMazeView::pitDone() {
 	}
 	// SPECIAL 24, then SHOPS 33 as after a fight
 	const BlockMazeState &state = _G(blockMazeState);
-	EngineDice dice;
-	BlockBattle::wipeOut(_G(party), _level, state, _G(scenario).levelCount(), dice);
+	BlockBattle::wipeOut(_G(party), _level, state, _G(scenario).levelCount());
 	g_events->replaceView(&views()._townCastle, true);
 }
 
@@ -746,8 +737,7 @@ void BlockMazeView::feeDone() {
 	if (s.c & 0x100) {
 		state.setFlag(s.b, false);
 	} else {
-		EngineDice dice;
-		const int got = BlockWalk::giveItem(party, s.b, s.c & 0x1000, dice);
+		const int got = BlockWalk::giveItem(party, s.b, s.c & 0x1000);
 		if (got >= 0)
 			_textSaid = fillIn(messages.get(kMsgGotItem), '^', party.member(got).name);
 		else
@@ -832,10 +822,9 @@ void BlockMazeView::startWade() {
 
 void BlockMazeView::dive(uint depth) {
 	const BlockMaze::Square &s = _level.square(_special);
-	EngineDice dice;
 	Common::Array<Common::String> lines;
 	int monster;
-	BlockWalk::dive(_G(party), _doer, s.c, depth, _G(messages), dice, lines, monster);
+	BlockWalk::dive(_G(party), _doer, s.c, depth, _G(messages), lines, monster);
 
 	_state = kWalking;
 	for (uint i = 0; i < lines.size(); ++i)
@@ -1020,7 +1009,6 @@ void BlockMazeView::doerChosen(uint member) {
 	BlockMazeState &state = _G(blockMazeState);
 	Character &c = _G(party).member(member);
 	const MessageData &messages = _G(messages);
-	EngineDice dice;
 
 	switch (_deed) {
 	case kDeedWade:
@@ -1058,7 +1046,7 @@ void BlockMazeView::doerChosen(uint member) {
 		_state = kWalking;
 		say(messages.get(kMsgDone));
 		const int chance = BlockWalk::lockChance(_level, state, _lockSquare, c, true);
-		if (((int)dice.roll(100) < chance) && _canOpen) {
+		if (((int)roll(100) < chance) && _canOpen) {
 			BlockWalk::unlock(_level, state, _lockSquare);
 			keepLevel();
 			say(messages.get(kMsgUnlocks));
@@ -1078,7 +1066,7 @@ void BlockMazeView::doerChosen(uint member) {
 		if (state.timers[2] > 0)
 			_canOpen = false;
 		_doer = member;
-		_dots = kPickTime + dice.roll(kPickTime);
+		_dots = kPickTime + roll(kPickTime);
 		_dotsShown = 0;
 		_search = kSearchPick;
 		_state = kSearching;
@@ -1092,13 +1080,12 @@ void BlockMazeView::searchDone() {
 	BlockMazeState &state = _G(blockMazeState);
 	const MessageData &messages = _G(messages);
 	Party &party = _G(party);
-	EngineDice dice;
 
 	switch (_search) {
 	case kSearchDoor: {
 		// REWARDS 27, 20: someone may find it
 		_state = kWalking;
-		const int who = BlockWalk::secretDoorAhead(_level, state) ? BlockWalk::searchRoll(party, 0, dice) : -1;
+		const int who = BlockWalk::secretDoorAhead(_level, state) ? BlockWalk::searchRoll(party, 0) : -1;
 		if (who >= 0) {
 			BlockWalk::openSecretDoor(_level, state);
 			keepLevel();
@@ -1113,7 +1100,7 @@ void BlockMazeView::searchDone() {
 		// REWARDS 21, 20: what is found acts as a special
 		_state = kWalking;
 		const int square = BlockWalk::hiddenItem(_level, state);
-		const int who = (square >= 0) ? BlockWalk::searchRoll(party, kItemChance, dice) : -1;
+		const int who = (square >= 0) ? BlockWalk::searchRoll(party, kItemChance) : -1;
 		if (who < 0) {
 			say(messages.get(kMsgNothing));
 			return;
@@ -1128,13 +1115,13 @@ void BlockMazeView::searchDone() {
 		_state = kWalking;
 		const Character &c = party.member(_doer);
 		const int chance = BlockWalk::lockChance(_level, state, _lockSquare, c, false);
-		if (((int)dice.roll(100) < chance) && _canOpen) {
+		if (((int)roll(100) < chance) && _canOpen) {
 			BlockWalk::unlock(_level, state, _lockSquare);
 			keepLevel();
 			say(fillIn(messages.get(kMsgPicked), '^', c.name));
 		} else {
 			if (state.timers[2] == 0)
-				state.timers[2] = kPickTime + dice.roll(kPickTime);
+				state.timers[2] = kPickTime + roll(kPickTime);
 			say(messages.get(kMsgNotOpened));
 		}
 		return;
@@ -1598,8 +1585,7 @@ bool BlockMazeView::msgFocus(const FocusMessage &msg) {
 	if (_campFirst) {
 		delayFrames(1);
 	} else if (_G(party).size()) {
-		EngineDice dice;
-		_areas.build(_level, dice);
+		_areas.build(_level);
 		_stalkers.clear();
 		_focusCheck = true;
 		delayFrames(1);

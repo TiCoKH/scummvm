@@ -23,7 +23,6 @@
 #define WIZARDRY_GAME_TEMPLE_H
 
 #include "wizardry/game/party.h"
-#include "wizardry/game/random.h"
 
 namespace Wizardry {
 
@@ -67,7 +66,7 @@ public:
 	 * 50 + 3 x vitality (from ashes: 40 + 3 x vitality). Whoever is
 	 * healed is up to a year older.
 	 */
-	static Outcome ritual(Character &c, Dice &dice);
+	static Outcome ritual(Character &c);
 
 	/** Wizardry V (SHOPS 10): as donation(), and 50 for the afraid */
 	static int64 donationWizardry5(const Character &c);
@@ -79,7 +78,7 @@ public:
 	 * is above 68 + 2 x vitality (ashes: 60 + 2 x vitality); only the
 	 * stoned, dead and ashes grow up to a year older
 	 */
-	static Outcome ritualWizardry5(Character &c, Dice &dice);
+	static Outcome ritualWizardry5(Character &c);
 };
 
 } // End of namespace Wizardry

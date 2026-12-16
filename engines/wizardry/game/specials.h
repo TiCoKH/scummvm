@@ -23,7 +23,6 @@
 #define WIZARDRY_GAME_SPECIALS_H
 
 #include "wizardry/game/maze.h"
-#include "wizardry/game/random.h"
 #include "wizardry/data/message_data.h"
 
 namespace Wizardry {
@@ -150,7 +149,7 @@ public:
 	 * What a pool does to whoever wades in: effect 0 to 6, or -1 for one
 	 * of them at random
 	 */
-	static void wade(Character &c, int effect, Dice &dice);
+	static void wade(Character &c, int effect);
 
 	/**
 	 * True if the answer is one of those of a text. An answer starting

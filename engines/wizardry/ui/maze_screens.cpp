@@ -75,7 +75,7 @@ void MazeScreens::drawMaze(const MazeLevel &level, const MazeState &state, bool 
 	_screen.clear();
 
 	TextWindow view = openWindow(1, 1, 38, 22);
-	MazeViewDrawer drawer(view, level, state, state.lightDuration > 0, _rules.japaneseScreens, _dice);
+	MazeViewDrawer drawer(view, level, state, state.lightDuration > 0, _rules.japaneseScreens);
 	drawer.setMark(markX, markY);
 	drawer.draw();
 	if (markSeen)

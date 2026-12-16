@@ -258,7 +258,7 @@ void BlockMeetingView::timeout() {
 bool BlockMeetingView::start(uint person) {
 	BlockMeetingView *view = &views()._blockMeeting;
 
-	view->_meeting.reset(new BlockMeeting(_G(party), _G(messages), _G(rewards), _G(items), view->_dice));
+	view->_meeting.reset(new BlockMeeting(_G(party), _G(messages), _G(rewards), _G(items)));
 	if (!view->_meeting->begin(_G(scenario), _G(blockLevels), _G(blockMazeState), person))
 		return false;
 

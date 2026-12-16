@@ -22,7 +22,6 @@
 #include "wizardry/views/town/inn.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/ui/town_screens.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/wizardry.h"
 
 namespace Wizardry {
@@ -153,8 +152,7 @@ void InnView::restStep() {
 }
 
 void InnView::finishRest() {
-	EngineDice dice;
-	Inn inn(_G(scenario), _G(messages), dice, _G(rules).isBlockMaze());
+	Inn inn(_G(scenario), _G(messages), _G(rules).isBlockMaze());
 
 	_lines.clear();
 	inn.checkLevel(_G(party).member(_member), _birthday, _lines);

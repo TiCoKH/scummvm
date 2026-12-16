@@ -23,7 +23,6 @@
 #define WIZARDRY_VIEWS_MAZE_MAZE_VIEW_H
 
 #include "wizardry/game/specials.h"
-#include "wizardry/views/engine_dice.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -152,7 +151,7 @@ protected:
 	/** The level was copied from the kept levels into the one played */
 	virtual void levelCopied() {}
 	/** A level other than the last one played is entered */
-	virtual void levelEntered(Dice &dice) {}
+	virtual void levelEntered() {}
 	/** @returns false if the square waits before it acts */
 	virtual bool squareNumbers(uint index) { return true; }
 	/** @returns true if the step waits there, for the square to act later */
