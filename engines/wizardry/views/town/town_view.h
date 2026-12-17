@@ -89,7 +89,9 @@ protected:
 
 	enum {
 		/** The pause of the original after it has said something: 40 timer ticks of the PC */
-		kPauseFrames = kFrameRate * 40 / 18
+		kPauseFrames = kFrameRate * 40 / 18,
+		/** The wait for each row a picture sinks: two timer ticks (CUTIL 35) */
+		kSinkFrames = kFrameRate * 2 * 10 / 182
 	};
 
 	void drawTiles(TextWindow &window) override;

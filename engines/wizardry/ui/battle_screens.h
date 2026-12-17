@@ -24,6 +24,7 @@
 #include "wizardry/game/battle.h"
 #include "wizardry/game/block_battle.h"
 #include "wizardry/game/werdna_battle.h"
+#include "wizardry/ui/battle_pictures.h"
 #include "wizardry/ui/screens.h"
 
 namespace Wizardry {
@@ -45,10 +46,9 @@ public:
 
 	/**
 	 * The fight: the list of monsters, the window for what is told and
-	 * asked, the picture of the first group, and the party
-	 * @param picture  Picture of the monsters, or nullptr
+	 * asked, a picture of each group, and the party
 	 */
-	void drawBattle(const Battle &battle, const TileImage *picture);
+	void drawBattle(const Battle &battle, const BattlePictures &pictures);
 	/**
 	 * COMBAT 1's windows as CINIT 17 finds them, over the maze: the list
 	 * of monsters still empty, the messages, and the party
@@ -64,7 +64,7 @@ public:
 	 * @param ordersChosen  The adventurers' orders are shown; until then
 	 *                      those able to act show question marks (CUTIL 39)
 	 */
-	void drawWerdnaBattle(const WerdnaBattle &battle, const Common::Array<TileImage> &pictures,
+	void drawWerdnaBattle(const WerdnaBattle &battle, const BattlePictures &pictures,
 		bool ordersChosen);
 
 	/**

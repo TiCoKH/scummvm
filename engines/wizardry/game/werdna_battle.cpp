@@ -961,7 +961,7 @@ bool WerdnaBattle::werdnaNeedsHealing(int level) {
 	return hp != hpMax && (hp < 30 || hpMax - hp > level || roll(4) == 3);
 }
 
-void WerdnaBattle::prepareRound() {
+void WerdnaBattle::updateFighters() {
 	// CINIT 19: poison, Werdna's healing and waking up
 	for (int i = 0; i <= kWerdnaPlace; ++i) {
 		if (i != kWerdnaPlace && i >= (int)_adventurers.size())
@@ -995,7 +995,9 @@ void WerdnaBattle::prepareRound() {
 				f.status = kStatusOk;
 		}
 	}
+}
 
+void WerdnaBattle::prepareRound() {
 	// CINIT 25: silence wears off
 	for (int g = 0; g < kGroupCount - 1; ++g) {
 		const int count = (g == 0) ? (int)_adventurers.size() : _groups[g].aliveCount;

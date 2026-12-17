@@ -91,6 +91,7 @@ MODULE_OBJS = \
 	ui/maze_view.o \
 	ui/data_pages.o \
 	ui/menu.o \
+	ui/battle_pictures.o \
 	ui/battle_screens.o \
 	ui/maze_screens.o \
 	ui/screens.o \

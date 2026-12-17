@@ -153,7 +153,6 @@ private:
 	void showGroups();
 	void writeBack();
 
-	void updateEnemies();
 	void updateParty();
 	void sortParty();
 	void enemiesChoose();
@@ -203,9 +202,14 @@ public:
 	bool isLastMonster(int group) const;
 
 	/**
-	 * What happens before the orders of a round: the fallen are cleared
-	 * away, poison and healing work, some wake up. Decides the fight if
-	 * one side is finished.
+	 * CUTIL 32, first of a round: the fallen monsters are cleared away,
+	 * the others heal and some wake up. Wins the fight if none is left.
+	 */
+	void clearFallen();
+
+	/**
+	 * What else happens before the orders: poison and healing work on the
+	 * party, some wake up. Decides the fight if the party is finished.
 	 */
 	void prepareRound();
 
@@ -229,11 +233,8 @@ public:
 	/** Number of groups of monsters with anyone left */
 	int enemyGroups() const;
 
-	/**
-	 * CUTIL 38: the picture of the first group with anyone left, or 0
-	 * when none is
-	 */
-	int picture() const;
+	/** CUTIL 32: the picture of each group with anyone left */
+	Common::Array<int> pictures() const;
 
 	/**
 	 * The list of monsters as it was at the start of the round. The

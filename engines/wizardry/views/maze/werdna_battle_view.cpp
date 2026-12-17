@@ -113,13 +113,18 @@ bool WerdnaBattleView::takeRanAway() {
 	return ranAway;
 }
 
-void WerdnaBattleView::loadPictures() {
+Common::Array<int> WerdnaBattleView::ablePictures() const {
 	// The records hold the driver's picture numbers, from 1
 	Common::Array<int> shown;
 	for (uint i = 0; i < MIN<uint>(_battle->adventurerCount(), 4); ++i) {
 		if (_battle->adventurerFighter(i).status == kStatusOk)
 			shown.push_back(_battle->adventurer(i).picture);
 	}
+	return shown;
+}
+
+void WerdnaBattleView::loadPictures() {
+	const Common::Array<int> shown = ablePictures();
 
 	// CINIT 19: only a change is sent to the driver; with the first
 	// adventurer asleep or worse the pictures are cleared, not drawn
@@ -127,15 +132,10 @@ void WerdnaBattleView::loadPictures() {
 		return;
 	_picturesSent = true;
 	_shownPictures = shown;
-	_pictures.clear();
 	if (_battle->adventurerCount() > 0 && _battle->adventurerFighter(0).status >= kStatusAsleep)
-		return;
-	for (uint i = 0; i < shown.size(); ++i) {
-		TileImage image;
-		if (shown[i] > 0)
-			_G(pictures).load(shown[i], image);
-		_pictures.push_back(image);
-	}
+		_pictures.clear();
+	else
+		_pictures.show(shown, _G(pictures));
 }
 
 void WerdnaBattleView::partyNamed() {
@@ -176,7 +176,7 @@ void WerdnaBattleView::drawTown(Screens &screens) {
 	const MessageData &messages = _G(messages);
 
 	battleScreens.drawWerdnaBattle(*_battle, _pictures,
-		_state == kTelling || _state == kBoon);
+		_state == kTelling || _state == kSinking || _state == kBoon);
 	TextWindow window = battleScreens.battleWindow();
 
 	switch (_state) {
@@ -230,6 +230,7 @@ void WerdnaBattleView::drawTown(Screens &screens) {
 		break;
 
 	case kTelling:
+	case kSinking:
 		if (_line < _lines.size())
 			BattleScreens::printLines(window, _lines[_line]);
 		break;
@@ -245,6 +246,24 @@ void WerdnaBattleView::drawTown(Screens &screens) {
 }
 
 void WerdnaBattleView::nextRound() {
+	_battle->updateFighters();
+	if (_battle->outcome() == WerdnaBattle::kUndecided)
+		sinkPictures();
+	else
+		beginRound();
+}
+
+void WerdnaBattleView::sinkPictures() {
+	if (_pictures.sink(ablePictures())) {
+		_state = kSinking;
+		delayFrames(kSinkFrames);
+		redraw();
+	} else {
+		beginRound();
+	}
+}
+
+void WerdnaBattleView::beginRound() {
 	_battle->prepareRound();
 	if (_battle->outcome() != WerdnaBattle::kUndecided) {
 		finish();
@@ -412,12 +431,17 @@ void WerdnaBattleView::timeout() {
 		break;
 
 	case kTelling:
-		if (++_line < _lines.size()) {
+		if (_line + 1 < _lines.size()) {
+			++_line;
 			delayFrames(lineFrames());
 			redraw();
 		} else {
 			roundTold();
 		}
+		break;
+
+	case kSinking:
+		sinkPictures();
 		break;
 
 	default:
@@ -548,6 +572,7 @@ void WerdnaBattleView::choose(int result, uint16 ascii) {
 	case kInquisition:
 	case kAnnounce:
 	case kTelling:
+	case kSinking:
 	case kSacrifice:
 	case kHerald:
 		// A key hurries the telling along

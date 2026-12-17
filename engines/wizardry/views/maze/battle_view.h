@@ -24,6 +24,7 @@
 
 #include "common/ptr.h"
 #include "wizardry/game/battle.h"
+#include "wizardry/ui/battle_pictures.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -48,12 +49,12 @@ private:
 		kItemTarget,   ///< whom, or which group, the item's spell is for
 		kConfirm,      ///< fight, or take the orders back
 		kTelling,      ///< the round, a line at a time
+		kSinking,      ///< the pictures of fallen groups sinking, a row at a time
 		kOver          ///< how it ended, until RETURN
 	};
 
 	Common::ScopedPtr<Battle> _battle;
-	TileImage _picture;
-	int _pictureId = 0;            ///< the one in _picture, 0 for none
+	BattlePictures _pictures;
 	State _state = kAnnounce;
 	uint _member = 0;
 	bool _dispelling = false;
@@ -79,9 +80,11 @@ private:
 	int _monsterId = 0;
 	int _kind = 0;                 ///< an EncounterKind
 
-	/** CUTIL 38: the first group's picture, sent again when it changes */
-	void loadPicture();
+	/** Clears the fallen away, then the round begins */
 	void nextRound();
+	/** The pictures of fallen groups sink first, under what was told last */
+	void sinkPictures();
+	void beginRound();
 	void askMember(uint member);
 	void nextMember();
 	void playRound();

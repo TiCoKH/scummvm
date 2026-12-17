@@ -22,7 +22,6 @@
 #include "wizardry/ui/battle_screens.h"
 #include "common/algorithm.h"
 #include "wizardry/game/inn.h"
-#include "wizardry/ui/title_screens.h"
 
 namespace Wizardry {
 
@@ -163,13 +162,10 @@ void BattleScreens::drawSpellPick(const Character &c, const Common::Array<int> &
 	window.printCenteredLine(_messages.get(leave));
 }
 
-void BattleScreens::drawBattle(const Battle &battle, const TileImage *picture) {
+void BattleScreens::drawBattle(const Battle &battle, const BattlePictures &pictures) {
 	_screen.clear();
 	openWindow(1, 1, 38, 22);
-
-	// The picture sits in the middle of the main window, below the text
-	if (picture && !picture->empty())
-		_screen.addImage(*picture, 2 + 15, 2 + 9);
+	pictures.draw(_screen);
 
 	TextWindow enemies = openWindow(2, 0, 36, 6);
 	const Common::Array<Battle::ShownGroup> &shown = battle.shownGroups();
@@ -229,7 +225,7 @@ void BattleScreens::drawBlockBattle(const BlockBattle &battle, const TileImage *
 		drawOrder(party, i, battle.orderText(i));
 }
 
-void BattleScreens::drawWerdnaBattle(const WerdnaBattle &battle, const Common::Array<TileImage> &pictures,
+void BattleScreens::drawWerdnaBattle(const WerdnaBattle &battle, const BattlePictures &pictures,
 		bool ordersChosen) {
 	enum {
 		kMsgArmorClass = 1039,
@@ -241,12 +237,7 @@ void BattleScreens::drawWerdnaBattle(const WerdnaBattle &battle, const Common::A
 
 	_screen.clear();
 	openWindow(1, 1, 38, 22);
-	// CINIT 21: the same places as the title's creatures
-	const int count = MIN<int>(pictures.size(), 4);
-	for (int i = 0; i < count; ++i) {
-		if (!pictures[i].empty())
-			_screen.addImage(pictures[i], 2 + TitleScreens::titlePictureColumn(count, i), 2 + 9);
-	}
+	pictures.draw(_screen);
 
 	TextWindow enemies = openWindow(2, 0, 36, 6);
 	for (int g = 1; g < WerdnaBattle::kGroupCount; ++g) {

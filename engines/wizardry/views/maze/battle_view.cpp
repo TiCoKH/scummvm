@@ -68,9 +68,7 @@ void BattleView::start(int monsterId, bool canRun, int kind) {
 	view->_battle.reset(new Battle(_G(party), _G(monsters), _G(messages), _G(mazeState)));
 	view->_battle->begin(monsterId, canRun, kind);
 
-	view->_picture = TileImage();
-	view->_pictureId = 0;
-	view->loadPicture();
+	view->_pictures.show(view->_battle->pictures(), _G(pictures));
 
 	view->addView();
 	if (view->_battle->isFriendly()) {
@@ -95,7 +93,7 @@ void BattleView::drawTown(Screens &screens) {
 		MazeScreens(screens).drawMaze(_G(mazeLevel), _G(mazeState), false, false);
 		battleScreens.drawBattleWindows();
 	} else {
-		battleScreens.drawBattle(*_battle, _picture.empty() ? nullptr : &_picture);
+		battleScreens.drawBattle(*_battle, _pictures);
 	}
 	TextWindow window = battleScreens.battleWindow();
 
@@ -162,6 +160,7 @@ void BattleView::drawTown(Screens &screens) {
 		break;
 
 	case kTelling:
+	case kSinking:
 		if (_line < _lines.size())
 			BattleScreens::printLines(window, _lines[_line]);
 		break;
@@ -174,24 +173,33 @@ void BattleView::drawTown(Screens &screens) {
 }
 
 const Party &BattleView::shownParty() const {
-	return (_state == kTelling || _state == kBoon) ? _partyBefore : _G(party);
-}
-
-void BattleView::loadPicture() {
-	// The number in the monster record is the picture's number as the
-	// game counts them, from 1
-	const int id = _battle->picture();
-	if (id == _pictureId)
-		return;
-	_pictureId = id;
-	_picture = TileImage();
-	if (id > 0)
-		_G(pictures).load(id, _picture);
+	return (_state == kTelling || _state == kSinking || _state == kBoon) ? _partyBefore : _G(party);
 }
 
 void BattleView::nextRound() {
+	// Who ran or was carried off sees nothing more of the monsters
+	if (_battle->outcome() != Battle::kUndecided) {
+		beginRound();
+		return;
+	}
+
+	_battle->clearFallen();
+	sinkPictures();
+}
+
+void BattleView::sinkPictures() {
+	if (_pictures.sink(_battle->pictures())) {
+		_state = kSinking;
+		delayFrames(kSinkFrames);
+		redraw();
+	} else {
+		beginRound();
+	}
+}
+
+void BattleView::beginRound() {
 	_battle->prepareRound();
-	loadPicture();
+	_pictures.show(_battle->pictures(), _G(pictures));
 	if (_battle->outcome() != Battle::kUndecided) {
 		finish();
 		return;
@@ -388,12 +396,17 @@ void BattleView::timeout() {
 		break;
 
 	case kTelling:
-		if (++_line < _lines.size()) {
+		if (_line + 1 < _lines.size()) {
+			++_line;
 			delayFrames(lineFrames());
 			redraw();
 		} else {
 			roundTold();
 		}
+		break;
+
+	case kSinking:
+		sinkPictures();
 		break;
 
 	default:
@@ -479,6 +492,7 @@ void BattleView::choose(int result, uint16 ascii) {
 		return;
 
 	case kTelling:
+	case kSinking:
 		// A key hurries the telling along
 		cancelDelay();
 		timeout();

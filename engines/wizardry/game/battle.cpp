@@ -341,12 +341,13 @@ int Battle::enemyGroups() const {
 	return count;
 }
 
-int Battle::picture() const {
+Common::Array<int> Battle::pictures() const {
+	Common::Array<int> ids;
 	for (int g = 1; g < kGroupCount; ++g) {
 		if (_groups[g].aliveCount > 0)
-			return _groups[g].enemy.pictureId & 0xff;
+			ids.push_back(_groups[g].enemy.pictureId & 0xff);
 	}
-	return 0;
+	return ids;
 }
 
 Common::String Battle::groupLine(int group, int &able) const {
@@ -379,50 +380,6 @@ void Battle::writeBack() {
 		c.hp = _groups[0].members[i].hp;
 		c.status = _groups[0].members[i].status;
 	}
-}
-
-void Battle::updateEnemies() {
-	for (int gi = 1; gi < kGroupCount; ++gi) {
-		Group &g = _groups[gi];
-
-		// The fallen are cleared away and the others close up
-		int kept = 0;
-		for (int i = 0; i < g.aliveCount; ++i) {
-			if (g.members[i].status < kStatusDead && g.members[i].hp > 0)
-				g.members[kept++] = g.members[i];
-		}
-		g.aliveCount = kept;
-
-		for (int i = 0; i < kept; ++i) {
-			Fighter &f = g.members[i];
-			int chance = 0;
-			if (f.status == kStatusAfraid)
-				chance = g.enemy.hitDice.count * 10;
-			else if (f.status == kStatusAsleep)
-				chance = g.enemy.hitDice.count * 20;
-			else if (f.status == kStatusParalysed)
-				chance = g.enemy.hitDice.count * 7;
-
-			if (chance && (int)roll(100) <= MIN(chance, 50))
-				f.status = kStatusOk;
-			f.hp += g.enemy.regeneration;
-		}
-	}
-
-	// Groups with nobody left move behind the others
-	for (int gi = 1; gi < kGroupCount - 1; ++gi) {
-		if (_groups[gi].aliveCount > 0)
-			continue;
-		for (int next = gi + 1; next < kGroupCount; ++next) {
-			if (_groups[next].aliveCount > 0) {
-				SWAP(_groups[gi], _groups[next]);
-				break;
-			}
-		}
-	}
-
-	if (enemyGroups() == 0 && _outcome == kUndecided)
-		_outcome = kVictory;
 }
 
 void Battle::updateParty() {
@@ -482,11 +439,54 @@ void Battle::sortParty() {
 	_party.reorder(order);
 }
 
+void Battle::clearFallen() {
+	for (int gi = 1; gi < kGroupCount; ++gi) {
+		Group &g = _groups[gi];
+
+		// The fallen are cleared away and the others close up
+		int kept = 0;
+		for (int i = 0; i < g.aliveCount; ++i) {
+			if (g.members[i].status < kStatusDead && g.members[i].hp > 0)
+				g.members[kept++] = g.members[i];
+		}
+		g.aliveCount = kept;
+
+		for (int i = 0; i < kept; ++i) {
+			Fighter &f = g.members[i];
+			int chance = 0;
+			if (f.status == kStatusAfraid)
+				chance = g.enemy.hitDice.count * 10;
+			else if (f.status == kStatusAsleep)
+				chance = g.enemy.hitDice.count * 20;
+			else if (f.status == kStatusParalysed)
+				chance = g.enemy.hitDice.count * 7;
+
+			if (chance && (int)roll(100) <= MIN(chance, 50))
+				f.status = kStatusOk;
+			f.hp += g.enemy.regeneration;
+		}
+	}
+
+	// Groups with nobody left move behind the others
+	for (int gi = 1; gi < kGroupCount - 1; ++gi) {
+		if (_groups[gi].aliveCount > 0)
+			continue;
+		for (int next = gi + 1; next < kGroupCount; ++next) {
+			if (_groups[next].aliveCount > 0) {
+				SWAP(_groups[gi], _groups[next]);
+				break;
+			}
+		}
+	}
+
+	if (enemyGroups() == 0 && _outcome == kUndecided)
+		_outcome = kVictory;
+}
+
 void Battle::prepareRound() {
 	for (uint i = 0; i < Party::kMaxMembers; ++i)
 		_orderText[i].clear();
 
-	updateEnemies();
 	updateParty();
 	sortParty();
 

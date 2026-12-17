@@ -308,9 +308,12 @@ public:
 	/** True if Werdna gets to give an order this round: not once Hawkwind has bound him */
 	bool werdnaMayAct() const;
 
+	/** CINIT 19, first of a round: poison, Werdna's healing, waking up */
+	void updateFighters();
+
 	/**
-	 * Before the orders (CINIT 19, 25, CUTIL 50): poison, Werdna's healing,
-	 * waking up, silence wearing off and the adventurers learning names
+	 * What else happens before the orders (CINIT 25, CUTIL 50): silence
+	 * wearing off and the adventurers learning names
 	 */
 	void prepareRound();
 

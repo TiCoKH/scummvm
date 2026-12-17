@@ -24,6 +24,7 @@
 
 #include "common/ptr.h"
 #include "wizardry/game/werdna_battle.h"
+#include "wizardry/ui/battle_pictures.h"
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
@@ -48,6 +49,7 @@ private:
 		kUseWhich,        ///< which of Werdna's items to use
 		kConfirm,         ///< fight, or take the order back
 		kTelling,         ///< the round, a line at a time
+		kSinking,         ///< the pictures of those out of the fight sinking, a row at a time
 		kSacrifice,       ///< Kadorto's verdict on Hawkwind's offering, for a moment
 		kHerald,          ///< the herald's trumpet, for a moment, then another fight
 		kOver             ///< how it ended, until RETURN
@@ -58,7 +60,7 @@ private:
 	bool _wandering = false;           ///< global 20
 	bool _rearm = false;               ///< ran from a kind 3 party
 	bool _ranAway = false;             ///< ran from any party
-	Common::Array<TileImage> _pictures;
+	BattlePictures _pictures;
 	Common::Array<int> _shownPictures;   ///< CINIT 19's bytes 596: who the pictures show
 	bool _picturesSent = false;
 	State _state = kAnnounce;
@@ -72,10 +74,9 @@ private:
 	uint _line = 0;
 	Common::Array<Common::String> _ending;
 
-	/**
-	 * The pictures of the able adventurers among the first four (CINIT
-	 * 19), when they change
-	 */
+	/** CINIT 19: the pictures of the able adventurers among the first four */
+	Common::Array<int> ablePictures() const;
+	/** Shows them, when they change */
 	void loadPictures();
 	/** After the party is named: the Inquisition, or straight on */
 	void partyNamed();
@@ -83,7 +84,11 @@ private:
 	/** Text lines that stay a while */
 	void showLines(State state, uint first, uint count, uint frames);
 	void showNightmares();
+	/** Poison and waking up, then the round begins */
 	void nextRound();
+	/** The pictures of those out of the fight sink first, under what was told last */
+	void sinkPictures();
+	void beginRound();
 	void askWerdna();
 	void orderSpell(int spell);
 	void typeSpell(uint16 ascii);
