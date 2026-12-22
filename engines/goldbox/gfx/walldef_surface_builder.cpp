@@ -89,6 +89,8 @@ Common::SharedPtr<Pic> buildRegionSurface(
 			if (!tile)
 				continue;
 
+			if (!region->getColors())
+				region->setColors(tileCache.tileColors(rawIndex));
 			blitSymbol(*tile, *region, col * FONT_W, row * FONT_H, mask,
 					transparentColor);
 		}
@@ -151,6 +153,11 @@ const Graphics::ManagedSurface *Tile8x8Cache::tileSurface(
 		return nullptr;
 
 	return tiles->getTileSurface(localIndex);
+}
+
+Data::VgaColorsPtr Tile8x8Cache::tileColors(uint16 globalTileId) const {
+	const DaxTile *tiles = getSlot(slotForGlobalTileId(globalTileId));
+	return tiles ? tiles->getColors() : Data::VgaColorsPtr();
 }
 
 uint16 Tile8x8Cache::firstGlobalTileIdForSlot(int slot) {

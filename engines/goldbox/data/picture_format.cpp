@@ -136,7 +136,8 @@ bool isVgaAnim(const Common::Array<uint8> &data) {
 	const uint height = READ_LE_UINT16(&data[0]);
 	const uint columns = READ_LE_UINT16(&data[2]);
 	const uint frames = data[8] + 1;
-	if (!height || !columns || !sizeFits(height, columns))
+	if (!height || !columns || !sizeFits(height, columns)
+			|| data[9] + data[10] > 256)
 		return false;
 
 	// Colors, four unknown bytes, the key frame and the loop frame, then

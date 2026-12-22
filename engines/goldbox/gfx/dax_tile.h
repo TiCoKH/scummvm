@@ -35,6 +35,7 @@ class DaxTile : public Graphics::Font {
 private:
     Common::Array<Graphics::ManagedSurface> _chars;
     Data::DaxBlock8x8D *_daxBlock;
+    Data::VgaColorsPtr _colors;
 
 	void load();
 
@@ -49,6 +50,9 @@ public:
 	}
 
 	const Graphics::ManagedSurface *getTileSurface(uint32 chr) const;
+
+	/** The palette part of VGA tiles, null for others. */
+	const Data::VgaColorsPtr &getColors() const { return _colors; }
 
 		/**
 	 * Get the font height

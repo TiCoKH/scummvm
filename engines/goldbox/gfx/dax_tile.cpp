@@ -40,6 +40,7 @@ const Graphics::ManagedSurface *DaxTile::getTileSurface(uint32 chr) const {
 void DaxTile::load() {
     assert(_daxBlock != nullptr);
     _chars.resize(_daxBlock->item_count);
+    _colors = _daxBlock->_colors;
 
     const uint32 tileBytes = _daxBlock->pixelBytes(_daxBlock->width * _daxBlock->height);
 

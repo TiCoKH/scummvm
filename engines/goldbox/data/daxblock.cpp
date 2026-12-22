@@ -97,6 +97,9 @@ namespace Data {
 			height = gfx_header.height;
 			width = gfx_header.cwidth * 8;
 			item_count = gfx_header.elemNum;
+			// VGA wall sets have 256 tiles.
+			if (_bytePixels && width > 0 && height > 0)
+				item_count = _data.size() / (width * height);
 		} else {
 			item_count = _data.size() / 8;
 		}

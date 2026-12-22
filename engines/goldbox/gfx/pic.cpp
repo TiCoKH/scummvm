@@ -50,6 +50,7 @@ Pic *Pic::readFrame(Data::DaxBlockPic *daxBlock, int frameIdx) {
 		return nullptr;
 
 	Pic *pic = new Pic(width, height);
+	pic->setColors(daxBlock->_colors);
 	pic->setTransparentIndex(0);
 	for (int y = 0; y < height; y++) {
 		for (int x = 0; x < width; x++)
@@ -69,6 +70,7 @@ Pic *Pic::readTileFrame(Data::DaxBlockPic *daxBlock, int frameIdx,
 		return nullptr;
 
 	Pic *pic = new Pic(width, height);
+	pic->setColors(daxBlock->_colors);
 	pic->setTransparentIndex(255); // sentinel: original index-0 pixels
 	for (int y = 0; y < height; y++) {
 		for (int x = 0; x < width; x++) {
@@ -96,6 +98,7 @@ Pic *Pic::readSpriteFrame(Data::DaxBlockSprit *spritBlock, int frameIdx) {
 	const int height = info->height;
 
 	Pic *pic = new Pic(widthPx, height);
+	pic->setColors(spritBlock->_colors);
 	// Index 0 is transparent; the platform's masked black (DOS 13) is black.
 	// 255 is the transparent sentinel so black stays drawable.
 	pic->setTransparentIndex(255);
@@ -127,6 +130,7 @@ Pic *Pic::readEgaPicFrame(Data::DaxBlockSprit *spritBlock, int frameIdx) {
 	const int height = info->height;
 
 	Pic *pic = new Pic(widthPx, height);
+	pic->setColors(spritBlock->_colors);
 	pic->setTransparentIndex(0);
 
 	for (int y = 0; y < height; y++) {
@@ -160,6 +164,7 @@ Pic *Pic::readWithRemapping(Data::DaxBlockPic *daxBlock, uint8 sourceColor, uint
 	int width = daxBlock->width;
 	int height = daxBlock->height;
 	Pic *pic = new Pic(width, height);
+	pic->setColors(daxBlock->_colors);
 	// Use sentinel colorkey 255 for original zeros
 	pic->setTransparentIndex(255);
 
@@ -200,6 +205,7 @@ Pic *Pic::clone() const {
 	Pic *copy = new Pic(w, h);
 	copy->blitFrom(*this);
 	copy->setTransparentIndex(_transparentIndex);
+	copy->setColors(_colors);
 
 	return copy;
 }
@@ -211,11 +217,18 @@ Common::BitArray *Pic::ensureTransparencyMask() {
 	return _transparencyMask;
 }
 
+void Pic::showColors() const {
+	if (_colors)
+		g_engine->getGfx().showColors(_colors);
+}
+
 void Pic::draw(Graphics::ManagedSurface *dst, int x, int y) const {
+	showColors();
 	dst->copyRectToSurface(*this, x, y, Common::Rect(0, 0, w, h));
 }
 
 void Pic::trDraw(Graphics::ManagedSurface *dst, int x, int y, uint32 tpColorIndex) const {
+	showColors();
 	// Manually copy pixels, skipping the transparent color
 	for (int py = 0; py < h; ++py) {
 		const byte *srcRow = (const byte *)getBasePtr(0, py);
@@ -255,6 +268,7 @@ void Pic::trDrawAtIconPos(Graphics::ManagedSurface *dst, int iconX, int iconY, u
 void Pic::drawWithMask(Graphics::ManagedSurface *dst, int x, int y) const {
 	// Draw using transparency mask if available
 	if (_transparencyMask) {
+		showColors();
 		for (int py = 0; py < h; ++py) {
 			const byte *srcRow = (const byte *)getBasePtr(0, py);
 			byte *dstRow = (byte *)dst->getBasePtr(x, y + py);

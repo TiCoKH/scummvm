@@ -41,6 +41,7 @@ void DosGfxBackend::initScreen() {
 void DosGfxBackend::setupPalette() {
 	g_system->getPaletteManager()->setPalette(Graphics::Palette::createEGAPalette());
 	loadPictureColors();
+	_shownColors.reset();
 }
 
 Graphics::Font *DosGfxBackend::createFont(Data::DaxFileManager &dax) {

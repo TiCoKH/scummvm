@@ -330,6 +330,7 @@ void FirstPersonRenderer::blitClipped(const Pic &src,
 	if (blitW <= 0 || blitH <= 0)
 		return;
 
+	src.showColors();
 	const Common::BitArray *mask = src.getTransparencyMask();
 	const int srcW = src.w;
 

@@ -297,6 +297,9 @@ void Surface::writeTile(int charX, int charY, uint16 globalTileId,
 	if (!tile)
 		return;
 
+	g_engine->getGfx().showColors(
+		g_engine->getTileCache().tileColors(globalTileId));
+
 	const int dstX = charX * FONT_W;
 	const int dstY = charY * FONT_H;
 

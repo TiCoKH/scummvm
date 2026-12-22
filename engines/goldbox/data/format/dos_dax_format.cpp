@@ -23,6 +23,7 @@
 #include "common/util.h"
 #include "goldbox/data/daxheadercontainer.h"
 #include "goldbox/data/format/planes_picture.h"
+#include "goldbox/data/format/vga_picture.h"
 #include "goldbox/engine.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 
@@ -66,8 +67,7 @@ bool DosDaxFormat::normalize(const Common::Path &file, ContentType type,
 	return true;
 }
 
-bool DosDaxFormat::expandColors(ContentType type,
-		Common::Array<uint8> &data) const {
+void DosDaxFormat::expandColors(ContentType type, DaxBlock &block) const {
 	switch (type) {
 	case ContentType::TILE:
 	case ContentType::PIC:
@@ -76,14 +76,19 @@ bool DosDaxFormat::expandColors(ContentType type,
 	case ContentType::EGAPIC:
 		break;
 	default:
-		return false;
+		return;
 	}
 
+	if (expandVga(block._data, block._colors)) {
+		block._bytePixels = true;
+		return;
+	}
 	Gfx::GfxBackend &gfx = g_engine->getGfx();
-	if (!expandPlanes(data, type == ContentType::EGAPIC, gfx.pictureColors()))
-		return false;
-	gfx.loadPictureColors();
-	return true;
+	if (expandPlanes(block._data, type == ContentType::EGAPIC,
+			gfx.pictureColors())) {
+		block._bytePixels = true;
+		gfx.loadPictureColors();
+	}
 }
 
 void DosDaxFormat::familyFiles(const char *pattern, uint16 dosIndices,

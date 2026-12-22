@@ -26,6 +26,7 @@
 #include "graphics/font.h"
 #include "graphics/managed_surface.h"
 #include "goldbox/data/format/planes_picture.h"
+#include "goldbox/data/format/vga_picture.h"
 
 namespace Goldbox {
 
@@ -102,6 +103,9 @@ public:
 
 	/** Load them into the screen palette. */
 	void loadPictureColors() const;
+
+	/** Load a VGA picture's part of the palette; none if it is null. */
+	void showColors(const Data::VgaColorsPtr &colors);
 
 	/** Switch to the palette of a kind of screen; most platforms keep one. */
 	virtual void setPaletteMode(PaletteMode mode) {}
@@ -257,6 +261,9 @@ public:
 
 	/** Color conventions of the platform's artwork. */
 	virtual const ArtColors &artColors() const = 0;
+
+protected:
+	Data::VgaColorsPtr _shownColors; ///< The last part that was loaded
 
 private:
 	Data::PictureColors _pictureColors;

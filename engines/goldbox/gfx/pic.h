@@ -187,9 +187,17 @@ public:
 	 */
 	void setTransparentIndex(uint8 idx) { _transparentIndex = idx; }
 
+	/** The palette part of a VGA picture, null for others. */
+	const Data::VgaColorsPtr &getColors() const { return _colors; }
+	void setColors(const Data::VgaColorsPtr &colors) { _colors = colors; }
+
+	/** Load the colors; code that copies the pixels itself has to call it. */
+	void showColors() const;
+
 private:
 	Common::BitArray *_transparencyMask;  // Mask for original color 0 pixels
 	uint8 _transparentIndex;              // Current colorkey used for transparency when drawing
+	Data::VgaColorsPtr _colors;
 };
 
 } // namespace Gfx

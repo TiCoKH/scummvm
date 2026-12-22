@@ -48,6 +48,14 @@ void GfxBackend::loadPictureColors() const {
 	}
 }
 
+void GfxBackend::showColors(const Data::VgaColorsPtr &colors) {
+	if (!colors || colors == _shownColors)
+		return;
+	g_system->getPaletteManager()->setPalette(colors->rgb.data(),
+		colors->first, colors->count());
+	_shownColors = colors;
+}
+
 bool GfxBackend::pointerColors(const uint16 rgb[3], uint8 indices[3]) const {
 	static const int kColors = 16;
 	byte palette[kColors * 3];

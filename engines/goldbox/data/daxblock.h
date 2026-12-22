@@ -25,6 +25,7 @@
 #include "common/array.h"
 #include "common/scummsys.h"
 #include "common/span.h"
+#include "goldbox/data/format/vga_picture.h"
 
 namespace Goldbox {
 namespace Data {
@@ -116,6 +117,7 @@ public:
     uint8 blockId = 0;
     Common::Array<uint8> _data;
     bool _bytePixels = false; ///< Pictures: one byte a pixel, not a nibble
+    VgaColorsPtr _colors;     ///< VGA pictures: their part of the palette
 
     /** Pixel number index of the pixels that start at a byte of _data. */
     uint8 pixelAt(uint32 start, uint32 index) const {

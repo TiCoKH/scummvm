@@ -48,6 +48,7 @@ MODULE_OBJS = \
 	data/format/dos_dax_format.o \
 	data/format/pc98_dax_format.o \
 	data/format/planes_picture.o \
+	data/format/vga_picture.o \
 	data/strings.o \
 	data/strings_data.o \
 	data/damage_system.o \

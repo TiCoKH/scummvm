@@ -463,6 +463,7 @@ Pic *Icon::createFlipped(const Pic *source) const {
 
 	Pic *flipped = new Pic(source->w, source->h);
 	flipped->setTransparentIndex(source->getTransparentIndex());
+	flipped->setColors(source->getColors());
 
 	// Mirror horizontally (left/right flip) for facing direction changes
 	for (int y = 0; y < source->h; ++y) {

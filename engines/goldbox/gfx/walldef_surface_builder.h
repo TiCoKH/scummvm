@@ -49,6 +49,9 @@ public:
 	int localTileIndex(uint16 globalTileId) const;
 	const Graphics::ManagedSurface *tileSurface(uint16 globalTileId) const;
 
+	/** The palette part of a VGA tile, null for others. */
+	Data::VgaColorsPtr tileColors(uint16 globalTileId) const;
+
 	/** The last symbol of slot 4, which differs by game (286 in Pool, 295 in Curse). */
 	void setLastSymbolId(uint16 lastSymbolId) { _lastSymbolId = lastSymbolId; }
 

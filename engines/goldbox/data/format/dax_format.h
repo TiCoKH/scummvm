@@ -89,13 +89,9 @@ public:
 
 	/**
 	 * Give a normalized picture with more than 16 colors one byte a pixel,
-	 * the screen color, instead of a nibble.
-	 * @return true when it did (DaxBlock::_bytePixels)
+	 * the screen color, instead of a nibble (DaxBlock::_bytePixels).
 	 */
-	virtual bool expandColors(ContentType type,
-			Common::Array<uint8> &data) const {
-		return false;
-	}
+	virtual void expandColors(ContentType type, DaxBlock &block) const {}
 
 	/**
 	 * Append the files of a DAX family. The pattern holds "%d" where DOS
