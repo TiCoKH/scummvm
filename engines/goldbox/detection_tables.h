@@ -96,15 +96,14 @@ const GoldboxGameDescription gameDescriptions[] = {
 	},
 
 	{
-		// v1.3
 		{
 			"secsilbl",
-			_s("Not implemented yet"),
+			"v1.3",
 			AD_ENTRY2s("ecl1.dax", "f15a31d870e0f75d16206dff37218a11", 31457,
 				"title.dax", "64d2d343c3feec7936f31fe526061db2", 55760),
 			Common::EN_ANY,
 			Common::kPlatformDOS,
-			ADGF_UNSUPPORTED,
+			ADGF_UNSTABLE,
 			GUIO0()
 		},
 		GAMETYPE_SECRET

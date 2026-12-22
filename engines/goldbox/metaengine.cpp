@@ -29,6 +29,7 @@
 #include "goldbox/game_factory.h"
 #include "goldbox/poolrad/poolrad.h"
 #include "goldbox/curse/curse.h"
+#include "goldbox/secret/secret.h"
 #include "goldbox/engine.h"
 #include "goldbox/sound/sound_driver.h"
 #include "gui/ThemeEval.h"
@@ -44,7 +45,8 @@ namespace {
 // needs to change.
 volatile int gForceLinkGames =
 	Goldbox::Poolrad::kForceLinkPoolrad +
-	Goldbox::Curse::kForceLinkCurse;
+	Goldbox::Curse::kForceLinkCurse +
+	Goldbox::Secret::kForceLinkSecret;
 } // End of anonymous namespace
 
 static const ADExtraGuiOptionsMap optionsList[] = {

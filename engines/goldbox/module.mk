@@ -226,7 +226,11 @@ MODULE_OBJS = \
 	curse/copy_protection.o \
 	curse/views/dialogs/curse_character_profile.o \
 	curse/curse_saves.o \
-	curse/data/curse_character.o
+	curse/data/curse_character.o \
+	secret/secret.o \
+	secret/secret_frames.o \
+	secret/views/credits_view.o \
+	secret/views/title_view.o
 
 
 ifeq ($(ENABLE_GOLDBOX), DYNAMIC_PLUGIN)
