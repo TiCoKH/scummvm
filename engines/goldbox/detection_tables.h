@@ -24,6 +24,16 @@ namespace Goldbox {
 const PlainGameDescriptor goldboxGames[] = {
 	{ "poolrad", "Pool of Radiance" },
 	{ "curse", "Curse of the Azure Bonds" },
+	{ "secsilbl", "Secret of the Silver Blades" },
+	{ "ckrynn", "Champions of Krynn" },
+	{ "dkkrynn", "Death Knights of Krynn" },
+	{ "drkqueen", "The Dark Queen of Krynn" },
+	{ "gatesf", "Gateway to the Savage Frontier" },
+	{ "treassav", "Treasures of the Savage Frontier" },
+	{ "pooldark", "Pools of Darkness" },
+	{ "brcdoom", "Buck Rogers: Countdown to Doomsday" },
+	{ "brmatrix", "Buck Rogers: Matrix Cubed" },
+	{ "unlimadv", "Forgotten Realms: Unlimited Adventures" },
 	{ 0, 0 }
 };
 
@@ -75,9 +85,8 @@ const GoldboxGameDescription gameDescriptions[] = {
 	{
 		{
 			"curse",
-			"v1.3",
-			AD_ENTRY2s("game.ovr", "949a5cf88450b0a1943c05d7a3587340", 272137,
-				"title.dax", "bd33bd28f45c58481e313216b0b69c22", 65512),
+			"v1.2/v1.3",
+			AD_ENTRY1s("title.dax", "bd33bd28f45c58481e313216b0b69c22", 65512),
 			Common::EN_ANY,
 			Common::kPlatformDOS,
 			ADGF_UNSTABLE,
@@ -87,18 +96,153 @@ const GoldboxGameDescription gameDescriptions[] = {
 	},
 
 	{
-		// Same data files as v1.3; only v1.3's program is analysed.
+		// v1.3
 		{
-			"curse",
-			"v1.2",
-			AD_ENTRY2s("game.ovr", "14321ea8bad9c6f7afb52261b63a0959", 271731,
-				"title.dax", "bd33bd28f45c58481e313216b0b69c22", 65512),
+			"secsilbl",
+			_s("Not implemented yet"),
+			AD_ENTRY2s("ecl1.dax", "f15a31d870e0f75d16206dff37218a11", 31457,
+				"title.dax", "64d2d343c3feec7936f31fe526061db2", 55760),
 			Common::EN_ANY,
 			Common::kPlatformDOS,
 			ADGF_UNSUPPORTED,
-			GUIO1(GAMEOPTION_SKIP_CODEWHEEL)
+			GUIO0()
 		},
-		GAMETYPE_CURSE
+		GAMETYPE_SECRET
+	},
+
+	{
+		// v1.2
+		{
+			"ckrynn",
+			_s("Not implemented yet"),
+			AD_ENTRY2s("ecl1.dax", "16dd471e2d45d6f2df7d438b34c06c58", 31721,
+				"title.dax", "4a1e4c8967cf97ac46cd03b744662dda", 57528),
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_UNSUPPORTED,
+			GUIO0()
+		},
+		GAMETYPE_CHAMPIONS
+	},
+
+	{
+		// v1.1
+		{
+			"dkkrynn",
+			_s("Not implemented yet"),
+			AD_ENTRY2s("ecl1.dax", "c2a12be12cb61af13650fdbff3fdb542", 42474,
+				"title.dax", "46add4635bb777f5f940b1750b85c6d1", 68110),
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_UNSUPPORTED,
+			GUIO0()
+		},
+		GAMETYPE_DEATH_KNIGHTS
+	},
+
+	{
+		// v1.1
+		{
+			"drkqueen",
+			_s("Not implemented yet"),
+			AD_ENTRY2s("disk1/title.tlb", "d1e6d98cec8c6332e28bdf4a5f2591fa", 278502,
+				"disk3/ecl.glb", "e8de58b3018639b3db85c9022fe50b79", 456526),
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_UNSUPPORTED,
+			GUIO0()
+		},
+		GAMETYPE_DARK_QUEEN
+	},
+
+	{
+		// v1.2
+		{
+			"gatesf",
+			_s("Not implemented yet"),
+			AD_ENTRY2s("ecl2.dax", "b9fb53f17610ae9fe396be5e19e308bd", 29277,
+				"title.dax", "f972f748485f310f537fbac09b1e94c8", 88093),
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_UNSUPPORTED,
+			GUIO0()
+		},
+		GAMETYPE_GATEWAY
+	},
+
+	{
+		// v1.0
+		{
+			"treassav",
+			_s("Not implemented yet"),
+			AD_ENTRY2s("ecl1.dax", "7f184e423b6eb964e2a46d5f6b467d48", 251712,
+				"title.dax", "ebcb40bb41454e1d10ad07db19af435e", 267780),
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_UNSUPPORTED,
+			GUIO0()
+		},
+		GAMETYPE_TREASURES
+	},
+
+	{
+		// v1.1
+		{
+			"pooldark",
+			_s("Not implemented yet"),
+			AD_ENTRY2s("ecl1.dax", "e83ec426cbceb7c9212894fdcd30d269", 329456,
+				"title.dax", "13c67e50df2236f360c2343d8b624452", 158830),
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_UNSUPPORTED,
+			GUIO0()
+		},
+		GAMETYPE_POOLS_OF_DARKNESS
+	},
+
+	{
+		// v1.0
+		{
+			"brcdoom",
+			_s("Not implemented yet"),
+			AD_ENTRY2s("ecl1.dax", "57cf5beb35604ffe13ca5da8e1d5f78f", 14811,
+				"title.dax", "d6f88a0f4667218bc515d69007fc5da5", 27058),
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_UNSUPPORTED,
+			GUIO0()
+		},
+		GAMETYPE_COUNTDOWN
+	},
+
+	{
+		// v1.0
+		{
+			"brmatrix",
+			_s("Not implemented yet"),
+			AD_ENTRY2s("ecl1.dax", "06d45b742f9bb859ca8d66337b95c3e4", 254032,
+				"title.dax", "bfd4193554c9fcc7f991cdcddc956d15", 62042),
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_UNSUPPORTED,
+			GUIO0()
+		},
+		GAMETYPE_MATRIX_CUBED
+	},
+
+	{
+		// From a copy with the fan patch v1.3c
+		{
+			"unlimadv",
+			_s("Not implemented yet"),
+			AD_ENTRY2s("disk1/title.tlb", "c69ad339f5e7e9e550c62ae770a16138", 170940,
+				"disk3/gen.tlb", "a65338b0d8c71911daee02a9ae1237c9", 28448),
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_UNSUPPORTED,
+			GUIO0()
+		},
+		GAMETYPE_UNLIMITED_ADVENTURES
 	},
 
 	{AD_TABLE_END_MARKER,0}
