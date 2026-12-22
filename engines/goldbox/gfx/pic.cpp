@@ -43,7 +43,7 @@ Pic *Pic::read(Data::DaxBlockPic *daxBlock) {
 Pic *Pic::readFrame(Data::DaxBlockPic *daxBlock, int frameIdx) {
 	int width = daxBlock->width;
 	int height = daxBlock->height;
-	int frameSize = (width * height) / 2;
+	int frameSize = daxBlock->pixelBytes(width * height);
 	int offset = frameIdx * frameSize;
 
 	if (offset + frameSize > (int)daxBlock->_data.size())
@@ -51,13 +51,9 @@ Pic *Pic::readFrame(Data::DaxBlockPic *daxBlock, int frameIdx) {
 
 	Pic *pic = new Pic(width, height);
 	pic->setTransparentIndex(0);
-	const uint8 *data = daxBlock->_data.data() + offset;
 	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < width; x += 2) {
-			uint8 byte = *data++;
-			pic->setPixel(x, y, (byte & 0xF0) >> 4);
-			pic->setPixel(x + 1, y, byte & 0x0F);
-		}
+		for (int x = 0; x < width; x++)
+			pic->setPixel(x, y, daxBlock->pixelAt(offset, y * width + x));
 	}
 	return pic;
 }
@@ -66,7 +62,7 @@ Pic *Pic::readTileFrame(Data::DaxBlockPic *daxBlock, int frameIdx,
 		int combatBlack) {
 	int width = daxBlock->width;
 	int height = daxBlock->height;
-	int frameSize = (width * height) / 2;
+	int frameSize = daxBlock->pixelBytes(width * height);
 	int offset = frameIdx * frameSize;
 
 	if (offset + frameSize > (int)daxBlock->_data.size())
@@ -74,15 +70,11 @@ Pic *Pic::readTileFrame(Data::DaxBlockPic *daxBlock, int frameIdx,
 
 	Pic *pic = new Pic(width, height);
 	pic->setTransparentIndex(255); // sentinel: original index-0 pixels
-	const uint8 *data = daxBlock->_data.data() + offset;
 	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < width; x += 2) {
-			uint8 byte = *data++;
-			uint8 hi = (byte & 0xF0) >> 4;
-			uint8 lo = byte & 0x0F;
+		for (int x = 0; x < width; x++) {
+			const uint8 color = daxBlock->pixelAt(offset, y * width + x);
 			// Combat palette: art color combatBlack is shown as black.
-			pic->setPixel(x,     y, hi == 0 ? 255 : (hi == combatBlack ? 0 : hi));
-			pic->setPixel(x + 1, y, lo == 0 ? 255 : (lo == combatBlack ? 0 : lo));
+			pic->setPixel(x, y, color == 0 ? 255 : (color == combatBlack ? 0 : color));
 		}
 	}
 	return pic;
@@ -109,14 +101,10 @@ Pic *Pic::readSpriteFrame(Data::DaxBlockSprit *spritBlock, int frameIdx) {
 	pic->setTransparentIndex(255);
 	const int maskedBlack = g_engine->getGfx().artColors().maskedBlack;
 
-	const uint8 *src = raw.data() + info->dataOffset;
 	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < widthPx; x += 2) {
-			uint8 byte = *src++;
-			uint8 hi = (byte & 0xF0) >> 4;
-			uint8 lo = byte & 0x0F;
-			pic->setPixel(x, y, hi == 0 ? 255 : (hi == maskedBlack ? 0 : hi));
-			pic->setPixel(x + 1, y, lo == 0 ? 255 : (lo == maskedBlack ? 0 : lo));
+		for (int x = 0; x < widthPx; x++) {
+			const uint8 color = spritBlock->pixelAt(info->dataOffset, y * widthPx + x);
+			pic->setPixel(x, y, color == 0 ? 255 : (color == maskedBlack ? 0 : color));
 		}
 	}
 
@@ -141,17 +129,14 @@ Pic *Pic::readEgaPicFrame(Data::DaxBlockSprit *spritBlock, int frameIdx) {
 	Pic *pic = new Pic(widthPx, height);
 	pic->setTransparentIndex(0);
 
-	const uint8 *src = raw.data() + info->dataOffset;
 	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < widthPx; x += 2) {
-			uint8 byte = *src++;
-			pic->setPixel(x, y, (byte & 0xF0) >> 4);
-			pic->setPixel(x + 1, y, byte & 0x0F);
-		}
+		for (int x = 0; x < widthPx; x++)
+			pic->setPixel(x, y, spritBlock->pixelAt(info->dataOffset, y * widthPx + x));
 	}
 
-	// XOR decode: frames > 0 are XOR'd against frame 0.
-	if (frameIdx > 0) {
+	// XOR decode: frames > 0 are XOR'd against frame 0. Frames of one byte a
+	// pixel are complete already.
+	if (frameIdx > 0 && !spritBlock->_bytePixels) {
 		const Data::DaxBlockSprit::FrameInfo *frame0 = spritBlock->frameInfo(0);
 		if (frame0 && frame0->dataOffset + frame0->dataSize <= raw.size()) {
 			const uint8 *src0 = raw.data() + frame0->dataOffset;
@@ -179,18 +164,10 @@ Pic *Pic::readWithRemapping(Data::DaxBlockPic *daxBlock, uint8 sourceColor, uint
 	pic->setTransparentIndex(255);
 
 	// Pass 1: Decode pixel data and create transparency mask
-	const uint8 *data = daxBlock->_data.begin();
 	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < width; x += 2) {
-			uint8 byte = *data++;
-
-			// High nibble
-			uint8 pixelHigh = (byte & 0xF0) >> 4;
-			pic->setPixel(x, y, (pixelHigh == 0) ? 255 : pixelHigh);
-
-			// Low nibble
-			uint8 pixelLow = byte & 0x0F;
-			pic->setPixel(x + 1, y, (pixelLow == 0) ? 255 : pixelLow);
+		for (int x = 0; x < width; x++) {
+			const uint8 color = daxBlock->pixelAt(0, y * width + x);
+			pic->setPixel(x, y, color == 0 ? 255 : color);
 		}
 	}
 

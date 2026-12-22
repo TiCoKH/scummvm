@@ -39,6 +39,8 @@ public:
 		Common::Array<uint8> &out) const override;
 	bool normalize(const Common::Path &file, ContentType type,
 		uint8 blockId, Common::Array<uint8> &data) const override;
+	bool expandColors(ContentType type,
+		Common::Array<uint8> &data) const override;
 	void familyFiles(const char *pattern, uint16 dosIndices,
 		Common::Array<Common::Path> &files) const override;
 };

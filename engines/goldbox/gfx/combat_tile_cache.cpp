@@ -106,7 +106,7 @@ void CombatTileCache::loadFromFamily(Data::DaxFileManager &dax,
         if (!picBlock)
             continue;
 
-        const int frameSize = (picBlock->width * picBlock->height) / 2;
+        const int frameSize = picBlock->pixelBytes(picBlock->width * picBlock->height);
         if (frameSize <= 0)
             continue;
 

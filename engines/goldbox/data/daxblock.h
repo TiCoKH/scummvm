@@ -115,6 +115,20 @@ public:
     // Common properties
     uint8 blockId = 0;
     Common::Array<uint8> _data;
+    bool _bytePixels = false; ///< Pictures: one byte a pixel, not a nibble
+
+    /** Pixel number index of the pixels that start at a byte of _data. */
+    uint8 pixelAt(uint32 start, uint32 index) const {
+        const uint8 *pixels = _data.data() + start;
+        if (_bytePixels)
+            return pixels[index];
+        return (index & 1) ? (pixels[index / 2] & 0x0F) : (pixels[index / 2] >> 4);
+    }
+
+    /** Bytes that a number of pixels takes. */
+    uint32 pixelBytes(uint32 count) const {
+        return _bytePixels ? count : count / 2;
+    }
 
     static DaxBlock* createDaxBlock(ContentType contentType);
 

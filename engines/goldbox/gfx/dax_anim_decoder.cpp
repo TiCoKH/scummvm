@@ -268,7 +268,8 @@ bool DaxAnimDecoder::decodeFrames(const Data::DaxBlockPic &picBlock,
     if (frameCount == 0)
         frameCount = 1;
 
-    if (frameCount > 1) {
+    // The descriptors belong to the 4-bit layout.
+    if (frameCount > 1 && !picBlock._bytePixels) {
         Common::Array<FrameDescriptor> descriptors;
         const uint8 validBase4 = countFramesAtDescriptorBase(picBlock,
             frameCount, 4);

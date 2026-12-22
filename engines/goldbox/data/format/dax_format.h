@@ -88,6 +88,16 @@ public:
 		uint8 blockId, Common::Array<uint8> &data) const = 0;
 
 	/**
+	 * Give a normalized picture with more than 16 colors one byte a pixel,
+	 * the screen color, instead of a nibble.
+	 * @return true when it did (DaxBlock::_bytePixels)
+	 */
+	virtual bool expandColors(ContentType type,
+			Common::Array<uint8> &data) const {
+		return false;
+	}
+
+	/**
 	 * Append the files of a DAX family. The pattern holds "%d" where DOS
 	 * numbers one file per area ("8x8d%d"); dosIndices is the set of those
 	 * numbers as bits, or 0 for a family stored in a single file ("cbody").

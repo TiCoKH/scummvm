@@ -22,6 +22,9 @@
 #include "goldbox/data/format/dos_dax_format.h"
 #include "common/util.h"
 #include "goldbox/data/daxheadercontainer.h"
+#include "goldbox/data/format/planes_picture.h"
+#include "goldbox/engine.h"
+#include "goldbox/gfx/backend/gfx_backend.h"
 
 namespace Goldbox {
 namespace Data {
@@ -60,6 +63,26 @@ bool DosDaxFormat::unpack(const Common::Array<uint8> &packed,
 
 bool DosDaxFormat::normalize(const Common::Path &file, ContentType type,
 		uint8 blockId, Common::Array<uint8> &data) const {
+	return true;
+}
+
+bool DosDaxFormat::expandColors(ContentType type,
+		Common::Array<uint8> &data) const {
+	switch (type) {
+	case ContentType::TILE:
+	case ContentType::PIC:
+	case ContentType::CTILE:
+	case ContentType::SPRIT:
+	case ContentType::EGAPIC:
+		break;
+	default:
+		return false;
+	}
+
+	Gfx::GfxBackend &gfx = g_engine->getGfx();
+	if (!expandPlanes(data, type == ContentType::EGAPIC, gfx.pictureColors()))
+		return false;
+	gfx.loadPictureColors();
 	return true;
 }
 

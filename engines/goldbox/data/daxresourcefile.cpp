@@ -96,6 +96,8 @@ DaxBlock *DaxResourceFile::loadBlock(const DaxHeader &header,
         return nullptr;
     }
 
+    daxBlock->_bytePixels = _format->expandColors(contentType, daxBlock->_data);
+
     daxBlock->blockId = header.id;
     daxBlock->adjust();
     return daxBlock;

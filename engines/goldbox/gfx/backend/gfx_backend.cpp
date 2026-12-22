@@ -41,6 +41,13 @@ GfxBackend *GfxBackend::create(Common::Platform platform) {
 	}
 }
 
+void GfxBackend::loadPictureColors() const {
+	if (_pictureColors.count()) {
+		g_system->getPaletteManager()->setPalette(_pictureColors.rgb(),
+			Data::PictureColors::kFirst, _pictureColors.count());
+	}
+}
+
 bool GfxBackend::pointerColors(const uint16 rgb[3], uint8 indices[3]) const {
 	static const int kColors = 16;
 	byte palette[kColors * 3];

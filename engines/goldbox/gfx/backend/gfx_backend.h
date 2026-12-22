@@ -25,6 +25,7 @@
 #include "common/platform.h"
 #include "graphics/font.h"
 #include "graphics/managed_surface.h"
+#include "goldbox/data/format/planes_picture.h"
 
 namespace Goldbox {
 
@@ -95,6 +96,12 @@ public:
 
 	/** Load the platform palette (entries 0-254). */
 	virtual void setupPalette() = 0;
+
+	/** Screen colors that pictures bring along, above the platform's own. */
+	Data::PictureColors &pictureColors() { return _pictureColors; }
+
+	/** Load them into the screen palette. */
+	void loadPictureColors() const;
 
 	/** Switch to the palette of a kind of screen; most platforms keep one. */
 	virtual void setPaletteMode(PaletteMode mode) {}
@@ -250,6 +257,9 @@ public:
 
 	/** Color conventions of the platform's artwork. */
 	virtual const ArtColors &artColors() const = 0;
+
+private:
+	Data::PictureColors _pictureColors;
 };
 
 /** Background color of combat-style screens on the running platform. */

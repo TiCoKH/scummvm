@@ -41,7 +41,7 @@ void DaxTile::load() {
     assert(_daxBlock != nullptr);
     _chars.resize(_daxBlock->item_count);
 
-    const uint8 *data = _daxBlock->_data.data(); // Pointer to the start of the DaxBlock data
+    const uint32 tileBytes = _daxBlock->pixelBytes(_daxBlock->width * _daxBlock->height);
 
     for (int i = 0; i < _daxBlock->item_count; ++i) {
         Graphics::ManagedSurface &s = _chars[i];
@@ -49,13 +49,8 @@ void DaxTile::load() {
         s.create(_daxBlock->width, _daxBlock->height);
 
         for (int y = 0; y < _daxBlock->height; y++) {
-            for (int x = 0; x < _daxBlock->width; x += 2) {
-                uint8 byte = *data++;
-                // Extract high nibble and set the corresponding pixel
-                s.setPixel(x, y, (byte & 0xF0) >> 4);
-                // Extract low nibble and set the corresponding pixel
-                s.setPixel(x + 1, y, byte & 0x0F);
-            }
+            for (int x = 0; x < _daxBlock->width; x++)
+                s.setPixel(x, y, _daxBlock->pixelAt(i * tileBytes, y * _daxBlock->width + x));
         }
     }
 }

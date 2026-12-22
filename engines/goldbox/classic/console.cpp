@@ -55,9 +55,9 @@ static const byte kEgaPalette[16 * 3] = {
 // Pictures are dumped with the active screen palette (EGA or Amiga).
 static void writePicBMP(Common::DumpFile &outFile,
 		const Goldbox::Gfx::Pic &pic) {
-	byte pal[32 * 3];
-	g_system->getPaletteManager()->grabPalette(pal, 0, 32);
-	Image::writeBMP(outFile, pic, pal, 32);
+	byte pal[256 * 3];
+	g_system->getPaletteManager()->grabPalette(pal, 0, 256);
+	Image::writeBMP(outFile, pic, pal, 256);
 }
 
 static void blitPic(Graphics::Screen *screen, const Goldbox::Gfx::Pic *pic,
@@ -623,7 +623,7 @@ bool Console::cmdDumpPic(int argc, const char **argv) {
 			return true;
 		}
 
-		const int frames = dataSize / ((width * height) / 2);
+		const int frames = dataSize / (int)picBlock->pixelBytes(width * height);
 		for (int f = 0; f < frames && f < 16; ++f) {
 			::Goldbox::Gfx::Pic *pic = ::Goldbox::Gfx::Pic::readFrame(picBlock, f);
 			if (!pic) {

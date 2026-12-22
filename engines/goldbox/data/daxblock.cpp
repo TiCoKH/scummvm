@@ -161,9 +161,7 @@ namespace Data {
 			if (widthPx < 1 || heightPx < 1 || widthPx > 320 || heightPx > 200)
 				return;
 
-			// EGA packed planes: height * charWidth * 4 bytes.
-			const uint32 egaDataSize = static_cast<uint32>(height)
-				* static_cast<uint32>(charWidth) * 4;
+			const uint32 egaDataSize = pixelBytes(widthPx * heightPx);
 			if (egaDataSize > 0x7fffffff)
 				return;
 
