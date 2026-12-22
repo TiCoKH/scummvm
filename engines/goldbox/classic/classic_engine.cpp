@@ -97,6 +97,29 @@ bool ClassicEngine::initializeRuntimeSystems() {
 	return true;
 }
 
+void ClassicEngine::resetToStartMenu() {
+	ECL::AddressSpace &mem = _eclVm->getMemory();
+	const ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
+
+	mem.write8(layout.runtimeField(ECL::kEclRuntimeGameState),
+		static_cast<uint8>(GS_START_MENU));
+	if (g_events) {
+		g_events->postEclStateMessage(EclVmMessage::ST_GAME_STATE,
+			static_cast<uint16>(GS_START_MENU), EclVmMessage::VT_UINT8);
+	}
+	mem.write16LE(layout.runtimeField(ECL::kEclRuntimePc),
+		profile().gameConfig().getScriptVmStart());
+
+	_legacySharedState.byteGameState = GS_START_MENU;
+	_legacySharedState.boolStateLoaded = false;
+	_legacySharedState.byteMapId = 0;
+	_legacySharedState.byteMenuStatus = 0;
+	_legacySharedState.ptrCharacter = nullptr;
+	_legacySharedState.boolSuspendFlag = false;
+	_legacySharedState.bool3dRedraw = false;
+	_legacySharedState.boolPictureReady = false;
+}
+
 void ClassicEngine::onGameStateEnter(GameState prev, GameState next) {
 	Views::View *view = nullptr;
 	debug(2, "ClassicEngine::onGameStateEnter prev=%d next=%d", (int)prev,

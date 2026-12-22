@@ -19,14 +19,14 @@
  *
  */
 
-#include "goldbox/curse/data/curse_vm_layout.h"
+#include "goldbox/gen2/gen2_vm_layout.h"
 
 namespace Goldbox {
-namespace Curse {
+namespace Gen2 {
 
 using namespace Goldbox::ECL;
 
-VmFieldLocation CurseVmLayout::field(VmFieldId fieldId) const {
+VmFieldLocation Gen2VmLayout::field(VmFieldId fieldId) const {
 	switch (fieldId) {
 	case kVmFieldWildernessX:                return {kVmBankWorld, 0x4BC2};
 	case kVmFieldWildernessY:                return {kVmBankWorld, 0x4BC4};
@@ -57,7 +57,7 @@ VmFieldLocation CurseVmLayout::field(VmFieldId fieldId) const {
 	}
 }
 
-VmFieldLocation CurseGlobalVmLayout::field(VmGlobalFieldId fieldId) const {
+VmFieldLocation Gen2GlobalVmLayout::field(VmGlobalFieldId fieldId) const {
 	switch (fieldId) {
 	case kVmGlobalFieldTrainingClasses:      return {kVmBankDat, 0x7EA8}; // TRAIN_MASK
 	case kVmGlobalFieldSelectedPcIndex:      return {kVmBankDat, 0x7EB1};
@@ -99,9 +99,9 @@ VmFieldLocation CurseGlobalVmLayout::field(VmGlobalFieldId fieldId) const {
 	}
 }
 
-uint16 CurseEclRuntimeLayout::field(EclRuntimeFieldId fieldId) const {
+uint16 Gen2EclRuntimeLayout::field(EclRuntimeFieldId fieldId) const {
 	// Pool's places, except the text and display flags, which would fall in
-	// Curse's script bank.
+	// the script bank.
 	switch (fieldId) {
 	case kEclRuntimeBreakFlag:           return 0x442E;
 	case kEclRuntimeExitScript:          return 0x442F;
@@ -139,20 +139,20 @@ uint16 CurseEclRuntimeLayout::field(EclRuntimeFieldId fieldId) const {
 	}
 }
 
-const VmLayout &getCurseVmLayout() {
-	static CurseVmLayout layout;
+const VmLayout &gen2VmLayout() {
+	static Gen2VmLayout layout;
 	return layout;
 }
 
-const VmGlobalLayout &getCurseGlobalVmLayout() {
-	static CurseGlobalVmLayout layout;
+const VmGlobalLayout &gen2GlobalVmLayout() {
+	static Gen2GlobalVmLayout layout;
 	return layout;
 }
 
-const ECL::EclRuntimeLayout &getCurseEclRuntimeLayout() {
-	static CurseEclRuntimeLayout layout;
+const ECL::EclRuntimeLayout &gen2EclRuntimeLayout() {
+	static Gen2EclRuntimeLayout layout;
 	return layout;
 }
 
-} // namespace Curse
+} // namespace Gen2
 } // namespace Goldbox

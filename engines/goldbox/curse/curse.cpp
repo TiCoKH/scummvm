@@ -125,23 +125,7 @@ void CurseEngine::initGameDefaults() {
 	mem.write8(layout.vmGlobalField(kVmGlobalFieldPictureHeadId).vmAddr, 0xFF);
 	mem.write8(layout.vmField(kVmFieldGameSpeed).vmAddr, 1);
 	mem.write8(layout.vmField(kVmFieldIndoorModeFlag).vmAddr, 1);
-	mem.write8(layout.runtimeField(ECL::kEclRuntimeGameState),
-		static_cast<uint8>(GS_START_MENU));
-	if (g_events) {
-		g_events->postEclStateMessage(EclVmMessage::ST_GAME_STATE,
-			static_cast<uint16>(GS_START_MENU), EclVmMessage::VT_UINT8);
-	}
-	mem.write16LE(layout.runtimeField(ECL::kEclRuntimePc),
-		profile().gameConfig().getScriptVmStart());
-
-	_legacySharedState.byteGameState = GS_START_MENU;
-	_legacySharedState.boolStateLoaded = false;
-	_legacySharedState.byteMapId = 0;
-	_legacySharedState.byteMenuStatus = 0;
-	_legacySharedState.ptrCharacter = nullptr;
-	_legacySharedState.boolSuspendFlag = false;
-	_legacySharedState.bool3dRedraw = false;
-	_legacySharedState.boolPictureReady = false;
+	resetToStartMenu();
 }
 
 Classic::LocationKind CurseEngine::classifyLocation(uint8 eclId,
@@ -157,6 +141,12 @@ namespace {
 // FixMain's data disk for play (the demo plays from disk 1, script 82).
 const uint8 kPlayDisk = 2;
 const uint8 kFirstScript = 1;
+
+using Gen2::kDatBankStart;
+using Gen2::kHeapBankStart;
+using Gen2::kScriptSize;
+using Gen2::kScriptStart;
+using Gen2::kWorldBankStart;
 
 // SAVGAMx.DAT: the data disk, the world, data and heap banks as words, the
 // script, then the party position (5 bytes), the previous and current

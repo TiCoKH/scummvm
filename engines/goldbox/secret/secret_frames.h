@@ -27,6 +27,13 @@
 namespace Goldbox {
 namespace Secret {
 
+/**
+ * A window's frame around the given cells: bars across, and down the sides
+ * with a cap at each end.
+ */
+void drawFrame(Surface &s, int startX, int startY, int endX, int endY,
+	uint32 bgColor, uint32 tpColorIndex);
+
 /** The credits screen: bars across rows 1 and 23 and down both sides. */
 void drawCreditsFrame(Surface &s);
 

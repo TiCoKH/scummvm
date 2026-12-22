@@ -22,11 +22,10 @@
 #ifndef GOLDBOX_CURSE_ECL_CURSE_GAME_CONFIG_H
 #define GOLDBOX_CURSE_ECL_CURSE_GAME_CONFIG_H
 
-#include "goldbox/curse/data/curse_vm_layout.h"
 #include "goldbox/curse/ecl/curse_opcode_handlers.h"
-#include "goldbox/ecl/game_config.h"
 #include "goldbox/ecl/opcode_handlers.h"
 #include "goldbox/ecl/opcode_table.h"
+#include "goldbox/gen2/gen2_game_config.h"
 
 namespace Goldbox {
 namespace Curse {
@@ -35,17 +34,8 @@ namespace Curse {
  * Curse's ECL setup: its four banks and fields, what a failed IF skips, and
  * the opcodes that differ from the core (curse_opcode_handlers.cpp).
  */
-class CurseGameConfig : public ECL::GameConfig {
+class CurseGameConfig : public Gen2::Gen2GameConfig {
 public:
-	const VmLayout &getVmLayout() const override { return getCurseVmLayout(); }
-	const VmGlobalLayout &getVmGlobalLayout() const override {
-		return getCurseGlobalVmLayout();
-	}
-	const ECL::EclRuntimeLayout &getEclRuntimeLayout() const override {
-		return getCurseEclRuntimeLayout();
-	}
-
-	uint16 getScriptVmStart() const override { return kScriptStart; }
 	/** DispatchEclCommand runs up to DESTROY ITEMS. */
 	uint8 getMaxOpcodeTableByte() const override { return 0x40; }
 	/** SkipEclCmd: Pool's list, but SETUP MONSTER in full and two more. */
@@ -62,33 +52,6 @@ public:
 	}
 	bool previousScriptDuringInit() const override { return true; }
 
-	bool getVmBankRange(VmBankId bankId, uint16 &firstAddr,
-			uint16 &lastAddr) const override {
-		switch (bankId) {
-		case kVmBankWorld:
-			firstAddr = kWorldBankStart;
-			lastAddr = kWorldBankStart + 0x3FF;
-			return true;
-		case kVmBankDat:
-			firstAddr = kDatBankStart;
-			lastAddr = kDatBankStart + 0x3FF;
-			return true;
-		case kVmBankHeap:
-			firstAddr = kHeapBankStart;
-			lastAddr = kHeapBankStart + 0x1FF;
-			return true;
-		case kVmBankEcl:
-			firstAddr = kScriptStart;
-			lastAddr = kScriptStart + kScriptSize - 1;
-			return true;
-		default:
-			return false;
-		}
-	}
-
-	uint16 getFlagBase() const override { return kWorldBankStart + 0x100; }
-	uint16 getTransientFlagCount() const override { return 0x20; }
-	uint16 getCharacterBase() const override { return kDatBankStart; }
 	uint16 getCharacterSize() const override { return 0x11B; }
 
 	Common::String getGameName() const override { return "Curse of the Azure Bonds"; }

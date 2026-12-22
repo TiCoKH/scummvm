@@ -30,8 +30,8 @@ namespace Secret {
 namespace Views {
 
 /**
- * The four title pictures; the credits follow. In the original a key ends the
- * whole introduction; until the party menu is there it moves on instead.
+ * The four title pictures; the credits follow. A key ends the whole
+ * introduction.
  */
 class TitleView : public Classic::Views::View {
 public:

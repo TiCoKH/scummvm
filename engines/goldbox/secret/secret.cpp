@@ -21,17 +21,28 @@
 
 #include "goldbox/secret/secret.h"
 #include "common/translation.h"
+#include "goldbox/classic/views/mainmenu_view.h"
 #include "goldbox/console.h"
 #include "goldbox/game_factory.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
+#include "goldbox/gfx/icon_manager.h"
 #include "goldbox/gfx/surface.h"
+#include "goldbox/secret/secret_frames.h"
 #include "goldbox/secret/views/views.h"
 
 namespace Goldbox {
 namespace Secret {
 
+namespace {
+
+const char *const kNoSaves = "Saved games are not supported yet";
+const uint16 kDifficultyAddr = 0x4CF4;
+
+} // namespace
+
 SecretEngine::SecretEngine(OSystem *syst, const GoldboxGameDescription *gameDesc) :
-		Goldbox::Engine(syst, gameDesc) {
+		Classic::ClassicEngine(syst, gameDesc) {
+	setProfile(&_secretProfile);
 }
 
 SecretEngine::~SecretEngine() {
@@ -59,9 +70,8 @@ GUI::Debugger *SecretEngine::getConsole() {
 }
 
 bool SecretEngine::initializeGameData() {
-	static const char *const kStringsFile = "secret_global_strings.yml";
-	if (!_strings.load(kStringsFile))
-		error("Failed to open %s", kStringsFile);
+	if (!_strings.load(profile().stringsFile()))
+		error("Failed to open %s", profile().stringsFile());
 	return true;
 }
 
@@ -94,6 +104,7 @@ bool SecretEngine::loadGameAssets() {
 	};
 	getDaxManager().setFamilies(kFamilies, ARRAYSIZE(kFamilies));
 
+	_iconManager = new Gfx::IconManager();
 	_font = getGfx().createFont(getDaxManager());
 	getGfx().loadArtwork();
 	// The symbols: slot 4 from 8X8D block 202 (101 symbols from 256), slot 0
@@ -102,9 +113,101 @@ bool SecretEngine::loadGameAssets() {
 	return true;
 }
 
-bool SecretEngine::initializeRuntimeSystems() {
+void SecretEngine::createViews() {
 	_views = new Views::Views();
-	addView("Title");
+}
+
+void SecretEngine::initGameDefaults() {
+	if (!_eclVm)
+		return;
+
+	ECL::AddressSpace &mem = _eclVm->getMemory();
+	const ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
+
+	// InitializeGame: no party, no picture, the start position (7,13 facing
+	// north), delay 4 and the middle difficulty.
+	mem.write8(layout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr, 7);
+	mem.write8(layout.vmGlobalField(kVmGlobalFieldDungeonY).vmAddr, 13);
+	mem.write8(layout.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr, 0);
+	mem.write8(layout.vmGlobalField(kVmGlobalFieldMapWallType).vmAddr, 0);
+	mem.write8(layout.vmGlobalField(kVmGlobalFieldPartyCount).vmAddr, 0);
+	mem.write8(layout.vmGlobalField(kVmGlobalFieldPictureHeadId).vmAddr, 0xFF);
+	mem.write8(layout.vmField(kVmFieldGameSpeed).vmAddr, 4);
+	mem.write8(layout.vmField(kVmFieldIndoorModeFlag).vmAddr, 1);
+	mem.write8(kDifficultyAddr, 2);
+	resetToStartMenu();
+}
+
+Classic::LocationKind SecretEngine::classifyLocation(uint8 eclId,
+		uint8 view3dFlag) const {
+	// The overland map comes with the scripts.
+	(void)eclId;
+	(void)view3dFlag;
+	return Classic::LocationKind::Dungeon;
+}
+
+bool SecretEngine::saveGameSlotX86(char slotLetter, Common::String &errorMessage) {
+	(void)slotLetter;
+	errorMessage = kNoSaves;
+	return false;
+}
+
+bool SecretEngine::saveGameSlotAs(char slotLetter, Common::Platform platform,
+		Common::Path &savePath, Common::String &errorMessage) {
+	(void)platform;
+	(void)savePath;
+	return saveGameSlotX86(slotLetter, errorMessage);
+}
+
+bool SecretEngine::loadGameSlotX86(char slotLetter, Common::String &errorMessage) {
+	(void)slotLetter;
+	errorMessage = kNoSaves;
+	return false;
+}
+
+bool SecretEngine::isSaveSlotUsed(char slotLetter) const {
+	(void)slotLetter;
+	return false;
+}
+
+Common::String SecretEngine::saveFileName(char slotLetter) const {
+	return Common::String::format("SAVGAM%c.DAT", slotLetter);
+}
+
+Common::String SecretEngine::rosterListFile() const {
+	return Common::String();
+}
+
+Data::ADnDCharacter *SecretEngine::loadRosterCharacter(const Common::Path &savePath,
+		const Common::String &base, Common::String &errorMessage) {
+	(void)savePath;
+	(void)base;
+	errorMessage = kNoSaves;
+	return nullptr;
+}
+
+bool SecretEngine::saveNewCharacter(Data::ADnDCharacter *character,
+		const Common::Path &savePath) {
+	(void)character;
+	(void)savePath;
+	return false;
+}
+
+bool SecretEngine::listRoster(const Common::Path &dir,
+		Common::StringArray &names) const {
+	(void)dir;
+	names.clear();
+	return true;
+}
+
+bool SecretEngine::partyCommandAvailable(char command) const {
+	// Everything else needs characters.
+	return command == Classic::Views::MainmenuView::kPartyExit;
+}
+
+bool SecretEngine::drawGameFrame(Surface &s, int startX, int startY, int endX,
+		int endY, uint32 bgColor, uint32 tpColorIndex) {
+	drawFrame(s, startX, startY, endX, endY, bgColor, tpColorIndex);
 	return true;
 }
 

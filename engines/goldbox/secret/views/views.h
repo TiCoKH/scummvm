@@ -23,6 +23,7 @@
 #define GOLDBOX_SECRET_VIEWS_VIEWS_H
 
 #include "goldbox/secret/views/credits_view.h"
+#include "goldbox/secret/views/start_menu_view.h"
 #include "goldbox/secret/views/title_view.h"
 
 namespace Goldbox {
@@ -32,6 +33,7 @@ namespace Views {
 struct Views {
 	TitleView _title;
 	CreditsView _credits;
+	StartMenuView _startMenu;
 };
 
 } // namespace Views

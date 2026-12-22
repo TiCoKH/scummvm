@@ -207,6 +207,7 @@ MODULE_OBJS = \
 	classic/views/dialogs/treasure_dialog.o \
 	classic/views/dialogs/set_portrait.o \
 	classic/views/dialogs/set_icon.o \
+	gen2/gen2_vm_layout.o \
 	curse/curse.o \
 	curse/curse_console.o \
 	curse/curse_profile.o \
@@ -217,7 +218,6 @@ MODULE_OBJS = \
 	curse/ecl/curse_opcode_handlers.o \
 	curse/curse_frames.o \
 	curse/curse_view3d.o \
-	curse/data/curse_vm_layout.o \
 	curse/views/credits_view.o \
 	curse/views/title_view.o \
 	curse/views/start_menu_view.o \
@@ -229,8 +229,11 @@ MODULE_OBJS = \
 	curse/data/curse_character.o \
 	secret/secret.o \
 	secret/secret_frames.o \
+	secret/secret_profile.o \
 	secret/data/secret_rules_provider.o \
+	secret/data/secret_tile_props.o \
 	secret/views/credits_view.o \
+	secret/views/start_menu_view.o \
 	secret/views/title_view.o
 
 

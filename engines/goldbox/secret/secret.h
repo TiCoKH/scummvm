@@ -22,7 +22,8 @@
 #ifndef GOLDBOX_SECRET_SECRET_H
 #define GOLDBOX_SECRET_SECRET_H
 
-#include "goldbox/engine.h"
+#include "goldbox/classic/classic_engine.h"
+#include "goldbox/secret/secret_profile.h"
 
 namespace Goldbox {
 namespace Secret {
@@ -32,10 +33,10 @@ struct Views;
 }
 
 /**
- * Secret of the Silver Blades (DOS v1.3). So far: its files, the title
- * pictures and the credits.
+ * Secret of the Silver Blades (DOS v1.3). So far: its files, rules, the
+ * introduction and the party menu. Characters, saves and scripts follow.
  */
-class SecretEngine : public Goldbox::Engine {
+class SecretEngine : public Classic::ClassicEngine {
 public:
 	SecretEngine(OSystem *syst, const GoldboxGameDescription *gameDesc);
 	~SecretEngine() override;
@@ -45,13 +46,35 @@ public:
 	bool canLoadGameStateCurrently(Common::U32String *msg = nullptr) override;
 	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override;
 
+	Classic::LocationKind classifyLocation(uint8 eclId, uint8 view3dFlag) const override;
+
+	bool saveGameSlotX86(char slotLetter, Common::String &errorMessage) override;
+	bool saveGameSlotAs(char slotLetter, Common::Platform platform,
+		Common::Path &savePath, Common::String &errorMessage) override;
+	bool loadGameSlotX86(char slotLetter, Common::String &errorMessage) override;
+	bool isSaveSlotUsed(char slotLetter) const override;
+	Common::String saveFileName(char slotLetter) const override;
+	Common::String rosterListFile() const override;
+	Data::ADnDCharacter *loadRosterCharacter(const Common::Path &savePath,
+		const Common::String &base, Common::String &errorMessage) override;
+	bool saveNewCharacter(Data::ADnDCharacter *character,
+		const Common::Path &savePath) override;
+
+	bool listRoster(const Common::Path &dir,
+		Common::StringArray &names) const override;
+	bool partyCommandAvailable(char command) const override;
+	bool drawGameFrame(Surface &s, int startX, int startY, int endX, int endY,
+		uint32 bgColor, uint32 tpColorIndex) override;
+
 protected:
 	GUI::Debugger *getConsole() override;
 	bool initializeGameData() override;
 	bool loadGameAssets() override;
-	bool initializeRuntimeSystems() override;
+	void createViews() override;
+	void initGameDefaults() override;
 
 private:
+	SecretProfile _secretProfile;
 	Views::Views *_views = nullptr;
 };
 

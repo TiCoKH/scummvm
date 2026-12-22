@@ -80,6 +80,12 @@ public:
 
 	/** Whether menus show the chosen option inverse (black on its color). */
 	virtual bool inverseMenuHighlight() const { return false; }
+
+	/**
+	 * Whether the party menu is a list with a bar that Up and Down move,
+	 * instead of lines picked by their letter.
+	 */
+	virtual bool partyMenuIsList() const { return false; }
 };
 
 } // namespace Goldbox

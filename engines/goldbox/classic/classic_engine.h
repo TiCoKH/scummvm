@@ -438,6 +438,8 @@ protected:
 	virtual void createViews() = 0;
 	/** Write the state of a new game into VM memory. */
 	virtual void initGameDefaults() = 0;
+	/** The part of initGameDefaults() that puts the engine at the start menu. */
+	void resetToStartMenu();
 	/** The party entered another place; _location is up to date. */
 	virtual void onLocationChanged() {}
 	/** PROGRAM 8: whether the game has an ending view, and showing it. */

@@ -104,7 +104,17 @@ private:
     Common::String _message;
     Dialogs::Dialog *_activeSubView = nullptr;
     MainmenuState _state = MM_STATE_NORMAL;
+    /** GameProfile::partyMenuIsList(), and the line its bar is on. */
+    bool _isList = false;
+    int _listLine = 0;
 
+    /** Run a command by its letter, if it is offered. */
+    void runCommand(Common::KeyCode key);
+    /** The offered commands, as indices into _menuItemList. */
+    Common::Array<int> activeLines() const;
+    void listKeypress(const KeypressMessage &msg);
+    /** A click moves the bar to its line, a second one chooses it. */
+    void listClick(const Common::KeyState &key);
     void setActiveSubView(Dialogs::Dialog *dlg);
     void refreshPartyState();
     int commandIndex(PartyCommand command) const;

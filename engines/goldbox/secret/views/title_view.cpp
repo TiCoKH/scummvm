@@ -69,7 +69,9 @@ bool TitleView::msgFocus(const FocusMessage &msg) {
 }
 
 bool TitleView::msgKeypress(const KeypressMessage &msg) {
-	timeout();
+	cancelDelay();
+	freePictures();
+	replaceView("StartMenu");
 	return true;
 }
 

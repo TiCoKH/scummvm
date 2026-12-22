@@ -22,8 +22,10 @@
 #include "goldbox/vm_interface.h"
 #include "goldbox/classic/classic_engine.h"
 #include "goldbox/data/adnd_character.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/classic/training_rules.h"
+#include "goldbox/classic/views/dialogs/horizontal_menu.h"
 #include "goldbox/classic/views/mainmenu_view.h"
 
 namespace Goldbox {
@@ -62,6 +64,7 @@ MainmenuView::MainmenuView() : View("Mainmenu") {
     _menuItemList.generateMenuItems(menuOptions, true);
     setCommandActive(kPartyCreate, true);
     setCommandActive(kPartyExit, true);
+    _isList = Classic::g_engine && Classic::g_engine->profile().partyMenuIsList();
 
     _partyList = new Dialogs::PartyList();
     _partyList->deactivate();
@@ -71,7 +74,8 @@ MainmenuView::MainmenuView() : View("Mainmenu") {
     _loadSaveDialog->deactivate();
     _loadSaveDialog->setParent(nullptr);
 
-    Dialogs::HorizontalYesNoConfig exitCfg = { VmInterface::getString("prompts.quitdos"), 13, 10, 15, 0 };
+    Dialogs::HorizontalYesNoConfig exitCfg = { VmInterface::getString("prompts.quitdos"),
+        (uint8)(_isList ? 14 : 13), 10, 15, 0 };
     _exitConfirmDialog = new Dialogs::HorizontalYesNo("MainmenuExitConfirm", exitCfg);
     _exitConfirmDialog->deactivate();
     _exitConfirmDialog->setParent(nullptr);
@@ -185,6 +189,11 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
             return true;
     }
 
+    if (_isList) {
+        listKeypress(msg);
+        return true;
+    }
+
     if (_partyList && _partyList->isActive() && _partyList->send(msg))
         return true;
 
@@ -192,7 +201,12 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
     _party = Goldbox::VmInterface::getParty();
     updateMenuState();
 
-    switch (msg.keycode) {
+    runCommand(msg.keycode);
+    return true;
+}
+
+void MainmenuView::runCommand(Common::KeyCode key) {
+    switch (key) {
         case Common::KEYCODE_c:
             if (isCommandActive(kPartyCreate))
                 replaceView("CreatCharacter");
@@ -285,7 +299,65 @@ bool MainmenuView::msgKeypress(const KeypressMessage &msg) {
         default:
             break;
     }
-    return true;
+}
+
+Common::Array<int> MainmenuView::activeLines() const {
+    Common::Array<int> lines;
+    for (uint i = 0; i < _menuItemList.items.size(); ++i) {
+        if (_menuItemList.items[i].active)
+            lines.push_back((int)i);
+    }
+    return lines;
+}
+
+void MainmenuView::listKeypress(const KeypressMessage &msg) {
+    _party = Goldbox::VmInterface::getParty();
+    updateMenuState();
+    const Common::Array<int> lines = activeLines();
+    const int count = (int)lines.size();
+    if (count == 0)
+        return;
+    _listLine = CLIP(_listLine, 0, count - 1);
+
+    switch (msg.keycode) {
+        case Common::KEYCODE_UP:
+        case Common::KEYCODE_KP8:
+        case Common::KEYCODE_8:
+            _listLine = (_listLine + count - 1) % count;
+            redraw();
+            break;
+        case Common::KEYCODE_DOWN:
+        case Common::KEYCODE_KP2:
+        case Common::KEYCODE_2:
+            _listLine = (_listLine + 1) % count;
+            redraw();
+            break;
+        case Common::KEYCODE_RETURN:
+        case Common::KEYCODE_KP_ENTER:
+        case Common::KEYCODE_SPACE:
+        case Common::KEYCODE_s:
+            // S is the Select of the command line, not Save.
+            runCommand(MouseHotspots::keyForChar(
+                _menuItemList.items[lines[_listLine]].shortcut).keycode);
+            break;
+        default:
+            break;
+    }
+}
+
+void MainmenuView::listClick(const Common::KeyState &key) {
+    if (key.keycode != Common::KEYCODE_RETURN) {
+        const Common::Array<int> lines = activeLines();
+        for (int i = 0; i < (int)lines.size(); ++i) {
+            const char shortcut = _menuItemList.items[lines[i]].shortcut;
+            if (MouseHotspots::keyForChar(shortcut).keycode == key.keycode && i != _listLine) {
+                _listLine = i;
+                redraw();
+                return;
+            }
+        }
+    }
+    g_events->queueKey(Common::KeyState(Common::KEYCODE_RETURN, Common::ASCII_RETURN));
 }
 
 bool MainmenuView::msgMouseDown(const MouseDownMessage &msg) {
@@ -308,7 +380,10 @@ bool MainmenuView::msgMouseUp(const MouseUpMessage &msg) {
     }
     Common::KeyState key;
     if (_hotspots.release(Common::Point(msg._pos.x - _bounds.left, msg._pos.y - _bounds.top), key)) {
-        g_events->queueKey(key);
+        if (_isList)
+            listClick(key);
+        else
+            g_events->queueKey(key);
         return true;
     }
     return false;
@@ -435,6 +510,24 @@ void MainmenuView::drawMenu() {
     s.clearBox(1, 12, 28, 22, 0);
 
     _hotspots.clear();
+    if (_isList) {
+        const Common::Array<int> lines = activeLines();
+        if (!lines.empty())
+            _listLine = CLIP(_listLine, 0, (int)lines.size() - 1);
+        for (int i = 0; i < (int)lines.size(); ++i) {
+            const MenuItem &item = _menuItemList.items[lines[i]];
+            const String text = Dialogs::HorizontalMenu::optionText(item);
+            _hotspots.add(Common::Rect(0, (12 + i) * FONT_H, s.w, (13 + i) * FONT_H),
+                MouseHotspots::keyForChar(item.shortcut));
+            // The bar is gone while a question waits.
+            if (i == _listLine && !_activeSubView)
+                s.writeStringInverse(9, 12 + i, 15, text);
+            else
+                s.writeStringC(9, 12 + i, 10, text);
+        }
+        return;
+    }
+
     int line_off = 0;
     for (uint i = 0; i < _menuItemList.items.size(); i++) {
         if (_menuItemList.items[i].active) {
@@ -504,6 +597,17 @@ void MainmenuView::updateMenuState() {
 void MainmenuView::drawPrompt() {
     Surface s = getSurface();
     s.clearBox(0, 24, 39, 24, 0);
+    if (_isList && _message.empty()) {
+        const String prompt = VmInterface::getString("prompts.choosefunction");
+        const String select = VmInterface::getString("labels.select");
+        s.writeStringC(0, 24, 13, prompt);
+        const int col = (int)prompt.size();
+        s.writeStringInverse(col, 24, 15, select);
+        _hotspots.add(Common::Rect(col * FONT_W, 24 * FONT_H,
+            (col + (int)select.size()) * FONT_W, 25 * FONT_H),
+            Common::KeyState(Common::KEYCODE_RETURN, Common::ASCII_RETURN));
+        return;
+    }
     if (!_message.empty())
         s.writeStringC(0, 24, 13, _message);
     else

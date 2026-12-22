@@ -27,10 +27,26 @@ namespace Secret {
 namespace {
 
 // Symbols of the frame bars (ST.EXE, unit Border).
+const uint16 kVerticalTop = 308;
 const uint16 kVerticalBar = 309;
+const uint16 kVerticalBottom = 310;
 const uint16 kHorizontalBar = 311;
 
 } // namespace
+
+void drawFrame(Surface &s, int startX, int startY, int endX, int endY,
+		uint32 bgColor, uint32 tpColorIndex) {
+	for (int x = startX - 1; x <= endX + 1; ++x) {
+		s.writeTile(x, startY - 1, kHorizontalBar, bgColor, tpColorIndex);
+		s.writeTile(x, endY + 1, kHorizontalBar, bgColor, tpColorIndex);
+	}
+	for (int y = startY; y <= endY; ++y) {
+		const uint16 tile = y == startY ? kVerticalTop
+			: (y == endY ? kVerticalBottom : kVerticalBar);
+		s.writeTile(startX - 1, y, tile, bgColor, tpColorIndex);
+		s.writeTile(endX + 1, y, tile, bgColor, tpColorIndex);
+	}
+}
 
 void drawCreditsFrame(Surface &s) {
 	s.clearBox(0, 0, 39, 23, 0);
