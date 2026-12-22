@@ -68,7 +68,6 @@ public:
 	uint8 drainedHPs = 0;
 	uint8 levelUndead = 0;
 	ThiefSkills thiefSkills;       // Thief skills
-	int8 npc = 0;
 	uint8 modified = 0;
 
 	ValuableItems valuableItems;

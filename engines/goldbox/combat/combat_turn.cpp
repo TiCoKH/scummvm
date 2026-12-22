@@ -20,6 +20,7 @@
  */
 
 #include "goldbox/combat/combat_turn.h"
+#include "goldbox/combat/combat_ai.h"
 #include "goldbox/combat/combat_globals.h"
 #include "goldbox/combat/combat_state.h"
 #include "goldbox/combat/combat_context.h"
@@ -839,7 +840,7 @@ void surrenderSetup(Data::PlayerCharacter *ch) {
 
 bool checkSurrender(Data::PlayerCharacter *ch,
                     CombatContext &ctx,
-                    CombatViewDelegate *view) {
+                    AiMoveViewDelegate *view) {
     if (!ch || !ch->combatState)
         return false;
 
@@ -853,12 +854,8 @@ bool checkSurrender(Data::PlayerCharacter *ch,
 
     // Already fleeing: cannot surrender normally.
     if (cs.fleeing) {
+        // TODO: show "is forced to flee".
         cs.moralFailure = true;
-        // Presentation only — "is forced to flee" message.
-        if (view)
-            view->drawAttackResult(ch, nullptr, 0, 0, 0, 0);
-        // TODO: replace drawAttackResult with a proper message delegate
-        //       once a showMessage callback is added to CombatViewDelegate.
         return false;
     }
 
@@ -915,6 +912,8 @@ bool checkSurrender(Data::PlayerCharacter *ch,
     if (movementReach < opposingReach) {
         // Cannot escape: surrender if intelligent enough.
         if (ch->abilities.intelligence.current > 5) {
+            if (view)
+                view->showSurrenders(ch);
             if (g_combatSession)
                 g_combatSession->setCharacterStatus(ch, Data::S_UNCONSCIOUS);
             // End actor turn.

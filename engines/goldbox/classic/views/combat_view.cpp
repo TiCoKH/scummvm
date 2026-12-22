@@ -106,6 +106,10 @@ struct CombatViewAiDelegate : public Combat::AiMoveViewDelegate {
     void showFleesInPanic(::Goldbox::Data::PlayerCharacter *ch) override {
         _view->printCombatMessage(ch, VmInterface::getString("combat.flees"), 1);
     }
+
+    void showSurrenders(::Goldbox::Data::PlayerCharacter *ch) override {
+        _view->printCombatMessage(ch, VmInterface::getString("combat.surrenders"), 1);
+    }
 };
 
 // ---------------------------------------------------------------------------

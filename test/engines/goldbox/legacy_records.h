@@ -71,6 +71,7 @@ private:
 		character.hitPoints.max = 99;
 		character.hitPoints.current = 42;
 		character.movement.current = 12;
+		character.npc = static_cast<int8>(0xB2);
 
 		Common::MemoryWriteStreamDynamic out(DisposeAfterUse::YES);
 		character.save(out, layout);
@@ -87,6 +88,11 @@ private:
 		// The last two bytes of the record.
 		TS_ASSERT_EQUALS(loaded.hitPoints.current, 42);
 		TS_ASSERT_EQUALS(loaded.movement.current, 12);
+
+		// Combat reads the NPC byte through the common class.
+		const Goldbox::Data::PlayerCharacter &common = loaded;
+		TS_ASSERT_EQUALS(static_cast<uint8>(common.npc), 0xB2);
+		TS_ASSERT(loaded.isNpc());
 	}
 
 	static void checkCharacterSizes(const RecordLayout &layout) {

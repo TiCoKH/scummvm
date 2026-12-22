@@ -1083,6 +1083,7 @@ combat:
 	duelexp: "experience points."
 	moveleft: "Move/Attack, Move Left = %d"
 	flees: "Flees in panic!"
+	surrenders: "Surrenders"
 	misses: "Misses!"
 	hits: "Hits for %d!"
 	abortspell: "Abort Spell? "

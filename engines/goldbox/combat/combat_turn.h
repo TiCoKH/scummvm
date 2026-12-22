@@ -128,6 +128,7 @@ Data::PlayerCharacter *selectNextActor(
  * @param view          View delegate for facing/animation callbacks (may be nullptr)
  */
 struct CombatViewDelegate;
+struct AiMoveViewDelegate;
 
 void resolveAttack(Data::PlayerCharacter *attacker,
                    Data::PlayerCharacter *target,
@@ -295,8 +296,7 @@ void surrenderSetup(Data::PlayerCharacter *ch);
  * party morale threshold, and movement reach vs opposing side.
  *
  * Outcomes (mutually exclusive):
- *   - Already fleeing: sets moralFailure=true, shows "forced to flee" via
- *     view, returns false.
+ *   - Already fleeing: sets moralFailure=true, returns false.
  *   - npc <= 0x7F: not eligible for morale processing, returns false.
  *   - First/second morale gate not passed: returns false.
  *   - movementReach < opposingReach AND intelligence > 5: sets character
@@ -304,12 +304,12 @@ void surrenderSetup(Data::PlayerCharacter *ch);
  *   - movementReach >= opposingReach: sets moralFailure=true, removes
  *     effects 0x4A/0x4B, returns false.
  *
- * The view delegate is used only for the "forced to flee" message.
+ * The view delegate is used only for the "Surrenders" message.
  * Pass nullptr to skip presentation.
  */
 bool checkSurrender(Data::PlayerCharacter *ch,
                     CombatContext &ctx,
-                    CombatViewDelegate *view);
+                    AiMoveViewDelegate *view);
 
 /**
  * View delegate for castSpell presentation callbacks.

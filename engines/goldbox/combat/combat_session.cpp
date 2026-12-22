@@ -1046,7 +1046,7 @@ void CombatSession::makePartyHostile() {
         Data::PlayerCharacter *member = _params.roster[i];
         if (!member)
             continue;
-        if (member->healthStatus == Data::S_OKAY && member->npc > 0x7f) {
+        if (member->healthStatus == Data::S_OKAY && (uint8)member->npc > 0x7f) {
             member->combatSide = Data::CS_ENEMY;
             if (member->combatState)
                 member->combatState->target = nullptr;

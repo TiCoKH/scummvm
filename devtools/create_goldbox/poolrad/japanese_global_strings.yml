@@ -949,6 +949,7 @@ combat:
 	duelexp: "経験点を得た"
 	moveleft: "移動／攻撃　残り移動力＝%d"
 	flees: "は恐慌にとらわれ、逃げだした"
+	surrenders: "は降伏した"
 	misses: "にかわされた"
 	hits: "に命中して%dポイントのダメージを与えた"
 	abortspell: "魔法を無駄にしますか？ "

@@ -94,6 +94,9 @@ struct AiMoveViewDelegate {
 
     /** Display "Flees in panic" message for a moral-failure character. */
     virtual void showFleesInPanic(Data::PlayerCharacter *ch) = 0;
+
+    /** Display "Surrenders", before the character leaves the fight. */
+    virtual void showSurrenders(Data::PlayerCharacter *ch) = 0;
 };
 
 /**

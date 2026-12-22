@@ -470,7 +470,7 @@ void moveByAI(Data::PlayerCharacter *actor,
 
     // 5. Morale/surrender check.
     if (!turnHandled) {
-        turnHandled = checkSurrender(actor, ctx, nullptr);
+        turnHandled = checkSurrender(actor, ctx, view);
     }
 
     // Presentation: moral failure without full flee → "Flees in panic".
