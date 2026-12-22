@@ -72,9 +72,9 @@ public:
 	};
 
 	struct Fee {
-		int64 amount;
+		int64 amount = 0;
 		Common::String shown;   ///< the amount as the text gives it
-		int destination;        ///< a square whose numbers say where to; 0 for none
+		int destination = 0;    ///< a square whose numbers say where to; 0 for none
 	};
 
 	struct Event {

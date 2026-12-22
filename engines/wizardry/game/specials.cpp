@@ -235,8 +235,6 @@ bool Specials::riddleSolved(const MessageData &messages, int text, const Common:
 
 Specials::Fee Specials::fee(const MessageData &messages, int text) {
 	Fee f;
-	f.amount = 0;
-	f.destination = 0;
 	f.shown = messages.get(15000 + text * 50);
 
 	if (!f.shown.empty() && (byte)f.shown[0] >= '@') {
