@@ -98,7 +98,7 @@ static OpcodeInfo opcodeTable[] = {
     { 0x31, "SPRITE OFF", noOps, "Turn off sprite display" },
     { 0x32, "FIND ITEM", val8Ops, "Find item in party inventory" },
     { 0x33, "PRINT RETURN", noOps, "Print blank line" },
-    { 0x34, "ECL CLOCK", val8Val8AddrOps, "Clock command (unused in Poolrad)" },
+    { 0x34, "ECL CLOCK", val8Ops, "Read minutes; the clock does not move" },
     { 0x35, "SAVE TABLE", varArgsOps, "Save value to array" },
     { 0x36, "ADD NPC", val8Val8AddrOps, "Add NPC to party" },
     { 0x37, "LOAD_AREA_WALLDEF", varArgsOps, "Load wall definitions" },

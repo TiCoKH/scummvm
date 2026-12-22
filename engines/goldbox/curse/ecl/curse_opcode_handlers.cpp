@@ -34,8 +34,8 @@ using namespace ECL;
 
 namespace {
 
-// 0x34 CLOCK <amount> <unit>: GameTime.AdvanceTime(amount, unit); Pool's
-// reads the amount only and counts minutes.
+// 0x34 CLOCK <amount> <unit>: GameTime.AdvanceTime(amount, unit). Pool's has
+// one operand and no effect.
 int handleClock(EclVM &vm, AddressSpace &mem, uint16 &nextPc,
 		Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
 	(void)mem;

@@ -1845,36 +1845,16 @@ static int handle_0x32_FIND_ITEM(EclVM &vm, AddressSpace &mem,
     return VM_OK;
 }
 
-// 0x34: ECL CLOCK <var>
-// Original EclClock (eclvm.pas:1411) loads exactly ONE operand (v1.3). The
-// older DOS decompile reads VM_GetOprand(1) in Inst_CLOCK as well.
-//
-// OPEN (trace-gated.3/.6): which decoded operand supplies the amount
-// is unresolved. The reconstructed Pascal reads GetEclVar(v) with v uninitialized,
-// so the index cannot be proven without a binary trace of real CLOCK callers.
-// We frame one operand and advance using operand 1, and emit a diagnostic so
-// the open decision is visible. We do NOT claim parity on the amount value.
+// 0x34: ECL CLOCK <minutes>
+// GAME.OVR 0x3807 passes an uninitialized local as the operand index. After the
+// GOSUB that precedes its only use (ECL7 block 17) that index is 0, an unused
+// slot holding 0, so the original never advances the clock.
 static int handle_0x34_ECL_CLOCK(EclVM &vm, AddressSpace &mem,
         uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)mem; (void)nextPc; (void)callStack;
+    (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
     vm.getOperand(1);
     if (vm.decodeFailed())
         return VM_ERROR;
-
-    // Framing is fixed at one operand and the clock IS advanced here. The
-    // diagnostic flags only the OPEN amount-index decision (not a no-op): the
-    // reconstructed Pascal reads an uninitialized index, so the operand that
-    // supplies the amount is unresolved. We read operand 1 until a trace exists.
-    const uint8 amount = static_cast<uint8>(vm.readVar(1));
-
-    if (g_events) {
-        g_events->postEclSyscallMessage(vm.getPC(), 0x34,
-            static_cast<uint16>(EclVmMessage::SC_UNIMPLEMENTED_OPCODE),
-            static_cast<int16>(amount));
-    }
-
-    if (EclEngineHost *host = getEngineHost(syscalls))
-        return host->advanceClock(amount);
 
     return VM_OK;
 }
