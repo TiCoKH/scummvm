@@ -20,7 +20,7 @@
  */
 
 #include "goldbox/ecl/opcode_table.h"
-#include "goldbox/ecl/game_config.h"
+#include "common/util.h"
 
 namespace Goldbox {
 namespace ECL {
@@ -33,7 +33,6 @@ static OperandType addrOps[] = { OperandType::ADDR16, OperandType::NONE };
 static OperandType val8Ops[] = { OperandType::VAL8, OperandType::NONE };
 static OperandType addr2Ops[] = { OperandType::ADDR16, OperandType::ADDR16, OperandType::NONE };
 static OperandType val8AddrOps[] = { OperandType::VAL8, OperandType::ADDR16, OperandType::NONE };
-static OperandType addr16Val8Ops[] = { OperandType::ADDR16, OperandType::VAL8, OperandType::NONE };
 static OperandType val8Val8Ops[] = { OperandType::VAL8, OperandType::VAL8, OperandType::NONE };
 static OperandType sixVal8Ops[] = {
     OperandType::VAL8, OperandType::VAL8, OperandType::VAL8,
@@ -44,7 +43,7 @@ static OperandType val8Val8AddrOps[] = { OperandType::VAL8, OperandType::VAL8, O
 static OperandType varArgsOps[] = { OperandType::VARARGS, OperandType::NONE };
 
 // Shared baseline ECL opcode table.
-// Pool of Radiance uses 0x00-0x3D; later games may extend beyond that.
+// Pool of Radiance uses 0x00-0x3D; opcode_sets.cpp has what later games change.
 static OpcodeInfo opcodeTable[] = {
     { 0x00, "EXIT", noOps, "Stops execution and returns control to the player" },
     { 0x01, "GOTO", addrOps, "Continue execution at address" },
@@ -100,7 +99,7 @@ static OpcodeInfo opcodeTable[] = {
     { 0x33, "PRINT RETURN", noOps, "Print blank line" },
     { 0x34, "ECL CLOCK", val8Ops, "Read minutes; the clock does not move" },
     { 0x35, "SAVE TABLE", varArgsOps, "Save value to array" },
-    { 0x36, "ADD NPC", val8Val8AddrOps, "Add NPC to party" },
+    { 0x36, "ADD NPC", val8Val8Ops, "Add NPC to party" },
     { 0x37, "LOAD_AREA_WALLDEF", varArgsOps, "Load wall definitions" },
     { 0x38, "PROGRAM", val8Ops, "Run special routine" },
     { 0x39, "WHO", val8Ops, "Select party member" },
@@ -111,18 +110,7 @@ static OpcodeInfo opcodeTable[] = {
     { 0x3E, "NPC REMOVE", noOps, "Remove NPC from party" },
     { 0x3F, "HAS EFFECT", val8Ops, "Check if character has effect" },
     { 0x40, "DESTROY ITEM", val8Ops, "Destroy item from inventory" },
-    { 0x41, "GIVE EXP", val8Val8Ops, "Give experience points to party" },
-    { 0x42, "STOP MOVE", noOps, "Halt movement" },
-    { 0x43, "SOUND", val8Ops, "Play sound event" },
-    { 0x44, "UNDEFINED", noOps, "Undefined opcode" },
-    { 0x45, "RANDOM0", addr16Val8Ops, "Random 0 to var placed in address" },
-    { 0x46, "FOR START", val8Val8Ops, "Start for loop" },
-    { 0x47, "FOR REPEAT", noOps, "Repeat for loop body" },
-    { 0x48, "UNDEFINED", val8Ops, "Undefined opcode (1 arg)" },
-    { 0x49, "UNDEFINED", sixVal8Ops, "Undefined opcode (6 args)" },
-    { 0x4A, "UNDEFINED", noOps, "Undefined opcode" },
-    { 0x4B, "UNDEFINED", val8Ops, "Undefined opcode (1 arg)" },
-    { 0x4C, "PICTURE 2", val8Val8Ops, "Display secondary picture" }
+    { 0x41, "GIVE EXP", val8Val8Ops, "Give experience to the character or the party" }
 };
 
 void clearOpcodeTable() {
@@ -135,10 +123,10 @@ void registerOpcodeInfo(uint8 opcode, const OpcodeInfo *info) {
     g_opcodeRegistry[opcode] = info;
 }
 
-void registerBaselineOpcodeTable(const GameConfig &config) {
+void registerBaselineOpcodeTable() {
     clearOpcodeTable();
-    for (uint8 opcode = 0; opcode <= config.getMaxOpcodeTableByte(); ++opcode) {
-        registerOpcodeInfo(opcode, &opcodeTable[opcode]);
+    for (uint i = 0; i < ARRAYSIZE(opcodeTable); ++i) {
+        registerOpcodeInfo(opcodeTable[i].opcode, &opcodeTable[i]);
     }
 }
 
@@ -149,22 +137,6 @@ const OpcodeInfo *getOpcodeInfo(uint8 opcode) {
 const char *getOpcodeName(uint8 opcode) {
     const OpcodeInfo *info = getOpcodeInfo(opcode);
     return info ? info->name : "UNKNOWN";
-}
-
-int getOperandCount(uint8 opcode) {
-    const OpcodeInfo *info = getOpcodeInfo(opcode);
-    if (!info || !info->operands) {
-        return 0;
-    }
-    int count = 0;
-    for (int i = 0; info->operands[i] != OperandType::NONE; ++i) {
-        count++;
-    }
-    // VARARGS returns 0 (variable operands determined at decode time)
-    if (info->operands[0] == OperandType::VARARGS) {
-        return 0;
-    }
-    return count;
 }
 
 } // namespace ECL

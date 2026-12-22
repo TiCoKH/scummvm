@@ -23,9 +23,11 @@
 #include "goldbox/console.h"
 #include "goldbox/engine.h"
 #include "goldbox/data/daxblock.h"
+#include "goldbox/data/game_data_check.h"
 #include "goldbox/gfx/dax_tile.h"
 #include "goldbox/gfx/walldef_surface_builder.h"
 #include "goldbox/gfx/pic.h"
+#include "common/config-manager.h"
 #include "common/file.h"
 #include "graphics/palette.h"
 #include "image/bmp.h"
@@ -39,6 +41,7 @@ Console::Console() : GUI::Debugger() {
 	registerCmd("dumpWalldef", WRAP_METHOD(Console, cmdDumpWalldef));
 	registerCmd("dumpWalldefRegion", WRAP_METHOD(Console, cmdDumpWalldefRegion));
 	registerCmd("dumpWalldefAll", WRAP_METHOD(Console, cmdDumpWalldefAll));
+	registerCmd("checkdata", WRAP_METHOD(Console, cmdCheckData));
 }
 
 Console::~Console() {
@@ -459,6 +462,33 @@ bool Console::cmdDumpWalldefAll(int argc, const char **argv) {
 	}
 
 	debugPrintf("Done. Dumped %d walldef region surfaces.\n", totalDumped);
+	return true;
+}
+
+bool Console::cmdCheckData(int argc, const char **argv) {
+	Common::String gameId = g_engine->getGameId();
+	Common::Path path = ConfMan.getPath("path");
+	if (argc == 2 && ConfMan.hasGameDomain(argv[1])) {
+		gameId = ConfMan.get("gameid", argv[1]);
+		path = ConfMan.getPath("path", argv[1]);
+	} else if (argc == 3) {
+		gameId = argv[1];
+		path = Common::Path(argv[2], Common::Path::kNativeSeparator);
+	} else if (argc != 1) {
+		debugPrintf("Usage: checkdata [<target> | <game id> \"<folder>\"]\n");
+		debugPrintf("Checks every block of a DOS game's DAX files: this game's, those of\n");
+		debugPrintf("a game added to the launcher, or those of any folder.\n");
+		debugPrintf("Example: checkdata secsilbl \"C:\\Games\\Secret\"\n");
+		return true;
+	} else if (g_engine->getPlatform() != Common::kPlatformDOS) {
+		debugPrintf("Only the DOS versions' data can be checked.\n");
+		return true;
+	}
+
+	Common::StringArray report;
+	Data::checkGameData(Common::FSNode(path), gameId, report);
+	for (const Common::String &line : report)
+		debugPrintf("%s\n", line.c_str());
 	return true;
 }
 

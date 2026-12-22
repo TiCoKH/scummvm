@@ -35,6 +35,7 @@ private:
 	bool cmdDumpWalldef(int argc, const char **argv);
 	bool cmdDumpWalldefRegion(int argc, const char **argv);
 	bool cmdDumpWalldefAll(int argc, const char **argv);
+	bool cmdCheckData(int argc, const char **argv);
 public:
 	Console();
 	~Console() override;
