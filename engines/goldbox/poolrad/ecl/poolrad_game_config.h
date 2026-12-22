@@ -120,7 +120,7 @@ public:
         // Core/common opcode handlers own opcode semantics.
         // Poolrad-specific behavior is injected via EclEngineHost callbacks
         // (loadGeoBlock/loadWallSet/loadMonster/etc.) in ClassicEngineHost.
-        ECL::registerBaselineOpcodeHandlers();
+        ECL::registerBaselineOpcodeHandlers(*this);
     }
 
     /** SpecialReadZ1: DAT bank cells that read the selected character. */

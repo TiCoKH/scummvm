@@ -23,7 +23,7 @@
 
 #include "common/array.h"
 #include "goldbox/data/picture_format.h"
-#include "goldbox/ecl/script_format.h"
+#include "goldbox/data/script_format.h"
 
 using namespace Goldbox;
 
@@ -47,12 +47,12 @@ private:
 		return block;
 	}
 
-	static ECL::ScriptCheck check(const char *gameId, const uint8 *code,
+	static Data::ScriptCheck check(const char *gameId, const uint8 *code,
 			uint size) {
-		ECL::ScriptFormat format;
-		TS_ASSERT(ECL::getScriptFormat(gameId, format));
+		Data::ScriptFormat format;
+		TS_ASSERT(Data::getScriptFormat(gameId, format));
 		const Common::Array<uint8> block = script(code, size, format.origin);
-		return ECL::checkScript(format, block.data(), block.size());
+		return Data::checkScript(format, block.data(), block.size());
 	}
 
 	static Common::Array<uint8> zeros(uint size) {
@@ -72,7 +72,7 @@ public:
 
 	void test_unknown_instruction_is_reported() {
 		const uint8 code[] = { 0x3D, 0x7F };
-		const ECL::ScriptCheck result = check("curse", code, 2);
+		const Data::ScriptCheck result = check("curse", code, 2);
 		TS_ASSERT(result.problem);
 		TS_ASSERT_EQUALS(result.address, 0x8000 + 21);
 	}
@@ -81,7 +81,7 @@ public:
 		// ON GOTO with one target, a table, then EXIT as the target
 		const uint8 code[] = { 0x25, 0x00, 0x00, 0x00, 0x01, 0x01, 0x1E, 0x80,
 			0x7F, 0x7F, 0x00 };
-		const ECL::ScriptCheck result = check("curse", code, 11);
+		const Data::ScriptCheck result = check("curse", code, 11);
 		TS_ASSERT(!result.problem);
 		TS_ASSERT_EQUALS(result.dataTables, 1u);
 	}

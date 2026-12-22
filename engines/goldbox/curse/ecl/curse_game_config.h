@@ -32,9 +32,8 @@ namespace Goldbox {
 namespace Curse {
 
 /**
- * Curse's ECL setup: its four banks and fields. The opcodes are still the
- * common set; Curse's own (DUMP, FIND_SPECIAL, DESTROY_ITEMS, the CLOCK
- * operands) and the character block follow with the script support.
+ * Curse's ECL setup: its four banks and fields, what a failed IF skips, and
+ * the opcodes that differ from the core (curse_opcode_handlers.cpp).
  */
 class CurseGameConfig : public ECL::GameConfig {
 public:
@@ -49,6 +48,18 @@ public:
 	uint16 getScriptVmStart() const override { return kScriptStart; }
 	/** DispatchEclCommand runs up to DESTROY ITEMS. */
 	uint8 getMaxOpcodeTableByte() const override { return 0x40; }
+	/** SkipEclCmd: Pool's list, but SETUP MONSTER in full and two more. */
+	int getSkipOperandCount(uint8 opcode) const override {
+		switch (opcode) {
+		case 0x0C:
+			return 3;
+		case 0x3F:
+		case 0x40:
+			return 1;
+		default:
+			return ECL::GameConfig::getSkipOperandCount(opcode);
+		}
+	}
 	bool previousScriptDuringInit() const override { return true; }
 
 	bool getVmBankRange(VmBankId bankId, uint16 &firstAddr,
@@ -86,7 +97,7 @@ public:
 		ECL::setOpcodeLayout(getVmLayout(), getVmGlobalLayout(),
 			getEclRuntimeLayout(), getCharacterBase(), getCharacterSize());
 		ECL::registerBaselineOpcodeTable(*this);
-		ECL::registerBaselineOpcodeHandlers();
+		ECL::registerBaselineOpcodeHandlers(*this);
 		registerCurseOpcodes();
 	}
 };

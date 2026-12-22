@@ -1213,8 +1213,12 @@ void InGameView::enterCamp() {
 		_inGameMenuDialog->deactivate();
 
 	// Activate camp dialog — it owns picture + menu + key handling.
-	if (_campMenuDialog && !_campMenuDialog->isActive())
-		_campMenuDialog->activate();
+	if (_campMenuDialog) {
+		if (!_campMenuDialog->isActive())
+			_campMenuDialog->activate();
+		else
+			_campMenuDialog->resumeAfterView();
+	}
 
 	redraw();
 }

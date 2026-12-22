@@ -119,11 +119,6 @@ static void restoreSavedSelection() {
     }
 }
 
-// Static state for FOR loop (not nested; matches Java VirtualMachine behavior).
-static uint16 g_forLoopBodyStart = 0;
-static uint16 g_forLoopCount = 0;
-static uint16 g_forLoopMax = 0;
-
 // Legacy RANDOM semantics from original engine:
 // - source max is treated as a byte
 // - for max < 0xFF, range is [0, max]
@@ -2075,127 +2070,6 @@ static int handle_0x40_DESTROY_ITEM(EclVM &vm, AddressSpace &mem,
     return VM_OK;
 }
 
-// 0x41: GIVE EXP <amount> <divideFlag>
-static int handle_0x41_GIVE_EXP(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
-    vm.getOperand(2);
-    if (vm.decodeFailed())
-        return VM_ERROR;
-    return VM_OK;
-}
-
-// 0x42: STOP MOVE
-static int handle_0x42_STOP_MOVE(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)vm; (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
-    return VM_HALTED;
-}
-
-// 0x43: SOUND EVENT <soundID>
-static int handle_0x43_SOUND(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
-    vm.getOperand(1);
-    if (vm.decodeFailed())
-        return VM_ERROR;
-    return VM_OK;
-}
-
-// 0x44: (unknown 0 args)
-static int handle_0x44_UNKNOWN(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)vm; (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
-    return VM_OK;
-}
-
-// 0x45: RANDOM0 <destAddr> <maxVal>
-static int handle_0x45_RANDOM0(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)nextPc; (void)callStack; (void)syscalls;
-    vm.getOperand(2);
-    if (vm.decodeFailed())
-        return VM_ERROR;
-    const uint16 destAddr = vm.getOpWord(1);
-    const uint16 maxVal   = vm.readVar(2);
-    vm.writeVmMemory(destAddr, getLegacyRandomByte(maxVal), syscalls);
-    return VM_OK;
-}
-
-// 0x46: FOR START <initVal> <maxVal>
-static int handle_0x46_FOR_START(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)mem; (void)callStack; (void)syscalls;
-    vm.getOperand(2);
-    if (vm.decodeFailed())
-        return VM_ERROR;
-    g_forLoopCount     = vm.readVar(1);
-    g_forLoopMax       = vm.readVar(2);
-    g_forLoopBodyStart = nextPc;
-    return VM_OK;
-}
-
-// 0x47: FOR REPEAT
-static int handle_0x47_FOR_REPEAT(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)vm; (void)mem; (void)callStack; (void)syscalls;
-    g_forLoopCount++;
-    if (g_forLoopCount <= g_forLoopMax)
-        nextPc = g_forLoopBodyStart;
-    return VM_OK;
-}
-
-// 0x48: (unknown, 1 arg)
-static int handle_0x48_UNKNOWN(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
-    vm.getOperand(1);
-    if (vm.decodeFailed())
-        return VM_ERROR;
-    return VM_OK;
-}
-
-// 0x49: (unknown, 6 args)
-static int handle_0x49_UNKNOWN(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
-    vm.getOperand(6);
-    if (vm.decodeFailed())
-        return VM_ERROR;
-    return VM_OK;
-}
-
-// 0x4A: (unknown, 0 args)
-static int handle_0x4A_UNKNOWN(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)vm; (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
-    return VM_OK;
-}
-
-// 0x4B: (unknown, 1 arg)
-static int handle_0x4B_UNKNOWN(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)mem; (void)nextPc; (void)callStack; (void)syscalls;
-    vm.getOperand(1);
-    if (vm.decodeFailed())
-        return VM_ERROR;
-    return VM_OK;
-}
-
-// 0x4C: PICTURE 2 <pictureID> <variant>
-static int handle_0x4C_PICTURE2(EclVM &vm, AddressSpace &mem,
-        uint16 &nextPc, Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
-    (void)nextPc; (void)callStack;
-    if (!syscalls)
-        return VM_ERROR;
-    vm.getOperand(2);
-    if (vm.decodeFailed())
-        return VM_ERROR;
-    const uint8 picId = static_cast<uint8>(vm.getOpWord(1));
-    mem.write8(getOpcodeLayout().vmGlobalField(kVmGlobalFieldPictureHeadId).vmAddr, picId);
-    return syscalls->displayPicture(picId);
-}
-
 void clearOpcodeHandlers() {
     g_handlers.clear();
 }
@@ -2204,7 +2078,7 @@ void registerOpcodeHandler(uint8 opcode, OpcodeHandler handler) {
     g_handlers[opcode] = handler;
 }
 
-void registerBaselineOpcodeHandlers() {
+void registerBaselineOpcodeHandlers(const GameConfig &config) {
     clearOpcodeHandlers();
     g_savedSelection = nullptr;
     g_restoreSelection = false;
@@ -2273,18 +2147,17 @@ void registerBaselineOpcodeHandlers() {
     registerOpcodeHandler(0x3E, handle_0x3E_NPC_REMOVE);
     registerOpcodeHandler(0x3F, handle_0x3F_HAS_EFFECT);
     registerOpcodeHandler(0x40, handle_0x40_DESTROY_ITEM);
-    registerOpcodeHandler(0x41, handle_0x41_GIVE_EXP);
-    registerOpcodeHandler(0x42, handle_0x42_STOP_MOVE);
-    registerOpcodeHandler(0x43, handle_0x43_SOUND);
-    registerOpcodeHandler(0x44, handle_0x44_UNKNOWN);
-    registerOpcodeHandler(0x45, handle_0x45_RANDOM0);
-    registerOpcodeHandler(0x46, handle_0x46_FOR_START);
-    registerOpcodeHandler(0x47, handle_0x47_FOR_REPEAT);
-    registerOpcodeHandler(0x48, handle_0x48_UNKNOWN);
-    registerOpcodeHandler(0x49, handle_0x49_UNKNOWN);
-    registerOpcodeHandler(0x4A, handle_0x4A_UNKNOWN);
-    registerOpcodeHandler(0x4B, handle_0x4B_UNKNOWN);
-    registerOpcodeHandler(0x4C, handle_0x4C_PICTURE2);
+
+    // The game's scripts know nothing behind its last opcode.
+    for (uint opcode = config.getMaxOpcodeTableByte() + 1; opcode <= 0xFF; ++opcode)
+        g_handlers.erase(static_cast<uint8>(opcode));
+}
+
+void registerOpcodeOverrides(const OpcodeOverride *overrides, uint count) {
+    for (uint i = 0; i < count; ++i) {
+        registerOpcodeInfo(overrides[i].info.opcode, &overrides[i].info);
+        registerOpcodeHandler(overrides[i].info.opcode, overrides[i].handler);
+    }
 }
 
 OpcodeHandler getOpcodeHandler(uint8 opcode) {

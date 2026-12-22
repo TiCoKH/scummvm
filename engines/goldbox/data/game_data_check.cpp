@@ -30,7 +30,7 @@
 #include "goldbox/data/daxheadercontainer.h"
 #include "goldbox/data/format/dax_format.h"
 #include "goldbox/data/picture_format.h"
-#include "goldbox/ecl/script_format.h"
+#include "goldbox/data/script_format.h"
 
 namespace Goldbox {
 namespace Data {
@@ -78,7 +78,7 @@ class GameDataCheck {
 public:
 	explicit GameDataCheck(const Common::String &gameId) :
 		_format(DaxFormat::create(Common::kPlatformDOS)),
-		_hasScripts(ECL::getScriptFormat(gameId, _scriptFormat)) {}
+		_hasScripts(getScriptFormat(gameId, _scriptFormat)) {}
 
 	void checkFile(const Common::FSNode &node);
 	bool finish(Common::StringArray &report) const;
@@ -97,7 +97,7 @@ private:
 	};
 
 	Common::ScopedPtr<DaxFormat> _format;
-	ECL::ScriptFormat _scriptFormat;
+	ScriptFormat _scriptFormat;
 	bool _hasScripts;
 	Common::Array<Family> _families;
 	Common::StringArray _problems;
@@ -239,7 +239,7 @@ void GameDataCheck::checkScriptBlock(const Common::Array<uint8> &data) {
 		return;
 	}
 
-	const ECL::ScriptCheck check = ECL::checkScript(_scriptFormat,
+	const ScriptCheck check = checkScript(_scriptFormat,
 		data.data() + 2, data.size() - 2);
 	_instructions += check.instructions;
 	_dataTables += check.dataTables;

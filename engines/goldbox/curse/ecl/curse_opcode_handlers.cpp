@@ -21,6 +21,7 @@
 
 #include "goldbox/curse/ecl/curse_opcode_handlers.h"
 #include "common/textconsole.h"
+#include "common/util.h"
 #include "goldbox/core/vm_layout.h"
 #include "goldbox/ecl/ecl_engine_host.h"
 #include "goldbox/ecl/ecl_vm.h"
@@ -113,20 +114,22 @@ int handleCall(EclVM &vm, AddressSpace &mem, uint16 &nextPc,
 	}
 }
 
+OperandType kNewEclOps[] = { OperandType::VAL8, OperandType::NONE };
+OperandType kCallOps[] = { OperandType::ADDR16, OperandType::NONE };
 OperandType kClockOps[] = { OperandType::VAL8, OperandType::VAL8, OperandType::NONE };
 
-const OpcodeInfo kClockInfo = {
-	0x34, "CLOCK", kClockOps, "Advance the clock by amount units of a clock field"
+const OpcodeOverride kCurseOpcodes[] = {
+	{ { 0x20, "NEWECL", kNewEclOps, "Load new ECL script" }, handleNewEcl },
+	{ { 0x2D, "CALL", kCallOps, "Call machine code at address" }, handleCall },
+	{ { 0x34, "CLOCK", kClockOps,
+		"Advance the clock by amount units of a clock field" }, handleClock }
 };
 
 } // namespace
 
 void registerCurseOpcodes() {
 	g_baselineNewEcl = getOpcodeHandler(0x20);
-	registerOpcodeHandler(0x20, handleNewEcl);
-	registerOpcodeHandler(0x2D, handleCall);
-	registerOpcodeInfo(0x34, &kClockInfo);
-	registerOpcodeHandler(0x34, handleClock);
+	registerOpcodeOverrides(kCurseOpcodes, ARRAYSIZE(kCurseOpcodes));
 }
 
 } // namespace Curse

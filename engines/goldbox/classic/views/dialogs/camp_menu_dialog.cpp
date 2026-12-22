@@ -133,6 +133,7 @@ void CampMenuDialog::activate() {
     Dialog::activate();
     _isInterrupted = false;
     _inSpellBook = false;
+    _viewingCharacter = false;
     _stage = CAMP_MENU;
     _orderPlacing = false;
     _messageText.clear();
@@ -425,6 +426,7 @@ bool CampMenuDialog::msgKeypress(const KeypressMessage &msg) {
 
         // Reactivate menu unless a sub-menu took over or we are exiting.
         if (_isActive && _horizontalMenu && _stage == CAMP_MENU
+            && !_viewingCharacter
             && !(_spellBookDialog && _spellBookDialog->isActive())) {
             _horizontalMenu->activate();
             _horizontalMenu->setRedraw();
@@ -470,6 +472,8 @@ void CampMenuDialog::handleMenuKey(char key) {
         beginSave();
         break;
     case 'V':
+        // Activating the menu now would give it the new view's clicks.
+        _viewingCharacter = true;
         addView("ViewCharacter");
         break;
     case 'M':
@@ -563,6 +567,14 @@ void CampMenuDialog::resumeAfterSpellBook() {
         _horizontalMenu->setRedraw();
     }
     redraw();
+}
+
+void CampMenuDialog::resumeAfterView() {
+    if (!_isActive || !_viewingCharacter)
+        return;
+
+    _viewingCharacter = false;
+    returnToCampMenu();
 }
 
 void CampMenuDialog::exitCamp() {

@@ -21,6 +21,7 @@
 
 #include "goldbox/ecl/opcode_table.h"
 #include "common/util.h"
+#include "goldbox/ecl/game_config.h"
 
 namespace Goldbox {
 namespace ECL {
@@ -43,7 +44,8 @@ static OperandType val8Val8AddrOps[] = { OperandType::VAL8, OperandType::VAL8, O
 static OperandType varArgsOps[] = { OperandType::VARARGS, OperandType::NONE };
 
 // Shared baseline ECL opcode table.
-// Pool of Radiance uses 0x00-0x3D; opcode_sets.cpp has what later games change.
+// Pool of Radiance uses 0x00-0x3D, Curse all of it. What another game adds or
+// redefines belongs to that game's dialect.
 static OpcodeInfo opcodeTable[] = {
     { 0x00, "EXIT", noOps, "Stops execution and returns control to the player" },
     { 0x01, "GOTO", addrOps, "Continue execution at address" },
@@ -109,8 +111,7 @@ static OpcodeInfo opcodeTable[] = {
     { 0x3D, "CLEAR BOX", noOps, "Clear text box" },
     { 0x3E, "NPC REMOVE", noOps, "Remove NPC from party" },
     { 0x3F, "HAS EFFECT", val8Ops, "Check if character has effect" },
-    { 0x40, "DESTROY ITEM", val8Ops, "Destroy item from inventory" },
-    { 0x41, "GIVE EXP", val8Val8Ops, "Give experience to the character or the party" }
+    { 0x40, "DESTROY ITEM", val8Ops, "Destroy item from inventory" }
 };
 
 void clearOpcodeTable() {
@@ -123,10 +124,12 @@ void registerOpcodeInfo(uint8 opcode, const OpcodeInfo *info) {
     g_opcodeRegistry[opcode] = info;
 }
 
-void registerBaselineOpcodeTable() {
+void registerBaselineOpcodeTable(const GameConfig &config) {
     clearOpcodeTable();
-    for (uint i = 0; i < ARRAYSIZE(opcodeTable); ++i) {
-        registerOpcodeInfo(opcodeTable[i].opcode, &opcodeTable[i]);
+    const uint count = MIN<uint>(config.getMaxOpcodeTableByte() + 1,
+        ARRAYSIZE(opcodeTable));
+    for (uint opcode = 0; opcode < count; ++opcode) {
+        registerOpcodeInfo(static_cast<uint8>(opcode), &opcodeTable[opcode]);
     }
 }
 
@@ -137,6 +140,22 @@ const OpcodeInfo *getOpcodeInfo(uint8 opcode) {
 const char *getOpcodeName(uint8 opcode) {
     const OpcodeInfo *info = getOpcodeInfo(opcode);
     return info ? info->name : "UNKNOWN";
+}
+
+int getOperandCount(uint8 opcode) {
+    const OpcodeInfo *info = getOpcodeInfo(opcode);
+    if (!info || !info->operands) {
+        return 0;
+    }
+    int count = 0;
+    for (int i = 0; info->operands[i] != OperandType::NONE; ++i) {
+        count++;
+    }
+    // VARARGS returns 0 (variable operands determined at decode time)
+    if (info->operands[0] == OperandType::VARARGS) {
+        return 0;
+    }
+    return count;
 }
 
 } // namespace ECL

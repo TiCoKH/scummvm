@@ -112,6 +112,8 @@ private:
     bool _isInterrupted;
     /** The Magic sub-menu (SpellBookDialog) was opened from the camp menu. */
     bool _inSpellBook = false;
+    /** The character screen is open over the camp; the menu is closed. */
+    bool _viewingCharacter = false;
 
     void buildMenuModel();
     void loadCampfireFrames();
@@ -159,6 +161,9 @@ public:
     void handleMenuResult(const MenuResultMessage &result) override;
     bool tick() override;
     void timeout() override;
+
+    /** Reopen the menu once the character screen has closed. */
+    void resumeAfterView();
 
     bool isInterrupted() const { return _isInterrupted; }
 

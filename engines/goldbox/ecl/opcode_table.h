@@ -79,8 +79,8 @@ void registerOpcodeInfo(uint8 opcode, const OpcodeInfo *info);
  * Register the shared baseline opcode table.
  *
  * The baseline opcode metadata is registered up to the maximum opcode byte
- * specified by the game's configuration. Pool of Radiance uses 0x00-0x3D.
- * Future games may extend this range by overriding GameConfig::getMaxOpcodeTableByte().
+ * specified by the game's configuration. A game registers the opcodes it adds
+ * or redefines on top, see registerOpcodeOverrides().
  */
 void registerBaselineOpcodeTable(const GameConfig &config);
 

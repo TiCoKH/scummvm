@@ -25,13 +25,11 @@ MODULE_OBJS = \
 	ecl/ecl_syscall_impl.o \
 	ecl/ecl_vm.o \
 	ecl/opcode_handlers.o \
-	ecl/opcode_sets.o \
 	ecl/opcode_table.o \
 	ecl/pending_operation.o \
 	ecl/operand_roles.o \
 	ecl/npc_recruitment.o \
 	ecl/rune_presentation.o \
-	ecl/script_format.o \
 	ecl/scripted_damage.o \
 	ecl/encounter_rules.o \
 	ecl/ecl_string_writer.o \
@@ -43,6 +41,7 @@ MODULE_OBJS = \
 	data/daxresourcefile.o \
 	data/game_data_check.o \
 	data/picture_format.o \
+	data/script_format.o \
 	data/record_io.o \
 	data/format/amiga_dax_format.o \
 	data/format/dax_format.o \

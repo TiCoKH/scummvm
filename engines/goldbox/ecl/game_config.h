@@ -26,6 +26,7 @@
 #include "common/str.h"
 #include "common/array.h"
 #include "goldbox/core/vm_layout.h"
+#include "goldbox/ecl/operand_roles.h"
 #include "goldbox/ecl/runtime_layout.h"
 
 namespace Goldbox {
@@ -72,6 +73,14 @@ public:
      * Future games may extend this range by overriding this method.
      */
     virtual uint8 getMaxOpcodeTableByte() const { return 0x3D; }
+
+    /**
+     * Operands a failed IF steps over (SkipEclCmd), or -1 for the opcode byte
+     * alone. Each game has its own list; it need not agree with the handlers.
+     */
+    virtual int getSkipOperandCount(uint8 opcode) const {
+        return getConditionalSkipOperandCount(opcode);
+    }
 
     /**
      * Whether the saved script id keeps the previous script while a

@@ -26,6 +26,7 @@
 #include "common/random.h"
 #include "common/scummsys.h"
 #include "goldbox/ecl/ecl_memory.h"
+#include "goldbox/ecl/opcode_table.h"
 #include "goldbox/ecl/runtime_layout.h"
 #include "goldbox/ecl/syscall_handler.h"
 
@@ -78,12 +79,22 @@ void writeGbvmString(AddressSpace &mem, uint16 destAddr,
     const Common::String &text);
 
 /**
- * Register the baseline opcode handler table.
- *
- * This registers handlers for all baseline opcodes (0x00-0x3D).
- * Game-specific handlers are registered separately by dialect configuration.
+ * Register the core handlers up to the last opcode of the game. Its dialect
+ * puts its own on top with registerOpcodeOverrides().
  */
-void registerBaselineOpcodeHandlers();
+void registerBaselineOpcodeHandlers(const GameConfig &config);
+
+/** An opcode a game adds or redefines. */
+struct OpcodeOverride {
+    OpcodeInfo info;
+    OpcodeHandler handler;
+};
+
+/**
+ * Register a dialect's opcodes, metadata and handlers together. They replace
+ * what is registered already and must outlive the registration.
+ */
+void registerOpcodeOverrides(const OpcodeOverride *overrides, uint count);
 
 /**
  * Get handler for an opcode.

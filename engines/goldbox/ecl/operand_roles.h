@@ -79,7 +79,8 @@ OperandRole getOperandRole(uint8 opcode, uint8 index);
 int getExecutionOperandCount(uint8 opcode);
 
 /**
- * Conditional-skip operand count for an opcode.
+ * Conditional-skip operand count for an opcode in Pool of Radiance; games that
+ * differ override GameConfig::getSkipOperandCount().
  *
  * This is a SEPARATE, documented compatibility table mirroring the original
  * SkipEclCmd / ECL_SkipNextInstruction routine. It is intentionally NOT derived

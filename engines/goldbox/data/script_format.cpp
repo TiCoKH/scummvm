@@ -19,12 +19,12 @@
  *
  */
 
-#include "goldbox/ecl/script_format.h"
+#include "goldbox/data/script_format.h"
 #include "common/array.h"
 #include "common/util.h"
 
 namespace Goldbox {
-namespace ECL {
+namespace Data {
 
 namespace {
 
@@ -41,108 +41,72 @@ const uint8 kBaseOperands[ScriptFormat::kOpcodeCount] = {
 	1, 2, kNone, kNone, kNone, kNone, kNone, kNone, kNone, kNone, kNone, kNone, kNone // 40
 };
 
-// What a failed IF steps over is a list of its own (SkipEclCmd) and does not
-// always agree with the handlers.
-const uint8 kBaseSkips[ScriptFormat::kOpcodeCount] = {
-	0, 1, 1, 2, 3, 3, 3, 3, 2, 2, 1, 3, 3, 0, 1, 2,  // 00
-	2, 1, 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 1, 6, 2,  // 10
-	1, 3, 2, 4, 0, 0, 0, 8, 3, 14, 3, 0, 6, 1, 5, 3, // 20
-	3, 0, 1, 0, 1, 3, 1, 3, 1, 1, 0, 3, 1, 0, 0, 1,  // 30
-	1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0            // 40
-};
-
-struct OpcodeChange {
+struct OperandChange {
 	uint8 opcode;
 	uint8 operands;
-	uint8 skip;
 };
 
-const OpcodeChange kNoChange = { ScriptFormat::kNoOpcode, 0, 0 };
-
-const OpcodeChange kSetBChanges[] = {
-	{ 0x0C, 4, 3 }, { 0x1D, 0, 0 }, { 0x1F, 1, 1 }, { 0x22, 0, 0 },
-	{ 0x23, 0, 0 }, { 0x27, 4 | kMore, 0 }, { 0x29, 0, 0 }, { 0x2C, 1, 1 },
-	{ 0x31, 2 | kMore, 0 }, { 0x41, 2, 2 }, kNoChange
+const OperandChange kPoolChanges[] = {
+	{ 0x34, 1 }
 };
 
-const OpcodeChange kSetCChanges[] = {
-	{ 0x0C, 4, 3 }, { 0x1D, 2, 2 }, { 0x1F, 4, 2 }, { 0x22, 3, 3 },
-	{ 0x23, 3, 3 }, { 0x27, 2 | kMore, 0 }, { 0x29, 0, 0 }, { 0x2C, 0, 0 },
-	{ 0x31, 2 | kMore, 0 }, { 0x3B, 0, 3 }, { 0x3C, 0, 1 }, { 0x3F, 2, 2 },
-	{ 0x40, 2, 2 }, { 0x41, 2, 2 }, { 0x42, 0, 0 }, { 0x43, 1, 1 },
-	{ 0x44, 0, 0 }, { 0x45, 2, 2 }, { 0x46, 2, 2 }, { 0x47, 0, 0 },
-	{ 0x48, 1, 1 }, { 0x49, 6, 6 }, { 0x4A, 0, 0 }, { 0x4B, 1, 1 },
-	{ 0x4C, 2, 2 }, kNoChange
+const OperandChange kSilverBladesChanges[] = {
+	{ 0x3C, 0 }
 };
 
-const OpcodeChange kPoolChanges[] = {
-	{ 0x0C, 3, 2 }, { 0x34, 1, 1 }, kNoChange
+const OperandChange kGatewayChanges[] = {
+	{ 0x32, 4 }, { 0x40, 4 }
 };
 
-const OpcodeChange kSilverBladesChanges[] = {
-	{ 0x3C, 0, 1 }, { 0x41, 2, 2 }, kNoChange
+const OperandChange kDarknessChanges[] = {
+	{ 0x0C, 4 }, { 0x1D, 0 }, { 0x1F, 1 }, { 0x21, 2 }, { 0x22, 0 },
+	{ 0x23, 0 }, { 0x27, 4 | kMore }, { 0x29, 0 }, { 0x2C, 1 },
+	{ 0x31, 2 | kMore }, { 0x37, 2 }
 };
 
-const OpcodeChange kGatewayChanges[] = {
-	{ 0x32, 4, 1 }, { 0x40, 4, 1 }, kNoChange
+const OperandChange kDeathKnightsChanges[] = {
+	{ 0x0C, 4 }, { 0x1D, 0 }, { 0x1F, 1 }, { 0x22, 0 }, { 0x23, 0 },
+	{ 0x27, 4 | kMore }, { 0x29, 0 }, { 0x2C, 1 }, { 0x31, 2 | kMore }
 };
 
-const OpcodeChange kDarknessChanges[] = {
-	{ 0x0C, 4, 4 }, { 0x21, 2, 2 }, { 0x37, 2, 2 }, kNoChange
+const OperandChange kTreasuresChanges[] = {
+	{ 0x0C, 4 }, { 0x1D, 0 }, { 0x1F, 1 }, { 0x21, 2 }, { 0x22, 0 },
+	{ 0x23, 0 }, { 0x27, 4 | kMore }, { 0x29, 0 }, { 0x2C, 1 },
+	{ 0x31, 2 | kMore }, { 0x37, 2 }, { 0x42, 4 }, { 0x43, 4 }, { 0x44, 4 }
 };
 
-const OpcodeChange kTreasuresChanges[] = {
-	{ 0x0C, 4, 4 }, { 0x21, 2, 2 }, { 0x37, 2, 2 }, { 0x42, 4, 4 },
-	{ 0x43, 4, 4 }, { 0x44, 4, 4 }, kNoChange
-};
-
-const ScriptBank kPoolBanks[] = {
-	{ 0x4900, 0x4CFF }, { 0x6B00, 0x6EFF }, { 0x9700, 0x98FF }, { 0x9900, 0xB6FF }
-};
-
-const ScriptBank kCurseBanks[] = {
-	{ 0x4B00, 0x4EFF }, { 0x7C00, 0x7FFF }, { 0x7A00, 0x7BFF }, { 0x8000, 0x9DFF }
-};
-
-const ScriptBank kBuckRogersBanks[] = {
-	{ 0x4B00, 0x4EFF }, { 0x7C00, 0x7FFF }, { 0x7A00, 0x7BFF }, { 0x8000, 0xA400 }
-};
-
-const ScriptBank kDarknessBanks[] = {
-	{ 0x0001, 0x0400 }, { 0x0401, 0x0800 }, { 1, 0 }, { 0x8000, 0x9DFF }
-};
-
-const ScriptBank kTreasuresBanks[] = {
-	{ 0x0001, 0x0400 }, { 0x0401, 0x0800 }, { 1, 0 }, { 0x8000, 0xB6B0 }
+const OperandChange kBuckRogersChanges[] = {
+	{ 0x0C, 4 }, { 0x1D, 2 }, { 0x1F, 4 }, { 0x22, 3 }, { 0x23, 3 },
+	{ 0x27, 2 | kMore }, { 0x29, 0 }, { 0x2C, 0 }, { 0x31, 2 | kMore },
+	{ 0x3B, 0 }, { 0x3C, 0 }, { 0x3F, 2 }, { 0x40, 2 }, { 0x42, 0 },
+	{ 0x43, 1 }, { 0x44, 0 }, { 0x45, 2 }, { 0x46, 2 }, { 0x47, 0 },
+	{ 0x48, 1 }, { 0x49, 6 }, { 0x4A, 0 }, { 0x4B, 1 }, { 0x4C, 2 }
 };
 
 struct GameScripts {
 	const char *gameId;
-	OpcodeSet opcodeSet;
+	uint16 origin;
 	uint8 lastOpcode;
-	const ScriptBank *banks;
-	const OpcodeChange *changes; // On top of the set's, or nullptr
+	uint8 endOpcode;
+	bool longOperands;
+	const OperandChange *changes;
+	uint changeCount;
 };
+
+const uint8 kNoEnd = ScriptFormat::kNoOpcode;
 
 const GameScripts kGameScripts[] = {
-	{ "poolrad", kOpcodeSetA, 0x3D, kPoolBanks, kPoolChanges },
-	{ "curse", kOpcodeSetA, 0x40, kCurseBanks, nullptr },
-	{ "secsilbl", kOpcodeSetA, 0x41, kCurseBanks, kSilverBladesChanges },
-	{ "ckrynn", kOpcodeSetA, 0x41, kCurseBanks, kSilverBladesChanges },
-	{ "gatesf", kOpcodeSetA, 0x41, kCurseBanks, kGatewayChanges },
-	{ "dkkrynn", kOpcodeSetB, 0x41, kCurseBanks, nullptr },
-	{ "pooldark", kOpcodeSetB, 0x41, kDarknessBanks, kDarknessChanges },
-	{ "treassav", kOpcodeSetB, 0x44, kTreasuresBanks, kTreasuresChanges },
-	{ "brcdoom", kOpcodeSetC, 0x4C, kBuckRogersBanks, nullptr },
-	{ "brmatrix", kOpcodeSetC, 0x4C, kBuckRogersBanks, nullptr }
+	{ "poolrad", 0x9900, 0x3D, kNoEnd, false, kPoolChanges, ARRAYSIZE(kPoolChanges) },
+	{ "curse", 0x8000, 0x40, kNoEnd, false, nullptr, 0 },
+	{ "secsilbl", 0x8000, 0x41, kNoEnd, false, kSilverBladesChanges, ARRAYSIZE(kSilverBladesChanges) },
+	{ "ckrynn", 0x8000, 0x41, kNoEnd, false, kSilverBladesChanges, ARRAYSIZE(kSilverBladesChanges) },
+	{ "gatesf", 0x8000, 0x41, kNoEnd, false, kGatewayChanges, ARRAYSIZE(kGatewayChanges) },
+	{ "dkkrynn", 0x8000, 0x41, 0x23, false, kDeathKnightsChanges, ARRAYSIZE(kDeathKnightsChanges) },
+	{ "pooldark", 0x8000, 0x41, 0x23, false, kDarknessChanges, ARRAYSIZE(kDarknessChanges) },
+	{ "treassav", 0x8000, 0x44, 0x23, false, kTreasuresChanges, ARRAYSIZE(kTreasuresChanges) },
+	{ "brcdoom", 0x8000, 0x4C, 0x42, true, kBuckRogersChanges, ARRAYSIZE(kBuckRogersChanges) },
+	{ "brmatrix", 0x8000, 0x4C, 0x42, true, kBuckRogersChanges, ARRAYSIZE(kBuckRogersChanges) }
 };
-
-void applyChanges(ScriptFormat &format, const OpcodeChange *change) {
-	for (; change && change->opcode != ScriptFormat::kNoOpcode; ++change) {
-		format.operands[change->opcode] = change->operands;
-		format.skips[change->opcode] = change->skip;
-	}
-}
 
 struct Operand {
 	uint8 kind;
@@ -319,44 +283,19 @@ ScriptCheck ScriptWalker::run() {
 
 } // anonymous namespace
 
-ScriptFormat::ScriptFormat() {
-	for (uint i = 0; i < kBankCount; ++i) {
-		banks[i].first = 1;
-		banks[i].last = 0;
-	}
-	for (uint i = 0; i < kOpcodeCount; ++i) {
-		operands[i] = kUndefined;
-		skips[i] = 0;
-	}
-}
-
 bool getScriptFormat(const Common::String &gameId, ScriptFormat &format) {
 	for (uint i = 0; i < ARRAYSIZE(kGameScripts); ++i) {
 		const GameScripts &game = kGameScripts[i];
 		if (gameId != game.gameId)
 			continue;
 
-		format.opcodeSet = game.opcodeSet;
-		format.lastOpcode = game.lastOpcode;
-		format.byteCells = game.opcodeSet != kOpcodeSetA;
-		format.longOperands = game.opcodeSet == kOpcodeSetC;
-		for (uint b = 0; b < ScriptFormat::kBankCount; ++b)
-			format.banks[b] = game.banks[b];
-		format.origin = format.banks[ScriptFormat::kBankCount - 1].first;
-
-		for (uint op = 0; op < ScriptFormat::kOpcodeCount; ++op) {
+		format.origin = game.origin;
+		format.endOpcode = game.endOpcode;
+		format.longOperands = game.longOperands;
+		for (uint op = 0; op < ScriptFormat::kOpcodeCount; ++op)
 			format.operands[op] = op <= game.lastOpcode ? kBaseOperands[op] : kNone;
-			format.skips[op] = kBaseSkips[op];
-		}
-		format.endOpcode = ScriptFormat::kNoOpcode;
-		if (game.opcodeSet == kOpcodeSetB) {
-			format.endOpcode = 0x23;
-			applyChanges(format, kSetBChanges);
-		} else if (game.opcodeSet == kOpcodeSetC) {
-			format.endOpcode = 0x42;
-			applyChanges(format, kSetCChanges);
-		}
-		applyChanges(format, game.changes);
+		for (uint c = 0; c < game.changeCount; ++c)
+			format.operands[game.changes[c].opcode] = game.changes[c].operands;
 		return true;
 	}
 	return false;
@@ -367,5 +306,5 @@ ScriptCheck checkScript(const ScriptFormat &format, const uint8 *code,
 	return ScriptWalker(format, code, size).run();
 }
 
-} // namespace ECL
+} // namespace Data
 } // namespace Goldbox

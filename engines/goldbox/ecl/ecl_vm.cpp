@@ -50,7 +50,6 @@
 #include "goldbox/ecl/ecl_vm.h"
 #include "goldbox/ecl/opcode_handlers.h"
 #include "goldbox/ecl/opcode_table.h"
-#include "goldbox/ecl/operand_roles.h"
 #include "goldbox/ecl/game_config.h"
 #include "goldbox/ecl/runtime_layout.h"
 #include "goldbox/data/adnd_character.h"
@@ -724,8 +723,8 @@ uint16 EclVM::skipLegacyInstructionOperands(uint16 instructionPc) const {
     // Drive the skip from the separate, documented conditional-skip table
     // (SkipEclCmd / ECL_SkipNextInstruction). The table deliberately differs
     // from the execution operand counts for the historical anomalies
-    // (ADD NPC skipped as 1, SETUP MONSTER as 2); see operand_roles.cpp.
-    const int skipCount = getConditionalSkipOperandCount(opcode);
+    // (ADD NPC skipped as 1, Pool's SETUP MONSTER as 2); see operand_roles.cpp.
+    const int skipCount = _config ? _config->getSkipOperandCount(opcode) : -1;
     if (skipCount < 0)
         return static_cast<uint16>(instructionPc + 1);
 

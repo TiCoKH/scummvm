@@ -19,51 +19,29 @@
  *
  */
 
-#ifndef GOLDBOX_ECL_SCRIPT_FORMAT_H
-#define GOLDBOX_ECL_SCRIPT_FORMAT_H
+#ifndef GOLDBOX_DATA_SCRIPT_FORMAT_H
+#define GOLDBOX_DATA_SCRIPT_FORMAT_H
 
 #include "common/scummsys.h"
 #include "common/str.h"
 
 namespace Goldbox {
-namespace ECL {
+namespace Data {
 
-/** The families of games that give an opcode the same meaning. */
-enum OpcodeSet {
-	kOpcodeSetA, ///< Pool, Curse, Silver Blades, Champions, Gateway
-	kOpcodeSetB, ///< Death Knights, Pools of Darkness, Treasures
-	kOpcodeSetC  ///< Buck Rogers
-};
-
-/** An address range of the VM memory; empty when last is below first. */
-struct ScriptBank {
-	uint16 first;
-	uint16 last;
-};
-
-/** How a game's scripts are laid out: what its interpreter reads and where. */
+/**
+ * How a game's scripts are laid out, enough to follow them without running.
+ * Only for checking data files; the VM asks the game's GameConfig.
+ */
 struct ScriptFormat {
-	static const uint kBankCount = 4;        ///< World, DAT, heap, script
 	static const uint kOpcodeCount = 0x4D;
 	static const uint8 kUndefined = 0xFF;    ///< No such opcode in this game
 	static const uint8 kMoreOperands = 0x80; ///< Then as many as the last one says
 	static const uint8 kNoOpcode = 0xFF;
 
-	OpcodeSet opcodeSet = kOpcodeSetA;
-	uint16 origin = 0;             ///< VM address of a script's first byte
-	uint8 lastOpcode = 0;
-	uint8 endOpcode = kNoOpcode;   ///< Ends the script besides EXIT
-	/**
-	 * An address holds one byte and the operand's kind says how many are
-	 * meant. Set A keeps a word per address instead.
-	 */
-	bool byteCells = false;
-	bool longOperands = false;     ///< Operand kinds 4 and 5
-	ScriptBank banks[kBankCount];
+	uint16 origin;      ///< VM address of a script's first byte
+	uint8 endOpcode;    ///< Ends the script besides EXIT, or kNoOpcode
+	bool longOperands;  ///< Operand kinds 4 and 5 (Buck Rogers)
 	uint8 operands[kOpcodeCount];
-	uint8 skips[kOpcodeCount];     ///< Operands a failed IF steps over
-
-	ScriptFormat();
 };
 
 /** The script format of a game by its id ("curse"); false if not known. */
@@ -86,7 +64,7 @@ struct ScriptCheck {
 ScriptCheck checkScript(const ScriptFormat &format, const uint8 *code,
 	uint32 size);
 
-} // namespace ECL
+} // namespace Data
 } // namespace Goldbox
 
-#endif // GOLDBOX_ECL_SCRIPT_FORMAT_H
+#endif // GOLDBOX_DATA_SCRIPT_FORMAT_H
