@@ -229,6 +229,7 @@ MODULE_OBJS = \
 	curse/data/curse_character.o \
 	secret/secret.o \
 	secret/secret_frames.o \
+	secret/data/secret_rules_provider.o \
 	secret/views/credits_view.o \
 	secret/views/title_view.o
 

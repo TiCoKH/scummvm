@@ -47,6 +47,10 @@ uint8 RulesProvider::computeItemLimitMask(const Common::Array<uint8> &levels) co
 	return mask;
 }
 
+uint8 RulesProvider::maxSpellLevel() const {
+	return 5;
+}
+
 uint8 RulesProvider::forcedBaseIndexForMulticlass(uint8 classId) const {
 	// Map select multiclasses to a single base index for age calculation rules.
 	// - Cleric-based combos -> Cleric
@@ -266,6 +270,10 @@ bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level,
 
 int trainingConHpAdjustment(uint8 classType, uint8 constitution, uint8 heldCount) {
 	return getRulesProvider().trainingConHpAdjustment(classType, constitution, heldCount);
+}
+
+uint8 maxSpellLevel() {
+	return getRulesProvider().maxSpellLevel();
 }
 
 int32 xpForClassAtLevel(uint8 baseClassIndex, uint8 level) {

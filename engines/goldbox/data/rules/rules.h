@@ -41,8 +41,9 @@ struct AgeDefEntry {
     uint8  sides;
 };
 
-// THAC0 rows run to level 12 (Curse); Pool fills levels 0-10.
-const uint8 kThac0Levels = 13;
+// THAC0 rows run to level 18 (Silver Blades); Pool fills levels 0-10, Curse
+// 0-12.
+const uint8 kThac0Levels = 19;
 
 struct thac0Bases {
     uint8 thac0[kThac0Levels];
@@ -134,6 +135,9 @@ const SavingThrows &savingThrowsAt(uint8 baseClassIndex, uint8 level);
 // and progression row (0-based, where row = classLevel - 3, clamped).
 const SpellSlots &getSpellSlotsForClassAtRow(uint8 baseClassIndex, uint8 row);
 
+// The highest spell level characters can learn.
+uint8 maxSpellLevel();
+
 // XP required to reach the next level for a given base class (0..7) and
 // current level (1-based). Returns -1 if the class has no further progression
 // or the level is out of range.
@@ -203,6 +207,7 @@ public:
     virtual uint8 computeItemLimitMask(const Common::Array<uint8> &levels) const;
     virtual const SavingThrows &savingThrowsAt(uint8 baseClassIndex, uint8 level) const = 0;
     virtual const SpellSlots &getSpellSlotsForClassAtRow(uint8 baseClassIndex, uint8 row) const = 0;
+    virtual uint8 maxSpellLevel() const;
     virtual int32 xpForClassAtLevel(uint8 baseClassIndex, uint8 level) const = 0;
     virtual uint8 forcedBaseIndexForMulticlass(uint8 classId) const;
     virtual bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level,

@@ -55,7 +55,7 @@ SpellClassLevel classLevelForIndex(int index) {
 
     const Goldbox::Data::Spells::SpellEntry &entry = entries[index + 1];
     if ((entry.spellClass == SC_CLERIC || entry.spellClass == SC_MAGICUSER)
-            && entry.spellLevel <= Goldbox::Data::kMaxSpellLevel) {
+            && entry.spellLevel <= Goldbox::Data::Rules::maxSpellLevel()) {
         result.spellClass = entry.spellClass;
         result.level = entry.spellLevel;
     }

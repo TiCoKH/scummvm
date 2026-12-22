@@ -338,8 +338,9 @@ struct ActionRoll {
     int8 modifier;
 };
 
-// The highest spell level of the first-generation games.
-const uint8 kMaxSpellLevel = 5;
+// The spell levels a character has slots for; Rules::maxSpellLevel() is the
+// highest one the game uses.
+const uint8 kMaxSpellLevel = 7;
 
 // Spells per spell level (levels[0] is level 1).
 struct SpellSlots {
