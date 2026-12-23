@@ -179,6 +179,10 @@ private:
     void markTileDirty(TilePos pos) const;
 
     void generateDungeon(MapPos center);
+    /** Put the game's floor decoration in the current cell. */
+    void decorateCell();
+    /** Whether an in-bounds playfield cell shows the plain floor picture. */
+    bool isPlainFloor(int col, int row, uint8 floorGfx) const;
     void generateWilderness();
 
     uint8 getTerrainFlags() const;

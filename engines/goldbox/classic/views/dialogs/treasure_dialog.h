@@ -101,6 +101,8 @@ private:
     };
     Common::Array<Common::Array<SummaryLine> > _summaryPages;
     uint _summaryPage = 0;
+    // The summary said that there is no treasure: no loot menu after it.
+    bool _endsWithoutTreasure = false;
 
     bool inSummary() const { return _summaryPage < _summaryPages.size(); }
     void buildSummaryPages();

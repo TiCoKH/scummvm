@@ -24,6 +24,7 @@
 #include "goldbox/combat/tile_property_provider.h"
 #include "goldbox/gfx/battlefield_tilemap.h"
 #include "goldbox/data/player_character.h"
+#include "goldbox/data/rules/rules_types.h"
 #include "goldbox/core/direction.h"
 #include <string.h>
 
@@ -160,7 +161,10 @@ void CombatPlacement::placeAll(Common::Array<Data::PlayerCharacter *> &roster,
                 table.setSize(idx, 0);
                 TilePos pos = table.getTilePos(idx);
                 uint8 savedTile = _map->getRawTile(pos);
-                _map->setRawTile(pos, CombatantTable::TILE_DOWNED_MEMBER);
+                const TilePropertyProvider *props = _map->getTilePropertyProvider();
+                _map->setRawTile(pos, props
+                    ? props->bodyTile(ch->healthStatus == Data::S_STONED)
+                    : (uint8)CombatantTable::TILE_DOWNED_MEMBER);
                 globals.downedMembers.push_back(
                     CombatGlobals::DownedMemberRecord(ch, pos, savedTile));
                 globals.membersOnGround++;

@@ -96,7 +96,8 @@ void CombatMenuDialog::beginMenu(Goldbox::Data::PlayerCharacter *actor,
     // Turn Undead: cleric level > 0 and hasn't already turned this round.
     if (adnd) {
         const uint8 clericLevel = adnd->levels[Goldbox::Data::C_CLERIC];
-        _hasTurn = clericLevel > 0 && cs && !cs->turnedUndead;
+        _hasTurn = session->getParams().rules->options().turnUndead &&
+                   clericLevel > 0 && cs && !cs->turnedUndead;
     }
 }
 

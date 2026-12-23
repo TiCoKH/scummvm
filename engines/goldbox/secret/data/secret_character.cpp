@@ -57,6 +57,8 @@ const uint8 kConstitutionSaveItem = 0x86;
 // Item types that go into the ammunition slots.
 const uint8 kItemTypeArrow = 30;
 const uint8 kItemTypeBolt = 12;
+// Can be thrown whatever its missile flags say.
+const uint8 kTypeThrownAlways = 67;
 
 // How a weapon attacks (ItemProperty::missileType).
 const uint8 kWeaponUsesArrows = 0x01;
@@ -396,6 +398,13 @@ bool SecretCharacter::loadFile(Common::SeekableReadStream &stream) {
 		return false;
 	load(stream, RecordLayout::dos());
 	return !stream.err() && !stream.eos();
+}
+
+bool SecretCharacter::isEquippedRangedWeapon() const {
+	if (ADnDCharacter::isEquippedRangedWeapon())
+		return true;
+	const Items::CharacterItem *weapon = getEquippedItem(Items::Slot::S_MAIN_HAND);
+	return weapon && weapon->typeIndex == kTypeThrownAlways && hasRangedWeapon();
 }
 
 void SecretCharacter::recalcCombatStats() {

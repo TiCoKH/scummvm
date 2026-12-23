@@ -64,7 +64,10 @@ enum EffectSet : uint8 {
     ES_DEFENDER_TO_HIT = 16,
     ES_SIMPLE_BLESS_CURSE = 17,
     ES_COMBAT_RATE_MODIFIER = 18,
-    ES_SPELL_POST_PROCESS = 19
+    ES_SPELL_POST_PROCESS = 19,
+    // Sets only later games have.
+    ES_UNSAVED_DAMAGE = 20,
+    ES_TURN_START_NO_SPELL = 21
 };
 
 /**

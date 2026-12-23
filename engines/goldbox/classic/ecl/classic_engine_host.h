@@ -45,6 +45,9 @@ class DaxTile;
 namespace Data {
 class ADnDCharacter;
 class PlayerCharacter;
+namespace Items {
+struct CharacterItem;
+}
 namespace Effects {
 class EffectHostBridge;
 }
@@ -260,8 +263,11 @@ private:
      * cannot award rewards twice.
      *
      * @param defeat true on a GS_END_GAME (party-defeated) teardown.
+     * @param thrown the party's landed thrown weapons, there to take back
+     *        after a victory.
      */
-    void settleCombatLoot(bool defeat);
+    void settleCombatLoot(bool defeat,
+        const Common::Array<Goldbox::Data::Items::CharacterItem> &thrown);
 
     // Present one synchronous encounter/parley hotkey menu and return
     // the selected index (-1 on break). Writes no VM memory, so a reopened

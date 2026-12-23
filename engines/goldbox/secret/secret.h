@@ -35,8 +35,8 @@ struct Views;
 
 /**
  * Secret of the Silver Blades (DOS v1.3). So far: its files, rules, the
- * introduction, the party menu, characters, saves, scripts and exploring.
- * Its magic and combat follow.
+ * introduction, the party menu, characters, saves, scripts, exploring and
+ * combat. Its magic follows.
  */
 class SecretEngine : public Gen2::Gen2Engine {
 public:
@@ -58,6 +58,10 @@ public:
 	uint8 difficultyLevel() const override;
 	void setDifficultyLevel(uint8 level) override;
 	void adjustLoadedMonster(Data::ADnDCharacter &monster) const override;
+	void preparePostCombat(Classic::PostCombatInput &input,
+		const Common::Array<Data::PlayerCharacter *> &roster) const override;
+	void finishPostCombat(const Classic::PostCombatResult &result) override;
+	bool fallenPartyRecovers() const override;
 	Data::Items::CharacterItem rollTreasureItem(
 			Data::Items::IItemRollSource &source) const override;
 	uint8 startScriptId(uint8 savedId) override;

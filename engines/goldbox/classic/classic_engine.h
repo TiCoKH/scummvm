@@ -34,6 +34,7 @@
 #include "goldbox/gfx/walldef_surface_builder.h"
 #include "goldbox/classic/ecl/classic_engine_host.h"
 #include "goldbox/classic/location_context.h"
+#include "goldbox/classic/post_combat.h"
 #include "goldbox/classic/rest_operation.h"
 #include "goldbox/classic/views/in_game_view.h"
 #include "goldbox/runtime/runtime_exchange.h"
@@ -239,6 +240,21 @@ public:
 	virtual void adjustLoadedMonster(Data::ADnDCharacter &monster) const {
 		(void)monster;
 	}
+	/**
+	 * After a fight: set how the spoils are divided, and what the script
+	 * asked for. roster holds the characters behind input.combatants.
+	 */
+	virtual void preparePostCombat(PostCombatInput &input,
+			const Common::Array<Data::PlayerCharacter *> &roster) const {
+		(void)input;
+		(void)roster;
+	}
+	/** The rewards are given; the foes are still there. */
+	virtual void finishPostCombat(const PostCombatResult &result) {
+		(void)result;
+	}
+	/** Whether a beaten party whose members are only down goes on. */
+	virtual bool fallenPartyRecovers() const { return false; }
 	/** TREASURE: roll one random item. */
 	virtual Data::Items::CharacterItem rollTreasureItem(
 		Data::Items::IItemRollSource &source) const;

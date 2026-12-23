@@ -343,17 +343,6 @@ bool tryUseItem(Data::PlayerCharacter *actor, CombatContext &ctx,
                 CastSpellViewDelegate *view = nullptr);
 
 /**
- * Compute a weapon desirability score for AI auto-equip selection.
- *
- * Mirrors AI_ComputeWeaponScore. Scores based on damage dice, item bonus,
- * property damage modifier, undead special case, range bonus, and one-hand
- * preference. Returns 0 for unusable items (hand overflow, alignment
- * restriction, forbidden effect tag 0x53, or cursed).
- */
-uint8 computeWeaponScore(const Data::ADnDCharacter &character,
-                         const Data::Items::CharacterItem &item);
-
-/**
  * Auto-select and equip the best available weapon and off-hand item.
  *
  * Mirrors AI_AutoEquipWeapons. Scans inventory for the best ranged and

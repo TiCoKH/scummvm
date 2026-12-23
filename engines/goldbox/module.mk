@@ -4,6 +4,7 @@ MODULE_OBJS = \
 	engine.o \
 	console.o \
 	events.o \
+	game_profile.o \
 	keymapping.o \
 	messages.o \
 	metaengine.o \
@@ -104,6 +105,7 @@ MODULE_OBJS = \
 	combat/combat_globals.o \
 	combat/combat_context.o \
 	combat/combat_damage.o \
+	combat/combat_rules.o \
 	combat/combat_setup.o \
 	combat/combat_turn.o \
 	combat/combat_ai.o \
@@ -238,6 +240,8 @@ MODULE_OBJS = \
 	secret/secret_vault.o \
 	secret/ecl/secret_gbvm.o \
 	secret/ecl/secret_opcode_handlers.o \
+	secret/secret_combat_rules.o \
+	secret/secret_effect_handler.o \
 	secret/secret_frames.o \
 	secret/secret_profile.o \
 	secret/data/secret_character.o \

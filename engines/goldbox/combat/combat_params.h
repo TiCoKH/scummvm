@@ -26,6 +26,7 @@
 #include "common/array.h"
 #include "goldbox/core/vm_layout.h"
 #include "goldbox/core/coords.h"
+#include "goldbox/combat/combat_rules.h"
 #include "goldbox/combat/tile_property_provider.h"
 
 namespace Goldbox {
@@ -89,6 +90,7 @@ struct CombatParams {
     bool arena;              // arena fight: a lost fight is not a lost game
     Data::PlayerCharacter *nextChar;  // PTR_NEXT_CHAR (first character to act)
     const TilePropertyProvider *tilePropertyProvider; // game-specific tile props
+    const CombatRules *rules;         // the game's combat rules, never null
     Data::Effects::EffectRuntime *effectRuntime;       // optional: for per-turn effect sets
     Data::Effects::EffectHostBridge *effectBridge;     // optional: effect message sink
 
@@ -107,6 +109,7 @@ struct CombatParams {
           magicEnabled(false), slowMode(false), isAmbush(false),
           monsterLoadReady(false), combatTrigger(false), arena(false),
           nextChar(nullptr), tilePropertyProvider(nullptr),
+          rules(&CombatRules::standard()),
           effectRuntime(nullptr), effectBridge(nullptr),
           advanceClockFn(nullptr), advanceClockCtx(nullptr) {}
 };

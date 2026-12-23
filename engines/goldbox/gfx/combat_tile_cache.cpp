@@ -48,12 +48,14 @@ void CombatTileCache::clear() {
     _loaded = false;
 }
 
-void CombatTileCache::loadDungeon(Data::DaxFileManager &dax) {
+void CombatTileCache::loadDungeon(Data::DaxFileManager &dax, int tileCount,
+                                  bool loadScatter) {
     clear();
-    // DUNGCOM blocks 0-24 -> slots 0-24 (25 dungeon terrain tiles)
-    loadFromFamily(dax, Data::DaxFamily::kDungcom, 0, 25, 0);
+    // DUNGCOM -> slots 0.. (the dungeon terrain tiles)
+    loadFromFamily(dax, Data::DaxFamily::kDungcom, 0, tileCount, 0);
     // RANDCOM blocks 0-5 -> slots 34-39 (6 random decoration tiles)
-    loadFromFamily(dax, Data::DaxFamily::kRandcom, 0, 6, 34);
+    if (loadScatter)
+        loadFromFamily(dax, Data::DaxFamily::kRandcom, 0, 6, 34);
     _loaded = true;
     debug(3, "CombatTileCache::loadDungeon: loaded dungeon terrain tiles");
 }

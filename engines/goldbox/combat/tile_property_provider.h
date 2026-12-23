@@ -57,6 +57,42 @@ public:
     /** Get tile property by index. Returns nullptr if out of range. */
     virtual const TileProp *getTileProp(int index) const = 0;
 
+    // Raw values of the tiles the fight itself puts down; Pool's by default.
+    virtual uint8 stinkingCloudTile() const { return 0x1E; }
+    virtual uint8 corpseTile() const { return 0x1F; }
+    /** A petrified member; the corpse tile where the game has none. */
+    virtual uint8 petrifiedTile() const { return corpseTile(); }
+    /** A deadly cloud, or 0 for none. */
+    virtual uint8 cloudkillTile() const { return 0; }
+
+    /** Whether a stinking cloud hides the terrain under a larger creature. */
+    virtual bool cloudHidesTerrain() const { return true; }
+
+    /** Number of dungeon tile pictures. */
+    virtual int getDungeonTileCount() const { return 25; }
+
+    /** Whether plants and rubble are scattered over the open floor. */
+    virtual bool scattersFloorTiles() const { return true; }
+
+    /** Tiles for the decorated cells of a map: the middle and its sides. */
+    struct FloorDecoration {
+        uint8 floorGfx;     // the picture of plain floor
+        uint8 centerTile;
+        uint8 sideTile;
+        uint8 eventFlag;    // the map event bit that marks such a cell
+    };
+    /** The decoration, or nullptr when the game has none. */
+    virtual const FloorDecoration *floorDecoration() const { return nullptr; }
+
+    uint8 bodyTile(bool petrified) const {
+        return petrified ? petrifiedTile() : corpseTile();
+    }
+
+    /** Whether a raw tile shows a member lying on the ground. */
+    bool isBodyTile(uint8 rawTile) const {
+        return rawTile != 0 && (rawTile == corpseTile() || rawTile == petrifiedTile());
+    }
+
     /** Convenience: check if a 1-based raw tile value is impassable. */
     bool isImpassable(uint8 rawTile) const {
         if (rawTile == 0 || rawTile > getTilePropCount())

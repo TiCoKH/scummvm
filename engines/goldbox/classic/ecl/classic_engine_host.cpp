@@ -769,7 +769,8 @@ struct HostPostCombatRng : public Goldbox::Classic::PostCombatRng {
 };
 } // namespace
 
-void ClassicEngineHost::settleCombatLoot(bool defeat) {
+void ClassicEngineHost::settleCombatLoot(bool defeat,
+        const Common::Array<Goldbox::Data::Items::CharacterItem> &thrown) {
     // Exactly-once: a duplicated finalize completion must not re-award.
     if (_combatSettled || !_engine)
         return;
@@ -870,10 +871,17 @@ void ClassicEngineHost::settleCombatLoot(bool defeat) {
             input.scriptedItemPlus += it.bonus;
     }
 
+    Goldbox::Classic::ClassicEngine *classic = Goldbox::Classic::g_engine;
+    if (classic)
+        classic->preparePostCombat(input, order);
+
     HostPostCombatRng rng;
     Goldbox::Classic::PostCombatResult result =
         Goldbox::Classic::settlePostCombat(input, rng);
     _lastCombatWon = result.combatWon;
+
+    if (result.partyFled && input.rules.fledLosesTreasure)
+        pool.items().clear();
 
     // The total, less the NPC cut, goes back to the pool for the loot menu.
     for (int d = 0; d < Goldbox::Data::VALUABLE_COUNT; ++d) {
@@ -888,10 +896,15 @@ void ClassicEngineHost::settleCombatLoot(bool defeat) {
         item.readied = 0;
         pool.addItem(item);
     }
+    for (uint i = 0; _lastCombatWon && i < thrown.size(); ++i)
+        pool.addItem(thrown[i]);
 
     // PostCombatSummary and NpcTreasureShare's pages.
     _postCombatSummary = Classic::PostCombatSummary();
-    _postCombatSummary.hostileDefeated = result.hostileDefeated;
+    _postCombatSummary.treasureLine = input.rules.treasureLine;
+    _postCombatSummary.showExperience = !input.noExperience;
+    _postCombatSummary.hostileDefeated = input.rules.treasureLine
+        ? result.foesMet && !result.partyFled : result.hostileDefeated;
     _postCombatSummary.partyFled = result.partyFled;
     _postCombatSummary.experience = result.partyFled ? 0 : result.expShare;
     bool npcTook = false;
@@ -899,9 +912,15 @@ void ClassicEngineHost::settleCombatLoot(bool defeat) {
         npcTook = npcTook || result.npcShareTaken[d] > 0;
     for (uint i = 0; npcTook && i < partyBlock; ++i) {
         const Goldbox::Data::PlayerCharacter *ch = order[i];
-        if ((static_cast<uint8>(ch->npc) & 0x80) && (ch->npc & 0x7f)
-                && ch->healthStatus == Goldbox::Data::S_OKAY)
-            _postCombatSummary.npcShares.push_back(ch->name);
+        if ((static_cast<uint8>(ch->npc) & 0x80)
+                && input.combatants[i].npcTreasureShare
+                && ch->healthStatus == Goldbox::Data::S_OKAY) {
+            const bool her = input.rules.genderedShare
+                && ch->gender == Goldbox::Data::G_FEMALE;
+            _postCombatSummary.npcShares.push_back(ch->name +
+                VmInterface::getString(her ? "treasure.npcshareher"
+                    : "treasure.npcshare"));
+        }
     }
     _postCombatSummaryPending = !defeat;
 
@@ -922,7 +941,12 @@ void ClassicEngineHost::settleCombatLoot(bool defeat) {
         order[sc.index]->healthStatus = sc.newStatus;
         if (sc.setEnabled)
             order[sc.index]->enabled = true;
+        if (sc.hitPoints)
+            order[sc.index]->hitPoints.current = sc.hitPoints;
     }
+
+    if (classic)
+        classic->finishPostCombat(result);
 
     // NOTE (integration-only): the VM COMBAT_RESULT global write (0 / $81 /
     // $80) and the loot/summary presentation (TreasureDialog, GS_AFTER_COMBAT,
@@ -3155,14 +3179,8 @@ VmResult ClassicEngineHost::finalizePendingAsync() {
             const bool arena = _arenaPending;
             _lastCombatWon = false;
             if (!arena || !_arenaMirror)
-                settleCombatLoot(reason == Combat::CombatSession::TD_DEFEAT);
-            // The party's landed thrown weapons are there to take back.
-            if (_lastCombatWon) {
-                const Common::Array<Goldbox::Data::Items::CharacterItem> &thrown =
-                    combatView->combatGlobals().thrownItems;
-                for (uint i = 0; i < thrown.size(); ++i)
-                    _engine->getTreasurePool().addItem(thrown[i]);
-            }
+                settleCombatLoot(reason == Combat::CombatSession::TD_DEFEAT,
+                    combatView->combatGlobals().thrownItems);
             if (arena)
                 arenaAward = settleArena();
             arenaFought = arena;
@@ -3457,7 +3475,7 @@ VmResult ClassicEngineHost::enterShop() {
 VmResult ClassicEngineHost::runPostCombat() {
     // PostCombat without a fight: the party wins the listed treasure.
     _combatSettled = false;
-    settleCombatLoot(false);
+    settleCombatLoot(false, Common::Array<Goldbox::Data::Items::CharacterItem>());
     return beginLootMenu();
 }
 

@@ -52,6 +52,8 @@ public:
 	/** Load a whole record file; false for another size or a short read. */
 	bool loadFile(Common::SeekableReadStream &stream);
 
+	/** HasThrowableWeapon: one more item type can be thrown. */
+	bool isEquippedRangedWeapon() const override;
 	/** RecalcStats. */
 	void recalcCombatStats() override;
 	void initializeNewCharacter() override;

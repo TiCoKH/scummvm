@@ -31,12 +31,6 @@
 namespace Goldbox {
 namespace Combat {
 
-namespace {
-
-const uint8 kTileDownedMember = 0x1F;
-
-} // namespace
-
 uint8 resolveAimRange(const Data::PlayerCharacter *attacker, uint8 range) {
     uint8 result = range;
     if (result == 0xFF) {
@@ -104,8 +98,10 @@ AimCell evaluateAimCell(CombatSession &session, const AimRequest &request,
     result.range = static_cast<uint8>(MIN<uint16>(rawRange >> 1, 0xFF));
 
     const CombatContext::CombatCell contents = ctx->getTileAndOccupantAt(cell);
-    const bool corpseCell = contents.occupantId == 0 &&
-        contents.tileId == kTileDownedMember;
+    const TilePropertyProvider *props =
+        session.getBattlefieldMap().getTilePropertyProvider();
+    const bool corpseCell = contents.occupantId == 0 && props &&
+        props->isBodyTile(contents.tileId);
 
     if (result.lineOfSight) {
         if (contents.occupantId != 0) {
@@ -122,8 +118,6 @@ AimCell evaluateAimCell(CombatSession &session, const AimRequest &request,
     }
 
     bool valid = result.lineOfSight;
-    const TilePropertyProvider *props =
-        session.getBattlefieldMap().getTilePropertyProvider();
     if (result.range > range || (props && props->isImpassable(contents.tileId)))
         valid = false;
 

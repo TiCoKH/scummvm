@@ -95,6 +95,12 @@ struct CombatContext {
                        int *outPlayerIndex, uint8 *outTile) const;
 
     /**
+     * Whether any cell ch would cover one step in direction (0xFF: where it
+     * stands) has the raw tile. Never true for tile 0.
+     */
+    bool touchesTile(Data::PlayerCharacter *ch, uint8 direction, uint8 tile) const;
+
+    /**
      * Returns the tile id and 1-based combatant index at pos.
      * tileId==0 means out-of-bounds or void. occupantId==0 means empty.
      * Mirrors CombatSystem::getTileAndOccupantAt.
@@ -213,12 +219,11 @@ struct CombatContext {
     /**
      * Returns true if attacker can backstab target.
      * Mirrors COMBAT_CheckBackstab.
-     * Conditions: attacker is a thief, armor absent or leather (typeIndex 0x32),
-     * weapon absent or a permitted melee type (typeIndex 7, 8, 0x23-0x25),
-     * target has attacks remaining (attackCount > 1), and target faces same way as attacker.
+     * Conditions: CombatRules::canBackstab, the target was attacked more than
+     * once (attackCount > 1) and it faces the same way as the attacker.
      */
     bool checkBackstab(const Data::PlayerCharacter *attacker,
-                       const Data::PlayerCharacter *target) const;
+                       const Data::PlayerCharacter *target);
 
     /**
      * Mirrors COMBAT_ApplyAttackFacingChange.

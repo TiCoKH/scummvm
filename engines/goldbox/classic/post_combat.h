@@ -121,6 +121,30 @@ struct PostCombatCombatant {
 	}
 };
 
+/** How a game divides the spoils; Pool's way by default. */
+struct PostCombatRules {
+	/** Foes still standing when the fight ends give nothing. */
+	bool onlyFallenFoes = false;
+	/** Foes' copper is left behind, and NPCs take no share of it. */
+	bool ignoreCopper = false;
+	/** Only the encounter's monsters give money, not members turned hostile. */
+	bool onlyMonsterMoney = false;
+	/** Every item is kept, not only valuable ones and a few others. */
+	bool allItems = false;
+	/** A cleric's Wisdom has to be above this for the bonus. */
+	uint8 clericWisdom = 15;
+	/** Paladins and rangers with high prime abilities get the bonus too. */
+	bool warriorBonus = false;
+	/** mirrorDuel puts fallen members back on their feet with 1 hit point. */
+	bool mirrorDuelRevives = false;
+	/** A party that fled gets none of the treasure. */
+	bool fledLosesTreasure = false;
+	/** The summary tells the outcome of any fight, and of the treasure apart. */
+	bool treasureLine = false;
+	/** The line about an NPC's share says "her" for a woman. */
+	bool genderedShare = false;
+};
+
 /**
  * Immutable settlement input. Roster order matches the live creatureList: the
  * party/NPC entries come first (isMonster == false), the host monster records
@@ -148,6 +172,9 @@ struct PostCombatInput {
 	// Sum of the positive pluses of the items already in the treasure list.
 	uint32 scriptedItemPlus;
 
+	bool noExperience = false; // the script gives no experience for this fight
+	PostCombatRules rules;
+
 	PostCombatInput()
 		: duelFlag(false), mirrorDuel(false), noCombatItems(false),
 		  partySize(0), duelHighestLevel(0), noCombat(false),
@@ -159,10 +186,12 @@ struct PostCombatInput {
 
 /** What PostCombat shows before the loot menu. */
 struct PostCombatSummary {
-	Common::Array<Common::String> npcShares; ///< NpcTreasureShare: who took a cut
+	Common::Array<Common::String> npcShares; ///< NpcTreasureShare: a line per cut taken
 	bool hostileDefeated = false;            ///< "The party has won."
 	bool partyFled = false;                  ///< "The party has fled."
 	uint32 experience = 0;                   ///< 0 after a flight
+	bool showExperience = true;
+	bool treasureLine = false;               ///< Say whether treasure was found
 };
 
 /** Status transition the host must apply back to a live combatant. */
@@ -170,6 +199,7 @@ struct PostCombatStatusChange {
 	uint32 index;     // combatant index in PostCombatInput
 	uint8  newStatus; // StatusADnD value to set
 	bool   setEnabled; // true -> enabled = 1 (never cleared here)
+	uint8  hitPoints = 0; // new hit points, 0 to keep them
 	bool   remove;    // true -> RemoveCreature (defeat / duel teardown)
 
 	PostCombatStatusChange()
@@ -199,6 +229,9 @@ struct PostCombatResult {
 	bool  partyFled;
 	bool  partyWiped;       // defeat path zeroed PARTY_SIZE
 	bool  hostileDefeated;  // nonEscapedHostileFound: "The party has won."
+	bool  foesMet = false;      // there was a foe at all
+	bool  foeRan = false;       // a removed foe had run away
+	bool  firstFoeDown = false; // the first removed foe was out of the fight
 
 	uint32 expShare;        // per-recipient base share (DetermineLootExp)
 	uint32 treasureMoney[Goldbox::Data::VALUABLE_COUNT]; // pooled currency before shares

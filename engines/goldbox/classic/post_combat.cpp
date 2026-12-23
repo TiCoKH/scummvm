@@ -36,16 +36,25 @@ static const uint8 kNpcFlag = 0x80;
 // classified by class semantics rather than by raw value:
 //   single prime classes earn a 10% bonus when their prime stat is > 15,
 //   two-class multis get share / 2, three-class multis share / 3.
-static uint32 classAdjustedShare(const PostCombatCombatant &c, uint32 base) {
+static uint32 classAdjustedShare(const PostCombatCombatant &c,
+		const PostCombatRules &rules, uint32 base) {
+	const uint32 bonus = base / 10 + base;
 	switch (c.classType) {
 	case Goldbox::Data::C_CLERIC:
-		return (c.wisCur > kPrimeStatThreshold) ? (base / 10 + base) : base;
+		return (c.wisCur > rules.clericWisdom) ? bonus : base;
 	case Goldbox::Data::C_FIGHTER:
-		return (c.strCur > kPrimeStatThreshold) ? (base / 10 + base) : base;
+		return (c.strCur > kPrimeStatThreshold) ? bonus : base;
+	case Goldbox::Data::C_PALADIN:
+		return (rules.warriorBonus && c.strCur > kPrimeStatThreshold &&
+			c.wisCur > kPrimeStatThreshold) ? bonus : base;
+	case Goldbox::Data::C_RANGER:
+		return (rules.warriorBonus && c.strCur > kPrimeStatThreshold &&
+			c.intCur > kPrimeStatThreshold &&
+			c.wisCur > kPrimeStatThreshold) ? bonus : base;
 	case Goldbox::Data::C_MAGICUSER:
-		return (c.intCur > kPrimeStatThreshold) ? (base / 10 + base) : base;
+		return (c.intCur > kPrimeStatThreshold) ? bonus : base;
 	case Goldbox::Data::C_THIEF:
-		return (c.dexCur > kPrimeStatThreshold) ? (base / 10 + base) : base;
+		return (c.dexCur > kPrimeStatThreshold) ? bonus : base;
 
 	// Two-class multis (Pascal CLERIC_FIGHTER, CLERIC_RANGER..FIGHTER_THIEF,
 	// MAGE_THIEF). Integer division, matching `experience div 2`.
@@ -90,10 +99,15 @@ static void determineLootExp(const PostCombatInput &input,
 
 	for (uint i = 0; i < input.combatants.size(); ++i) {
 		const PostCombatCombatant &p = input.combatants[i];
-		if (p.hostile == 1 && p.status != Goldbox::Data::S_RUNNING) {
+		if (p.hostile == 1 && p.status != Goldbox::Data::S_RUNNING &&
+				!(input.rules.onlyFallenFoes && p.status == Goldbox::Data::S_OKAY)) {
 			result.hostileDefeated = true;
-			for (int d = 0; d < Goldbox::Data::VALUABLE_COUNT; ++d)
-				result.treasureMoney[d] += p.coins[d];
+			for (int d = 0; d < Goldbox::Data::VALUABLE_COUNT; ++d) {
+				if (input.rules.ignoreCopper && d == Goldbox::Data::VAL_COPPER)
+					continue;
+				if (p.isMonster || !input.rules.onlyMonsterMoney)
+					result.treasureMoney[d] += p.coins[d];
+			}
 
 			expTotal += p.xpAward +
 				static_cast<uint32>(p.xpBonusPerHp) *
@@ -110,7 +124,7 @@ static void determineLootExp(const PostCombatInput &input,
 					if (item.ownerIndex != i)
 						continue;
 					bool include = false;
-					if (item.value > 0) {
+					if (item.value > 0 || input.rules.allItems) {
 						include = true;
 					} else if (cnt < 8 && rng.rollDice(1, 10) <= 3) {
 						include = true;
@@ -161,12 +175,14 @@ static void determineLootExp(const PostCombatInput &input,
 // recipient; the host adds it to experiencePoints.
 static void awardExperience(const PostCombatInput &input, uint32 experience,
 		PostCombatResult &result) {
+	if (input.noExperience)
+		return;
 	for (uint i = 0; i < input.combatants.size(); ++i) {
 		const PostCombatCombatant &p = input.combatants[i];
 		if (p.enabled && p.status != Goldbox::Data::S_ANIMATED) {
 			PostCombatXpAward award;
 			award.index = i;
-			award.share = classAdjustedShare(p, experience);
+			award.share = classAdjustedShare(p, input.rules, experience);
 			result.xpAwards.push_back(award);
 		}
 	}
@@ -182,6 +198,7 @@ static void awardExperience(const PostCombatInput &input, uint32 experience,
 static void determineCombatResults(const PostCombatInput &input,
 		PostCombatRng &rng, PostCombatResult &result) {
 
+	const bool revives = input.mirrorDuel && input.rules.mirrorDuelRevives;
 	uint8 nonAnimCount = 0;
 	bool partyDefeated = true;
 	bool partyFled = false;
@@ -252,15 +269,22 @@ static void determineCombatResults(const PostCombatInput &input,
 						PostCombatStatusChange ch;
 						ch.index = i;
 						ch.newStatus = Goldbox::Data::S_UNCONSCIOUS;
+						if (revives) {
+							ch.newStatus = Goldbox::Data::S_OKAY;
+							ch.setEnabled = true;
+							ch.hitPoints = 1;
+						}
 						result.statusChanges.push_back(ch);
 						break;
 					}
 					case Goldbox::Data::S_UNCONSCIOUS:
-						if (p.hpCur > 0) {
+						if (p.hpCur > 0 || revives) {
 							PostCombatStatusChange ch;
 							ch.index = i;
 							ch.newStatus = Goldbox::Data::S_OKAY;
 							ch.setEnabled = true;
+							if (p.hpCur <= 0)
+								ch.hitPoints = 1;
 							result.statusChanges.push_back(ch);
 						}
 						break;
@@ -342,11 +366,19 @@ static void determineCombatResults(const PostCombatInput &input,
 static void postCombatCreatureCleanup(const PostCombatInput &input,
 		PostCombatResult &result) {
 	uint16 defeated = 0;
+	bool first = true;
 	for (uint i = 0; i < input.combatants.size(); ++i) {
 		const PostCombatCombatant &p = input.combatants[i];
 		if (p.isMonster || p.hostile == 1) {
-			if (!p.enabled)
+			if (!p.enabled) {
 				++defeated;
+				if (first)
+					result.firstFoeDown = true;
+			}
+			if (p.status == Goldbox::Data::S_RUNNING)
+				result.foeRan = true;
+			first = false;
+			result.foesMet = true;
 		}
 	}
 	result.monstersDefeated = defeated;
@@ -387,7 +419,9 @@ static void npcTreasureShare(const PostCombatInput &input,
 	if (npcShares == 0 || total == 0)
 		return;
 
-	for (int d = Goldbox::Data::VAL_COPPER; d <= Goldbox::Data::VAL_JEWELRY; ++d) {
+	const int firstCoin = input.rules.ignoreCopper
+		? Goldbox::Data::VAL_SILVER : Goldbox::Data::VAL_COPPER;
+	for (int d = firstCoin; d <= Goldbox::Data::VAL_JEWELRY; ++d) {
 		if (result.treasureMoney[d] > 0) {
 			// cut is a Byte in the original: treasureMoney[i] div total then
 			// truncated to 8 bits before Dec(treasureMoney[i], npcShares*cut).
@@ -432,6 +466,11 @@ PostCombatResult settlePostCombat(const PostCombatInput &input,
 	// NPC shares run only when the party was not defeated, or in a duel
 	// (postcbt.pas:546-547). On a true defeat the result code becomes $80.
 	if (!result.partyDefeated || input.duelFlag) {
+		if (result.partyFled && input.rules.fledLosesTreasure) {
+			result.lootItems.clear();
+			for (int d = 0; d < Goldbox::Data::VALUABLE_COUNT; ++d)
+				result.treasureMoney[d] = 0;
+		}
 		npcTreasureShare(input, result);
 	} else {
 		result.result = 0x80;

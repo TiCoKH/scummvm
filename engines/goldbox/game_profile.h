@@ -27,6 +27,7 @@
 namespace Goldbox {
 
 namespace Combat {
+class CombatRules;
 class TilePropertyProvider;
 }
 
@@ -67,6 +68,9 @@ public:
 
 	/** Battlefield tile properties. */
 	virtual const Combat::TilePropertyProvider &tileProperties() const = 0;
+
+	/** Combat rules; Pool's by default. */
+	virtual const Combat::CombatRules &combatRules() const;
 
 	/** A new effect handler, ready to use. The caller owns it. */
 	virtual Data::Effects::EffectHandlerBase *createEffectHandler() const = 0;

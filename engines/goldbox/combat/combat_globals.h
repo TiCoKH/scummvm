@@ -148,6 +148,7 @@ struct CombatGlobals {
      */
     uint8 hitsMade[3];
     uint8 turnCounter;        // COMBAT_TURN_COUNTER — incremented once at the end of each turn
+    uint8 roundLimit;         // turnCounter value that ends a quiet fight, with CombatRules' limit
     uint8 handicapValue;      // C_HANDICAP_VALUE — hostile health ratio * 5 (0-100), used by AI/morale
     uint8 aiDirection;        // BYTE_AI_DIRECTION — last chosen AI movement direction (0-7)
     uint8 aiFailureCount;     // BYTE_AI_FAILURE_COUNT — consecutive AI movement failures
@@ -194,6 +195,7 @@ struct CombatGlobals {
         hitsMade[1] = 0;
         hitsMade[2] = 0;
         turnCounter = 0;
+        roundLimit = 0;
         handicapValue = 0;
         aiDirection = 0;
         aiFailureCount = 0;

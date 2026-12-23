@@ -27,24 +27,24 @@
 namespace Goldbox {
 namespace Secret {
 
-/** Silver Blades' effects. None is handled yet; they come with magic and combat. */
+/**
+ * Silver Blades' effects: when each is asked, and the clouds of a fight. What
+ * they do is not written yet.
+ */
 class SecretEffectHandler : public Data::Effects::EffectHandlerBase {
 public:
-	const uint8 *getTriggerSet(uint8 setId, uint &count) const override {
-		(void)setId;
-		count = 0;
-		return nullptr;
-	}
+	/** TriggerEffectsWithCondition. */
+	const uint8 *getTriggerSet(uint8 setId, uint &count) const override;
+	/** hpZeroEffects. */
+	const uint8 *getHpZeroEffects(uint &count) const override;
 	bool isGroupRadiatingEffect(uint8 rawId, uint8 &range) const override {
 		(void)rawId;
 		range = 0;
 		return false;
 	}
+	/** ConsiderTerrainEffects: a cloudkill cloud kills the weak. */
 	void checkCloudEffect(Data::PlayerCharacter &ch,
-			Data::Effects::EffectHostBridge *bridge) const override {
-		(void)ch;
-		(void)bridge;
-	}
+			Data::Effects::EffectHostBridge *bridge) const override;
 	bool checkUnaffectedEffect(Data::PlayerCharacter &ch,
 			Data::Effects::EffectHostBridge *bridge, Combat::CombatGlobals *combat,
 			uint8 effectId, uint16 duration, uint8 power, bool immediate,

@@ -40,6 +40,7 @@
 #include "goldbox/events.h"
 #include "goldbox/vm_interface.h"
 #include "goldbox/combat/damage_utils.h"
+#include "goldbox/classic/classic_engine.h"
 #include "goldbox/classic/ecl/classic_engine_host.h"
 #include "goldbox/data/items/character_item.h"
 #include "goldbox/combat/combat_context.h"
@@ -267,6 +268,7 @@ void CombatView::setup(const Combat::CombatParams &params) {
 
     Combat::CombatParams p = params;
     p.tilePropertyProvider = &g_engine->profile().tileProperties();
+    p.rules = &g_engine->profile().combatRules();
     p.effectRuntime = _effectRuntime;
     p.effectBridge = _bridge;
     if (!p.vmGlobalLayout)
@@ -880,10 +882,17 @@ void CombatView::finishCombat() {
         close();
         return;
     }
+    const bool recovers = Classic::g_engine &&
+        Classic::g_engine->fallenPartyRecovers();
     for (int i = 0; i < params.partyCount; ++i) {
         const ::Goldbox::Data::PlayerCharacter *ch = params.roster[i];
         if (!ch || ch->combatSide != ::Goldbox::Data::CS_PARTY)
             continue;
+        if (recovers && (ch->healthStatus == ::Goldbox::Data::S_UNCONSCIOUS ||
+                ch->healthStatus == ::Goldbox::Data::S_DYING)) {
+            close();
+            return;
+        }
         // Fleeing members survive even though they are no longer enabled.
         if (ch->healthStatus == ::Goldbox::Data::S_OKAY ||
                 ch->healthStatus == ::Goldbox::Data::S_ANIMATED ||

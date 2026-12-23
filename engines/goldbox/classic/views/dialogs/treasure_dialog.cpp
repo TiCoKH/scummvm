@@ -119,6 +119,7 @@ bool TreasureDialog::animatesPicture() const {
 void TreasureDialog::buildSummaryPages() {
     _summaryPages.clear();
     _summaryPage = 0;
+    _endsWithoutTreasure = false;
     ClassicEngineHost *host =
         Classic::g_engine ? Classic::g_engine->getEclHost() : nullptr;
     PostCombatSummary summary;
@@ -130,8 +131,7 @@ void TreasureDialog::buildSummaryPages() {
         Common::Array<SummaryLine> page;
         uint8 row = 5;
         for (uint i = 0; i < summary.npcShares.size(); ++i) {
-            const Common::String text = summary.npcShares[i]
-                + VmInterface::getString("treasure.npcshare");
+            const Common::String &text = summary.npcShares[i];
             // Word wrap to the window's 30 columns.
             Common::String line;
             uint8 y = row;
@@ -157,10 +157,20 @@ void TreasureDialog::buildSummaryPages() {
     Common::Array<SummaryLine> page;
     const char *heading = summary.hostileDefeated ? "treasure.won"
         : summary.partyFled ? "treasure.fled" : "treasure.found";
-    page.push_back({ 1, 3, VmInterface::getString(heading) });
-    page.push_back({ 1, 5, VmInterface::getString("treasure.receives")
-        + Common::String::format("%u", (unsigned)summary.experience) });
-    page.push_back({ 1, 7, VmInterface::getString("treasure.exp") });
+    if (!summary.treasureLine || summary.hostileDefeated || summary.partyFled)
+        page.push_back({ 1, 3, VmInterface::getString(heading) });
+    if (summary.showExperience) {
+        page.push_back({ 1, 5, VmInterface::getString("treasure.receives")
+            + Common::String::format("%u", (unsigned)summary.experience) });
+        page.push_back({ 1, 7, VmInterface::getString("treasure.exp") });
+    }
+    if (summary.treasureLine) {
+        bool hasMoney, hasItems;
+        getTreasurePoolFlags(hasMoney, hasItems);
+        _endsWithoutTreasure = !hasMoney && !hasItems;
+        page.push_back({ 1, 10, VmInterface::getString(_endsWithoutTreasure
+            ? "treasure.notfound" : "treasure.found") });
+    }
     _summaryPages.push_back(page);
 }
 
@@ -168,6 +178,10 @@ void TreasureDialog::nextSummaryPage() {
     ++_summaryPage;
     if (inSummary()) {
         redraw();
+        return;
+    }
+    if (_endsWithoutTreasure) {
+        commitExit();
         return;
     }
     // LootMenu starts with DisplayNoncombatInterface.

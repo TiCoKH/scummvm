@@ -98,7 +98,8 @@ void BattlefieldMap::build(const RuntimeGeoBlock &geo,
     else
         generateWilderness();
 
-    setRandomFloorTiles();
+    if (!_tileProps || _tileProps->scattersFloorTiles())
+        setRandomFloorTiles();
 }
 
 void BattlefieldMap::regenerate(const RuntimeGeoBlock &geo,
@@ -127,7 +128,8 @@ void BattlefieldMap::regenerate(const RuntimeGeoBlock &geo,
     else
         generateWilderness();
 
-    setRandomFloorTiles();
+    if (!_tileProps || _tileProps->scattersFloorTiles())
+        setRandomFloorTiles();
 }
 
 void BattlefieldMap::writeTile(int localCol, int localRow, uint8 tileId) {
@@ -420,8 +422,61 @@ void BattlefieldMap::generateDungeon(MapPos center) {
             setTilePatternNorthSide();
             setTilePatternNWCorner();
             setTilePatternNECorner();
+            decorateCell();
         }
     }
+}
+
+void BattlefieldMap::decorateCell() {
+    const TilePropertyProvider::FloorDecoration *decoration =
+        _tileProps ? _tileProps->floorDecoration() : nullptr;
+    if (!decoration || !(_geo->getGeoData(_cellAbs) & decoration->eventFlag))
+        return;
+
+    // Some side is blocked, both or neither pair of opposite sides is, and
+    // none has a door.
+    const uint8 south = checkOpenPassage(_cellAbs, DIR_S);
+    const bool northSouth = _cellPassNorth == kCellBlocked && south == kCellBlocked;
+    const bool eastWest = _cellPassEast == kCellBlocked &&
+        _cellPassWest == kCellBlocked;
+    if (_cellPassNorth != kCellBlocked && _cellPassEast != kCellBlocked &&
+            south != kCellBlocked && _cellPassWest != kCellBlocked)
+        return;
+    if (northSouth != eastWest)
+        return;
+    if (_cellPassNorth == kCellWall || _cellPassEast == kCellWall ||
+            south == kCellWall || _cellPassWest == kCellWall)
+        return;
+
+    static const Direction kSides[] = { DIR_N, DIR_E, DIR_S, DIR_W };
+    const int firstCol = _cellOffsetX * kCellTileCols +
+        _cellOffsetY * kCellTileRows + _playfield.viewportStart.col;
+    const int firstRow = _cellOffsetY * kCellTileRows +
+        _playfield.viewportStart.row;
+    for (int i = 2; i <= 3; ++i) {
+        for (int j = 2; j <= 4; ++j) {
+            const int col = firstCol + i + j;
+            const int row = firstRow + j;
+            if (!isPlainFloor(col, row, decoration->floorGfx) ||
+                    g_engine->rollDice(1, 10) > 5)
+                continue;
+            _playfield.fieldTileMap[row][col] = decoration->centerTile;
+            for (uint side = 0; side < ARRAYSIZE(kSides); ++side) {
+                const int sideCol = col + kDirDeltaX[kSides[side]];
+                const int sideRow = row + kDirDeltaY[kSides[side]];
+                if (isPlainFloor(sideCol, sideRow, decoration->floorGfx) &&
+                        g_engine->rollDice(1, 10) <= 9)
+                    _playfield.fieldTileMap[sideRow][sideCol] = decoration->sideTile;
+            }
+        }
+    }
+}
+
+bool BattlefieldMap::isPlainFloor(int col, int row, uint8 floorGfx) const {
+    if (col < 0 || col >= kPlayfieldCols || row < 0 || row >= kPlayfieldRows)
+        return false;
+    const uint8 raw = _playfield.fieldTileMap[row][col];
+    return raw != 0 && _tileProps->getGfxID(raw - 1) == floorGfx;
 }
 
 void BattlefieldMap::generateWilderness() {

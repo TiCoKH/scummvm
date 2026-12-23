@@ -102,6 +102,8 @@ void CombatSession::setup(const CombatParams &params) {
     setupCombat(_params, _globals, _battlefieldMap, _table,
                 _placement, _viewport, _params.effectRuntime);
 
+    _globals.roundLimit = _params.rules->options().quietRoundLimit;
+
     // Mirrors COMBAT_MainLoop: exit before the first round when a side is
     // already empty.
     _globals.updateSideCount(_params.roster);
@@ -264,6 +266,13 @@ CombatSession::TurnResult CombatSession::executeTurn() {
     // ES15 runs after recalc+draw; may zero initiative and cancel the turn.
     // This is the ME_ACTOR_START set-15 boundary (CreatureAction dispatch).
     dispatchSet15(_currentActor);
+
+    const uint8 turnStartSet = _params.rules->options().turnStartSet;
+    if (turnStartSet != CombatRules::kNoEffectSet && _params.effectRuntime &&
+            _currentActor->combatState->spellId == 0 && _currentActor->getEffects())
+        _params.effectRuntime->checkEffectSet(
+            static_cast<Data::Effects::EffectSet>(turnStartSet),
+            *_currentActor->getEffects(), *_currentActor, &_globals);
 
     // Second initiative gate: ES15 may have cancelled the turn.
     if ((int8)_currentActor->combatState->initiative <= 0) {
@@ -547,8 +556,11 @@ void CombatSession::releaseBattleState() {
 void CombatSession::teardownBattle(TeardownReason reason) {
     // Normal completion / defeat settle before release; quit awards nothing, so
     // it cancels presentation without a settlement snapshot.
-    if (reason != TD_QUIT)
+    if (reason != TD_QUIT) {
+        CombatContext ctx = makeContext();
+        _params.rules->battleOver(ctx);
         captureOutcome(reason);
+    }
     detachPresentation();
     releaseBattleState();
 }
@@ -587,8 +599,11 @@ void CombatSession::processRoundEnd() {
     _roundEnd.teammateDying = checkDoBandage(false, nullptr);
 
     makeContext().updateSideCount();
+    // The counters are bytes and may wrap.
+    const bool quietTooLong = _params.rules->options().quietRoundLimit != 0 &&
+        (int8)(_globals.turnCounter - _globals.roundLimit) >= 0;
     _roundEnd.exitCombat = (_globals.sideCount[0] == 0 ||
-                            _globals.sideCount[1] == 0);
+                            _globals.sideCount[1] == 0 || quietTooLong);
     _roundEnd.askContinue = (_globals.sideCount[0] != 0 &&
                              _globals.sideCount[1] == 0);
     debug(0, "[COMBAT] round end: sideCount[PARTY]=%d sideCount[ENEMY]=%d "
@@ -903,9 +918,15 @@ void CombatSession::handleCharacterDown(Data::PlayerCharacter *ch) {
             _globals.downedMembers.push_back(
                 CombatGlobals::DownedMemberRecord(ch, pos, savedTile));
             ++_globals.membersOnGround;
-            if (savedTile != CloudEffectManager::kTileCloud)
-                _battlefieldMap.setRawTile(
-                    pos, CombatantTable::TILE_DOWNED_MEMBER);
+            const TilePropertyProvider *tiles =
+                _battlefieldMap.getTilePropertyProvider();
+            const uint8 cloudTile = tiles ? tiles->stinkingCloudTile()
+                : (uint8)CloudEffectManager::kTileCloud;
+            const uint8 bodyTile = tiles
+                ? tiles->bodyTile(ch->healthStatus == Data::S_STONED)
+                : (uint8)CombatantTable::TILE_DOWNED_MEMBER;
+            if (savedTile != cloudTile)
+                _battlefieldMap.setRawTile(pos, bodyTile);
         }
     }
 
@@ -1007,10 +1028,10 @@ bool CombatSession::applyMoveStep(Data::PlayerCharacter *ch, uint8 direction,
 
     // Cloud effects occur after guard reactions, as in the original move flow.
     {
-        int dummyOccupant = 0;
-        uint8 dstTile = 0;
-        _context->getGroundInfo(ch, 0xFF, &dummyOccupant, &dstTile);
-        if (dstTile == Combat::CloudEffectManager::kTileCloud)
+        const TilePropertyProvider *tiles =
+            _battlefieldMap.getTilePropertyProvider();
+        if (tiles && (_context->touchesTile(ch, 0xFF, tiles->stinkingCloudTile()) ||
+                _context->touchesTile(ch, 0xFF, tiles->cloudkillTile())))
             if (Data::Effects::g_effectHandler)
                 Data::Effects::g_effectHandler->checkCloudEffect(*ch,
                     _params.effectBridge);
@@ -1041,12 +1062,16 @@ bool CombatSession::confirmAttackNonHostile(Data::PlayerCharacter *attacker,
 void CombatSession::makePartyHostile() {
     // Mirrors the YES branch of COMBAT_ConfirmAttackNonHostile.
     _globals.combatFlag1 = 1;  // BYTE_COMBAT_ALLY_ATTACK / D_unknownCombatFlag1
+    CombatContext allyCtx = makeContext();
+    _params.rules->allyAttacked(allyCtx);
+    const uint8 loyalNpc = _params.rules->options().loyalNpc;
 
     for (uint i = 0; i < _params.roster.size(); ++i) {
         Data::PlayerCharacter *member = _params.roster[i];
         if (!member)
             continue;
-        if (member->healthStatus == Data::S_OKAY && (uint8)member->npc > 0x7f) {
+        if (member->healthStatus == Data::S_OKAY && (uint8)member->npc > 0x7f &&
+                (uint8)member->npc != loyalNpc) {
             member->combatSide = Data::CS_ENEMY;
             if (member->combatState)
                 member->combatState->target = nullptr;

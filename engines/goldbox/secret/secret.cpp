@@ -21,13 +21,17 @@
 
 #include "goldbox/secret/secret.h"
 #include "common/file.h"
+#include "goldbox/data/effects/character_effects.h"
+#include "goldbox/data/effects/effect_system.h"
 #include "goldbox/data/items/character_item.h"
 #include "goldbox/ecl/ecl_memory.h"
+#include "goldbox/ecl/opcode_handlers.h"
 #include "goldbox/game_factory.h"
 #include "goldbox/gen2/gen2_console.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/icon_manager.h"
 #include "goldbox/gfx/surface.h"
+#include "goldbox/runtime/treasure_pool.h"
 #include "goldbox/secret/data/secret_character.h"
 #include "goldbox/secret/data/secret_random_item.h"
 #include "goldbox/secret/secret_frames.h"
@@ -50,6 +54,19 @@ const uint16 kStatusXAddr = 0x4CFD;
 const uint16 kStatusYAddr = 0x4CFE;
 const uint16 kFacingOffsetAddr = 0x4CFF;
 const uint8 kNoStatusX = 0xFF;
+// What a script asks of a fight, and what it learns afterwards.
+const uint16 kNoExperienceAddr = 0x4CF5;
+const uint16 kFirstFoeDownAddr = 0x4CF8;
+const uint16 kMonstersDefeatedAddr = 0x7EC8;
+const uint16 kNoCombatItemsAddr = 0x7EE3;
+const uint16 kMirrorDuelAddr = 0x7EE6;
+const uint16 kMonsterThac0Addr = 0x7F70;
+const uint16 kPartyThac0Addr = 0x7F71;
+const uint16 kPartyMoveAddr = 0x7F72;
+
+// Creatures' own weapons, never part of the treasure.
+const uint8 kFirstNaturalWeapon = 55;
+const uint8 kLastNaturalWeapon = 57;
 
 const uint8 kFirstDataFile = 2;
 const uint8 kFirstScript = 17;
@@ -219,6 +236,84 @@ void SecretEngine::adjustLoadedMonster(Data::ADnDCharacter &monster) const {
 	const bool none = current == 0 || max == 0;
 	monster.hitPoints.current = none ? 1 : current;
 	monster.hitPoints.max = none ? 1 : max;
+}
+
+void SecretEngine::preparePostCombat(Classic::PostCombatInput &input,
+		const Common::Array<Data::PlayerCharacter *> &roster) const {
+	Classic::PostCombatRules &rules = input.rules;
+	rules.onlyFallenFoes = true;
+	rules.ignoreCopper = true;
+	rules.onlyMonsterMoney = true;
+	rules.allItems = true;
+	rules.clericWisdom = 14;
+	rules.warriorBonus = true;
+	rules.mirrorDuelRevives = true;
+	rules.fledLosesTreasure = true;
+	rules.treasureLine = true;
+	rules.genderedShare = true;
+
+	for (uint i = 0; i < roster.size(); ++i) {
+		const Data::ADnDCharacter *adnd =
+			dynamic_cast<const Data::ADnDCharacter *>(roster[i]);
+		if (adnd)
+			input.combatants[i].npcTreasureShare = adnd->modified;
+	}
+
+	const ECL::AddressSpace *mem = getEclMemory();
+	if (!mem)
+		return;
+	input.noExperience = mem->read8(kNoExperienceAddr) != 0;
+	input.noCombatItems = mem->read8(kNoCombatItemsAddr) == 1;
+	input.mirrorDuel = mem->read8(kMirrorDuelAddr) != 0;
+}
+
+void SecretEngine::finishPostCombat(const Classic::PostCombatResult &result) {
+	Common::Array<Data::Items::CharacterItem> &treasure = getTreasurePool().items();
+	for (uint i = treasure.size(); i-- > 0;) {
+		if (treasure[i].typeIndex >= kFirstNaturalWeapon &&
+				treasure[i].typeIndex <= kLastNaturalWeapon)
+			treasure.remove_at(i);
+	}
+
+	// The effects that end with a fight.
+	static const uint8 kFightEffects[] = {
+		3, 11, 21, 23, 27, 35, 40, 31, 51, 52, 53
+	};
+	Data::Effects::EffectSystem effects(effectsRuntime());
+	for (Data::PlayerCharacter *member : getParty()) {
+		if (!member || member->combatSide != Data::CS_PARTY)
+			continue;
+		if (Data::Effects::CharacterEffects *list = member->getEffects()) {
+			for (uint i = 0; i < ARRAYSIZE(kFightEffects); ++i)
+				effects.removeEffectById(*member, *list, kFightEffects[i]);
+		}
+		if (Data::ADnDCharacter *adnd = dynamic_cast<Data::ADnDCharacter *>(member))
+			adnd->recalcCombatStats();
+	}
+
+	ECL::AddressSpace *mem = getEclMemory();
+	if (!mem)
+		return;
+	uint8 outcome = result.result;
+	if (outcome == 0 && result.foeRan)
+		outcome = 1;
+	mem->write8(ECL::getOpcodeLayout().vmGlobalField(
+		kVmGlobalFieldCombatResult).vmAddr, outcome);
+	mem->write8(kMonstersDefeatedAddr, (uint8)result.monstersDefeated);
+	if (result.firstFoeDown)
+		mem->write8(kFirstFoeDownAddr, 1);
+
+	static const uint16 kRequests[] = {
+		kMonsterThac0Addr, kPartyThac0Addr, kPartyMoveAddr,
+		kNoCombatItemsAddr, kMirrorDuelAddr, kNoExperienceAddr
+	};
+	for (uint i = 0; i < ARRAYSIZE(kRequests); ++i)
+		mem->write8(kRequests[i], 0);
+}
+
+bool SecretEngine::fallenPartyRecovers() const {
+	const ECL::AddressSpace *mem = getEclMemory();
+	return mem && mem->read8(kMirrorDuelAddr) != 0;
 }
 
 Data::Items::CharacterItem SecretEngine::rollTreasureItem(

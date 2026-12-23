@@ -135,9 +135,15 @@ uint8 calcMoveBudget(Data::PlayerCharacter *ch) {
             moveValue += eclMemory->read8(field.vmAddr);
     }
 
+    const CombatRules::Options &options =
+        (ctx ? *ctx->params.rules : CombatRules::standard()).options();
+
     // Movement must be within the valid range.
-    if (moveValue == 0 || moveValue > 0x60)
+    if (options.clampMovement && (moveValue == 0 || moveValue > 0x60))
         moveValue = 1;
+
+    if (!options.movementUsesRateSet)
+        return (uint8)(moveValue * 2);
 
     // Effect Set 18 operates on movement in doubled units.
     if (globals) {
@@ -188,6 +194,11 @@ void initCharacterTurnState(Data::PlayerCharacter *ch) {
 
     cs.spellId     = 0;
     cs.canCast     = true;
+    if (ctx && ctx->params.rules->options().cloudBlocksCasting) {
+        const TilePropertyProvider *tiles = ctx->map.getTilePropertyProvider();
+        cs.canCast = !tiles ||
+            !ctx->touchesTile(ch, 0xFF, tiles->stinkingCloudTile());
+    }
     cs.canUse      = true;
     cs.unknownBool = false;
     cs.attackId    = 2;
@@ -316,8 +327,13 @@ void resolveAttack(Data::PlayerCharacter *attacker,
     Data::CombatAction &acs = *attacker->combatState;
     Data::CombatAction &tcs = *target->combatState;
 
+    const CombatRules::Options &options = ctx->params.rules->options();
+    if (options.quietRoundLimit)
+        ctx->globals.roundLimit =
+            (uint8)(ctx->globals.turnCounter + options.quietRoundLimit);
+
     // Phase 1: turn target toward attacker when appropriate.
-    if (tcs.attackCount < 3 && !useBehindAC) {
+    if (tcs.attackCount < options.turnToAttackerLimit && !useBehindAC) {
         uint8 targetFacing = (uint8)ctx->getFacingToward(target, attacker);
         if (ctx->isCharacterInBounds(target, false)) {
             if (view)
@@ -343,7 +359,7 @@ void resolveAttack(Data::PlayerCharacter *attacker,
     if (item && view)
         view->animateRangedAttack(attacker, target, item);
 
-    // Phase 5: animate equipped ranged weapon with typeIndex 0x2F.
+    // Phase 5: animate an equipped sling.
     Data::ADnDCharacter *adnd = dynamic_cast<Data::ADnDCharacter *>(attacker);
     debug(0, "[ATTACK] '%s' -> '%s': range=%u slot=%u attacks=%u/%u hp=%d view=%d",
         attacker->name.c_str(), target->name.c_str(),
@@ -355,7 +371,8 @@ void resolveAttack(Data::PlayerCharacter *attacker,
     if (adnd) {
         Data::Items::CharacterItem *weapon =
             adnd->getEquippedItem(Data::Items::Slot::S_MAIN_HAND);
-        if (weapon && weapon->typeIndex == 0x2F && view)
+        if (weapon && weapon->typeIndex >= options.firstMissileWeapon &&
+                weapon->typeIndex <= options.lastMissileWeapon && view)
             view->animateRangedAttack(attacker, target, weapon);
     }
 
@@ -373,17 +390,19 @@ void resolveAttack(Data::PlayerCharacter *attacker,
 
         // Phase 8: consume supplied item stack.
         if (item) {
-            if (item->stackSize > 0)
-                --item->stackSize;
+            if (item->stackSize > 0) {
+                const uint8 used = options.missilePerAttack
+                    ? ctx->globals.attackDisplayCount[1] : 1;
+                item->stackSize -= MIN<uint8>(used, item->stackSize);
+            }
 
             if (item->stackSize == 0) {
                 // A thrown weapon that also strikes (missile flags 0x04 and
                 // 0x10: a spear, a hand axe) lands on the field; darts,
-                // javelins and flasks are gone, as is one with effect 0x89.
+                // javelins and flasks are gone, as is a weapon marked as spent.
                 CombatGlobals &globals = ctx->globals;
                 const bool lands = attacker->combatSide == Data::CS_PARTY &&
-                    (item->prop().missileType & 0x14) == 0x14 &&
-                    item->effect3 != 0x89;
+                    ctx->params.rules->canPickUpAgain(*item);
                 if (lands &&
                         globals.thrownItems.size() < CombatGlobals::kMaxThrownItems) {
                     Data::Items::CharacterItem landed = *item;
@@ -432,6 +451,7 @@ void resolveAttackSequence(Data::PlayerCharacter *attacker,
 
     bool attackHit = false;
     bool stopAttacking = false;
+    bool attackerDown = false;
 
     *result = false;
     globals.attacksLeft = 0;
@@ -518,13 +538,14 @@ void resolveAttackSequence(Data::PlayerCharacter *attacker,
                 useBehindAC = true;
         }
 
-        // DoAttack defense, stored 60-based (higher is harder to hit):
-        // acBehind - 2 on a backstab, acBehind from behind, else acCur.
+        // DoAttack defense, stored 60-based (higher is harder to hit): lower
+        // than acBehind on a backstab, acBehind from behind, else acCur.
         const uint8 rearAC = targetAdnd ? targetAdnd->armorClassRear
                                         : target->armorClass.current;
         uint8 targetAC;
         if (backstab)
-            targetAC = (uint8)MAX<int>((int)rearAC - 2, 0);
+            targetAC = (uint8)MAX<int>((int)rearAC -
+                ctx->params.rules->options().backstabArmorPenalty, 0);
         else if (useBehindAC)
             targetAC = rearAC;
         else
@@ -566,7 +587,9 @@ void resolveAttackSequence(Data::PlayerCharacter *attacker,
                                                globals.damage, globals.damage,
                                                hit ? 1 : 0);
 
-                    if (target->enabled && effectRuntime && attacker->getEffects())
+                    if (target->enabled && effectRuntime && attacker->getEffects() &&
+                            (globals.damage > 0 ||
+                             !ctx->params.rules->options().effectsChangeDamage))
                         effectRuntime->checkEffectSet(
                                 static_cast<Data::Effects::EffectSet>(slot + 1),
                                 *attacker->getEffects(), *attacker, &globals);
@@ -577,6 +600,15 @@ void resolveAttackSequence(Data::PlayerCharacter *attacker,
                         stopAttacking = true;
                         if (g_combatSession)
                             g_combatSession->handleCharacterDown(target);
+                        if (weapon && ctx->params.rules->stopsWhenTargetFalls(*weapon))
+                            adnd->getCurRoll(slot).attacks = 0;
+                    }
+
+                    // An effect of the target can fell the attacker.
+                    if (!attacker->enabled &&
+                            ctx->params.rules->options().fallenAttackerStops) {
+                        attackerDown = true;
+                        adnd->getCurRoll(slot).attacks = 0;
                     }
                 }
             }
@@ -598,6 +630,9 @@ void resolveAttackSequence(Data::PlayerCharacter *attacker,
             }
         }
 
+        if (attackerDown)
+            *result = true;
+
         cs.maxTargets = 0;
     }
 }
@@ -617,17 +652,18 @@ void rollAttackDamage(Data::PlayerCharacter *attacker,
     for (uint i = 0; i < roll.action.roll.diceNum; i++)
         total += VmInterface::rollDice(1, roll.action.roll.diceSides);
     total += roll.action.modifier;
-    if (total < 1)
-        total = 1;
+    const bool effectsChangeDamage =
+        ctx->params.rules->options().effectsChangeDamage;
+    const int minimum = effectsChangeDamage ? 0 : 1;
+    if (total < minimum)
+        total = minimum;
 
-    // Backstab multiplier: ((thiefLevel >> 2) + 2) * damage.
-    if (ctx->checkBackstab(attacker, target)) {
-        int thiefLevel = (int)adnd->levels[Data::C_THIEF];
-        if (thiefLevel < 0)
-            thiefLevel += 3;
-        int multiplier = (thiefLevel >> 2) + 2;
-        total = multiplier * total;
-    }
+    const int backstabFactor = ctx->checkBackstab(attacker, target)
+        ? ctx->params.rules->backstabFactor(*adnd) : 1;
+    if (effectsChangeDamage)
+        globals.damage = (uint8)MIN(total, 255);
+    else
+        total *= backstabFactor;
 
     globals.behaviorFlags = 0;
 
@@ -638,7 +674,16 @@ void rollAttackDamage(Data::PlayerCharacter *attacker,
             er->checkEffectSet(Data::Effects::ES_DEFENDER_REACTIVE, *fx, *target, &globals);
     }
 
-    globals.damage = (uint8)CLIP(total, 1, 255);
+    if (effectsChangeDamage) {
+        total = globals.damage * backstabFactor;
+        globals.behaviorFlags = 0;
+        if (!target->enabled) {
+            globals.damage = 0;
+            return;
+        }
+    }
+
+    globals.damage = (uint8)CLIP(total, minimum, 255);
     const DamageResult damageResult = applyDamage(*ctx, target,
         globals.damage, DAMAGE_NORMAL, false, ctx->params.effectRuntime);
     debug(0, "[ATTACK] damage to '%s': rolled=%u applied=%u hp=%d enabled=%d",
@@ -850,7 +895,9 @@ bool checkSurrender(Data::PlayerCharacter *ch,
     cs.moralFailure = false;
 
     // Remove surrender-state effects before evaluation.
-    surrenderSetup(ch);
+    const bool endsAiEffects = ctx.params.rules->options().moraleEndsAiEffects;
+    if (endsAiEffects)
+        surrenderSetup(ch);
 
     // Already fleeing: cannot surrender normally.
     if (cs.fleeing) {
@@ -923,7 +970,8 @@ bool checkSurrender(Data::PlayerCharacter *ch,
     } else {
         // Can be reached: moral failure, remove surrender effects.
         cs.moralFailure = true;
-        surrenderSetup(ch);
+        if (endsAiEffects)
+            surrenderSetup(ch);
     }
 
     return false;

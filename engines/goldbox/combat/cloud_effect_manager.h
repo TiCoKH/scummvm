@@ -78,7 +78,8 @@ struct CloudEffect {
  */
 class CloudEffectManager {
 public:
-    // Tile IDs used for cloud overlay and downed-member restoration.
+    // Pool's tiles for the cloud and a downed member; the map's
+    // TilePropertyProvider gives the game's own.
     static const uint8 kTileCloud  = 0x1E;
     static const uint8 kTileDowned = 0x1F;  // matches CombatantTable::TILE_DOWNED_MEMBER
 

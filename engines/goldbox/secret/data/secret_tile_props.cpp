@@ -67,6 +67,12 @@ const TileProp *SecretTilePropertyProvider::getTileProp(int index) const {
 	return &kTable[index];
 }
 
+const Combat::TilePropertyProvider::FloorDecoration *
+SecretTilePropertyProvider::floorDecoration() const {
+	static const FloorDecoration kGasPool = { 22, 26, 27, 0x40 };
+	return &kGasPool;
+}
+
 const SecretTilePropertyProvider &SecretTilePropertyProvider::instance() {
 	static SecretTilePropertyProvider inst;
 	return inst;

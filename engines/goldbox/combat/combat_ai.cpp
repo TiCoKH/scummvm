@@ -157,19 +157,11 @@ static bool checkMoveStep(Data::PlayerCharacter *actor,
     // cardinal = 2, diagonal = 3; total cost = directionCost * moveCostFactor.
     const uint8 moveCostFactor = (uint8)prop->passable;
     const uint8 directionCost  = (candidateDir & 1) ? 3 : 2;
-    uint16 movementCost = directionCost * moveCostFactor;
+    const uint16 movementCost = directionCost * moveCostFactor;
 
-    // Cloud tile (0x1E): make the step unaffordable unless the character
-    // already has one of the immunity effects (0x20, 0x1E, 0x6F, 0x7D).
-    if (tileId == CloudEffectManager::kTileCloud) {
-        const Data::Effects::CharacterEffects *fx = actor->getEffects();
-        if (!fx || (!fx->hasEffect(0x20) && !fx->hasEffect(0x1E) &&
-                    !fx->hasEffect(0x6F) && !fx->hasEffect(0x7D))) {
-            movementCost = actor->combatState->movePoints + 1;
-        }
-    }
-
-    if (movementCost > actor->combatState->movePoints) {
+    // The cost, and the clouds on the way.
+    if (!ctx.params.rules->canAffordStep(ctx, *actor, candidateDir, tileId,
+            movementCost)) {
         debug(0, "[AI] step rejected '%s': dir=%u cost=%u remaining=%u",
             actor->name.c_str(), (unsigned)candidateDir,
             (unsigned)movementCost,
@@ -307,10 +299,10 @@ void processAiMove(Data::PlayerCharacter *actor,
     if (handleAiControlInput(actor, roster, key, globals, view))
         return;
 
-    // Bypass: no movement, initiative expired, or normal mage.
+    // Bypass: no movement, initiative expired, or one that holds its place.
     if ((cs.movePoints >> 1) == 0 ||
         cs.initiative < 1 ||
-        (!cs.moralFailure && actor->classType == Data::C_MAGICUSER)) {
+        !ctx.params.rules->advances(ctx, *actor)) {
         concludeAiTurn(actor);
         return;
     }
@@ -495,7 +487,7 @@ void moveByAI(Data::PlayerCharacter *actor,
     }
 
     // 8. Try Turn Undead.
-    if (tryTurnUndead(actor, ctx)) {
+    if (ctx.params.rules->options().turnUndead && tryTurnUndead(actor, ctx)) {
         debug(0, "[AI] '%s' turned undead", actor->name.c_str());
         cs.endTurn();
         return;
@@ -555,8 +547,8 @@ bool processAiTurn(Data::PlayerCharacter *actor,
     globals.aiDirection    = 0xFF; // W8_NONE
     globals.aiFailureCount = 0;
 
+    const CombatRules &rules = *ctx.params.rules;
     uint8 iterationCount = 0;
-    bool  aiActive       = (cs.initiative != 0);
     bool  turnComplete   = false;
 
     // ES_ON_SPECIAL_ATTACK (14): initialize special-attack effect state.
@@ -566,8 +558,14 @@ bool processAiTurn(Data::PlayerCharacter *actor,
                                       *actor->getEffects(), *actor, &globals);
 
     // Turn-undead attempt (cleric AI action, consumes the turn if triggered).
-    if (tryTurnUndead(actor, ctx))
+    if (rules.options().turnUndead && tryTurnUndead(actor, ctx))
         return true;
+
+    if (rules.options().aiBandages && actor->combatSide == Data::CS_PARTY &&
+            checkDoBandage(true, attackView))
+        cs.initiative = 0;
+
+    bool aiActive = (cs.initiative != 0);
 
     while (!turnComplete && aiActive) {
         // Morale failure: keep processing AI movement while movement and
@@ -769,64 +767,6 @@ AiTurnResult executeAiTurn(Data::PlayerCharacter *actor, CombatContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------
-// computeWeaponScore
-// ---------------------------------------------------------------------------
-
-uint8 computeWeaponScore(const Data::ADnDCharacter &character,
-                         const Data::Items::CharacterItem &item) {
-    using namespace Data::Items;
-
-    const ItemProperty &prop = item.prop();
-
-    uint8 score = prop.dmgSmallMed.dices * prop.dmgSmallMed.sides;
-
-    if (item.bonus > 0)
-        score += (uint8)(item.bonus * 8);
-
-    if (prop.dmgSmallMed.bonus > 0)
-        score += (uint8)(prop.dmgSmallMed.bonus * 2);
-
-    // Special weapon 0x55 gets fixed score 8 when the current combat target
-    // is undead.
-    if (item.typeIndex == 0x55 && character.combatState && character.combatState->target) {
-        const Data::ADnDCharacter *tgt =
-            dynamic_cast<const Data::ADnDCharacter *>(character.combatState->target);
-        if (tgt && tgt->levelUndead > 0)
-            score = 8;
-    }
-
-    // Ranged bonus: (range - 1) * 2 when MF_BOW bit is set.
-    if (prop.missileType & static_cast<uint8>(MissileFlag::MF_BOW))
-        score += (uint8)((prop.range > 0 ? prop.range - 1 : 0) * 2);
-
-    // One-handed preference.
-    if (prop.hands < 2)
-        score += 3;
-
-    // Reject if adding this weapon exceeds the hand capacity of 3.
-    if (character.handsEquipped + prop.hands > 3)
-        score = 0;
-
-    // Alignment restriction: effect3==0x84 means effect2 holds the allowed
-    // alignment mask.
-    if (item.effect3 == 0x84) {
-        const uint8 CHAOTIC_EVIL    = 0x01;
-        const uint8 CHAOTIC_NEUTRAL = 0x02;
-        if ((item.effect2 & (CHAOTIC_EVIL | CHAOTIC_NEUTRAL)) != character.alignment)
-            score = 0;
-    }
-
-    // Forbidden effect tag.
-    if (item.effect2 == 0x53)
-        score = 0;
-
-    if (item.cursed)
-        score = 0;
-
-    return score;
-}
-
-// ---------------------------------------------------------------------------
 // autoEquipWeapons
 // ---------------------------------------------------------------------------
 
@@ -838,6 +778,8 @@ void autoEquipWeapons(Data::ADnDCharacter *character,
     if (!character)
         return;
 
+    const CombatRules &rules = *ctx.params.rules;
+
     // Temporarily remove currently equipped items from hand count.
     // recalcCombatStats() will rebuild the authoritative value later.
     const CharacterItem *curWeapon  = character->getEquippedItem(Slot::S_MAIN_HAND);
@@ -845,14 +787,15 @@ void autoEquipWeapons(Data::ADnDCharacter *character,
 
     if (curWeapon)
         character->handsEquipped -= character->getEquippedProp(Slot::S_MAIN_HAND)->hands;
-    if (curShield)
+    if (curShield && !rules.comparesWithBareHands())
         character->handsEquipped -= character->getEquippedProp(Slot::S_OFF_HAND)->hands;
 
     // Baseline ordinary-weapon score from current unarmed/base damage.
-    uint8 ordinaryScore = (uint8)(character->curPrimaryRoll.action.roll.diceNum *
-                                  character->curPrimaryRoll.action.roll.diceSides);
-    if (character->curPrimaryRoll.action.modifier > 0)
-        ordinaryScore += (uint8)(character->curPrimaryRoll.action.modifier * 2);
+    const Data::ActionRoll &baseline = rules.comparesWithBareHands()
+        ? character->basePrimaryRoll.action : character->curPrimaryRoll.action;
+    uint8 ordinaryScore = (uint8)(baseline.roll.diceNum * baseline.roll.diceSides);
+    if (baseline.modifier > 0)
+        ordinaryScore += (uint8)(baseline.modifier * 2);
 
     // Inventory scan.
     CharacterItem *bestRanged   = nullptr;
@@ -878,7 +821,7 @@ void autoEquipWeapons(Data::ADnDCharacter *character,
         if (static_cast<Slot>(prop.slotID) == Slot::S_MAIN_HAND &&
             (prop.classMask & character->getAllowedItemClassMask()) != 0) {
 
-            uint8 sc = computeWeaponScore(*character, item);
+            uint8 sc = rules.weaponScore(*character, item);
 
             const bool isMissileBow  = (prop.missileType & static_cast<uint8>(MissileFlag::MF_BOW))  != 0;
             const bool isMissileDart = (prop.missileType & static_cast<uint8>(MissileFlag::MF_DART)) != 0;
@@ -1051,6 +994,8 @@ bool findNearbyWoundedAlly(Data::PlayerCharacter *attacker,
     uint8 bestHp = 0xFF;
     Data::PlayerCharacter *downedCandidate = nullptr;
 
+    const TilePropertyProvider *tiles = ctx.params.tilePropertyProvider;
+
     // Scan all 8 neighbours plus the attacker's own tile (direction 0-8).
     for (int dir = 0; dir < 9; ++dir) {
         const TilePos pos((uint8)(src.col + kDirDeltaX[dir]),
@@ -1059,8 +1004,8 @@ bool findNearbyWoundedAlly(Data::PlayerCharacter *attacker,
         const CombatContext::CombatCell cell = ctx.getTileAndOccupantAt(pos);
 
         if (cell.occupantId == 0) {
-            // Tile 0x1F: downed-member tile — scan downed member records.
-            if (cell.tileId == CombatantTable::TILE_DOWNED_MEMBER) {
+            // A body: scan the downed member records.
+            if (tiles && tiles->isBodyTile(cell.tileId)) {
                 const Common::Array<CombatGlobals::DownedMemberRecord> &downed =
                     ctx.globals.downedMembers;
                 for (uint i = 0; i < downed.size(); ++i) {

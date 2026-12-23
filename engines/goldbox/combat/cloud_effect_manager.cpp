@@ -25,6 +25,8 @@
 #include "goldbox/combat/tile_property_provider.h"
 #include "goldbox/combat/combat_context.h"
 #include "goldbox/combat/combatant_table.h"
+#include "goldbox/data/player_character.h"
+#include "goldbox/data/rules/rules_types.h"
 #include "goldbox/core/direction.h"
 #include "goldbox/runtime/effect_host_bridge.h"
 #include "goldbox/engine.h"
@@ -35,6 +37,12 @@ namespace Combat {
 
 // Wire-format directions for the four cloud cells: NoMove(8), E(2), SE(3), S(4).
 const uint8 CloudEffectManager::kCloudDirections[4] = { 8, 2, 3, 4 };
+
+static uint8 cloudTileOf(const BattlefieldMap &map) {
+    const TilePropertyProvider *props = map.getTilePropertyProvider();
+    return props ? props->stinkingCloudTile()
+                 : (uint8)CloudEffectManager::kTileCloud;
+}
 
 void CloudEffectManager::reset() {
     _clouds.clear();
@@ -54,7 +62,6 @@ uint8 CloudEffectManager::create(Data::PlayerCharacter *owner,
         return 0;
 
     BattlefieldMap &map = ctx->map;
-    const CombatantTable &table = ctx->table;
 
     CloudEffect cloud;
     cloud.owner      = owner;
@@ -62,6 +69,7 @@ uint8 CloudEffectManager::create(Data::PlayerCharacter *owner,
     cloud.cloudIndex = countOwnedBy(owner);
 
     const TilePropertyProvider *props = map.getTilePropertyProvider();
+    const uint8 cloudTile = cloudTileOf(map);
 
     for (int dir = 0; dir < 4; ++dir) {
         TilePos cell;
@@ -80,7 +88,7 @@ uint8 CloudEffectManager::create(Data::PlayerCharacter *owner,
 
         uint8 icon = rawTile;
 
-        if (rawTile == kTileCloud) {
+        if (rawTile == cloudTile) {
             const CloudEffect *other = findAtTile(cell, nullptr);
             if (other) {
                 for (int od = 0; od < 4; ++od) {
@@ -88,13 +96,13 @@ uint8 CloudEffectManager::create(Data::PlayerCharacter *owner,
                         continue;
                     TilePos oc;
                     getCellPos(*other, od, oc);
-                    if (oc == cell && other->occupantIcon[od] != kTileCloud) {
+                    if (oc == cell && other->occupantIcon[od] != cloudTile) {
                         icon = other->occupantIcon[od];
                         break;
                     }
                 }
             }
-        } else if (rawTile == kTileDowned) {
+        } else if (props ? props->isBodyTile(rawTile) : rawTile == kTileDowned) {
             const Common::Array<CombatGlobals::DownedMemberRecord> &downed =
                 ctx->globals.downedMembers;
             for (uint i = 0; i < downed.size(); ++i) {
@@ -106,7 +114,7 @@ uint8 CloudEffectManager::create(Data::PlayerCharacter *owner,
         }
 
         cloud.occupantIcon[dir] = icon;
-        map.setRawTile(cell, kTileCloud);
+        map.setRawTile(cell, cloudTile);
     }
 
     _clouds.push_back(cloud);
@@ -146,7 +154,11 @@ void CloudEffectManager::expire(Data::PlayerCharacter *owner,
         bool hasDowned = false;
         for (uint i = 0; i < downed.size(); ++i) {
             if (downed[i].pos == cell) {
-                map.setRawTile(cell, kTileDowned);
+                const Data::PlayerCharacter *member = downed[i].character;
+                const TilePropertyProvider *props = map.getTilePropertyProvider();
+                map.setRawTile(cell, props
+                    ? props->bodyTile(member && member->healthStatus == Data::S_STONED)
+                    : (uint8)kTileDowned);
                 hasDowned = true;
                 break;
             }
@@ -197,7 +209,7 @@ void CloudEffectManager::rebuildOverlays() const {
                 continue;
             TilePos cell;
             getCellPos(c, dir, cell);
-            map.setRawTile(cell, kTileCloud);
+            map.setRawTile(cell, cloudTileOf(map));
         }
     }
 }

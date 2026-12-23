@@ -58,10 +58,10 @@ public:
 
     /**
      * Load terrain tiles for a dungeon encounter.
-     * Loads DUNGCOM blocks 0-24 into slots 0-24,
-     * then RANDCOM blocks 0-5 into slots 34-39.
+     * Loads tileCount DUNGCOM tiles into slots 0.., then, with loadScatter,
+     * RANDCOM blocks 0-5 into slots 34-39.
      */
-    void loadDungeon(Data::DaxFileManager &dax);
+    void loadDungeon(Data::DaxFileManager &dax, int tileCount, bool loadScatter);
 
     /**
      * Load terrain tiles for a wilderness encounter.

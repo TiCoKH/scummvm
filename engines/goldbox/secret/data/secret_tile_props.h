@@ -34,6 +34,15 @@ public:
 
 	int getTilePropCount() const override { return kTableCount; }
 	const Combat::TileProp *getTileProp(int index) const override;
+	uint8 stinkingCloudTile() const override { return 29; }
+	uint8 corpseTile() const override { return 30; }
+	uint8 petrifiedTile() const override { return 28; }
+	uint8 cloudkillTile() const override { return 27; }
+	bool cloudHidesTerrain() const override { return false; }
+	int getDungeonTileCount() const override { return 30; }
+	bool scattersFloorTiles() const override { return false; }
+	/** DecorateCell: pools of deadly gas on the squares marked for them. */
+	const FloorDecoration *floorDecoration() const override;
 
 	static const SecretTilePropertyProvider &instance();
 

@@ -79,7 +79,6 @@ bool CombatContext::getFootprintOffset(uint8 iconSize, uint8 slot, FootprintOffs
 void CombatContext::getGroundInfo(Data::PlayerCharacter *ch, uint8 direction,
                                   int *outPlayerIndex, uint8 *outTile) const {
     static const uint8 kTileIdNone    = 0;
-    static const uint8 kTileIdHazard  = 30;
     static const uint8 kTileIdDefault = 23;
 
     int charIdx = table.findIndex(ch);
@@ -96,6 +95,9 @@ void CombatContext::getGroundInfo(Data::PlayerCharacter *ch, uint8 direction,
     const TilePos basePos      = table.getTilePos(charIdx);
     const uint8 footprintCode = table.getSize(charIdx) & 7;
     const TilePropertyProvider *tileProps = map.getTilePropertyProvider();
+    const uint8 cloudTile = tileProps ? tileProps->stinkingCloudTile()
+                                      : (uint8)CloudEffectManager::kTileCloud;
+    const bool cloudHidesTerrain = !tileProps || tileProps->cloudHidesTerrain();
 
     const int8 dx = (direction < 8) ? kDirDeltaX[direction] : 0;
     const int8 dy = (direction < 8) ? kDirDeltaY[direction] : 0;
@@ -124,8 +126,12 @@ void CombatContext::getGroundInfo(Data::PlayerCharacter *ch, uint8 direction,
 
         if (foundTile == kTileIdNone || outTileVal == kTileIdNone) {
             outTileVal = kTileIdNone;
-        } else if (foundTile == kTileIdHazard || outTileVal == kTileIdHazard) {
-            outTileVal = kTileIdHazard;
+        } else if (!cloudHidesTerrain && (foundTile == cloudTile ||
+                foundTile == tileProps->cloudkillTile())) {
+            continue;
+        } else if (cloudHidesTerrain &&
+                (foundTile == cloudTile || outTileVal == cloudTile)) {
+            outTileVal = cloudTile;
         } else if (tileProps) {
             const TileProp *prop = tileProps->getTileProp(foundTile - 1);
             uint8 priority = prop ? (uint8)prop->passable : 0;
@@ -138,6 +144,31 @@ void CombatContext::getGroundInfo(Data::PlayerCharacter *ch, uint8 direction,
 
     if (outTile)        *outTile        = outTileVal;
     if (outPlayerIndex) *outPlayerIndex = (int)outOccupant;
+}
+
+bool CombatContext::touchesTile(Data::PlayerCharacter *ch, uint8 direction,
+                                uint8 tile) const {
+    const int charIdx = table.findIndex(ch);
+    if (charIdx < 0 || tile == 0)
+        return false;
+
+    const TilePos basePos = table.getTilePos(charIdx);
+    const uint8 footprintCode = table.getSize(charIdx) & 7;
+    const int dx = (direction < 8) ? kDirDeltaX[direction] : 0;
+    const int dy = (direction < 8) ? kDirDeltaY[direction] : 0;
+
+    for (uint8 slot = 0; slot < 4; slot++) {
+        FootprintOffsetPair off;
+        if (!getFootprintOffset(footprintCode, slot, off))
+            continue;
+        const int col = (int)basePos.col + off.col + dx;
+        const int row = (int)basePos.row + off.row + dy;
+        if (col >= 0 && col < BattlefieldMap::kPlayfieldCols &&
+            row >= 0 && row < BattlefieldMap::kPlayfieldRows &&
+            map.getRawTile(TilePos((uint8)col, (uint8)row)) == tile)
+            return true;
+    }
+    return false;
 }
 
 CombatContext::CombatCell CombatContext::getTileAndOccupantAt(TilePos pos) const {
@@ -537,19 +568,21 @@ bool CombatContext::canEngageTarget(Data::PlayerCharacter *attacker,
         return true;
 
     globals.targetUnavailable = false;
+    const CombatRules::Options &options = params.rules->options();
 
     if (params.effectRuntime && target->getEffects())
         params.effectRuntime->checkEffectSet(
-            Data::Effects::ES_DEFENSIVE_PASSIVE,
+            static_cast<Data::Effects::EffectSet>(options.targetedSet),
             *target->getEffects(), *target, &globals);
 
-    if (!globals.targetUnavailable && params.effectRuntime && attacker->getEffects()) {
+    if (!globals.targetUnavailable && params.effectRuntime && attacker->getEffects() &&
+            options.targetingSet != CombatRules::kNoEffectSet) {
         Data::PlayerCharacter *oldTarget = attacker->combatState ? attacker->combatState->target : nullptr;
         if (attacker->combatState)
             attacker->combatState->target = target;
 
         params.effectRuntime->checkEffectSet(
-            Data::Effects::ES_ATTACKER_OFFENSE,
+            static_cast<Data::Effects::EffectSet>(options.targetingSet),
             *attacker->getEffects(), *attacker, &globals);
 
         if (attacker->combatState)
@@ -733,14 +766,8 @@ void CombatContext::handleDisengagementReactions(
         if (!canEngageTarget(enemy, currentCharacter))
             continue;
 
-        // Effects 0x4B and 0x4A suppress the reaction.
-        {
-            const Data::Effects::CharacterEffects *fx = enemy->getEffects();
-            if (fx && fx->hasEffect(75))
-                continue;
-            if (fx && fx->hasEffect(74))
-                continue;
-        }
+        if (!params.rules->canReact(*enemy))
+            continue;
 
         bool attackResolved = false;
 
@@ -778,20 +805,9 @@ void CombatContext::handleDisengagementReactions(
 }
 
 bool CombatContext::checkBackstab(const Data::PlayerCharacter *attacker,
-                                   const Data::PlayerCharacter *target) const {
+                                   const Data::PlayerCharacter *target) {
     const Data::ADnDCharacter *adnd = dynamic_cast<const Data::ADnDCharacter *>(attacker);
-    if (!adnd || adnd->levels[Data::C_THIEF] == 0)
-        return false;
-
-    const Data::Items::CharacterItem *armor = adnd->getEquippedItem(Data::Items::Slot::S_BODY_ARMOR);
-    if (armor != nullptr && armor->typeIndex != 50)
-        return false;
-
-    const Data::Items::CharacterItem *weapon = adnd->getEquippedItem(Data::Items::Slot::S_MAIN_HAND);
-    if (weapon != nullptr &&
-        weapon->typeIndex != 7 &&
-        weapon->typeIndex != 8 &&
-        (weapon->typeIndex < 35 || weapon->typeIndex > 37))
+    if (!adnd || !params.rules->canBackstab(*this, *adnd, *target))
         return false;
 
     if (!target->combatState || target->combatState->attackCount <= 1)

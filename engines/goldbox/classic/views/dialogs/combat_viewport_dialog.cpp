@@ -21,11 +21,14 @@
 
 #include "goldbox/classic/views/dialogs/combat_viewport_dialog.h"
 #include "goldbox/combat/combat_context.h"
+#include "goldbox/combat/combat_params.h"
+#include "goldbox/combat/tile_property_provider.h"
 #include "goldbox/core/field_path.h"
 #include "goldbox/data/daxblock.h"
 #include "goldbox/data/daxfilemanager.h"
 #include "goldbox/data/player_character.h"
 #include "goldbox/engine.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/gfx/icon.h"
 #include "goldbox/gfx/icon_manager.h"
 #include "goldbox/gfx/pic.h"
@@ -47,7 +50,10 @@ CombatViewportDialog::CombatViewportDialog()
 void CombatViewportDialog::loadTileset(bool isDungeon) {
     _attackingCharacters.clear();
     if (isDungeon) {
-        _tileCache.loadDungeon(g_engine->getDaxManager());
+        const ::Goldbox::Combat::TilePropertyProvider &tiles =
+            g_engine->profile().tileProperties();
+        _tileCache.loadDungeon(g_engine->getDaxManager(),
+            tiles.getDungeonTileCount(), tiles.scattersFloorTiles());
     } else {
         _tileCache.loadWilderness(g_engine->getDaxManager());
     }
@@ -506,14 +512,11 @@ void CombatViewportDialog::animateRangedAttack(
 
     // RangedAttackAnim: frames from icon cells 13.., pace in ms per step.
     const uint8 dir = static_cast<uint8>(ctx->getFacingToward(attacker, target));
+    const ::Goldbox::Combat::CombatRules::MissileLook look =
+        ctx->params.rules->missileLook(weaponType);
     Common::Array<const ::Goldbox::Gfx::Pic *> frames;
-    uint8 pace = 10;
-    switch (weaponType) {
-    case 9:  // Dart
-    case 21: // Javelin
-    case 28: // Quarrel
-    case 31: // Spear
-    case 73: // Arrow
+    switch (look.kind) {
+    case ::Goldbox::Combat::CombatRules::MissileLook::kPointed:
         if (dir & 1) {
             if (dir == DIR_SE || dir == DIR_SW)
                 frames.push_back(iconCellFrame(14, 1, dir == DIR_SW));
@@ -523,25 +526,13 @@ void CombatViewportDialog::animateRangedAttack(
             frames.push_back(iconCellFrame(13 + dir % 4, dir / 4, false));
         }
         break;
-    case 2:  // Hand Axe
-    case 7:  // Club
-    case 20: // Hammer
-        frames = iconFacings(16);
-        pace = 50;
+    case ::Goldbox::Combat::CombatRules::MissileLook::kTumbling:
+        frames = iconFacings(look.cell);
         break;
-    case 85: // Holy water vial
-    case 86: // Flask of oil
-        frames = iconFacings(17);
-        pace = 50;
+    default:
+        frames.push_back(iconCellFrame(look.cell, 0, false));
+        frames.push_back(iconCellFrame(look.cell, 1, false));
         break;
-    default: {
-        // Sling stone (base item 47) or other missile: two frames.
-        const uint8 cell = (weaponType == 47) ? 21 : 20;
-        frames.push_back(iconCellFrame(cell, 0, false));
-        frames.push_back(iconCellFrame(cell, 1, false));
-        pace = 20;
-        break;
-    }
     }
 
     SoundSustain sustain;
@@ -550,11 +541,11 @@ void CombatViewportDialog::animateRangedAttack(
         // missile flies; its RANGED_START entry is a looped tone it never
         // plays.
         g_engine->playSfx(kSfxRangedEnd);
-        animateMovingIcon(attackerTile, targetTile, frames, pace);
+        animateMovingIcon(attackerTile, targetTile, frames, look.pace);
         return;
     }
     g_engine->playSfx(kSfxRangedStart);
-    animateMovingIcon(attackerTile, targetTile, frames, pace);
+    animateMovingIcon(attackerTile, targetTile, frames, look.pace);
     g_engine->playSfx(kSfxRangedEnd);
 }
 
