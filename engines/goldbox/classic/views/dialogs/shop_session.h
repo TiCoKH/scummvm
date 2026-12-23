@@ -61,7 +61,8 @@ public:
 	enum ServiceKind : uint8 {
 		KIND_STORE = 0,
 		KIND_TEMPLE,
-		KIND_TREASURE
+		KIND_TREASURE,
+		KIND_VAULT
 	};
 
 	/**

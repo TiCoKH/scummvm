@@ -19,7 +19,7 @@
  *
  */
 
-#include "goldbox/curse/curse_view3d.h"
+#include "goldbox/gen2/gen2_view3d.h"
 #include "goldbox/data/daxblock.h"
 #include "goldbox/data/daxfilemanager.h"
 #include "goldbox/ecl/ecl_memory.h"
@@ -28,7 +28,7 @@
 #include "goldbox/gfx/viewport_background.h"
 
 namespace Goldbox {
-namespace Curse {
+namespace Gen2 {
 
 namespace {
 
@@ -148,5 +148,5 @@ void Backdrop::draw(Surface &s, const ECL::AddressSpace &mem,
 	drawClipped(s, _horizon, kViewCell, 7, view);
 }
 
-} // namespace Curse
+} // namespace Gen2
 } // namespace Goldbox

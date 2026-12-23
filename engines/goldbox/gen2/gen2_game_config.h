@@ -70,6 +70,7 @@ public:
 
 	uint16 getFlagBase() const override { return kWorldBankStart + 0x100; }
 	uint16 getTransientFlagCount() const override { return 0x20; }
+	uint16 getPartyFlagBase() const override { return kDatBankStart + 0x379; }
 	uint16 getCharacterBase() const override { return kDatBankStart; }
 };
 

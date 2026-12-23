@@ -70,6 +70,14 @@ public:
     /** Clear the pooled coins only; the item list is kept. */
     void clearMoney();
 
+    /**
+     * The party's vault: items dropped while it is open are kept here. An
+     * added item goes to the end of the list, which shows in reverse.
+     */
+    void setKeepsDrops(bool keeps) { _keepsDrops = keeps; }
+    bool keepsDrops() const { return _keepsDrops; }
+    void depositItem(const Data::Items::CharacterItem &item);
+
     // --- Coin access (uses existing ValuableType enum) ---
 
     // Legacy/display accessor: clamps the 32-bit pool balance into a Word.
@@ -192,6 +200,7 @@ private:
     // Per-denomination pool balance, 32-bit (original LongInt width).
     uint32 _coins[Data::VALUABLE_COUNT];
     Common::Array<Data::Items::CharacterItem> *_items;
+    bool _keepsDrops = false;
 };
 
 } // namespace Runtime

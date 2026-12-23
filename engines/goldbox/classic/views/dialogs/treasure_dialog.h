@@ -56,6 +56,8 @@ public:
     bool animatesPicture() const override;
 
 protected:
+    TreasureDialog(const Common::String &name, const ShopBaseConfig &config);
+
     void actionDetect() override;
     bool hasDetectSpell() const override;
     void actionTake() override;

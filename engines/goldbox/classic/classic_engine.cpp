@@ -33,14 +33,15 @@
 #include "goldbox/classic/program_services.h"
 #include "goldbox/classic/spell_preparation.h"
 #include "goldbox/classic/views/dialogs/character_profile.h"
+#include "goldbox/classic/views/dialogs/store_dialog.h"
+#include "goldbox/classic/views/dialogs/temple_dialog.h"
+#include "goldbox/classic/views/dialogs/treasure_dialog.h"
 #include "goldbox/classic/views/shared_views.h"
 #include "goldbox/runtime/runtime_time.h"
 #include "goldbox/spells/spell_casting.h"
 
 namespace Goldbox {
 namespace Classic {
-
-static const uint8 kCampfirePicId = 29;
 
 ClassicEngine *g_engine = nullptr;
 
@@ -66,6 +67,30 @@ void ClassicEngine::drawViewBackdrop(Surface &s, uint8 dir) {
 Views::Dialogs::CharacterProfile *ClassicEngine::createCharacterProfile(
 		const Common::String &name) const {
 	return new Views::Dialogs::CharacterProfile(name);
+}
+
+Views::Dialogs::ShopBaseDialog *ClassicEngine::createServiceDialog(
+		uint8 shopType) const {
+	switch (shopType) {
+	case Views::Dialogs::SHOP_STORE:
+		return new Views::Dialogs::StoreDialog("Store");
+	case Views::Dialogs::SHOP_TEMPLE:
+		return new Views::Dialogs::TempleDialog("Temple");
+	case Views::Dialogs::SHOP_TREASURE:
+		return new Views::Dialogs::TreasureDialog("Treasure");
+	default:
+		return nullptr;
+	}
+}
+
+bool ClassicEngine::areaMapAvailable() const {
+	::Goldbox::RuntimeMapSnapshot snapshot;
+	return !captureRuntimeMapSnapshot(snapshot) || !snapshot.hideCoords;
+}
+
+Data::Items::CharacterItem ClassicEngine::rollTreasureItem(
+		Data::Items::IItemRollSource &source) const {
+	return Data::Items::generateRandomItem(source, Goldbox::Engine::gItemProps);
 }
 
 bool ClassicEngine::initializeRuntimeSystems() {
@@ -110,6 +135,7 @@ void ClassicEngine::resetToStartMenu() {
 	mem.write16LE(layout.runtimeField(ECL::kEclRuntimePc),
 		profile().gameConfig().getScriptVmStart());
 
+	_resumeSavedGame = false;
 	_legacySharedState.byteGameState = GS_START_MENU;
 	_legacySharedState.boolStateLoaded = false;
 	_legacySharedState.byteMapId = 0;
@@ -163,7 +189,7 @@ void ClassicEngine::onGameStateEnter(GameState prev, GameState next) {
 		debug(2, "ClassicEngine::onGameStateEnter -> replaceView(InGame) [CAMPING]");
 		// Host-layer resource preparation for camp mode: preload campfire
 		// picture so the viewport draw path can consume PictureDisplayCache.
-		getPictureDisplayCache().load(0xFF, kCampfirePicId);
+		getPictureDisplayCache().load(0xFF, campPictureId());
 		// InGameView kModeCamping: drawMainScreenWindows(true) + camp state area.
 		replaceView("InGame");
 		view = dynamic_cast<Views::View *>(findView("InGame"));
@@ -353,8 +379,18 @@ void ClassicEngine::loadStartScript() {
 
 	// The block starts with a 2-byte size.
 	mem->clearScript();
+	const bool resumed = _resumeSavedGame;
+	_resumeSavedGame = false;
+	if (resumed)
+		_eclVm->stateLoaded = true; // loadProgram() clears it again
 	_eclVm->loadProgram(Common::Span<const uint8>(block->_data.data() + 2,
 		block->_data.size() - 2), eclId);
+	if (resumed) {
+		// EclInit sets these for a saved game too.
+		const VmLayout &layout = profile().gameConfig().getVmLayout();
+		mem->write8(layout.field(kVmFieldNoMagicFlag).vmAddr, 0);
+		mem->write8(layout.field(kVmFieldIndoorModeFlag).vmAddr, 1);
+	}
 }
 
 void ClassicEngine::addPartyMember(Goldbox::Data::PlayerCharacter *member) {

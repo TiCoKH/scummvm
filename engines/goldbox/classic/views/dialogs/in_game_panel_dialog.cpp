@@ -32,8 +32,6 @@ namespace Views {
 namespace Dialogs {
 
 static const uint8 kPicNone = 0xFF;
-static const uint8 kCampingDefaultPicId = 0x1D;
-static const uint8 kAfterCombatDefaultPicId = 0x01;
 
 void InGamePanelDialog::syncRuntimeResources() {
     if (_runtimeMode == kRuntimeNone)
@@ -59,7 +57,7 @@ void InGamePanelDialog::syncRuntimeResources() {
     case kRuntimeCamping: {
         const uint8 picId = (runtimePictureId != kPicNone)
             ? runtimePictureId
-            : kCampingDefaultPicId;
+            : ::Goldbox::Classic::g_engine->campPictureId();
         setPortraitBlockIds(kPicNone, kPicNone);
         setAnimatedResource("PIC", picId, false);
         break;
@@ -67,7 +65,7 @@ void InGamePanelDialog::syncRuntimeResources() {
     case kRuntimeAfterCombat: {
         const uint8 picId = (runtimePictureId != kPicNone)
             ? runtimePictureId
-            : kAfterCombatDefaultPicId;
+            : ::Goldbox::Classic::g_engine->lootPictureId();
         setPortraitBlockIds(kPicNone, kPicNone);
         setAnimatedResource("PIC", picId, false);
         break;

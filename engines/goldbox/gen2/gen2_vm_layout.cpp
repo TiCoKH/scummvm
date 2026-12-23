@@ -28,7 +28,7 @@ using namespace Goldbox::ECL;
 
 VmFieldLocation Gen2VmLayout::field(VmFieldId fieldId) const {
 	switch (fieldId) {
-	case kVmFieldWildernessX:                return {kVmBankWorld, 0x4BC2};
+	case kVmFieldWildernessX:                return {kVmBankWorld, 0x4BC3};
 	case kVmFieldWildernessY:                return {kVmBankWorld, 0x4BC4};
 	case kVmFieldGeoBlockId:                 return {kVmBankWorld, 0x4BC5}; // GEO_MAP_ID
 	case kVmFieldClockMinuteOnes:            return {kVmBankWorld, 0x4BC7};

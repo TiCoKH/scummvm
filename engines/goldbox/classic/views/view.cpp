@@ -59,6 +59,10 @@ void View::drawMainScreenWindows(bool showMiniWindow) {
 	//     SCREEN_DrawWindow(3,3,13,13,0,15,s__00240c32); → Inner overlay
 	// }
 
+	Surface s = getSurface();
+	if (Goldbox::g_engine->drawMainScreenFrame(s, showMiniWindow))
+		return;
+
 	// Base windows (always drawn)
 	drawWindow(1, 1, 38, 22);   // Main frame
 	drawWindow(1, 17, 38, 22);  // Bottom status strip

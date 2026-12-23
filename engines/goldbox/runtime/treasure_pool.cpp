@@ -90,6 +90,7 @@ void TreasurePool::clear() {
     for (int i = 0; i < Data::VALUABLE_COUNT; ++i)
         _coins[i] = 0;
     _items->clear();
+    _keepsDrops = false;
 }
 
 void TreasurePool::clearMoney() {
@@ -172,6 +173,10 @@ Common::Array<Data::Items::CharacterItem> &TreasurePool::items() {
 
 void TreasurePool::addItem(const Data::Items::CharacterItem &item) {
     _items->push_back(item);
+}
+
+void TreasurePool::depositItem(const Data::Items::CharacterItem &item) {
+    _items->insert_at(0, item);
 }
 
 bool TreasurePool::hasItems() const {

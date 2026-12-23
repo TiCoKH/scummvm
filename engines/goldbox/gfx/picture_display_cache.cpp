@@ -26,6 +26,7 @@
 #include "goldbox/data/daxblock.h"
 #include "common/debug.h"
 #include "common/system.h"
+#include "common/textconsole.h"
 
 namespace Goldbox {
 namespace Gfx {
@@ -41,6 +42,7 @@ PictureDisplayCache::~PictureDisplayCache() {
 
 void PictureDisplayCache::clear() {
     _active = false;
+    _bigPicture = false;
     _headPicId = 0xFF;
     _bodyPicId = 0;
     _headPic.reset();
@@ -52,6 +54,7 @@ void PictureDisplayCache::clear() {
 }
 
 void PictureDisplayCache::load(uint8 headPicId, uint8 bodyPicId) {
+    _bigPicture = false;
     _headPicId = headPicId;
     _bodyPicId = bodyPicId;
     _headPic.reset();
@@ -112,6 +115,20 @@ void PictureDisplayCache::load(uint8 headPicId, uint8 bodyPicId) {
         debug(3, "PictureDisplayCache::load: failed to load head=%u body=%u",
             (unsigned)headPicId, (unsigned)bodyPicId);
     }
+}
+
+void PictureDisplayCache::loadBigPicture(uint8 picId) {
+    clear();
+    _bodyPicId = picId;
+    Data::DaxBlockPtr rawBlock = VmInterface::loadDax(
+        ::Goldbox::Data::DaxFamily::kBigpic, picId);
+    Data::DaxBlockPic *block = rawBlock
+        ? dynamic_cast<Data::DaxBlockPic *>(rawBlock.get()) : nullptr;
+    if (block)
+        _headPic.reset(Pic::read(block));
+    _active = _bigPicture = (_headPic.get() != nullptr);
+    if (!_active)
+        warning("BIGPIC block %u not found", (unsigned)picId);
 }
 
 const Pic *PictureDisplayCache::currentHeadFrame() const {

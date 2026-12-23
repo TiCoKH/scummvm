@@ -20,6 +20,7 @@
  */
 
 #include "goldbox/poolrad/ecl/poolrad_gbvm.h"
+#include "goldbox/classic/ecl/character_cells.h"
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/data/daxfilemanager.h"
 #include "goldbox/vm_interface.h"
@@ -27,47 +28,11 @@
 namespace Goldbox {
 namespace Poolrad {
 
-namespace {
-
-// FindCurCharIdx: the selected character's place in the creature list, the
-// list length when it isn't there.
-uint16 selectedCharacterIndex() {
-	const Common::List<::Goldbox::Data::PlayerCharacter *> *party = VmInterface::getParty();
-	const ::Goldbox::Data::PlayerCharacter *selected = VmInterface::getSelectedCharacter();
-	uint16 idx = 0;
-	if (party) {
-		for (const ::Goldbox::Data::PlayerCharacter *pc : *party) {
-			if (pc == selected)
-				break;
-			++idx;
-		}
-	}
-	return idx;
-}
-
-// SpecialReadZ1 $2CF: the loyalty base of a charisma score.
-uint16 loyaltyBase(uint8 charisma) {
-	if (charisma < 3 || charisma > 25)
-		return 0;
-	if (charisma >= 18)
-		return 60;
-	if (charisma >= 8 && charisma <= 12)
-		return 25;
-	static const uint8 kBase[] = {
-		0, 5, 10, 15, 20,     // 3-7
-		0, 0, 0, 0, 0,        // 8-12 (above)
-		30, 35, 40, 50, 55    // 13-17
-	};
-	return kBase[charisma - 3];
-}
-
-} // namespace
-
 bool readSpecialDatCell(uint16 offset, uint16 &value) {
 	switch (offset) {
 	case 0x2B1:
 	case 0x2B4:
-		value = selectedCharacterIndex();
+		value = Classic::selectedCharacterIndex();
 		return true;
 	case 0x312:
 		value = VmInterface::getDaxManager().getGameArea();
@@ -82,13 +47,7 @@ bool readSpecialDatCell(uint16 offset, uint16 &value) {
 		return false;
 
 	if (offset >= 0xA5 && offset <= 0xAC) {
-		static const ::Goldbox::Data::ThiefSkill kSkills[] = {
-			::Goldbox::Data::SK_PICK_POCKETS, ::Goldbox::Data::SK_OPEN_LOCKS,
-			::Goldbox::Data::SK_FIND_REMOVE_TRAPS, ::Goldbox::Data::SK_MOVE_SILENTLY,
-			::Goldbox::Data::SK_HIDE_IN_SHADOWS, ::Goldbox::Data::SK_HEAR_NOISE,
-			::Goldbox::Data::SK_CLIMB_WALLS, ::Goldbox::Data::SK_READ_LANGUAGES
-		};
-		value = pc->thiefSkills.get(kSkills[offset - 0xA5]);
+		value = Classic::thiefSkillCell(*pc, offset - 0xA5);
 		return true;
 	}
 
@@ -125,7 +84,7 @@ bool readSpecialDatCell(uint16 offset, uint16 &value) {
 		value = pc->movement.current;
 		return true;
 	case 0x2CF:
-		value = loyaltyBase(pc->abilities.charisma.current);
+		value = Classic::loyaltyBase(pc->abilities.charisma.current);
 		return true;
 	default:
 		return false;

@@ -47,7 +47,6 @@ namespace Dialogs {
 
 static const uint8 SPELL_DETECT_MAGIC = 5;
 static const uint8 SPELL_KNOW_ALIGNMENT = 11;
-static const uint8 kLootPicId = 1;
 
 static ShopBaseConfig makeTreasureConfig() {
     ShopBaseConfig cfg;
@@ -61,6 +60,11 @@ static ShopBaseConfig makeTreasureConfig() {
 
 TreasureDialog::TreasureDialog(const Common::String &name)
     : ShopBaseDialog(name, makeTreasureConfig()) {
+}
+
+TreasureDialog::TreasureDialog(const Common::String &name,
+        const ShopBaseConfig &config)
+    : ShopBaseDialog(name, config) {
 }
 
 TreasureDialog::~TreasureDialog() {
@@ -84,7 +88,7 @@ void TreasureDialog::beginLootMenu() {
     if (Classic::g_engine) {
         Gfx::PictureDisplayCache &pic =
             Classic::g_engine->getPictureDisplayCache();
-        pic.load(0xFF, kLootPicId);
+        pic.load(0xFF, Classic::g_engine->lootPictureId());
         pic.setAnimInterval(
             static_cast<uint16>(VmInterface::getGameSpeed()) * 500);
         // LoadAnimation('PIC', 1) replaces the animation buffer the

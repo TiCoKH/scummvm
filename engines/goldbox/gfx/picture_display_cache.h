@@ -55,10 +55,14 @@ public:
      */
     void load(uint8 headPicId, uint8 bodyPicId);
 
+    /** Load a BIGPIC, which covers the view and the party panel. */
+    void loadBigPicture(uint8 picId);
+
     /** Clear the picture display (PICTURE 0xFF or new area). */
     void clear();
 
     bool isActive() const { return _active; }
+    bool isBigPicture() const { return _active && _bigPicture; }
     uint8 headPicId() const { return _headPicId; }
     uint8 bodyPicId() const { return _bodyPicId; }
 
@@ -86,6 +90,7 @@ public:
 
 private:
     bool _active;
+    bool _bigPicture = false;
     uint8 _headPicId;
     uint8 _bodyPicId;
     Common::SharedPtr<Pic> _headPic;

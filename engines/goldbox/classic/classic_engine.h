@@ -26,6 +26,7 @@
 #include "goldbox/engine.h"
 #include "goldbox/data/daxblock.h"
 #include "goldbox/data/format/dax_format.h"
+#include "goldbox/data/items/random_item.h"
 #include "goldbox/ecl/ecl_vm.h"
 #include "goldbox/ecl/runtime_layout.h"
 #include "goldbox/gfx/battlefield_tilemap.h"
@@ -190,7 +191,6 @@ public:
 		(void)name;
 	}
 
-	/** Draw the overland map of a wilderness map type around a position. */
 	/**
 	 * The roster characters in dir, when the game finds them itself; false
 	 * to read the names from rosterListFile().
@@ -212,12 +212,43 @@ public:
 	 */
 	virtual void drawViewBackdrop(Surface &s, uint8 dir);
 
+	/**
+	 * Create the dialog of a service (Dialogs::ShopType); nullptr for one
+	 * the game doesn't have.
+	 */
+	virtual Views::Dialogs::ShopBaseDialog *createServiceDialog(uint8 shopType) const;
+	/** The PIC blocks shown in camp and with the loot menu. */
+	virtual uint8 campPictureId() const { return 29; }
+	virtual uint8 lootPictureId() const { return 1; }
+	/** Whether PICTURE shows this block as a BIGPIC over view and party. */
+	virtual bool isBigPicture(uint8 picId) const {
+		(void)picId;
+		return false;
+	}
+	/** Change what the status line shows: position and direction (0-7). */
+	virtual void adjustStatusLine(int &x, int &y, uint8 &dir, bool &hideCoords) const {
+		(void)x; (void)y; (void)dir; (void)hideCoords;
+	}
+	/** Whether the Area command shows the map here. */
+	virtual bool areaMapAvailable() const;
+	/** The camp's Alter menu sets a difficulty ("camp.levels") instead of Pics. */
+	virtual bool hasDifficultyLevels() const { return false; }
+	virtual uint8 difficultyLevel() const { return 0; }
+	virtual void setDifficultyLevel(uint8 level) { (void)level; }
+	/** LOAD MONSTER: change the creature before its copies are made. */
+	virtual void adjustLoadedMonster(Data::ADnDCharacter &monster) const {
+		(void)monster;
+	}
+	/** TREASURE: roll one random item. */
+	virtual Data::Items::CharacterItem rollTreasureItem(
+		Data::Items::IItemRollSource &source) const;
 	/** Whether the game runs this party menu command (by its key) yet. */
 	virtual bool partyCommandAvailable(char command) const {
 		(void)command;
 		return true;
 	}
 
+	/** Draw the overland map of a wilderness map type around a position. */
 	virtual void drawOverland(Surface &s, uint8 mapType, const TilePos &pos) {
 		(void)s;
 		(void)mapType;
@@ -462,6 +493,12 @@ protected:
 	bool initializeRuntimeSystems() override;
 	void onGameStateEnter(GameState prev, GameState next) override;
 	bool tick() override;
+
+	/**
+	 * A saved game waits at the party menu; its script starts without
+	 * clearing the script flags.
+	 */
+	bool _resumeSavedGame = false;
 
 private:
 	RestOperation _restOp;

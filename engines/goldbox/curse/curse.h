@@ -22,9 +22,9 @@
 #ifndef GOLDBOX_CURSE_CURSE_H
 #define GOLDBOX_CURSE_CURSE_H
 
-#include "goldbox/curse/curse_view3d.h"
 #include "goldbox/curse/curse_profile.h"
 #include "goldbox/gen2/gen2_engine.h"
+#include "goldbox/gen2/gen2_view3d.h"
 
 namespace Goldbox {
 namespace Curse {
@@ -70,7 +70,7 @@ protected:
 
 private:
 	CurseProfile _curseProfile;
-	Backdrop _backdrop;
+	Gen2::Backdrop _backdrop;
 	Views::Views *_views = nullptr;
 };
 

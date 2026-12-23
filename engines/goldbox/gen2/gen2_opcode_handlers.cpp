@@ -19,7 +19,7 @@
  *
  */
 
-#include "goldbox/curse/ecl/curse_opcode_handlers.h"
+#include "goldbox/gen2/gen2_opcode_handlers.h"
 #include "common/textconsole.h"
 #include "common/util.h"
 #include "goldbox/core/vm_layout.h"
@@ -29,7 +29,7 @@
 #include "goldbox/ecl/opcode_table.h"
 
 namespace Goldbox {
-namespace Curse {
+namespace Gen2 {
 
 using namespace ECL;
 
@@ -71,10 +71,9 @@ int handleNewEcl(EclVM &vm, AddressSpace &mem, uint16 &nextPc,
 	return result;
 }
 
-// 0x2D CALL <address>: EclCall's magic keys (address - $7FFF), at Curse's
-// addresses. They map to the host's Pool call ids, whose keys match.
-const uint16 kCallRedrawView = 0x2E10;  // $AE11, Pool's $2C90
-const uint16 kCallSound = 0xB200;       // $3201, Pool's $BA03
+// 0x2D CALL <address>: EclCall's magic keys (address - $7FFF). They map to
+// the host's Pool call ids, whose keys match.
+CallAddresses g_calls = { 0, 0 };
 const uint16 kCallAnimFrame = 0x6803;   // $E804
 const uint16 kPoolCallSound = 0xBA03;
 const uint16 kPoolCallWallAhead = 0xC018;
@@ -91,18 +90,19 @@ int handleCall(EclVM &vm, AddressSpace &mem, uint16 &nextPc,
 	if (!host)
 		return VM_OK;
 
-	switch (address) {
-	case kCallRedrawView: {
+	if (address == g_calls.redrawView) {
 		// Redraw the view after a picture or sprite, and the position line.
 		const VmResult r = host->readGeoAtPosition();
 		if (r != VM_OK)
 			return r;
 		return host->refreshViewport();
 	}
-	case kCallSound:
+	if (address == g_calls.sound)
 		return host->handleCallOpcode(kPoolCallSound);
+
+	switch (address) {
 	case kCallAnimFrame:
-		warning("Curse: CALL animation frame is not supported yet");
+		warning("CALL animation frame is not supported yet");
 		return VM_OK;
 	case kPoolCallWallAhead:
 		if (mem.read8(getOpcodeLayout().vmField(kVmFieldIndoorModeFlag).vmAddr) != 1)
@@ -114,23 +114,40 @@ int handleCall(EclVM &vm, AddressSpace &mem, uint16 &nextPc,
 	}
 }
 
+// 0x40 DESTROY ITEMS <type>: every item of the type, from every member.
+int handleDestroyItems(EclVM &vm, AddressSpace &mem, uint16 &nextPc,
+		Common::Array<uint16> &callStack, SyscallHandler *syscalls) {
+	(void)mem;
+	(void)nextPc;
+	(void)callStack;
+	vm.getOperand(1);
+	if (vm.decodeFailed())
+		return VM_ERROR;
+	EclEngineHost *host = syscalls ? syscalls->engineHost() : nullptr;
+	return host ? host->destroyItem(static_cast<uint8>(vm.readVar(1))) : VM_OK;
+}
+
 OperandType kNewEclOps[] = { OperandType::VAL8, OperandType::NONE };
 OperandType kCallOps[] = { OperandType::ADDR16, OperandType::NONE };
+OperandType kItemOps[] = { OperandType::VAL8, OperandType::NONE };
 OperandType kClockOps[] = { OperandType::VAL8, OperandType::VAL8, OperandType::NONE };
 
-const OpcodeOverride kCurseOpcodes[] = {
+const OpcodeOverride kGen2Opcodes[] = {
 	{ { 0x20, "NEWECL", kNewEclOps, "Load new ECL script" }, handleNewEcl },
 	{ { 0x2D, "CALL", kCallOps, "Call machine code at address" }, handleCall },
 	{ { 0x34, "CLOCK", kClockOps,
-		"Advance the clock by amount units of a clock field" }, handleClock }
+		"Advance the clock by amount units of a clock field" }, handleClock },
+	{ { 0x40, "DESTROY ITEMS", kItemOps,
+		"Take every item of a type from the party" }, handleDestroyItems }
 };
 
 } // namespace
 
-void registerCurseOpcodes() {
+void registerGen2Opcodes(const CallAddresses &calls) {
+	g_calls = calls;
 	g_baselineNewEcl = getOpcodeHandler(0x20);
-	registerOpcodeOverrides(kCurseOpcodes, ARRAYSIZE(kCurseOpcodes));
+	registerOpcodeOverrides(kGen2Opcodes, ARRAYSIZE(kGen2Opcodes));
 }
 
-} // namespace Curse
+} // namespace Gen2
 } // namespace Goldbox

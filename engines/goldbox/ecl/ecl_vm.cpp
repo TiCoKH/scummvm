@@ -359,8 +359,7 @@ void EclVM::initializeECLState() {
             _memory.write8(flagBase + i, 0);
 
         // Clear party flags (D_PartyFlags[0..9] in original)
-        uint16 persistBase = static_cast<uint16>(
-            flagBase + transientCount);
+        uint16 persistBase = _config->getPartyFlagBase();
         for (uint16 i = 0; i < 10; ++i)
             _memory.write8(persistBase + i, 0);
     } else {

@@ -34,6 +34,12 @@ namespace Secret {
 void drawFrame(Surface &s, int startX, int startY, int endX, int endY,
 	uint32 bgColor, uint32 tpColorIndex);
 
+/**
+ * DrawExploreFrame, or ScreenText without the view: the main screen's
+ * window, empty, with the message window's rule.
+ */
+void drawMainFrame(Surface &s, bool showView);
+
 /** DrawCharViewFrame: the character sheet's window, empty, with its rules. */
 void drawCharacterFrame(Surface &s);
 

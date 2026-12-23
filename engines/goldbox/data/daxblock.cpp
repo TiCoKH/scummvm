@@ -36,7 +36,8 @@ namespace Data {
 	DaxBlock* DaxBlock::createDaxBlock(ContentType contentType) {
 		if (contentType == ContentType::TILE) {
 			return new DaxBlock8x8D();
-		} else if (contentType == ContentType::PIC || contentType == ContentType::CTILE) {
+		} else if (contentType == ContentType::PIC || contentType == ContentType::CTILE
+				|| contentType == ContentType::BIGPIC) {
 			// CTILE uses the same binary layout as PIC but allows callers to
 			// opt into mask-aware handling.
 			return new DaxBlockPic();

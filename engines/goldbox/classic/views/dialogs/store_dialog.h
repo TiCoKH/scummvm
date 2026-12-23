@@ -26,6 +26,14 @@
 #include "goldbox/classic/views/dialogs/shop_base_dialog.h"
 
 namespace Goldbox {
+
+namespace Data {
+class ADnDCharacter;
+namespace Items {
+struct CharacterItem;
+}
+} // namespace Data
+
 namespace Classic {
 namespace Views {
 namespace Dialogs {
@@ -54,6 +62,15 @@ protected:
     void actionPrimary() override;
     void onShopActivate() override;
 
+    /** What the shop asks for an item. */
+    virtual uint32 itemPrice(const Goldbox::Data::Items::CharacterItem &item) const;
+    /** The character paid for the item and has it. */
+    virtual void onPurchased(const Goldbox::Data::ADnDCharacter &character,
+        const Goldbox::Data::Items::CharacterItem &item) {
+        (void)character; (void)item;
+    }
+    void showMessage(const Common::String &msg);
+
 private:
     enum BuyStage {
         BUY_NONE = 0,
@@ -71,7 +88,6 @@ private:
     void closeBuySelector();
     void handleShopSelectorResult(const MenuResultMessage &result);
     void attemptBuy();
-    void showMessage(const Common::String &msg);
 };
 
 } // namespace Dialogs

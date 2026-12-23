@@ -117,7 +117,9 @@ void ViewCharacterView::buildMenu() {
 
     // Add Drop if character has valuables
     if (hasValuables) {
-        labels.push_back(VmInterface::getString("labels.drop"));
+        labels.push_back(VmInterface::getString(
+            VmInterface::getTreasurePool().keepsDrops()
+                ? "labels.deposit" : "labels.drop"));
     }
 /* Addendum: For now, always show Rename for player characters, as it doesn't require a working prompt dialog yet
     // Add Rename if character is not NPC
@@ -293,7 +295,9 @@ void ViewCharacterView::handleMenuResult(const MenuResultMessage &result) {
         handleTradeValuables();
         return;
     }
-    if (action == VmInterface::getString("labels.drop")) {
+    if (action == VmInterface::getString(
+            VmInterface::getTreasurePool().keepsDrops()
+                ? "labels.deposit" : "labels.drop")) {
         handleDropValuables();
         return;
     }

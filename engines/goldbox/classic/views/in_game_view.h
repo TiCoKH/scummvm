@@ -109,6 +109,7 @@ private:
 	Dialogs::ShopBaseDialog *_shopDialog = nullptr;
 	Dialogs::ShopBaseDialog *_templeDialog = nullptr;
 	Dialogs::ShopBaseDialog *_treasureDialog = nullptr;
+	Dialogs::ShopBaseDialog *_vaultDialog = nullptr;
 	Dialogs::ShopBaseDialog *_activeShopDialog = nullptr;
 	/** Map 'C' cast menu (Camp.NoncombatCastMenu), cast-only spell book. */
 	Dialogs::SpellBookDialog *_mapCastDialog = nullptr;

@@ -124,6 +124,7 @@ void ShopBaseDialog::beginSession(const LocationContext &caller,
     case SHOP_STORE:    kind = ShopSession::KIND_STORE;    break;
     case SHOP_TEMPLE:   kind = ShopSession::KIND_TEMPLE;   break;
     case SHOP_TREASURE: kind = ShopSession::KIND_TREASURE; break;
+    case SHOP_VAULT:    kind = ShopSession::KIND_VAULT;    break;
     }
 
     // Capture the return location + selected character and set the service
@@ -135,8 +136,10 @@ void ShopBaseDialog::beginSession(const LocationContext &caller,
     activate();
 
     // ShopMainMenu and TempleMainMenu clear only the pooled money: the
-    // store's stock is the pool's item list. The loot menu keeps both.
-    if (_session.consumeEntryReset() && _shopType != SHOP_TREASURE) {
+    // store's stock is the pool's item list. The loot menu and the vault keep
+    // both.
+    if (_session.consumeEntryReset() && _shopType != SHOP_TREASURE
+            && _shopType != SHOP_VAULT) {
         Runtime::TreasurePool &pool = VmInterface::getTreasurePool();
         pool.clearMoney();
         debugShopMoney("begin-session:entry-reset");
@@ -237,6 +240,11 @@ void ShopBaseDialog::buildMenuModel() {
         if (hasDetectSpell())
             menuStrings.push_back(VmInterface::getString("labels.detect"));
         menuStrings.push_back(VmInterface::getString("labels.exit"));
+        break;
+
+    case SHOP_VAULT:
+        menuStrings = VmInterface::getStringTokens(
+            _hasMoney || _hasItems ? "vault.menu2" : "vault.menu1");
         break;
     }
 

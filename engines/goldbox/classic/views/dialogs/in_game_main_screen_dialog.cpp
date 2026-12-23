@@ -252,6 +252,18 @@ void InGameMainScreenDialog::draw() {
 		return;
 	}
 
+	const ::Goldbox::Gfx::PictureDisplayCache *picCache = _mode == kModeDungeon
+		&& ::Goldbox::Classic::g_engine
+			? &::Goldbox::Classic::g_engine->getPictureDisplayCache() : nullptr;
+	if (picCache && picCache->isBigPicture()) {
+		drawMainScreenWindows(false);
+		Surface screen = getSurface();
+		::Goldbox::g_engine->getGfx().setPaletteMode(
+			::Goldbox::Gfx::GfxBackend::kPalettePicture);
+		picCache->headPic()->draw(&screen, FONT_W, FONT_H);
+		return;
+	}
+
 	const bool showMiniWindow = (_mode != kModeWilderness);
 	drawMainScreenWindows(showMiniWindow);
 

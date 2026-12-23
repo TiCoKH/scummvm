@@ -80,8 +80,12 @@ protected:
 		const Common::String &base) const = 0;
 
 private:
-	// The SAVGAM tail and name table as loaded, written back unchanged
-	// until the scripts keep them.
+	/** The position, state and wall sets the running script left. */
+	void buildSaveTail(byte *tail) const;
+	/** The maps and wall sets a loaded game's script starts with. */
+	void restoreMap();
+
+	// The SAVGAM tail and name table as loaded.
 	Common::Array<byte> _savedTail;
 	Common::Array<byte> _savedNames;
 };

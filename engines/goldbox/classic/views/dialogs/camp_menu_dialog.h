@@ -80,6 +80,7 @@ private:
         CAMP_SPEED,
         CAMP_ICON,
         CAMP_PICS,          // "Monsters on  Portraits on  Exit"
+        CAMP_LEVEL,         // the difficulty levels
         CAMP_REST           // GameTime.CampRest
     };
 
@@ -135,6 +136,7 @@ private:
     void openAlterMenu();
     void openOrderMenu();
     void openPicsMenu();
+    void openLevelMenu();
     void beginSave();
     void beginDrop();
     void beginSpeed();

@@ -31,6 +31,10 @@ const uint16 kVerticalTop = 308;
 const uint16 kVerticalBar = 309;
 const uint16 kVerticalBottom = 310;
 const uint16 kHorizontalBar = 311;
+const uint16 kInnerVerticalTop = 312;
+const uint16 kInnerVerticalBar = 313;
+const uint16 kInnerVerticalBottom = 314;
+const uint16 kInnerHorizontalBar = 315;
 
 } // namespace
 
@@ -45,6 +49,36 @@ void drawFrame(Surface &s, int startX, int startY, int endX, int endY,
 			: (y == endY ? kVerticalBottom : kVerticalBar);
 		s.writeTile(startX - 1, y, tile, bgColor, tpColorIndex);
 		s.writeTile(endX + 1, y, tile, bgColor, tpColorIndex);
+	}
+}
+
+void drawMainFrame(Surface &s, bool showView) {
+	s.clearBox(1, 1, 38, 22, 0);
+	drawFrame(s, 1, 1, 38, 22, 0, 0);
+	// This frame is open at the top.
+	s.clearBox(0, 0, 39, 0, 0);
+	for (int x = 0; x < 40; ++x)
+		s.writeTile(x, 16, kHorizontalBar);
+	for (int x = 0; x < 40; x += 39) {
+		s.writeTile(x, 1, kVerticalBar);
+		s.writeTile(x, 15, kVerticalBottom);
+		s.writeTile(x, 17, kVerticalTop);
+	}
+	if (!showView)
+		return;
+
+	for (int y = 1; y <= 15; ++y)
+		s.writeTile(16, y, y == 1 ? kVerticalTop
+			: (y == 15 ? kVerticalBottom : kVerticalBar));
+	for (int x = 2; x <= 14; ++x) {
+		s.writeTile(x, 2, kInnerHorizontalBar);
+		s.writeTile(x, 14, kInnerHorizontalBar);
+	}
+	for (int y = 3; y <= 13; ++y) {
+		const uint16 tile = y == 3 ? kInnerVerticalTop
+			: (y == 13 ? kInnerVerticalBottom : kInnerVerticalBar);
+		s.writeTile(2, y, tile);
+		s.writeTile(14, y, tile);
 	}
 }
 

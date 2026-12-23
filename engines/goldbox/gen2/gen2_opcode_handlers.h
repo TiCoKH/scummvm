@@ -19,19 +19,27 @@
  *
  */
 
-#ifndef GOLDBOX_CURSE_ECL_CURSE_OPCODE_HANDLERS_H
-#define GOLDBOX_CURSE_ECL_CURSE_OPCODE_HANDLERS_H
+#ifndef GOLDBOX_GEN2_GEN2_OPCODE_HANDLERS_H
+#define GOLDBOX_GEN2_GEN2_OPCODE_HANDLERS_H
+
+#include "common/scummsys.h"
 
 namespace Goldbox {
-namespace Curse {
+namespace Gen2 {
+
+/** CALL's machine code addresses that moved between the games. */
+struct CallAddresses {
+	uint16 redrawView;
+	uint16 sound;
+};
 
 /**
- * Override the baseline opcodes Curse's EclVm runs differently. Call after
- * the baseline table and handlers are registered.
+ * Override the baseline opcodes these games' EclVm runs differently. Call
+ * after the baseline table and handlers are registered.
  */
-void registerCurseOpcodes();
+void registerGen2Opcodes(const CallAddresses &calls);
 
-} // namespace Curse
+} // namespace Gen2
 } // namespace Goldbox
 
-#endif // GOLDBOX_CURSE_ECL_CURSE_OPCODE_HANDLERS_H
+#endif // GOLDBOX_GEN2_GEN2_OPCODE_HANDLERS_H

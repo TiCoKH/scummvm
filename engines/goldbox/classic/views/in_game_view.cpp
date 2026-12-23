@@ -94,17 +94,23 @@ InGameView::InGameView() : View("InGame") {
 	_doorDialog->deactivate();
 	attachDialog(_doorDialog);
 
-	_shopDialog = new Dialogs::StoreDialog("Store");
+	_shopDialog = g_engine->createServiceDialog(Dialogs::SHOP_STORE);
 	_shopDialog->deactivate();
 	attachDialog(_shopDialog);
 
-	_templeDialog = new Dialogs::TempleDialog("Temple");
+	_templeDialog = g_engine->createServiceDialog(Dialogs::SHOP_TEMPLE);
 	_templeDialog->deactivate();
 	attachDialog(_templeDialog);
 
-	_treasureDialog = new Dialogs::TreasureDialog("Treasure");
+	_treasureDialog = g_engine->createServiceDialog(Dialogs::SHOP_TREASURE);
 	_treasureDialog->deactivate();
 	attachDialog(_treasureDialog);
+
+	_vaultDialog = g_engine->createServiceDialog(Dialogs::SHOP_VAULT);
+	if (_vaultDialog) {
+		_vaultDialog->deactivate();
+		attachDialog(_vaultDialog);
+	}
 
 	// Unique name: menu results are routed by name and the camp owns a
 	// "SpellBook" of its own.
@@ -179,6 +185,11 @@ InGameView::~InGameView() {
 	if (_treasureDialog) {
 		delete _treasureDialog;
 		_treasureDialog = nullptr;
+	}
+
+	if (_vaultDialog) {
+		delete _vaultDialog;
+		_vaultDialog = nullptr;
 	}
 
 	if (_notHerePrompt) {
@@ -442,10 +453,13 @@ void InGameView::draw() {
 	if (_activeLeftPanelDialog && _activeLeftPanelDialog->isActive())
 		_activeLeftPanelDialog->draw();
 
-	if (_showPartyPanel && _partyList && _partyList->isActive())
+	// A BIGPIC covers the party panel.
+	const bool bigPicture = g_engine
+		&& g_engine->getPictureDisplayCache().isBigPicture();
+	if (!bigPicture && _showPartyPanel && _partyList && _partyList->isActive())
 		_partyList->draw();
 
-	if (_showStateArea && _stateAreaDialog && _stateAreaDialog->isActive()) {
+	if (!bigPicture && _showStateArea && _stateAreaDialog && _stateAreaDialog->isActive()) {
 		_stateAreaDialog->setState(_state);
 		_stateAreaDialog->draw();
 	}
@@ -873,9 +887,7 @@ void InGameView::travelWilderness(char key) {
 }
 
 void InGameView::toggleAreaMap() {
-	RuntimeMapSnapshot snapshot;
-	if (VmInterface::captureRuntimeMapSnapshot(snapshot) && snapshot.valid
-			&& snapshot.hideCoords) {
+	if (!g_engine->areaMapAvailable()) {
 		if (_notHerePrompt && !_notHerePrompt->isActive()) {
 			attachDialog(_notHerePrompt);
 			_notHerePrompt->activate();
@@ -1059,7 +1071,7 @@ void InGameView::handleEclVmMessage(const EclVmMessage &msg) {
 				setMapPosition(snapshot.dungeonPos.x, snapshot.dungeonPos.y,
 					static_cast<uint8>((snapshot.dungeonDir & 0x03) * 2));
 				_searchMode = snapshot.searchActive;
-				if (snapshot.hideCoords)
+				if (!g_engine->areaMapAvailable())
 					_areaMapMode = false;
 				if (snapshot.gameState != _state)
 					applyScreenByState(snapshot.gameState);
@@ -1261,6 +1273,9 @@ void InGameView::enterShop(uint8 shopType) {
 		break;
 	case Dialogs::SHOP_TREASURE:
 		_activeShopDialog = _treasureDialog;
+		break;
+	case Dialogs::SHOP_VAULT:
+		_activeShopDialog = _vaultDialog;
 		break;
 	default:
 		_activeShopDialog = _shopDialog;

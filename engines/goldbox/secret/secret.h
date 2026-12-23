@@ -23,6 +23,7 @@
 #define GOLDBOX_SECRET_SECRET_H
 
 #include "goldbox/gen2/gen2_engine.h"
+#include "goldbox/gen2/gen2_view3d.h"
 #include "goldbox/secret/secret_profile.h"
 
 namespace Goldbox {
@@ -34,7 +35,8 @@ struct Views;
 
 /**
  * Secret of the Silver Blades (DOS v1.3). So far: its files, rules, the
- * introduction, the party menu, characters and saves. Scripts follow.
+ * introduction, the party menu, characters, saves, scripts and exploring.
+ * Its magic and combat follow.
  */
 class SecretEngine : public Gen2::Gen2Engine {
 public:
@@ -45,7 +47,22 @@ public:
 
 	Classic::Views::Dialogs::CharacterProfile *createCharacterProfile(
 			const Common::String &name) const override;
-	bool partyCommandAvailable(char command) const override;
+	Classic::Views::Dialogs::ShopBaseDialog *createServiceDialog(
+			uint8 shopType) const override;
+	uint8 campPictureId() const override { return 59; }
+	uint8 lootPictureId() const override { return 60; }
+	bool isBigPicture(uint8 picId) const override;
+	void adjustStatusLine(int &x, int &y, uint8 &dir, bool &hideCoords) const override;
+	bool areaMapAvailable() const override;
+	bool hasDifficultyLevels() const override { return true; }
+	uint8 difficultyLevel() const override;
+	void setDifficultyLevel(uint8 level) override;
+	void adjustLoadedMonster(Data::ADnDCharacter &monster) const override;
+	Data::Items::CharacterItem rollTreasureItem(
+			Data::Items::IItemRollSource &source) const override;
+	uint8 startScriptId(uint8 savedId) override;
+	void drawViewBackdrop(Surface &s, uint8 dir) override;
+	bool drawMainScreenFrame(Surface &s, bool showView) override;
 	bool drawGameFrame(Surface &s, int startX, int startY, int endX, int endY,
 		uint32 bgColor, uint32 tpColorIndex) override;
 
@@ -69,6 +86,7 @@ protected:
 private:
 	SecretProfile _secretProfile;
 	Views::Views *_views = nullptr;
+	Gen2::Backdrop _backdrop;
 };
 
 // Referenced by metaengine.cpp, so that static builds link this file and its

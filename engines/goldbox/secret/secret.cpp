@@ -21,15 +21,21 @@
 
 #include "goldbox/secret/secret.h"
 #include "common/file.h"
+#include "goldbox/data/items/character_item.h"
+#include "goldbox/ecl/ecl_memory.h"
 #include "goldbox/game_factory.h"
 #include "goldbox/gen2/gen2_console.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/icon_manager.h"
 #include "goldbox/gfx/surface.h"
 #include "goldbox/secret/data/secret_character.h"
+#include "goldbox/secret/data/secret_random_item.h"
 #include "goldbox/secret/secret_frames.h"
 #include "goldbox/secret/secret_saves.h"
 #include "goldbox/secret/views/dialogs/secret_character_profile.h"
+#include "goldbox/secret/views/dialogs/secret_store_dialog.h"
+#include "goldbox/secret/views/dialogs/secret_temple_dialog.h"
+#include "goldbox/secret/views/dialogs/secret_vault_dialog.h"
 #include "goldbox/secret/views/views.h"
 
 namespace Goldbox {
@@ -38,6 +44,18 @@ namespace Secret {
 namespace {
 
 const uint16 kDifficultyAddr = 0x4CF4;
+// PrintPositionAndTime: a position to show instead of the party's, 255 for
+// none, and quarter turns to add to its direction.
+const uint16 kStatusXAddr = 0x4CFD;
+const uint16 kStatusYAddr = 0x4CFE;
+const uint16 kFacingOffsetAddr = 0x4CFF;
+const uint8 kNoStatusX = 0xFF;
+
+const uint8 kFirstDataFile = 2;
+const uint8 kFirstScript = 17;
+
+const uint8 kFirstBigPicture = 112;
+const uint8 kLastBigPicture = 119;
 
 } // namespace
 
@@ -133,7 +151,7 @@ void SecretEngine::initGameDefaults() {
 
 Classic::LocationKind SecretEngine::classifyLocation(uint8 eclId,
 		uint8 view3dFlag) const {
-	// The overland map comes with the scripts.
+	// No script leaves the 3D view.
 	(void)eclId;
 	(void)view3dFlag;
 	return Classic::LocationKind::Dungeon;
@@ -144,9 +162,90 @@ Classic::Views::Dialogs::CharacterProfile *SecretEngine::createCharacterProfile(
 	return new Views::Dialogs::SecretCharacterProfile(name);
 }
 
-bool SecretEngine::partyCommandAvailable(char command) const {
-	// Beginning the adventure needs the scripts.
-	return command != 'B' && Gen2Engine::partyCommandAvailable(command);
+Classic::Views::Dialogs::ShopBaseDialog *SecretEngine::createServiceDialog(
+		uint8 shopType) const {
+	switch (shopType) {
+	case Classic::Views::Dialogs::SHOP_STORE:
+		return new Views::Dialogs::SecretStoreDialog("Store");
+	case Classic::Views::Dialogs::SHOP_TEMPLE:
+		return new Views::Dialogs::SecretTempleDialog("Temple");
+	case Classic::Views::Dialogs::SHOP_VAULT:
+		return new Views::Dialogs::SecretVaultDialog("Vault");
+	default:
+		return Gen2Engine::createServiceDialog(shopType);
+	}
+}
+
+bool SecretEngine::isBigPicture(uint8 picId) const {
+	return picId >= kFirstBigPicture && picId <= kLastBigPicture;
+}
+
+void SecretEngine::adjustStatusLine(int &x, int &y, uint8 &dir, bool &hideCoords) const {
+	hideCoords = false;
+	const ECL::AddressSpace *mem = getEclMemory();
+	if (!mem)
+		return;
+	if (mem->read8(kStatusXAddr) != kNoStatusX) {
+		x = mem->read8(kStatusXAddr);
+		y = mem->read8(kStatusYAddr);
+	}
+	dir = (dir + mem->read8(kFacingOffsetAddr) * 2) & 7;
+}
+
+bool SecretEngine::areaMapAvailable() const {
+	const ECL::AddressSpace *mem = getEclMemory();
+	return Gen2Engine::areaMapAvailable()
+		&& (!mem || mem->read8(kStatusXAddr) == kNoStatusX);
+}
+
+uint8 SecretEngine::difficultyLevel() const {
+	const ECL::AddressSpace *mem = getEclMemory();
+	return mem ? mem->read8(kDifficultyAddr) : 2;
+}
+
+void SecretEngine::setDifficultyLevel(uint8 level) {
+	if (ECL::AddressSpace *mem = getEclMemory())
+		mem->write8(kDifficultyAddr, level);
+}
+
+void SecretEngine::adjustLoadedMonster(Data::ADnDCharacter &monster) const {
+	// The difficulty scales a foe's hit points from a half to one and a half.
+	const uint8 difficulty = difficultyLevel();
+	if (difficulty > 4 || monster.combatSide != Data::CS_ENEMY)
+		return;
+	const uint8 current = static_cast<uint8>(
+		monster.hitPoints.current * (difficulty + 2) / 4);
+	const uint8 max = static_cast<uint8>(monster.hitPoints.max * (difficulty + 2) / 4);
+	const bool none = current == 0 || max == 0;
+	monster.hitPoints.current = none ? 1 : current;
+	monster.hitPoints.max = none ? 1 : max;
+}
+
+Data::Items::CharacterItem SecretEngine::rollTreasureItem(
+		Data::Items::IItemRollSource &source) const {
+	const uint8 type = rollItemType(source);
+	return generateItem(type, source);
+}
+
+uint8 SecretEngine::startScriptId(uint8 savedId) {
+	if (savedId != 0)
+		return savedId;
+	getDaxManager().setGameArea(kFirstDataFile);
+	return kFirstScript;
+}
+
+void SecretEngine::drawViewBackdrop(Surface &s, uint8 dir) {
+	ECL::AddressSpace *mem = getEclMemory();
+	if (!mem) {
+		ClassicEngine::drawViewBackdrop(s, dir);
+		return;
+	}
+	_backdrop.draw(s, *mem, profile().gameConfig().getLayoutAccess(), dir);
+}
+
+bool SecretEngine::drawMainScreenFrame(Surface &s, bool showView) {
+	drawMainFrame(s, showView);
+	return true;
 }
 
 bool SecretEngine::drawGameFrame(Surface &s, int startX, int startY, int endX,

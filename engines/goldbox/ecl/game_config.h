@@ -108,6 +108,10 @@ public:
     // Script flags cleared when a script is loaded
     virtual uint16 getFlagBase() const = 0;
     virtual uint16 getTransientFlagCount() const = 0;
+    /** The ten party flags cleared with them; right behind them by default. */
+    virtual uint16 getPartyFlagBase() const {
+        return static_cast<uint16>(getFlagBase() + getTransientFlagCount());
+    }
 
     // Character data (loaded by LOAD CHARACTER)
     virtual uint16 getCharacterBase() const = 0;

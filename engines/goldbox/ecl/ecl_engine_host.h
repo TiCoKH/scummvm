@@ -405,6 +405,9 @@ public:
      */
     virtual VmResult enterShop() { return VM_OK; }
 
+    /** Open the party's vault, for games that have one. */
+    virtual VmResult enterVault() { return VM_OK; }
+
     /**
      * PostCbt.PostCombat for an encounter (0x24) without monsters, shop or
      * temple: the summary and the loot menu.

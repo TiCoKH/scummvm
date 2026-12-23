@@ -700,6 +700,7 @@ VmResult ClassicEngineHost::loadMonster(uint8 monsterId, uint8 count,
     loadMonsterItems(_engine, monsterId, *templateMonster);
     loadMonsterEffects(_engine, monsterId, *templateMonster);
     applyX86MonsterIconDefaults(*templateMonster);
+    Goldbox::Classic::g_engine->adjustLoadedMonster(*templateMonster);
 
     const uint8 slotId = allocateMonsterIconSlot();
     bool loadedIcon = false;
@@ -1209,7 +1210,9 @@ VmResult ClassicEngineHost::displayPicture(uint8 picID) {
     const uint8 headPicId = _memory->read8(
         layout.vmGlobalField(kVmGlobalFieldPictureHeadId).vmAddr);
 
-    if (_engine->getEncounterSpriteCache().isSpriteLoaded()) {
+    if (headPicId == 0xFF && Goldbox::Classic::g_engine->isBigPicture(picID)) {
+        _engine->getPictureDisplayCache().loadBigPicture(picID);
+    } else if (_engine->getEncounterSpriteCache().isSpriteLoaded()) {
         // Sprite encounter active: load head into EncounterSpriteCache
         // so the existing sprite+head rendering path handles it.
         _engine->getEncounterSpriteCache().loadHead(headPicId, picID);
@@ -2478,6 +2481,29 @@ static void robCharacter(Goldbox::Data::ADnDCharacter &character,
     character.recalcCombatStats();
 }
 
+VmResult ClassicEngineHost::destroyItem(uint8 itemId) {
+    Common::List<Goldbox::Data::PlayerCharacter *> *party =
+        VmInterface::getParty();
+    if (!party)
+        return VmResult::VM_ERROR;
+    for (Goldbox::Data::PlayerCharacter *member : *party) {
+        Goldbox::Data::ADnDCharacter *character =
+            dynamic_cast<Goldbox::Data::ADnDCharacter *>(member);
+        if (!character)
+            continue;
+        Common::Array<Goldbox::Data::Items::CharacterItem *> found;
+        for (Goldbox::Data::Items::CharacterItem &item :
+                character->getInventory().items()) {
+            if (item.typeIndex == itemId)
+                found.push_back(&item);
+        }
+        for (uint i = 0; i < found.size(); ++i)
+            character->removeItem(found[i]);
+        character->recalcCombatStats();
+    }
+    return VmResult::VM_OK;
+}
+
 VmResult ClassicEngineHost::robParty(uint8 wholeParty, uint8 percentMoney,
         uint8 itemChance) {
     if (wholeParty == 0) {
@@ -3469,6 +3495,20 @@ VmResult ClassicEngineHost::enterTemple() {
     return VM_YIELD;
 }
 
+VmResult ClassicEngineHost::enterVault() {
+    if (_asyncShopPending)
+        return VM_ERROR;
+    if (!g_events)
+        return VM_OK;
+
+    _asyncShopPending = true;
+    _asyncShopWasActivated = false;
+    g_events->postEclStateMessage(EclVmMessage::ST_ENTER_SHOP,
+        static_cast<uint16>(Views::Dialogs::SHOP_VAULT),
+        EclVmMessage::VT_UINT8);
+    return VM_YIELD;
+}
+
 VmResult ClassicEngineHost::beginPartyMenuAsync() {
     if (hasPendingAsync())
         return VM_ERROR;
@@ -3677,8 +3717,7 @@ VmResult ClassicEngineHost::setupTreasure(uint8 copper, uint8 silver,
             // populated: category roll -> base template -> bonus/charges ->
             // identification/payload). Distinct from immutable shop stock.
             Goldbox::Data::Items::CharacterItem item =
-                Goldbox::Data::Items::generateRandomItem(
-                    rollSource, Goldbox::Engine::gItemProps);
+                Goldbox::Classic::g_engine->rollTreasureItem(rollSource);
             pool.addItem(item);
             debug(3, "  random item[%u]: typeIndex=%u bonus=%u charges=%u",
                 (unsigned)i, (unsigned)item.typeIndex,

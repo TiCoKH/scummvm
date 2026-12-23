@@ -46,7 +46,8 @@ class TextBoxDialog;
 enum ShopType {
     SHOP_STORE = 0,   // Item shop: Buy action
     SHOP_TEMPLE,      // Temple/healer: Heal action
-    SHOP_TREASURE     // Post-combat treasure: Detect action (conditional)
+    SHOP_TREASURE,    // Post-combat treasure: Detect action (conditional)
+    SHOP_VAULT        // The party's stored money and items
 };
 
 /**
@@ -109,7 +110,7 @@ public:
      * once-on-entry reset (pool/coin/session flags) EXACTLY ONCE. The view's
      * enterShop() calls this instead of activate() for a genuine entry.
      */
-    void beginSession(const LocationContext &caller, uint16 selectedCharId);
+    virtual void beginSession(const LocationContext &caller, uint16 selectedCharId);
 
     /**
      * REFOCUS / return from a pushed child (ViewCharacter or nested
@@ -195,7 +196,9 @@ protected:
     void actionPool();
     void actionShare();
     void actionAppraise();
-    void actionExit();
+    virtual void actionExit();
+    /** Leave the service. */
+    void commitExit();
 
     bool atMainMenu() const { return _stage == STAGE_MENU; }
 
@@ -227,7 +230,6 @@ private:
     void buildMenuModel();
     void refreshScreen();
     void handleMenuKey(char key);
-    void commitExit();
     void closeExitConfirm();
 
     // ACTION_TakeFromMoneyPool, hosted as a reusable child dialog.

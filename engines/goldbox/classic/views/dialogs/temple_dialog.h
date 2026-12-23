@@ -71,6 +71,26 @@ protected:
      */
     void resetServiceChildren() override;
 
+    /** The number of services; "temple.services" lists them, then Exit. */
+    virtual int serviceCount() const { return kHealServiceCount; }
+    /** A service was picked from the menu. */
+    virtual void beginHealService(int index);
+
+    /** Back to the menu of services after one is done. */
+    void returnToServices();
+    /** A character's message below the menu; a timed one clears itself. */
+    void setMessage(Goldbox::Data::PlayerCharacter *ch,
+        const Common::String &text, bool timed);
+    void applyRemoveCurse(Goldbox::Data::ADnDCharacter *ch);
+
+    // Remove ONE instance of a raw effect id through the
+    // EffectSystem so the original on-remove behavior runs (EFF_REMOVE handler
+    // for immediate effects, recalc via onEffectsChanged, bridge notify),
+    // replacing the former direct vector erase. Returns true if an instance
+    // was removed. See the .cpp for the scoped-removal / effect-lock notes.
+    bool removeRawEffectInstance(
+        Goldbox::Data::ADnDCharacter *ch, uint8 rawId);
+
 private:
     enum HealStage {
         HEAL_NONE = 0,
@@ -160,7 +180,6 @@ private:
     void buildHealMenuItems();
     void handleHealSelectorResult(const MenuResultMessage &result);
 
-    void beginHealService(int index);
     void showNotAffectedPrompt();
     void showPayConfirmPrompt();
     void completeHeal();
@@ -172,16 +191,6 @@ private:
     void applyHealEffect(Goldbox::Data::ADnDCharacter *ch,
         int index);
     void applyRaiseDead(Goldbox::Data::ADnDCharacter *ch);
-    void applyRemoveCurse(Goldbox::Data::ADnDCharacter *ch);
-
-    // Remove ONE instance of a raw effect id through the
-    // EffectSystem so the original on-remove behavior runs (EFF_REMOVE handler
-    // for immediate effects, recalc via onEffectsChanged, bridge notify),
-    // replacing the former direct vector erase. Returns true if an instance
-    // was removed. See the .cpp for the scoped-removal / effect-lock notes.
-    bool removeRawEffectInstance(
-        Goldbox::Data::ADnDCharacter *ch, uint8 rawId);
-
     void showHealMessage(const Common::String &msg);
     void destroyYesNo();
 
@@ -192,8 +201,6 @@ private:
     Common::String _msgText;
     uint32 _msgClearTime = 0;
 
-    void setMessage(Goldbox::Data::PlayerCharacter *ch,
-        const Common::String &text, bool timed);
     void clearMessage();
     void drawMessage(Surface &s) const;
 

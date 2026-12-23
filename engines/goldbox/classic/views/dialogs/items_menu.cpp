@@ -36,6 +36,7 @@
 #include "goldbox/classic/views/in_game_view.h"
 #include "goldbox/classic/classic_engine.h"
 #include "goldbox/classic/views/dialogs/prompt_message.h"
+#include "goldbox/runtime/treasure_pool.h"
 #include "goldbox/vm_interface.h"
 #include "goldbox/spells/spell_casting.h"
 #include "goldbox/combat/combat_context.h"
@@ -388,7 +389,9 @@ void ItemsMenu::buildActionMenu() {
 	if (tradeEligible && gameStatus != GS_COMBAT)
 		_horizontalMenuLabels.push_back(VmInterface::getString("labels.trade"));
 
-	_horizontalMenuLabels.push_back(VmInterface::getString("labels.drop"));
+	const bool deposits = VmInterface::getTreasurePool().keepsDrops();
+	_horizontalMenuLabels.push_back(VmInterface::getString(
+		deposits ? "labels.deposit" : "labels.drop"));
 
 	// Halve only when inventory has room for the split result (item_num < 16).
 	if (_character->numOfItems < 16)
@@ -396,10 +399,10 @@ void ItemsMenu::buildActionMenu() {
 
 	_horizontalMenuLabels.push_back(VmInterface::getString("labels.join"));
 
-	if (tradeEligible && gameStatus == GS_SHOP)
+	if (tradeEligible && gameStatus == GS_SHOP && !deposits)
 		_horizontalMenuLabels.push_back(VmInterface::getString("labels.sell"));
 
-	if (gameStatus == GS_SHOP)
+	if (gameStatus == GS_SHOP && !deposits)
 		_horizontalMenuLabels.push_back(VmInterface::getString("labels.id"));
 
 	_horizontalMenuLabels.push_back(VmInterface::getString("labels.exit"));
@@ -559,6 +562,21 @@ void ItemsMenu::handleDropItem(Goldbox::Data::Items::CharacterItem *item) {
 
 	if (!isFreeToRemove(item))
 		return;
+
+	Runtime::TreasurePool &pool = VmInterface::getTreasurePool();
+	if (pool.keepsDrops()) {
+		Goldbox::Data::Items::CharacterItem stored = *item;
+		if (!_character->removeItem(item))
+			return;
+		pool.depositItem(stored);
+		buildItemList();
+		buildItemsListMenu();
+		displayMessage(Common::String::format(
+			VmInterface::getString("vault.left").c_str(),
+			stored.getDisplayName().c_str()));
+		redraw();
+		return;
+	}
 
 	_pendingRemoveItem = item;
 	setStage(STAGE_CONFIRM_DROP);

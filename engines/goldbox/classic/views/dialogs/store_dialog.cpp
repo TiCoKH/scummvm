@@ -96,7 +96,8 @@ void StoreDialog::buildShopItemList() {
             item.value = 1;
 
         // Format: "ItemName         Price" right-aligned in 30-char field
-        Common::String priceTxt = Common::String::format("%u", item.value);
+        Common::String priceTxt = Common::String::format("%u",
+            (unsigned)itemPrice(item));
         Common::String nameTxt = item.getDisplayName();
 
         // Build a 30-character buffer with name left-aligned and price right-aligned
@@ -190,7 +191,7 @@ void StoreDialog::attemptBuy() {
     }
 
     const Goldbox::Data::Items::CharacterItem &shopItem = items[poolIdx];
-    const uint16 price = shopItem.value;
+    const uint32 price = itemPrice(shopItem);
     debug(1, "[Shop:%s] buy-item: name='%s' type=%u price=%u "
         "weight=%u stack=%u",
         getName().c_str(), shopItem.getDisplayName().c_str(),
@@ -241,6 +242,12 @@ void StoreDialog::attemptBuy() {
     debugShopMoney("buy:after-payment");
     ch->recalcCombatStats();
     debugShopMoney("buy:after-recalc");
+    onPurchased(*ch, shopItem);
+}
+
+uint32 StoreDialog::itemPrice(
+        const Goldbox::Data::Items::CharacterItem &item) const {
+    return item.value;
 }
 
 void StoreDialog::showMessage(const Common::String &msg) {

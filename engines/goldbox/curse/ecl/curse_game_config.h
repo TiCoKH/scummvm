@@ -22,17 +22,17 @@
 #ifndef GOLDBOX_CURSE_ECL_CURSE_GAME_CONFIG_H
 #define GOLDBOX_CURSE_ECL_CURSE_GAME_CONFIG_H
 
-#include "goldbox/curse/ecl/curse_opcode_handlers.h"
 #include "goldbox/ecl/opcode_handlers.h"
 #include "goldbox/ecl/opcode_table.h"
 #include "goldbox/gen2/gen2_game_config.h"
+#include "goldbox/gen2/gen2_opcode_handlers.h"
 
 namespace Goldbox {
 namespace Curse {
 
 /**
  * Curse's ECL setup: its four banks and fields, what a failed IF skips, and
- * the opcodes that differ from the core (curse_opcode_handlers.cpp).
+ * the opcodes that differ from the core (gen2_opcode_handlers.cpp).
  */
 class CurseGameConfig : public Gen2::Gen2GameConfig {
 public:
@@ -61,7 +61,8 @@ public:
 			getEclRuntimeLayout(), getCharacterBase(), getCharacterSize());
 		ECL::registerBaselineOpcodeTable(*this);
 		ECL::registerBaselineOpcodeHandlers(*this);
-		registerCurseOpcodes();
+		static const Gen2::CallAddresses kCalls = { 0x2E10, 0xB200 };
+		Gen2::registerGen2Opcodes(kCalls);
 	}
 };
 

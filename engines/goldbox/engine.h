@@ -530,6 +530,14 @@ public:
 			int endY, uint32 bgColor, uint32 tpColorIndex) {
 		return false;
 	}
+	/**
+	 * Draw the main screen's frame in the game's own style: with the view's
+	 * box and the party panel, or the message window only. False to use the
+	 * standard windows.
+	 */
+	virtual bool drawMainScreenFrame(Surface &s, bool showView) {
+		return false;
+	}
 	virtual uint8 getGameSpeed() const { return 1; }
 	virtual void syncViewDirection(uint8 cardinal) {}
 	virtual bool isRuntimeSuspended() const { return false; }

@@ -159,8 +159,8 @@ void TempleDialog::buildHealMenuItems() {
     _healMenuItems.items.clear();
     _healMenuItems.currentSelection = 0;
 
-    // Load service names from the strings "temple.services.0" .. "temple.services.9"
-    for (int i = 0; i < 10; ++i) {
+    // "temple.services.N", Exit last.
+    for (int i = 0; i <= serviceCount(); ++i) {
         Common::String key = Common::String::format("temple.services.%d", i);
         MenuItem mi;
         mi.text = VmInterface::getString(key);
@@ -227,10 +227,10 @@ void TempleDialog::handleHealSelectorResult(const MenuResultMessage &result) {
 
     if (key == Common::KEYCODE_h || key == Common::KEYCODE_RETURN) {
         int sel = _healMenuItems.currentSelection;
-        if (sel >= 0 && sel < kHealServiceCount)
+        if (sel >= 0 && sel < serviceCount())
             beginHealService(sel);
         else
-            closeHealSelector();  // index 9 (Exit) or out of range
+            closeHealSelector();  // Exit or out of range
     } else {
         closeHealSelector();
     }
@@ -420,7 +420,10 @@ void TempleDialog::completeHeal() {
     else
         showHealMessage(VmInterface::getString("temple.curedanon"));
 
-    // Return to heal selector
+    returnToServices();
+}
+
+void TempleDialog::returnToServices() {
     _healStage = HEAL_SELECTOR;
     if (_healSelector)
         _healSelector->activate();

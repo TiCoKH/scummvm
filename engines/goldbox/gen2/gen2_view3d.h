@@ -19,8 +19,8 @@
  *
  */
 
-#ifndef GOLDBOX_CURSE_CURSE_VIEW3D_H
-#define GOLDBOX_CURSE_CURSE_VIEW3D_H
+#ifndef GOLDBOX_GEN2_GEN2_VIEW3D_H
+#define GOLDBOX_GEN2_GEN2_VIEW3D_H
 
 #include "goldbox/ecl/runtime_layout.h"
 #include "goldbox/gfx/pic.h"
@@ -31,7 +31,7 @@ namespace ECL {
 class AddressSpace;
 }
 
-namespace Curse {
+namespace Gen2 {
 
 /**
  * View3D.DrawBackdrop and MapView's sky color (EGA): the sky or ceiling
@@ -59,7 +59,7 @@ private:
 	bool _loaded = false;
 };
 
-} // namespace Curse
+} // namespace Gen2
 } // namespace Goldbox
 
-#endif // GOLDBOX_CURSE_CURSE_VIEW3D_H
+#endif // GOLDBOX_GEN2_GEN2_VIEW3D_H

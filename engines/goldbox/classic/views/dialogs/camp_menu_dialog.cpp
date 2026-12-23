@@ -279,6 +279,7 @@ void CampMenuDialog::draw() {
     case CAMP_ALTER:
     case CAMP_ORDER:
     case CAMP_PICS:
+    case CAMP_LEVEL:
         if (_subMenu) {
             _subMenu->setRedraw();
             _subMenu->draw();
@@ -379,6 +380,7 @@ bool CampMenuDialog::msgKeypress(const KeypressMessage &msg) {
         // fall through
     case CAMP_ALTER:
     case CAMP_PICS:
+    case CAMP_LEVEL:
         if (_subMenu) {
             const bool wasActive = _subMenu->isActive();
             _subMenu->msgKeypress(msg);
@@ -680,7 +682,9 @@ void CampMenuDialog::openAlterMenu() {
     labels.push_back(VmInterface::getString("labels.drop"));
     labels.push_back(VmInterface::getString("labels.speed"));
     labels.push_back(VmInterface::getString("labels.icon"));
-    labels.push_back(VmInterface::getString("labels.pics"));
+    labels.push_back(VmInterface::getString(
+        Classic::g_engine && Classic::g_engine->hasDifficultyLevels()
+            ? "labels.level" : "labels.pics"));
     labels.push_back(VmInterface::getString("labels.exit"));
     openSubMenu(CAMP_ALTER, VmInterface::getString("camp.alter"), labels);
 }
@@ -704,6 +708,16 @@ void CampMenuDialog::openPicsMenu() {
     openSubMenu(CAMP_PICS, "", labels);
 }
 
+// Camp.CampDifficultyMenu: the current level is highlighted.
+void CampMenuDialog::openLevelMenu() {
+    if (!Classic::g_engine)
+        return;
+    openSubMenu(CAMP_LEVEL, "", VmInterface::getStringTokens("camp.levels"));
+    const int level = Classic::g_engine->difficultyLevel();
+    if (level < (int)_subModel.items.size())
+        _subModel.currentSelection = level;
+}
+
 void CampMenuDialog::handleSubMenuKey(char key) {
     switch (_stage) {
     case CAMP_ALTER:
@@ -723,6 +737,9 @@ void CampMenuDialog::handleSubMenuKey(char key) {
             break;
         case 'P':
             openPicsMenu();
+            break;
+        case 'L':
+            openLevelMenu();
             break;
         case 'E':
         case 27:
@@ -761,6 +778,14 @@ void CampMenuDialog::handleSubMenuKey(char key) {
             openAlterMenu();
         else
             openPicsMenu();
+        break;
+
+    case CAMP_LEVEL:
+        for (uint i = 0; i < _subModel.items.size() && Classic::g_engine; ++i) {
+            if (_subModel.items[i].shortcut == key)
+                Classic::g_engine->setDifficultyLevel(static_cast<uint8>(i));
+        }
+        openAlterMenu();
         break;
 
     default:

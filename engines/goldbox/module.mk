@@ -139,6 +139,7 @@ MODULE_OBJS = \
 	classic/program_services.o \
 	poolrad/native_save.o \
 	classic/console.o \
+	classic/ecl/character_cells.o \
 	classic/ecl/classic_engine_host.o \
 	poolrad/data/poolrad_character.o \
 	poolrad/data/poolrad_mouse_pointers.o \
@@ -210,8 +211,10 @@ MODULE_OBJS = \
 	gen2/gen2_character.o \
 	gen2/gen2_console.o \
 	gen2/gen2_engine.o \
+	gen2/gen2_opcode_handlers.o \
 	gen2/gen2_party_rules.o \
 	gen2/gen2_saves.o \
+	gen2/gen2_view3d.o \
 	gen2/gen2_vm_layout.o \
 	gen2/views/add_character_view.o \
 	curse/curse.o \
@@ -220,9 +223,7 @@ MODULE_OBJS = \
 	curse/data/curse_rules_provider.o \
 	curse/data/curse_tile_props.o \
 	curse/data/curse_import.o \
-	curse/ecl/curse_opcode_handlers.o \
 	curse/curse_frames.o \
-	curse/curse_view3d.o \
 	curse/views/credits_view.o \
 	curse/views/title_view.o \
 	curse/views/start_menu_view.o \
@@ -234,14 +235,21 @@ MODULE_OBJS = \
 	curse/data/curse_character.o \
 	secret/secret.o \
 	secret/secret_saves.o \
+	secret/secret_vault.o \
+	secret/ecl/secret_gbvm.o \
+	secret/ecl/secret_opcode_handlers.o \
 	secret/secret_frames.o \
 	secret/secret_profile.o \
 	secret/data/secret_character.o \
+	secret/data/secret_random_item.o \
 	secret/data/secret_rules_provider.o \
 	secret/data/secret_tile_props.o \
 	secret/views/add_character_view.o \
 	secret/views/credits_view.o \
 	secret/views/dialogs/secret_character_profile.o \
+	secret/views/dialogs/secret_store_dialog.o \
+	secret/views/dialogs/secret_temple_dialog.o \
+	secret/views/dialogs/secret_vault_dialog.o \
 	secret/views/modify_character_view.o \
 	secret/views/start_menu_view.o \
 	secret/views/title_view.o

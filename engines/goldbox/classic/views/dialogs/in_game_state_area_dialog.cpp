@@ -119,13 +119,16 @@ void InGameStateAreaDialog::draw() {
     _isDungeon = isDungeon;
 
     // VM DungeonDir is cardinal on both map types (shared gFacing).
-    const uint8 displayDir = cardinalTo8Way(_mapDir);
+    uint8 displayDir = cardinalTo8Way(_mapDir);
+    if (::Goldbox::Classic::g_engine)
+        ::Goldbox::Classic::g_engine->adjustStatusLine(posX, posY,
+            displayDir, hideCoords);
 
     Common::String line;
     if (!hideCoords)
         line = Common::String::format("%d,%d ", posX, posY);
 
-    line += kDirNames8[displayDir];
+    line += kDirNames8[displayDir & 7];
     line += " ";
     line += twoDigits(hour);
     line += ":";

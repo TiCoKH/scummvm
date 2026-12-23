@@ -21,6 +21,7 @@
 
 
 #include "goldbox/gen2/gen2_engine.h"
+#include "common/endian.h"
 #include "common/ptr.h"
 #include "common/stream.h"
 #include "goldbox/data/adnd_character.h"
@@ -44,6 +45,11 @@ const uint32 kDatWords = 0x400;
 const uint32 kHeapWords = 0x200;
 const uint32 kNameSize = 41;
 const uint32 kNamesSize = 8 * kNameSize;
+const uint16 kDiskCell = 0x7F12;
+
+// The interface states of the save tail.
+const uint8 kInterfaceCamping = 2;
+const uint8 kInterfaceIndoors = 4;
 
 uint32 tailOffset(const SaveFormat &format) {
 	return 1 + 2 * (kWorldWords + kDatWords + kHeapWords) + format.scriptSize;
@@ -79,15 +85,22 @@ bool Gen2Engine::buildGameFile(char slot, Common::Array<byte> &out) const {
 	};
 	for (uint b = 0; b < ARRAYSIZE(kBanks); ++b) {
 		for (uint32 i = 0; i < kBanks[b].words; ++i) {
-			*p++ = mem->read8((uint16)(kBanks[b].start + i));
-			*p++ = 0;
+			const uint16 value = mem->readCell((uint16)(kBanks[b].start + i));
+			*p++ = value & 0xFF;
+			*p++ = value >> 8;
 		}
 	}
+	// The data bank repeats the data disk.
+	byte *disk = out.data() + 1 + 2 * (kWorldWords + kDiskCell - kDatBankStart);
+	disk[0] = out[0];
+	disk[1] = 0;
 	for (uint32 i = 0; i < format.scriptSize; ++i)
 		*p++ = mem->read8((uint16)(kScriptStart + i));
 
 	memcpy(p, _savedTail.size() == kSaveTailSize ? _savedTail.data()
 		: format.newGameTail, kSaveTailSize);
+	if (_eclVm->getScriptId() != 0xFF && !_resumeSavedGame)
+		buildSaveTail(p);
 	p += kSaveTailSize;
 
 	*p++ = (byte)_party.size();
@@ -101,6 +114,42 @@ bool Gen2Engine::buildGameFile(char slot, Common::Array<byte> &out) const {
 		memcpy(p + i * kNameSize + 1, base.c_str(), base.size());
 	}
 	return true;
+}
+
+void Gen2Engine::buildSaveTail(byte *tail) const {
+	const ECL::AddressSpace *mem = getEclMemory();
+	const ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
+	tail[0] = mem->read8(layout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr);
+	tail[1] = mem->read8(layout.vmGlobalField(kVmGlobalFieldDungeonY).vmAddr);
+	tail[2] = (mem->read8(layout.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr) & 3) * 2;
+	tail[3] = mem->read8(layout.vmGlobalField(kVmGlobalFieldMapWallType).vmAddr);
+	tail[4] = mem->read8(layout.vmGlobalField(kVmGlobalFieldMapSquareInfo).vmAddr);
+	tail[5] = kInterfaceIndoors;
+	tail[6] = getGameState() == GS_CAMPING ? kInterfaceCamping : kInterfaceIndoors;
+	for (int slot = 1; slot <= 3; ++slot) {
+		// Only the first slot of a set names it.
+		const Classic::ClassicEngineHost::WallSetRuntimeState &walls =
+			_eclHost->wallSetState(slot);
+		const bool named = walls.loaded && walls.chunkIndex == 0;
+		byte *entry = tail + 7 + (slot - 1) * 4;
+		WRITE_LE_UINT16(entry, named ? walls.walldefBlockId : 0xFFFF);
+		WRITE_LE_UINT16(entry + 2, named ? slot : 0xFFFF);
+	}
+}
+
+void Gen2Engine::restoreMap() {
+	const ECL::AddressSpace *mem = getEclMemory();
+	const VmLayout &layout = profile().gameConfig().getVmLayout();
+	if (mem->read8(layout.field(kVmFieldIndoorModeFlag).vmAddr) == 0)
+		return;
+	const byte *walls = _savedTail.data() + 7;
+	if ((int16)READ_LE_UINT16(walls) > 0)
+		_eclHost->loadGeoBlock(mem->read8(layout.field(kVmFieldGeoBlockId).vmAddr));
+	for (int i = 0; i < 3; ++i) {
+		const int16 set = (int16)READ_LE_UINT16(walls + i * 4);
+		if (set > 0)
+			_eclHost->loadWallSet((uint8)set, walls[i * 4 + 2]);
+	}
 }
 
 bool Gen2Engine::saveGameSlotX86(char slotLetter, Common::String &errorMessage) {
@@ -211,7 +260,7 @@ bool Gen2Engine::loadGameSlotX86(char slotLetter, Common::String &errorMessage) 
 	};
 	for (uint b = 0; b < ARRAYSIZE(kBanks); ++b) {
 		for (uint32 i = 0; i < kBanks[b].words; ++i, p += 2)
-			mem->write8((uint16)(kBanks[b].start + i), p[0]);
+			mem->writeCell((uint16)(kBanks[b].start + i), READ_LE_UINT16(p));
 	}
 	if (format.scriptSize)
 		mem->loadBytes(kScriptStart, Common::Span<const uint8>(p, format.scriptSize));
@@ -223,6 +272,7 @@ bool Gen2Engine::loadGameSlotX86(char slotLetter, Common::String &errorMessage) 
 	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonY).vmAddr, tail[1]);
 	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr, (tail[2] / 2) & 3);
 	mem->write8(layout.vmGlobalField(kVmGlobalFieldMapWallType).vmAddr, tail[3]);
+	mem->write8(layout.vmGlobalField(kVmGlobalFieldMapSquareInfo).vmAddr, tail[4]);
 
 	setSelectedCharacter(nullptr);
 	setTargetCharacter(nullptr);
@@ -237,8 +287,10 @@ bool Gen2Engine::loadGameSlotX86(char slotLetter, Common::String &errorMessage) 
 	mem->write8(layout.vmGlobalField(kVmGlobalFieldPartyCount).vmAddr,
 		(uint8)_party.size());
 
-	// The scripts come later: the party goes back to the party menu.
+	// LoadGame goes back to the party menu; the script starts from there.
 	rebuildAfterLoad(GS_START_MENU, false);
+	restoreMap();
+	_resumeSavedGame = true;
 	return true;
 }
 
