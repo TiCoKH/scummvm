@@ -24,6 +24,7 @@
 #include "goldbox/gfx/mouse_pointer.h"
 #include "vertical_menu.h"
 #include "goldbox/events.h"
+#include "goldbox/game_profile.h"
 #include "goldbox/vm_interface.h"
 #include "goldbox/classic/views/dialogs/horizontal_menu.h"
 
@@ -308,9 +309,17 @@ void VerticalMenu::handleMenuResult(const MenuResultMessage &result) {
             prevPage();
             break;
 
-        // MenuVertical ignores the other extended keys.
         case Common::KEYCODE_UP:
+            if (Goldbox::g_engine->profile().arrowKeysMoveLists())
+                selectionUp();
+            break;
+
         case Common::KEYCODE_DOWN:
+            if (Goldbox::g_engine->profile().arrowKeysMoveLists())
+                selectionDown();
+            break;
+
+        // MenuVertical ignores the other extended keys.
         case Common::KEYCODE_LEFT:
         case Common::KEYCODE_RIGHT:
             break;

@@ -180,6 +180,15 @@ public:
 	/** Write a new character's files and list it in the roster. */
 	virtual bool saveNewCharacter(Data::ADnDCharacter *character,
 		const Common::Path &savePath) = 0;
+	/** Whether the roster has a file for a character of this name. */
+	virtual bool rosterCharacterExists(const Common::String &name) const {
+		(void)name;
+		return false;
+	}
+	/** Delete the roster files of a character that left for good. */
+	virtual void removeRosterCharacter(const Common::String &name) {
+		(void)name;
+	}
 
 	/** Draw the overland map of a wilderness map type around a position. */
 	/**

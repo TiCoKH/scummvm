@@ -34,6 +34,9 @@ namespace Secret {
 void drawFrame(Surface &s, int startX, int startY, int endX, int endY,
 	uint32 bgColor, uint32 tpColorIndex);
 
+/** DrawCharViewFrame: the character sheet's window, empty, with its rules. */
+void drawCharacterFrame(Surface &s);
+
 /** The credits screen: bars across rows 1 and 23 and down both sides. */
 void drawCreditsFrame(Surface &s);
 

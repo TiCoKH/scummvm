@@ -284,6 +284,10 @@ public:
 	virtual void rollCreation();
 	/** Before the new character is saved. */
 	virtual void finishCreation() {}
+	/** Whether the party menu's Modify Character takes the character. */
+	virtual bool canBeModified() const { return experiencePoints == 0; }
+	/** The icon parts the icon editor starts from. */
+	virtual void prepareIcon() { iconData.iconHead = iconData.iconBody = 0; }
 
 	// Derived values from the current levels and abilities.
 	virtual void computeSavingThrows() = 0;

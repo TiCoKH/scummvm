@@ -22,9 +22,7 @@
 #ifndef GOLDBOX_CURSE_CURSE_SAVES_H
 #define GOLDBOX_CURSE_CURSE_SAVES_H
 
-#include "common/fs.h"
-#include "common/path.h"
-#include "common/str-array.h"
+#include "goldbox/gen2/gen2_saves.h"
 
 namespace Goldbox {
 namespace Curse {
@@ -38,8 +36,8 @@ extern const char *const kRosterExt;
 extern const char *const kItemsExt;
 extern const char *const kEffectsExt;
 
-/** A file of dir by name, as stored or in either case (upper case if new). */
-Common::FSNode findFile(const Common::Path &dir, const Common::String &name);
+using Gen2::findFile;
+using Gen2::ImportEntry;
 
 /** The file name of a character: its name without spaces, eight letters. */
 Common::String characterFileBase(const Common::String &name);
@@ -52,21 +50,12 @@ CurseCharacter *loadCharacterFiles(const Common::Path &dir,
 bool saveCharacterFiles(const Common::Path &dir, const Common::String &base,
 	const char *ext, CurseCharacter &character);
 
-/** The roster: the base names of the .GUY files in dir. */
-void listRoster(const Common::Path &dir, Common::StringArray &names);
-
 /** The places AddCharacterMenu loads from (GDVars.importMode). */
 enum ImportSource {
 	kImportCurse = 0,
 	kImportPool = 1,
 	kImportHillsfar = 2,
 	kImportSourceCount
-};
-
-/** A character file LoadCharlist lists: its menu label and its file name. */
-struct ImportEntry {
-	Common::String label;
-	Common::String file;
 };
 
 /**

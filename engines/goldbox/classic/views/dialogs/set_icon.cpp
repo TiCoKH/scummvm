@@ -20,6 +20,7 @@
  */
 
 #include "goldbox/classic/views/dialogs/set_icon.h"
+#include "common/util.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/events.h"
 #include "goldbox/gfx/icon.h"
@@ -55,8 +56,7 @@ SetIcon::SetIcon(const String &name, ADnDCharacter *pc)
     : Dialog(name), _pc(pc) {
     setMouseOwner(true);
     if (_pc) {
-        _pc->iconData.iconBody = 0;
-        _pc->iconData.iconHead = 0;
+        _pc->prepareIcon();
         _backupIconData = _pc->iconData;
 
         // Load selection frame from COMSPR (block 25 = ready, block 153 = action)
@@ -183,8 +183,11 @@ void SetIcon::setStage(IconMenuState stage) {
         {
             Common::Array<String> labels = VmInterface::getStringTokens("iconmenu.1");
             _menuItems.generateMenuItems(labels, true);
-            _menuItems.setShortcutToLast(1); // color-1 -> '1'
-            _menuItems.setShortcutToLast(2); // color-2 -> '2'
+            // color-1 -> '1', color-2 -> '2'; "1st-color" has its digit first.
+            for (uint i = 1; i <= 2 && i < labels.size(); ++i) {
+                if (!Common::isDigit(labels[i][0]))
+                    _menuItems.setShortcutToLast(i);
+            }
         }
         buildAndShowMenu("");
         break;

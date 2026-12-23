@@ -32,14 +32,18 @@ namespace Secret {
 class SecretProfile : public GameProfile {
 public:
 	ECL::GameConfig &gameConfig() override { return _gameConfig; }
-	/** Not there yet: nullptr. The party menu hides what would need one. */
-	Data::ADnDCharacter *createCharacter() const override { return nullptr; }
+	Data::ADnDCharacter *createCharacter() const override;
 	Data::Rules::RulesProvider &rules() const override;
 	const Combat::TilePropertyProvider &tileProperties() const override;
 	Data::Effects::EffectHandlerBase *createEffectHandler() const override;
 	const char *stringsFile() const override { return "secret_global_strings.yml"; }
 	bool inverseMenuHighlight() const override { return true; }
 	bool partyMenuIsList() const override { return true; }
+	bool arrowKeysMoveLists() const override { return true; }
+	CreationFlow creationFlow() const override;
+	/** PrintItemString: the plural ending goes on one of the fragments. */
+	bool itemName(const Data::Items::CharacterItem &item,
+			Common::String &name) const override;
 
 private:
 	SecretGameConfig _gameConfig;

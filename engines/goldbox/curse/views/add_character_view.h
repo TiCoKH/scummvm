@@ -19,53 +19,27 @@
  *
  */
 
+
 #ifndef GOLDBOX_CURSE_VIEWS_ADD_CHARACTER_VIEW_H
 #define GOLDBOX_CURSE_VIEWS_ADD_CHARACTER_VIEW_H
 
-#include "goldbox/classic/views/add_character_view.h"
-#include "goldbox/classic/views/dialogs/horizontal_menu.h"
-#include "goldbox/core/menu_item.h"
-#include "goldbox/curse/curse_saves.h"
-#include "goldbox/curse/data/curse_party_rules.h"
+#include "goldbox/gen2/views/add_character_view.h"
 
 namespace Goldbox {
 namespace Curse {
 namespace Views {
 
-/**
- * AddCharacterMenu: "Add from where?" (Curse, Pool or Hillsfar) first, then
- * the characters of that source, converted as they join.
- */
-class AddCharacterView : public Classic::Views::AddCharacterView {
+/** AddCharacterMenu: from Curse, Pool or Hillsfar. */
+class AddCharacterView : public Gen2::Views::AddCharacterView {
 public:
 	AddCharacterView();
-	~AddCharacterView() override;
-
-	bool msgFocus(const FocusMessage &msg) override;
-	bool msgUnfocus(const UnfocusMessage &msg) override;
-	bool msgKeypress(const KeypressMessage &msg) override;
-	void handleMenuResult(const MenuResultMessage &result) override;
-	void draw() override;
-	void timeout() override;
 
 protected:
-	Data::ADnDCharacter *loadEntry(int index, const Common::String &name,
-		Common::String &errorMessage) override;
-	bool admitCharacter(const Data::ADnDCharacter &character) override;
-	bool partyComplete() const override;
-
-private:
-	void showSourceMenu();
-	void pickSource(const MenuResultMessage &result);
-
-	PartyJoinState _join;
-	Common::String _message;  ///< a refusal on the bottom line, keys held
-	uint _messageFrames = 0;
-
-	Goldbox::MenuItemList _sourceItems;
-	Classic::Views::Dialogs::HorizontalMenu *_sourceMenu = nullptr;
-	Common::Array<ImportEntry> _entries;
-	int _source = -1; ///< ImportSource, -1 while the source menu is up
+	void listSource(int source, const Common::Path &dir,
+		const Common::StringArray &party,
+		Common::Array<Gen2::ImportEntry> &entries) override;
+	Data::ADnDCharacter *loadSourceFile(int source, const Common::Path &dir,
+		const Common::String &file, Common::String &errorMessage) override;
 };
 
 } // namespace Views

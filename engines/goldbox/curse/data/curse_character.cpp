@@ -186,7 +186,7 @@ void CurseCharacter::load(Common::SeekableReadStream &stream,
 	for (int i = 0; i < 5; ++i)                                   // 0x12D
 		spellSlots.cleric.levels[i] = in.readByte();
 	for (int i = 0; i < 5; ++i)
-		druidSlots[i] = in.readByte();
+		druidSlots.levels[i] = in.readByte();
 	for (int i = 0; i < 5; ++i)
 		spellSlots.magicUser.levels[i] = in.readByte();
 	xpForDefeating = in.readUint16();                             // 0x13C
@@ -322,7 +322,7 @@ void CurseCharacter::save(Common::WriteStream &stream,
 	for (int i = 0; i < 5; ++i)
 		out.writeByte(spellSlots.cleric.levels[i]);
 	for (int i = 0; i < 5; ++i)
-		out.writeByte(druidSlots[i]);
+		out.writeByte(druidSlots.levels[i]);
 	for (int i = 0; i < 5; ++i)
 		out.writeByte(spellSlots.magicUser.levels[i]);
 	out.writeUint16((uint16)xpForDefeating);
@@ -425,7 +425,7 @@ void CurseCharacter::computeSpellSlots() {
 	for (int k = 0; k < 5; ++k) {
 		spellSlots.cleric.levels[k] = 0;
 		spellSlots.magicUser.levels[k] = 0;
-		druidSlots[k] = 0;
+		druidSlots.levels[k] = 0;
 	}
 	const Common::Array<Data::Spells::SpellEntry> &entries = Rules::getSpellEntries();
 
@@ -480,7 +480,7 @@ void CurseCharacter::computeSpellSlots() {
 		for (uint8 lv = 8; lv <= ranger; ++lv) {
 			const SpellSlots &gain = Rules::getSpellSlotsForClassAtRow(C_RANGER, lv - 2);
 			for (int k = 0; k < 3; ++k)
-				druidSlots[k] += gain.levels[k];
+				druidSlots.levels[k] += gain.levels[k];
 			for (int k = 3; k < 5; ++k)
 				spellSlots.magicUser.levels[k - 3] += gain.levels[k];
 		}
@@ -797,30 +797,6 @@ void CurseCharacter::computeThac0() {
 	classMask = Rules::computeItemLimitMask(levels.levels);
 }
 
-void CurseCharacter::addClericBonusSpells() {
-	// Curse's Wisdom bonus spells come with spell memorizing.
-}
-
-void CurseCharacter::clearMemorizedSpellState() {
-	for (uint i = 0; i < spells.memorizedSpells.size(); ++i) {
-		if (spells.memorizedSpells[i] > 0x7F)
-			spells.memorizedSpells[i] = 0;
-	}
-	spellRegainRate = 0;
-	inventory.clearMemorizedSpellFlagsOnEligibleItems();
-}
-
-void CurseCharacter::addEffect(uint8 type, uint16 durationMin, uint8 power,
-		bool immediate) {
-	// FxEngine.AddEffect: append a node, without calling its handler.
-	Effects::Effect effect;
-	effect.id = type;
-	effect.durationMin = durationMin;
-	effect.power = power;
-	effect.immediate = immediate ? 1 : 0;
-	effects.appendEffect(effect);
-}
-
 uint8 CurseCharacter::rollClassHitPoints(uint8 mask) const {
 	// The better of two rolls, of one die after the first level. At or over
 	// the Constitution cap a fixed gain replaces the sum, as in the original.
@@ -919,11 +895,6 @@ void CurseCharacter::trainAutomatically() {
 			hitPoints.current = (uint8)MAX(hitPoints.max - damage, 0);
 		}
 	}
-}
-
-void CurseCharacter::learnSpell(uint8 spellId) {
-	if (spellId >= 1 && spellId <= spells.knownSpells.size())
-		spells.knownSpells[spellId - 1] = 1;
 }
 
 } // namespace Curse

@@ -30,24 +30,14 @@ namespace Dialogs {
 Common::String CurseCharacterProfile::levelText() const {
 	const CurseCharacter *pc = static_cast<const CurseCharacter *>(_adnd);
 
-	// ClassCal.CurrentDualClassLevel: a human's first class with levels.
-	uint8 dualLevel = 0;
-	if (pc->race == ::Goldbox::Data::R_HUMAN) {
-		int i = 0;
-		while (i < 7 && pc->levels.levels[i] == 0)
-			++i;
-		dualLevel = pc->levels.levels[i];
-	}
-
 	Common::String text;
-	for (int i = 0; i < 8; ++i) {
-		const uint8 level = pc->levels.levels[i];
-		const uint8 old = pc->oldClassLevels[i];
-		if (level == 0 && (old == 0 || old >= dualLevel))
+	for (uint8 i = 0; i < BASE_CLASS_NUM; ++i) {
+		const uint8 level = pc->displayedLevel(i);
+		if (level == 0)
 			continue;
 		if (!text.empty())
 			text += "/";
-		text += Common::String::format("%d", level + old);
+		text += Common::String::format("%d", level);
 	}
 	return text;
 }

@@ -49,13 +49,13 @@ public:
     void draw() override;
     void handleMenuResult(const MenuResultMessage &result) override;
 
-    void redrawStats();
-    void redrawValuables();
-    void redrawCombat();
-    void redrawName();
+    virtual void redrawStats();
+    virtual void redrawValuables();
+    virtual void redrawCombat();
+    virtual void redrawName();
     void setHighlightedStat(int index);
     void drawIdentity();
-    void drawName();
+    virtual void drawName();
     void drawStats();
     void drawValuables();
     void drawLevelExp();

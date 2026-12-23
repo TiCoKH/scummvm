@@ -19,8 +19,8 @@
  *
  */
 
-#ifndef GOLDBOX_CURSE_DATA_CURSE_PARTY_RULES_H
-#define GOLDBOX_CURSE_DATA_CURSE_PARTY_RULES_H
+#ifndef GOLDBOX_GEN2_GEN2_PARTY_RULES_H
+#define GOLDBOX_GEN2_GEN2_PARTY_RULES_H
 
 #include "common/list.h"
 #include "common/str.h"
@@ -32,7 +32,7 @@ class ADnDCharacter;
 class PlayerCharacter;
 }
 
-namespace Curse {
+namespace Gen2 {
 
 const uint kMaxPlayerCharacters = 6;
 const uint kMaxPartyMembers = 8;
@@ -70,7 +70,7 @@ JoinResult checkPartyJoin(const Common::List<Data::PlayerCharacter *> &party,
 bool isPartyComplete(const Common::List<Data::PlayerCharacter *> &party,
 	const PartyJoinState &state);
 
-} // namespace Curse
+} // namespace Gen2
 } // namespace Goldbox
 
-#endif // GOLDBOX_CURSE_DATA_CURSE_PARTY_RULES_H
+#endif // GOLDBOX_GEN2_GEN2_PARTY_RULES_H

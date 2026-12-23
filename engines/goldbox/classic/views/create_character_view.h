@@ -48,6 +48,8 @@ enum CharacterCreateState {
     CC_STATE_PORTRAIT,
     CC_STATE_ICON,
     CC_STATE_SAVE,
+    CC_STATE_OVERWRITE,
+    CC_STATE_RENAME,
     CC_STATE_DONE
 };
 
@@ -112,9 +114,13 @@ private:
     // Enter, or S where the lists offer Select.
     bool isPickKey(Common::KeyCode key) const;
     void chooseName();
+    /** Ask for up to maxLength letters under the profile. */
+    void attachNameInput(const Common::String &prompt, uint8 maxLength);
     void choosePortrait();
     void chooseIcon();
     void buildAndShowMenu(const Common::String &prompt);
+    /** Whether saving would replace another character's file and must ask. */
+    bool fileNameTaken() const;
     void resetState();
     void setAge();
     void initializeRollStatsOnce();

@@ -22,6 +22,7 @@
 #ifndef GOLDBOX_DATA_ITEMS_CHARACTER_ITEM_H
 #define GOLDBOX_DATA_ITEMS_CHARACTER_ITEM_H
 
+#include "common/array.h"
 #include "common/str.h"
 #include "goldbox/engine.h"
 #include "goldbox/data/items/base_items.h"
@@ -49,6 +50,7 @@ struct CharacterItem {
     uint8        effect1;      ///< 0x3C
     uint8        effect2;      ///< 0x3D
     uint8        effect3;      ///< 0x3E
+    Common::Array<CharacterItem> contents; ///< The scrolls of a bundle; not in this record
 
     /// Fetch the static base‐item data this refers to.
     const ItemProperty &prop() const;

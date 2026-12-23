@@ -36,7 +36,7 @@ namespace Goldbox {
 namespace Curse {
 
 CurseEngine::CurseEngine(OSystem *syst, const GoldboxGameDescription *gameDesc) :
-		Classic::ClassicEngine(syst, gameDesc) {
+		Gen2::Gen2Engine(syst, gameDesc) {
 	setProfile(&_curseProfile);
 }
 
@@ -142,242 +142,40 @@ namespace {
 const uint8 kPlayDisk = 2;
 const uint8 kFirstScript = 1;
 
-using Gen2::kDatBankStart;
-using Gen2::kHeapBankStart;
-using Gen2::kScriptSize;
-using Gen2::kScriptStart;
-using Gen2::kWorldBankStart;
-
-// SAVGAMx.DAT: the data disk, the world, data and heap banks as words, the
-// script, then the party position (5 bytes), the previous and current
-// interface state, three wall sets (two words each), the party size and
-// eight file names (String[40]).
-const uint32 kWorldWords = 0x400;
-const uint32 kDatWords = 0x400;
-const uint32 kHeapWords = 0x200;
-const uint32 kTailOffset = 1 + 2 * (kWorldWords + kDatWords + kHeapWords) + kScriptSize;
-const uint32 kTailSize = 5 + 2 + 12;
-const uint32 kNameSize = 41;
-const uint32 kNamesSize = 8 * kNameSize;
-const uint32 kGameFileSize = kTailOffset + kTailSize + 1 + kNamesSize;
-
-char upperSlot(char slot) {
-	return (slot >= 'a' && slot <= 'z') ? (char)(slot - 'a' + 'A') : slot;
-}
-
 } // namespace
 
-bool CurseEngine::buildGameFile(char slot, Common::Array<byte> &out) const {
-	const ECL::AddressSpace *mem = getEclMemory();
-	if (!mem)
-		return false;
-	out.resize(kGameFileSize);
-	byte *p = out.data();
-
-	const uint8 area = getDaxManager().getGameArea();
-	*p++ = area ? area : 1;
-	const struct { uint16 start; uint32 words; } kBanks[] = {
-		{ kWorldBankStart, kWorldWords }, { kDatBankStart, kDatWords },
-		{ kHeapBankStart, kHeapWords }
-	};
-	for (uint b = 0; b < ARRAYSIZE(kBanks); ++b) {
-		for (uint32 i = 0; i < kBanks[b].words; ++i) {
-			*p++ = mem->read8((uint16)(kBanks[b].start + i));
-			*p++ = 0;
-		}
-	}
-	for (uint32 i = 0; i < kScriptSize; ++i)
-		*p++ = mem->read8((uint16)(kScriptStart + i));
-
-	if (_savedTail.size() == kTailSize) {
-		memcpy(p, _savedTail.data(), kTailSize);
-	} else {
-		// A new game: the position, no interface state, the first wall set
-		// in slot 1 and the other two empty.
-		static const byte kNewTail[kTailSize] = {
+const Gen2::SaveFormat &CurseEngine::saveFormat() const {
+	// A new game: no interface state, the first wall set in slot 1 and the
+	// other two empty.
+	static const Gen2::SaveFormat kFormat = {
+		kPartyExt, kRosterExt, Gen2::kScriptSize, {
 			7, 13, 0, 0, 0, 0, 0, 0, 0, 1, 0,
 			0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
-		};
-		memcpy(p, kNewTail, kTailSize);
-	}
-	p += kTailSize;
-
-	*p++ = (byte)_party.size();
-	if (_savedNames.size() == kNamesSize)
-		memcpy(p, _savedNames.data(), kNamesSize);
-	else
-		memset(p, 0, kNamesSize);
-	for (uint i = 0; i < _party.size() && i < 8; ++i) {
-		const Common::String base = Common::String::format("CHRDAT%c%u", slot, i + 1);
-		p[i * kNameSize] = (byte)base.size();
-		memcpy(p + i * kNameSize + 1, base.c_str(), base.size());
-	}
-	return true;
-}
-
-bool CurseEngine::saveGameSlotX86(char slotLetter, Common::String &errorMessage) {
-	const char slot = upperSlot(slotLetter);
-	if (slot < 'A' || slot > 'J') {
-		errorMessage = "Invalid save slot";
-		return false;
-	}
-	const Common::Path dir = resolveSavePath();
-
-	uint n = 1;
-	for (Common::List<Data::PlayerCharacter *>::const_iterator it = _party.begin();
-			it != _party.end(); ++it, ++n) {
-		CurseCharacter *pc = dynamic_cast<CurseCharacter *>(*it);
-		const Common::String base = Common::String::format("CHRDAT%c%u", slot, n);
-		if (!pc || !saveCharacterFiles(dir, base, kPartyExt, *pc)) {
-			errorMessage = Common::String::format("Cannot write %s%s", base.c_str(), kPartyExt);
-			return false;
 		}
-	}
-
-	Common::Array<byte> data;
-	if (!buildGameFile(slot, data)) {
-		errorMessage = "The game state is not ready";
-		return false;
-	}
-	Common::ScopedPtr<Common::WriteStream> out(
-		findFile(dir, saveFileName(slot)).createWriteStream());
-	if (!out || out->write(data.data(), data.size()) != data.size()) {
-		errorMessage = Common::String::format("Cannot write %s", saveFileName(slot).c_str());
-		return false;
-	}
-	return true;
-}
-
-bool CurseEngine::saveGameSlotAs(char slotLetter, Common::Platform platform,
-		Common::Path &savePath, Common::String &errorMessage) {
-	if (platform != Common::kPlatformDOS) {
-		errorMessage = "Curse saves are DOS only";
-		return false;
-	}
-	savePath = resolveSavePath();
-	return saveGameSlotX86(slotLetter, errorMessage);
-}
-
-bool CurseEngine::loadGameSlotX86(char slotLetter, Common::String &errorMessage) {
-	const char slot = upperSlot(slotLetter);
-	ECL::AddressSpace *mem = getEclMemory();
-	if (!mem) {
-		errorMessage = "The game state is not ready";
-		return false;
-	}
-	const Common::Path dir = resolveSavePath();
-	const Common::String fileName = saveFileName(slot);
-	Common::FSNode node = findFile(dir, fileName);
-	Common::ScopedPtr<Common::SeekableReadStream> in(
-		node.exists() ? node.createReadStream() : nullptr);
-	if (!in) {
-		errorMessage = Common::String::format("Cannot open %s", fileName.c_str());
-		return false;
-	}
-	if (in->size() != (int64)kGameFileSize) {
-		errorMessage = Common::String::format("%s has %d bytes instead of %u",
-			fileName.c_str(), (int)in->size(), kGameFileSize);
-		return false;
-	}
-	Common::Array<byte> data(kGameFileSize);
-	if (in->read(data.data(), kGameFileSize) != kGameFileSize) {
-		errorMessage = Common::String::format("Cannot read %s", fileName.c_str());
-		return false;
-	}
-
-	const byte *tail = data.data() + kTailOffset;
-	const uint8 partyCount = tail[kTailSize];
-	const byte *names = tail + kTailSize + 1;
-	if (partyCount > 8) {
-		errorMessage = Common::String::format("%s lists %u characters",
-			fileName.c_str(), partyCount);
-		return false;
-	}
-
-	// Every character first, so a bad save leaves the running game as it was.
-	Common::Array<CurseCharacter *> loaded;
-	for (uint i = 0; i < partyCount; ++i) {
-		const byte *entry = names + i * kNameSize;
-		const Common::String base((const char *)entry + 1, MIN<uint>(entry[0], 40));
-		if (!findFile(dir, base + kPartyExt).exists())
-			continue; // as the original, a missing member is left out
-		CurseCharacter *pc = loadCharacterFiles(dir, base, kPartyExt, errorMessage);
-		if (!pc) {
-			for (uint j = 0; j < loaded.size(); ++j)
-				delete loaded[j];
-			return false;
-		}
-		loaded.push_back(pc);
-	}
-
-	const uint8 disk = data[0];
-	getDaxManager().setGameArea(disk <= 15 ? disk : 0);
-	mem->clearScript();
-	const byte *p = data.data() + 1;
-	const struct { uint16 start; uint32 words; } kBanks[] = {
-		{ kWorldBankStart, kWorldWords }, { kDatBankStart, kDatWords },
-		{ kHeapBankStart, kHeapWords }
 	};
-	for (uint b = 0; b < ARRAYSIZE(kBanks); ++b) {
-		for (uint32 i = 0; i < kBanks[b].words; ++i, p += 2)
-			mem->write8((uint16)(kBanks[b].start + i), p[0]);
-	}
-	mem->loadBytes(kScriptStart, Common::Span<const uint8>(p, kScriptSize));
-	_savedTail = Common::Array<byte>(tail, kTailSize);
-	_savedNames = Common::Array<byte>(names, kNamesSize);
-
-	ECL::EclLayoutAccess layout = profile().gameConfig().getLayoutAccess();
-	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonX).vmAddr, tail[0]);
-	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonY).vmAddr, tail[1]);
-	mem->write8(layout.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr, (tail[2] / 2) & 3);
-	mem->write8(layout.vmGlobalField(kVmGlobalFieldMapWallType).vmAddr, tail[3]);
-
-	setSelectedCharacter(nullptr);
-	setTargetCharacter(nullptr);
-	for (Common::List<Data::PlayerCharacter *>::iterator it = _party.begin();
-			it != _party.end(); ++it)
-		delete *it;
-	_party.clear();
-	for (uint i = 0; i < loaded.size(); ++i)
-		_party.push_back(loaded[i]);
-	if (!_party.empty())
-		setSelectedCharacter(_party.front());
-	mem->write8(layout.vmGlobalField(kVmGlobalFieldPartyCount).vmAddr,
-		(uint8)_party.size());
-
-	// The scripts come later: the party goes back to the party menu.
-	rebuildAfterLoad(GS_START_MENU, false);
-	return true;
+	return kFormat;
 }
 
-bool CurseEngine::isSaveSlotUsed(char slotLetter) const {
-	return findFile(resolveSavePath(), saveFileName(upperSlot(slotLetter))).exists();
+Common::String CurseEngine::characterFileBase(const Common::String &name) const {
+	return Curse::characterFileBase(name);
 }
 
-Common::String CurseEngine::saveFileName(char slotLetter) const {
-	return Common::String::format("SAVGAM%c.DAT", slotLetter);
+Data::ADnDCharacter *CurseEngine::loadCharacterFiles(const Common::Path &dir,
+		const Common::String &base, const char *ext, Common::String &errorMessage) const {
+	return Curse::loadCharacterFiles(dir, base, ext, errorMessage);
 }
 
-Common::String CurseEngine::rosterListFile() const {
-	return Common::String();
+bool CurseEngine::saveCharacterFiles(const Common::Path &dir,
+		const Common::String &base, const char *ext,
+		Data::ADnDCharacter &character) const {
+	CurseCharacter *pc = dynamic_cast<CurseCharacter *>(&character);
+	return pc && Curse::saveCharacterFiles(dir, base, ext, *pc);
 }
 
-Data::ADnDCharacter *CurseEngine::loadRosterCharacter(const Common::Path &savePath,
-		const Common::String &base, Common::String &errorMessage) {
-	return loadCharacterFiles(savePath, base, kRosterExt, errorMessage);
-}
-
-bool CurseEngine::saveNewCharacter(Data::ADnDCharacter *character,
-		const Common::Path &savePath) {
-	CurseCharacter *pc = dynamic_cast<CurseCharacter *>(character);
-	return pc && saveCharacterFiles(savePath, characterFileBase(pc->name),
-		kRosterExt, *pc);
-}
-
-bool CurseEngine::listRoster(const Common::Path &dir,
-		Common::StringArray &names) const {
-	Curse::listRoster(dir, names);
-	return true;
+void CurseEngine::removeSideFiles(const Common::Path &dir,
+		const Common::String &base) const {
+	Gen2::removeFile(dir, base + kItemsExt);
+	Gen2::removeFile(dir, base + kEffectsExt);
 }
 
 Classic::Views::Dialogs::CharacterProfile *CurseEngine::createCharacterProfile(
@@ -400,11 +198,6 @@ uint8 CurseEngine::startScriptId(uint8 savedId) {
 	// FixMain plays from disk 2; GameLoop starts a new game with script 1.
 	getDaxManager().setGameArea(kPlayDisk);
 	return kFirstScript;
-}
-
-bool CurseEngine::partyCommandAvailable(char command) const {
-	// Changing class comes next.
-	return command != 'H';
 }
 
 bool CurseEngine::drawGameFrame(Surface &s, int startX, int startY, int endX,

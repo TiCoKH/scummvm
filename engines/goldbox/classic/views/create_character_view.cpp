@@ -185,6 +185,15 @@ void CreateCharacterView::setStage(CharacterCreateState stage) {
 			showProfileDialog();
 		attachPrompt(VmInterface::getString("create.save") + _newCharacter->name + "? ");
 		break;
+	case CC_STATE_OVERWRITE:
+		attachPrompt(Common::String::format(
+			VmInterface::getString("create.overwrite").c_str(),
+			_newCharacter->name.c_str()));
+		break;
+	case CC_STATE_RENAME:
+		// SaveChar: the new file name becomes the character's name.
+		attachNameInput(VmInterface::getString("create.newfile"), 8);
+		break;
 	case CC_STATE_DONE:
 		saveCharacter();
 		replaceView("Mainmenu");
@@ -235,7 +244,8 @@ void CreateCharacterView::timeout() {
 
 bool CreateCharacterView::msgKeypress(const KeypressMessage &msg) {
 	// Let active dialogs handle the keypress first (including ESC if appropriate)
-	if (_stage == CC_STATE_ROLLSTATS || _stage == CC_STATE_SAVE) {
+	if (_stage == CC_STATE_ROLLSTATS || _stage == CC_STATE_SAVE
+			|| _stage == CC_STATE_OVERWRITE) {
 		// If the Yes/No prompt is active, route the key directly to it and consume
 		if (_yesNoPrompt && _activeSubView == static_cast<Dialogs::Dialog *>(_yesNoPrompt)) {
 			_yesNoPrompt->msgKeypress(msg);
@@ -266,7 +276,10 @@ void CreateCharacterView::chooseRace() {
 	if (_menuItems) { delete _menuItems; }
 	_menuItems = new Goldbox::MenuItemList();
 	// Race id 6 (half-orc) currently not playable -> exclude it
-	static const int raceIndices[] = {1, 2, 3, 4, 5, 7};
+	static const int kRacesByNumber[] = {1, 2, 3, 4, 5, 7};
+	const int *raceIndices = Goldbox::g_engine->profile().creationFlow().raceOrder;
+	if (!raceIndices)
+		raceIndices = kRacesByNumber;
 	_indexMap.clear();
 	for (int i = 0; i < 6; ++i)
 		_indexMap.push_back(raceIndices[i]);
@@ -373,9 +386,14 @@ void CreateCharacterView::attachPrompt(const Common::String &text) {
 }
 
 void CreateCharacterView::chooseName() {
+	attachNameInput(VmInterface::getString("create.name"), 15);
+}
+
+void CreateCharacterView::attachNameInput(const Common::String &prompt,
+		uint8 maxLength) {
 	using namespace Goldbox::Classic::Views::Dialogs;
 	detachAndDelete(_nameInput);
-	HorizontalInputConfig cfg { VmInterface::getString("create.name"), 13, 15 };
+	HorizontalInputConfig cfg { prompt, 13, maxLength };
 	_nameInput = new HorizontalInput("NameInput", cfg);
 	// Attach the input dialog under the profile dialog so the profile stays visible
 	if (_profileDialog)
@@ -610,12 +628,33 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 			if (_activeSubView == _yesNoPrompt)
 				setActiveSubView(nullptr);
 			detachAndDelete(_yesNoPrompt);
-			setStage(CC_STATE_DONE);
+			setStage(fileNameTaken() ? CC_STATE_OVERWRITE : CC_STATE_DONE);
 		} else if (key == Common::KEYCODE_n) {
 			resetState();
 			replaceView("Mainmenu");
 		}
 		break;
+	case CC_STATE_OVERWRITE:
+		if (key == Common::KEYCODE_y || key == Common::KEYCODE_n) {
+			if (_activeSubView == _yesNoPrompt)
+				setActiveSubView(nullptr);
+			detachAndDelete(_yesNoPrompt);
+			setStage(key == Common::KEYCODE_y ? CC_STATE_DONE : CC_STATE_RENAME);
+		}
+		break;
+	case CC_STATE_RENAME: {
+		Dialogs::HorizontalInput *input =
+			dynamic_cast<Dialogs::HorizontalInput *>(_nameInput);
+		if (!input)
+			break;
+		const Common::String newName = input->getInput();
+		setActiveSubView(nullptr);
+		detachAndDelete(_nameInput);
+		if (key == Common::KEYCODE_RETURN && !newName.empty())
+			_newCharacter->name = newName;
+		setStage(fileNameTaken() ? CC_STATE_OVERWRITE : CC_STATE_DONE);
+		break;
+	}
 	case CC_STATE_DONE:
 		replaceView("Mainmenu");
 		break;
@@ -628,6 +667,11 @@ void CreateCharacterView::handleMenuResult(const MenuResultMessage &result) {
 bool CreateCharacterView::isPickKey(Common::KeyCode key) const {
 	return key == Common::KEYCODE_RETURN || (key == Common::KEYCODE_s
 		&& Goldbox::g_engine->profile().creationFlow().selectOption);
+}
+
+bool CreateCharacterView::fileNameTaken() const {
+	return Goldbox::g_engine->profile().creationFlow().askOverwrite
+		&& Classic::g_engine->rosterCharacterExists(_newCharacter->name);
 }
 
 void CreateCharacterView::resetState() {

@@ -22,7 +22,9 @@
 #ifndef GOLDBOX_SECRET_VIEWS_VIEWS_H
 #define GOLDBOX_SECRET_VIEWS_VIEWS_H
 
+#include "goldbox/secret/views/add_character_view.h"
 #include "goldbox/secret/views/credits_view.h"
+#include "goldbox/secret/views/modify_character_view.h"
 #include "goldbox/secret/views/start_menu_view.h"
 #include "goldbox/secret/views/title_view.h"
 
@@ -34,6 +36,8 @@ struct Views {
 	TitleView _title;
 	CreditsView _credits;
 	StartMenuView _startMenu;
+	AddCharacterView _addCharacter; ///< replaces the shared one by name
+	ModifyCharacterView _modifyCharacter; ///< as above
 };
 
 } // namespace Views

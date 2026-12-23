@@ -29,7 +29,9 @@
 #include "goldbox/core/menu_item.h"
 #include "goldbox/classic/views/mouse_hotspots.h"
 #include "goldbox/classic/views/view.h"
+#include "goldbox/classic/views/dialogs/horizontal_input.h"
 #include "goldbox/classic/views/dialogs/party_list.h"
+#include "goldbox/classic/views/dialogs/party_selector.h"
 #include "goldbox/classic/views/dialogs/load_save_dialog.h"
 #include "goldbox/classic/views/dialogs/horizontal_yesno.h"
 #include "goldbox/classic/views/dialogs/spells_menu.h"
@@ -86,7 +88,14 @@ private:
         MM_STATE_EXIT_CONFIRM,
         MM_STATE_EXIT_SAVE,
         MM_STATE_TRAIN_CONFIRM,
-        MM_STATE_TRAIN_LEARN
+        MM_STATE_TRAIN_LEARN,
+        // The list form's questions.
+        MM_STATE_PICK_MEMBER,
+        MM_STATE_DROP_CONFIRM,
+        MM_STATE_DROP_SURE,
+        MM_STATE_OVERWRITE,
+        MM_STATE_NEW_FILE,
+        MM_STATE_EXIT_UNSAVED
     };
 
     Goldbox::MenuItemList _menuItemList;
@@ -107,12 +116,29 @@ private:
     /** GameProfile::partyMenuIsList(), and the line its bar is on. */
     bool _isList = false;
     int _listLine = 0;
+    Dialogs::PartySelector *_memberPicker = nullptr;
+    Dialogs::HorizontalYesNo *_questionDialog = nullptr;
+    Dialogs::HorizontalInput *_fileNameInput = nullptr;
+    /** The command a member is picked for. */
+    char _pickedCommand = 0;
+    /** GDVars.gameSaved: nothing was done since the last save. */
+    bool _gameSaved = false;
 
     /** Run a command by its letter, if it is offered. */
     void runCommand(Common::KeyCode key);
     /** The offered commands, as indices into _menuItemList. */
     Common::Array<int> activeLines() const;
     void listKeypress(const KeypressMessage &msg);
+    /** Run a command of the list: some first ask which member. */
+    void runListCommand(char command);
+    bool handleListResult(const MenuResultMessage &result);
+    void handlePickedMember(Goldbox::Data::ADnDCharacter *member);
+    void askQuestion(MainmenuState state, const Common::String &text);
+    /** Save the selected member to the roster, asking before overwriting. */
+    void removeMember(bool overwrite);
+    /** Take the selected member out of the party; the one before is next. */
+    void takeOutMember(RosterActions::Action action);
+    void endQuestion(const Common::String &message);
     /** A click moves the bar to its line, a second one chooses it. */
     void listClick(const Common::KeyState &key);
     void setActiveSubView(Dialogs::Dialog *dlg);

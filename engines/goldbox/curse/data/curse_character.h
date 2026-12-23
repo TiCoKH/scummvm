@@ -22,8 +22,7 @@
 #ifndef GOLDBOX_CURSE_DATA_CURSE_CHARACTER_H
 #define GOLDBOX_CURSE_DATA_CURSE_CHARACTER_H
 
-#include "goldbox/data/adnd_character.h"
-#include "goldbox/data/items/base_items.h"
+#include "goldbox/gen2/gen2_character.h"
 
 namespace Goldbox {
 namespace Curse {
@@ -33,7 +32,7 @@ namespace Curse {
  * files. Fields the shared character has no place for are kept here, so a
  * record writes back as it was read.
  */
-class CurseCharacter : public Data::ADnDCharacter {
+class CurseCharacter : public Gen2::Gen2Character {
 public:
 	static const uint32 kRecordSize = 0x1A6;
 	static const uint kMemorizedSize = 84;
@@ -64,9 +63,6 @@ public:
 	void finishCreation() override;
 	void computeSavingThrows() override;
 	void computeThac0() override;
-	void addClericBonusSpells() override;
-	void clearMemorizedSpellState() override;
-	void addEffect(uint8 type, uint16 durationMin, uint8 power, bool immediate) override;
 
 	/**
 	 * SaveLoad.LoadChar's ConvertPoolRecord: a Pool character's record,
@@ -78,26 +74,10 @@ public:
 	/** RecalcStats and RecalcClassStats, the end of loading an imported character. */
 	void finishImport();
 
-	const char *getRaceName() const override { return "RaceName"; }
-	const char *getClassName() const override { return "ClassName"; }
-	const char *getGenderName() const override { return "GenderName"; }
-	const char *getAlignmentName() const override { return "AlignmentName"; }
-	const char *getStatusName() const override { return "StatusName"; }
-
 	// Curse's own fields.
-	int8 levelAtChange = 0;           ///< Highest level when the class changed
-	uint8 oldClassLevels[8] = {};     ///< Levels of the class given up
 	uint8 afterEffects = 0;
-	uint8 randomId = 0;               ///< Tells same-named characters apart
-	uint8 classMask = 0;              ///< Item classes the character may use
-	uint8 druidSlots[5] = {};         ///< The ranger's druid spell slots
-	uint8 creatureTypeFlags = 0;
-	uint8 cureDiseaseUses = 0;
 	uint8 scriptFlags[3] = {};
 	uint32 equippedOffsets[13] = {};
-
-protected:
-	uint8 getReadyAllowedClassMask() const override { return classMask; }
 
 private:
 	/** RollFirstLevelHp: hit points of a level in each class of mask. */
@@ -106,7 +86,6 @@ private:
 	void recalcClassStats();
 	/** TrainingMenu in automatic mode, until no class is ready. */
 	void trainAutomatically();
-	void learnSpell(uint8 spellId);
 
 	// Bytes kept as read: the name field, pointers and spare bytes.
 	uint8 _nameField[16] = {};

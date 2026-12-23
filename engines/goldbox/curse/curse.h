@@ -22,9 +22,9 @@
 #ifndef GOLDBOX_CURSE_CURSE_H
 #define GOLDBOX_CURSE_CURSE_H
 
-#include "goldbox/classic/classic_engine.h"
 #include "goldbox/curse/curse_view3d.h"
 #include "goldbox/curse/curse_profile.h"
+#include "goldbox/gen2/gen2_engine.h"
 
 namespace Goldbox {
 namespace Curse {
@@ -37,37 +37,19 @@ struct Views;
  * Curse of the Azure Bonds (DOS v1.3). So far: its files, rules, title,
  * credits and the party menu. Characters, saves and scripts follow.
  */
-class CurseEngine : public Classic::ClassicEngine {
+class CurseEngine : public Gen2::Gen2Engine {
 public:
 	CurseEngine(OSystem *syst, const GoldboxGameDescription *gameDesc);
 	~CurseEngine() override;
 
 	Classic::LocationKind classifyLocation(uint8 eclId, uint8 view3dFlag) const override;
 
-	bool saveGameSlotX86(char slotLetter, Common::String &errorMessage) override;
-	bool saveGameSlotAs(char slotLetter, Common::Platform platform,
-		Common::Path &savePath, Common::String &errorMessage) override;
-	bool loadGameSlotX86(char slotLetter, Common::String &errorMessage) override;
-	bool isSaveSlotUsed(char slotLetter) const override;
-	Common::String saveFileName(char slotLetter) const override;
-	Common::String rosterListFile() const override;
-	Data::ADnDCharacter *loadRosterCharacter(const Common::Path &savePath,
-		const Common::String &base, Common::String &errorMessage) override;
-	bool saveNewCharacter(Data::ADnDCharacter *character,
-		const Common::Path &savePath) override;
-
-	bool listRoster(const Common::Path &dir,
-		Common::StringArray &names) const override;
-	bool partyCommandAvailable(char command) const override;
 	uint8 startScriptId(uint8 savedId) override;
 	Classic::Views::Dialogs::CharacterProfile *createCharacterProfile(
 			const Common::String &name) const override;
 	bool drawGameFrame(Surface &s, int startX, int startY, int endX, int endY,
 		uint32 bgColor, uint32 tpColorIndex) override;
 	void drawViewBackdrop(Surface &s, uint8 dir) override;
-
-	/** The SAVGAM file of the current game, as saving it to slot would write. */
-	bool buildGameFile(char slot, Common::Array<byte> &out) const;
 
 protected:
 	GUI::Debugger *getConsole() override;
@@ -76,14 +58,20 @@ protected:
 	void createViews() override;
 	void initGameDefaults() override;
 
+	const Gen2::SaveFormat &saveFormat() const override;
+	Common::String characterFileBase(const Common::String &name) const override;
+	Data::ADnDCharacter *loadCharacterFiles(const Common::Path &dir,
+		const Common::String &base, const char *ext,
+		Common::String &errorMessage) const override;
+	bool saveCharacterFiles(const Common::Path &dir, const Common::String &base,
+		const char *ext, Data::ADnDCharacter &character) const override;
+	void removeSideFiles(const Common::Path &dir,
+		const Common::String &base) const override;
+
 private:
 	CurseProfile _curseProfile;
 	Backdrop _backdrop;
 	Views::Views *_views = nullptr;
-	// The SAVGAM tail and name table as loaded, written back unchanged
-	// until the scripts keep them.
-	Common::Array<byte> _savedTail;
-	Common::Array<byte> _savedNames;
 };
 
 // Referencing this symbol from metaengine.cpp forces the archive member

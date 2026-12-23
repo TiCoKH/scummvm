@@ -207,14 +207,19 @@ MODULE_OBJS = \
 	classic/views/dialogs/treasure_dialog.o \
 	classic/views/dialogs/set_portrait.o \
 	classic/views/dialogs/set_icon.o \
+	gen2/gen2_character.o \
+	gen2/gen2_console.o \
+	gen2/gen2_engine.o \
+	gen2/gen2_party_rules.o \
+	gen2/gen2_saves.o \
 	gen2/gen2_vm_layout.o \
+	gen2/views/add_character_view.o \
 	curse/curse.o \
 	curse/curse_console.o \
 	curse/curse_profile.o \
 	curse/data/curse_rules_provider.o \
 	curse/data/curse_tile_props.o \
 	curse/data/curse_import.o \
-	curse/data/curse_party_rules.o \
 	curse/ecl/curse_opcode_handlers.o \
 	curse/curse_frames.o \
 	curse/curse_view3d.o \
@@ -228,11 +233,16 @@ MODULE_OBJS = \
 	curse/curse_saves.o \
 	curse/data/curse_character.o \
 	secret/secret.o \
+	secret/secret_saves.o \
 	secret/secret_frames.o \
 	secret/secret_profile.o \
+	secret/data/secret_character.o \
 	secret/data/secret_rules_provider.o \
 	secret/data/secret_tile_props.o \
+	secret/views/add_character_view.o \
 	secret/views/credits_view.o \
+	secret/views/dialogs/secret_character_profile.o \
+	secret/views/modify_character_view.o \
 	secret/views/start_menu_view.o \
 	secret/views/title_view.o
 

@@ -144,7 +144,7 @@ bool ModifyCharacterView::msgFocus(const FocusMessage &msg) {
 
 	_character = static_cast<Goldbox::Data::ADnDCharacter *>(
 		VmInterface::getSelectedCharacter());
-	_canModify = _character && _character->experiencePoints == 0;
+	_canModify = _character && _character->canBeModified();
 
 	if (_character) {
 		_backup.abilities[0] = _character->abilities.strength.current;

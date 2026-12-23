@@ -90,6 +90,24 @@ MainmenuView::MainmenuView() : View("Mainmenu") {
         Dialogs::SpellsMenu::SA_LEARN);
     _learnSpellMenu->deactivate();
     _learnSpellMenu->setParent(nullptr);
+
+    if (!_isList)
+        return;
+    Dialogs::PartySelectorConfig pickCfg;
+    pickCfg.promptText = VmInterface::getString("partymenu.pick");
+    _memberPicker = new Dialogs::PartySelector("MainmenuPickMember", pickCfg);
+    _memberPicker->deactivate();
+    _memberPicker->setParent(nullptr);
+
+    Dialogs::HorizontalYesNoConfig questionCfg = { String(), 14, 10, 15, 0 };
+    _questionDialog = new Dialogs::HorizontalYesNo("MainmenuQuestion", questionCfg);
+    _questionDialog->deactivate();
+    _questionDialog->setParent(nullptr);
+
+    Dialogs::HorizontalInputConfig nameCfg = { VmInterface::getString("create.newfile"), 13, 8 };
+    _fileNameInput = new Dialogs::HorizontalInput("MainmenuNewFile", nameCfg);
+    _fileNameInput->deactivate();
+    _fileNameInput->setParent(nullptr);
 }
 
 MainmenuView::~MainmenuView() {
@@ -114,6 +132,12 @@ MainmenuView::~MainmenuView() {
     _trainConfirmDialog = nullptr;
     delete _learnSpellMenu;
     _learnSpellMenu = nullptr;
+    delete _memberPicker;
+    _memberPicker = nullptr;
+    delete _questionDialog;
+    _questionDialog = nullptr;
+    delete _fileNameInput;
+    _fileNameInput = nullptr;
 }
 
 bool MainmenuView::msgFocus(const FocusMessage &msg) {
@@ -337,12 +361,185 @@ void MainmenuView::listKeypress(const KeypressMessage &msg) {
         case Common::KEYCODE_SPACE:
         case Common::KEYCODE_s:
             // S is the Select of the command line, not Save.
-            runCommand(MouseHotspots::keyForChar(
-                _menuItemList.items[lines[_listLine]].shortcut).keycode);
+            runListCommand(_menuItemList.items[lines[_listLine]].shortcut);
             break;
         default:
             break;
     }
+}
+
+void MainmenuView::runListCommand(char command) {
+    if (command != kPartySave && command != kPartyExit)
+        _gameSaved = false;
+
+    switch (command) {
+        case kPartyDrop:
+        case kPartyModify:
+        case kPartyView:
+        case kPartyRemove:
+            if (!isCommandActive((PartyCommand)command))
+                break;
+            _pickedCommand = command;
+            _state = MM_STATE_PICK_MEMBER;
+            _memberPicker->setInitialCharacter(VmInterface::getSelectedCharacter());
+            setActiveSubView(_memberPicker);
+            redraw();
+            break;
+        default:
+            runCommand(MouseHotspots::keyForChar(command).keycode);
+            break;
+    }
+}
+
+bool MainmenuView::handleListResult(const MenuResultMessage &result) {
+    const bool yes = result._success && result._keyCode == Common::KEYCODE_y;
+    Goldbox::Data::ADnDCharacter *pc = dynamic_cast<Goldbox::Data::ADnDCharacter *>(
+        VmInterface::getSelectedCharacter());
+
+    switch (_state) {
+        case MM_STATE_PICK_MEMBER: {
+            Goldbox::Data::PlayerCharacter *picked = nullptr;
+            if (result._success && result._hasIntValue && _party) {
+                int index = result._intValue;
+                for (Goldbox::Data::PlayerCharacter *member : *_party) {
+                    if (index-- == 0)
+                        picked = member;
+                }
+            }
+            endQuestion(String());
+            if (picked) {
+                VmInterface::setSelectedCharacter(picked);
+                handlePickedMember(dynamic_cast<Goldbox::Data::ADnDCharacter *>(picked));
+            }
+            return true;
+        }
+        case MM_STATE_DROP_CONFIRM:
+        case MM_STATE_DROP_SURE:
+            if (!pc) {
+                endQuestion(String());
+            } else if (!yes) {
+                endQuestion(String::format(
+                    VmInterface::getString("partymenu.relief").c_str(), pc->name.c_str()));
+            } else if (_state == MM_STATE_DROP_CONFIRM) {
+                askQuestion(MM_STATE_DROP_SURE, VmInterface::getString("partymenu.sure"));
+            } else {
+                const String message = String::format(VmInterface::getString(pc->enabled
+                    ? "partymenu.farewell" : "partymenu.dumped").c_str(), pc->name.c_str());
+                Classic::g_engine->removeRosterCharacter(pc->name);
+                takeOutMember(RosterActions::ACTION_DROP);
+                endQuestion(message);
+            }
+            return true;
+        case MM_STATE_OVERWRITE:
+            if (yes) {
+                removeMember(true);
+            } else {
+                _state = MM_STATE_NEW_FILE;
+                _fileNameInput->clearInput();
+                setActiveSubView(_fileNameInput);
+                redraw();
+            }
+            return true;
+        case MM_STATE_NEW_FILE:
+            // SaveChar: the new file name becomes the character's name.
+            if (pc && result._keyCode == Common::KEYCODE_RETURN
+                    && !result._stringValue.empty()) {
+                pc->name = result._stringValue;
+                removeMember(false);
+            } else {
+                endQuestion(String());
+            }
+            return true;
+        case MM_STATE_EXIT_UNSAVED:
+            endQuestion(String());
+            if (yes)
+                requestQuit();
+            else
+                runCommand(Common::KEYCODE_s);
+            return true;
+        default:
+            return false;
+    }
+}
+
+void MainmenuView::handlePickedMember(Goldbox::Data::ADnDCharacter *member) {
+    if (!member)
+        return;
+    switch (_pickedCommand) {
+        case kPartyView:
+            addView("ViewCharacter");
+            break;
+        case kPartyModify:
+            if (member->canBeModified())
+                addView("ModifyCharacter");
+            else
+                endQuestion(String::format(VmInterface::getString(
+                    "partymenu.cantmodify").c_str(), member->name.c_str()));
+            break;
+        case kPartyRemove:
+            if (!member->isNpc()) {
+                removeMember(false);
+                break;
+            }
+            // An NPC has no roster file: it can only be dropped.
+            // fall through
+        case kPartyDrop:
+            askQuestion(MM_STATE_DROP_CONFIRM, String::format(
+                VmInterface::getString("partymenu.drop").c_str(), member->name.c_str()));
+            break;
+        default:
+            break;
+    }
+}
+
+void MainmenuView::askQuestion(MainmenuState state, const String &text) {
+    _state = state;
+    _questionDialog->setPrompt(text, 14);
+    setActiveSubView(_questionDialog);
+    redraw();
+}
+
+void MainmenuView::removeMember(bool overwrite) {
+    Goldbox::Data::ADnDCharacter *pc = dynamic_cast<Goldbox::Data::ADnDCharacter *>(
+        VmInterface::getSelectedCharacter());
+    Goldbox::Classic::ClassicEngine *engine = Classic::g_engine;
+    if (!pc || !engine) {
+        endQuestion(String());
+        return;
+    }
+    if (!overwrite && engine->rosterCharacterExists(pc->name)) {
+        askQuestion(MM_STATE_OVERWRITE, String::format(
+            VmInterface::getString("create.overwrite").c_str(), pc->name.c_str()));
+        return;
+    }
+    // The member stays when its file cannot be written.
+    if (engine->saveNewCharacter(pc, engine->resolveSavePath()))
+        takeOutMember(RosterActions::ACTION_REMOVE);
+    else
+        warning("Cannot save %s to the roster", pc->name.c_str());
+    endQuestion(String());
+}
+
+void MainmenuView::takeOutMember(RosterActions::Action action) {
+    Goldbox::Data::PlayerCharacter *member = VmInterface::getSelectedCharacter();
+    Goldbox::Data::PlayerCharacter *before = nullptr;
+    if (_party) {
+        for (Goldbox::Data::PlayerCharacter *other : *_party) {
+            if (other == member)
+                break;
+            before = other;
+        }
+    }
+    if (RosterActions::removeSelectedFromParty(member, action) && before)
+        VmInterface::setSelectedCharacter(before);
+}
+
+void MainmenuView::endQuestion(const String &message) {
+    setActiveSubView(nullptr);
+    _state = MM_STATE_NORMAL;
+    _message = message;
+    refreshPartyState();
+    redraw();
 }
 
 void MainmenuView::listClick(const Common::KeyState &key) {
@@ -395,6 +592,9 @@ void MainmenuView::handleMenuResult(const MenuResultMessage &result) {
         return;
     }
 
+    if (_isList && handleListResult(result))
+        return;
+
     // Exit confirm path
     if (_activeSubView == _exitConfirmDialog || (_exitConfirmDialog &&
             _exitConfirmDialog->isActive()) || _state == MM_STATE_EXIT_CONFIRM) {
@@ -419,7 +619,12 @@ void MainmenuView::handleMenuResult(const MenuResultMessage &result) {
             (result._hasIntValue && result._intValue == 1));
         if (isYes) {
             setActiveSubView(nullptr);
-            if (_loadSaveDialog && hasPartyMembers()) {
+            if (_isList && hasPartyMembers() && !_gameSaved) {
+                askQuestion(MM_STATE_EXIT_UNSAVED,
+                    VmInterface::getString("partymenu.unsaved"));
+                return;
+            }
+            if (!_isList && _loadSaveDialog && hasPartyMembers()) {
                 _state = MM_STATE_EXIT_SAVE;
                 _loadSaveDialog->setMode(Dialogs::LoadSaveDialog::kModeSave);
                 setActiveSubView(_loadSaveDialog);
@@ -471,6 +676,9 @@ void MainmenuView::handleMenuResult(const MenuResultMessage &result) {
         requestQuit();
         return;
     }
+
+    if (_loadSaveDialog->getMode() == Dialogs::LoadSaveDialog::kModeSave)
+        _gameSaved = true;
 
     // After successful load, check if engine transitioned away from START_MENU.
     // loadGameSlotX86 calls setGameState() internally which triggers

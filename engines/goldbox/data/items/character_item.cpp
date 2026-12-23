@@ -20,6 +20,7 @@
  */
 
 #include "goldbox/data/items/character_item.h"
+#include "goldbox/game_profile.h"
 
 namespace Goldbox {
 namespace Data {
@@ -60,6 +61,8 @@ Common::String CharacterItem::getNameComponent(int componentIndex) const {
 
 Common::String CharacterItem::getDisplayName() const {
     Common::String result;
+    if (g_engine && g_engine->profile().itemName(*this, result))
+        return result;
 
     // Build name exclusively from nameCode components and hidden flags.
     // The 'name' field in .ITM is just a cached display buffer from the original engine

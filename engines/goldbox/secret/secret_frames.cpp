@@ -48,6 +48,24 @@ void drawFrame(Surface &s, int startX, int startY, int endX, int endY,
 	}
 }
 
+void drawCharacterFrame(Surface &s) {
+	s.clearBox(1, 1, 38, 22, 0);
+	drawFrame(s, 1, 1, 38, 22, 0, 0);
+	static const int kRules[] = { 8, 16, 20 };
+	for (uint i = 0; i < ARRAYSIZE(kRules); ++i) {
+		for (int x = 0; x < 40; ++x)
+			s.writeTile(x, kRules[i], kHorizontalBar);
+		for (int x = 0; x < 40; x += 39) {
+			s.writeTile(x, kRules[i] - 1, kVerticalBottom);
+			s.writeTile(x, kRules[i] + 1, kVerticalTop);
+		}
+	}
+	// Between the abilities and the money, over the middle rule.
+	for (int y = 9; y <= 19; ++y)
+		s.writeTile(19, y, y == 9 ? kVerticalTop
+			: (y == 19 ? kVerticalBottom : kVerticalBar));
+}
+
 void drawCreditsFrame(Surface &s) {
 	s.clearBox(0, 0, 39, 23, 0);
 	for (int x = 0; x < 40; ++x) {

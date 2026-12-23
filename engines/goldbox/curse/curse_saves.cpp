@@ -20,7 +20,6 @@
  */
 
 #include "goldbox/curse/curse_saves.h"
-#include "common/algorithm.h"
 #include "common/fs.h"
 #include "common/ptr.h"
 #include "common/stream.h"
@@ -37,19 +36,6 @@ const char *const kPartyExt = ".SAV";
 const char *const kRosterExt = ".GUY";
 const char *const kItemsExt = ".SWG";
 const char *const kEffectsExt = ".FX";
-
-Common::FSNode findFile(const Common::Path &dir, const Common::String &name) {
-	Common::String upper = name, lower = name;
-	upper.toUppercase();
-	lower.toLowercase();
-	const Common::String names[3] = { name, upper, lower };
-	for (uint i = 0; i < 3; ++i) {
-		Common::FSNode node(dir / names[i]);
-		if (node.exists())
-			return node;
-	}
-	return Common::FSNode(dir / upper);
-}
 
 namespace {
 
@@ -109,6 +95,7 @@ bool saveCharacterFiles(const Common::Path &dir, const Common::String &base,
 	if (out->err())
 		return false;
 
+	Gen2::removeFile(dir, base + kItemsExt);
 	if (character.inventory.count() > 0) {
 		Common::ScopedPtr<Common::WriteStream> items(
 			findFile(dir, base + kItemsExt).createWriteStream());
@@ -116,6 +103,7 @@ bool saveCharacterFiles(const Common::Path &dir, const Common::String &base,
 			return false;
 		character.inventory.save(*items);
 	}
+	Gen2::removeFile(dir, base + kEffectsExt);
 	if (!character.effects.effects().empty()) {
 		Common::ScopedPtr<Common::WriteStream> fx(
 			findFile(dir, base + kEffectsExt).createWriteStream());
@@ -128,71 +116,23 @@ bool saveCharacterFiles(const Common::Path &dir, const Common::String &base,
 
 namespace {
 
-// GDConsts.charFileSizes, primaryNameOfs and secondaryNameOfs by source: the
-// record size, where its name is, and the byte that marks an NPC.
-struct ImportFormat {
-	const char *ext;
-	const char *ext2;  ///< Pool saved games' party members
-	uint32 size;
-	uint32 nameOffset;
-	int32 npcOffset;   ///< -1 for none
-};
-
-const ImportFormat kImportFormats[kImportSourceCount] = {
-	{ ".GUY", nullptr, 422, 0, 247 },
-	{ ".CHA", ".SAV", 285, 0, 132 },
-	{ ".HIL", nullptr, 188, 4, -1 }
+const Gen2::CharacterFileFormat kImportFormats[kImportSourceCount] = {
+	{ ".GUY", nullptr, 422, 0, true, 247 },
+	{ ".CHA", ".SAV", 285, 0, true, 132 },
+	{ ".HIL", nullptr, 188, 4, false, -1 }
 };
 
 const char *const kPoolRecordExt = ".CHA";
 const char *const kPoolEffectsExt = ".SPC";
-const uint kNameColumns = 15;
-
-Common::String padName(const Common::String &name) {
-	Common::String padded = name;
-	while (padded.size() < kNameColumns)
-		padded += ' ';
-	return Common::String(padded.c_str(), kNameColumns);
-}
-
-bool hasExt(const Common::String &name, const char *ext) {
-	if (!ext)
-		return false;
-	Common::String upper = name;
-	upper.toUppercase();
-	return upper.hasSuffix(ext);
-}
-
-Common::String readStoredName(Common::SeekableReadStream &stream, ImportSource source) {
-	stream.seek(kImportFormats[source].nameOffset);
-	Common::String name;
-	if (source == kImportHillsfar) {
-		for (uint i = 0; i < 16; ++i) {
-			const byte c = stream.readByte();
-			if (!c)
-				break;
-			name += (char)c;
-		}
-	} else {
-		const uint len = MIN<uint>(stream.readByte(), kNameColumns);
-		for (uint i = 0; i < len; ++i)
-			name += (char)stream.readByte();
-	}
-	return name;
-}
 
 /** SavedNameExists: a file of ext in dir that stores name. */
 bool storedNameExists(const Common::Path &dir, const char *ext,
 		const Common::String &name) {
-	Common::FSNode node(dir);
 	Common::FSList files;
-	if (!node.getChildren(files, Common::FSNode::kListFilesOnly))
-		return false;
+	Gen2::listFiles(dir, ext, files);
 	for (uint i = 0; i < files.size(); ++i) {
-		if (!hasExt(files[i].getName(), ext))
-			continue;
 		Common::ScopedPtr<Common::SeekableReadStream> stream(files[i].createReadStream());
-		if (stream && readStoredName(*stream, kImportCurse) == name)
+		if (stream && Gen2::readStoredName(*stream, kImportFormats[kImportCurse]) == name)
 			return true;
 	}
 	return false;
@@ -222,11 +162,6 @@ CurseCharacter *loadCurseRecord(const Common::Path &dir, const Common::String &f
 		return nullptr;
 	Common::ScopedPtr<CurseCharacter> pc(new CurseCharacter());
 	return pc->loadFile(*stream) ? pc.release() : nullptr;
-}
-
-Common::String baseOf(const Common::String &file) {
-	const size_t dot = file.findLastOf('.');
-	return dot == Common::String::npos ? file : Common::String(file.c_str(), dot);
 }
 
 /** LoadChar's tail for an imported character: items, effects, recalculation. */
@@ -294,7 +229,7 @@ CurseCharacter *importHillsfar(const Common::Path &dir, const Common::String &fi
 
 	// The namesake is looked for by its stored name, then read from the file
 	// with this file's base name, as LoadChar does.
-	const Common::String base = baseOf(file);
+	const Common::String base = Gen2::fileBase(file);
 	CurseCharacter *pc = nullptr;
 	if (storedNameExists(dir, kRosterExt, rec.name)) {
 		pc = loadCurseRecord(dir, base + kRosterExt);
@@ -320,52 +255,13 @@ CurseCharacter *importHillsfar(const Common::Path &dir, const Common::String &fi
 
 void listImportSource(ImportSource source, const Common::Path &dir,
 		const Common::StringArray &party, Common::Array<ImportEntry> &entries) {
-	const ImportFormat &format = kImportFormats[source];
-	Common::FSNode node(dir);
-	Common::FSList files;
-	if (!node.isDirectory() || !node.getChildren(files, Common::FSNode::kListFilesOnly))
-		return;
-	Common::sort(files.begin(), files.end());
-
-	// Character files first, then saved games' members, as ScanSaveFiles runs.
-	const char *const exts[2] = { format.ext, format.ext2 };
-	for (uint e = 0; e < 2; ++e) {
-		if (!exts[e])
-			continue;
-		for (uint i = 0; i < files.size(); ++i) {
-			const Common::String fileName = files[i].getName();
-			if (!hasExt(fileName, exts[e]))
-				continue;
-			Common::ScopedPtr<Common::SeekableReadStream> stream(files[i].createReadStream());
-			if (!stream || stream->size() != (int64)format.size)
-				continue;
-			const Common::String name = readStoredName(*stream, source);
-			if (format.npcOffset >= 0) {
-				stream->seek(format.npcOffset);
-				if (stream->readByte() > 0x7F)
-					continue;
-			}
-			bool inParty = false;
-			for (uint p = 0; p < party.size() && !inParty; ++p)
-				inParty = padName(party[p]) == padName(name);
-			if (inParty)
-				continue;
-
-			ImportEntry entry;
-			entry.label = padName(name);
-			// A saved game's member: its slot letter, the seventh of the name.
-			if (e == 1 && fileName.size() >= 7)
-				entry.label += Common::String::format("from saved game %c", fileName[6]);
-			entry.file = fileName;
-			entries.push_back(entry);
-		}
-	}
+	Gen2::listCharacterFiles(kImportFormats[source], dir, party, entries);
 }
 
 CurseCharacter *loadImportFile(ImportSource source, const Common::Path &dir,
 		const Common::String &file, Common::String &errorMessage) {
 	if (source == kImportCurse)
-		return loadCharacterFiles(dir, baseOf(file), kRosterExt, errorMessage);
+		return loadCharacterFiles(dir, Gen2::fileBase(file), kRosterExt, errorMessage);
 
 	Common::Array<byte> items;
 	Common::ScopedPtr<CurseCharacter> pc(source == kImportPool
@@ -378,21 +274,6 @@ CurseCharacter *loadImportFile(ImportSource source, const Common::Path &dir,
 	if (!finishImportFiles(*pc, source, dir, items, errorMessage))
 		return nullptr;
 	return pc.release();
-}
-
-void listRoster(const Common::Path &dir, Common::StringArray &names) {
-	Common::FSNode node(dir);
-	Common::FSList files;
-	if (!node.isDirectory() || !node.getChildren(files, Common::FSNode::kListFilesOnly))
-		return;
-	for (uint i = 0; i < files.size(); ++i) {
-		Common::String name = files[i].getName();
-		Common::String upper = name;
-		upper.toUppercase();
-		if (upper.hasSuffix(kRosterExt))
-			names.push_back(Common::String(name.c_str(), name.size() - 4));
-	}
-	Common::sort(names.begin(), names.end());
 }
 
 } // namespace Curse

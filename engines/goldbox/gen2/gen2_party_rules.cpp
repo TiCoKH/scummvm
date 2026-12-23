@@ -19,21 +19,20 @@
  *
  */
 
-#include "goldbox/curse/data/curse_party_rules.h"
-#include "goldbox/curse/data/curse_character.h"
-#include "goldbox/data/adnd_character.h"
+#include "goldbox/gen2/gen2_party_rules.h"
+#include "goldbox/gen2/gen2_character.h"
 #include "goldbox/data/player_character.h"
 
 namespace Goldbox {
-namespace Curse {
+namespace Gen2 {
 
 using namespace Goldbox::Data;
 
 namespace {
 
 uint8 randomIdOf(const PlayerCharacter *pc) {
-	const CurseCharacter *curse = dynamic_cast<const CurseCharacter *>(pc);
-	return curse ? curse->randomId : 0;
+	const Gen2Character *member = dynamic_cast<const Gen2Character *>(pc);
+	return member ? member->randomId : 0;
 }
 
 uint8 classLevel(const PlayerCharacter *pc, ClassADnD cls) {
@@ -105,5 +104,5 @@ bool isPartyComplete(const Common::List<PlayerCharacter *> &party,
 		|| party.size() >= kMaxPartyMembers;
 }
 
-} // namespace Curse
+} // namespace Gen2
 } // namespace Goldbox

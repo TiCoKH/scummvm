@@ -22,6 +22,8 @@
 #ifndef GOLDBOX_GAME_PROFILE_H
 #define GOLDBOX_GAME_PROFILE_H
 
+#include "common/str.h"
+
 namespace Goldbox {
 
 namespace Combat {
@@ -32,6 +34,9 @@ namespace Data {
 class ADnDCharacter;
 namespace Effects {
 class EffectHandlerBase;
+}
+namespace Items {
+struct CharacterItem;
 }
 namespace Rules {
 class RulesProvider;
@@ -75,6 +80,9 @@ public:
 		bool askReroll = false;    ///< "Reroll stats?" instead of "Keep this character?"
 		bool pickPortrait = true;  ///< A portrait is picked before the icon
 		bool askSave = false;      ///< "Save <name>?" after the icon
+		/** "Overwrite <name>?" when the roster already has the file. */
+		bool askOverwrite = false;
+		const int *raceOrder = nullptr; ///< The six races as listed, or by number
 	};
 	virtual CreationFlow creationFlow() const { return CreationFlow(); }
 
@@ -86,6 +94,20 @@ public:
 	 * instead of lines picked by their letter.
 	 */
 	virtual bool partyMenuIsList() const { return false; }
+
+	/** Whether Up and Down move the bar of a list, besides Home and End. */
+	virtual bool arrowKeysMoveLists() const { return false; }
+
+	/**
+	 * Build an item's name when the game joins the fragments its own way;
+	 * false for the shared rules.
+	 */
+	virtual bool itemName(const Data::Items::CharacterItem &item,
+			Common::String &name) const {
+		(void)item;
+		(void)name;
+		return false;
+	}
 };
 
 } // namespace Goldbox

@@ -20,14 +20,16 @@
  */
 
 #include "goldbox/secret/secret.h"
-#include "common/translation.h"
-#include "goldbox/classic/views/mainmenu_view.h"
-#include "goldbox/console.h"
+#include "common/file.h"
 #include "goldbox/game_factory.h"
+#include "goldbox/gen2/gen2_console.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
 #include "goldbox/gfx/icon_manager.h"
 #include "goldbox/gfx/surface.h"
+#include "goldbox/secret/data/secret_character.h"
 #include "goldbox/secret/secret_frames.h"
+#include "goldbox/secret/secret_saves.h"
+#include "goldbox/secret/views/dialogs/secret_character_profile.h"
 #include "goldbox/secret/views/views.h"
 
 namespace Goldbox {
@@ -35,13 +37,12 @@ namespace Secret {
 
 namespace {
 
-const char *const kNoSaves = "Saved games are not supported yet";
 const uint16 kDifficultyAddr = 0x4CF4;
 
 } // namespace
 
 SecretEngine::SecretEngine(OSystem *syst, const GoldboxGameDescription *gameDesc) :
-		Classic::ClassicEngine(syst, gameDesc) {
+		Gen2::Gen2Engine(syst, gameDesc) {
 	setProfile(&_secretProfile);
 }
 
@@ -49,27 +50,19 @@ SecretEngine::~SecretEngine() {
 	delete _views;
 }
 
-bool SecretEngine::hasFeature(EngineFeature f) const {
-	return f == kSupportsReturnToLauncher;
-}
-
-bool SecretEngine::canLoadGameStateCurrently(Common::U32String *msg) {
-	if (msg)
-		*msg = _("Loading is not supported in this engine.");
-	return false;
-}
-
-bool SecretEngine::canSaveGameStateCurrently(Common::U32String *msg) {
-	if (msg)
-		*msg = _("Saving is not yet supported in this engine.");
-	return false;
-}
-
 GUI::Debugger *SecretEngine::getConsole() {
-	return new Goldbox::Console();
+	return new Gen2::Console();
 }
 
 bool SecretEngine::initializeGameData() {
+	Common::File items;
+	if (!items.open("items")) {
+		warning("Cannot open the ITEMS file");
+		return false;
+	}
+	Engine::gItemProps.load(items);
+	items.close();
+
 	if (!_strings.load(profile().stringsFile()))
 		error("Failed to open %s", profile().stringsFile());
 	return true;
@@ -146,69 +139,52 @@ Classic::LocationKind SecretEngine::classifyLocation(uint8 eclId,
 	return Classic::LocationKind::Dungeon;
 }
 
-bool SecretEngine::saveGameSlotX86(char slotLetter, Common::String &errorMessage) {
-	(void)slotLetter;
-	errorMessage = kNoSaves;
-	return false;
-}
-
-bool SecretEngine::saveGameSlotAs(char slotLetter, Common::Platform platform,
-		Common::Path &savePath, Common::String &errorMessage) {
-	(void)platform;
-	(void)savePath;
-	return saveGameSlotX86(slotLetter, errorMessage);
-}
-
-bool SecretEngine::loadGameSlotX86(char slotLetter, Common::String &errorMessage) {
-	(void)slotLetter;
-	errorMessage = kNoSaves;
-	return false;
-}
-
-bool SecretEngine::isSaveSlotUsed(char slotLetter) const {
-	(void)slotLetter;
-	return false;
-}
-
-Common::String SecretEngine::saveFileName(char slotLetter) const {
-	return Common::String::format("SAVGAM%c.DAT", slotLetter);
-}
-
-Common::String SecretEngine::rosterListFile() const {
-	return Common::String();
-}
-
-Data::ADnDCharacter *SecretEngine::loadRosterCharacter(const Common::Path &savePath,
-		const Common::String &base, Common::String &errorMessage) {
-	(void)savePath;
-	(void)base;
-	errorMessage = kNoSaves;
-	return nullptr;
-}
-
-bool SecretEngine::saveNewCharacter(Data::ADnDCharacter *character,
-		const Common::Path &savePath) {
-	(void)character;
-	(void)savePath;
-	return false;
-}
-
-bool SecretEngine::listRoster(const Common::Path &dir,
-		Common::StringArray &names) const {
-	(void)dir;
-	names.clear();
-	return true;
+Classic::Views::Dialogs::CharacterProfile *SecretEngine::createCharacterProfile(
+		const Common::String &name) const {
+	return new Views::Dialogs::SecretCharacterProfile(name);
 }
 
 bool SecretEngine::partyCommandAvailable(char command) const {
-	// Everything else needs characters.
-	return command == Classic::Views::MainmenuView::kPartyExit;
+	// Beginning the adventure needs the scripts.
+	return command != 'B' && Gen2Engine::partyCommandAvailable(command);
 }
 
 bool SecretEngine::drawGameFrame(Surface &s, int startX, int startY, int endX,
 		int endY, uint32 bgColor, uint32 tpColorIndex) {
 	drawFrame(s, startX, startY, endX, endY, bgColor, tpColorIndex);
 	return true;
+}
+
+const Gen2::SaveFormat &SecretEngine::saveFormat() const {
+	static const Gen2::SaveFormat kFormat = {
+		kPartyExt, kRosterExt, 0, {
+			7, 13, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+			0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
+		}
+	};
+	return kFormat;
+}
+
+Common::String SecretEngine::characterFileBase(const Common::String &name) const {
+	return Secret::characterFileBase(name);
+}
+
+Data::ADnDCharacter *SecretEngine::loadCharacterFiles(const Common::Path &dir,
+		const Common::String &base, const char *ext, Common::String &errorMessage) const {
+	return Secret::loadCharacterFiles(dir, base, ext, errorMessage);
+}
+
+bool SecretEngine::saveCharacterFiles(const Common::Path &dir,
+		const Common::String &base, const char *ext,
+		Data::ADnDCharacter &character) const {
+	SecretCharacter *pc = dynamic_cast<SecretCharacter *>(&character);
+	return pc && Secret::saveCharacterFiles(dir, base, ext, *pc);
+}
+
+void SecretEngine::removeSideFiles(const Common::Path &dir,
+		const Common::String &base) const {
+	Gen2::removeFile(dir, base + kItemsExt);
+	Gen2::removeFile(dir, base + kEffectsExt);
 }
 
 int kForceLinkSecret = 0;
