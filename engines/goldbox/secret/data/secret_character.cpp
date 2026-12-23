@@ -1041,10 +1041,6 @@ void SecretCharacter::finishLoading() {
 	recalcClassStats();
 }
 
-bool SecretCharacter::earlierClassActive() const {
-	return currentDualClassLevel() > levelAtChange;
-}
-
 uint8 SecretCharacter::effectiveLevel(uint8 baseClass) const {
 	return levels.levels[baseClass]
 		+ (earlierClassActive() ? oldClassLevels[baseClass] : 0);

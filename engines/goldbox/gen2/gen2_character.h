@@ -47,6 +47,8 @@ public:
 
 	/** CurrentDualClassLevel: a human's first class with levels, else 0. */
 	uint8 currentDualClassLevel() const;
+	/** EarlierClassActive: the levels of the class given up count again. */
+	bool earlierClassActive() const;
 	/** The level the sheet shows for a class; 0 when it has none to show. */
 	uint8 displayedLevel(uint8 baseClass) const;
 

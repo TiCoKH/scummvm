@@ -54,6 +54,8 @@ const uint16 kStartingPlatinum = 300;
 
 // The item special that doubles the low magic-user slots.
 const uint8 kDoubleMageSlots = 0x81;
+// The item special that adjusts the save against paralysis by Constitution.
+const uint8 kConstitutionSaveItem = 0x86;
 
 uint8 classBit(uint8 baseClass) {
 	return (uint8)(1 << baseClass);
@@ -429,7 +431,16 @@ void CurseCharacter::computeSpellSlots() {
 	}
 	const Common::Array<Data::Spells::SpellEntry> &entries = Rules::getSpellEntries();
 
-	const uint8 cleric = levels.levels[C_CLERIC];
+	// The class given up counts with its old level once it is active again.
+	Common::Array<uint8> casting = levels.levels;
+	if (earlierClassActive()) {
+		for (uint8 c = 0; c < BASE_CLASS_NUM; ++c) {
+			if (oldClassLevels[c])
+				casting[c] = oldClassLevels[c];
+		}
+	}
+
+	const uint8 cleric = casting[C_CLERIC];
 	if (cleric) {
 		uint8 *slots = spellSlots.cleric.levels;
 		slots[0] = 1;
@@ -460,7 +471,7 @@ void CurseCharacter::computeSpellSlots() {
 		}
 	}
 
-	const uint8 paladin = levels.levels[C_PALADIN];
+	const uint8 paladin = casting[C_PALADIN];
 	if (paladin > 8) {
 		for (uint8 lv = 9; lv <= paladin; ++lv) {
 			const SpellSlots &gain = Rules::getSpellSlotsForClassAtRow(C_PALADIN, lv - 2);
@@ -474,7 +485,7 @@ void CurseCharacter::computeSpellSlots() {
 		}
 	}
 
-	const uint8 ranger = levels.levels[C_RANGER];
+	const uint8 ranger = casting[C_RANGER];
 	if (ranger > 7) {
 		// A ranger row holds druid slots 1-3, then magic-user slots 1-2.
 		for (uint8 lv = 8; lv <= ranger; ++lv) {
@@ -490,7 +501,7 @@ void CurseCharacter::computeSpellSlots() {
 		}
 	}
 
-	const uint8 mage = levels.levels[C_MAGICUSER];
+	const uint8 mage = casting[C_MAGICUSER];
 	if (mage) {
 		++spellSlots.magicUser.levels[0];
 		for (uint8 lv = 2; lv <= mage; ++lv) {
@@ -779,6 +790,16 @@ void CurseCharacter::computeSavingThrows() {
 		best.vsBreathWeapon = MIN(best.vsBreathWeapon, st.vsBreathWeapon);
 		best.vsSpell = MIN(best.vsSpell, st.vsSpell);
 	}
+
+	const uint8 con = abilities.constitution.current;
+	bool adjusted = race == R_DWARF || race == R_HALFLING;
+	for (const Items::CharacterItem &item : inventory.items())
+		adjusted |= item.readied && item.effect3 == kConstitutionSaveItem;
+	if (adjusted && con >= 4 && con <= 18)
+		best.vsParalysis += con <= 6 ? 1 : con <= 10 ? 2 : con <= 13 ? 3
+			: con <= 17 ? 4 : 5;
+	else if (con >= 19 && con <= 25)
+		best.vsParalysis += (con - 17) / 2;
 	savingThrows = best;
 }
 
@@ -795,6 +816,49 @@ void CurseCharacter::computeThac0() {
 	thac0.base = best;
 	highestLevel = highest;
 	classMask = Rules::computeItemLimitMask(levels.levels);
+}
+
+void CurseCharacter::recalcClassStats() {
+	// Every class counts for THAC0, one without levels at its level 0 row.
+	const bool earlier = earlierClassActive();
+	uint8 warrior = MAX(levels.levels[C_FIGHTER], levels.levels[C_PALADIN]);
+	uint8 ranger = levels.levels[C_RANGER];
+	uint8 thief = levels.levels[C_THIEF];
+	if (earlier) {
+		warrior = MAX(warrior, MAX(oldClassLevels[C_FIGHTER], oldClassLevels[C_PALADIN]));
+		ranger = MAX(ranger, oldClassLevels[C_RANGER]);
+		thief += oldClassLevels[C_THIEF];
+	}
+	uint8 best = 0;
+	for (uint8 c = 0; c < BASE_CLASS_NUM; ++c) {
+		const uint8 level = levels.levels[c];
+		best = MAX<uint8>(best, (uint8)Rules::thac0AtLevel(c, level));
+		if (earlier)
+			best = MAX<uint8>(best, (uint8)Rules::thac0AtLevel(c, oldClassLevels[c]));
+		highestLevel = MAX(highestLevel, level);
+	}
+	thac0.base = best;
+	if (warrior > 6 || ranger > 7)
+		basePrimaryRoll.attacks = 3;
+	computeSpellSlots();
+	computeSavingThrows();
+	if (thief)
+		thiefSkills = Rules::computeThiefSkills(race,
+			abilities.dexterity.current, thief);
+
+	Common::Array<uint8> usable = levels.levels;
+	for (uint8 c = 0; c < BASE_CLASS_NUM; ++c) {
+		if (oldClassLevels[c] && oldClassLevels[c] < highestLevel)
+			usable[c] = oldClassLevels[c];
+	}
+	classMask = Rules::computeItemLimitMask(usable);
+
+	for (Items::CharacterItem *&item : equippedItems) {
+		if (!item || item->cursed || (item->prop().classMask & classMask))
+			continue;
+		item->readied = 0;
+		item = nullptr;
+	}
 }
 
 uint8 CurseCharacter::rollClassHitPoints(uint8 mask) const {
@@ -820,26 +884,6 @@ uint8 CurseCharacter::rollClassHitPoints(uint8 mask) const {
 		}
 	}
 	return (uint8)CLIP(sum, 0, 255);
-}
-
-void CurseCharacter::recalcClassStats() {
-	// Every class counts for THAC0, one without levels at its level 0 row.
-	uint8 best = 0;
-	for (uint8 c = 0; c < BASE_CLASS_NUM; ++c) {
-		const uint8 level = levels.levels[c];
-		best = MAX<uint8>(best, (uint8)Rules::thac0AtLevel(c, level));
-		highestLevel = MAX(highestLevel, level);
-	}
-	thac0.base = best;
-	if (levels.levels[C_FIGHTER] > 6 || levels.levels[C_RANGER] > 7
-			|| levels.levels[C_PALADIN] > 6)
-		basePrimaryRoll.attacks = 3;
-	computeSpellSlots();
-	computeSavingThrows();
-	if (levels.levels[C_THIEF])
-		thiefSkills = Rules::computeThiefSkills(race,
-			abilities.dexterity.current, levels.levels[C_THIEF]);
-	classMask = Rules::computeItemLimitMask(levels.levels);
 }
 
 void CurseCharacter::trainAutomatically() {

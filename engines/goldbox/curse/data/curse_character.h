@@ -63,6 +63,8 @@ public:
 	void finishCreation() override;
 	void computeSavingThrows() override;
 	void computeThac0() override;
+	/** RecalcClassStats after a level change. */
+	void recalcClassStats() override;
 
 	/**
 	 * SaveLoad.LoadChar's ConvertPoolRecord: a Pool character's record,
@@ -82,8 +84,6 @@ public:
 private:
 	/** RollFirstLevelHp: hit points of a level in each class of mask. */
 	uint8 rollClassHitPoints(uint8 mask) const;
-	/** RecalcClassStats after a level change. */
-	void recalcClassStats();
 	/** TrainingMenu in automatic mode, until no class is ready. */
 	void trainAutomatically();
 

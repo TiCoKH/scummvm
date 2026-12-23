@@ -159,6 +159,8 @@ void TrainingRules::applyLevelUp(TrainingRules::RngSource &rng) {
 		}
 	}
 
+	_member->recalcClassStats();
+
 	uint8 rolledGain = 0;
 	_lastHpGain = computeHpGain(rng, _member, _trainMask, rolledGain);
 	_member->hitPointsRolled = static_cast<uint8>(

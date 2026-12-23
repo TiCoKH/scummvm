@@ -292,6 +292,11 @@ public:
 	// Derived values from the current levels and abilities.
 	virtual void computeSavingThrows() = 0;
 	virtual void computeThac0() = 0;
+	/**
+	 * What follows from a new class level, where recalcCombatStats() does not
+	 * cover it already.
+	 */
+	virtual void recalcClassStats() {}
 	virtual void addClericBonusSpells() = 0;
 
 	// Provide base forwarding hook for effects (optional override in concrete game classes)

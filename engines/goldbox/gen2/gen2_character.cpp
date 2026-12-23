@@ -60,6 +60,10 @@ uint8 Gen2Character::currentDualClassLevel() const {
 	return 0;
 }
 
+bool Gen2Character::earlierClassActive() const {
+	return currentDualClassLevel() > levelAtChange;
+}
+
 uint8 Gen2Character::displayedLevel(uint8 baseClass) const {
 	const uint8 level = levels.levels[baseClass];
 	const uint8 old = oldClassLevels[baseClass];

@@ -83,7 +83,7 @@ public:
 	void computeSavingThrows() override;
 	void computeThac0() override;
 	/** RecalcClassStats after a level change. */
-	void recalcClassStats();
+	void recalcClassStats() override;
 	/**
 	 * ConvertPoolRecord: a Curse character's record, without its items or
 	 * money. Its effects file is added afterwards.
@@ -91,8 +91,6 @@ public:
 	void convertFromCurse(const Gen2::Gen2Character &curse);
 	/** What LoadChar does after reading the record, its items and effects. */
 	void finishLoading();
-	/** EarlierClassActive: the levels of the class given up count again. */
-	bool earlierClassActive() const;
 	/** A class's level, with the levels given up when they count again. */
 	uint8 effectiveLevel(uint8 baseClass) const;
 	/** RecalcAbility: 0 Strength .. 5 Charisma from items and effects. */

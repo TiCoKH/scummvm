@@ -1,5 +1,6 @@
 #include <cxxtest/TestSuite.h>
 
+#include "goldbox/curse/data/curse_character.h"
 #include "goldbox/curse/data/curse_rules_provider.h"
 #include "goldbox/data/rules/rules.h"
 #include "goldbox/data/rules/rules_types.h"
@@ -200,6 +201,28 @@ public:
 			TrainingRules::RESULT_BLOCKED_XP);
 	}
 
+	void test_training_updates_class_stats() {
+		Rules::setRulesProvider(&Goldbox::Secret::SecretRulesProvider::instance());
+		Goldbox::Secret::SecretCharacter secret;
+		checkClassStats(secret);
+		Rules::setRulesProvider(&Goldbox::Curse::CurseRulesProvider::instance());
+		Goldbox::Curse::CurseCharacter curse;
+		checkClassStats(curse);
+	}
+
+	void test_class_given_up_counts_when_passed() {
+		Rules::setRulesProvider(&Goldbox::Curse::CurseRulesProvider::instance());
+		Goldbox::Curse::CurseCharacter c;
+		make(c, R_HUMAN, C_FIGHTER, 5);
+		c.oldClassLevels[C_MAGICUSER] = 5;
+		c.levelAtChange = 5;
+		c.recalcClassStats();
+		TS_ASSERT_EQUALS(c.spellSlots.magicUser.levels[0], 0);
+		train(c);
+		TS_ASSERT_EQUALS(c.levels.levels[C_FIGHTER], 6);
+		TS_ASSERT(c.spellSlots.magicUser.levels[2] > 0);
+	}
+
 	void test_last_level_of_a_class() {
 		Rules::setRulesProvider(&Goldbox::Secret::SecretRulesProvider::instance());
 		Goldbox::Secret::SecretCharacter c;
@@ -246,6 +269,27 @@ private:
 		c.levels.levels[baseClass] = level;
 		const int32 need = Rules::xpForClassAtLevel(baseClass, level);
 		c.experiencePoints = need > 0 ? need : 9999999;
+	}
+
+	static void train(ADnDCharacter &c) {
+		TrainingRules rules;
+		TS_ASSERT_EQUALS(rules.begin(&c, TrainingRules::kAllClasses, true),
+			TrainingRules::RESULT_OK);
+		FixedDice dice(true);
+		rules.confirm(dice);
+	}
+
+	/** A cleric's fifth level brings a third level spell and better saves. */
+	static void checkClassStats(ADnDCharacter &c) {
+		make(c, R_HUMAN, C_CLERIC, 4);
+		c.recalcClassStats();
+		TS_ASSERT_EQUALS(c.spellSlots.cleric.levels[2], 0);
+		train(c);
+		TS_ASSERT_EQUALS(c.levels.levels[C_CLERIC], 5);
+		TS_ASSERT_EQUALS(c.spellSlots.cleric.levels[2], 1);
+		TS_ASSERT_EQUALS(c.thac0.base, Rules::thac0AtLevel(C_CLERIC, 5));
+		TS_ASSERT_EQUALS(c.savingThrows.vsSpell,
+			Rules::savingThrowsAt(C_CLERIC, 5).vsSpell);
 	}
 
 	/** Hit points gained; the dice share must be rolledShare. */
