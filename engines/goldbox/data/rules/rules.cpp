@@ -84,6 +84,11 @@ int RulesProvider::trainingConHpAdjustment(uint8 classType, uint8 con,
 	return adj;
 }
 
+uint8 RulesProvider::constitutionBonusLevelCap(uint8 baseClassIndex) const {
+	(void)baseClassIndex;
+	return 0xFF;
+}
+
 uint16 RulesProvider::rollInitialGold(const LevelData &levels) const {
 	if (!Goldbox::g_engine)
 		return 0;
@@ -270,6 +275,10 @@ bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level,
 
 int trainingConHpAdjustment(uint8 classType, uint8 constitution, uint8 heldCount) {
 	return getRulesProvider().trainingConHpAdjustment(classType, constitution, heldCount);
+}
+
+uint8 constitutionBonusLevelCap(uint8 baseClassIndex) {
+	return getRulesProvider().constitutionBonusLevelCap(baseClassIndex);
 }
 
 uint8 maxSpellLevel() {

@@ -1,9 +1,12 @@
 #include <cxxtest/TestSuite.h>
 
+#include "goldbox/curse/data/curse_rules_provider.h"
 #include "goldbox/data/rules/rules.h"
 #include "goldbox/data/rules/rules_types.h"
 #include "goldbox/poolrad/data/poolrad_character.h"
 #include "goldbox/poolrad/data/poolrad_rules_provider.h"
+#include "goldbox/secret/data/secret_character.h"
+#include "goldbox/secret/data/secret_rules_provider.h"
 #include "goldbox/classic/training_rules.h"
 
 using namespace Goldbox::Data;
@@ -178,13 +181,59 @@ public:
 		TS_ASSERT_EQUALS(c.levels.levels[C_FIGHTER], 6);
 	}
 
+	void test_levels_above_eleven() {
+		Rules::setRulesProvider(&Goldbox::Secret::SecretRulesProvider::instance());
+		Goldbox::Secret::SecretCharacter c;
+		make(c, R_HUMAN, C_FIGHTER, 11);
+		c.abilities.constitution.current = 18;
+		c.hitPoints.max = c.hitPoints.current = 80;
+
+		TrainingRules rules;
+		TS_ASSERT_EQUALS(rules.begin(&c, TrainingRules::kAllClasses, true),
+			TrainingRules::RESULT_OK);
+		FixedDice dice(true);
+		rules.confirm(dice);
+		TS_ASSERT_EQUALS(c.levels.levels[C_FIGHTER], 12);
+		TS_ASSERT_EQUALS(c.hitPoints.max, 83);
+		// The same experience does not train a second level.
+		TS_ASSERT_EQUALS(rules.begin(&c, TrainingRules::kAllClasses, true),
+			TrainingRules::RESULT_BLOCKED_XP);
+	}
+
+	void test_last_level_of_a_class() {
+		Rules::setRulesProvider(&Goldbox::Secret::SecretRulesProvider::instance());
+		Goldbox::Secret::SecretCharacter c;
+		make(c, R_HUMAN, C_FIGHTER, 15);
+		uint32 kept = 0;
+		TS_ASSERT_EQUALS(TrainingRules::readyClasses(&c, kept), 0);
+	}
+
+	void test_fixed_hit_points() {
+		Rules::setRulesProvider(&Goldbox::Curse::CurseRulesProvider::instance());
+		static const uint8 kGains[][2] = {
+			{ C_CLERIC, 2 }, { C_FIGHTER, 3 }, { C_PALADIN, 3 }, { C_RANGER, 2 },
+			{ C_MAGICUSER, 1 }, { C_THIEF, 2 }
+		};
+		for (uint i = 0; i < ARRAYSIZE(kGains); ++i) {
+			const uint8 baseClass = kGains[i][0];
+			Goldbox::Secret::SecretCharacter c;
+			make(c, R_HUMAN, baseClass, Rules::constitutionBonusLevelCap(baseClass));
+			c.abilities.constitution.current = 18;
+			FixedDice dice(true);
+			uint8 rolled = 0;
+			TS_ASSERT_EQUALS(TrainingRules::computeHpGain(dice, &c,
+				classBit(baseClass), rolled), kGains[i][1]);
+			TS_ASSERT_EQUALS(rolled, kGains[i][1]);
+		}
+	}
+
 private:
 	static uint8 classBit(uint8 baseClass) {
 		return TrainingRules::classMask(baseClass);
 	}
 
 	/** A member with exactly the experience for its next level. */
-	static void make(PoolradCharacter &c, uint8 race, uint8 baseClass, uint8 level) {
+	static void make(ADnDCharacter &c, uint8 race, uint8 baseClass, uint8 level) {
 		c.healthStatus = S_OKAY;
 		c.race = race;
 		c.classType = baseClass;

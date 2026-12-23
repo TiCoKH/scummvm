@@ -195,6 +195,9 @@ public:
 	void showColors() const;
 
 private:
+	/** The part of the picture that lies on dst when drawn at x, y. */
+	Common::Rect visiblePart(const Graphics::ManagedSurface &dst, int x, int y) const;
+
 	Common::BitArray *_transparencyMask;  // Mask for original color 0 pixels
 	uint8 _transparentIndex;              // Current colorkey used for transparency when drawing
 	Data::VgaColorsPtr _colors;

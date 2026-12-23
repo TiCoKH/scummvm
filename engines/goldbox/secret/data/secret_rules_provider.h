@@ -38,7 +38,7 @@ public:
 	static const uint8 kSpellCount = 117;
 
 	/** The last level of a class that still adds the Constitution bonus. */
-	uint8 constitutionBonusLevelCap(uint8 baseClassIndex) const;
+	uint8 constitutionBonusLevelCap(uint8 baseClassIndex) const override;
 
 	bool isClassAllowed(uint8 race, uint8 classId) const override;
 	bool isAlignmentAllowed(uint8 classId, uint8 alignmentId) const override;

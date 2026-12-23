@@ -149,8 +149,7 @@ void TrainingRules::applyLevelUp(TrainingRules::RngSource &rng) {
 	for (uint8 k = 0; k < BASE_CLASS_NUM && k < lvls.size(); ++k) {
 		if (lvls[k] == 0 || (_trainMask & classMask(k)) == 0)
 			continue;
-		if (lvls[k] < MAX_LEVEL)
-			++lvls[k];
+		++lvls[k];
 		// A trained level makes up for a drained one and its share of the
 		// drained hit points.
 		if (_member->drainedLevels > 0) {
@@ -186,10 +185,23 @@ uint8 TrainingRules::computeHpGain(TrainingRules::RngSource &rng,
 	if (held == 0)
 		held = 1;
 
+	const Common::Array<uint8> &lvls = member->levels.levels;
 	int rolled = 0;
-	for (uint8 k = 0; k < BASE_CLASS_NUM; ++k) {
+	uint8 withBonus = 0;
+	for (uint8 k = 0; k < BASE_CLASS_NUM && k < lvls.size(); ++k) {
+		const bool fixedGain = lvls[k] >= Rules::constitutionBonusLevelCap(k);
+		if (lvls[k] > 0 && !fixedGain)
+			++withBonus;
 		if ((trainMask & classMask(k)) == 0)
 			continue;
+		if (fixedGain) {
+			// Replaces the sum so far, as in the original.
+			if (k == Goldbox::Data::C_FIGHTER || k == Goldbox::Data::C_PALADIN)
+				rolled = 3;
+			else
+				rolled = k == kMagicUserBaseClass ? 1 : 2;
+			continue;
+		}
 		const Goldbox::Data::DiceRoll &hpDice = Rules::getHPRoll(k);
 		if (hpDice.diceNum == 0 || hpDice.diceSides == 0)
 			continue;
@@ -197,8 +209,9 @@ uint8 TrainingRules::computeHpGain(TrainingRules::RngSource &rng,
 	}
 
 	rolledGain = static_cast<uint8>(CLIP<int>(rolled / held, 1, 0xFF));
-	const int gain = (rolled + Rules::trainingConHpAdjustment(member->classType,
-		member->abilities.constitution.current, held)) / held;
+	const int bonus = withBonus ? Rules::trainingConHpAdjustment(
+		member->classType, member->abilities.constitution.current, withBonus) : 0;
+	const int gain = (rolled + bonus) / held;
 	return static_cast<uint8>(CLIP<int>(gain, 1, 0xFF));
 }
 

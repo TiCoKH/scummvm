@@ -27,7 +27,6 @@
 #include "goldbox/data/rules/rules_types.h"
 
 #define MAX_CLASS_RACE 13
-#define MAX_LEVEL 11
 #define ALIGNMENTS_COUNT 9
 #define MAX_ALIGN_CLASS 17
 
@@ -150,6 +149,10 @@ bool isTrainingLimited(uint8 race, uint8 baseClassIndex, uint8 level,
     uint8 strength, uint8 intelligence);
 int trainingConHpAdjustment(uint8 classType, uint8 constitution, uint8 heldCount);
 
+// First level of a base class with a fixed hit point gain in place of hit
+// dice and Constitution bonus; 0xFF when it always rolls.
+uint8 constitutionBonusLevelCap(uint8 baseClassIndex);
+
 // Multiclass age mapping helper: returns forced base class index to use for age roll
 // for specific composite class types, or 0xFF if not forced.
 uint8 forcedBaseIndexForMulticlass(uint8 classId);
@@ -214,6 +217,7 @@ public:
             uint8 strength, uint8 intelligence) const = 0;
     virtual int trainingConHpAdjustment(uint8 classType, uint8 constitution,
             uint8 heldCount) const;
+    virtual uint8 constitutionBonusLevelCap(uint8 baseClassIndex) const;
     virtual uint16 rollInitialGold(const LevelData &levels) const;
     virtual void applyStatMinMax(uint8 race, uint8 gender, uint8 classType,
             const LevelData &levels, AbilityScores &abilities) const;

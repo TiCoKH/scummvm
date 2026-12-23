@@ -129,8 +129,9 @@ public:
 
 	/**
 	 * HP gained by a level in each class of @p trainMask: the hit dice rolls
-	 * plus the Constitution adjustment, divided between the classes held, at
-	 * least 1. @p rolledGain gets the dice share added to hitPointsRolled.
+	 * plus the Constitution adjustment, or the fixed gain of a high level,
+	 * divided between the classes held, at least 1. @p rolledGain gets the
+	 * share added to hitPointsRolled.
 	 */
 	static uint8 computeHpGain(RngSource &rng,
 			const Goldbox::Data::ADnDCharacter *member,

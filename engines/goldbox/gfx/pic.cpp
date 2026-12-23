@@ -229,15 +229,16 @@ void Pic::draw(Graphics::ManagedSurface *dst, int x, int y) const {
 
 void Pic::trDraw(Graphics::ManagedSurface *dst, int x, int y, uint32 tpColorIndex) const {
 	showColors();
+	const Common::Rect part = visiblePart(*dst, x, y);
 	// Manually copy pixels, skipping the transparent color
-	for (int py = 0; py < h; ++py) {
+	for (int py = part.top; py < part.bottom; ++py) {
 		const byte *srcRow = (const byte *)getBasePtr(0, py);
-		byte *dstRow = (byte *)dst->getBasePtr(x, y + py);
+		byte *dstRow = (byte *)dst->getBasePtr(x + part.left, y + py);
 
-		for (int px = 0; px < w; ++px) {
+		for (int px = part.left; px < part.right; ++px) {
 			byte pixel = srcRow[px];
 			if (pixel != tpColorIndex) {
-				dstRow[px] = pixel;
+				dstRow[px - part.left] = pixel;
 			}
 		}
 	}
@@ -269,15 +270,16 @@ void Pic::drawWithMask(Graphics::ManagedSurface *dst, int x, int y) const {
 	// Draw using transparency mask if available
 	if (_transparencyMask) {
 		showColors();
-		for (int py = 0; py < h; ++py) {
+		const Common::Rect part = visiblePart(*dst, x, y);
+		for (int py = part.top; py < part.bottom; ++py) {
 			const byte *srcRow = (const byte *)getBasePtr(0, py);
-			byte *dstRow = (byte *)dst->getBasePtr(x, y + py);
+			byte *dstRow = (byte *)dst->getBasePtr(x + part.left, y + py);
 
-			for (int px = 0; px < w; ++px) {
+			for (int px = part.left; px < part.right; ++px) {
 				// Skip if pixel is marked as transparent in mask
 				if (!isPixelTransparent(px, py)) {
 					byte pixel = srcRow[px];
-					dstRow[px] = pixel;
+					dstRow[px - part.left] = pixel;
 				}
 			}
 		}
@@ -285,6 +287,13 @@ void Pic::drawWithMask(Graphics::ManagedSurface *dst, int x, int y) const {
 		// No mask: draw normally
 		draw(dst, x, y);
 	}
+}
+
+Common::Rect Pic::visiblePart(const Graphics::ManagedSurface &dst, int x, int y) const {
+	const int left = CLIP<int>(-x, 0, w);
+	const int top = CLIP<int>(-y, 0, h);
+	return Common::Rect(left, top, CLIP<int>(dst.w - x, left, w),
+		CLIP<int>(dst.h - y, top, h));
 }
 
 } // namespace Gfx
