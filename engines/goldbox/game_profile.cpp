@@ -21,11 +21,16 @@
 
 #include "goldbox/game_profile.h"
 #include "goldbox/combat/combat_rules.h"
+#include "goldbox/spells/spell_rules.h"
 
 namespace Goldbox {
 
 const Combat::CombatRules &GameProfile::combatRules() const {
 	return Combat::CombatRules::standard();
+}
+
+const Spells::SpellRules &GameProfile::spellRules() const {
+	return Spells::SpellRules::standard();
 }
 
 } // namespace Goldbox

@@ -58,6 +58,19 @@ void SpellRegistry::setHandlerForSpell(Goldbox::Data::Spells::Spells id,
     _definitions[key].handlerId = handler;
 }
 
+const ISpellHandler *SpellRegistry::getSpellHandler(
+        Goldbox::Data::Spells::Spells id) const {
+    int key = static_cast<int>(id);
+    if (!_spellHandlers.contains(key))
+        return nullptr;
+    return _spellHandlers[key];
+}
+
+void SpellRegistry::setSpellHandler(Goldbox::Data::Spells::Spells id,
+        const ISpellHandler *handler) {
+    _spellHandlers[static_cast<int>(id)] = handler;
+}
+
 void SpellRegistry::buildDefinitions() {
     _definitions.clear();
 

@@ -21,6 +21,9 @@
 
 
 #include "goldbox/secret/data/secret_character.h"
+#include "goldbox/classic/ecl/classic_engine_host.h"
+#include "goldbox/data/effects/effect_handler_base.h"
+#include "goldbox/data/effects/effect_system.h"
 #include "goldbox/data/record_io.h"
 #include "goldbox/data/rules/rules.h"
 #include "goldbox/engine.h"
@@ -45,6 +48,13 @@ const uint8 kDwarfGiantDefense = 47;
 const uint8 kGnomeAttackBonus = 7;
 const uint8 kGnomeBugbearDefense = 48;
 const uint8 kDoubleMovement = 74;
+const uint8 kFriends = 14;
+const uint8 kEnlarged = 12;
+const uint8 kSpiritualHammer = 23;
+const uint8 kStrengthBonus = 38;
+const uint8 kRegeneration = 62;
+const uint8 kFeebleminded = 68;
+const uint8 kGiantStrength = 113;
 const uint8 kElfResistance = 95;
 const uint8 kConstitutionSaveBonus = 97;
 const uint8 kRangerDamageBonus = 105;
@@ -53,6 +63,29 @@ const uint8 kRangerDamageBonus = 105;
 // the one that adds the Constitution bonus to the paralyzation save.
 const uint8 kDoubleMageSlots = 0x81;
 const uint8 kConstitutionSaveItem = 0x86;
+
+// What a readied item does (effect3 without its top bit).
+const uint8 kItemGrantsEffect = 0;
+const uint8 kItemDoublesMageSlots = 1;
+const uint8 kItemDexterity = 2;
+const uint8 kItemOgreStrength = 3;
+const uint8 kItemGiantStrength = 5;
+const uint8 kItemHealth = 6;
+const uint8 kItemAbilityPlusOne = 8;
+const uint8 kItemHammer = 9;
+const uint8 kItemClumsiness = 10;
+const uint8 kItemDullness = 12;
+const uint8 kItemFeebleness = 13;
+
+enum Ability {
+	kAbilityStrength,
+	kAbilityIntelligence,
+	kAbilityWisdom,
+	kAbilityDexterity,
+	kAbilityConstitution,
+	kAbilityCharisma,
+	kAbilityCount
+};
 
 // Item types that go into the ammunition slots.
 const uint8 kItemTypeArrow = 30;
@@ -799,19 +832,7 @@ void SecretCharacter::finishModification() {
 	computeSpellSlots();
 	modified = 1;
 
-	int bonus = 0;
-	int classes = 0;
-	for (uint8 c = C_CLERIC; c <= C_THIEF; ++c) {
-		const uint8 level = levels.levels[c];
-		if (!level)
-			continue;
-		if (level < conLevelCap(c))
-			bonus += conBonus(c) * (level + (c == C_RANGER ? 1 : 0));
-		else
-			bonus += conBonus(c) * (conLevelCap(c) - 1);
-		++classes;
-	}
-	hitPointsRolled = clipByte(hitPoints.max - (classes ? bonus / classes : 0));
+	hitPointsRolled = clipByte(hitPoints.max - constitutionHitPoints());
 	finishCreation();
 }
 
@@ -1014,12 +1035,281 @@ void SecretCharacter::finishLoading() {
 	if (levels.levels[C_PALADIN]
 			|| (oldClassLevels[C_PALADIN] && earlierClassActive()))
 		cureDiseaseUses = 1;
+	for (int i = 0; i < kAbilityCount; ++i)
+		_abilityEffects[i] = abilityEffects(i);
 	recalcCombatStats();
 	recalcClassStats();
 }
 
 bool SecretCharacter::earlierClassActive() const {
 	return currentDualClassLevel() > levelAtChange;
+}
+
+uint8 SecretCharacter::effectiveLevel(uint8 baseClass) const {
+	return levels.levels[baseClass]
+		+ (earlierClassActive() ? oldClassLevels[baseClass] : 0);
+}
+
+void SecretCharacter::recalcAbility(int index) {
+	if (index < 0 || index >= kAbilityCount)
+		return;
+	_abilityEffects[index] = abilityEffects(index);
+	if (index == kAbilityStrength) {
+		recalcStrength();
+		return;
+	}
+
+	Stat *const stats[] = {
+		&abilities.strength, &abilities.intelligence, &abilities.wisdom,
+		&abilities.dexterity, &abilities.constitution, &abilities.charisma
+	};
+	const int natural = stats[index]->base;
+	int value = natural;
+	int limit = 0xFF;
+	for (const Items::CharacterItem &item : inventory.items()) {
+		if (!item.readied || item.effect3 <= 0x80)
+			continue;
+		switch (item.effect3 & 0x7F) {
+		case kItemDexterity:
+			if (index == kAbilityDexterity)
+				value += natural <= 6 ? 4 : natural <= 13 ? 2 : 1;
+			break;
+		case kItemHealth:
+			if (index == kAbilityConstitution)
+				++value;
+			else if (index == kAbilityCharisma)
+				--value;
+			break;
+		case kItemAbilityPlusOne:
+			if (item.effect2 == index && natural < 18)
+				++value;
+			break;
+		case kItemClumsiness:
+			if (index == kAbilityDexterity)
+				value -= 2;
+			break;
+		case kItemDullness:
+			if (index == kAbilityIntelligence)
+				limit = MIN(limit, 7);
+			break;
+		case kItemFeebleness:
+			if (index == kAbilityIntelligence)
+				limit = 3;
+			break;
+		default:
+			break;
+		}
+	}
+
+	if (index == kAbilityIntelligence || index == kAbilityWisdom) {
+		if (effects.hasEffect(kFeebleminded))
+			limit = 3;
+	} else if (index == kAbilityCharisma) {
+		if (const Effects::Effect *friends = effects.findEffectById(kFriends))
+			value += friends->power;
+	}
+	stats[index]->current = clipByte(MIN(value, limit));
+	if (index == kAbilityConstitution)
+		recalcConstitution();
+}
+
+void SecretCharacter::recalcAbilities() {
+	for (int i = 0; i < kAbilityCount; ++i)
+		recalcAbility(i);
+	recalcCombatStats();
+}
+
+bool SecretCharacter::applyStrengthChange(uint8 newStr, uint8 newExtStr,
+		uint8 &outEncoded) {
+	if (newStr <= abilities.strength.base
+			&& (newStr != 18 || abilities.strength.base != 18
+				|| newExtStr <= abilities.strException.base))
+		return false;
+	outEncoded = Effects::strengthEncode(newStr, newExtStr);
+	return true;
+}
+
+void SecretCharacter::onEffectsChanged() {
+	for (int i = 0; i < kAbilityCount; ++i) {
+		if (_abilityEffects[i] != abilityEffects(i))
+			recalcAbility(i);
+	}
+	recalcCombatStats();
+}
+
+uint8 SecretCharacter::recordRace() const {
+	return raceFromRecord(_raceRead) == race ? _raceRead : raceToRecord(race);
+}
+
+void SecretCharacter::removeUnconsciousEffect() {
+	healthStatus = S_OKAY;
+	enabled = true;
+}
+
+void SecretCharacter::onReadyItemEffect(Items::CharacterItem *item, bool equipping) {
+	if (item->effect3 < 0x80)
+		return;
+
+	// Removing the hammer's effect may delete the item, so it is read first.
+	const uint8 kind = item->effect3 & 0x7F;
+	const uint8 effectId = kind == kItemHammer ? kSpiritualHammer : item->effect2;
+	Effects::EffectSystem effectSystem(Effects::g_effectHandler,
+		Classic::getEffectHostBridge());
+	switch (kind) {
+	case kItemGrantsEffect:
+		if (equipping)
+			addEffect(effectId, 0, 255, true);
+		else
+			effectSystem.removeEffectById(*this, effects, effectId);
+		break;
+	case kItemDoublesMageSlots: {
+		computeSpellSlots();
+		if (equipping)
+			break;
+		// Forget what no longer fits.
+		const Common::Array<Data::Spells::SpellEntry> &entries = Rules::getSpellEntries();
+		int count = 0;
+		for (uint i = 0; i < spells.memorizedSpells.size(); ++i) {
+			const uint8 id = spells.memorizedSpells[i] & 0x7F;
+			if (id == 0 || id >= entries.size()
+					|| entries[id].spellClass != Data::Spells::SC_MAGICUSER
+					|| entries[id].spellLevel != 5)
+				continue;
+			if (++count > spellSlots.magicUser.levels[4])
+				spells.memorizedSpells[i] = 0;
+		}
+		break;
+	}
+	case kItemHammer:
+		if (!equipping)
+			effectSystem.removeEffectById(*this, effects, effectId);
+		break;
+	default:
+		recalcAbilities();
+		break;
+	}
+	recalcCombatStats();
+}
+
+uint32 SecretCharacter::abilityEffects(int index) const {
+	uint32 value = 0;
+	for (const Effects::Effect &effect : effects.effects()) {
+		bool counts = false;
+		switch (effect.id) {
+		case kEnlarged:
+		case kStrengthBonus:
+		case kGiantStrength:
+			counts = index == kAbilityStrength;
+			break;
+		case kFriends:
+			counts = index == kAbilityCharisma;
+			break;
+		case kFeebleminded:
+			counts = index == kAbilityIntelligence || index == kAbilityWisdom;
+			break;
+		default:
+			break;
+		}
+		if (counts)
+			value = value * 31 + effect.id * 256 + effect.power + 1;
+	}
+	return value;
+}
+
+void SecretCharacter::recalcStrength() {
+	const uint8 natural = abilities.strength.base;
+	const uint8 naturalExc = abilities.strException.base;
+	int best = natural;
+	int bestExc = naturalExc;
+	bool weakened = false;
+	auto consider = [&best, &bestExc](int str, int exc) {
+		if (str > best || (str == 18 && best == 18 && exc > bestExc)) {
+			best = str;
+			bestExc = exc;
+		}
+	};
+
+	for (const Items::CharacterItem &item : inventory.items()) {
+		if (!item.readied || item.effect3 <= 0x80)
+			continue;
+		switch (item.effect3 & 0x7F) {
+		case kItemOgreStrength:
+			consider(18, 100);
+			break;
+		case kItemGiantStrength:
+			if (item.effect2 == 0)
+				consider(18, 100);
+			else if (item.effect2 <= 6)
+				consider(18 + item.effect2, 0);
+			break;
+		case kItemAbilityPlusOne:
+			if (item.effect2 == kAbilityStrength && natural < 18)
+				consider(natural + 1, 0);
+			break;
+		case kItemFeebleness:
+			weakened = true;
+			break;
+		default:
+			break;
+		}
+	}
+
+	for (const Effects::Effect &effect : effects.effects()) {
+		if (effect.id == kStrengthBonus) {
+			// The Strength spell adds its roll to the natural value.
+			if (natural > 18 || naturalExc >= 100)
+				continue;
+			const int raised = natural + MAX((effect.power & 0x7F) - 100, 0);
+			if (raised <= 18)
+				consider(raised, raised == 18 ? naturalExc : 0);
+			else if (effectiveLevel(C_FIGHTER) || effectiveLevel(C_PALADIN)
+					|| effectiveLevel(C_RANGER))
+				consider(18, MIN(naturalExc + (raised - 18) * 10, 100));
+			else
+				consider(18, 0);
+		} else if (effect.id == kEnlarged || effect.id == kGiantStrength) {
+			uint8 str = 0;
+			uint8 exc = 0;
+			Effects::strengthDecode(effect.power, str, exc);
+			if (effect.id == kGiantStrength)
+				str = 21;
+			consider(str, str == 18 ? exc : 0);
+		}
+	}
+
+	abilities.strength.current = weakened ? 3 : clipByte(best);
+	abilities.strException.current = weakened ? 0 : clipByte(best == 18 ? bestExc : 0);
+}
+
+void SecretCharacter::recalcConstitution() {
+	const int newMax = MAX(hitPointsRolled + constitutionHitPoints(), 1);
+	const int change = newMax - hitPoints.max;
+	hitPoints.max = clipByte(newMax);
+	if (hitPoints.current > 0)
+		hitPoints.current = (uint8)CLIP<int>(hitPoints.current + change, 1,
+			hitPoints.max);
+
+	const bool regenerates = abilities.constitution.current >= 20;
+	if (regenerates && !effects.hasEffect(kRegeneration))
+		addEffect(kRegeneration, 60, 255, true);
+	else if (!regenerates)
+		effects.eraseEffectById(kRegeneration);
+}
+
+int SecretCharacter::constitutionHitPoints() const {
+	int bonus = 0;
+	int classes = 0;
+	for (uint8 c = C_CLERIC; c <= C_THIEF; ++c) {
+		const uint8 level = levels.levels[c];
+		if (!level)
+			continue;
+		if (level < conLevelCap(c))
+			bonus += conBonus(c) * (level + (c == C_RANGER ? 1 : 0));
+		else
+			bonus += conBonus(c) * (conLevelCap(c) - 1);
+		++classes;
+	}
+	return classes ? bonus / classes : 0;
 }
 
 uint8 SecretCharacter::raceFromRecord(uint8 recordRace) {

@@ -48,6 +48,10 @@ namespace ECL {
 class GameConfig;
 }
 
+namespace Spells {
+class SpellRules;
+}
+
 /**
  * What the shared code needs to know about one game: its ECL memory layout
  * and dialect, rules, effects and files. Differences between the platforms of
@@ -71,6 +75,9 @@ public:
 
 	/** Combat rules; Pool's by default. */
 	virtual const Combat::CombatRules &combatRules() const;
+
+	/** Spell durations, ranges and handlers; Pool's by default. */
+	virtual const Spells::SpellRules &spellRules() const;
 
 	/** A new effect handler, ready to use. The caller owns it. */
 	virtual Data::Effects::EffectHandlerBase *createEffectHandler() const = 0;

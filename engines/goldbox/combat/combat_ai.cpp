@@ -1079,9 +1079,10 @@ static bool hasAllyInSpellArea(Data::PlayerCharacter *actor,
 
     bool hasAlly = false;
     for (uint i = 0; i < ctx.targetList.entries.size(); ++i) {
-        const Data::PlayerCharacter *target =
+        Data::PlayerCharacter *target =
             ctx.table.getCharacter(ctx.targetList.entries[i].idx);
-        if (target && target->combatSide == actor->combatSide) {
+        if (target && target->combatSide == actor->combatSide &&
+                ctx.params.rules->spellHurtsFriend(ctx, *actor, *target, spell)) {
             hasAlly = true;
             break;
         }

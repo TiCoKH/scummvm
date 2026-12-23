@@ -26,105 +26,36 @@
 #include "goldbox/data/effects/effect_system.h"
 #include "goldbox/data/rules/rules.h"
 #include "goldbox/engine.h"
+#include "goldbox/game_profile.h"
+#include "goldbox/spells/spell_rules.h"
 
 namespace Goldbox {
 namespace Spells {
 
-// Magic.CalcSpellDuration, in minutes (a Word, no 8-bit wrap).
-// Six spell IDs use special dice formulas; all others use the table.
-uint16 computeSpellDuration(uint8 spellId, uint8 casterLevel, bool inCombat) {
-    switch (spellId) {
-    case 0x28: // 40: 1d6 * 10
-        return static_cast<uint16>(
-            (Goldbox::g_engine ? Goldbox::g_engine->rollDice(1, 6) : 3) * 10);
+namespace {
 
-    case 0x39: // 57: 5d4
-    case 0x3D: // 61: 5d4
-        return static_cast<uint16>(
-            Goldbox::g_engine ? Goldbox::g_engine->rollDice(5, 4) : 10);
-
-    case 0x3B: // 59: 1d4 * 10 + 40
-        return static_cast<uint16>(
-            (Goldbox::g_engine ? Goldbox::g_engine->rollDice(1, 4) : 2) * 10 + 40);
-
-    case 0x3F: // 63: combat = 2d10*10, non-combat = (1d10+10)*10
-        if (inCombat)
-            return static_cast<uint16>(
-                (Goldbox::g_engine ? Goldbox::g_engine->rollDice(2, 10) : 10) * 10);
-        else
-            return static_cast<uint16>(
-                ((Goldbox::g_engine ? Goldbox::g_engine->rollDice(1, 10) : 5) + 10) * 10);
-
-    case 0x43: // 67: 24 hours
-        return 1440;
-
-    default: {
-        const Common::Array<Goldbox::Data::Spells::SpellEntry> &entries =
-            Goldbox::Data::Rules::getSpellEntries();
-        if (spellId >= entries.size())
-            return 0;
-        const Goldbox::Data::Spells::SpellEntry &entry = entries[spellId];
-        return static_cast<uint16>(entry.fixedDuration +
-            entry.perLvlDuration * casterLevel);
-    }
-    }
+const SpellRules &gameSpellRules() {
+    return Goldbox::g_engine ? Goldbox::g_engine->profile().spellRules()
+                             : SpellRules::standard();
 }
 
-SpellCastingService *g_spellCasting = nullptr;
+} // namespace
+
+uint16 computeSpellDuration(uint8 spellId, uint8 casterLevel, bool inCombat) {
+    return gameSpellRules().duration(spellId, casterLevel, inCombat);
+}
 
 uint8 getSpellCastingLevel(const Goldbox::Data::PlayerCharacter *caster,
         uint8 spellId, bool fromMagicItem) {
-    const Common::Array<Goldbox::Data::Spells::SpellEntry> &entries =
-        Goldbox::Data::Rules::getSpellEntries();
-    if (spellId >= entries.size())
-        return 0;
-
-    const Goldbox::Data::Spells::SpellClass spellClass =
-        entries[spellId].spellClass;
-    const Goldbox::Data::ADnDCharacter *adnd =
-        dynamic_cast<const Goldbox::Data::ADnDCharacter *>(caster);
-
-    uint8 level = 0;
-    switch (spellClass) {
-    case Goldbox::Data::Spells::SC_CLERIC:
-        level = adnd ? adnd->levels[Goldbox::Data::C_CLERIC] : 0;
-        break;
-    case Goldbox::Data::Spells::SC_MAGICUSER:
-        level = adnd ? adnd->levels[Goldbox::Data::C_MAGICUSER] : 0;
-        break;
-    case Goldbox::Data::Spells::SC_ITEM:
-        level = 12;
-        break;
-    default:
-        break;
-    }
-
-    if (fromMagicItem && spellClass != Goldbox::Data::Spells::SC_ITEM)
-        level = 6;
-    return level;
+    return gameSpellRules().castingLevel(caster, spellId, fromMagicItem);
 }
 
 uint8 computeSpellRange(uint8 spellId, uint8 casterLevel,
         bool fromMagicItem) {
-    const Common::Array<Goldbox::Data::Spells::SpellEntry> &entries =
-        Goldbox::Data::Rules::getSpellEntries();
-    if (spellId >= entries.size())
-        return 0;
-    const Goldbox::Data::Spells::SpellEntry &entry = entries[spellId];
-
-    uint8 range;
-    if (fromMagicItem)
-        range = static_cast<uint8>(entry.perLvlRange * 6 + entry.fixedRange);
-    else
-        range = static_cast<uint8>(entry.fixedRange +
-            entry.perLvlRange * casterLevel);
-
-    if (range == 0 && entry.areaOfEffect != 0)
-        range = 1;
-    if (range == 0xFF)
-        range = 1;
-    return range;
+    return gameSpellRules().range(spellId, casterLevel, fromMagicItem);
 }
+
+SpellCastingService *g_spellCasting = nullptr;
 
 SpellCastingService::SpellCastingService()
     : _combatTargeter(nullptr), _nonCombatTargeter(&_defaultNonCombatTargeter) {
@@ -331,7 +262,10 @@ SpellCastResult SpellCastingService::castSpell(SpellContext &context,
     // kHandlerGeneric spells (the vast majority) have no dedicated
     // handler registered; GenericSpellHandler drives their saving throw +
     // effect apply directly from SpellEntry data (see spell_resolver.cpp).
-    const ISpellHandler *handler = _registry.getHandler(definition->handlerId);
+    // A game's own handler for the spell comes first.
+    const ISpellHandler *handler = _registry.getSpellHandler(spell);
+    if (!handler)
+        handler = _registry.getHandler(definition->handlerId);
     if (!handler)
         handler = &_fallbackHandler;
 

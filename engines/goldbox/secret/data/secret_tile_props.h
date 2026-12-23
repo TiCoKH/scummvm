@@ -38,6 +38,7 @@ public:
 	uint8 corpseTile() const override { return 30; }
 	uint8 petrifiedTile() const override { return 28; }
 	uint8 cloudkillTile() const override { return 27; }
+	uint8 delayedBlastTile() const override { return 26; }
 	bool cloudHidesTerrain() const override { return false; }
 	int getDungeonTileCount() const override { return 30; }
 	bool scattersFloorTiles() const override { return false; }

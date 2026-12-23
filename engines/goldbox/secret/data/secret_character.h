@@ -93,6 +93,18 @@ public:
 	void finishLoading();
 	/** EarlierClassActive: the levels of the class given up count again. */
 	bool earlierClassActive() const;
+	/** A class's level, with the levels given up when they count again. */
+	uint8 effectiveLevel(uint8 baseClass) const;
+	/** RecalcAbility: 0 Strength .. 5 Charisma from items and effects. */
+	void recalcAbility(int index);
+	void recalcAbilities();
+	/** AdjustForNewStrength: whether newStr beats the natural Strength. */
+	bool applyStrengthChange(uint8 newStr, uint8 newExtStr,
+			uint8 &outEncoded) override;
+	/** Recalculates the abilities whose effects changed, then the stats. */
+	void onEffectsChanged() override;
+	/** The race number of the original's record; 0 is a tribble. */
+	uint8 recordRace() const;
 
 	/** The original's race numbers against RaceADnD. */
 	static uint8 raceFromRecord(uint8 recordRace);
@@ -102,7 +114,20 @@ public:
 	uint8 targetFlags = 0;
 	uint32 equippedOffsets[13] = {};
 
+protected:
+	/** RestoreHitPoints wakes the unconscious outside combat. */
+	void removeUnconsciousEffect() override;
+	/** ToggleItemEffect. */
+	void onReadyItemEffect(Data::Items::CharacterItem *item,
+			bool equipping) override;
+
 private:
+	/** A value that changes with the effects an ability depends on. */
+	uint32 abilityEffects(int index) const;
+	void recalcStrength();
+	void recalcConstitution();
+	/** The Constitution bonus over all levels, shared by the classes. */
+	int constitutionHitPoints() const;
 	/** Make the class's spells of every level with a slot known. */
 	void learnSpellsWithSlots(Data::Spells::SpellClass spellClass,
 			const Data::SpellSlots &slots);
@@ -127,6 +152,7 @@ private:
 	uint8 _nameField[16] = {};
 	Common::String _nameRead;
 	uint8 _raceRead = 0;
+	uint32 _abilityEffects[6] = {};
 	uint8 _thiefSkillsLead = 0;
 	uint32 _effectsAddr = 0;
 	uint8 _formerClass[2] = {};

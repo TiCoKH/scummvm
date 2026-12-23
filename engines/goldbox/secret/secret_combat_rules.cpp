@@ -36,6 +36,7 @@
 #include "goldbox/data/spells/spell.h"
 #include "goldbox/ecl/ecl_memory.h"
 #include "goldbox/secret/data/secret_character.h"
+#include "goldbox/secret/secret_effects.h"
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
@@ -227,6 +228,22 @@ Combat::CombatRules::MissileLook SecretCombatRules::missileLook(
 	default:
 		return { MissileLook::kTwoFrames, 20, 20 };
 	}
+}
+
+bool SecretCombatRules::canCastSpells(const Data::PlayerCharacter &creature) const {
+	return !EffectWork::hasEffect(creature, kFxFeebleminded);
+}
+
+bool SecretCombatRules::spellHurtsFriend(Combat::CombatContext &ctx,
+		const Data::PlayerCharacter &caster, Data::PlayerCharacter &victim,
+		const Data::Spells::SpellEntry &spell) const {
+	// A spell that a save negates is worth the risk; monsters take more of it.
+	if (spell.savingEffect == Data::Spells::DMG_NEGATES)
+		return false;
+	const int8 modifier = caster.combatSide == Data::CS_PARTY ? -2 : 8;
+	return !Data::Rules::checkSavingThrow(asSecret(victim), &ctx.globals,
+		Data::Effects::g_effectHandler, ctx.params.effectBridge, spell.saveType,
+		modifier);
 }
 
 void SecretCombatRules::allyAttacked(Combat::CombatContext &ctx) const {

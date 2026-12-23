@@ -64,6 +64,8 @@ public:
     virtual uint8 petrifiedTile() const { return corpseTile(); }
     /** A deadly cloud, or 0 for none. */
     virtual uint8 cloudkillTile() const { return 0; }
+    /** A fireball waiting to go off, or 0 for none. */
+    virtual uint8 delayedBlastTile() const { return 0; }
 
     /** Whether a stinking cloud hides the terrain under a larger creature. */
     virtual bool cloudHidesTerrain() const { return true; }

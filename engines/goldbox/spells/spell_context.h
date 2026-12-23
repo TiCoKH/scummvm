@@ -23,6 +23,7 @@
 
 #include "common/array.h"
 #include "common/str.h"
+#include "common/str-array.h"
 #include "common/types.h"
 #include "goldbox/core/coords.h"
 #include "goldbox/data/damage_system.h"
@@ -112,6 +113,21 @@ public:
             const Common::String &text) {
         (void)caster;
         (void)text;
+    }
+
+    // Let the player pick one of the options; -1 when none was picked.
+    virtual int onSpellOption(const Common::String &prompt,
+            const Common::StringArray &options) {
+        (void)prompt;
+        (void)options;
+        return -1;
+    }
+
+    // Let the player enter a number up to max; 0 when none was entered.
+    virtual uint onSpellNumber(const Common::String &prompt, uint max) {
+        (void)prompt;
+        (void)max;
+        return 0;
     }
 };
 

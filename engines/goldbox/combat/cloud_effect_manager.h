@@ -36,27 +36,37 @@ class EffectHostBridge;
 
 namespace Combat {
 
+/** What lies on the field; painted in this order, later ones on top. */
+enum CloudKind : uint8 {
+    kCloudKill,         // the center and its 8 neighbours
+    kCloudStinking,     // the center, E, SE and S
+    kCloudDelayedBlast, // the center only
+    kCloudKindCount
+};
+
 /**
- * Persistent state for one active Stinking Cloud instance.
+ * Persistent state for one active cloud.
  *
- * The cloud occupies up to 4 cells around its center, determined by
- * kCloudDirections = {8, 2, 3, 4} (wire-format directions: NoMove, E, SE, S).
+ * The cloud occupies up to 9 cells around its center (see CloudKind).
  * Cells blocked by impassable tiles are inactive (activeTile[i] == false).
  *
  * Power byte encoding: bits 0-3 = casting level, bits 4-7 = cloudIndex.
  * Both nibbles max at 15, preserving original behaviour.
  */
 struct CloudEffect {
+    static const int kMaxCells = 9;
+
+    CloudKind kind;
     Data::PlayerCharacter *owner;
     TilePos center;
     uint8 cloudIndex;       // owner-relative index (effect power >> 4)
-    uint8 savedTile[4];     // original map tile under each cell before cloud placed
-    uint8 occupantIcon[4];  // combatant/terrain icon saved at each cell
-    bool  activeTile[4];    // true if cell is cloud-affected (not impassable)
+    uint8 savedTile[kMaxCells];     // original map tile under each cell before cloud placed
+    uint8 occupantIcon[kMaxCells];  // combatant/terrain icon saved at each cell
+    bool  activeTile[kMaxCells];    // true if cell is cloud-affected (not impassable)
 
     CloudEffect()
-        : owner(nullptr), center(), cloudIndex(0) {
-        for (int i = 0; i < 4; ++i) {
+        : kind(kCloudStinking), owner(nullptr), center(), cloudIndex(0) {
+        for (int i = 0; i < kMaxCells; ++i) {
             savedTile[i]    = 0;
             occupantIcon[i] = 0;
             activeTile[i]   = false;
@@ -65,7 +75,7 @@ struct CloudEffect {
 };
 
 /**
- * Manages all active Stinking Cloud instances during combat.
+ * Manages all active clouds during combat.
  *
  * Lives as a member of CombatGlobals and is exposed via CombatContext::clouds.
  * Mirrors the original PTR_CLOUD_EFF_HANDLER linked list, using
@@ -87,24 +97,40 @@ public:
 
     /**
      * Called by Spell_ID34_StinkingCloud.
-     * Samples the four cells around (centerX, centerY), saves their tiles,
-     * paints kTileCloud on active cells, and appends the record.
+     * Samples the cells around the center, saves their tiles, paints the
+     * cloud on active cells, and appends the record.
      * Returns the cloudIndex assigned to this cloud (= countOwnedBy before insert).
      * Resolves BattlefieldMap and CombatantTable via g_engine->getCombatContext().
      */
-    uint8 create(Data::PlayerCharacter *owner, TilePos center);
+    uint8 create(Data::PlayerCharacter *owner, TilePos center,
+                 CloudKind kind = kCloudStinking);
 
     /**
      * Called by the E_IN_STINKING_CLOUD EFF_REMOVE handler.
      * Posts the expiry message via bridge, restores tiles, removes the
-     * cloud record, then repaints kTileCloud for all remaining clouds.
+     * cloud record, then repaints all remaining clouds.
      * Resolves BattlefieldMap and CombatantTable via g_engine->getCombatContext().
      */
     void expire(Data::PlayerCharacter *owner, uint8 cloudIndex,
-                Data::Effects::EffectHostBridge *bridge);
+                Data::Effects::EffectHostBridge *bridge,
+                CloudKind kind = kCloudStinking);
 
-    /** Number of clouds currently owned by this character. */
-    uint8 countOwnedBy(const Data::PlayerCharacter *owner) const;
+    /** Number of clouds of one kind currently owned by this character. */
+    uint8 countOwnedBy(const Data::PlayerCharacter *owner,
+                       CloudKind kind = kCloudStinking) const;
+
+    /** The owner's cloud of this kind and index, or nullptr. */
+    const CloudEffect *find(const Data::PlayerCharacter *owner,
+                            uint8 cloudIndex, CloudKind kind) const;
+
+    const Common::List<CloudEffect> &clouds() const { return _clouds; }
+
+    /** Whether one of the cloud's active cells is pos. */
+    bool covers(const CloudEffect &cloud, TilePos pos) const;
+
+    static int cellCount(CloudKind kind);
+    /** The position of a cell; it may lie outside the field. */
+    static void getCellPos(const CloudEffect &c, int cell, TilePos &out);
 
     /**
      * Find the first cloud whose active cells include (x, y).
@@ -116,12 +142,8 @@ public:
     bool isEmpty() const { return _clouds.empty(); }
 
 private:
-    // Wire-format directions for the four cloud cells: NoMove, E, SE, S.
-    static const uint8 kCloudDirections[4];
-
     Common::List<CloudEffect> _clouds;
 
-    void getCellPos(const CloudEffect &c, int dir, TilePos &out) const;
     void rebuildOverlays() const;
 };
 

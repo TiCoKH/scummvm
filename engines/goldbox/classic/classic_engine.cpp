@@ -39,6 +39,7 @@
 #include "goldbox/classic/views/shared_views.h"
 #include "goldbox/runtime/runtime_time.h"
 #include "goldbox/spells/spell_casting.h"
+#include "goldbox/spells/spell_rules.h"
 
 namespace Goldbox {
 namespace Classic {
@@ -98,6 +99,7 @@ bool ClassicEngine::initializeRuntimeSystems() {
 	_effectHandler = profile().createEffectHandler();
 
 	_spellCasting = new Spells::SpellCastingService();
+	profile().spellRules().setupSpells(_spellCasting->registry());
 
 	// Setup game views
 	createViews();

@@ -39,12 +39,18 @@ public:
     void setHandler(HandlerId id, ISpellHandler *handler);
     void setHandlerForSpell(Goldbox::Data::Spells::Spells id, HandlerId handler);
 
+    // A game's own handler for one spell; it goes before the HandlerId's.
+    const ISpellHandler *getSpellHandler(Goldbox::Data::Spells::Spells id) const;
+    void setSpellHandler(Goldbox::Data::Spells::Spells id,
+                         const ISpellHandler *handler);
+
 private:
     void buildDefinitions();
     static Common::String effectMessageForSpell(Goldbox::Data::Spells::Spells id);
 
     Common::HashMap<int, SpellDefinition> _definitions;
     Common::HashMap<int, ISpellHandler *> _handlers;
+    Common::HashMap<int, const ISpellHandler *> _spellHandlers;
 };
 
 } // namespace Spells

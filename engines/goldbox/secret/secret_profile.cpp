@@ -26,6 +26,7 @@
 #include "goldbox/secret/data/secret_tile_props.h"
 #include "goldbox/secret/secret_combat_rules.h"
 #include "goldbox/secret/secret_effect_handler.h"
+#include "goldbox/secret/secret_spells.h"
 
 namespace Goldbox {
 namespace Secret {
@@ -55,6 +56,10 @@ const Combat::TilePropertyProvider &SecretProfile::tileProperties() const {
 
 const Combat::CombatRules &SecretProfile::combatRules() const {
 	return SecretCombatRules::instance();
+}
+
+const Spells::SpellRules &SecretProfile::spellRules() const {
+	return SecretSpellRules::instance();
 }
 
 Data::Effects::EffectHandlerBase *SecretProfile::createEffectHandler() const {

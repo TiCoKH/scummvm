@@ -36,6 +36,7 @@ public:
 	Data::Rules::RulesProvider &rules() const override;
 	const Combat::TilePropertyProvider &tileProperties() const override;
 	const Combat::CombatRules &combatRules() const override;
+	const Spells::SpellRules &spellRules() const override;
 	Data::Effects::EffectHandlerBase *createEffectHandler() const override;
 	const char *stringsFile() const override { return "secret_global_strings.yml"; }
 	bool inverseMenuHighlight() const override { return true; }

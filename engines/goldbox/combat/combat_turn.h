@@ -344,6 +344,21 @@ struct CastSpellViewDelegate {
         (void)itemName;
     }
 
+    /** Let the player pick one of the options; -1 when none was picked. */
+    virtual int askSpellOption(const Common::String &prompt,
+                               const Common::StringArray &options) {
+        (void)prompt;
+        (void)options;
+        return -1;
+    }
+
+    /** Let the player enter a number up to max; 0 when none was entered. */
+    virtual uint askSpellNumber(const Common::String &prompt, uint max) {
+        (void)prompt;
+        (void)max;
+        return 0;
+    }
+
     /** Interactive aiming hook for player casts; nullptr = automatic. */
     virtual Spells::ISpellAimer *getSpellAimer() { return nullptr; }
 

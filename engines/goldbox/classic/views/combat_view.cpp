@@ -25,6 +25,8 @@
 #include "goldbox/classic/views/dialogs/combat_move_dialog.h"
 #include "goldbox/classic/views/dialogs/combat_attack_dialog.h"
 #include "goldbox/classic/views/dialogs/combat_spell_dialog.h"
+#include "goldbox/classic/views/dialogs/horizontal_input.h"
+#include "goldbox/classic/views/dialogs/horizontal_menu.h"
 #include "goldbox/data/player_character.h"
 #include "goldbox/data/adnd_character.h"
 #include "goldbox/data/effects/character_effects.h"
@@ -48,6 +50,7 @@
 #include "goldbox/combat/combat_turn.h"
 #include "goldbox/gfx/game_text.h"
 #include "common/debug.h"
+#include "common/util.h"
 
 namespace Goldbox {
 namespace Classic {
@@ -909,6 +912,15 @@ void CombatView::handleMenuResult(const MenuResultMessage &result) {
         (int)result._success, (int)result._keyCode,
         (int)result._hasIntValue,
         result._hasIntValue ? result._intValue : -1);
+    // Answer to a spell's own question.
+    if (_awaitingSpellAnswer) {
+        _spellOption = result._success && result._hasIntValue ? result._intValue : -1;
+        _spellInput = result._hasStringValue && result._keyCode != Common::KEYCODE_ESCAPE
+            ? result._stringValue : Common::String();
+        _spellAnswered = true;
+        return;
+    }
+
     if (!result._hasIntValue)
         return;
 
@@ -1066,6 +1078,60 @@ bool CombatView::confirmAbortSpell() {
 
     // Closing the game while the prompt is up counts as aborting.
     return !_abortAnswered || _abortAnswer;
+}
+
+bool CombatView::runSpellPrompt(Dialogs::Dialog &prompt) {
+    if (!g_events)
+        return false;
+
+    _awaitingSpellAnswer = true;
+    _spellAnswered = false;
+    _spellOption = -1;
+    _spellInput.clear();
+
+    _info->showContent(&prompt);
+    redraw();
+    while (!_spellAnswered)
+        if (!g_events->pumpModalInputFrame()) break;
+
+    _info->closeContent();
+    _awaitingSpellAnswer = false;
+    _needsFullRedraw = true;
+    return _spellAnswered;
+}
+
+int CombatView::askSpellOption(const Common::String &prompt,
+        const Common::StringArray &options) {
+    MenuItemList items;
+    items.generateMenuItems(options, true);
+
+    Dialogs::HorizontalMenuConfig cfg = {};
+    cfg.promptTxt             = prompt;
+    cfg.menuItemList          = &items;
+    cfg.textColor             = 10;
+    cfg.selectColor           = 15;
+    cfg.promptColor           = 13;
+    cfg.suppressUnhandledKeys = true;
+    cfg.backgroundColor       = ::Goldbox::Gfx::combatBackgroundColor();
+    Dialogs::HorizontalMenu menu("CombatSpellOption", cfg);
+    return runSpellPrompt(menu) ? _spellOption : -1;
+}
+
+uint CombatView::askSpellNumber(const Common::String &prompt, uint max) {
+    Dialogs::HorizontalInputConfig cfg = {};
+    cfg.promptTxt      = prompt;
+    cfg.promptColor    = 10;
+    cfg.maxInputLength = 2;
+    Dialogs::HorizontalInput input("CombatSpellNumber", cfg);
+    if (!runSpellPrompt(input))
+        return 0;
+
+    uint value = 0;
+    for (uint i = 0; i < _spellInput.size(); ++i) {
+        if (Common::isDigit(_spellInput[i]))
+            value = value * 10 + (_spellInput[i] - '0');
+    }
+    return MIN(value, max);
 }
 
 // ---------------------------------------------------------------------------

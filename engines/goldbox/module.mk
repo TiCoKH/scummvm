@@ -72,6 +72,7 @@ MODULE_OBJS = \
 	spells/spell_casting.o \
 	spells/spell_handlers.o \
 	spells/spell_registry.o \
+	spells/spell_rules.o \
 	spells/spell_targeter.o \
 	spells/spell_generic_handler.o \
 	gfx/backend/amiga_borders.o \
@@ -242,8 +243,10 @@ MODULE_OBJS = \
 	secret/ecl/secret_opcode_handlers.o \
 	secret/secret_combat_rules.o \
 	secret/secret_effect_handler.o \
+	secret/secret_effects.o \
 	secret/secret_frames.o \
 	secret/secret_profile.o \
+	secret/secret_spells.o \
 	secret/data/secret_character.o \
 	secret/data/secret_random_item.o \
 	secret/data/secret_rules_provider.o \

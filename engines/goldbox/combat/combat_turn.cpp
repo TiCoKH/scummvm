@@ -199,6 +199,8 @@ void initCharacterTurnState(Data::PlayerCharacter *ch) {
         cs.canCast = !tiles ||
             !ctx->touchesTile(ch, 0xFF, tiles->stinkingCloudTile());
     }
+    if (ctx && !ctx->params.rules->canCastSpells(*ch))
+        cs.canCast = false;
     cs.canUse      = true;
     cs.unknownBool = false;
     cs.attackId    = 2;
@@ -1028,6 +1030,13 @@ bool useSpell(Data::PlayerCharacter *actor,
                                Data::PlayerCharacter *target) override {
             if (view)
                 view->showSpellProjectile(caster, target);
+        }
+        int onSpellOption(const Common::String &prompt,
+                          const Common::StringArray &options) override {
+            return view ? view->askSpellOption(prompt, options) : -1;
+        }
+        uint onSpellNumber(const Common::String &prompt, uint max) override {
+            return view ? view->askSpellNumber(prompt, max) : 0;
         }
     } observer(view);
     ctx.observer = &observer;

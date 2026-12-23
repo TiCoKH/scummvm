@@ -35,28 +35,46 @@
 namespace Goldbox {
 namespace Combat {
 
-// Wire-format directions for the four cloud cells: NoMove(8), E(2), SE(3), S(4).
-const uint8 CloudEffectManager::kCloudDirections[4] = { 8, 2, 3, 4 };
+static Direction cellDirection(CloudKind kind, int cell) {
+    static const Direction kStinkingCells[4] = { DIR_NONE, DIR_E, DIR_SE, DIR_S };
+    switch (kind) {
+    case kCloudKill:
+        return (Direction)cell;
+    case kCloudDelayedBlast:
+        return DIR_NONE;
+    default:
+        return kStinkingCells[cell];
+    }
+}
 
-static uint8 cloudTileOf(const BattlefieldMap &map) {
+static uint8 cloudTileOf(const BattlefieldMap &map, CloudKind kind) {
     const TilePropertyProvider *props = map.getTilePropertyProvider();
-    return props ? props->stinkingCloudTile()
-                 : (uint8)CloudEffectManager::kTileCloud;
+    if (!props)
+        return (uint8)CloudEffectManager::kTileCloud;
+    switch (kind) {
+    case kCloudKill:
+        return props->cloudkillTile();
+    case kCloudDelayedBlast:
+        return props->delayedBlastTile();
+    default:
+        return props->stinkingCloudTile();
+    }
+}
+
+static bool isCloudTile(const BattlefieldMap &map, uint8 rawTile) {
+    for (int kind = 0; kind < kCloudKindCount; ++kind) {
+        if (rawTile != 0 && rawTile == cloudTileOf(map, (CloudKind)kind))
+            return true;
+    }
+    return false;
 }
 
 void CloudEffectManager::reset() {
     _clouds.clear();
 }
 
-void CloudEffectManager::getCellPos(const CloudEffect &c, int dir,
-                                    TilePos &out) const {
-    const uint8 wireDir = kCloudDirections[dir];
-    out.col = (uint8)(c.center.col + kDirDeltaX[wireDir]);
-    out.row = (uint8)(c.center.row + kDirDeltaY[wireDir]);
-}
-
 uint8 CloudEffectManager::create(Data::PlayerCharacter *owner,
-                                 TilePos center) {
+                                 TilePos center, CloudKind kind) {
     CombatContext *ctx = Goldbox::g_engine->getCombatContext();
     if (!ctx)
         return 0;
@@ -64,16 +82,19 @@ uint8 CloudEffectManager::create(Data::PlayerCharacter *owner,
     BattlefieldMap &map = ctx->map;
 
     CloudEffect cloud;
+    cloud.kind       = kind;
     cloud.owner      = owner;
     cloud.center     = center;
-    cloud.cloudIndex = countOwnedBy(owner);
+    cloud.cloudIndex = countOwnedBy(owner, kind);
 
     const TilePropertyProvider *props = map.getTilePropertyProvider();
-    const uint8 cloudTile = cloudTileOf(map);
+    const uint8 cloudTile = cloudTileOf(map, kind);
 
-    for (int dir = 0; dir < 4; ++dir) {
+    for (int dir = 0; dir < cellCount(kind); ++dir) {
         TilePos cell;
         getCellPos(cloud, dir, cell);
+        if (!CombatContext::isValidTilePos(cell))
+            continue;
 
         const uint8 rawTile = map.getRawTile(cell);
         cloud.savedTile[dir] = rawTile;
@@ -88,15 +109,15 @@ uint8 CloudEffectManager::create(Data::PlayerCharacter *owner,
 
         uint8 icon = rawTile;
 
-        if (rawTile == cloudTile) {
+        if (isCloudTile(map, rawTile)) {
             const CloudEffect *other = findAtTile(cell, nullptr);
             if (other) {
-                for (int od = 0; od < 4; ++od) {
+                for (int od = 0; od < cellCount(other->kind); ++od) {
                     if (!other->activeTile[od])
                         continue;
                     TilePos oc;
                     getCellPos(*other, od, oc);
-                    if (oc == cell && other->occupantIcon[od] != cloudTile) {
+                    if (oc == cell && !isCloudTile(map, other->occupantIcon[od])) {
                         icon = other->occupantIcon[od];
                         break;
                     }
@@ -123,7 +144,8 @@ uint8 CloudEffectManager::create(Data::PlayerCharacter *owner,
 
 void CloudEffectManager::expire(Data::PlayerCharacter *owner,
                                 uint8 cloudIndex,
-                                Data::Effects::EffectHostBridge *bridge) {
+                                Data::Effects::EffectHostBridge *bridge,
+                                CloudKind kind) {
     CombatContext *ctx = Goldbox::g_engine->getCombatContext();
     if (!ctx)
         return;
@@ -131,20 +153,21 @@ void CloudEffectManager::expire(Data::PlayerCharacter *owner,
     BattlefieldMap &map = ctx->map;
     Common::List<CloudEffect>::iterator it = _clouds.begin();
     for (; it != _clouds.end(); ++it) {
-        if (it->owner == owner && it->cloudIndex == cloudIndex)
+        if (it->owner == owner && it->cloudIndex == cloudIndex &&
+                it->kind == kind)
             break;
     }
     if (it == _clouds.end())
         return;
 
-    if (bridge)
+    if (bridge && kind != kCloudDelayedBlast)
         bridge->postEffectMessage(owner, VmInterface::getString("effects.airclears"), true);
 
-    // Restore the four cells covered by this cloud.
+    // Restore the cells covered by this cloud.
     const Common::Array<CombatGlobals::DownedMemberRecord> &downed =
         ctx->globals.downedMembers;
 
-    for (int dir = 0; dir < 4; ++dir) {
+    for (int dir = 0; dir < cellCount(kind); ++dir) {
         if (!it->activeTile[dir])
             continue;
 
@@ -172,28 +195,59 @@ void CloudEffectManager::expire(Data::PlayerCharacter *owner,
     rebuildOverlays();
 }
 
-uint8 CloudEffectManager::countOwnedBy(const Data::PlayerCharacter *owner) const {
+uint8 CloudEffectManager::countOwnedBy(const Data::PlayerCharacter *owner,
+                                       CloudKind kind) const {
     uint8 count = 0;
     for (const CloudEffect &c : _clouds) {
-        if (c.owner == owner)
+        if (c.owner == owner && c.kind == kind)
             ++count;
     }
     return count;
 }
 
+const CloudEffect *CloudEffectManager::find(const Data::PlayerCharacter *owner,
+                                            uint8 cloudIndex,
+                                            CloudKind kind) const {
+    for (const CloudEffect &c : _clouds) {
+        if (c.owner == owner && c.cloudIndex == cloudIndex && c.kind == kind)
+            return &c;
+    }
+    return nullptr;
+}
+
+bool CloudEffectManager::covers(const CloudEffect &cloud, TilePos pos) const {
+    for (int dir = 0; dir < cellCount(cloud.kind); ++dir) {
+        TilePos cell;
+        getCellPos(cloud, dir, cell);
+        if (cloud.activeTile[dir] && cell == pos)
+            return true;
+    }
+    return false;
+}
+
+int CloudEffectManager::cellCount(CloudKind kind) {
+    switch (kind) {
+    case kCloudKill:
+        return 9;
+    case kCloudDelayedBlast:
+        return 1;
+    default:
+        return 4;
+    }
+}
+
+void CloudEffectManager::getCellPos(const CloudEffect &c, int cell,
+                                    TilePos &out) {
+    const Direction dir = cellDirection(c.kind, cell);
+    out.col = (uint8)(c.center.col + kDirDeltaX[dir]);
+    out.row = (uint8)(c.center.row + kDirDeltaY[dir]);
+}
+
 const CloudEffect *CloudEffectManager::findAtTile(TilePos pos,
                                                    const CloudEffect *exclude) const {
     for (const CloudEffect &c : _clouds) {
-        if (&c == exclude)
-            continue;
-        for (int dir = 0; dir < 4; ++dir) {
-            if (!c.activeTile[dir])
-                continue;
-            TilePos cell;
-            getCellPos(c, dir, cell);
-            if (cell == pos)
-                return &c;
-        }
+        if (&c != exclude && covers(c, pos))
+            return &c;
     }
     return nullptr;
 }
@@ -203,13 +257,17 @@ void CloudEffectManager::rebuildOverlays() const {
     if (!ctx)
         return;
     BattlefieldMap &map = ctx->map;
-    for (const CloudEffect &c : _clouds) {
-        for (int dir = 0; dir < 4; ++dir) {
-            if (!c.activeTile[dir])
+    for (int kind = 0; kind < kCloudKindCount; ++kind) {
+        for (const CloudEffect &c : _clouds) {
+            if (c.kind != kind)
                 continue;
-            TilePos cell;
-            getCellPos(c, dir, cell);
-            map.setRawTile(cell, cloudTileOf(map));
+            for (int dir = 0; dir < cellCount(c.kind); ++dir) {
+                if (!c.activeTile[dir])
+                    continue;
+                TilePos cell;
+                getCellPos(c, dir, cell);
+                map.setRawTile(cell, cloudTileOf(map, c.kind));
+            }
         }
     }
 }

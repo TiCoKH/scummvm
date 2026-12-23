@@ -158,6 +158,9 @@ public:
     void showItemUse(Goldbox::Data::PlayerCharacter *user,
                      const Common::String &itemName) override;
     bool confirmAbortSpell() override;
+    int askSpellOption(const Common::String &prompt,
+                       const Common::StringArray &options) override;
+    uint askSpellNumber(const Common::String &prompt, uint max) override;
     void showSpellCastEffect(Goldbox::Data::PlayerCharacter *caster,
                              uint8 spellId, TilePos target) override;
     void showSpellProjectile(Goldbox::Data::PlayerCharacter *caster,
@@ -318,6 +321,15 @@ private:
     bool _awaitingAbortAnswer = false;
     bool _abortAnswered = false;
     bool _abortAnswer = false;
+
+    // Prompt of a spell under way (see askSpellOption, askSpellNumber).
+    bool _awaitingSpellAnswer = false;
+    bool _spellAnswered = false;
+    int _spellOption = -1;
+    Common::String _spellInput;
+
+    /** Show the prompt until it is answered; false if the game closes. */
+    bool runSpellPrompt(Dialogs::Dialog &prompt);
 
     // Success flag of the last sub-dialog result (cancel vs. confirm).
     bool _lastResultSuccess = true;

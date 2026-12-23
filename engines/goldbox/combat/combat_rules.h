@@ -33,6 +33,9 @@ class PlayerCharacter;
 namespace Items {
 struct CharacterItem;
 }
+namespace Spells {
+struct SpellEntry;
+}
 } // namespace Data
 
 namespace Combat {
@@ -125,6 +128,21 @@ public:
 	/** Whether the AI compares weapons with the bare hands, not the current attack. */
 	virtual bool comparesWithBareHands() const { return false; }
 	virtual MissileLook missileLook(uint8 itemType) const;
+	/** Whether the creature can cast the spells it has memorized. */
+	virtual bool canCastSpells(const Data::PlayerCharacter &creature) const {
+		(void)creature;
+		return true;
+	}
+	/** Whether the AI holds an area spell back for a friend it would catch. */
+	virtual bool spellHurtsFriend(CombatContext &ctx,
+			const Data::PlayerCharacter &caster, Data::PlayerCharacter &victim,
+			const Data::Spells::SpellEntry &spell) const {
+		(void)ctx;
+		(void)caster;
+		(void)victim;
+		(void)spell;
+		return true;
+	}
 	/** The player attacked an ally. */
 	virtual void allyAttacked(CombatContext &ctx) const { (void)ctx; }
 	/** The last round is over. */

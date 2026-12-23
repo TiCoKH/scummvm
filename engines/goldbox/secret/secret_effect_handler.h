@@ -27,58 +27,36 @@
 namespace Goldbox {
 namespace Secret {
 
-/**
- * Silver Blades' effects: when each is asked, and the clouds of a fight. What
- * they do is not written yet.
- */
+/** Silver Blades' effects: when each is asked, and what it does (EffHndlr). */
 class SecretEffectHandler : public Data::Effects::EffectHandlerBase {
 public:
+	SecretEffectHandler();
+
 	/** TriggerEffectsWithCondition. */
 	const uint8 *getTriggerSet(uint8 setId, uint &count) const override;
 	/** hpZeroEffects. */
 	const uint8 *getHpZeroEffects(uint &count) const override;
-	bool isGroupRadiatingEffect(uint8 rawId, uint8 &range) const override {
-		(void)rawId;
-		range = 0;
-		return false;
-	}
-	/** ConsiderTerrainEffects: a cloudkill cloud kills the weak. */
+	bool isGroupRadiatingEffect(uint8 rawId, uint8 &range) const override;
+	/** ConsiderTerrainEffects: a stinking cloud, then a cloudkill one. */
 	void checkCloudEffect(Data::PlayerCharacter &ch,
 			Data::Effects::EffectHostBridge *bridge) const override;
 	bool checkUnaffectedEffect(Data::PlayerCharacter &ch,
 			Data::Effects::EffectHostBridge *bridge, Combat::CombatGlobals *combat,
 			uint8 effectId, uint16 duration, uint8 power, bool immediate,
-			bool checkSave, bool saved, const char *message) const override {
-		(void)ch; (void)bridge; (void)combat; (void)effectId; (void)duration;
-		(void)power; (void)immediate; (void)checkSave; (void)saved; (void)message;
-		return false;
-	}
+			bool checkSave, bool saved, const char *message) const override;
 	void inflictSpellDamage(Data::PlayerCharacter &target, uint8 amount,
 			uint8 element, uint8 saveReduction, bool saved,
 			Data::Effects::EffectHostBridge *bridge,
-			Combat::CombatGlobals *combat) const override {
-		(void)target; (void)amount; (void)element; (void)saveReduction;
-		(void)saved; (void)bridge; (void)combat;
-	}
+			Combat::CombatGlobals *combat) const override;
 	bool reviveCreature(Data::PlayerCharacter &ch, uint8 hp,
-			Data::Effects::EffectHostBridge *bridge) const override {
-		(void)ch; (void)hp; (void)bridge;
-		return false;
-	}
+			Data::Effects::EffectHostBridge *bridge) const override;
 	void wakeUnconscious(Data::PlayerCharacter &ch, Combat::CombatGlobals *combat,
-			Data::Effects::EffectHostBridge *bridge) const override {
-		(void)ch; (void)combat; (void)bridge;
-	}
-
-	// helplessFx
-	const uint8 *getHelplessEffects(uint &count) const override {
-		static const uint8 kHelplessEffects[] = { 31, 51, 52, 53 };
-		count = ARRAYSIZE(kHelplessEffects);
-		return kHelplessEffects;
-	}
+			Data::Effects::EffectHostBridge *bridge) const override;
+	/** helplessFx. */
+	const uint8 *getHelplessEffects(uint &count) const override;
 
 protected:
-	void setupHandlers() override {}
+	void setupHandlers() override;
 };
 
 } // namespace Secret

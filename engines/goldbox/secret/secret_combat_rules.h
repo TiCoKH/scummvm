@@ -49,6 +49,12 @@ public:
 			const Data::Items::CharacterItem &item) const override;
 	bool comparesWithBareHands() const override { return true; }
 	MissileLook missileLook(uint8 itemType) const override;
+	/** The feebleminded cannot. */
+	bool canCastSpells(const Data::PlayerCharacter &creature) const override;
+	/** DecideCastSpell: only one that fails its save counts. */
+	bool spellHurtsFriend(Combat::CombatContext &ctx,
+			const Data::PlayerCharacter &caster, Data::PlayerCharacter &victim,
+			const Data::Spells::SpellEntry &spell) const override;
 	void allyAttacked(Combat::CombatContext &ctx) const override;
 	/** CombatDoneCleanup. */
 	void battleOver(Combat::CombatContext &ctx) const override;
