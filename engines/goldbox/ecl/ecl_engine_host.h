@@ -67,6 +67,9 @@ public:
      */
     void clearTextBox() override = 0;
 
+    /** CLEAR BOX: a BIGPIC gives way to the normal game screen. */
+    virtual void closeBigPicture() {}
+
     /**
      * Input a number from the player. Blocks until the player confirms.
      * @param maxDigits Maximum digits to accept

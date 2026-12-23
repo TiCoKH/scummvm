@@ -146,6 +146,7 @@ public:
         uint16 slotAddr) override;
     VmResult startCombat() override;
     void clearTextBox() override;
+    void closeBigPicture() override;
     VmResult beginPrintAsync(const Common::String &text,
         bool clearBox) override;
     VmResult beginHorizontalMenuAsync(uint16 resultAddr,

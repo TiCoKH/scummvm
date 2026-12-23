@@ -54,13 +54,11 @@ void drawFrame(Surface &s, int startX, int startY, int endX, int endY,
 
 void drawMainFrame(Surface &s, bool showView) {
 	s.clearBox(1, 1, 38, 22, 0);
+	// ScreenText keeps the top bar of the window that was up before.
 	drawFrame(s, 1, 1, 38, 22, 0, 0);
-	// This frame is open at the top.
-	s.clearBox(0, 0, 39, 0, 0);
 	for (int x = 0; x < 40; ++x)
 		s.writeTile(x, 16, kHorizontalBar);
 	for (int x = 0; x < 40; x += 39) {
-		s.writeTile(x, 1, kVerticalBar);
 		s.writeTile(x, 15, kVerticalBottom);
 		s.writeTile(x, 17, kVerticalTop);
 	}

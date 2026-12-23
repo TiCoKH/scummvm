@@ -155,6 +155,10 @@ private:
 	void syncStateAreaDialog();
 	/** Apply all dialog switching for current state flags. */
 	void syncDialogs();
+	/** Whether a BIGPIC covers the view and the party panel. */
+	bool showsBigPicture() const;
+	/** Hide the party and state panels while a BIGPIC covers them. */
+	void syncPanelVisibility();
 
 	// --- Mode-specific input ---
 	/** Whether the map menu (MapMainMenu) gets the mouse. */

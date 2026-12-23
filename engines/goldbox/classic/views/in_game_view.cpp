@@ -368,6 +368,26 @@ void InGameView::syncDialogs() {
 	syncStateAreaDialog();
 }
 
+bool InGameView::showsBigPicture() const {
+	return _state == GS_DUNGEON_MAP
+		&& !(_activeShopDialog && _activeShopDialog->isActive())
+		&& g_engine && g_engine->getPictureDisplayCache().isBigPicture();
+}
+
+void InGameView::syncPanelVisibility() {
+	const bool visible = !showsBigPicture();
+	Dialogs::Dialog *const panels[] = { _partyList, _stateAreaDialog };
+	for (Dialogs::Dialog *panel : panels) {
+		if (!panel || !panel->isActive() || panel->isVisible() == visible)
+			continue;
+		if (visible)
+			panel->show();
+		else
+			panel->hide();
+		redraw();
+	}
+}
+
 // -----------------------------------------------------------------------
 // View lifecycle
 
@@ -453,13 +473,10 @@ void InGameView::draw() {
 	if (_activeLeftPanelDialog && _activeLeftPanelDialog->isActive())
 		_activeLeftPanelDialog->draw();
 
-	// A BIGPIC covers the party panel.
-	const bool bigPicture = g_engine
-		&& g_engine->getPictureDisplayCache().isBigPicture();
-	if (!bigPicture && _showPartyPanel && _partyList && _partyList->isActive())
+	if (_showPartyPanel && _partyList && _partyList->isActive())
 		_partyList->draw();
 
-	if (!bigPicture && _showStateArea && _stateAreaDialog && _stateAreaDialog->isActive()) {
+	if (_showStateArea && _stateAreaDialog && _stateAreaDialog->isActive()) {
 		_stateAreaDialog->setState(_state);
 		_stateAreaDialog->draw();
 	}
@@ -490,7 +507,7 @@ void InGameView::drawNoncombatInterface() {
 
 	drawPanel(_mainScreenDialog);
 	drawPanel(_activeLeftPanelDialog);
-	if (_showStateArea && _stateAreaDialog) {
+	if (_showStateArea && _stateAreaDialog && !showsBigPicture()) {
 		_stateAreaDialog->setState(_state);
 		drawPanel(_stateAreaDialog);
 	}
@@ -1042,6 +1059,7 @@ bool InGameView::tick() {
 	}
 
 	finishMapCast();
+	syncPanelVisibility();
 
 	// Keep view dirty while camp animation is active.
 	if (_campMenuDialog && _campMenuDialog->isActive() && g_engine

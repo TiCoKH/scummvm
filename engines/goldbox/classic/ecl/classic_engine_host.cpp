@@ -2734,6 +2734,11 @@ void ClassicEngineHost::clearTextBox() {
     }
 }
 
+void ClassicEngineHost::closeBigPicture() {
+    if (_engine && _engine->getPictureDisplayCache().isBigPicture())
+        _engine->getPictureDisplayCache().clear();
+}
+
 VmResult ClassicEngineHost::beginPrintAsync(const Common::String &text,
         bool clearBox) {
     if (_asyncMenuPending || _asyncPrintPending || _asyncDelayPending

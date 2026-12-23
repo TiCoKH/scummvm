@@ -756,6 +756,8 @@ static int handle_0x3D_CLEAR_BOX(EclVM &vm, AddressSpace &mem,
     // Arm the box-clear flag so a following PROTECTION run reflows the
     // cursor if it overflowed the box bottom (EclClearBox).
     getRunePresentation().onClearBox();
+    if (EclEngineHost *host = getEngineHost(syscalls))
+        host->closeBigPicture();
     syscalls->clearTextBox();
     if (g_events) {
         g_events->postEclSyscallMessage(vm.getPC(), 0x3D,
