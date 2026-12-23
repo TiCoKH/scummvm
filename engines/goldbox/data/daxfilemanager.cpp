@@ -58,6 +58,7 @@ const FamilyInfo kFamilyInfo[] = {
     { "pic%d", ContentType::EGAPIC },
     { "randcom", ContentType::TILE },
     { "sky", ContentType::PIC },
+    { "sound", ContentType::MUSIC },
     { "sprit%d", ContentType::SPRIT },
     { "sqrpaci", ContentType::TILE },
     { "tiles", ContentType::PIC },

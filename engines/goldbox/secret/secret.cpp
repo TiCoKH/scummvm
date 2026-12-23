@@ -125,6 +125,7 @@ bool SecretEngine::loadGameAssets() {
 		{ Data::DaxFamily::kSprit, kFile1 },
 		{ Data::DaxFamily::kWalldef, kFiles1To3 },
 		{ Data::DaxFamily::kEcl, kFiles1To3 },
+		{ Data::DaxFamily::kSound, 0 },
 		{ Data::DaxFamily::kTitle, 0 },
 		{ Data::DaxFamily::kCBody, 0 },
 		{ Data::DaxFamily::kCHead, 0 },
@@ -164,6 +165,18 @@ void SecretEngine::initGameDefaults() {
 	mem.write8(layout.vmField(kVmFieldIndoorModeFlag).vmAddr, 1);
 	mem.write8(kDifficultyAddr, 2);
 	resetToStartMenu();
+}
+
+bool SecretEngine::tick() {
+	const bool handled = Gen2Engine::tick();
+	if (_startOverPending) {
+		_startOverPending = false;
+		startOver();
+		// ResetGameState faces east, a new game north.
+		_eclVm->getMemory().write8(profile().gameConfig().getLayoutAccess()
+			.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr, 1);
+	}
+	return handled;
 }
 
 Classic::LocationKind SecretEngine::classifyLocation(uint8 eclId,
@@ -314,6 +327,11 @@ void SecretEngine::finishPostCombat(const Classic::PostCombatResult &result) {
 bool SecretEngine::fallenPartyRecovers() const {
 	const ECL::AddressSpace *mem = getEclMemory();
 	return mem && mem->read8(kMirrorDuelAddr) != 0;
+}
+
+bool SecretEngine::leaveDefeatedGame() {
+	_startOverPending = true;
+	return true;
 }
 
 Data::Items::CharacterItem SecretEngine::rollTreasureItem(

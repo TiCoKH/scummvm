@@ -21,6 +21,7 @@
 
 #include "goldbox/secret/views/title_view.h"
 #include "goldbox/gfx/backend/gfx_backend.h"
+#include "goldbox/secret/title_music.h"
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
@@ -37,6 +38,9 @@ struct TitleStep {
 	uint8 row;
 	uint8 seconds;
 };
+
+// SOUND.DAX: the driver, then the instruments and the song.
+const uint8 kMusicBlock = 2;
 
 const TitleStep kSteps[] = {
 	{ 1, 0, 0, 0, 15 },
@@ -58,6 +62,15 @@ void TitleView::freePictures() {
 	}
 }
 
+void TitleView::startMusic() {
+	if (g_engine->getSoundMode() == kSoundOff || !g_engine->isSoundEnabled())
+		return;
+	const Data::DaxBlockPtr song = VmInterface::getDaxManager().load(
+		Data::DaxFamily::kSound, kMusicBlock);
+	if (!song || !_music.start(song->_data))
+		warning("Silver Blades: no title music");
+}
+
 bool TitleView::msgFocus(const FocusMessage &msg) {
 	View::msgFocus(msg);
 	freePictures();
@@ -65,6 +78,7 @@ bool TitleView::msgFocus(const FocusMessage &msg) {
 	for (uint i = 0; i < ARRAYSIZE(_pics); ++i)
 		_pics[i] = g_engine->getGfx().loadTitlePicture(dax, i + 1);
 	_step = 0;
+	startMusic();
 	return true;
 }
 

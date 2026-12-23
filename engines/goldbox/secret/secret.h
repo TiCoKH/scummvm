@@ -62,6 +62,7 @@ public:
 		const Common::Array<Data::PlayerCharacter *> &roster) const override;
 	void finishPostCombat(const Classic::PostCombatResult &result) override;
 	bool fallenPartyRecovers() const override;
+	bool leaveDefeatedGame() override;
 	Data::Items::CharacterItem rollTreasureItem(
 			Data::Items::IItemRollSource &source) const override;
 	uint8 startScriptId(uint8 savedId) override;
@@ -76,6 +77,7 @@ protected:
 	bool loadGameAssets() override;
 	void createViews() override;
 	void initGameDefaults() override;
+	bool tick() override;
 
 	const Gen2::SaveFormat &saveFormat() const override;
 	Common::String characterFileBase(const Common::String &name) const override;
@@ -91,6 +93,8 @@ private:
 	SecretProfile _secretProfile;
 	Views::Views *_views = nullptr;
 	Gen2::Backdrop _backdrop;
+	/** Start over once the running script and views have returned. */
+	bool _startOverPending = false;
 };
 
 // Referenced by metaengine.cpp, so that static builds link this file and its

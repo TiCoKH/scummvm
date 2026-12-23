@@ -685,6 +685,9 @@ void MainmenuView::handleMenuResult(const MenuResultMessage &result) {
     // onGameStateEnter → replaceView("InGame") for non-menu states.
     // If loaded state was GS_START_MENU, we stay in mainmenu with loaded party.
     if (VmInterface::getGameStatus() == GS_START_MENU) {
+        // The script that opened the menu is gone.
+        if (_loadSaveDialog->getMode() == Dialogs::LoadSaveDialog::kModeLoad)
+            _scriptService = false;
         refreshPartyState();
         redraw();
     }

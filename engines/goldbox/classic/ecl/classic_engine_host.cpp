@@ -511,18 +511,25 @@ ClassicEngineHost::ClassicEngineHost(::Goldbox::Engine *engine,
 }
 
 ClassicEngineHost::~ClassicEngineHost() {
+    abandonOperations();
+}
+
+void ClassicEngineHost::abandonOperations() {
     if (_asyncMenuSink)
         delete _asyncMenuSink;
     _asyncMenuSink = nullptr;
     _asyncHorizontalMenu = nullptr;
     _asyncMenuModel.reset();
     _asyncMenuPending = false;
+    _partyKilledReport = false;
     _asyncPrintPending = false;
     _asyncDelayPending = false;
     _asyncShopPending = false;
     _asyncShopWasActivated = false;
     _asyncPartyMenuPending = false;
     _asyncWinGamePending = false;
+    _asyncCombatPending = false;
+    _asyncCombatWasActivated = false;
     teardownInputAsync();
     teardownVertMenuAsync();
     teardownWhoAsync();
@@ -2329,8 +2336,10 @@ VmResult ClassicEngineHost::beginDamageReport(
     Common::Array<Common::String> prompt;
     prompt.push_back(::Goldbox::VmInterface::getString("prompts.continue"));
     const VmResult r = beginHorizontalMenuAsync(0, prompt);
-    if (r == VM_YIELD)
+    if (r == VM_YIELD) {
         _asyncMenuAnyKey = true;
+        _partyKilledReport = partyKilled;
+    }
     return r;
 }
 
@@ -3071,6 +3080,12 @@ VmResult ClassicEngineHost::finalizePendingAsync() {
 
         // Gap #4: Refresh viewport if a picture/sprite was active.
         _updateViewState();
+
+        const bool partyKilled = _partyKilledReport;
+        _partyKilledReport = false;
+        if (partyKilled && Classic::g_engine
+                && Classic::g_engine->leaveDefeatedGame())
+            return VM_ERROR;
         return VM_OK;
     }
 

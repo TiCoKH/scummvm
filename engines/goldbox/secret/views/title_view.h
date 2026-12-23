@@ -27,6 +27,9 @@
 
 namespace Goldbox {
 namespace Secret {
+
+class TitleMusic;
+
 namespace Views {
 
 /**
@@ -35,7 +38,7 @@ namespace Views {
  */
 class TitleView : public Classic::Views::View {
 public:
-	TitleView() : View("Title") {}
+	explicit TitleView(TitleMusic &music) : View("Title"), _music(music) {}
 	~TitleView() override;
 
 	bool msgFocus(const FocusMessage &msg) override;
@@ -45,7 +48,9 @@ public:
 
 private:
 	void freePictures();
+	void startMusic();
 
+	TitleMusic &_music;
 	Goldbox::Gfx::Pic *_pics[4] = { nullptr, nullptr, nullptr, nullptr };
 	uint8 _step = 0;
 };

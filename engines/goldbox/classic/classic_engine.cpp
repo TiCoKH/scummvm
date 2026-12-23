@@ -172,9 +172,10 @@ void ClassicEngine::onGameStateEnter(GameState prev, GameState next) {
 
 	switch (next) {
 	case GS_START_MENU:
-		debug(2, "ClassicEngine::onGameStateEnter -> replaceView(Title, true)");
-		replaceView("Title", true);
-		view = dynamic_cast<Views::View *>(findView("Title"));
+		debug(2, "ClassicEngine::onGameStateEnter -> replaceView(%s, true)",
+			startMenuView());
+		replaceView(startMenuView(), true);
+		view = dynamic_cast<Views::View *>(findView(startMenuView()));
 		if (view) {
 			view->onEnter(next);
 		}
@@ -510,6 +511,12 @@ bool ClassicEngine::tick() {
 				readyToResume = true;
 			} else if (finalizeResult == VM_ERROR || finalizeResult == VM_HALTED) {
 				_eclFlags.suspended = false;
+				if (getGameState() == GS_END_GAME) {
+					// A beaten party finishes neither its step nor its rest.
+					_campEntryPending = false;
+					_dungeonMove = DungeonMoveState();
+					_travelPending = false;
+				}
 				if (_campEntryPending) {
 					_campEntryPending = false;
 					if (finalizeResult == VM_HALTED)
@@ -549,9 +556,10 @@ bool ClassicEngine::tick() {
 				else
 					finishTravelStep();
 			} else if (_mapRuntimeReady
-					&& (_eclVm->eclReady || _newEclPhase != kNewEclIdle))
-				runNewEclDone();
-			else if (!_mapRuntimeReady && isMapRuntimeState(getGameState())) {
+					&& (_eclVm->eclReady || _newEclPhase != kNewEclIdle)) {
+				if (runNewEclDone() && _mapMenuPending)
+					showMapMenu();
+			} else if (!_mapRuntimeReady && isMapRuntimeState(getGameState())) {
 				// ONINIT yielded and has now completed. Do post-init refresh.
 				commitCurrentScriptId();
 				if (getGameState() != GS_WILDERNESS_MAP) {
@@ -575,12 +583,7 @@ bool ClassicEngine::tick() {
 					const uint8 d = static_cast<uint8>(m.read8(l.vmGlobalField(kVmGlobalFieldDungeonDir).vmAddr) & 0x03);
 					syncIgv->setMapPosition(x, y, static_cast<uint8>(d * 2));
 				}
-				_mapRuntimeReady = true;
-				if (g_events) {
-					g_events->postEclStateMessage(
-						EclVmMessage::ST_INGAME_MENU_VISIBLE,
-						1, EclVmMessage::VT_UINT8);
-				}
+				finishFirstScript();
 			}
 		}
 	}
@@ -684,6 +687,7 @@ void ClassicEngine::initializeMapRuntimeForState(GameState state) {
 	_mapRuntimeNeedsInit = false;
 	_mapRuntimeReady = false;
 	_newEclPhase = kNewEclIdle;
+	_mapMenuPending = false;
 	_campEntryPending = false;
 	_travelPending = false;
 	_dungeonMove = DungeonMoveState();
@@ -797,8 +801,23 @@ void ClassicEngine::initializeMapRuntimeForState(GameState state) {
 		return;
 	}
 
+	finishFirstScript();
+}
+
+void ClassicEngine::finishFirstScript() {
 	_mapRuntimeReady = true;
 
+	// Pool's GameLoop leaves the new script for after the next command.
+	if (_eclVm->eclReady && profile().gameConfig().previousScriptDuringInit()
+			&& !runNewEclDone()) {
+		_mapMenuPending = true;
+		return;
+	}
+	showMapMenu();
+}
+
+void ClassicEngine::showMapMenu() {
+	_mapMenuPending = false;
 	// Show the in-game menu now that ON_INIT and viewport refresh are done
 	// (equivalent to reaching DIALOG_InGame in the original).
 	if (g_events) {

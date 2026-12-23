@@ -247,6 +247,7 @@ MODULE_OBJS = \
 	secret/secret_frames.o \
 	secret/secret_profile.o \
 	secret/secret_spells.o \
+	secret/title_music.o \
 	secret/data/secret_character.o \
 	secret/data/secret_random_item.o \
 	secret/data/secret_rules_provider.o \
@@ -257,6 +258,7 @@ MODULE_OBJS = \
 	secret/views/dialogs/secret_store_dialog.o \
 	secret/views/dialogs/secret_temple_dialog.o \
 	secret/views/dialogs/secret_vault_dialog.o \
+	secret/views/game_over_view.o \
 	secret/views/modify_character_view.o \
 	secret/views/start_menu_view.o \
 	secret/views/title_view.o

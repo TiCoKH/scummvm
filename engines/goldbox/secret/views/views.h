@@ -22,8 +22,10 @@
 #ifndef GOLDBOX_SECRET_VIEWS_VIEWS_H
 #define GOLDBOX_SECRET_VIEWS_VIEWS_H
 
+#include "goldbox/secret/title_music.h"
 #include "goldbox/secret/views/add_character_view.h"
 #include "goldbox/secret/views/credits_view.h"
+#include "goldbox/secret/views/game_over_view.h"
 #include "goldbox/secret/views/modify_character_view.h"
 #include "goldbox/secret/views/start_menu_view.h"
 #include "goldbox/secret/views/title_view.h"
@@ -33,11 +35,13 @@ namespace Secret {
 namespace Views {
 
 struct Views {
-	TitleView _title;
+	TitleMusic _music; ///< from the title to the start menu
+	TitleView _title{ _music };
 	CreditsView _credits;
-	StartMenuView _startMenu;
+	StartMenuView _startMenu{ _music };
 	AddCharacterView _addCharacter; ///< replaces the shared one by name
 	ModifyCharacterView _modifyCharacter; ///< as above
+	GameOverView _gameOver; ///< as above
 };
 
 } // namespace Views

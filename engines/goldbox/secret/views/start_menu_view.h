@@ -28,6 +28,9 @@
 
 namespace Goldbox {
 namespace Secret {
+
+class TitleMusic;
+
 namespace Views {
 
 /**
@@ -36,7 +39,7 @@ namespace Views {
  */
 class StartMenuView : public Classic::Views::View {
 public:
-	StartMenuView();
+	explicit StartMenuView(TitleMusic &music);
 	~StartMenuView() override;
 
 	bool msgFocus(const FocusMessage &msg) override;
@@ -49,6 +52,7 @@ private:
 	void createMenu();
 	void choose(bool demo);
 
+	TitleMusic &_music;
 	Goldbox::MenuItemList _menuItems;
 	Classic::Views::Dialogs::HorizontalMenu *_menu = nullptr;
 	bool _afterDemo = false;

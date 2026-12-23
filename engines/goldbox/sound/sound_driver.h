@@ -46,7 +46,8 @@ enum SoundMode {
  *
  * A port of the original DOS driver: a 236.7 Hz timer interrupt runs a
  * bytecode sequencer over 4 channels, whose state lives in the original
- * sound data segment (loaded from poolrad13sound.dat or poolrad10sound.dat).
+ * sound data segment (loaded from goldbox_dos_sound.dat or
+ * poolrad10sound.dat).
  * The result is sent to an emulated PIT channel 2 / PC speaker gate or to an
  * emulated SN76496 compatible chip at register level.
  */

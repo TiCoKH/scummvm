@@ -255,6 +255,13 @@ public:
 	}
 	/** Whether a beaten party whose members are only down goes on. */
 	virtual bool fallenPartyRecovers() const { return false; }
+	/**
+	 * The player has read that the party is dead: go back to the party menu.
+	 * False when the game has no way back.
+	 */
+	virtual bool leaveDefeatedGame() { return false; }
+	/** The view a running game returns to (GS_START_MENU). */
+	virtual const char *startMenuView() const { return "Title"; }
 	/** TREASURE: roll one random item. */
 	virtual Data::Items::CharacterItem rollTreasureItem(
 		Data::Items::IItemRollSource &source) const;
@@ -425,6 +432,8 @@ protected:
 		kNewEclOnSearch
 	};
 	NewEclPhase                                _newEclPhase = kNewEclIdle;
+	// The map menu waits for the script that the first one switched to.
+	bool                                       _mapMenuPending = false;
 	// ONREST yielded on Encamp; open camp once it completes.
 	bool                                       _campEntryPending = false;
 	// A dungeon step waits for its yielded ONMOVE: where it goes, and what
@@ -461,6 +470,10 @@ protected:
 	bool isMapRuntimeState(GameState state) const;
 	Views::InGameView *getInGameView();
 	void initializeMapRuntimeForState(GameState state);
+	// The first script's on-load entry is done: play starts, or the script
+	// it switched to.
+	void finishFirstScript();
+	void showMapMenu();
 	void applyLocationContext(const ::Goldbox::RuntimeMapSnapshot &snapshot,
 			GameState dungeonState);
 	// Runs NewEclDone after NEWECL; returns false when a script yielded.

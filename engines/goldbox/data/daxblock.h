@@ -72,7 +72,7 @@ using WallSet = DaxBlockWalldef;
     };
 
     enum class ContentType {
-        TILE, BACK, BIGPIC, CTILE, ECL, EGAPIC, GEO, CHARACTER, PIC, SPRIT, WALLDEF, ITEM, SPELL, UNKNOWN
+        TILE, BACK, BIGPIC, CTILE, ECL, EGAPIC, GEO, CHARACTER, PIC, SPRIT, WALLDEF, ITEM, SPELL, MUSIC, UNKNOWN
     };
 
     enum class WalldefRegionId {

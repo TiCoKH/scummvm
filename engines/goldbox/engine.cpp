@@ -102,10 +102,11 @@ const char *Engine::soundVersionDataFile(const Common::String &version,
 			*versionRecognized = true;
 		return "poolrad10sound.dat";
 	}
-	// "1.3", empty (default) and any other value fall back to v1.3 data.
+	// "1.3", empty (default) and any other value fall back to v1.3 data,
+	// which Curse and Silver Blades share.
 	if (versionRecognized)
 		*versionRecognized = version.empty() || version == "1.3";
-	return "poolrad13sound.dat";
+	return "goldbox_dos_sound.dat";
 }
 
 void Engine::setup() {
@@ -123,7 +124,7 @@ void Engine::setup() {
 	}
 
 	// Initialize sound driver (unless sound is off). The Tandy and PC
-	// speaker sound data (poolrad*sound.dat) belong to the DOS version;
+	// speaker sound data belong to the DOS version;
 	// the Amiga and PC-98 versions have their own sound hardware.
 	if (_soundMode != kSoundOff && getPlatform() == Common::kPlatformDOS) {
 		const Common::String version = ConfMan.get("sound_version");

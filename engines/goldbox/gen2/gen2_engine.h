@@ -63,8 +63,15 @@ public:
 	bool rosterCharacterExists(const Common::String &name) const override;
 	void removeRosterCharacter(const Common::String &name) override;
 	bool partyCommandAvailable(char command) const override;
+	const char *startMenuView() const override { return "Mainmenu"; }
 
 protected:
+	/**
+	 * GameLoop's end and ResetGameState: the party is gone, and the party
+	 * menu opens for a new game.
+	 */
+	void startOver();
+
 	virtual const SaveFormat &saveFormat() const = 0;
 	/** SanitizeFileName: a character's file name without extension. */
 	virtual Common::String characterFileBase(const Common::String &name) const = 0;

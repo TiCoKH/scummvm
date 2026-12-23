@@ -47,7 +47,8 @@ namespace Data {
 			return new DaxBlockSprit(true);
 		} else if (contentType == ContentType::CHARACTER
 				|| contentType == ContentType::ITEM
-				|| contentType == ContentType::SPELL) {
+				|| contentType == ContentType::SPELL
+				|| contentType == ContentType::MUSIC) {
 			return new DaxBlockRaw();
 		} else if (contentType == ContentType::SPRIT) {
 			return new DaxBlockSprit();

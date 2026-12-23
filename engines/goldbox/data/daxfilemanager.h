@@ -40,7 +40,8 @@ class DaxFormat;
 enum class DaxFamily : uint8 {
     k8x8d, kBacpac, kBigpic, kBody, kCBody, kCHead, kComSpr, kCPic, kDungcom,
     kEcl, kFinal, kGeo, kHead, kItem, kMonCha, kMonItm, kMonSpc, kPic,
-    kRandcom, kSky, kSprit, kSqrpaci, kTiles, kTitle, kWalldef, kWildcom,
+    kRandcom, kSky, kSound, kSprit, kSqrpaci, kTiles, kTitle, kWalldef,
+    kWildcom,
     kCount
 };
 

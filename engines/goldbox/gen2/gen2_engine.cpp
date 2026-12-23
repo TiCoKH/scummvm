@@ -288,6 +288,7 @@ bool Gen2Engine::loadGameSlotX86(char slotLetter, Common::String &errorMessage) 
 		(uint8)_party.size());
 
 	// LoadGame goes back to the party menu; the script starts from there.
+	_eclHost->abandonOperations();
 	rebuildAfterLoad(GS_START_MENU, false);
 	restoreMap();
 	_resumeSavedGame = true;
@@ -341,6 +342,32 @@ void Gen2Engine::removeRosterCharacter(const Common::String &name) {
 bool Gen2Engine::partyCommandAvailable(char command) const {
 	// Changing class comes next.
 	return command != 'H';
+}
+
+void Gen2Engine::startOver() {
+	_eclHost->abandonOperations();
+	_eclHost->closeBigPicture();
+	setTargetCharacter(nullptr);
+	while (!_party.empty()) {
+		if (!_eclHost->removeLoadedCharacter(_party.front()))
+			break;
+	}
+	setSelectedCharacter(nullptr);
+	getTreasurePool().clear();
+
+	_savedTail.clear();
+	_savedNames.clear();
+	getDaxManager().setGameArea(0);
+	_eclVm->getMemory().clear();
+	_eclVm->loadProgramFromMemory(0xFF); // no script
+	_mapRuntimeNeedsInit = false;
+	_mapRuntimeReady = false;
+	_newEclPhase = kNewEclIdle;
+	_campEntryPending = false;
+	_travelPending = false;
+	_dungeonMove = DungeonMoveState();
+	initGameDefaults();
+	rebuildAfterLoad(GS_START_MENU, false);
 }
 
 } // namespace Gen2

@@ -65,9 +65,9 @@ struct SoundSegmentLayout {
  * The original DOS sound driver data segment.
  *
  * The driver's data segment (sound tables, waveforms, envelopes, command
- * streams and channel banks) is loaded from poolrad13sound.dat or
- * poolrad10sound.dat, which are built by
- * devtools/create_goldbox/poolrad/create_sound_dat.py. Data is kept as a
+ * streams and channel banks) is loaded from goldbox_dos_sound.dat (Pool of
+ * Radiance v1.3, Curse and Silver Blades) or poolrad10sound.dat, both in
+ * devtools/create_goldbox. Data is kept as a
  * flat 64 KB image at its original offsets so that all near pointers used
  * by the original driver resolve directly as offsets into it.
  */

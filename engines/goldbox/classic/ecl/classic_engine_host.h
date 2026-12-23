@@ -97,6 +97,9 @@ public:
     ClassicEngineHost(::Goldbox::Engine *engine, ECL::AddressSpace *memory);
     ~ClassicEngineHost() override;
 
+    /** Drop what a script waits for, and its monsters: the script is gone. */
+    void abandonOperations();
+
     VmResult loadMonster(uint8 monsterId, uint8 count,
         uint8 graphicId) override;
     VmResult clearMonsters() override;
@@ -320,6 +323,8 @@ private:
     bool _asyncMenuEnterOk = false;
     // DisplayAndPause: any key ends the prompt, nothing is stored.
     bool _asyncMenuAnyKey = false;
+    // The prompt follows a report that the whole party is dead.
+    bool _partyKilledReport = false;
     // The map command menu was hidden for this prompt.
     bool _asyncMenuHidCommandMenu = false;
     // Hotkey of a single-option prompt (first character of its text).

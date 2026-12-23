@@ -21,6 +21,7 @@
 
 #include "goldbox/secret/views/start_menu_view.h"
 #include "common/textconsole.h"
+#include "goldbox/secret/title_music.h"
 #include "goldbox/vm_interface.h"
 
 namespace Goldbox {
@@ -35,7 +36,8 @@ const uint kAfterDemoTimeoutSeconds = 10;
 
 } // namespace
 
-StartMenuView::StartMenuView() : View("StartMenu") {
+StartMenuView::StartMenuView(TitleMusic &music) :
+		View("StartMenu"), _music(music) {
 	Common::Array<Common::String> labels;
 	labels.push_back(VmInterface::getString("startmenu.play"));
 	labels.push_back(VmInterface::getString("startmenu.demo"));
@@ -69,6 +71,7 @@ void StartMenuView::createMenu() {
 
 bool StartMenuView::msgFocus(const FocusMessage &msg) {
 	View::msgFocus(msg);
+	_music.stop();
 	createMenu();
 	_menu->activate();
 	delaySeconds(_afterDemo ? kAfterDemoTimeoutSeconds : kFirstTimeoutSeconds);
