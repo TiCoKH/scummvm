@@ -538,7 +538,7 @@ void TownsOverworld::handleSaveKey(const KeypressMessage &msg) {
 		return;
 	}
 
-	_state = kStateSaveDone;
+	_state = kStateWaitKey;
 	present();
 }
 
@@ -618,10 +618,14 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case kStateAskSave:
 		handleSaveKey(msg);
 		return true;
-	case kStateSaveDone:
+	case kStateWaitKey:
 		clearInfo();
-		_state = kStateWalk;
-		endTurn();
+		if (_noticeBox) {
+			closeNotice();
+		} else {
+			_state = kStateWalk;
+			endTurn();
+		}
 		return true;
 	case kStateNotice:
 		if (!_pages.empty())
@@ -636,6 +640,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		return true;
 	case kStateTradeItem:
 		handleTradeItem(msg);
+		return true;
+	case kStateKingOffer:
+		handleKingOffer(msg);
 		return true;
 	case kStateTradeAmount:
 		handleTradeAmount(msg);

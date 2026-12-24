@@ -74,6 +74,9 @@ public:
 	/** Number of the city's shops (0 to 7), for their names and goods */
 	int shopIndex() const { return _mapIndex - kCastleMaps; }
 
+	/** Number of the castle (0 to 7), for its quest */
+	int castleIndex() const { return _number - kCities - 1; }
+
 	int startX() const;
 	int startY() const;
 

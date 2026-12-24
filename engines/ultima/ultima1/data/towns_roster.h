@@ -34,6 +34,12 @@ constexpr int TOWNS_ROSTER_SIZE = 4;
 constexpr int TOWNS_SAVED_VEHICLES = 17;
 constexpr int TOWNS_NAME_LENGTH = 14;
 
+enum TownsQuestState {
+	TQUEST_NONE,
+	TQUEST_ACTIVE,
+	TQUEST_COMPLETED
+};
+
 /**
  * Character record of the FM Towns version
  */
@@ -63,8 +69,8 @@ struct TownsCharacter {
 	int _mapY = 0;
 	int _soundOn = 0;
 
-	int _quests[8] = {};
-	int _gems[4] = {};
+	int _quests[8] = {};	// TownsQuestState for each castle
+	int _gems[4] = {};		// Red, green, blue and white
 	int _armour[6] = {};
 	int _weapons[16] = {};
 	int _spells[11] = {};

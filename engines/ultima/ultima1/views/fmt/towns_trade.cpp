@@ -19,11 +19,10 @@
  *
  */
 
-// Trading part of the overworld view
+// Trading and talking to the king, part of the overworld view
 #include "ultima/ultima1/views/fmt/towns_overworld.h"
 
 #include "common/system.h"
-#include "common/translation.h"
 #include "ultima/ultima1/gfx/fmt/towns_screen.h"
 
 namespace Ultima {
@@ -42,8 +41,7 @@ static const char *const SHOP_KEYS[] = {
 
 void TownsOverworld::trade() {
 	if (_location.isActive() && _location.isInCastle()) {
-		showDialog(_("Talking to the king is not implemented yet for the FM Towns version."));
-		endTurn();
+		talkToKing();
 		return;
 	}
 	if (!_location.isActive()) {
@@ -149,7 +147,8 @@ void TownsOverworld::handleTradeItem(const KeypressMessage &msg) {
 void TownsOverworld::handleTradeAmount(const KeypressMessage &msg) {
 	if (msg.keycode == Common::KEYCODE_ESCAPE) {
 		skipMessageLine();
-		cancelTrade();
+		_amount.clear();
+		acceptAmount();
 	} else if (msg.keycode == Common::KEYCODE_BACKSPACE) {
 		if (_amount.empty())
 			return;
@@ -160,7 +159,7 @@ void TownsOverworld::handleTradeAmount(const KeypressMessage &msg) {
 		_messageBox->setCursor(column, row);
 		present();
 	} else if (msg.keycode == Common::KEYCODE_RETURN || msg.keycode == Common::KEYCODE_KP_ENTER) {
-		buyFood();
+		acceptAmount();
 	} else if (msg.ascii >= '0' && msg.ascii <= '9' && (msg.ascii != '0' || !_amount.empty())) {
 		const char digit[] = { (char)msg.ascii, '\0' };
 		_amount += digit[0];
@@ -168,8 +167,15 @@ void TownsOverworld::handleTradeAmount(const KeypressMessage &msg) {
 		_messageBox->printMappedAscii(digit);
 		present();
 		if (_amount.size() == MAX_AMOUNT_DIGITS)
-			buyFood();
+			acceptAmount();
 	}
+}
+
+void TownsOverworld::acceptAmount() {
+	if (_location.isInCastle())
+		payKing();
+	else
+		buyFood();
 }
 
 void TownsOverworld::openTradeBox() {
@@ -404,6 +410,138 @@ void TownsOverworld::showNextPage() {
 	openTradeBox();
 	printAt(*_noticeBox, 0, 1, key.c_str());
 	_state = kStateNotice;
+	present();
+}
+
+void TownsOverworld::talkToKing() {
+	const byte KING_TILE = 0x4b;	// Around the throne
+
+	message("king.with_king");
+	if (_location.getTile(player()._mapX, player()._mapY) != KING_TILE) {
+		message("king.he_is_not_here");
+		endTurn();
+	} else if (player()._quests[_location.castleIndex()] == Data::TQUEST_COMPLETED) {
+		rewardQuest();
+	} else {
+		message("king.offer_pence");
+		message("king.offer_service");
+		_state = kStateKingOffer;
+		present();
+	}
+}
+
+void TownsOverworld::handleKingOffer(const KeypressMessage &msg) {
+	if (msg.ascii == 0)
+		return;
+
+	if (msg.keycode == Common::KEYCODE_p) {
+		message("king.pence");
+		message("king.how_much");
+		_amount.clear();
+		_state = kStateTradeAmount;
+		present();
+	} else if (msg.keycode == Common::KEYCODE_s) {
+		giveQuest();
+	} else {
+		message("king.neither");
+		_state = kStateWalk;
+		endTurn();
+	}
+}
+
+void TownsOverworld::payKing() {
+	Data::TownsCharacter &c = player();
+	const int pence = atoi(_amount.c_str());
+	skipMessageLine();
+
+	if (pence == 0) {
+		message("king.none");
+	} else if (pence > c._gold) {
+		skipMessageLine();
+		message("king.not_that_much");
+	} else {
+		const int hits = pence * 3 / 2;
+		c._gold -= pence;
+		c._hits += hits;
+		skipMessageLine();
+		message("king.in_return");
+		printNumber(*_messageBox, hits, 4);
+		message("king.hit_points");
+		drawResources();
+	}
+
+	_state = kStateWalk;
+	endTurn();
+}
+
+void TownsOverworld::giveQuest() {
+	const int castle = _location.castleIndex();
+	int &quest = player()._quests[castle];
+
+	if (quest == Data::TQUEST_ACTIVE) {
+		skipMessageLine();
+		message("king.already_on_quest");
+		_state = kStateWalk;
+		endTurn();
+		return;
+	}
+
+	quest = Data::TQUEST_ACTIVE;
+	message(Common::String::format("king.quest%d", castle + 1).c_str());
+	message("king.do_not_return");
+	message("king.until_done");
+	waitForKey();
+}
+
+void TownsOverworld::rewardQuest() {
+	const int castle = _location.castleIndex();
+	player()._quests[castle] = Data::TQUEST_NONE;
+
+	message("king.ah");
+	_messageBox->applyFont();
+	_messageBox->printMappedAscii(player()._name.c_str());
+	message("king.ah2");
+	message("king.quest_done");
+
+	// The kings that want a monster dead give the gems
+	if (castle % 2)
+		giveGem();
+	else
+		giveStrength();
+	waitForKey();
+}
+
+void TownsOverworld::giveStrength() {
+	const int MAX_STRENGTH = 99;
+	Data::TownsCharacter &c = player();
+	int points = (MAX_STRENGTH - c._strength) / 8;
+	if (points == 0 && c._strength != MAX_STRENGTH)
+		points = 1;
+	c._strength += points;
+
+	message("king.for_this_give_thee");
+	printNumber(*_messageBox, points, 2);
+	print(*_messageBox, "king.point");
+	if (points != 1)
+		print(*_messageBox, "king.points");
+	_messageBox->advanceLine();
+	message("king.of_strength");
+	drawAttributes();
+}
+
+void TownsOverworld::giveGem() {
+	const int continent = Data::TownsWorld::getContinent(_worldX, _worldY);
+	++player()._gems[continent];
+
+	delete _noticeBox;
+	_noticeBox = createBox(370, 111, 263, 182, 31, 11, 15, 15, 10);
+	printAt(*_noticeBox, 0, 1, Common::String::format("king.gem%d", continent).c_str());
+}
+
+void TownsOverworld::waitForKey() {
+	showInfo("ui.press_space_continue");
+	_state = kStateWaitKey;
+	drawMap();
 	present();
 }
 

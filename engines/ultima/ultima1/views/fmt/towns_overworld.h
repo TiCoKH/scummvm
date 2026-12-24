@@ -36,7 +36,7 @@ namespace Views {
 
 /**
  * Overworld of the FM Towns game, with its cities and castles. So far the
- * player can only travel, walk around and trade.
+ * player can only travel, walk around, trade and talk to the kings.
  */
 class TownsOverworld : public TownsGameView {
 private:
@@ -44,11 +44,12 @@ private:
 		kStateNone,
 		kStateWalk,
 		kStateAskSave,
-		kStateSaveDone,		// Waits for a key
-		kStateNotice,		// Same, with a box over the attributes
+		kStateWaitKey,		// With a text in the info box
+		kStateNotice,		// Waits for a key, with a box over the attributes
 		kStateTradeKind,	// Buy or sell
 		kStateTradeItem,
 		kStateTradeAmount,
+		kStateKingOffer,	// Pence or service
 		kStatePubServed,	// Waits for a key
 		kStatePubDrunk		// Same
 	};
@@ -120,6 +121,8 @@ private:
 	void handleTradeKind(const KeypressMessage &msg);
 	void handleTradeItem(const KeypressMessage &msg);
 	void handleTradeAmount(const KeypressMessage &msg);
+	/** Use the number that the player typed */
+	void acceptAmount();
 	void openTradeBox();
 	/** End the trade without buying or selling anything */
 	void cancelTrade();
@@ -138,6 +141,15 @@ private:
 	void finishAle();
 	void showRumour(int number);
 	void showNextPage();
+	void talkToKing();
+	void handleKingOffer(const KeypressMessage &msg);
+	void payKing();
+	void giveQuest();
+	void rewardQuest();
+	void giveStrength();
+	void giveGem();
+	/** Wait for a key before the turn ends */
+	void waitForKey();
 	void askSave();
 	void handleSaveKey(const KeypressMessage &msg);
 	/** Save the character to the roster, or else show an error */
