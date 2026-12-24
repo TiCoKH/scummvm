@@ -120,6 +120,14 @@ public:
 	bool isHostile() const { return _isHostile; }
 	void setHostile() { _isHostile = true; }
 
+	/** Get the key for one of the two doors (0 or 1) in a castle */
+	void findKey(int door) { _keyLock = kFirstLock + door; }
+	bool hasKey() const { return _keyLock != 0; }
+	/** Whether a locked door can be opened from there */
+	bool isAtLock(int x, int y) const;
+	/** Open the door there. Returns false if the key is for the other one. */
+	bool openDoor(int x, int y);
+
 private:
 	static const int kCities = 32;
 	static const int kCastles = 8;
@@ -127,12 +135,14 @@ private:
 	static const int kCastleMaps = 2;
 	static const int kCityMaps = 8;
 	static const int kRowsPerMap = 30;
+	static const int kFirstLock = 0x49;	// Tile below the door
 
 	Common::Array<byte> _map;
 	Common::Array<TownsPerson> _people;
 	int _number = 0;
 	int _mapIndex = 0;		// Castles first
 	bool _isHostile = false;
+	int _keyLock = 0;		// Tile where the key fits, or 0
 };
 
 } // namespace Data

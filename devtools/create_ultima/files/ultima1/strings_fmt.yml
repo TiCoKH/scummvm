@@ -727,14 +727,14 @@ items:
     en: "　　　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D\u000a　　\uE05F\uE068\uE06E\uE067\uE05D　\uE05A　\uE064\uE05E\uE072\uE074"  # Thou hast found a key!
     ja: "鍵を見つけた\uE074"  # 鍵を見つけた!
   no_key:
-    en: "TODO"   # efs_Thou_hast_not_a_key
-    ja: "TODO"
+    en: "\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D　\uE067\uE068\uE06D\u000a\uE05A　\uE064\uE05E\uE072\uE074"  # Thou hast not a key!
+    ja: "鍵を持っていない\uE074"  # 鍵を持っていない!
   incorrect_key:
-    en: "TODO"   # efs_Thou_hast_not_the_correct_key
-    ja: "TODO"
+    en: "\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D　\uE067\uE068\uE06D\u000a\uE06D\uE061\uE05E \uE05C\uE068\uE06B\uE06B\uE05E\uE05C\uE06D \uE064\uE05E\uE072\uE074"  # Thou hast not the correct key!
+    ja: "鍵が合わない\uE074"  # 鍵が合わない!
   door_is_open:
-    en: "TODO"   # efs_Opened_the_door / efs_The_door_is_open
-    ja: "TODO"
+    en: "\uE053\uE061\uE05E \uE05D\uE068\uE068\uE06B \uE062\uE06C \uE068\uE069\uE05E\uE067\uE074"  # The door is open!
+    ja: "ドアが開いた\uE074"  # ドアが開いた!
   thou_dost_find:
     en: "\uE053\uE061\uE068\uE06E　\uE05D\uE068\uE06C\uE06D　\uE05F\uE062\uE067\uE05D："  # Thou dost find：
     ja: ""
@@ -2115,21 +2115,81 @@ mondain:
     ja: "　なつかしきソ－サリア\uE074"  # なつかしきソ-サリア!
 
 princess:
-  princess:
-    en: "TODO"   # efs_Princess
-    ja: "TODO"
-  thou_hast_saved:
-    en: "TODO"   # efs_Thou_hast_saved
-    ja: "TODO"
-  the_princess:
-    en: "TODO"   # efs_the_princess
-    ja: "TODO"
-  she_giveth_thee:
-    en: "TODO"   # efs_She_giveth_thee
-    ja: "TODO"
-  hit_points_4ii:
-    en: "TODO"   # efs_4IIhit_points
-    ja: "TODO"
+  saved0:
+    en: " \uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D　\uE06C\uE05A\uE06F\uE05E\uE05D"  # Thou hast saved
+    ja: "　 隣国の王女を助け出すことが"
+  saved1:
+    en: "　　\uE06D\uE061\uE05E　\uE069\uE06B\uE062\uE067\uE05C\uE05E\uE06C\uE06C"  # the princess
+    ja: "　　　できた\uE074彼女の名前は"  # できた!彼女の名前は
+  saved2:
+    en: "　　　"
+    ja: "　　　"
+  saved3:
+    en: "　\uE052\uE061\uE05E \uE060\uE062\uE06F\uE05E\uE06D\uE061 \uE06D\uE061\uE05E\uE05E"  # She giveth thee
+    ja: "　　 \uE07A\uE080\uE080のヒットポイント\uE092"  # 500のヒットポイント,
+  saved4:
+    en: "　 \uE07A\uE080\uE080\uE061\uE062\uE06D　\uE069\uE068\uE062\uE067\uE06D\uE06C"  # 500hit points
+    ja: "　　　お金\uE092そして経験値を"  # お金,そして経験値を
+  saved5:
+    en: "　　　 \uE069\uE05E\uE067\uE05C\uE05E　\uE05A\uE067\uE05D"  # pence and
+    ja: "　　　プレゼントしてくれた。"
+  saved6:
+    en: "　　　\uE05E\uE071\uE069\uE05E\uE06B\uE062\uE05E\uE067\uE05C\uE05E"  # experience
+    ja: ""
+  saved7:
+    en: "　　　　　\uE069\uE068\uE062\uE067\uE06D\uE06C"  # points
+    ja: ""
+  name_end:
+    en: "\uE091"  # .
+    ja: "\uE091"  # .
+  ready0:
+    en: "　　 \uE052\uE061\uE05E　\uE062\uE067\uE05F\uE068\uE06B\uE066\uE06C"  # She informs
+    ja: ""
+  ready1:
+    en: "　\uE06D\uE061\uE05E\uE05E　\uE06D\uE061\uE05A\uE06D　\uE06D\uE061\uE068\uE06E"  # thee that thou
+    ja: "　 さらに、彼女は重要なことを"
+  ready2:
+    en: "　 \uE05A\uE06B\uE06D　\uE067\uE068\uE070　\uE06B\uE05E\uE05A\uE05D\uE072"  # art now ready
+    ja: "　　　　　教えてくれた\uE091"  # 教えてくれた.
+  ready3:
+    en: " \uE05F\uE068\uE06B　\uE06D\uE062\uE066\uE05E　\uE06D\uE06B\uE05A\uE06F\uE05E\uE065\uE092"  # for time travel,
+    ja: "　 \uE090北西の方角に行きなさい\uE091"  # "北西の方角に行きなさい.
+  ready4:
+    en: "　\uE05A\uE067\uE05D　\uE06D\uE061\uE05A\uE06D　\uE06D\uE061\uE05E\uE06B\uE05E"  # and that there
+    ja: "　　そこに「タイムマシン」が"
+  ready5:
+    en: "　　　 \uE062\uE06C　\uE05A　\uE06D\uE062\uE066\uE05E"  # is a time
+    ja: "　　　　　　あります\uE090"  # あります"
+  ready6:
+    en: "　\uE066\uE05A\uE05C\uE061\uE062\uE067\uE05E　\uE05F\uE05A\uE06B　\uE06D\uE068"  # machine far to
+    ja: ""
+  ready7:
+    en: "　\uE06D\uE061\uE05E　\uE067\uE068\uE06B\uE06D\uE061\uE070\uE05E\uE06C\uE06D\uE074"  # the northwest!
+    ja: ""
+  name0:
+    en: "\uE049\uE06E\uE065\uE062\uE05A"  # Julia
+    ja: "ジュリア"
+  name1:
+    en: "\uE042\uE05A\uE06C\uE06C\uE05A\uE067\uE05D\uE06B\uE05A"  # Cassandra
+    ja: "カサンドラ"
+  name2:
+    en: "\uE04C\uE05A\uE06B\uE06C\uE061\uE05A"  # Marsha
+    ja: "マ－サ"
+  name3:
+    en: "\uE043\uE068\uE067\uE067\uE05A"  # Donna
+    ja: "ドナ"
+  name4:
+    en: "\uE04A\uE06B\uE062\uE06C\uE06D\uE05E\uE067"  # Kristen
+    ja: "クリステン"
+  name5:
+    en: "\uE041\uE05E\uE06D\uE061"  # Beth
+    ja: "ベス"
+  name6:
+    en: "\uE04B\uE068\uE06B\uE062"  # Lori
+    ja: "ロ－リ"
+  name7:
+    en: "\uE043\uE062\uE05A\uE067\uE067\uE05E"  # Dianne
+    ja: "ダイアナ"
 
 weapon_names:
   weapon0:

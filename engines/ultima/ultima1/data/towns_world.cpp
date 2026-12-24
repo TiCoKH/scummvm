@@ -211,6 +211,21 @@ void TownsWorld::deliverVehicle(int vehicle, int cityX, int cityY) {
 		addVehicle(vehicle, x, y);
 }
 
+void TownsWorld::deliverTimeMachine() {
+	// The original takes random positions until it finds woods, but on the map
+	// of the castle that is still loaded. These are the only two possible ones.
+	static const byte PLACES[][2] = { { 17, 18 }, { 17, 20 } };
+
+	const int first = getRandomNumber(0, 1);
+	for (int i = 0; i < ARRAYSIZE(PLACES); ++i) {
+		const byte *place = PLACES[(first + i) % ARRAYSIZE(PLACES)];
+		if (!findEntity(place[0], place[1])) {
+			addVehicle(TVEHICLE_TIME_MACHINE, place[0], place[1]);
+			return;
+		}
+	}
+}
+
 TownsMoveResult TownsWorld::checkMove(int x, int y, int vehicle) const {
 	const int tile = getTile(x, y);
 

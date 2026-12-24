@@ -235,9 +235,10 @@ void TownsOverworld::strikePerson(int deltaX, int deltaY, int range, int damage,
 	message("npc.killed");
 	if (person->_type != Data::TPERSON_PRINCESS)
 		c._experience += person->_type == Data::TPERSON_GUARD ? 15 : 1;
-	// The key can't be used yet
-	if (person->_type == Data::TPERSON_JESTER && _location.isInCastle())
+	if (person->_type == Data::TPERSON_JESTER && _location.isInCastle()) {
 		message("items.found_key");
+		_location.findKey(getRandomNumber(0, 1));
+	}
 	_location.removePerson(person->_x, person->_y);
 	drawResources();
 }

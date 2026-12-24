@@ -204,9 +204,7 @@ void TownsOverworld::unlock() {
 	if (_dungeon.isActive()) {
 		unlockChest();
 	} else if (_location.isActive()) {
-		// The doors of the castles aren't implemented yet
-		_messageBox->advanceLine();
-		message("items.unlock_what");
+		unlockDoor();
 	} else {
 		message("items.unlock_question");
 	}
@@ -225,6 +223,19 @@ void TownsOverworld::unlockChest() {
 	} else {
 		emptyContainer();
 	}
+}
+
+void TownsOverworld::unlockDoor() {
+	const Data::TownsCharacter &c = player();
+	_messageBox->advanceLine();
+	if (!_location.isAtLock(c._mapX, c._mapY))
+		message("items.unlock_what");
+	else if (!_location.hasKey())
+		message("items.no_key");
+	else if (_location.openDoor(c._mapX, c._mapY))
+		message("items.door_is_open");
+	else
+		message("items.incorrect_key");
 }
 
 void TownsOverworld::emptyContainer() {

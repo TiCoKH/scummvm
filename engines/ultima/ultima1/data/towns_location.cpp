@@ -33,6 +33,7 @@ namespace Data {
 
 static const byte FIRST_WALL = 36;
 static const byte LOCKED_DOOR = 12;
+static const byte FLOOR = 9;
 
 // Position in the world of the cities, the castles, the landmarks and the dungeons
 static const byte LOCATIONS[][2] = {
@@ -203,6 +204,7 @@ bool TownsLocation::enter(int number) {
 
 	_number = number;
 	_isHostile = false;
+	_keyLock = 0;
 	_mapIndex = isInCastle() ? (number - 1) % kCastleMaps :
 		kCastleMaps + (number - 1) % kCityMaps;
 
@@ -277,6 +279,19 @@ void TownsLocation::removePerson(int x, int y) {
 			return;
 		}
 	}
+}
+
+bool TownsLocation::isAtLock(int x, int y) const {
+	const int tile = getTile(x, y);
+	return isInCastle() && (tile == kFirstLock || tile == kFirstLock + 1);
+}
+
+bool TownsLocation::openDoor(int x, int y) {
+	if (getTile(x, y) != _keyLock || y < 1)
+		return false;
+
+	_map[(y - 1) * OVERWORLD_WIDTH + x] = FLOOR;
+	return true;
 }
 
 } // namespace Data

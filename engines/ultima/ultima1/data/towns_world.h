@@ -112,6 +112,8 @@ public:
 	Common::Array<int> getVehicleGoods(int cityX, int cityY, int turnCount) const;
 	/** Put a new vehicle next to the city */
 	void deliverVehicle(int vehicle, int cityX, int cityY);
+	/** Put a time machine in the northwest of the world */
+	void deliverTimeMachine();
 
 	TownsMoveResult checkMove(int x, int y, int vehicle) const;
 

@@ -58,7 +58,8 @@ private:
 		kStatePubDrunk,		// Same
 		kStateReadyKind,	// Weapon, armour or spell
 		kStateReadyItem,
-		kStateDirection
+		kStateDirection,
+		kStatePrincess		// Waits for a key, with a box over the attributes
 	};
 
 	/** What a direction is asked for */
@@ -117,6 +118,7 @@ private:
 	Common::String _amount;
 	uint32 _shopNameTime = 0;	// When the rest of the name is shown
 	int _alesDrunk = 0;
+	bool _readyForTimeTravel = false;	// The princess still has to say so
 	Common::StringArray _pages;	// Rumours still to be shown
 	ReadyList _readyList = {};
 	DirectionUse _directionUse = kUseAttack;
@@ -151,6 +153,10 @@ private:
 	void leaveVehicle();
 	void enterLocation();
 	void returnToWorld();
+	void rescuePrincess();
+	/** Show a page with one text for each line */
+	void showPrincessPage(const char *format);
+	void closePrincessPage();
 	void visitLandmark(Data::TownsLandmark landmark);
 	/** Returns true if the landmark did something for the player */
 	bool useLandmark(Data::TownsLandmark landmark);
@@ -210,6 +216,7 @@ private:
 	void openCoffin();
 	void unlock();
 	void unlockChest();
+	void unlockDoor();
 	/** Take the coins out of an opened chest or coffin */
 	void emptyContainer();
 	void findCoins(int amount);

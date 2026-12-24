@@ -264,6 +264,11 @@ void TownsOverworld::moveInLocation(int deltaX, int deltaY, const char *directio
 
 	if (Data::TownsWorld::isWater(_location.getTile(x, y))) {
 		message("movement.no_water");
+	} else if (_location.isInCastle() &&
+			(_location.isOutside(x, y) || _location.getObstacle(x, y) != Data::TOBSTACLE_WALL) &&
+			_location.isPersonNear(Data::TPERSON_PRINCESS, c._mapX, c._mapY)) {
+		rescuePrincess();
+		return;
 	} else if (_location.getObstacle(x, y) == Data::TOBSTACLE_PERSON) {
 		message("movement.blocked");
 	} else if (_location.isOutside(x, y) ||
@@ -413,6 +418,49 @@ void TownsOverworld::returnToWorld() {
 	_location.leave();
 	player()._mapX = _worldX;
 	player()._mapY = _worldY;
+}
+
+void TownsOverworld::rescuePrincess() {
+	const int REWARD = 500;
+	const int ENOUGH_VESSELS = 20;
+	const int ENOUGH_EXPERIENCE = 7000;
+
+	Data::TownsCharacter &c = player();
+	_readyForTimeTravel = c._enemyVessels >= ENOUGH_VESSELS &&
+		c._experience >= ENOUGH_EXPERIENCE;
+	c._gold += REWARD;
+	c._hits += REWARD;
+	c._experience += REWARD;
+	drawResources();
+
+	showPrincessPage("princess.saved%d");
+	printAt(*_noticeBox, 0, 4, "princess.saved2");
+	print(*_noticeBox,
+		Common::String::format("princess.name%d", _location.castleIndex()).c_str());
+	print(*_noticeBox, "princess.name_end");
+	present();
+}
+
+void TownsOverworld::showPrincessPage(const char *format) {
+	const int LINES = 8;
+
+	openTradeBox();
+	for (int i = 0; i < LINES; ++i)
+		printAt(*_noticeBox, 0, 2 + i, Common::String::format(format, i).c_str());
+	_state = kStatePrincess;
+	present();
+}
+
+void TownsOverworld::closePrincessPage() {
+	if (_readyForTimeTravel) {
+		_readyForTimeTravel = false;
+		_world.deliverTimeMachine();
+		showPrincessPage("princess.ready%d");
+		return;
+	}
+
+	returnToWorld();
+	closeNotice();
 }
 
 void TownsOverworld::visitLandmark(Data::TownsLandmark landmark) {
@@ -919,6 +967,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		return true;
 	case kStateReadyItem:
 		handleReadyItem(msg);
+		return true;
+	case kStatePrincess:
+		closePrincessPage();
 		return true;
 	case kStateDirection:
 		handleDirection(msg);
