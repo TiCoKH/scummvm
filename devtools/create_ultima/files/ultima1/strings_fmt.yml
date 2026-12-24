@@ -133,8 +133,8 @@ movement:
     en: "\uE056\uE05E\uE06C\uE06D"  # West
     ja: "西"
   blocked:
-    en: "TODO"   # efs_Blocked
-    ja: "TODO"
+    en: "\uE041\uE065\uE068\uE05C\uE064\uE05E\uE05D\uE074"  # Blocked!
+    ja: "進めない\uE074"  # 進めない!
   forward:
     en: "TODO"   # efs_Forward
     ja: "TODO"
@@ -180,11 +180,11 @@ movement:
 
 world:
   entering:
-    en: "TODO"   # efs_Entering
-    ja: "TODO"
+    en: "\uE044\uE067\uE06D\uE05E\uE06B\uE062\uE067\uE060\uE091\uE091\uE091"  # Entering...
+    ja: "\uE044\uE067\uE06D\uE05E\uE06B\uE062\uE067\uE060\uE091\uE091\uE091"  # Entering...
   the_city_of:
-    en: "TODO"   # efs_the_city_of
-    ja: "TODO"
+    en: "\uE053\uE061\uE05E　\uE05C\uE062\uE06D\uE072　\uE068\uE05F"  # The city of
+    ja: ""
   you_are_at_sea:
     en: "TODO"   # efs_You_are_at_sea
     ja: "TODO"
@@ -197,6 +197,132 @@ world:
   head:
     en: "TODO"   # efs_HEAD
     ja: "TODO"
+  enter:
+    en: "\uE044\uE067\uE06D\uE05E\uE06B\uE075"  # Enter?
+    ja: "入る\uE075"  # 入る?
+  city_entered:
+    en: ""
+    ja: "の町"
+  location1:
+    en: "　　　　\uE041\uE06B\uE062\uE06D\uE062\uE05A\uE067"  # Britian
+    ja: "　　　\uE041\uE06B\uE062\uE06D\uE062\uE05A\uE067"  # Britian
+  location2:
+    en: "　　　　　　\uE04C\uE068\uE068\uE067"  # Moon
+    ja: "　　　　　\uE04C\uE068\uE068\uE067"  # Moon
+  location3:
+    en: "　　　　　　\uE045\uE05A\uE070\uE067"  # Fawn
+    ja: "　　　　　\uE045\uE05A\uE070\uE067"  # Fawn
+  location4:
+    en: "　　　　　　\uE04F\uE05A\uE070\uE06C"  # Paws
+    ja: "　　　　　\uE04F\uE05A\uE070\uE06C"  # Paws
+  location5:
+    en: "　　　　　\uE04C\uE068\uE067\uE06D\uE068\uE06B"  # Montor
+    ja: "　　　　\uE04C\uE068\uE067\uE06D\uE068\uE06B"  # Montor
+  location6:
+    en: "　　　　　　\uE058\uE05E\uE070"  # Yew
+    ja: "　　　　　\uE058\uE05E\uE070"  # Yew
+  location7:
+    en: "　　　　　　\uE053\uE06E\uE067\uE05E"  # Tune
+    ja: "　　　　　\uE053\uE06E\uE067\uE05E"  # Tune
+  location8:
+    en: "　　　　　　\uE046\uE06B\uE05E\uE072"  # Grey
+    ja: "　　　　　\uE046\uE06B\uE05E\uE072"  # Grey
+  location9:
+    en: "　　　　　\uE040\uE06B\uE067\uE068\uE065\uE05D"  # Arnold
+    ja: "　　　　\uE040\uE06B\uE067\uE068\uE065\uE05D"  # Arnold
+  location10:
+    en: "　　　　　\uE04B\uE062\uE067\uE05D\uE05A"  # Linda
+    ja: "　　　　\uE04B\uE062\uE067\uE05D\uE05A"  # Linda
+  location11:
+    en: "　　　　　\uE047\uE05E\uE065\uE05E\uE067"  # Helen
+    ja: "　　　　\uE047\uE05E\uE065\uE05E\uE067"  # Helen
+  location12:
+    en: "　　　　　　\uE04E\uE070\uE05E\uE067"  # Owen
+    ja: "　　　　　\uE04E\uE070\uE05E\uE067"  # Owen
+  location13:
+    en: "　　　　　　\uE049\uE068\uE061\uE067"  # John
+    ja: "　　　　　\uE049\uE068\uE061\uE067"  # John
+  location14:
+    en: "　　　　　\uE046\uE05E\uE06B\uE06B\uE072"  # Gerry
+    ja: "　　　　\uE046\uE05E\uE06B\uE06B\uE072"  # Gerry
+  location15:
+    en: "　　　　　　\uE056\uE068\uE065\uE05F"  # Wolf
+    ja: "　　　　　\uE056\uE068\uE065\uE05F"  # Wolf
+  location16:
+    en: "　　　\uE053\uE061\uE05E　\uE052\uE067\uE05A\uE064\uE05E"  # The Snake
+    ja: "　　\uE053\uE061\uE05E　\uE052\uE067\uE05A\uE064\uE05E"  # The Snake
+  location17:
+    en: "　　　　　\uE04D\uE05A\uE06C\uE06C\uE05A\uE06E"  # Nassau
+    ja: "　　　　\uE04D\uE05A\uE06C\uE06C\uE05A\uE06E"  # Nassau
+  location18:
+    en: "　　\uE042\uE065\uE05E\uE05A\uE06B　\uE04B\uE05A\uE060\uE068\uE068\uE067"  # Clear Lagoon
+    ja: "　\uE042\uE065\uE05E\uE05A\uE06B　\uE04B\uE05A\uE060\uE068\uE068\uE067"  # Clear Lagoon
+  location19:
+    en: "　　　　　\uE052\uE06D\uE068\uE06E\uE06D"  # Stout
+    ja: "　　　　\uE052\uE06D\uE068\uE06E\uE06D"  # Stout
+  location20:
+    en: "　　　　\uE046\uE05A\uE06E\uE067\uE06D\uE065\uE05E\uE06D"  # Gauntlet
+    ja: "　　　\uE046\uE05A\uE06E\uE067\uE06D\uE065\uE05E\uE06D"  # Gauntlet
+  location21:
+    en: "　　\uE048\uE066\uE05A\uE060\uE062\uE067\uE05A\uE06D\uE062\uE068\uE067"  # Imagination
+    ja: "　\uE048\uE066\uE05A\uE060\uE062\uE067\uE05A\uE06D\uE062\uE068\uE067"  # Imagination
+  location22:
+    en: "　　　　　\uE04F\uE068\uE067\uE05D\uE05E\uE06B"  # Ponder
+    ja: "　　　　\uE04F\uE068\uE067\uE05D\uE05E\uE06B"  # Ponder
+  location23:
+    en: "　　　　　\uE056\uE05E\uE05A\uE065\uE06D\uE061"  # Wealth
+    ja: "　　　　\uE056\uE05E\uE05A\uE065\uE06D\uE061"  # Wealth
+  location24:
+    en: "　　　　　　\uE04F\uE068\uE068\uE06B"  # Poor
+    ja: "　　　　　\uE04F\uE068\uE068\uE06B"  # Poor
+  location25:
+    en: "　　　　　\uE046\uE068\uE06B\uE065\uE05A\uE05B"  # Gorlab
+    ja: "　　　　\uE046\uE068\uE06B\uE065\uE05A\uE05B"  # Gorlab
+  location26:
+    en: "　　　　\uE043\uE05E\uE071\uE06D\uE06B\uE068\uE067"  # Dextron
+    ja: "　　　\uE043\uE05E\uE071\uE06D\uE06B\uE068\uE067"  # Dextron
+  location27:
+    en: "　　　　　\uE04C\uE05A\uE060\uE062\uE05C"  # Magic
+    ja: "　　　　\uE04C\uE05A\uE060\uE062\uE05C"  # Magic
+  location28:
+    en: "　　　　\uE056\uE061\uE05E\uE05E\uE065\uE05E\uE06B"  # Wheeler
+    ja: "　　　\uE056\uE061\uE05E\uE05E\uE065\uE05E\uE06B"  # Wheeler
+  location29:
+    en: "　　　\uE041\uE06E\uE065\uE065\uE05D\uE068\uE073\uE05E\uE06B"  # Bulldozer
+    ja: "　　\uE041\uE06E\uE065\uE065\uE05D\uE068\uE073\uE05E\uE06B"  # Bulldozer
+  location30:
+    en: "　　\uE053\uE061\uE05E　\uE041\uE06B\uE068\uE06D\uE061\uE05E\uE06B"  # The Brother
+    ja: "　\uE053\uE061\uE05E　\uE041\uE06B\uE068\uE06D\uE061\uE05E\uE06B"  # The Brother
+  location31:
+    en: "　　　　　\uE053\uE06E\uE06B\uE06D\uE065\uE05E"  # Turtle
+    ja: "　　　　\uE053\uE06E\uE06B\uE06D\uE065\uE05E"  # Turtle
+  location32:
+    en: "　　\uE04B\uE068\uE06C\uE06D　\uE045\uE06B\uE062\uE05E\uE067\uE05D\uE06C"  # Lost Friends
+    ja: "　\uE04B\uE068\uE06C\uE06D　\uE045\uE06B\uE062\uE05E\uE067\uE05D\uE06C"  # Lost Friends
+  location33:
+    en: "\uE053\uE061\uE05E　\uE042\uE05A\uE06C\uE06D\uE065\uE05E　\uE068\uE05F\u000a　　\uE04B\uE068\uE05A\uE05D　\uE041\uE06B\uE062\uE06D\uE062\uE06C\uE061"  # The Castle of Load British
+    ja: "　　ロ－ド・ブリティッシュ城"
+  location34:
+    en: "\uE053\uE061\uE05E　\uE042\uE05A\uE06C\uE06D\uE065\uE05E　\uE068\uE05F\u000a　\uE06D\uE061\uE05E　\uE04B\uE068\uE06C\uE06D　\uE04A\uE062\uE067\uE060"  # The Castle of the Lost King
+    ja: "　\uE053\uE061\uE05E　\uE04B\uE068\uE06C\uE06D　\uE04A\uE062\uE067\uE060城"  # The Lost King城
+  location35:
+    en: "\uE053\uE061\uE05E　\uE042\uE05A\uE06C\uE06D\uE065\uE05E\u000a　　　\uE041\uE05A\uE06B\uE05A\uE06D\uE05A\uE06B\uE062\uE05A"  # The Castle Barataria
+    ja: "　　　\uE041\uE05A\uE06B\uE05A\uE06D\uE05A\uE06B\uE062\uE05A城"  # Barataria城
+  location36:
+    en: "\uE053\uE061\uE05E　\uE042\uE05A\uE06C\uE06D\uE065\uE05E\u000a　　　　\uE051\uE068\uE067\uE05D\uE068\uE06B\uE062\uE067"  # The Castle Rondorin
+    ja: "　　　\uE051\uE068\uE067\uE05D\uE068\uE06B\uE062\uE067城"  # Rondorin城
+  location37:
+    en: "\uE053\uE061\uE05E　\uE042\uE05A\uE06C\uE06D\uE065\uE05E　\uE068\uE05F\u000a　　　　\uE04E\uE065\uE072\uE066\uE069\uE06E\uE06C"  # The Castle of Olympus
+    ja: "　　　　\uE04E\uE065\uE072\uE066\uE069\uE06E\uE06C城"  # Olympus城
+  location38:
+    en: "\uE053\uE061\uE05E\u000a　\uE041\uE065\uE05A\uE05C\uE064　\uE043\uE06B\uE05A\uE060\uE068\uE067’\uE06C\u000a　　　　　\uE042\uE05A\uE06C\uE06D\uE065\uE05E"  # The Black Dragon’s Castle
+    ja: "\uE053\uE061\uE05E\u000a　\uE041\uE065\uE05A\uE05C\uE064　\uE043\uE06B\uE05A\uE060\uE068\uE067城"  # The Black Dragon城
+  location39:
+    en: "\uE053\uE061\uE05E\u000a　\uE056\uE061\uE062\uE06D\uE05E　\uE043\uE06B\uE05A\uE060\uE068\uE067’\uE06C\u000a　　　　　\uE042\uE05A\uE06C\uE06D\uE065\uE05E"  # The White Dragon’s Castle
+    ja: "\uE053\uE061\uE05E\u000a　\uE056\uE061\uE062\uE06D\uE05E　\uE043\uE06B\uE05A\uE060\uE068\uE067城"  # The White Dragon城
+  location40:
+    en: "\uE053\uE061\uE05E　\uE042\uE05A\uE06C\uE06D\uE065\uE05E　\uE068\uE05F\u000a　　　　\uE052\uE061\uE05A\uE066\uE062\uE067\uE068"  # The Castle of Shamino
+    ja: "　　　　\uE052\uE061\uE05A\uE066\uE062\uE067\uE068城"  # Shamino城
 
 dungeon:
   dungeon_level:
@@ -325,6 +451,66 @@ spells:
   spell_label:
     en: "TODO"   # efs_spell
     ja: "TODO"
+  spell1:
+    en: "\uE04E\uE069\uE05E\uE067"  # Open
+    ja: "\uE04E\uE069\uE05E\uE067"  # Open
+  spell2:
+    en: "\uE054\uE067\uE065\uE068\uE05C\uE064"  # Unlock
+    ja: "\uE054\uE067\uE065\uE068\uE05C\uE064"  # Unlock
+  spell3:
+    en: "\uE04C\uE060\uE091\uE04C\uE062\uE06C\uE06C\uE062\uE065\uE05E"  # Mg.Missile
+    ja: "\uE04C\uE060\uE091\uE04C\uE062\uE06C\uE06C\uE062\uE065\uE05E"  # Mg.Missile
+  spell4:
+    en: "\uE052\uE06D\uE05E\uE05A\uE065"  # Steal
+    ja: "\uE052\uE06D\uE05E\uE05A\uE065"  # Steal
+  spell5:
+    en: "\uE04B\uE05A\uE05D\uE05D\uE06B　\uE043\uE068\uE070\uE067"  # Laddr Down
+    ja: "\uE04B\uE05A\uE05D\uE05D\uE06B　\uE043\uE068\uE070\uE067"  # Laddr Down
+  spell6:
+    en: "\uE04B\uE05A\uE05D\uE05D\uE06B　\uE054\uE069"  # Laddr Up
+    ja: "\uE04B\uE05A\uE05D\uE05D\uE06B　\uE054\uE069"  # Laddr Up
+  spell7:
+    en: "\uE041\uE065\uE062\uE067\uE064"  # Blink
+    ja: "\uE041\uE065\uE062\uE067\uE064"  # Blink
+  spell8:
+    en: "\uE042\uE06B\uE05E\uE05A\uE06D\uE05E"  # Create
+    ja: "\uE042\uE06B\uE05E\uE05A\uE06D\uE05E"  # Create
+  spell9:
+    en: "\uE043\uE05E\uE06C\uE06D\uE06B\uE068\uE072"  # Destroy
+    ja: "\uE043\uE05E\uE06C\uE06D\uE06B\uE068\uE072"  # Destroy
+  spell10:
+    en: "\uE04A\uE062\uE065\uE065"  # Kill
+    ja: "\uE04A\uE062\uE065\uE065"  # Kill
+  long1:
+    en: "\uE04E\uE069\uE05E\uE067"  # Open
+    ja: "\uE04E\uE069\uE05E\uE067"  # Open
+  long2:
+    en: "\uE054\uE067\uE065\uE068\uE05C\uE064"  # Unlock
+    ja: "\uE054\uE067\uE065\uE068\uE05C\uE064"  # Unlock
+  long3:
+    en: "\uE04C\uE05A\uE060\uE062\uE05C　\uE04C\uE062\uE06C\uE06C\uE062\uE065\uE05E"  # Magic Missile
+    ja: "\uE04C\uE05A\uE060\uE062\uE05C　\uE04C\uE062\uE06C\uE06C\uE062\uE065\uE05E"  # Magic Missile
+  long4:
+    en: "\uE052\uE06D\uE05E\uE05A\uE065"  # Steal
+    ja: "\uE052\uE06D\uE05E\uE05A\uE065"  # Steal
+  long5:
+    en: "\uE04B\uE05A\uE05D\uE05D\uE05E\uE06B　\uE043\uE068\uE070\uE067"  # Ladder Down
+    ja: "\uE04B\uE05A\uE05D\uE05D\uE05E\uE06B　\uE043\uE068\uE070\uE067"  # Ladder Down
+  long6:
+    en: "\uE04B\uE05A\uE05D\uE05D\uE05E\uE06B　\uE054\uE069"  # Ladder Up
+    ja: "\uE04B\uE05A\uE05D\uE05D\uE05E\uE06B　\uE054\uE069"  # Ladder Up
+  long7:
+    en: "\uE041\uE065\uE062\uE067\uE064"  # Blink
+    ja: "\uE041\uE065\uE062\uE067\uE064"  # Blink
+  long8:
+    en: "\uE042\uE06B\uE05E\uE05A\uE06D\uE05E"  # Create
+    ja: "\uE042\uE06B\uE05E\uE05A\uE06D\uE05E"  # Create
+  long9:
+    en: "\uE043\uE05E\uE06C\uE06D\uE06B\uE068\uE072"  # Destroy
+    ja: "\uE043\uE05E\uE06C\uE06D\uE06B\uE068\uE072"  # Destroy
+  long10:
+    en: "\uE04A\uE062\uE065\uE065"  # Kill
+    ja: "\uE04A\uE062\uE065\uE065"  # Kill
 
 stats:
   name_label:
@@ -469,20 +655,20 @@ race_sex_class:
 
 trade:
   buy_sell:
-    en: "TODO"   # efs_Buy_sell
-    ja: "TODO"
+    en: "－　\uE041\uE06E\uE072\uE092\uE052\uE05E\uE065\uE065　："  # － Buy,Sell ：
+    ja: "－　\uE041\uE094買う\uE092\uE052\uE094売る　："  # － B)買う,S)売る ：
   buy:
-    en: "TODO"   # efs_Buy
-    ja: "TODO"
+    en: "\uE041\uE06E\uE072："  # Buy：
+    ja: "\uE041\uE094買う："  # B)買う：
   sell:
-    en: "TODO"   # efs_Sell
-    ja: "TODO"
+    en: "\uE052\uE05E\uE065\uE065："  # Sell：
+    ja: "\uE052\uE094売る："  # S)売る：
   sold:
-    en: "TODO"   # efs_Sold
-    ja: "TODO"
+    en: "\uE052\uE068\uE065\uE05D\uE074"  # Sold!
+    ja: "売った!\u000aまいどありがとうございます."
   nothing:
-    en: "TODO"   # efs_nothing
-    ja: "TODO"
+    en: "\uE067\uE068\uE06D\uE061\uE062\uE067\uE060"  # nothing
+    ja: "何もしなかった."
   none_here:
     en: "TODO"   # efs_none_here
     ja: "TODO"
@@ -490,14 +676,14 @@ trade:
     en: "TODO"   # efs_nothing_here
     ja: "TODO"
   cant_afford:
-    en: "TODO"   # efs_too_much_money
-    ja: "TODO"
+    en: "\uE053\uE061\uE068\uE06E　\uE05C\uE05A\uE067\uE06C\uE06D　\uE067\uE068\uE06D\u000a　\uE05A\uE05F\uE05F\uE068\uE06B\uE05D　\uE062\uE06D\uE074"  # Thou canst not afford it!
+    ja: "少しお金が足りないようだ\uE074"  # 少しお金が足りないようだ!
   not_by_counter:
-    en: "TODO"   # efs_Thou_art_not_by_a_counter
-    ja: "TODO"
+    en: "\uE053\uE061\uE068\uE06E　\uE05A\uE06B\uE06D　\uE067\uE068\uE06D　\uE05B\uE072\u000a　\uE05A　\uE05C\uE068\uE06E\uE067\uE06D\uE05E\uE06B\uE074"  # Thou art not by a counter!
+    ja: "：カウンターまでどうぞ\uE074"  # ：カウンターまでどうぞ!
   transact:
-    en: "TODO"   # efs_Transact
-    ja: "TODO"
+    en: "\uE053\uE06B\uE05A\uE067\uE06C\uE05A\uE05C\uE06D"  # Transact
+    ja: "話をする"
   pence:
     en: "TODO"   # efs_pence
     ja: "TODO"
@@ -511,32 +697,261 @@ trade:
     en: "TODO"   # efs_gold
     ja: "TODO"
   food_packs:
-    en: "TODO"   # efs_Packs_of
-    ja: "TODO"
+    en: "　　\uE04F\uE05A\uE05C\uE064\uE06C　\uE068\uE05F"  # Packs of
+    ja: ""
   food_cost:
-    en: "TODO"   # efs_0I_food_cost
-    ja: "TODO"
+    en: "　　\uE076\uE080　\uE05F\uE068\uE068\uE05D　\uE05C\uE068\uE06C\uE06D"  # 10 food cost
+    ja: "　　 食料\uE076\uE080個入りパックで"  # 食料10個入りパックで
   how_many:
-    en: "TODO"   # efs_How_many_dost
-    ja: "TODO"
+    en: "\uE047\uE068\uE070　\uE066\uE05A\uE067\uE072　\uE05D\uE068\uE06C\uE06D"  # How many dost
+    ja: "おいくつお買い求めでしょうか\uE075"  # おいくつお買い求めでしょうか?
   how_much:
     en: "TODO"   # efs_How_much
     ja: "TODO"
-  sorry_no_spells:
-    en: "TODO"   # efs_buy_spells
-    ja: "TODO"
   no_weaponry_sell:
-    en: "TODO"   # efs_Thou_hast_no_ewaponry_to_sell
-    ja: "TODO"
+    en: "　　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D　\uE067\uE068\u000a　　\uE05E\uE070\uE05A\uE069\uE068\uE067\uE06B\uE072　\uE06D\uE068\u000a　　\uE06C\uE05E\uE065\uE065\uE074"  # Thou hast no ewaponry to sell!
+    ja: "売るための武器がない\uE074"  # 売るための武器がない!
   no_armour_sell:
-    en: "TODO"   # efs_Thou_hast_no_armour_to_sell
-    ja: "TODO"
-  come_back_when:
-    en: "TODO"   # efs_Come_back_when
-    ja: "TODO"
-  money_to_spend:
-    en: "TODO"   # efs_money_to_spend
-    ja: "TODO"
+    en: "　　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D　\uE067\uE068　\u000a　\uE05A\uE06B\uE066\uE068\uE06E\uE06B　\uE06D\uE068　\uE06C\uE05E\uE065\uE065\uE074"  # Thou hast no armour to sell!
+    ja: "　売るための防具がない\uE074"  # 売るための防具がない!
+  transact_what:
+    en: "\uE053\uE06B\uE05A\uE067\uE06C\uE05A\uE05C\uE06D\uE075"  # Transact?
+    ja: "取引をする\uE075"  # 取引をする?
+  nothing_chosen:
+    en: "　\uE067\uE068\uE06D\uE061\uE062\uE067\uE060      "  # nothing
+    ja: "　何もしなかった\uE091      "  # 何もしなかった.
+  done:
+    en: "\uE043\uE068\uE067\uE05E\uE074"  # Done!
+    ja: "買った!\u000aまたのご利用をお待ちしています."
+  no_spells:
+    en: "　\uE052\uE068\uE06B\uE06B\uE072\uE092\uE070\uE05E　\uE05D\uE068\uE067’\uE06D"  # Sorry,we don’t
+    ja: "　申し訳ありませんが\uE092ここでは"  # 申し訳ありませんが,ここでは
+  no_spells2:
+    en: "　\uE05B\uE06E\uE072　\uE06C\uE069\uE05E\uE065\uE065\uE06C\uE074"  # buy spells!
+    ja: "　魔法を売ることはできません\uE074"  # 魔法を売ることはできません!
+  used_food:
+    en: "　\uE054\uE06C\uE05E\uE05D　\uE05F\uE068\uE068\uE05D\uE075"  # Used food?
+    ja: "　使い古しの食料ですって\uE075"  # 使い古しの食料ですって?
+  no_thanks:
+    en: "　\uE04D\uE068　\uE06D\uE061\uE05A\uE067\uE064\uE06C\uE074"  # No thanks!
+    ja: "　そんなの買えませんよ\uE074"  # そんなの買えませんよ!
+  food_price:
+    en: "　　"
+    ja: "　　　　"
+  pence_each:
+    en: "\uE069\uE05E\uE067\uE05C\uE05E　\uE05E\uE05A\uE05C\uE061\uE091"  # pence each.
+    ja: "\uE069\uE05E\uE067\uE05C\uE05Eです\uE091"  # penceです.
+  how_many2:
+    en: "\uE06D\uE061\uE068\uE06E　\uE070\uE062\uE06C\uE061　\uE06D\uE068　\u000a\uE069\uE06E\uE06B\uE05C\uE061\uE05A\uE06C\uE05E\uE075"  # thou wish to purchase?
+    ja: ""
+  packs_bought:
+    en: "　\uE069\uE05A\uE05C\uE064\uE06C　\uE05F\uE068\uE068\uE05D"  # packs food
+    ja: "パック購入した."
+  no_used_transport:
+    en: "　\uE052\uE068\uE06B\uE06B\uE072\uE092\uE070\uE05E　\uE05D\uE068\uE067’\uE06D　　　\uE05D\uE05E\uE05A\uE065　\uE062\uE067　\uE06E\uE06C\uE05E\uE05D　　　　\uE06C\uE06D\uE06E\uE05F\uE05F\uE091"  # Sorry,we don’t deal in used stuff.
+    ja: "　申し訳ありませんが\uE092こちらの店では中古は取り扱っておりません\uE091"  # 申し訳ありませんが,こちらの店では中古は取り扱っておりません.
+  closed:
+    en: "　　　\uE042\uE065\uE068\uE06C\uE05E\uE05D　\uE05F\uE068\uE06B\u000a\u000a　　　　\uE06D\uE061\uE05E　\uE05D\uE05A\uE072\uE091"  # Closed for the day.
+    ja: "　　 本日は閉店いたしました\uE091"  # 本日は閉店いたしました.
+
+pub:
+  broke:
+    en: "　\uE053\uE061\uE068\uE06E　\uE05A\uE06B\uE06D　\uE05B\uE06B\uE068\uE064\uE05E\uE074"  # Thou art broke!
+    ja: "ちょっとお金が足りないようだ\uE074"  # ちょっとお金が足りないようだ!
+  come_back:
+    en: "　\uE042\uE068\uE066\uE05E　\uE05B\uE05A\uE05C\uE064　\uE070\uE061\uE05E\uE067　"  # Come back when
+    ja: "もっとお金を稼いだら"
+  some_money:
+    en: "　\uE06D\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D　\uE06C\uE068\uE066\uE05E　"  # thou hast some
+    ja: "また来てくれよ\uE074"  # また来てくれよ!
+  some_money2:
+    en: "　\uE066\uE068\uE067\uE05E\uE072　\uE06D\uE068　\uE06C\uE069\uE05E\uE067\uE05D\uE091"  # money to spend.
+    ja: ""
+  keeper:
+    en: "\uE053\uE061\uE05E \uE06D\uE05A\uE06F\uE05E\uE06B\uE067 \uE064\uE05E\uE05E\uE069\uE05E\uE06B"  # The tavern keeper
+    ja: "\uE053\uE061\uE05E \uE06D\uE05A\uE06F\uE05E\uE06B\uE067 \uE064\uE05E\uE05E\uE069\uE05E\uE06B"  # The tavern keeper
+  sayeth:
+    en: "\uE06C\uE05A\uE072\uE05E\uE06D\uE061："  # sayeth：
+    ja: "は言った："
+  have_a_cold:
+    en: "\uE047\uE05E\uE06B\uE05E\uE092\uE061\uE05A\uE06F\uE05E　\uE05A \uE05C\uE068\uE065\uE05D"  # Here,have a cold
+    ja: "　　ここでは冷たいのを出すよ\uE074"  # ここでは冷たいのを出すよ!
+  one:
+    en: "\uE068\uE067\uE05E\uE074"  # one!
+    ja: ""
+  ale:
+    en: "　\uE05A\uE065\uE05E"  # ale
+    ja: "　ビールを買った\uE091"  # ビールを買った.
+  plenty:
+    en: "　\uE056\uE05E　\uE061\uE05A\uE06F\uE05E　\uE069\uE065\uE05E\uE067\uE06D\uE072"  # We have plenty
+    ja: "　ここにはもうだれも"
+  plenty2:
+    en: "\uE05B\uE068\uE068\uE073\uE05E　\uE05A\uE065\uE06B\uE05E\uE05A\uE05D\uE072\uE074"  # booze already!
+    ja: "大酒飲みがいないんだ\uE074"  # 大酒飲みがいないんだ!
+  rumour0:
+    en: "\u000a\u000a　 \uE053\uE061\uE068\uE06E \uE061\uE05A\uE06C\uE06D \uE05B\uE05E\uE05E\uE067\u000a　\uE06C\uE05E\uE05D\uE06E\uE05C\uE05E\uE05D\uE074\u000a　　\uE040\uE05F\uE06D\uE05E\uE06B　\uE05A　\uE065\uE068\uE067\uE060\u000a　\uE067\uE062\uE060\uE061\uE06D\uE092\uE06D\uE061\uE068\uE06E　\uE05A\uE06B\uE06D\u000a　\uE05B\uE05A\uE05C\uE064\uE091"  # Thou hast been seduced! After a long night,thou art back.
+    ja: "\u000a\u000a　　おまえは誘惑されたのだ\uE074\u000a　　長い\uE092長い夜が明けてから\uE092\u000a　戻って来ることができるだろう"  # おまえは誘惑されたのだ! 長い,長い夜が明けてから, 戻って来ることができるだろう
+  rumour1:
+    en: "　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE05D　\uE05B\uE05E\uE06C\uE06D\u000a　\uE064\uE067\uE068\uE070\u000a\uE05A\uE05B\uE068\uE06E\uE06D　\uE06C\uE069\uE05A\uE05C\uE05E\u000a\uE06D\uE06B\uE05A\uE06F\uE05E\uE065\uE074\uE053\uE061\uE068\uE06E \uE066\uE06E\uE06C\uE06D\u000a\uE05D\uE05E\uE06C\uE06D\uE06B\uE068\uE072　\uE05A\uE06D \uE065\uE05E\uE05A\uE06C\uE06D\u000a\uE077\uE080 \uE05E\uE067\uE05E\uE066\uE072　\uE06F\uE05E\uE06C\uE06C\uE05E\uE065\uE06C\u000a\uE06D\uE068 \uE05B\uE05E\uE05C\uE068\uE066\uE05E \uE05A\uE067 \uE05A\uE05C\uE05E\uE074"  # Thou had best know about space travel!Thou must destroy at least 20 enemy vessels to become an ace!
+    ja: "　　面白いことを教えてやろう\uE091\u000a\u000a　　宇宙旅行は知っているか\uE075\u000a　　　　宇宙に飛び立って\u000a　　少なくとも20艦以上の敵を\u000a　　破壊せねばならないのだ\uE074"  # 面白いことを教えてやろう. 宇宙旅行は知っているか? 宇宙に飛び立って 少なくとも20艦以上の敵を 破壊せねばならないのだ!
+  rumour2_male:
+    en: "　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE05D　\uE05B\uE05E\uE06C\uE06D\u000a　\uE064\uE067\uE068\uE070\u000a　\uE06D\uE068　\uE070\uE05A\uE06D\uE05C\uE061　\uE06D\uE061\uE05E\u000a　\uE070\uE05E\uE067\uE05C\uE061\uE091"  # Thou had best know to watch the wench.
+    ja: "　　面白いことを教えてやろう\uE091\u000a\u000a 遊んでいる連中に注意しなさい\uE074"  # 面白いことを教えてやろう. 遊んでいる連中に注意しなさい!
+  rumour2_female:
+    en: "　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE05D　\uE05B\uE05E\uE06C\uE06D\u000a　\uE064\uE067\uE068\uE070\u000a　\uE06D\uE068　\uE070\uE05A\uE06D\uE05C\uE061　\uE06D\uE061\uE05E\u000a　\uE065\uE05E\uE05C\uE061\uE05E\uE06B\uE091"  # Thou had best know to watch the lecher.
+    ja: "　　面白いことを教えてやろう\uE091\u000a\u000a 遊んでいる連中に注意しなさい\uE074"  # 面白いことを教えてやろう. 遊んでいる連中に注意しなさい!
+  rumour3:
+    en: "　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE05D　\uE05B\uE05E\uE06C\uE06D\u000a　\uE064\uE067\uE068\uE070\u000a\uE06D\uE061\uE05A\uE06D \uE06D\uE061\uE05E \uE069\uE06B\uE062\uE067\uE05C\uE05E\uE06C\uE06C\uE070\uE062\uE065\uE065　\uE060\uE062\uE06F\uE05E　\uE060\uE06B\uE05E\uE05A\uE06D\u000a\uE06B\uE05E\uE070\uE05A\uE06B\uE05D \uE06D\uE068 \uE06D\uE061\uE05E \uE068\uE067\uE05E\u000a\uE070\uE061\uE068　\uE06B\uE05E\uE06C\uE05C\uE06E\uE05E\uE06C \uE061\uE05E\uE06B\uE092\u000a\uE05A\uE067\uE05D \uE05A\uE067 \uE05E\uE071\uE06D\uE06B\uE05A \uE060\uE062\uE05F\uE06D\u000a\uE06D\uE068　\uE05A\uE067　\uE07D\uE06D\uE061　\uE065\uE05E\uE06F\uE05E\uE065\u000a\uE05A\uE05C\uE05E\uE074"  # Thou had best know that the princesswill give great reward to the one who rescues her, and an extra gift to an 8th level ace!
+    ja: "　　面白いことを教えてやろう\uE091\u000a\u000a　プリンセスを捜し出し\uE092そして\u000a　　助けてやると\uE092ものすごい\u000a　ごほうびがいただけるそうだ\uE091\u000a それが8つめのエースの称号だ\uE074"  # 面白いことを教えてやろう. プリンセスを捜し出し,そして 助けてやると,ものすごい ごほうびがいただけるそうだ. それが8つめのエースの称号だ!
+  rumour4:
+    en: "　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE05D　\uE05B\uE05E\uE06C\uE06D\u000a　\uE064\uE067\uE068\uE070\u000a\uE06D\uE061\uE068\uE06E \uE066\uE06E\uE06C\uE06D \uE060\uE068 \uE05B\uE05A\uE05C\uE064\u000a\uE062\uE067　\uE06D\uE062\uE066\uE05E\uE091"  # Thou had best know thou must go back in time.
+    ja: "　　面白いことを教えてやろう\uE091\u000a\u000a　すぐに戻らないと大変なことに\u000a　なるぞ\uE074"  # 面白いことを教えてやろう. すぐに戻らないと大変なことに なるぞ!
+  rumour5:
+    en: "　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE05D　\uE05B\uE05E\uE06C\uE06D\u000a　\uE064\uE067\uE068\uE070\u000a \uE06D\uE061\uE068\uE06E　\uE06C\uE061\uE068\uE06E\uE065\uE05D\u000a \uE05D\uE05E\uE06C\uE06D\uE06B\uE068\uE072　\uE06D\uE061\uE05E \uE05E\uE06F\uE062\uE065 \uE060\uE05E\uE066\uE074"  # Thou had best know thou should destroy the evil gem!
+    ja: "　　面白いことを教えてやろう\uE091\u000a\u000a　　　あなたの使命は邪悪な\u000a　　　石を破壊することだ\uE074"  # 面白いことを教えてやろう. あなたの使命は邪悪な 石を破壊することだ!
+  rumour6:
+    en: "　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE05D　\uE05B\uE05E\uE06C\uE06D\u000a　\uE064\uE067\uE068\uE070\u000a \uE06D\uE061\uE05A\uE06D　\uE066\uE05A\uE067\uE072　\uE065\uE05A\uE064\uE05E\uE06C\u000a　\uE05A\uE067\uE05D　\uE069\uE068\uE067\uE05D\uE06C　\uE061\uE05A\uE06F\uE05E\u000a　\uE06C\uE06D\uE06B\uE068\uE067\uE060　\uE066\uE05A\uE060\uE062\uE05C\uE05A\uE065\u000a　\uE069\uE068\uE070\uE05E\uE06B\uE06C\uE074"  # Thou had best know that many lakes and ponds have strong magical powers!
+    ja: "　　面白いことを教えてやろう\uE091\u000a\u000a　　多くの湖や沼には不思議な\u000a　　力が備わっているそうだ\uE074"  # 面白いことを教えてやろう. 多くの湖や沼には不思議な 力が備わっているそうだ!
+  rumour7:
+    en: "　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE05D　\uE05B\uE05E\uE06C\uE06D\u000a　\uE064\uE067\uE068\uE070\u000a　　　\uE06D\uE061\uE062\uE06C　\uE062\uE06C　\uE05A\u000a　　\uE060\uE06B\uE05E\uE05A\uE06D　\uE060\uE05A\uE066\uE05E\uE074"  # Thou had best know this is a great game!
+    ja: "　　面白いことを教えてやろう\uE091\u000a\u000a 宇宙船に乗ったときに\uE092その速さ\u000a　を変える方法が　あるらしい\uE091\u000a　おまえもやってみたらどうだ\uE075"  # 面白いことを教えてやろう. 宇宙船に乗ったときに,その速さ を変える方法が あるらしい. おまえもやってみたらどうだ?
+  rumour8_1:
+    en: "　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE05D　\uE05B\uE05E\uE06C\uE06D\u000a　\uE064\uE067\uE068\uE070\u000a　\uE06D\uE061\uE05A\uE06D　\uE068\uE06F\uE05E\uE06B　\uE076\uE080\uE080\uE080\u000a　　　\uE072\uE05E\uE05A\uE06B\uE06C　\uE05A\uE060\uE068\uE092\u000a　　\uE04C\uE068\uE067\uE05D\uE05A\uE062\uE067　\uE06D\uE061\uE05E\u000a　\uE056\uE062\uE073\uE05A\uE06B\uE05D　\uE05C\uE06B\uE05E\uE05A\uE06D\uE05E\uE05D\u000a\uE05A\uE067　\uE05E\uE06F\uE062\uE065 \uE060\uE05E\uE066\uE091\uE056\uE062\uE06D\uE061\u000a　\uE06D\uE061\uE062\uE06C　\uE060\uE05E\uE066\uE092\uE061\uE05E　\uE062\uE06C　　　\uE062\uE066\uE066\uE068\uE06B\uE06D\uE05A\uE065　\uE05A\uE067\uE05D"  # Thou had best know that over 1000 years ago, Mondain the Wizard created an evil gem.With this gem,he is immortal and
+    ja: "　　面白いことを教えてやろう\uE091\u000a\u000a \uE076\uE080\uE080\uE080年以上もの昔に\uE092魔術師\u000a モンデインが邪悪の石を創ったの\u000a だ\uE091この石こそが\uE092モンデインの\u000a 不死の力の源である\uE091この石を壊\u000a さない限り\uE092モンデインを倒すこ\u000a とはできないだろう\uE091"  # 面白いことを教えてやろう. 1000年以上もの昔に,魔術師 モンデインが邪悪の石を創ったの だ.この石こそが,モンデインの 不死の力の源である.この石を壊 さない限り,モンデインを倒すこ とはできないだろう.
+  rumour8_2:
+    en: "\u000a　　 　\uE05C\uE05A\uE067\uE067\uE068\uE06D　\uE05B\uE05E\u000a　　　　\uE05D\uE05E\uE05F\uE05E\uE05A\uE06D\uE05E\uE05D\uE091"  # cannot be defeated.
+    ja: ""
+  rumour8_3:
+    en: "　　\uE053\uE061\uE05E　\uE06A\uE06E\uE05E\uE06C\uE06D　\uE068\uE05F\u000a　　　－－\uE054\uE065\uE06D\uE062\uE066\uE05A－－\u000a　\uE062\uE06C　\uE06D\uE068　\uE06D\uE06B\uE05A\uE06F\uE05E\uE06B\uE06C\uE05E\u000a　　\uE06D\uE061\uE05E　\uE065\uE05A\uE067\uE05D\uE06C　\uE062\uE067\u000a \uE06C\uE05E\uE05A\uE06B\uE05C\uE061 \uE068\uE05F　\uE05A \uE06D\uE062\uE066\uE05E\u000a　　\uE066\uE05A\uE05C\uE061\uE062\uE067\uE05E\uE091\uE054\uE069\uE068\uE067\u000a　\uE05F\uE062\uE067\uE05D\uE062\uE067\uE060　\uE06C\uE06E\uE05C\uE061　\uE05A\u000a 　　\uE05D\uE05E\uE06F\uE062\uE05C\uE05E\uE092\uE06D\uE061\uE068\uE06E\u000a\uE06C\uE061\uE068\uE06E\uE065\uE05D \uE060\uE068 \uE05B\uE05A\uE05C\uE064 \uE062\uE067"  # The quest of －－Ultima－－ is to traverse the lands in search of a time machine.Upon finding such a device,thou should go back in
+    ja: " 　　－－\uE054\uE065\uE06D\uE062\uE066\uE05A－－冒険の\u000a カギは\uE092各地を周り巡り\uE092そして\u000a タイムマシンを見つけることであ\u000a る\uE091この機械を見つければ\uE092モン\u000a デインが邪悪な石を創ったと言わ\u000a れる\uE092数千年前に戻ることができ\u000a るであろう\uE091そして\uE092そこでモン\u000a デインを破滅させるのだ\uE074"  # －－Ultima－－冒険の カギは,各地を周り巡り,そして タイムマシンを見つけることであ る.この機械を見つければ,モン デインが邪悪な石を創ったと言わ れる,数千年前に戻ることができ るであろう.そして,そこでモン デインを破滅させるのだ!
+  rumour8_4:
+    en: "\u000a\u000a\uE06D\uE062\uE066\uE05E　\uE06D\uE068　\uE06D\uE061\uE05E \uE05D\uE05A\uE072\uE06C\u000a　\uE05B\uE05E\uE05F\uE068\uE06B\uE05E　\uE04C\uE068\uE067\uE05D\uE05A\uE062\uE067\u000a\uE05C\uE06B\uE05E\uE05A\uE06D\uE05E\uE05D　\uE06D\uE061\uE05E \uE05E\uE06F\uE062\uE065\u000a \uE060\uE05E\uE066　\uE05A\uE067\uE05D　\uE05D\uE05E\uE06C\uE06D\uE06B\uE068\uE072\u000a　　　　　　\uE061\uE062\uE066\uE074"  # time to the days before Mondain created the evil gem and destroy him!
+    ja: ""
+
+shop_names:
+  armour0:
+    en: "       The Armour Shop of"
+    ja: "       The Armour Shop of"
+  armour0_2:
+    en: "   Lord Eldric D'Charbonneux"
+    ja: "   Lord Eldric D'Charbonneux"
+  armour1:
+    en: "         Max's Armoury"
+    ja: "         Max's Armoury"
+  armour2:
+    en: "         The Iron Fist"
+    ja: "         The Iron Fist"
+  armour3:
+    en: "     The Hammer -n- Anvil"
+    ja: "     The Hammer -n- Anvil"
+  armour5:
+    en: " Defense Specialties Unlimited"
+    ja: " Defense Specialties Unlimited"
+  armour7:
+    en: "       Custom Armor Works"
+    ja: "       Custom Armor Works"
+  weapons0:
+    en: "       The Weapon Shop of"
+    ja: "       The Weapon Shop of"
+  weapons0_2:
+    en: "   Lord Eldric D'Charbonneux"
+    ja: "   Lord Eldric D'Charbonneux"
+  weapons1:
+    en: "       The Tempered Steel"
+    ja: "       The Tempered Steel"
+  weapons2:
+    en: "        The Razor's Edge"
+    ja: "        The Razor's Edge"
+  weapons3:
+    en: "      Cold Steel Creations"
+    ja: "      Cold Steel Creations"
+  weapons4:
+    en: "        The Bloody Blade"
+    ja: "        The Bloody Blade"
+  weapons5:
+    en: "         The Duelo Shop"
+    ja: "         The Duelo Shop"
+  weapons6:
+    en: "        Weaponry Supply"
+    ja: "        Weaponry Supply"
+  weapons7:
+    en: "      Cold Steel Creations"
+    ja: "      Cold Steel Creations"
+  magic0:
+    en: "    Mad Chad's Magic Shoppe"
+    ja: "    Mad Chad's Magic Shoppe"
+  magic1:
+    en: "        Mystic Melinda's"
+    ja: "        Mystic Melinda's"
+  magic2:
+    en: "         Words of Power"
+    ja: "         Words of Power"
+  magic3:
+    en: " Psychic Sam's Magical Emporium"
+    ja: " Psychic Sam's Magical Emporium"
+  magic7:
+    en: "      The Unleashed Spell"
+    ja: "      The Unleashed Spell"
+  food0:
+    en: "Li'l Karelia's Finnish Grocery"
+    ja: "Li'l Karelia's Finnish Grocery"
+  food1:
+    en: "    Adventurer's Supply Post"
+    ja: "    Adventurer's Supply Post"
+  food3:
+    en: "         The Brown Bag"
+    ja: "         The Brown Bag"
+  food4:
+    en: "     Fresh Food Marketplace"
+    ja: "     Fresh Food Marketplace"
+  food5:
+    en: "       Rations Unlimited"
+    ja: "       Rations Unlimited"
+  food6:
+    en: "  Fastest Freshest Food Market"
+    ja: "  Fastest Freshest Food Market"
+  food7:
+    en: "    Exploration Provisioners"
+    ja: "    Exploration Provisioners"
+  pub0:
+    en: "          Pub de Varg"
+    ja: "          Pub de Varg"
+  pub1:
+    en: "       Ye Olde Local Pub"
+    ja: "       Ye Olde Local Pub"
+  pub2:
+    en: "         Dr. Cat's Lair"
+    ja: "         Dr. Cat's Lair"
+  pub3:
+    en: "         Teaser's House"
+    ja: "         Teaser's House"
+  pub5:
+    en: "         Mary's Midway"
+    ja: "         Mary's Midway"
+  pub6:
+    en: "      Kurtstable's Korner"
+    ja: "      Kurtstable's Korner"
+  pub7:
+    en: "       Dav's House-o-Suds"
+    ja: "       Dav's House-o-Suds"
+  transport0:
+    en: "     Scooter's Super Duper"
+    ja: "     Scooter's Super Duper"
+  transport0_2:
+    en: "        Transport, Inc."
+    ja: "        Transport, Inc."
+  transport3:
+    en: "     Quality Transport Ltd."
+    ja: "     Quality Transport Ltd."
+  transport5:
+    en: "  O.K. New and Used Transport"
+    ja: "  O.K. New and Used Transport"
+  transport7:
+    en: "    Sly Sam's Transportation"
+    ja: "    Sly Sam's Transportation"
+  transport7_2:
+    en: "          Specialists"
+    ja: "          Specialists"
 
 king:
   with_king:
@@ -578,46 +993,88 @@ npc:
     en: "TODO"   # efs_Word
     ja: "TODO"
   bard_sings:
-    en: "TODO"   # efs_Iolo_the_bard_sings
-    ja: "TODO"
+    en: "　\uE048\uE068\uE065\uE068　\uE06D\uE061\uE05E　\uE041\uE05A\uE06B\uE05D\u000a　\uE06C\uE062\uE067\uE060\uE06C："  # Iolo the Bard sings：
+    ja: "吟遊詩人のイオロが何か歌っている："
   bard_song:
-    en: "TODO"   # efs_Ho_eyoh_he_hum
-    ja: "TODO"
+    en: "　\uE047\uE068　\uE05E\uE072\uE068\uE061　\uE061\uE05E　\uE061\uE06E\uE066\uE074"  # Ho eyoh he hum!
+    ja: "　\uE047\uE068　\uE05E\uE072\uE068\uE061　\uE061\uE05E　\uE061\uE06E\uE066\uE074"  # Ho eyoh he hum!
   jester_sings:
-    en: "TODO"   # efs_Gwino_the_jester
-    ja: "TODO"
+    en: " \uE046\uE070\uE062\uE067\uE068 \uE06D\uE061\uE05E \uE063\uE05E\uE06C\uE06D\uE05E\uE06B"  # Gwino the jester
+    ja: "　　　道化師のグウィノが"
   jester_song:
-    en: "TODO"   # efs_sings_i_ve
-    ja: "TODO"
+    en: "　　\uE06C\uE062\uE067\uE060\uE06C：　\uE048’\uE06F\uE05E"  # sings： I’ve
+    ja: "　　　　何か歌っている："
   bard_stole:
-    en: "TODO"   # efs_Iolo_stole_something
-    ja: "TODO"
+    en: "　\uE048\uE068\uE065\uE068　\uE06C\uE06D\uE068\uE065\uE05E\u000a　\uE06C\uE068\uE066\uE05E\uE06D\uE061\uE062\uE067\uE060\uE074"  # Iolo stole something!
+    ja: "　イオロに何かを盗まれた\uE074"  # イオロに何かを盗まれた!
   jester_stole:
-    en: "TODO"   # efs_The_jester_stole_something
-    ja: "TODO"
+    en: "　\uE053\uE061\uE05E　\uE063\uE05E\uE06C\uE06D\uE05E\uE06B\u000a\uE06C\uE06D\uE068\uE065\uE05E　\uE06C\uE068\uE066\uE05E\uE06D\uE061\uE062\uE067\uE060\uE074"  # The jester stole something!
+    ja: "　道化師に何かを盗まれた\uE074"  # 道化師に何かを盗まれた!
   thief_stole:
     en: "TODO"   # efs_Thief_stole_a
     ja: "TODO"
   gremlin_stole:
     en: "TODO"   # efs_A_gremlin_stole_some_food
     ja: "TODO"
+  jester_song2:
+    en: "　　\uE060\uE068\uE06D　\uE06D\uE061\uE05E　\uE064\uE05E\uE072\uE074"  # got the key!
+    ja: "　｢私は鍵を持っているよ！｣"
 
 transport:
   board:
-    en: "TODO"   # efs_Board
-    ja: "TODO"
+    en: "\uE041\uE068\uE05A\uE06B\uE05D"  # Board
+    ja: "\uE041\uE068\uE05A\uE06B\uE05D"  # Board
   mount:
-    en: "TODO"   # efs_Mount
-    ja: "TODO"
+    en: "\uE04C\uE068\uE06E\uE067\uE06D"  # Mount
+    ja: "\uE04C\uE068\uE06E\uE067\uE06D"  # Mount
   exit_craft:
-    en: "TODO"   # efs_X_it_thy_craft_first
-    ja: "TODO"
+    en: "\uE057－\uE062\uE06D　\uE06D\uE061\uE072　\uE05C\uE06B\uE05A\uE05F\uE06D\u000a　　　　\uE05F\uE062\uE06B\uE06C\uE06D\uE074"  # X－it thy craft first!
+    ja: "乗り物から降りよ\uE074"  # 乗り物から降りよ!
   nothing_to_board:
-    en: "TODO"   # efs_Nothing_to_board
-    ja: "TODO"
+    en: "\uE04D\uE068\uE06D\uE061\uE062\uE067\uE060 \uE06D\uE068 \uE041\uE068\uE05A\uE06B\uE05D\uE074"  # Nothing to Board!
+    ja: "乗れない\uE074"  # 乗れない!
   cannot_operate:
-    en: "TODO"   # efs_operate_the_craft
-    ja: "TODO"
+    en: "　\uE053\uE061\uE068\uE06E　\uE05C\uE05A\uE067\uE06C\uE06D　\uE067\uE068\uE06D　 \uE05D\uE05E\uE06D\uE05E\uE06B\uE066\uE062\uE067\uE05E \uE061\uE068\uE070 \uE06D\uE068 \uE068\uE069\uE05E\uE06B\uE05A\uE06D\uE05E \uE06D\uE061\uE05E \uE05C\uE06B\uE05A\uE05F\uE06D　\uE05A\uE06D　\uE06D\uE061\uE062\uE06C　\uE06D\uE062\uE066\uE05E\uE091"  # Thou canst not determine how to operate the craft at this time.
+    ja: "　乗り物の操作方法がいまのところわからないのでどちらに向かうかわからない\uE074\uE074"  # 乗り物の操作方法がいまのところわからないのでどちらに向かうかわからない!!
+  boarded:
+    en: ""
+    ja: "に乗った\uE074"  # に乗った!
+  exit:
+    en: "\uE057－\uE062\uE06D"  # X－it
+    ja: "\uE057－\uE062\uE06D\u000a降りる"  # X－it 降りる
+  exit_what:
+    en: "\uE057－\uE062\uE06D　\uE070\uE061\uE05A\uE06D\uE075"  # X－it what?
+    ja: "歩行中です\uE091"  # 歩行中です.
+  cannot_leave:
+    en: "　 \uE053\uE061\uE072　\uE05C\uE05A\uE067\uE06C\uE06D　\uE067\uE068\uE06D\u000a　\uE065\uE05E\uE05A\uE06F\uE05E　\uE062\uE06D　\uE061\uE05E\uE06B\uE05E\uE074"  # Thy canst not leave it here!
+    ja: "　ここで降りることはできない\uE091"  # ここで降りることはできない.
+  vehicle1:
+    en: "\uE047\uE068\uE06B\uE06C\uE05E"  # Horse
+    ja: "馬"
+  vehicle2:
+    en: "\uE042\uE05A\uE06B\uE06D"  # Cart
+    ja: "カート"
+  vehicle3:
+    en: "\uE051\uE05A\uE05F\uE06D"  # Raft
+    ja: "いかだ"
+  vehicle4:
+    en: "\uE045\uE06B\uE062\uE060\uE05A\uE06D\uE05E"  # Frigate
+    ja: "フリゲート"
+  vehicle5:
+    en: "\uE040\uE062\uE06B\uE05C\uE05A\uE06B"  # Aircar
+    ja: "エアカー"
+  vehicle6:
+    en: "\uE052\uE061\uE06E\uE06D\uE06D\uE065\uE05E"  # Shuttle
+    ja: "シャトル"
+  vehicle7:
+    en: "\uE053\uE062\uE066\uE05E　\uE04C\uE05A\uE05C\uE061\uE062\uE067\uE05E"  # Time Machine
+    ja: "タイムマシン"
+  board_what:
+    en: "\uE041\uE068\uE05A\uE06B\uE05D\uE075"  # Board?
+    ja: "乗る\uE075"  # 乗る?
+  exit_question:
+    en: "\uE057－\uE062\uE06D\uE075"  # X－it?
+    ja: "降りる\uE075"  # 降りる?
 
 space:
   fire:
@@ -889,17 +1346,17 @@ ui:
     en: "  \uE04E\uE091\uE04A\uE091\uE075\uE093\uE058／\uE04D\uE094"  # O.K.?(Y/N)
     ja: "  \uE04E\uE091\uE04A\uE091\uE075\uE093\uE058／\uE04D\uE094"  # O.K.?(Y/N)
   save_game:
-    en: "TODO"   # efs_save_game
-    ja: "TODO"
+    en: "\uE06C\uE05A\uE06F\uE05E　\uE060\uE05A\uE066\uE05E"  # save game
+    ja: "ゲーム内容を保存します"
   now_saving:
-    en: "TODO"   # efs_now_saving
-    ja: "TODO"
+    en: "\uE067\uE068\uE070　\uE06C\uE05A\uE06F\uE062\uE067\uE060"  # now saving
+    ja: "セ－ブしています\uE091"  # セ－ブしています.
   saved:
-    en: "TODO"   # efs_saved
-    ja: "TODO"
+    en: "\uE06C\uE05A\uE06F\uE05E\uE05D\uE091"  # saved.
+    ja: "保存しました\uE091"  # 保存しました.
   aborted:
-    en: "TODO"   # efs_aboted
-    ja: "TODO"
+    en: "\uE05A\uE05B\uE068\uE06D\uE05E\uE05D\uE091"  # aboted.
+    ja: "中止しました\uE091"  # 中止しました.
   wait_saving_roster:
     en: "TODO"   # efs_Wait_saving_roster_data
     ja: "TODO"
@@ -927,6 +1384,18 @@ ui:
   se_test:
     en: "TODO"   # efs_SE_test
     ja: "TODO"
+  quit:
+    en: "\uE050\uE06E\uE062\uE06D　－"  # Quit －
+    ja: "\uE050\uE06E\uE062\uE06D\u000a保存－"  # Quit 保存－
+  save_really:
+    en: "\uE06B\uE05E\uE05A\uE065\uE065\uE072\uE075"  # really?
+    ja: "よろしいですか\uE075"  # よろしいですか?
+  save_keys:
+    en: "\uE058)es / \uE04D)o / \uE051)eturn to the menu"  # Y)es / N)o / R)eturn to the menu
+    ja: "\uE058)es / \uE04D)o / \uE051)メニュ－に戻る"  # Y)es / N)o / R)メニュ－に戻る
+  only_outdoors:
+    en: "　\uE068\uE067\uE065\uE072　\uE05A\uE065\uE065\uE068\uE070\uE05E\uE05D\u000a　　\uE068\uE06E\uE06D\uE05D\uE068\uE068\uE06B\uE06C\uE074"  # only allowed outdoors!
+    ja: "　ここではできません\uE091"  # ここではできません.
 
 error:
   short_of_memory:
@@ -1064,6 +1533,51 @@ weapon_names:
   weapon15:
     en: "\uE05B\uE065\uE05A\uE06C\uE06D\uE05E\uE06B"  # blaster
     ja: "ブラスタ－"
+  long1:
+    en: "\uE043\uE05A\uE060\uE060\uE05E\uE06B"  # Dagger
+    ja: "短剣"
+  long2:
+    en: "\uE04C\uE05A\uE05C\uE05E"  # Mace
+    ja: "槌矛"
+  long3:
+    en: "\uE040\uE071\uE05E"  # Axe
+    ja: "戦斧"
+  long4:
+    en: "\uE051\uE068\uE069\uE05E\uE095\uE052\uE069\uE062\uE064\uE05E\uE06C"  # Rope&Spikes
+    ja: "ロ－プ\uE095スパイク"  # ロ－プ&スパイク
+  long5:
+    en: "\uE052\uE070\uE068\uE06B\uE05D"  # Sword
+    ja: "剣"
+  long6:
+    en: "\uE046\uE06B\uE05E\uE05A\uE06D　\uE052\uE070\uE068\uE06B\uE05D"  # Great Sword
+    ja: "長剣"
+  long7:
+    en: "\uE041\uE068\uE070\uE095\uE040\uE06B\uE06B\uE068\uE070\uE06C"  # Bow&Arrows
+    ja: "弓矢"
+  long8:
+    en: "\uE040\uE066\uE06E\uE065\uE05E\uE06D"  # Amulet
+    ja: "魔除け"
+  long9:
+    en: "\uE056\uE05A\uE067\uE05D"  # Wand
+    ja: "杖"
+  long10:
+    en: "\uE052\uE06D\uE05A\uE05F\uE05F"  # Staff
+    ja: "棒"
+  long11:
+    en: "\uE053\uE06B\uE062\uE05A\uE067\uE060\uE065\uE05E"  # Triangle
+    ja: "トライアングル"
+  long12:
+    en: "\uE04F\uE062\uE06C\uE06D\uE068\uE065"  # Pistol
+    ja: "拳銃"
+  long13:
+    en: "\uE04B\uE062\uE060\uE061\uE06D　\uE052\uE070\uE068\uE06B\uE05D"  # Light Sword
+    ja: "ライトソ－ド"
+  long14:
+    en: "\uE04F\uE061\uE05A\uE073\uE068\uE06B"  # Phazor
+    ja: "フェイザ－"
+  long15:
+    en: "\uE041\uE065\uE05A\uE06C\uE06D\uE05E\uE06B"  # Blaster
+    ja: "ブラスタ－"
 
 armour_names:
   armour0:
@@ -1083,6 +1597,21 @@ armour_names:
     ja: "宇宙服"
   armour5:
     en: "\uE051\uE05E\uE05F\uE091\uE06C\uE06E\uE062\uE06D"  # Ref.suit
+    ja: "リフレクトス－ツ"
+  long1:
+    en: "\uE04B\uE05E\uE05A\uE06D\uE061\uE05E\uE06B　\uE05A\uE06B\uE066\uE068\uE06B"  # Leather armor
+    ja: "革の鎧"
+  long2:
+    en: "\uE042\uE061\uE05A\uE062\uE067　\uE066\uE05A\uE062\uE065"  # Chain mail
+    ja: "鎖かたびら"
+  long3:
+    en: "\uE04F\uE065\uE05A\uE06D\uE05E　\uE066\uE05A\uE062\uE065"  # Plate mail
+    ja: "鉄の鎧"
+  long4:
+    en: "\uE055\uE05A\uE05C\uE05C\uE06E\uE066　\uE06C\uE06E\uE062\uE06D"  # Vaccum suit
+    ja: "宇宙服"
+  long5:
+    en: "\uE051\uE05E\uE05F\uE065\uE05E\uE05C\uE06D　\uE06C\uE06E\uE062\uE06D"  # Reflect suit
     ja: "リフレクトス－ツ"
 
 menu:

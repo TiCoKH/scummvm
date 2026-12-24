@@ -1,0 +1,102 @@
+/* ScummVM - Graphic Adventure Engine
+ *
+ * ScummVM is the legal property of its developers, whose names
+ * are too numerous to list here. Please refer to the COPYRIGHT
+ * file distributed with this source distribution.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+#ifndef ULTIMA_ULTIMA1_DATA_TOWNS_LOCATION_H
+#define ULTIMA_ULTIMA1_DATA_TOWNS_LOCATION_H
+
+#include "common/array.h"
+
+namespace Ultima {
+namespace Ultima1 {
+namespace Data {
+
+constexpr int TOWNS_MAX_PEOPLE = 15;
+
+enum TownsPersonType {
+	TPERSON_NONE = 0,
+	TPERSON_GUARD = 17,
+	TPERSON_JESTER = 19,		// The bard in the cities
+	TPERSON_KING = 20,
+	TPERSON_MERCHANT = 21,
+	TPERSON_PRINCESS = 22,
+	TPERSON_WENCH = 50
+};
+
+struct TownsPerson {
+	int _type;
+	int _x;
+	int _y;
+	int _hits;
+	int _sprite;
+};
+
+/** What is at a position in a city or castle */
+enum TownsObstacle {
+	TOBSTACLE_NONE,
+	TOBSTACLE_WALL,			// Also water and outside of the map
+	TOBSTACLE_PERSON
+};
+
+/**
+ * City or castle of the FM Towns version. The 32 cities share eight maps and
+ * the eight castles two, which are all in one file.
+ */
+class TownsLocation {
+public:
+	/** Number of the city (1 to 32) or castle (33 to 40) there, or else 0 */
+	static int find(int worldX, int worldY);
+	static bool isCastle(int number) { return number > kCities; }
+
+	/** Load the map and put the people in it */
+	bool enter(int number);
+	void leave();
+	bool isActive() const { return _number != 0; }
+	bool isInCastle() const { return isCastle(_number); }
+
+	/** Number of the city's shops (0 to 7), for their names and goods */
+	int shopIndex() const { return _mapIndex - kCastleMaps; }
+
+	int startX() const;
+	int startY() const;
+
+	byte getTile(int x, int y) const;
+	bool isOutside(int x, int y) const { return getTile(x, y) == 0; }
+	TownsObstacle getObstacle(int x, int y) const;
+	bool isPersonNear(TownsPersonType type, int x, int y) const;
+	Common::Array<TownsPerson> &people() { return _people; }
+
+private:
+	static const int kCities = 32;
+	static const int kCastleMaps = 2;
+	static const int kCityMaps = 8;
+	static const int kRowsPerMap = 30;
+
+	Common::Array<byte> _map;
+	Common::Array<TownsPerson> _people;
+	int _number = 0;
+	int _mapIndex = 0;		// Castles first
+};
+
+} // namespace Data
+} // namespace Ultima1
+} // namespace Ultima
+
+#endif

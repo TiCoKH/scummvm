@@ -23,11 +23,11 @@
 
 #include "common/system.h"
 #include "common/translation.h"
-#include "gui/message.h"
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/data/map.h"
 #include "ultima/ultima1/gfx/fmt/darkness_layout.h"
 #include "ultima/ultima1/gfx/fmt/towns_screen.h"
+#include "ultima/ultima1/gfx/fmt/towns_sjis_rasterizer.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -45,7 +45,7 @@ static const int VIEW_X = 64;
 static const int VIEW_Y = 96;
 
 // Turns until one food is used up, for each vehicle
-static const int FOOD_TURNS[] = { 2, 3, 3, 4, 5, 6, 11, 11 };
+static const int FOOD_TURNS[] = { 2, 3, 3, 4, 5, 6, 11, 0 };
 
 // In the order of TownsMoveResult
 static const char *const MOVE_KEYS[] = {
@@ -59,7 +59,16 @@ Data::TownsCharacter &TownsOverworld::player() {
 }
 
 int TownsOverworld::playerSprite() const {
+	if (player()._vehicle != Data::TVEHICLE_FOOT)
+		return Data::TownsWorld::getVehicleSprite(player()._vehicle) + (_facingWest ? 2 : 0);
 	return player()._class * 2;
+}
+
+void TownsOverworld::drawStatusColumn() {
+	Gfx::setupStatusColumn(*_statusBox, *_attributeBox, *_messageBox, screen(), *_rasterizer);
+	drawStatusLabels();
+	drawResources();
+	drawAttributes();
 }
 
 void TownsOverworld::drawStatusLabels() {
@@ -126,12 +135,19 @@ void TownsOverworld::drawMap() {
 	for (int y = 0; y < kViewTiles; ++y) {
 		for (int x = 0; x < kViewTiles; ++x) {
 			byte *dest = &_viewPixels[(y * kViewSize + x) * Gfx::TownsTiles::kTileSize];
-			_tiles.drawTile(dest, kViewSize, _world.getTerrain(left + x, top + y));
+			_tiles.drawTile(dest, kViewSize, _location.isActive() ?
+				_location.getTile(left + x, top + y) :
+				_world.getTerrain(left + x, top + y));
 		}
 	}
 
-	for (const Data::TownsEntity &entity : _world.entities())
-		drawSpriteAt(entity._x, entity._y, entity._sprite);
+	if (_location.isActive()) {
+		for (const Data::TownsPerson &person : _location.people())
+			drawSpriteAt(person._x, person._y, person._sprite);
+	} else {
+		for (const Data::TownsEntity &entity : _world.entities())
+			drawSpriteAt(entity._x, entity._y, entity._sprite);
+	}
 	drawSpriteAt(player()._mapX, player()._mapY, playerSprite());
 
 	screen().setWritePage(1);
@@ -140,18 +156,31 @@ void TownsOverworld::drawMap() {
 	screen().setWritePage(0);
 }
 
+bool TownsOverworld::toView(int mapX, int mapY, int &x, int &y) {
+	x = Data::TownsWorld::wrapX(mapX - player()._mapX + kViewTiles / 2);
+	y = Data::TownsWorld::wrapY(mapY - player()._mapY + kViewTiles / 2);
+	return x < kViewTiles && y < kViewTiles;
+}
+
 void TownsOverworld::drawSpriteAt(int mapX, int mapY, int sprite) {
-	const int x = Data::TownsWorld::wrapX(mapX - player()._mapX + kViewTiles / 2);
-	const int y = Data::TownsWorld::wrapY(mapY - player()._mapY + kViewTiles / 2);
-	if (x < kViewTiles && y < kViewTiles)
+	int x, y;
+	if (toView(mapX, mapY, x, y))
 		_tiles.drawSprite(&_viewPixels[(y * kViewSize + x) * Gfx::TownsTiles::kTileSize],
 			kViewSize, sprite);
 }
 
-void TownsOverworld::message(const char *key) {
+void TownsOverworld::animateSpriteAt(int mapX, int mapY, int sprite) {
+	int x, y;
+	if (toView(mapX, mapY, x, y) && getRandomNumber(0, 6) == 0)
+		_tiles.swapSprite(sprite);
+}
+
+void TownsOverworld::message(const char *key, uint16 color) {
+	_messageBox->setFontColor(color);
 	_messageBox->applyFont();
 	print(*_messageBox, key);
 	_messageBox->advanceLine();
+	_messageBox->setFontColor(15);
 }
 
 void TownsOverworld::animate() {
@@ -160,9 +189,12 @@ void TownsOverworld::animate() {
 	if (_frame % PLAYER_FRAMES == 0)
 		_tiles.swapSprite(playerSprite());
 
-	for (const Data::TownsEntity &entity : _world.entities()) {
-		if (getRandomNumber(0, 6) == 0)
-			_tiles.swapSprite(entity._sprite);
+	if (_location.isActive()) {
+		for (const Data::TownsPerson &person : _location.people())
+			animateSpriteAt(person._x, person._y, person._sprite);
+	} else {
+		for (const Data::TownsEntity &entity : _world.entities())
+			animateSpriteAt(entity._x, entity._y, entity._sprite);
 	}
 
 	drawMap();
@@ -176,6 +208,11 @@ void TownsOverworld::pass() {
 }
 
 void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
+	if (_location.isActive()) {
+		moveInLocation(deltaX, deltaY, directionKey);
+		return;
+	}
+
 	Data::TownsCharacter &c = player();
 	const Data::TownsMoveResult result = _world.checkMove(
 		c._mapX + deltaX, c._mapY + deltaY, c._vehicle);
@@ -183,6 +220,8 @@ void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
 	if (result == Data::TMOVE_OK) {
 		c._mapX = Data::TownsWorld::wrapX(c._mapX + deltaX);
 		c._mapY = Data::TownsWorld::wrapY(c._mapY + deltaY);
+		if (deltaX != 0)
+			_facingWest = deltaX < 0;
 		_messageBox->applyFont();
 		print(*_messageBox, directionKey);
 		message("movement.moved");
@@ -192,17 +231,221 @@ void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
 	endTurn();
 }
 
+void TownsOverworld::moveInLocation(int deltaX, int deltaY, const char *directionKey) {
+	Data::TownsCharacter &c = player();
+	const int x = c._mapX + deltaX;
+	const int y = c._mapY + deltaY;
+
+	if (Data::TownsWorld::isWater(_location.getTile(x, y))) {
+		message("movement.no_water");
+	} else if (_location.getObstacle(x, y) == Data::TOBSTACLE_PERSON) {
+		message("movement.blocked");
+	} else if (_location.isOutside(x, y) ||
+			_location.getObstacle(x, y) == Data::TOBSTACLE_NONE) {
+		c._mapX = x;
+		c._mapY = y;
+		_messageBox->applyFont();
+		print(*_messageBox, directionKey);
+		message("movement.moved");
+		if (_location.isOutside(x, y))
+			returnToWorld();
+	}
+	endTurn();
+}
+
+void TownsOverworld::board() {
+	Data::TownsCharacter &c = player();
+	if (_location.isActive()) {
+		message("transport.board_what");
+		endTurn();
+		return;
+	}
+	if (c._vehicle != Data::TVEHICLE_FOOT) {
+		message("transport.exit_craft");
+		endTurn();
+		return;
+	}
+	if (!_world.boardVehicle(c)) {
+		message("transport.nothing_to_board");
+		endTurn();
+		return;
+	}
+
+	_facingWest = false;
+	message(c._vehicle <= Data::TVEHICLE_CART ? "transport.mount" : "transport.board");
+	print(*_messageBox, Common::String::format("transport.vehicle%d", c._vehicle).c_str());
+	message("transport.boarded");
+
+	if (c._vehicle == Data::TVEHICLE_TIME_MACHINE) {
+		useTimeMachine();
+		return;
+	}
+	if (c._vehicle == Data::TVEHICLE_SHUTTLE)
+		showDialog(_("Space travel is not implemented yet for the FM Towns version."));
+	endTurn();
+}
+
+void TownsOverworld::useTimeMachine() {
+	bool hasGems = true;
+	for (int gem : player()._gems)
+		hasGems = hasGems && gem != 0;
+	if (hasGems) {
+		showDialog(_("Time travel is not implemented yet for the FM Towns version."));
+		endTurn();
+		return;
+	}
+
+	_noticeBox = createBox(370, 111, 263, 182, 31, 10, 15, 15, 10);
+	printAt(*_noticeBox, 0, 2, "transport.cannot_operate");
+	_state = kStateNotice;
+	drawMap();
+	present();
+}
+
+void TownsOverworld::closeNotice() {
+	delete _noticeBox;
+	_noticeBox = nullptr;
+	_refused = false;
+	_shopNameTime = 0;
+	_locationBox->applyFont();
+	_locationBox->advanceLine();
+	drawStatusColumn();
+	_state = kStateWalk;
+	endTurn();
+}
+
+void TownsOverworld::leaveVehicle() {
+	if (_location.isActive())
+		message("transport.exit_question");
+	else if (player()._vehicle == Data::TVEHICLE_FOOT)
+		message("transport.exit_what");
+	else if (_world.leaveVehicle(player()))
+		message("transport.exit");
+	else
+		message("transport.cannot_leave");
+	endTurn();
+}
+
+void TownsOverworld::enterLocation() {
+	Data::TownsCharacter &c = player();
+	const int number = Data::TownsLocation::find(c._mapX, c._mapY);
+	const byte tile = _world.getTerrain(c._mapX, c._mapY);
+	const bool isOther = tile == Data::TTILE_DUNGEON || tile == Data::TTILE_LANDMARK;
+
+	if (_location.isActive() || (number == 0 && !isOther)) {
+		message("world.enter");
+		endTurn();
+		return;
+	}
+	if (c._vehicle != Data::TVEHICLE_FOOT) {
+		message("transport.exit_craft");
+		endTurn();
+		return;
+	}
+	if (isOther) {
+		showDialog(_("This place is not implemented yet for the FM Towns version."));
+		endTurn();
+		return;
+	}
+
+	message("world.entering");
+	if (!Data::TownsLocation::isCastle(number))
+		message("world.the_city_of");
+	_messageBox->applyFont();
+	print(*_messageBox, Common::String::format("world.location%d", number).c_str());
+	if (!Data::TownsLocation::isCastle(number))
+		print(*_messageBox, "world.city_entered");
+	_messageBox->advanceLine();
+
+	if (!_location.enter(number)) {
+		showDialog(_("Could not load the FM Towns map."));
+		endTurn();
+		return;
+	}
+
+	// The turn ends when the player leaves
+	_worldX = c._mapX;
+	_worldY = c._mapY;
+	c._mapX = _location.startX();
+	c._mapY = _location.startY();
+	_alesDrunk = 0;
+	_idleFrames = 0;
+	drawMap();
+	present();
+}
+
+void TownsOverworld::returnToWorld() {
+	_location.leave();
+	player()._mapX = _worldX;
+	player()._mapY = _worldY;
+}
+
+void TownsOverworld::movePeople() {
+	for (Data::TownsPerson &person : _location.people()) {
+		if (person._type == Data::TPERSON_JESTER)
+			entertain(person);
+		else if (person._type == Data::TPERSON_WENCH || person._type == Data::TPERSON_PRINCESS)
+			wander(person);
+	}
+}
+
+bool TownsOverworld::wander(Data::TownsPerson &person) {
+	const int x = person._x + getRandomNumber(-1, 1);
+	const int y = person._y + getRandomNumber(-1, 1);
+	if (x == player()._mapX && y == player()._mapY)
+		return true;
+
+	if (_location.getObstacle(x, y) == Data::TOBSTACLE_NONE) {
+		person._x = x;
+		person._y = y;
+	}
+	return false;
+}
+
+void TownsOverworld::entertain(Data::TownsPerson &person) {
+	Data::TownsCharacter &c = player();
+	const bool inCastle = _location.isInCastle();
+
+	if (wander(person)) {
+		for (int i = ARRAYSIZE(c._weapons) - 1; i > 0; --i) {
+			if (c._weapons[i] == 0 || i == c._readyWeapon)
+				continue;
+
+			// The player doesn't always notice it
+			--c._weapons[i];
+			if (getRandomNumber(1, 255) < c._agility + 128)
+				message(inCastle ? "npc.jester_stole" : "npc.bard_stole");
+			return;
+		}
+	}
+
+	if (getRandomNumber(1, 255) >= 5)
+		return;
+	if (inCastle) {
+		message("npc.jester_sings");
+		message("npc.jester_song");
+		message("npc.jester_song2");
+	} else {
+		message("npc.bard_sings");
+		message("npc.bard_song");
+	}
+}
+
 void TownsOverworld::endTurn() {
 	Data::TownsCharacter &c = player();
 	_idleFrames = 0;
 	++c._turnCount;
 
-	if (_foodCounter >= FOOD_TURNS[c._vehicle]) {
-		_foodCounter = 0;
-		--c._food;
-		drawResources();
+	if (_location.isActive()) {
+		movePeople();
+	} else {
+		if (_foodCounter >= FOOD_TURNS[c._vehicle]) {
+			_foodCounter = 0;
+			--c._food;
+			drawResources();
+		}
+		++_foodCounter;
 	}
-	++_foodCounter;
 
 	if (c._hits < 1 || c._food < 1)
 		die();
@@ -213,6 +456,8 @@ void TownsOverworld::endTurn() {
 
 void TownsOverworld::die() {
 	Data::TownsCharacter &c = player();
+	if (_location.isActive())
+		returnToWorld();
 	message("mondain.thou_art_dead");
 	message("mondain.attempting_resurrection");
 
@@ -226,6 +471,7 @@ void TownsOverworld::die() {
 	c._readyWeapon = 0;
 	c._readyArmour = 0;
 	c._readySpell = 0;
+	c._vehicle = Data::TVEHICLE_FOOT;
 
 	findStartingPlace();
 	drawResources();
@@ -256,14 +502,57 @@ void TownsOverworld::findStartingPlace() {
 	}
 }
 
-void TownsOverworld::quitToTitle() {
-	GUI::MessageDialog dialog(
-		_("Saving is not implemented yet for the FM Towns version. Return to the title without saving?"),
-		_("Yes"), _("No"));
-	if (dialog.runModal() == GUI::kMessageOK)
-		replaceView("TownsTitle");
-	else
-		redraw();
+void TownsOverworld::askSave() {
+	message("ui.quit");
+	if (_location.isActive()) {
+		message("ui.only_outdoors");
+		endTurn();
+		return;
+	}
+
+	message("ui.save_game", 11);
+	message("ui.save_really");
+	showInfo("ui.save_keys");
+	_state = kStateAskSave;
+	present();
+}
+
+void TownsOverworld::handleSaveKey(const KeypressMessage &msg) {
+	const bool leave = msg.keycode == Common::KEYCODE_r;
+
+	if (leave || msg.keycode == Common::KEYCODE_y) {
+		message("ui.now_saving");
+		present();
+		if (saveCharacter()) {
+			message("ui.saved");
+			if (leave) {
+				replaceView("TownsTitle");
+				return;
+			}
+		} else {
+			message("ui.aborted");
+		}
+	} else if (msg.keycode == Common::KEYCODE_n || msg.keycode == Common::KEYCODE_ESCAPE) {
+		message("ui.aborted");
+	} else {
+		return;
+	}
+
+	_state = kStateSaveDone;
+	present();
+}
+
+bool TownsOverworld::saveCharacter() {
+	_world.storeVehicles(player());
+
+	Data::TownsRoster roster;
+	roster.load();
+	roster[g_engine->_townsSlot] = player();
+	if (roster.save())
+		return true;
+
+	showDialog(_("Could not save the roster."));
+	return false;
 }
 
 void TownsOverworld::start() {
@@ -274,7 +563,10 @@ void TownsOverworld::start() {
 	}
 
 	// The game starts on foot, with a vehicle in use left where the player is
-	player()._vehicle = 0;
+	player()._vehicle = Data::TVEHICLE_FOOT;
+	_location.leave();
+	_shopNameTime = 0;
+	_pages.clear();
 	_viewPixels.resize(kViewSize * kViewSize);
 	_frame = 0;
 	_idleFrames = 0;
@@ -286,16 +578,12 @@ void TownsOverworld::start() {
 	_attributeBox = new Gfx::TextBox(screen(), *_rasterizer);
 	_messageBox = new Gfx::TextBox(screen(), *_rasterizer);
 	_locationBox = new Gfx::TextBox(screen(), *_rasterizer);
-	Gfx::setupStatusColumn(*_statusBox, *_attributeBox, *_messageBox, screen(), *_rasterizer);
 	Gfx::setupLocationBox(*_locationBox, screen(), *_rasterizer);
-
-	drawStatusLabels();
-	drawResources();
-	drawAttributes();
+	drawStatusColumn();
 	if (player()._hits < 1 || player()._food < 1)
 		die();
 
-	_running = true;
+	_state = kStateWalk;
 	drawMap();
 	present();
 }
@@ -305,12 +593,14 @@ void TownsOverworld::freeResources() {
 	delete _attributeBox;
 	delete _messageBox;
 	delete _locationBox;
+	delete _noticeBox;
 	_statusBox = nullptr;
 	_attributeBox = nullptr;
 	_messageBox = nullptr;
 	_locationBox = nullptr;
+	_noticeBox = nullptr;
 
-	_running = false;
+	_state = kStateNone;
 	TownsGameView::freeResources();
 }
 
@@ -322,8 +612,43 @@ TownsOverworld::~TownsOverworld() {
 }
 
 bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
-	if (!_running)
+	switch (_state) {
+	case kStateNone:
 		return true;
+	case kStateAskSave:
+		handleSaveKey(msg);
+		return true;
+	case kStateSaveDone:
+		clearInfo();
+		_state = kStateWalk;
+		endTurn();
+		return true;
+	case kStateNotice:
+		if (!_pages.empty())
+			showNextPage();
+		else if (_refused)
+			cancelTrade();
+		else
+			closeNotice();
+		return true;
+	case kStateTradeKind:
+		handleTradeKind(msg);
+		return true;
+	case kStateTradeItem:
+		handleTradeItem(msg);
+		return true;
+	case kStateTradeAmount:
+		handleTradeAmount(msg);
+		return true;
+	case kStatePubServed:
+		serveAle();
+		return true;
+	case kStatePubDrunk:
+		finishAle();
+		return true;
+	default:
+		break;
+	}
 
 	switch (msg.keycode) {
 	case Common::KEYCODE_LEFT:
@@ -346,11 +671,30 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case Common::KEYCODE_RETURN:
 	case Common::KEYCODE_KP_ENTER:
 	case Common::KEYCODE_ESCAPE:
-	case Common::KEYCODE_p:
 		pass();
 		break;
+	case Common::KEYCODE_p:
+		if (_location.isActive()) {
+			message("ui.huh");
+			endTurn();
+		} else {
+			pass();
+		}
+		break;
+	case Common::KEYCODE_b:
+		board();
+		break;
+	case Common::KEYCODE_e:
+		enterLocation();
+		break;
+	case Common::KEYCODE_t:
+		trade();
+		break;
+	case Common::KEYCODE_x:
+		leaveVehicle();
+		break;
 	case Common::KEYCODE_q:
-		quitToTitle();
+		askSave();
 		break;
 	default:
 		// Also for the commands that aren't implemented yet
@@ -365,10 +709,12 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 
 bool TownsOverworld::tick() {
 	const uint32 now = g_system->getMillis();
-	if (_running && now >= _nextFrameTime) {
+	if (_state != kStateNone && now >= _nextFrameTime) {
 		_nextFrameTime = now + FRAME_MILLIS;
+		if (_shopNameTime && now >= _shopNameTime)
+			showShopName2();
 		animate();
-		if (++_idleFrames >= IDLE_FRAMES)
+		if (_state == kStateWalk && ++_idleFrames >= IDLE_FRAMES)
 			pass();
 	}
 	return TownsGameView::tick();

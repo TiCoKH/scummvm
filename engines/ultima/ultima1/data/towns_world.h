@@ -34,9 +34,11 @@ enum TownsTile {
 	TTILE_GRASS = 2,
 	TTILE_WOODS = 3,
 	TTILE_MOUNTAINS = 5,
+	TTILE_DUNGEON = 6,
 	TTILE_CITY = 7,
 	TTILE_CASTLE = 8,
 	TTILE_COAST = 10,
+	TTILE_LANDMARK = 13,
 	TTILE_FIRST_SHORE = 18,
 	TTILE_LAST_SHORE = 32,
 	TTILE_FIRST_VEHICLE = 0xa5,
@@ -83,11 +85,27 @@ public:
 	/** Load the map and put the character's vehicles in it */
 	bool load(const TownsCharacter &character);
 
+	/**
+	 * Store the vehicles in the character, which saves them. The one in use
+	 * is left where the character is.
+	 */
+	void storeVehicles(TownsCharacter &character) const;
+
 	/** Terrain at a position, which wraps around the edges */
 	byte getTerrain(int x, int y) const;
 	/** Tile of the entity at a position, or else the terrain */
 	int getTile(int x, int y) const;
 	const Common::Array<TownsEntity> &entities() const { return _entities; }
+
+	/** Board the vehicle at the character's position, if there is one */
+	bool boardVehicle(TownsCharacter &character);
+	/** Leave the vehicle in use, unless this isn't a place for it */
+	bool leaveVehicle(TownsCharacter &character);
+
+	/** Vehicles that a city sells, if there is a place for them next to it */
+	Common::Array<int> getVehicleGoods(int cityX, int cityY, int turnCount) const;
+	/** Put a new vehicle next to the city */
+	void deliverVehicle(int vehicle, int cityX, int cityY);
 
 	TownsMoveResult checkMove(int x, int y, int vehicle) const;
 
@@ -96,10 +114,18 @@ public:
 	/** One of the four continents */
 	static int getContinent(int x, int y);
 	static bool isWater(int tile);
+	static bool isVehicle(int tile);
+	/** Sprite of a vehicle facing east. The one facing west is 2 higher. */
+	static int getVehicleSprite(int vehicle);
 
 private:
 	Common::Array<byte> _map;
 	Common::Array<TownsEntity> _entities;
+
+	/** Find a place for a new vehicle next to a city */
+	bool findParkingPlace(int vehicle, int cityX, int cityY, int &x, int &y) const;
+	void addVehicle(int vehicle, int x, int y);
+	static void storeVehicle(TownsCharacter &character, int index, int tile, int x, int y);
 };
 
 } // namespace Data

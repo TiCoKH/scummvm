@@ -64,6 +64,7 @@ protected:
 
 	Gfx::TextBox *createBox(int x, int y, int width, int height, int columns,
 		int rows, uint16 fontColor, uint16 borderColor, uint16 backColor);
+	bool hasText(const char *key) const;
 	void print(Gfx::TextBox &box, const char *key);
 	void printAt(Gfx::TextBox &box, int column, int row, const char *key);
 	void printNumber(Gfx::TextBox &box, int value, int digits);

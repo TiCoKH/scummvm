@@ -124,6 +124,7 @@ public:
 	int _cockpitApproachTimer = 0;
 	Gfx::TownsScreen *_townsScreen = nullptr;
 	Data::TownsCharacter _townsCharacter;	// Character being played on FM Towns
+	int _townsSlot = 0;						// and its number in the roster
 
 public:
 	Ultima1Engine(OSystem *syst, const Ultima::UltimaGameDescription *gameDesc);

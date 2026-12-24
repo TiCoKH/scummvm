@@ -92,6 +92,10 @@ Gfx::TextBox *TownsGameView::createBox(int x, int y, int width, int height,
 	return box;
 }
 
+bool TownsGameView::hasText(const char *key) const {
+	return _resources->hasText(key);
+}
+
 void TownsGameView::print(Gfx::TextBox &box, const char *key) {
 	box.printSjis(_resources->text(key).c_str());
 }
@@ -207,7 +211,7 @@ TownsGameView::~TownsGameView() {
 bool TownsGameView::msgFocus(const FocusMessage &msg) {
 	_resources = new FMTownsResources();
 	if (!_resources->hasText("menu.continue"))
-		warning("The FM Towns game texts are missing, ultima.dat is out of date");
+		warning("The FM Towns game texts are missing, strings_fmt.yml is out of date");
 	_rasterizer = new Gfx::TownsSjisRasterizer();
 	_rasterizer->loadFonts();
 

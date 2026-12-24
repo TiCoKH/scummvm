@@ -23,6 +23,9 @@
 #define ULTIMA_ULTIMA1_VIEWS_FMT_TOWNS_OVERWORLD_H
 
 #include "common/array.h"
+#include "common/str-array.h"
+#include "ultima/ultima1/data/towns_location.h"
+#include "ultima/ultima1/data/towns_shop.h"
 #include "ultima/ultima1/data/towns_world.h"
 #include "ultima/ultima1/gfx/fmt/towns_tiles.h"
 #include "ultima/ultima1/views/fmt/towns_game_view.h"
@@ -32,44 +35,113 @@ namespace Ultima1 {
 namespace Views {
 
 /**
- * Overworld of the FM Towns game. So far the player can only walk around.
+ * Overworld of the FM Towns game, with its cities and castles. So far the
+ * player can only travel, walk around and trade.
  */
 class TownsOverworld : public TownsGameView {
 private:
+	enum State {
+		kStateNone,
+		kStateWalk,
+		kStateAskSave,
+		kStateSaveDone,		// Waits for a key
+		kStateNotice,		// Same, with a box over the attributes
+		kStateTradeKind,	// Buy or sell
+		kStateTradeItem,
+		kStateTradeAmount,
+		kStatePubServed,	// Waits for a key
+		kStatePubDrunk		// Same
+	};
+
 	static const int kViewTiles = 11;
 	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
 
 	Data::TownsWorld _world;
+	Data::TownsLocation _location;
+	int _worldX = 0;			// Where the player entered the location
+	int _worldY = 0;
 	Gfx::TownsTiles _tiles;
 	Common::Array<byte> _viewPixels;
-	bool _running = false;
+	State _state = kStateNone;
 	uint32 _nextFrameTime = 0;
 	uint _frame = 0;
 	uint _idleFrames = 0;
 	int _foodCounter = 1;
+	bool _facingWest = false;	// Only for vehicles
 
 	Gfx::TextBox *_statusBox = nullptr;
 	Gfx::TextBox *_attributeBox = nullptr;
 	Gfx::TextBox *_messageBox = nullptr;
 	Gfx::TextBox *_locationBox = nullptr;
+	Gfx::TextBox *_noticeBox = nullptr;
+
+	Data::TownsShopType _shop = Data::TSHOP_NONE;
+	bool _buying = false;
+	bool _refused = false;		// The merchant does not want to trade
+	Common::Array<int> _tradeItems;
+	Common::String _amount;
+	uint32 _shopNameTime = 0;	// When the rest of the name is shown
+	int _alesDrunk = 0;
+	Common::StringArray _pages;	// Rumours still to be shown
 
 	static Data::TownsCharacter &player();
 	int playerSprite() const;
 
+	void drawStatusColumn();
 	void drawStatusLabels();
 	void drawResources();
 	void drawAttributes();
 	void drawMap();
+	/** Convert a position on the map to one in the view, if it is visible */
+	static bool toView(int mapX, int mapY, int &x, int &y);
 	void drawSpriteAt(int mapX, int mapY, int sprite);
-	void message(const char *key);
+	/** Sometimes switch to the other image, for a sprite that is visible */
+	void animateSpriteAt(int mapX, int mapY, int sprite);
+	void message(const char *key, uint16 color = 15);
 
 	void animate();
 	void pass();
 	void move(int deltaX, int deltaY, const char *directionKey);
+	void moveInLocation(int deltaX, int deltaY, const char *directionKey);
+	void board();
+	void useTimeMachine();
+	void closeNotice();
+	void leaveVehicle();
+	void enterLocation();
+	void returnToWorld();
+	void movePeople();
+	/** Take a random step. Returns true if the player is in the way. */
+	bool wander(Data::TownsPerson &person);
+	void entertain(Data::TownsPerson &person);
 	void endTurn();
 	void die();
 	void findStartingPlace();
-	void quitToTitle();
+	void trade();
+	void handleTradeKind(const KeypressMessage &msg);
+	void handleTradeItem(const KeypressMessage &msg);
+	void handleTradeAmount(const KeypressMessage &msg);
+	void openTradeBox();
+	/** End the trade without buying or selling anything */
+	void cancelTrade();
+	/** Leave an empty line in the messages, without the cursor */
+	void skipMessageLine();
+	void showShopName();
+	/** Show the rest of a name that is too long for the box */
+	void showShopName2();
+	void listTradeItems();
+	void finishTrade();
+	void buyItem(int item);
+	void askFoodAmount();
+	void buyFood();
+	void visitPub();
+	void serveAle();
+	void finishAle();
+	void showRumour(int number);
+	void showNextPage();
+	void askSave();
+	void handleSaveKey(const KeypressMessage &msg);
+	/** Save the character to the roster, or else show an error */
+	bool saveCharacter();
 
 protected:
 	void start() override;

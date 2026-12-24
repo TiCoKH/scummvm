@@ -290,6 +290,7 @@ bool TownsTitle::msgKeypress(const KeypressMessage &msg) {
 	case kStateConfirm:
 		if (msg.keycode == Common::KEYCODE_y) {
 			g_engine->_townsCharacter = _roster[_selection];
+			g_engine->_townsSlot = _selection;
 			replaceView("TownsOverworld");
 		} else if (msg.keycode == Common::KEYCODE_n || msg.keycode == Common::KEYCODE_ESCAPE) {
 			clearInfo();
