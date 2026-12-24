@@ -51,6 +51,11 @@ void TownsOverworld::trade() {
 	}
 
 	message("trade.transact");
+	if (_location.isHostile()) {
+		message("npc.none_will_talk");
+		endTurn();
+		return;
+	}
 	_shop = Data::TownsShop::getType(_location.getTile(player()._mapX, player()._mapY));
 	if (_shop == Data::TSHOP_NONE) {
 		_messageBox->advanceLine();
@@ -419,6 +424,9 @@ void TownsOverworld::talkToKing() {
 	message("king.with_king");
 	if (_location.getTile(player()._mapX, player()._mapY) != KING_TILE) {
 		message("king.he_is_not_here");
+		endTurn();
+	} else if (_location.isHostile()) {
+		message("king.he_rejects_offer");
 		endTurn();
 	} else if (player()._quests[_location.castleIndex()] == Data::TQUEST_COMPLETED) {
 		rewardQuest();

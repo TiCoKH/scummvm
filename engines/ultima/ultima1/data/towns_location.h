@@ -108,6 +108,17 @@ public:
 	TownsObstacle getObstacle(int x, int y) const;
 	bool isPersonNear(TownsPersonType type, int x, int y) const;
 	Common::Array<TownsPerson> &people() { return _people; }
+	/** Person at a position, or nullptr */
+	TownsPerson *findPerson(int x, int y);
+	void removePerson(int x, int y);
+	/** The first king can't be hurt */
+	bool isLordBritish(const TownsPerson &person) const {
+		return person._type == TPERSON_KING && castleIndex() == 0;
+	}
+
+	/** After an attack by the player the guards strike back */
+	bool isHostile() const { return _isHostile; }
+	void setHostile() { _isHostile = true; }
 
 private:
 	static const int kCities = 32;
@@ -121,6 +132,7 @@ private:
 	Common::Array<TownsPerson> _people;
 	int _number = 0;
 	int _mapIndex = 0;		// Castles first
+	bool _isHostile = false;
 };
 
 } // namespace Data

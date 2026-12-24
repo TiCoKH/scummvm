@@ -202,6 +202,7 @@ bool TownsLocation::enter(int number) {
 	}
 
 	_number = number;
+	_isHostile = false;
 	_mapIndex = isInCastle() ? (number - 1) % kCastleMaps :
 		kCastleMaps + (number - 1) % kCityMaps;
 
@@ -259,6 +260,23 @@ bool TownsLocation::isPersonNear(TownsPersonType type, int x, int y) const {
 			return true;
 	}
 	return false;
+}
+
+TownsPerson *TownsLocation::findPerson(int x, int y) {
+	for (TownsPerson &person : _people) {
+		if (person._x == x && person._y == y)
+			return &person;
+	}
+	return nullptr;
+}
+
+void TownsLocation::removePerson(int x, int y) {
+	for (uint i = 0; i < _people.size(); ++i) {
+		if (_people[i]._x == x && _people[i]._y == y) {
+			_people.remove_at(i);
+			return;
+		}
+	}
 }
 
 } // namespace Data

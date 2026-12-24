@@ -41,6 +41,8 @@ enum TownsTile {
 	TTILE_LANDMARK = 13,
 	TTILE_FIRST_SHORE = 18,
 	TTILE_LAST_SHORE = 32,
+	TTILE_FIRST_MONSTER = 0x8b,
+	TTILE_LAST_MONSTER = 0x99,
 	TTILE_FIRST_VEHICLE = 0xa5,
 	TTILE_LAST_VEHICLE = 0xab
 };
@@ -74,6 +76,7 @@ struct TownsEntity {
 	int _x;
 	int _y;
 	int _sprite;
+	int _hits;
 };
 
 /**
@@ -96,6 +99,9 @@ public:
 	/** Tile of the entity at a position, or else the terrain */
 	int getTile(int x, int y) const;
 	const Common::Array<TownsEntity> &entities() const { return _entities; }
+	/** Vehicle or monster at a position, or nullptr */
+	TownsEntity *findEntity(int x, int y);
+	void removeEntity(int x, int y);
 
 	/** Board the vehicle at the character's position, if there is one */
 	bool boardVehicle(TownsCharacter &character);
@@ -109,22 +115,41 @@ public:
 
 	TownsMoveResult checkMove(int x, int y, int vehicle) const;
 
+	/** Sometimes add a monster out of sight, unless there are enough of them */
+	void spawnMonster(const TownsCharacter &character);
+	/** Move a monster towards the character, if it can keep up */
+	void moveMonster(uint index, const TownsCharacter &character);
+	/** Remove a monster that could attack. Returns false if there is none. */
+	bool removeAttacker(int x, int y);
+	void removeMonsters(int continent);
+	/** How far a monster can attack, or 0 if the position is too far away */
+	static int getReach(const TownsEntity &monster, int x, int y);
+	/** For the damage by a monster, and the reward for destroying an entity */
+	static int getPower(int tile);
+
 	static int wrapX(int x);
 	static int wrapY(int y);
 	/** One of the four continents */
 	static int getContinent(int x, int y);
 	static bool isWater(int tile);
 	static bool isVehicle(int tile);
+	static bool isMonster(int tile);
 	/** Sprite of a vehicle facing east. The one facing west is 2 higher. */
 	static int getVehicleSprite(int vehicle);
 
 private:
+	static const int kMaxMonsters = 11;
+
 	Common::Array<byte> _map;
 	Common::Array<TownsEntity> _entities;
 
 	/** Find a place for a new vehicle next to a city */
 	bool findParkingPlace(int vehicle, int cityX, int cityY, int &x, int &y) const;
-	void addVehicle(int vehicle, int x, int y);
+	void addVehicle(int vehicle, int x, int y, int hits = 0);
+	void addEntity(int tile, int x, int y, int sprite, int hits);
+	bool stepMonster(TownsEntity &monster, int deltaX, int deltaY, int vehicle);
+	/** Monsters stay away from the borders between the continents */
+	static bool isInland(int x, int y);
 	static void storeVehicle(TownsCharacter &character, int index, int tile, int x, int y);
 };
 

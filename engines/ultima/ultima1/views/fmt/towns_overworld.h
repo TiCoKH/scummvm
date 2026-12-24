@@ -39,8 +39,7 @@ namespace Views {
 /**
  * Overworld of the FM Towns game, with its cities, castles and dungeons.
  * So far the player can only travel, walk around, trade, talk to the kings,
- * visit landmarks, ready equipment, cast spells, and explore the dungeons and
- * fight there.
+ * visit landmarks, ready equipment, cast spells, fight and explore the dungeons.
  */
 class TownsOverworld : public TownsGameView {
 private:
@@ -59,7 +58,21 @@ private:
 		kStatePubDrunk,		// Same
 		kStateReadyKind,	// Weapon, armour or spell
 		kStateReadyItem,
-		kStateCastDirection
+		kStateDirection
+	};
+
+	/** What a direction is asked for */
+	enum DirectionUse {
+		kUseAttack,
+		kUseFire,
+		kUseCast
+	};
+
+	/** Frame of an attack */
+	struct Effect {
+		int _x;
+		int _y;
+		int _sprite;
 	};
 
 	/** One kind of the things that the player can ready */
@@ -106,6 +119,8 @@ private:
 	int _alesDrunk = 0;
 	Common::StringArray _pages;	// Rumours still to be shown
 	ReadyList _readyList = {};
+	DirectionUse _directionUse = kUseAttack;
+	Common::Array<Effect> _effects;	// Still to be shown on the map
 
 	static Data::TownsCharacter &player();
 	int playerSprite() const;
@@ -140,6 +155,7 @@ private:
 	/** Returns true if the landmark did something for the player */
 	bool useLandmark(Data::TownsLandmark landmark);
 	void closeLandmark();
+	void showBlockingMonster(int x, int y);
 	void movePeople();
 	/** Take a random step. Returns true if the player is in the way. */
 	bool wander(Data::TownsPerson &person);
@@ -189,7 +205,6 @@ private:
 	void moveInDungeon(int deltaX, int deltaY);
 	void climbLadder();
 	void rewardExplorer();
-	void attack();
 	void hitMonster(Data::TownsMonster &monster, int damage);
 	void killMonster(Data::TownsMonster &monster, const char *messageKey);
 	void openCoffin();
@@ -198,8 +213,9 @@ private:
 	/** Take the coins out of an opened chest or coffin */
 	void emptyContainer();
 	void findCoins(int amount);
+	void giveCoins(int amount);
 	void cast();
-	void handleCastDirection(const KeypressMessage &msg);
+	void castAhead(int deltaX, int deltaY);
 	void pray();
 	void castInDungeon(int spell);
 	/** Returns false if the spell failed */
@@ -210,6 +226,23 @@ private:
 	void monsterAttack(int type);
 	void stealWeapon();
 	void drawDungeonStatus();
+	void attack();
+	void askDirection(DirectionUse use);
+	void handleDirection(const KeypressMessage &msg);
+	void fire();
+	/** Shoot or strike at the nearest target in a straight line */
+	void strike(int deltaX, int deltaY, int range, int damage, int chance);
+	void strikePerson(int deltaX, int deltaY, int range, int damage, int chance);
+	void printPersonName(const Data::TownsPerson &person);
+	void printEntityName(int tile);
+	void moveWorldMonsters();
+	void attackedByWorldMonster(const Data::TownsEntity &monster);
+	void addEffect(int x, int y, int sprite);
+	/** Step next to the player. Returns false if the way is blocked. */
+	bool approach(Data::TownsPerson &person, bool vertical);
+	bool stepPerson(Data::TownsPerson &person, int deltaX, int deltaY);
+	bool isNextToPlayer(const Data::TownsPerson &person) const;
+	void guardAttack();
 	void askSave();
 	void handleSaveKey(const KeypressMessage &msg);
 	/** Save the character to the roster, or else show an error */

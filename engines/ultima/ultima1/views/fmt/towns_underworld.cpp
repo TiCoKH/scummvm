@@ -35,9 +35,6 @@ static const int MAX_VALUE = 9999;
 static const int CLASS_CLERIC = 1;
 static const int CLASS_THIEF = 3;
 
-// In squares, 0 for the weapons that only help with magic
-static const byte WEAPON_RANGES[] = { 1, 1, 1, 1, 0, 1, 1, 3, 0, 0, 0, 1, 3, 1, 3, 3 };
-
 void TownsOverworld::enterDungeon() {
 	const Data::TownsCharacter &c = player();
 
@@ -145,36 +142,6 @@ void TownsOverworld::rewardExplorer() {
 	drawResources();
 }
 
-void TownsOverworld::attack() {
-	const Data::TownsCharacter &c = player();
-	if (!_dungeon.isActive()) {
-		// Not implemented yet
-		message("ui.huh");
-		endTurn();
-		return;
-	}
-
-	message("combat.attack_with");
-	print(*_messageBox,
-		Common::String::format("weapon_names.weapon%d", c._readyWeapon).c_str());
-	message("combat.attack_end");
-
-	const int range = WEAPON_RANGES[c._readyWeapon];
-	Data::TownsMonster *monster = _dungeon.findTarget(range);
-	if (range == 0) {
-		message("combat.attack_question");
-	} else if (!monster) {
-		message("combat.nothing");
-	} else {
-		const int damage = getRandomNumber(2, c._readyWeapon * 8 + c._strength);
-		if (getRandomNumber(1, 100) <= c._agility + 50 && _dungeon.canHit(*monster))
-			hitMonster(*monster, damage);
-		else
-			message("combat.missed");
-	}
-	endTurn();
-}
-
 void TownsOverworld::hitMonster(Data::TownsMonster &monster, int damage) {
 	message("combat.hit", 14);
 	if (damage >= monster._hits) {
@@ -267,8 +234,12 @@ void TownsOverworld::emptyContainer() {
 }
 
 void TownsOverworld::findCoins(int amount) {
-	Data::TownsCharacter &c = player();
 	optionalMessage("items.thou_dost_find");
+	giveCoins(amount);
+}
+
+void TownsOverworld::giveCoins(int amount) {
+	Data::TownsCharacter &c = player();
 	if (c._gold + amount > MAX_VALUE) {
 		amount = MAX_VALUE - c._gold;
 		message("trade.too_much_money");
@@ -313,8 +284,7 @@ void TownsOverworld::cast() {
 			castInDungeon(c._readySpell);
 		} else if (c._readySpell == Data::SPELL_MAGIC_MISSILE || c._readySpell == Data::SPELL_KILL) {
 			message("spells.cast_direction");
-			_state = kStateCastDirection;
-			present();
+			askDirection(kUseCast);
 			return;
 		} else {
 			message("spells.dungeon_spell_only");
@@ -323,49 +293,20 @@ void TownsOverworld::cast() {
 	endTurn();
 }
 
-void TownsOverworld::handleCastDirection(const KeypressMessage &msg) {
-	Data::TownsCharacter &c = player();
-	const char *directionKey = nullptr;
-	switch (msg.keycode) {
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-		directionKey = "movement.west";
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-		directionKey = "movement.east";
-		break;
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-		directionKey = "movement.north";
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-		directionKey = "movement.south";
-		break;
-	default:
-		if (msg.ascii == 0)
-			return;
-		break;
+void TownsOverworld::castAhead(int deltaX, int deltaY) {
+	const int RANGE = 3;
+	const int KILLING_DAMAGE = 9999;
+
+	const Data::TownsCharacter &c = player();
+	const bool isMissile = c._readySpell == Data::SPELL_MAGIC_MISSILE;
+	message(isMissile ? "spells.missile_phrase" : "spells.kill_phrase");
+	if (c._class != CLASS_CLERIC && getRandomNumber(1, 100) >= c._wisdom + 50) {
+		message("spells.failed");
+		return;
 	}
 
-	if (directionKey) {
-		message(directionKey);
-		message(c._readySpell == Data::SPELL_MAGIC_MISSILE ?
-			"spells.missile_phrase" : "spells.kill_phrase");
-		if (c._class == CLASS_CLERIC || getRandomNumber(1, 100) < c._wisdom + 50) {
-			// There are no monsters to hit outside of the dungeons yet
-			_messageBox->advanceLine();
-			message("combat.miss");
-		} else {
-			message("spells.failed");
-		}
-	} else {
-		message("spells.nothing");
-		++c._spells[c._readySpell];
-	}
-	_state = kStateWalk;
-	endTurn();
+	_messageBox->advanceLine();
+	strike(deltaX, deltaY, RANGE, isMissile ? getMagicPower() : KILLING_DAMAGE, 100);
 }
 
 void TownsOverworld::pray() {
@@ -386,8 +327,9 @@ void TownsOverworld::pray() {
 		c._food = ENOUGH;
 		message("spells.shazam");
 		drawResources();
+	} else if (getRandomNumber(1, 100) < 25 && _world.removeAttacker(c._mapX, c._mapY)) {
+		message("spells.monster_removed");
 	} else {
-		// Can also remove a monster, but there are none outside yet
 		message("spells.no_effect");
 	}
 }

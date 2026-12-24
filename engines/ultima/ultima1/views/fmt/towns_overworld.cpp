@@ -162,6 +162,8 @@ void TownsOverworld::drawTiles() {
 			drawSpriteAt(entity._x, entity._y, entity._sprite);
 	}
 	drawSpriteAt(player()._mapX, player()._mapY, playerSprite());
+	if (!_effects.empty())
+		drawSpriteAt(_effects[0]._x, _effects[0]._y, _effects[0]._sprite);
 }
 
 bool TownsOverworld::toView(int mapX, int mapY, int &x, int &y) {
@@ -198,6 +200,8 @@ void TownsOverworld::optionalMessage(const char *key) {
 
 void TownsOverworld::animate() {
 	++_frame;
+	if (!_effects.empty())
+		_effects.remove_at(0);
 	_tiles.animate();
 	if (_frame % PLAYER_FRAMES == 0)
 		_tiles.swapSprite(playerSprite());
@@ -235,13 +239,18 @@ void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
 		c._mapX + deltaX, c._mapY + deltaY, c._vehicle);
 
 	if (result == Data::TMOVE_OK) {
+		const int continent = Data::TownsWorld::getContinent(c._mapX, c._mapY);
 		c._mapX = Data::TownsWorld::wrapX(c._mapX + deltaX);
 		c._mapY = Data::TownsWorld::wrapY(c._mapY + deltaY);
 		if (deltaX != 0)
 			_facingWest = deltaX < 0;
+		if (Data::TownsWorld::getContinent(c._mapX, c._mapY) != continent)
+			_world.removeMonsters(continent);
 		_messageBox->applyFont();
 		print(*_messageBox, directionKey);
 		message("movement.moved");
+	} else if (result == Data::TMOVE_MONSTER) {
+		showBlockingMonster(c._mapX + deltaX, c._mapY + deltaY);
 	} else if (result != Data::TMOVE_SILENT) {
 		message(MOVE_KEYS[result]);
 	}
@@ -496,13 +505,46 @@ void TownsOverworld::closeLandmark() {
 	endTurn();
 }
 
+void TownsOverworld::showBlockingMonster(int x, int y) {
+	const int LONGEST_NAME = Data::TTILE_LAST_MONSTER;
+	const int tile = _world.getTile(x, y);
+
+	_messageBox->applyFont();
+	print(*_messageBox, "movement.blocked_by");
+	print(*_messageBox, "movement.blocked_by_space");
+	if (tile == LONGEST_NAME)
+		_messageBox->advanceLine();
+	printEntityName(tile);
+	message("movement.blocked_by_end");
+}
+
 void TownsOverworld::movePeople() {
-	for (Data::TownsPerson &person : _location.people()) {
-		if (person._type == Data::TPERSON_JESTER)
-			entertain(person);
-		else if (person._type == Data::TPERSON_WENCH || person._type == Data::TPERSON_PRINCESS)
-			wander(person);
+	const int GUARD_SIGHT = 12;
+
+	const Data::TownsCharacter &c = player();
+	if (!_location.isHostile()) {
+		for (Data::TownsPerson &person : _location.people()) {
+			if (person._type == Data::TPERSON_JESTER)
+				entertain(person);
+			else if (person._type == Data::TPERSON_WENCH || person._type == Data::TPERSON_PRINCESS)
+				wander(person);
+		}
+		return;
 	}
+
+	int attackers = 0;
+	for (Data::TownsPerson &person : _location.people()) {
+		if (person._type == Data::TPERSON_PRINCESS) {
+			approach(person, getRandomNumber(1, 100) < 50);
+		} else if (person._type == Data::TPERSON_GUARD) {
+			if (isNextToPlayer(person))
+				++attackers;
+			else if (ABS(person._x - c._mapX) + ABS(person._y - c._mapY) <= GUARD_SIGHT)
+				approach(person, false);
+		}
+	}
+	for (; attackers > 0 && c._hits > 0; --attackers)
+		guardAttack();
 }
 
 bool TownsOverworld::wander(Data::TownsPerson &person) {
@@ -559,6 +601,7 @@ void TownsOverworld::endTurn() {
 	} else if (_dungeon.isActive()) {
 		moveMonsters();
 	} else {
+		moveWorldMonsters();
 		if (_foodCounter >= FOOD_TURNS[c._vehicle]) {
 			_foodCounter = 0;
 			--c._food;
@@ -596,6 +639,8 @@ void TownsOverworld::die() {
 	c._readyArmour = 0;
 	c._readySpell = 0;
 	c._vehicle = Data::TVEHICLE_FOOT;
+	for (int i = 0; i < 4; ++i)
+		_world.removeMonsters(i);
 
 	findStartingPlace();
 	drawResources();
@@ -777,6 +822,7 @@ void TownsOverworld::start() {
 	_dungeon.leave();
 	_shopNameTime = 0;
 	_pages.clear();
+	_effects.clear();
 	_viewPixels.resize(kViewSize * kViewSize);
 	_frame = 0;
 	_idleFrames = 0;
@@ -874,13 +920,14 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case kStateReadyItem:
 		handleReadyItem(msg);
 		return true;
-	case kStateCastDirection:
-		handleCastDirection(msg);
+	case kStateDirection:
+		handleDirection(msg);
 		return true;
 	default:
 		break;
 	}
 
+	_effects.clear();
 	switch (msg.keycode) {
 	case Common::KEYCODE_LEFT:
 	case Common::KEYCODE_KP4:
@@ -923,6 +970,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		break;
 	case Common::KEYCODE_e:
 		enterLocation();
+		break;
+	case Common::KEYCODE_f:
+		fire();
 		break;
 	case Common::KEYCODE_k:
 		climbLadder();

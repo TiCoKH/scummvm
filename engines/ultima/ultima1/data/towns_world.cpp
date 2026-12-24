@@ -24,11 +24,42 @@
 #include "common/file.h"
 #include "common/textconsole.h"
 #include "common/util.h"
+#include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/data/map.h"
 
 namespace Ultima {
 namespace Ultima1 {
 namespace Data {
+
+static const int MONSTER_TYPES = TTILE_LAST_MONSTER - TTILE_FIRST_MONSTER + 1;
+static const int FIRST_MONSTER_SPRITE = 22;
+
+// The first four live in the water, and the next five in the woods
+static const int SEA_MONSTERS = 4;
+static const int LAST_WOODS_MONSTER = 8;
+static const int HIDDEN_ARCHER = 6;
+static const int EVIL_TRENT = 8;
+
+static const byte MONSTER_HITS[MONSTER_TYPES] = {
+	4, 6, 8, 10, 1, 2, 4, 6, 8, 2, 4, 6, 8, 9, 10
+};
+
+static const byte MONSTER_POWERS[MONSTER_TYPES] = {
+	10, 5, 4, 3, 2, 1, 4, 6, 8, 10, 1, 2, 4, 6, 8
+};
+
+// From the horse to the time machine
+static const byte VEHICLE_POWERS[] = { 4, 4, 4, 5, 5, 5, 6 };
+
+// Of 255, for each 1000 points of experience
+static const byte SPAWN_CHANCES[] = { 35, 55, 75, 95, 115, 135, 155, 175, 195, 205 };
+
+// Percentage of the turns that a monster can move, for each vehicle
+static const byte MOVE_CHANCES[] = { 100, 50, 33, 100, 50, 25, 10, 10 };
+
+static int getRandomNumber(int min, int max) {
+	return g_engine->getRandomNumber(min, max);
+}
 
 bool TownsWorld::load(const TownsCharacter &character) {
 	_entities.clear();
@@ -55,7 +86,7 @@ bool TownsWorld::load(const TownsCharacter &character) {
 			warning("TownsWorld: Skipped invalid vehicle %d", i);
 			continue;
 		}
-		addVehicle(tile - TTILE_FIRST_VEHICLE + TVEHICLE_HORSE, x, y);
+		addVehicle(tile - TTILE_FIRST_VEHICLE + TVEHICLE_HORSE, x, y, character._hits);
 	}
 
 	return true;
@@ -95,6 +126,23 @@ int TownsWorld::getTile(int x, int y) const {
 			return entity._tile;
 	}
 	return getTerrain(x, y);
+}
+
+TownsEntity *TownsWorld::findEntity(int x, int y) {
+	for (TownsEntity &entity : _entities) {
+		if (entity._x == wrapX(x) && entity._y == wrapY(y))
+			return &entity;
+	}
+	return nullptr;
+}
+
+void TownsWorld::removeEntity(int x, int y) {
+	for (uint i = 0; i < _entities.size(); ++i) {
+		if (_entities[i]._x == wrapX(x) && _entities[i]._y == wrapY(y)) {
+			_entities.remove_at(i);
+			return;
+		}
+	}
 }
 
 bool TownsWorld::boardVehicle(TownsCharacter &character) {
@@ -166,6 +214,8 @@ void TownsWorld::deliverVehicle(int vehicle, int cityX, int cityY) {
 TownsMoveResult TownsWorld::checkMove(int x, int y, int vehicle) const {
 	const int tile = getTile(x, y);
 
+	if (isMonster(tile))
+		return TMOVE_MONSTER;
 	if (tile == TTILE_MOUNTAINS)
 		return TMOVE_MOUNTAINS;
 	if (isWater(tile)) {
@@ -186,6 +236,95 @@ TownsMoveResult TownsWorld::checkMove(int x, int y, int vehicle) const {
 	if (tile == 12 || (tile >= 15 && tile <= 17) || (tile >= 36 && tile <= 63))
 		return TMOVE_SILENT;
 	return TMOVE_OK;
+}
+
+void TownsWorld::spawnMonster(const TownsCharacter &character) {
+	const int MIN_DISTANCE = 6;		// Just out of sight
+	const int MAX_DISTANCE = 15;
+
+	int count = 0;
+	for (const TownsEntity &entity : _entities)
+		count += isMonster(entity._tile) ? 1 : 0;
+
+	const int level = CLIP<int>(character._experience / 1000, 0, ARRAYSIZE(SPAWN_CHANCES) - 1);
+	if (count >= kMaxMonsters || getRandomNumber(1, 255) >= SPAWN_CHANCES[level])
+		return;
+
+	const int type = getRandomNumber(0, MONSTER_TYPES * 10 - 1) / 10;
+	int x, y;
+	bool isHome;
+	do {
+		x = getRandomNumber(MIN_DISTANCE, MAX_DISTANCE);
+		y = getRandomNumber(MIN_DISTANCE, MAX_DISTANCE);
+		x = wrapX(character._mapX + (getRandomNumber(0, 1) ? x : -x));
+		y = wrapY(character._mapY + (getRandomNumber(0, 1) ? y : -y));
+
+		const int tile = getTile(x, y);
+		if (type < SEA_MONSTERS)
+			isHome = tile == TTILE_WATER || tile == TTILE_COAST;
+		else
+			isHome = tile == (type <= LAST_WOODS_MONSTER ? TTILE_WOODS : TTILE_GRASS);
+	} while (!isHome && !isInland(x, y));
+
+	// Often there is no place for it
+	if (isHome && isInland(x, y))
+		addEntity(TTILE_FIRST_MONSTER + type, x, y, FIRST_MONSTER_SPRITE + type * 2,
+			MONSTER_HITS[type] * 10 + level + 2);
+}
+
+void TownsWorld::moveMonster(uint index, const TownsCharacter &character) {
+	TownsEntity &monster = _entities[index];
+	const int deltaX = character._mapX - monster._x;
+	const int deltaY = character._mapY - monster._y;
+	const int stepX = deltaX > 0 ? 1 : (deltaX < 0 ? -1 : 0);
+	const int stepY = deltaY > 0 ? 1 : (deltaY < 0 ? -1 : 0);
+
+	if (getRandomNumber(0, 1)) {
+		if (!stepMonster(monster, 0, stepY, character._vehicle))
+			stepMonster(monster, stepX, 0, character._vehicle);
+	} else {
+		if (!stepMonster(monster, stepX, 0, character._vehicle))
+			stepMonster(monster, 0, stepY, character._vehicle);
+	}
+}
+
+bool TownsWorld::removeAttacker(int x, int y) {
+	for (uint i = 0; i < _entities.size(); ++i) {
+		if (isMonster(_entities[i]._tile) && getReach(_entities[i], x, y) != 0) {
+			_entities.remove_at(i);
+			return true;
+		}
+	}
+	return false;
+}
+
+void TownsWorld::removeMonsters(int continent) {
+	for (int i = (int)_entities.size() - 1; i >= 0; --i) {
+		const TownsEntity &entity = _entities[i];
+		if (isMonster(entity._tile) && getContinent(entity._x, entity._y) == continent)
+			_entities.remove_at(i);
+	}
+}
+
+int TownsWorld::getReach(const TownsEntity &monster, int x, int y) {
+	int reach = 1;
+	switch (monster._tile - TTILE_FIRST_MONSTER) {
+	case 2:		// Dragon turtle
+	case 3:		// Pirate ship
+	case HIDDEN_ARCHER:
+	case 14:	// Wandering warlock
+		reach = 3;
+		break;
+	default:
+		break;
+	}
+	return MAX(ABS(x - monster._x), ABS(y - monster._y)) <= reach ? reach : 0;
+}
+
+int TownsWorld::getPower(int tile) {
+	if (isMonster(tile))
+		return MONSTER_POWERS[tile - TTILE_FIRST_MONSTER];
+	return isVehicle(tile) ? VEHICLE_POWERS[tile - TTILE_FIRST_VEHICLE] : 1;
 }
 
 int TownsWorld::wrapX(int x) {
@@ -209,6 +348,10 @@ bool TownsWorld::isVehicle(int tile) {
 	return tile >= TTILE_FIRST_VEHICLE && tile <= TTILE_LAST_VEHICLE;
 }
 
+bool TownsWorld::isMonster(int tile) {
+	return tile >= TTILE_FIRST_MONSTER && tile <= TTILE_LAST_MONSTER;
+}
+
 int TownsWorld::getVehicleSprite(int vehicle) {
 	return vehicle * 4 + 0x58;
 }
@@ -230,13 +373,51 @@ bool TownsWorld::findParkingPlace(int vehicle, int cityX, int cityY, int &x, int
 	return false;
 }
 
-void TownsWorld::addVehicle(int vehicle, int x, int y) {
+void TownsWorld::addVehicle(int vehicle, int x, int y, int hits) {
+	addEntity(vehicle - TVEHICLE_HORSE + TTILE_FIRST_VEHICLE, x, y,
+		getVehicleSprite(vehicle), hits);
+}
+
+void TownsWorld::addEntity(int tile, int x, int y, int sprite, int hits) {
 	TownsEntity entity;
-	entity._tile = vehicle - TVEHICLE_HORSE + TTILE_FIRST_VEHICLE;
+	entity._tile = tile;
 	entity._x = x;
 	entity._y = y;
-	entity._sprite = getVehicleSprite(vehicle);
+	entity._sprite = sprite;
+	entity._hits = hits;
 	_entities.push_back(entity);
+}
+
+bool TownsWorld::stepMonster(TownsEntity &monster, int deltaX, int deltaY, int vehicle) {
+	if ((deltaX == 0 && deltaY == 0) || getRandomNumber(1, 100) > MOVE_CHANCES[vehicle])
+		return false;
+
+	const int type = monster._tile - TTILE_FIRST_MONSTER;
+	const int x = wrapX(monster._x + deltaX);
+	const int y = wrapY(monster._y + deltaY);
+	const int tile = getTile(x, y);
+	bool canEnter;
+	if (type < SEA_MONSTERS) {
+		canEnter = isWater(tile);
+	} else if (type == HIDDEN_ARCHER || type == EVIL_TRENT) {
+		canEnter = tile == TTILE_WOODS;
+	} else if (tile >= TTILE_DUNGEON && tile <= TTILE_CASTLE) {
+		monster._x = x;
+		monster._y = y;
+		return true;
+	} else {
+		canEnter = tile == TTILE_WOODS || tile == TTILE_GRASS;
+	}
+	if (!canEnter || !isInland(x, y))
+		return false;
+
+	monster._x = x;
+	monster._y = y;
+	return true;
+}
+
+bool TownsWorld::isInland(int x, int y) {
+	return x % (OVERWORLD_WIDTH / 2) >= 5 && y % (OVERWORLD_HEIGHT / 2) >= 5;
 }
 
 void TownsWorld::storeVehicle(TownsCharacter &character, int index, int tile,

@@ -92,8 +92,8 @@ combat:
     en: "\uE040\uE06D\uE06D\uE05A\uE05C\uE064\uE05E\uE05D　\uE05B\uE072　"  # Attacked by
     ja: ""
   attacks:
-    en: "TODO"   # efs_attacks
-    ja: "TODO"
+    en: "\u000a　\uE05A\uE06D\uE06D\uE05A\uE05C\uE064\uE06C\uE074"  # attacks!
+    ja: "の攻撃\uE091\uE091"  # の攻撃..
   hit:
     en: "\uE047\uE062\uE06D\uE074"  # Hit!
     ja: "\uE047\uE062\uE06D\uE074"  # Hit!
@@ -139,6 +139,51 @@ combat:
   destroyed:
     en: "　\uE05D\uE05E\uE06C\uE06D\uE06B\uE068\uE072\uE05E\uE05D\uE074"  # destroyed!
     ja: "を破壊した\uE074"  # を破壊した!
+  direction:
+    en: "："
+    ja: "："
+  no_direction:
+    en: "\uE067\uE068\uE06D\uE061\uE062\uE067\uE060"  # nothing
+    ja: "何だ\uE075"  # 何だ?
+  fire_question:
+    en: "\uE045\uE062\uE06B\uE05E\uE075"  # Fire?
+    ja: "射撃\uE075"  # 射撃?
+  fire:
+    en: "\uE045\uE062\uE06B\uE05E"  # Fire
+    ja: "\uE045\uE062\uE06B\uE05E"  # Fire
+  fire_what:
+    en: "\uE070\uE061\uE05A\uE06D\uE075"  # what?
+    ja: "何だ\uE075"  # 何だ?
+  cannons:
+    en: "\uE05C\uE05A\uE067\uE067\uE068\uE067\uE06C："  # cannons：
+    ja: "キャノン砲："
+  lasers:
+    en: "\uE065\uE05A\uE06C\uE05E\uE06B\uE06C："  # lasers：
+    ja: "レ－ザ－砲："
+  missed_the:
+    en: "\uE04C\uE062\uE06C\uE06C\uE05E\uE05D　\uE06D\uE061\uE05E　"  # Missed the
+    ja: "ミス\uE074"  # ミス!
+  hit_the:
+    en: "\uE047\uE062\uE06D　\uE06D\uE061\uE05E　"  # Hit the
+    ja: ""
+  killed_the:
+    en: "\uE04A\uE062\uE065\uE065\uE05E\uE05D　\uE06D\uE061\uE05E　"  # Killed the
+    ja: ""
+  hit_the_end:
+    en: ""
+    ja: "に"
+  killed_the_end:
+    en: ""
+    ja: "をやっつけた\uE074"  # をやっつけた!
+  damage_done:
+    en: "　\uE05D\uE05A\uE066\uE05A\uE060\uE05E"  # damage
+    ja: "のダメージを与えた\uE074"  # のダメージを与えた!
+  damage_suffered:
+    en: "　\uE05D\uE05A\uE066\uE05A\uE060\uE05E"  # damage
+    ja: "のダメージを受けた"
+  damage_by_guard:
+    en: "　\uE05D\uE05A\uE066\uE05A\uE060\uE05E\uE074"  # damage!
+    ja: "のダメージを受けた\uE074"  # のダメージを受けた!
 
 movement:
   north:
@@ -204,6 +249,12 @@ movement:
   opened_door:
     en: "\uE04E\uE069\uE05E\uE067\uE05E\uE05D \uE06D\uE061\uE05E \uE05D\uE068\uE068\uE06B\uE074"  # Opened the door!
     ja: "扉が開いた\uE074"  # 扉が開いた!
+  blocked_by_space:
+    en: "　"
+    ja: "　"
+  blocked_by_end:
+    en: "\uE074"  # !
+    ja: "\uE074"  # !
 
 world:
   entering:
@@ -482,6 +533,51 @@ world:
   location84:
     en: "\uE053\uE061\uE05E　\uE047\uE068\uE065\uE05E\u000a　\uE06D\uE068　\uE047\uE05A\uE05D\uE05E\uE06C"  # The Hole to Hades
     ja: "\uE053\uE061\uE05E　\uE047\uE068\uE065\uE05E\u000a　\uE06D\uE068　\uE047\uE05A\uE05D\uE05E\uE06C"  # The Hole to Hades
+  monster0:
+    en: "\uE04D\uE05E\uE06C\uE06C　\uE05C\uE06B\uE05E\uE05A\uE06D\uE06E\uE06B\uE05E"  # Ness creature
+    ja: "ネスクリーチャー"
+  monster1:
+    en: "\uE046\uE062\uE05A\uE067\uE06D　\uE06C\uE06A\uE06E\uE062\uE05D"  # Giant squid
+    ja: "ジャイアントスクイッド"
+  monster2:
+    en: "\uE043\uE06B\uE05A\uE060\uE068\uE067　\uE06D\uE06E\uE06B\uE06D\uE065\uE05E"  # Dragon turtle
+    ja: "ドラゴンタートル"
+  monster3:
+    en: "\uE04F\uE062\uE06B\uE05A\uE06D\uE05E　\uE06C\uE061\uE062\uE069"  # Pirate ship
+    ja: "パイレーツ"
+  monster4:
+    en: "\uE047\uE068\uE068\uE05D"  # Hood
+    ja: "フード"
+  monster5:
+    en: "\uE041\uE05E\uE05A\uE06B"  # Bear
+    ja: "ベアー"
+  monster6:
+    en: "\uE047\uE062\uE05D\uE05D\uE05E\uE067　\uE05A\uE06B\uE05C\uE061\uE05E\uE06B"  # Hidden archer
+    ja: "ヒドゥンアーチャー"
+  monster7:
+    en: "\uE043\uE05A\uE06B\uE064　\uE064\uE067\uE062\uE060\uE061\uE06D"  # Dark knight
+    ja: "ダークナイト"
+  monster8:
+    en: "\uE044\uE06F\uE062\uE065　\uE06D\uE06B\uE05E\uE067\uE06D"  # Evil trent
+    ja: "イビルトレント"
+  monster9:
+    en: "\uE053\uE061\uE062\uE05E\uE05F"  # Thief
+    ja: "シーフ"
+  monster10:
+    en: "\uE04E\uE06B\uE05C"  # Orc
+    ja: "オーク"
+  monster11:
+    en: "\uE04A\uE067\uE062\uE060\uE061\uE06D"  # Knight
+    ja: "ナイト"
+  monster12:
+    en: "\uE04D\uE05E\uE05C\uE06B\uE068\uE066\uE05A\uE067\uE05C\uE05E\uE06B"  # Necromancer
+    ja: "ネクロマンサー"
+  monster13:
+    en: "\uE044\uE06F\uE062\uE065　\uE06B\uE05A\uE067\uE060\uE05E\uE06B"  # Evil ranger
+    ja: "イビルレンジャー"
+  monster14:
+    en: "\uE056\uE05A\uE067\uE05D\uE05E\uE06B\uE062\uE067\uE060\uE056\uE05A\uE06B\uE065\uE068\uE05C\uE064"  # WanderingWarlock
+    ja: "ワンダーリングウォーロック"
 
 dungeon:
   dungeon_level:
@@ -628,8 +724,8 @@ items:
     en: "TODO"   # efs_Drop
     ja: "TODO"
   found_key:
-    en: "TODO"   # efs_Thou_hast_found_a_key
-    ja: "TODO"
+    en: "　　　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D\u000a　　\uE05F\uE068\uE06E\uE067\uE05D　\uE05A　\uE064\uE05E\uE072\uE074"  # Thou hast found a key!
+    ja: "鍵を見つけた\uE074"  # 鍵を見つけた!
   no_key:
     en: "TODO"   # efs_Thou_hast_not_a_key
     ja: "TODO"
@@ -746,8 +842,8 @@ spells:
     en: "\uE045\uE062\uE05E\uE065\uE05D　\uE05D\uE05E\uE06C\uE06D\uE06B\uE068\uE072\uE05E\uE05D\uE074"  # Field destroyed!
     ja: "魔法の壁が消えた\uE074"  # 魔法の壁が消えた!
   monster_removed:
-    en: "TODO"   # efs_Monster_removed
-    ja: "TODO"
+    en: "\uE04C\uE068\uE067\uE06C\uE06D\uE05E\uE06B　\uE06B\uE05E\uE066\uE068\uE06F\uE05E\uE05D\uE074"  # Monster removed!
+    ja: "モンスターを排除した\uE074"  # モンスターを排除した!
   used_up_spell:
     en: "\uE058\uE068\uE06E’\uE06F\uE05E　\uE06E\uE06C\uE05E\uE05D　\uE06E\uE069\u000a\uE06D\uE061\uE05A\uE06D　\uE06C\uE069\uE05E\uE065\uE065\uE074"  # You’ve used up that spell!
     ja: "魔法を使いきった\uE074"  # 魔法を使いきった!
@@ -1490,8 +1586,8 @@ king:
 
 npc:
   none_will_talk:
-    en: "TODO"   # efs_None_will_talk_to_thee
-    ja: "TODO"
+    en: "　\uE04D\uE068\uE067\uE05E　\uE070\uE062\uE065\uE065　\uE06D\uE05A\uE065\uE064\u000a　\uE06D\uE068　\uE06D\uE061\uE05E\uE05E\uE074"  # None will talk to thee!
+    ja: "誰もあなたとは話さない\uE074"  # 誰もあなたとは話さない!
   noise:
     en: "TODO"   # efs_Noise
     ja: "TODO"
@@ -1531,6 +1627,45 @@ npc:
   thief_stole_end:
     en: ""
     ja: "を盗んだ"
+  missed:
+    en: "　\uE04C\uE062\uE06C\uE06C\uE05E\uE05D\uE074"  # Missed!
+    ja: "　ミス\uE074"  # ミス!
+  hit:
+    en: "　\uE047\uE062\uE06D"  # Hit
+    ja: "　\uE047\uE062\uE06D"  # Hit
+  hit_end:
+    en: ""
+    ja: "を攻撃\uE074"  # を攻撃!
+  killed:
+    en: "　\uE04A\uE062\uE065\uE065\uE05E\uE05D\uE074"  # Killed!
+    ja: "　やっつけた\uE074"  # やっつけた!
+  guard:
+    en: "\uE046\uE06E\uE05A\uE06B\uE05D\uE074"  # Guard!
+    ja: "衛兵"
+  jester:
+    en: "\uE049\uE05E\uE06C\uE06D\uE05E\uE06B\uE074"  # Jester!
+    ja: "道化師"
+  bard:
+    en: "\uE041\uE05A\uE06B\uE05D\uE074"  # Bard!
+    ja: "吟遊詩人"
+  king:
+    en: "\uE04A\uE062\uE067\uE060\uE074"  # King!
+    ja: "王様"
+  merchant:
+    en: "\uE04C\uE05E\uE06B\uE05C\uE061\uE05A\uE067\uE06D\uE074"  # Merchant!
+    ja: "商人"
+  princess:
+    en: "\uE04F\uE06B\uE062\uE067\uE05C\uE05E\uE06C\uE06C\uE074"  # Princess!
+    ja: "王女"
+  wench:
+    en: "\uE056\uE05E\uE067\uE05C\uE061\uE074"  # Wench!
+    ja: "女中"
+  lecher:
+    en: "\uE04B\uE05E\uE05C\uE061\uE05E\uE06B\uE074"  # Lecher!
+    ja: "遊び男"
+  attacked_by_guard:
+    en: "　\uE040\uE06D\uE06D\uE05A\uE05C\uE064\uE05E\uE05D　\uE05B\uE072\u000a　　　\uE060\uE06E\uE05A\uE06B\uE05D\uE074"  # Attacked by guard!
+    ja: "　衛兵の攻撃\uE074"  # 衛兵の攻撃!
 
 transport:
   board:
