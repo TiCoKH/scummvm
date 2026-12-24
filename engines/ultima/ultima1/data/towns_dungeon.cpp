@@ -141,6 +141,24 @@ void TownsDungeon::killMonster(TownsMonster &monster) {
 	addMonster();
 }
 
+bool TownsDungeon::releaseMonster() {
+	const byte tile = getTile(1, 0);
+	int x, y;
+	if ((tile != TDUNGEON_FLOOR && tile != TDUNGEON_LADDER_DOWN && tile != TDUNGEON_LADDER_UP) ||
+			!getPosition(1, 0, x, y) || findMonster(x, y))
+		return false;
+
+	addMonsterAt(x, y);
+	return true;
+}
+
+void TownsDungeon::removeItem() {
+	_items[_x][_y] = TITEM_NONE;
+	// Not for an item that a ladder was put over, or the ladder would be lost
+	if (_tiles[_x][_y] == TDUNGEON_CONTAINER)
+		_tiles[_x][_y] = TDUNGEON_FLOOR;
+}
+
 void TownsDungeon::createLevel() {
 	_randomState = _seed + _level * 17;
 	memset(_tiles, TDUNGEON_FLOOR, sizeof(_tiles));
@@ -214,16 +232,21 @@ void TownsDungeon::addMonster() {
 		isFree = (_tiles[x][y] == TDUNGEON_FLOOR || _tiles[x][y] == TDUNGEON_DOOR) &&
 			!findMonster(x, y);
 	}
-	if (!isFree || (x == _x && y == _y))
-		return;
+	if (isFree && (x != _x || y != _y))
+		addMonsterAt(x, y);
+}
 
+void TownsDungeon::addMonsterAt(int x, int y) {
 	bool used[kMonsterSlots] = {};
 	for (const TownsMonster &monster : _monsters)
 		used[monster._type % kMonsterSlots] = true;
-	int slot;
+
+	// All of the types can be in use after opening some coffins
+	int slot = 0;
+	int tries = 0;
 	do {
 		slot = getRandomNumber(0, kMonsterSlots - 1);
-	} while (used[slot]);
+	} while (used[slot] && ++tries < kMaxTypeTries);
 
 	TownsMonster monster;
 	monster._type = (_level - 1) / 2 * kMonsterSlots + slot;

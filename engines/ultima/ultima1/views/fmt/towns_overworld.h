@@ -174,6 +174,11 @@ private:
 	void attack();
 	void hitMonster(Data::TownsMonster &monster, int damage);
 	void killMonster(Data::TownsMonster &monster);
+	void openCoffin();
+	void unlock();
+	void unlockChest();
+	/** Take the coins out of an opened chest or coffin */
+	void emptyContainer();
 	void findCoins(int amount);
 	void printMonsterName(int type);
 	void moveMonsters();

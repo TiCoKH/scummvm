@@ -114,11 +114,16 @@ public:
 	void moveMonster(TownsMonster &monster);
 	/** Remove a killed monster. Another one appears somewhere on the level. */
 	void killMonster(TownsMonster &monster);
+	/** Let a monster out of a coffin. Returns false without a free square ahead. */
+	bool releaseMonster();
+	/** Remove the chest or coffin where the player is */
+	void removeItem();
 
 private:
 	static const int kMonstersPerLevel = 3;
 	static const int kMonsterSlots = 5;
 	static const int kMonsterSight = 7;
+	static const int kMaxTypeTries = 50;
 
 	uint32 _randomState = 0;
 	uint32 _seed = 0;
@@ -133,6 +138,7 @@ private:
 	void createLevel();
 	/** Put a monster of an unused type on a free square, if one is found */
 	void addMonster();
+	void addMonsterAt(int x, int y);
 	const TownsMonster *findMonster(int x, int y) const;
 	bool stepMonster(TownsMonster &monster, int deltaX, int deltaY);
 	/** Convert a relative position. Returns false if it is outside of the map. */

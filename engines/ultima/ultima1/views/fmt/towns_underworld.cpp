@@ -30,6 +30,7 @@ namespace Ultima1 {
 namespace Views {
 
 static const int MAX_VALUE = 9999;
+static const int CLASS_THIEF = 3;
 
 // In squares, 0 for the weapons that only help with magic
 static const byte WEAPON_RANGES[] = { 1, 1, 1, 1, 0, 1, 1, 3, 0, 0, 0, 1, 3, 1, 3, 3 };
@@ -201,6 +202,67 @@ void TownsOverworld::killMonster(Data::TownsMonster &monster) {
 	_dungeon.killMonster(monster);
 }
 
+void TownsOverworld::openCoffin() {
+	if (!_dungeon.isActive()) {
+		message("items.open");
+		endTurn();
+		return;
+	}
+
+	message("items.open_coffin");
+	if (_dungeon.getItem(0, 0) != Data::TITEM_COFFIN) {
+		message("items.none_here");
+		endTurn();
+		return;
+	}
+
+	// The monster needs some room ahead, and the coffin stays when it comes out
+	const byte tile = _dungeon.getTile(1, 0);
+	const bool isBlocked = tile == Data::TDUNGEON_WALL ||
+		tile == Data::TDUNGEON_SECRET_DOOR || _dungeon.getMonster(1);
+	if (getRandomNumber(1, 255) >= 104 || isBlocked)
+		emptyContainer();
+	else if (!_dungeon.releaseMonster())
+		message("combat.missed");
+	endTurn();
+}
+
+void TownsOverworld::unlock() {
+	_messageBox->applyFont();
+	print(*_messageBox, "items.unlock");
+
+	if (_dungeon.isActive()) {
+		unlockChest();
+	} else if (_location.isActive()) {
+		// The doors of the castles aren't implemented yet
+		_messageBox->advanceLine();
+		message("items.unlock_what");
+	} else {
+		message("items.unlock_question");
+	}
+	endTurn();
+}
+
+void TownsOverworld::unlockChest() {
+	Data::TownsCharacter &c = player();
+	message("items.unlock_chest");
+	if (_dungeon.getItem(0, 0) != Data::TITEM_CHEST) {
+		message("items.none_here");
+	} else if (c._agility < getRandomNumber(1, 75) && c._class != CLASS_THIEF) {
+		message("items.set_off_trap");
+		c._hits -= _dungeon.level();
+		drawResources();
+	} else {
+		emptyContainer();
+	}
+}
+
+void TownsOverworld::emptyContainer() {
+	const int level = _dungeon.level();
+	_dungeon.removeItem();
+	findCoins(getRandomNumber(3, level * level + 9));
+}
+
 void TownsOverworld::findCoins(int amount) {
 	Data::TownsCharacter &c = player();
 	optionalMessage("items.thou_dost_find");
@@ -211,7 +273,8 @@ void TownsOverworld::findCoins(int amount) {
 	if (amount == 0)
 		return;
 
-	// Never enough for a gold coin, which is worth 1000
+	// Never enough for a gold coin, which is worth 1000. The original leaves
+	// out the hundreds.
 	if (amount % 10 != 0) {
 		printNumber(*_messageBox, amount % 10, 3);
 		message("trade.copper");
@@ -222,6 +285,7 @@ void TownsOverworld::findCoins(int amount) {
 	}
 	optionalMessage("trade.coins_found");
 	c._gold += amount;
+	drawResources();
 }
 
 void TownsOverworld::printMonsterName(int type) {

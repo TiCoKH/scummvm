@@ -643,8 +643,8 @@ items:
     en: "\uE053\uE061\uE068\uE06E　\uE05D\uE068\uE06C\uE06D　\uE060\uE05A\uE062\uE067"  # Thou dost gain
     ja: "ヒットポイントが"
   open:
-    en: "TODO"   # efs_Open
-    ja: "TODO"
+    en: "\uE04E\uE069\uE05E\uE067\uE075"  # Open?
+    ja: "開ける\uE075"  # 開ける?
   opened:
     en: "TODO"   # efs_opened
     ja: "TODO"
@@ -655,14 +655,32 @@ items:
     en: "TODO"   # efs_Coffin
     ja: "TODO"
   set_off_trap:
-    en: "TODO"   # efs_Thou_hast_set_off_a_trap
-    ja: "TODO"
+    en: "\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D　\uE06C\uE05E\uE06D\u000a\uE068\uE05F\uE05F　\uE05A　\uE06D\uE06B\uE05A\uE069\uE074"  # Thou hast set off a trap!
+    ja: "わなに引っかかった\uE074"  # わなに引っかかった!
   cant_leave_it_here:
     en: "TODO"   # efs_Thy_canst_not_leave_it_here
     ja: "TODO"
   hit_points:
     en: "　\uE061\uE062\uE06D　\uE069\uE068\uE062\uE067\uE06D\uE06C"  # hit points
     ja: "　ふえた\uE091"  # ふえた.
+  open_coffin:
+    en: "\uE04E\uE069\uE05E\uE067　\uE05C\uE068\uE05F\uE05F\uE062\uE067"  # Open coffin
+    ja: "開ける：古い棺"
+  none_here:
+    en: "　－　\uE067\uE068\uE067\uE05E　\uE061\uE05E\uE06B\uE05E\uE074"  # － none here!
+    ja: "　－　ここにはない\uE074"  # － ここにはない!
+  unlock:
+    en: "\uE054\uE067\uE065\uE068\uE05C\uE064"  # Unlock
+    ja: "開ける"
+  unlock_chest:
+    en: "　\uE05C\uE061\uE05E\uE06C\uE06D"  # chest
+    ja: "：宝箱"
+  unlock_question:
+    en: "\uE075"  # ?
+    ja: "\uE075"  # ?
+  unlock_what:
+    en: "\uE070\uE061\uE05A\uE06D\uE075"  # what?
+    ja: "何だ\uE075"  # 何だ?
 
 weapons:
   weapon:

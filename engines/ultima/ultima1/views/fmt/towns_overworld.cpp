@@ -830,8 +830,14 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case Common::KEYCODE_k:
 		climbLadder();
 		break;
+	case Common::KEYCODE_o:
+		openCoffin();
+		break;
 	case Common::KEYCODE_t:
 		trade();
+		break;
+	case Common::KEYCODE_u:
+		unlock();
 		break;
 	case Common::KEYCODE_x:
 		leaveVehicle();
