@@ -136,23 +136,23 @@ movement:
     en: "\uE041\uE065\uE068\uE05C\uE064\uE05E\uE05D\uE074"  # Blocked!
     ja: "進めない\uE074"  # 進めない!
   forward:
-    en: "TODO"   # efs_Forward
-    ja: "TODO"
+    en: "\uE045\uE068\uE06B\uE070\uE05A\uE06B\uE05D"  # Forward
+    ja: "前進"
   left_turn:
-    en: "TODO"   # efs_Left_turn
-    ja: "TODO"
+    en: "\uE04B\uE05E\uE05F\uE06D　\uE06D\uE06E\uE06B\uE067"  # Left turn
+    ja: "左を向く"
   right_turn:
-    en: "TODO"   # efs_Right_turn
-    ja: "TODO"
+    en: "\uE051\uE062\uE060\uE061\uE06D　\uE06D\uE06E\uE06B\uE067"  # Right turn
+    ja: "右を向く"
   back_turn:
-    en: "TODO"   # efs_Back_turn
-    ja: "TODO"
+    en: "\uE041\uE05A\uE05C\uE064　\uE06D\uE06E\uE06B\uE067"  # Back turn
+    ja: "後を向く"
   path_blocked:
-    en: "TODO"   # efs_path_blocked
-    ja: "TODO"
+    en: "－\uE069\uE05A\uE06D\uE061　\uE05B\uE065\uE068\uE05C\uE064\uE05E\uE05D\uE074"  # －path blocked!
+    ja: "進めない\uE074"  # 進めない!
   wall_blocks:
-    en: "TODO"   # efs_Wall_blocks_your_way
-    ja: "TODO"
+    en: "\uE056\uE05A\uE065\uE065 \uE05B\uE065\uE068\uE05C\uE064\uE06C \uE072\uE068\uE06E\uE06B\u000a\uE070\uE05A\uE072\uE074"  # Wall blocks your way!
+    ja: "壁があって進めない\uE074"  # 壁があって進めない!
   moved:
     en: ""
     ja: "へ進む"
@@ -177,6 +177,12 @@ movement:
   vehicle_stuck:
     en: "\uE042\uE05A\uE067’\uE06D　\uE066\uE068\uE06F\uE05E\u000a　\uE068\uE067　\uE065\uE05A\uE067\uE05D\uE074"  # Can't move on land!
     ja: "動くことができない\uE074"  # 動くことができない!
+  found_corridor:
+    en: "\uE058\uE068\uE06E \uE05F\uE068\uE06E\uE067\uE05D \uE05A \uE05C\uE068－\u000a\uE06B\uE06B\uE062\uE05D\uE068\uE06B \uE062\uE067 \uE05A \uE070\uE05A\uE065\uE065\uE074"  # You found a co－ rridor in a wall!
+    ja: "壁の中に通路を見つけた\uE074"  # 壁の中に通路を見つけた!
+  opened_door:
+    en: "\uE04E\uE069\uE05E\uE067\uE05E\uE05D \uE06D\uE061\uE05E \uE05D\uE068\uE068\uE06B\uE074"  # Opened the door!
+    ja: "扉が開いた\uE074"  # 扉が開いた!
 
 world:
   entering:
@@ -195,8 +201,8 @@ world:
     en: "TODO"   # efs_You_are_in_the_lands
     ja: "TODO"
   head:
-    en: "TODO"   # efs_HEAD
-    ja: "TODO"
+    en: "\uE047\uE044\uE040\uE043：  "  # HEAD：
+    ja: "進行方向：  "
   enter:
     en: "\uE044\uE067\uE06D\uE05E\uE06B\uE075"  # Enter?
     ja: "入る\uE075"  # 入る?
@@ -347,32 +353,173 @@ world:
   location48:
     en: "　　\uE053\uE061\uE05E　\uE046\uE06B\uE05A\uE06F\uE05E　\uE068\uE05F\u000a　\uE06D\uE061\uE05E　\uE04B\uE068\uE06C\uE06D　\uE052\uE068\uE06E\uE065"  # The Grave of the Lost Soul
     ja: "　　\uE04B\uE068\uE06C\uE06D　\uE052\uE068\uE06E\uE065の墓"  # Lost Soulの墓
+  location49:
+    en: " \uE053\uE061\uE05E　\uE054\uE067\uE061\uE068\uE065\uE072　\uE047\uE068\uE065\uE05E"  # The Unholy Hole
+    ja: " \uE053\uE061\uE05E　\uE054\uE067\uE061\uE068\uE065\uE072　\uE047\uE068\uE065\uE05E"  # The Unholy Hole
+  location50:
+    en: "\uE053\uE061\uE05E　\uE043\uE06E\uE067\uE060\uE05E\uE068\uE067　\uE068\uE05F\u000a　\uE04F\uE05E\uE06B\uE062\uE067\uE062\uE05A"  # The Dungeon of Perinia
+    ja: "\uE053\uE061\uE05E　\uE043\uE06E\uE067\uE060\uE05E\uE068\uE067　\uE068\uE05F\u000a　\uE04F\uE05E\uE06B\uE062\uE067\uE062\uE05A"  # The Dungeon of Perinia
+  location51:
+    en: "\uE053\uE061\uE05E　\uE043\uE06E\uE067\uE060\uE05E\uE068\uE067　\uE068\uE05F\u000a　\uE04C\uE068\uE067\uE06D\uE068\uE06B"  # The Dungeon of Montor
+    ja: "\uE053\uE061\uE05E　\uE043\uE06E\uE067\uE060\uE05E\uE068\uE067　\uE068\uE05F\u000a　\uE04C\uE068\uE067\uE06D\uE068\uE06B"  # The Dungeon of Montor
+  location52:
+    en: "\uE053\uE061\uE05E　\uE04C\uE062\uE067\uE05E\uE06C　\uE068\uE05F\u000a　\uE04C\uE06D\uE091\uE043\uE06B\uE05A\uE06C\uE061"  # The Mines of Mt.Drash
+    ja: "\uE053\uE061\uE05E　\uE04C\uE062\uE067\uE05E\uE06C　\uE068\uE05F\u000a　\uE04C\uE06D\uE091\uE043\uE06B\uE05A\uE06C\uE061"  # The Mines of Mt.Drash
+  location53:
+    en: "\uE04C\uE068\uE067\uE05D\uE05A\uE062\uE067’\uE06C　\uE046\uE05A\uE06D\uE05E\u000a　\uE06D\uE068　\uE047\uE05E\uE065\uE065"  # Mondain’s Gate to Hell
+    ja: "\uE04C\uE068\uE067\uE05D\uE05A\uE062\uE067’\uE06C　\uE046\uE05A\uE06D\uE05E\u000a　\uE06D\uE068　\uE047\uE05E\uE065\uE065"  # Mondain’s Gate to Hell
+  location54:
+    en: "\uE053\uE061\uE05E　\uE04B\uE068\uE06C\uE06D　\uE042\uE05A\uE06F\uE05E\uE06B\uE067\uE06C"  # The Lost Caverns
+    ja: "\uE053\uE061\uE05E　\uE04B\uE068\uE06C\uE06D　\uE042\uE05A\uE06F\uE05E\uE06B\uE067\uE06C"  # The Lost Caverns
+  location55:
+    en: "\uE053\uE061\uE05E　\uE043\uE06E\uE067\uE060\uE05E\uE068\uE067　\uE068\uE05F\u000a　\uE043\uE068\uE06E\uE05B\uE06D"  # The Dungeon of Doubt
+    ja: "\uE053\uE061\uE05E　\uE043\uE06E\uE067\uE060\uE05E\uE068\uE067　\uE068\uE05F\u000a　\uE043\uE068\uE06E\uE05B\uE06D"  # The Dungeon of Doubt
+  location56:
+    en: "\uE053\uE061\uE05E　\uE04C\uE062\uE067\uE05E\uE06C　\uE068\uE05F\u000a　\uE04C\uE06D\uE091\uE043\uE06B\uE05A\uE06C\uE061　\uE048\uE048"  # The Mines of Mt.Drash II
+    ja: "\uE053\uE061\uE05E　\uE04C\uE062\uE067\uE05E\uE06C　\uE068\uE05F\u000a　\uE04C\uE06D\uE091\uE043\uE06B\uE05A\uE06C\uE061　\uE048\uE048"  # The Mines of Mt.Drash II
+  location57:
+    en: "\uE043\uE05E\uE05A\uE06D\uE061’\uE06C\u000a　\uE040\uE070\uE05A\uE064\uE05E\uE067\uE062\uE067\uE060"  # Death’s Awakening
+    ja: "\uE043\uE05E\uE05A\uE06D\uE061’\uE06C\u000a　\uE040\uE070\uE05A\uE064\uE05E\uE067\uE062\uE067\uE060"  # Death’s Awakening
+  location58:
+    en: "\uE053\uE061\uE05E　\uE052\uE05A\uE06F\uE05A\uE060\uE05E　\uE04F\uE065\uE05A\uE05C\uE05E"  # The Savage Place
+    ja: "\uE053\uE061\uE05E　\uE052\uE05A\uE06F\uE05A\uE060\uE05E　\uE04F\uE065\uE05A\uE05C\uE05E"  # The Savage Place
+  location59:
+    en: "\uE052\uE05C\uE068\uE06B\uE069\uE062\uE068\uE067　\uE047\uE068\uE065\uE05E"  # Scorpion Hole
+    ja: "\uE052\uE05C\uE068\uE06B\uE069\uE062\uE068\uE067　\uE047\uE068\uE065\uE05E"  # Scorpion Hole
+  location60:
+    en: "\uE040\uE05D\uE06F\uE05A\uE06B\uE062’\uE06C　\uE047\uE068\uE065\uE05E"  # Advari’s Hole
+    ja: "\uE040\uE05D\uE06F\uE05A\uE06B\uE062’\uE06C　\uE047\uE068\uE065\uE05E"  # Advari’s Hole
+  location61:
+    en: "\uE053\uE061\uE05E　\uE043\uE05E\uE05A\uE05D\u000a　\uE056\uE05A\uE06B\uE06B\uE062\uE068\uE06B’\uE06C　\uE045\uE062\uE060\uE061\uE06D"  # The Dead Warrior’s Fight
+    ja: "\uE053\uE061\uE05E　\uE043\uE05E\uE05A\uE05D\u000a　\uE056\uE05A\uE06B\uE06B\uE062\uE068\uE06B’\uE06C　\uE045\uE062\uE060\uE061\uE06D"  # The Dead Warrior’s Fight
+  location62:
+    en: "\uE053\uE061\uE05E　\uE047\uE068\uE06B\uE06B\uE068\uE06B　\uE068\uE05F\u000a　\uE06D\uE061\uE05E　\uE047\uE05A\uE06B\uE069\uE062\uE05E\uE06C"  # The Horror of the Harpies
+    ja: "\uE053\uE061\uE05E　\uE047\uE068\uE06B\uE06B\uE068\uE06B　\uE068\uE05F\u000a　\uE06D\uE061\uE05E　\uE047\uE05A\uE06B\uE069\uE062\uE05E\uE06C"  # The Horror of the Harpies
+  location63:
+    en: "\uE053\uE061\uE05E　\uE04B\uE05A\uE05B\uE072\uE06B\uE062\uE067\uE06D\uE061"  # The Labyrinth
+    ja: "\uE053\uE061\uE05E　\uE04B\uE05A\uE05B\uE072\uE06B\uE062\uE067\uE06D\uE061"  # The Labyrinth
+  location64:
+    en: "\uE056\uE061\uE05E\uE06B\uE05E\u000a　\uE047\uE05E\uE06B\uE05C\uE06E\uE065\uE05E\uE06C　\uE043\uE062\uE05E\uE05D"  # Where Hercules Died
+    ja: "\uE056\uE061\uE05E\uE06B\uE05E\u000a　\uE047\uE05E\uE06B\uE05C\uE06E\uE065\uE05E\uE06C　\uE043\uE062\uE05E\uE05D"  # Where Hercules Died
+  location65:
+    en: "\uE053\uE061\uE05E　\uE047\uE068\uE06B\uE06B\uE068\uE06B　\uE068\uE05F\u000a　\uE06D\uE061\uE05E　\uE047\uE05A\uE06B\uE069\uE062\uE05E\uE06C　\uE048\uE048"  # The Horror of the Harpies II
+    ja: "\uE053\uE061\uE05E　\uE047\uE068\uE06B\uE06B\uE068\uE06B　\uE068\uE05F\u000a　\uE06D\uE061\uE05E　\uE047\uE05A\uE06B\uE069\uE062\uE05E\uE06C　\uE048\uE048"  # The Horror of the Harpies II
+  location66:
+    en: "\uE053\uE061\uE05E　\uE046\uE068\uE06B\uE060\uE068\uE067　\uE047\uE068\uE065\uE05E"  # The Gorgon Hole
+    ja: "\uE053\uE061\uE05E　\uE046\uE068\uE06B\uE060\uE068\uE067　\uE047\uE068\uE065\uE05E"  # The Gorgon Hole
+  location67:
+    en: "\uE053\uE061\uE05E \uE053\uE06B\uE05A\uE066\uE069 \uE068\uE05F \uE043\uE068\uE068\uE066"  # The Tramp of Doom
+    ja: "\uE053\uE061\uE05E \uE053\uE06B\uE05A\uE066\uE069 \uE068\uE05F \uE043\uE068\uE068\uE066"  # The Tramp of Doom
+  location68:
+    en: "\uE053\uE061\uE05E　\uE055\uE062\uE069\uE05E\uE06B’\uE06C　\uE04F\uE062\uE06D"  # The Viper’s Pit
+    ja: "\uE053\uE061\uE05E　\uE055\uE062\uE069\uE05E\uE06B’\uE06C　\uE04F\uE062\uE06D"  # The Viper’s Pit
+  location69:
+    en: "\uE053\uE061\uE05E　\uE04B\uE068\uE067\uE060　\uE043\uE05E\uE05A\uE06D\uE061"  # The Long Death
+    ja: "\uE053\uE061\uE05E　\uE04B\uE068\uE067\uE060　\uE043\uE05E\uE05A\uE06D\uE061"  # The Long Death
+  location70:
+    en: "\uE053\uE061\uE05E　\uE044\uE067\uE05D\uE091\uE091\uE091"  # The End...
+    ja: "\uE053\uE061\uE05E　\uE044\uE067\uE05D\uE091\uE091\uE091"  # The End...
+  location71:
+    en: "\uE053\uE061\uE05E\u000a　\uE055\uE062\uE069\uE05E\uE06B’\uE06C　\uE04F\uE062\uE06D　\uE048\uE048"  # The Viper’s Pit II
+    ja: "\uE053\uE061\uE05E\u000a　\uE055\uE062\uE069\uE05E\uE06B’\uE06C　\uE04F\uE062\uE06D　\uE048\uE048"  # The Viper’s Pit II
+  location72:
+    en: "\uE053\uE061\uE05E　\uE052\uE065\uE068\uE070　\uE043\uE05E\uE05A\uE06D\uE061"  # The Slow Death
+    ja: "\uE053\uE061\uE05E　\uE052\uE065\uE068\uE070　\uE043\uE05E\uE05A\uE06D\uE061"  # The Slow Death
+  location73:
+    en: "\uE053\uE061\uE05E　\uE046\uE06E\uE062\uE065\uE05D　\uE068\uE05F\u000a　\uE043\uE05E\uE05A\uE06D\uE061"  # The Guild of Death
+    ja: "\uE053\uE061\uE05E　\uE046\uE06E\uE062\uE065\uE05D　\uE068\uE05F\u000a　\uE043\uE05E\uE05A\uE06D\uE061"  # The Guild of Death
+  location74:
+    en: "\uE053\uE061\uE05E　\uE04C\uE05E\uE06D\uE05A\uE065\u000a　\uE053\uE070\uE062\uE06C\uE06D\uE05E\uE06B"  # The Metal Twister
+    ja: "\uE053\uE061\uE05E　\uE04C\uE05E\uE06D\uE05A\uE065\u000a　\uE053\uE070\uE062\uE06C\uE06D\uE05E\uE06B"  # The Metal Twister
+  location75:
+    en: "\uE053\uE061\uE05E \uE053\uE06B\uE068\uE065\uE065’\uE06C \uE047\uE068\uE065\uE05E"  # The Troll’s Hole
+    ja: "\uE053\uE061\uE05E \uE053\uE06B\uE068\uE065\uE065’\uE06C \uE047\uE068\uE065\uE05E"  # The Troll’s Hole
+  location76:
+    en: "\uE053\uE061\uE05E\u000a　\uE052\uE064\uE06E\uE065\uE065　\uE052\uE066\uE05A\uE06C\uE061\uE05E\uE06B"  # The Skull Smasher
+    ja: "\uE053\uE061\uE05E\u000a　\uE052\uE064\uE06E\uE065\uE065　\uE052\uE066\uE05A\uE06C\uE061\uE05E\uE06B"  # The Skull Smasher
+  location77:
+    en: "\uE053\uE061\uE05E\u000a　\uE052\uE069\uE062\uE067\uE05E　\uE041\uE06B\uE05E\uE05A\uE064\uE05E\uE06B"  # The Spine Breaker
+    ja: "\uE053\uE061\uE05E\u000a　\uE052\uE069\uE062\uE067\uE05E　\uE041\uE06B\uE05E\uE05A\uE064\uE05E\uE06B"  # The Spine Breaker
+  location78:
+    en: "\uE053\uE061\uE05E\u000a \uE043\uE06E\uE067\uE060\uE05E\uE068\uE067　\uE068\uE05F　\uE043\uE068\uE068\uE066"  # The Dungeon of Doom
+    ja: "\uE053\uE061\uE05E\u000a \uE043\uE06E\uE067\uE060\uE05E\uE068\uE067　\uE068\uE05F　\uE043\uE068\uE068\uE066"  # The Dungeon of Doom
+  location79:
+    en: "\uE053\uE061\uE05E\u000a \uE043\uE05E\uE05A\uE05D　\uE042\uE05A\uE06D’\uE06C　\uE04B\uE062\uE05F\uE05E"  # The Dead Cat’s Life
+    ja: "\uE053\uE061\uE05E\u000a \uE043\uE05E\uE05A\uE05D　\uE042\uE05A\uE06D’\uE06C　\uE04B\uE062\uE05F\uE05E"  # The Dead Cat’s Life
+  location80:
+    en: "\uE053\uE061\uE05E\u000a \uE04C\uE068\uE06B\uE05B\uE062\uE05D \uE040\uE05D\uE06F\uE05E\uE067\uE06D\uE06E\uE06B\uE05E"  # The Morbid Adventure
+    ja: "\uE053\uE061\uE05E\u000a \uE04C\uE068\uE06B\uE05B\uE062\uE05D \uE040\uE05D\uE06F\uE05E\uE067\uE06D\uE06E\uE06B\uE05E"  # The Morbid Adventure
+  location81:
+    en: "\uE045\uE06B\uE05E\uE05E　\uE043\uE05E\uE05A\uE06D\uE061　\uE047\uE068\uE065\uE05E"  # Free Death Hole
+    ja: "\uE045\uE06B\uE05E\uE05E　\uE043\uE05E\uE05A\uE06D\uE061　\uE047\uE068\uE065\uE05E"  # Free Death Hole
+  location82:
+    en: "\uE043\uE05E\uE05A\uE05D　\uE04C\uE05A\uE067’\uE06C　\uE056\uE05A\uE065\uE064"  # Dead Man’s Walk
+    ja: "\uE043\uE05E\uE05A\uE05D　\uE04C\uE05A\uE067’\uE06C　\uE056\uE05A\uE065\uE064"  # Dead Man’s Walk
+  location83:
+    en: "\uE053\uE061\uE05E　\uE043\uE05E\uE05A\uE05D\u000a　\uE042\uE05A\uE06D’\uE06C　\uE04B\uE062\uE05F\uE05E　\uE048\uE048"  # The Dead Cat’s Life II
+    ja: "\uE053\uE061\uE05E　\uE043\uE05E\uE05A\uE05D\u000a　\uE042\uE05A\uE06D’\uE06C　\uE04B\uE062\uE05F\uE05E　\uE048\uE048"  # The Dead Cat’s Life II
+  location84:
+    en: "\uE053\uE061\uE05E　\uE047\uE068\uE065\uE05E\u000a　\uE06D\uE068　\uE047\uE05A\uE05D\uE05E\uE06C"  # The Hole to Hades
+    ja: "\uE053\uE061\uE05E　\uE047\uE068\uE065\uE05E\u000a　\uE06D\uE068　\uE047\uE05A\uE05D\uE05E\uE06C"  # The Hole to Hades
 
 dungeon:
   dungeon_level:
-    en: "TODO"   # efs_L  (level indicator prefix)
-    ja: "TODO"
+    en: " \uE04B"  # L
+    ja: " \uE04B"  # L
   go_upstairs:
-    en: "TODO"   # efs_Go_upstairs
-    ja: "TODO"
+    en: "\uE046\uE068　\uE06E\uE069\uE06C\uE06D\uE05A\uE062\uE06B\uE06C"  # Go upstairs
+    ja: "はしごを上った"
   go_downstairs:
-    en: "TODO"   # efs_Go_downstairs
-    ja: "TODO"
+    en: "\uE046\uE068　\uE05D\uE068\uE070\uE067\uE06C\uE06D\uE05A\uE062\uE06B\uE06C"  # Go downstairs
+    ja: "はしごを下りた"
   up_to_level:
-    en: "TODO"   # efs_up_to_level
-    ja: "TODO"
+    en: "\uE06E\uE069 \uE06D\uE068 \uE065\uE05E\uE06F\uE05E\uE065"  # up to level
+    ja: "上る"
   down_to_level:
-    en: "TODO"   # efs_down_to_level
-    ja: "TODO"
+    en: "\uE05D\uE068\uE070\uE067 \uE06D\uE068 \uE065\uE05E\uE06F\uE05E\uE065"  # down to level
+    ja: "下りる"
   you_exited_dungeon:
-    en: "TODO"   # efs_You_exited_the_dungeon
-    ja: "TODO"
+    en: "\uE058\uE068\uE06E　\uE05E\uE071\uE062\uE06D\uE05E\uE05D　\uE06D\uE061\uE05E\u000a\uE043\uE06E\uE067\uE060\uE05E\uE068\uE067\uE074"  # You exited the Dungeon!
+    ja: "ダンジョンを出た\uE074"  # ダンジョンを出た!
   ladder_created:
     en: "TODO"   # efs_Ladder_created
     ja: "TODO"
   force_field:
-    en: "TODO"   # efs_Force_field
-    ja: "TODO"
+    en: "\uE045\uE068\uE06B\uE05C\uE05E　\uE05F\uE062\uE05E\uE065\uE05D\uE074"  # Force field!
+    ja: "\uE045\uE068\uE06B\uE05C\uE05E　\uE05F\uE062\uE05E\uE065\uE05D\uE074"  # Force field!
+  entered:
+    en: ""
+    ja: "に入った."
+  north:
+    en: "\uE04D\uE068\uE06B\uE06D\uE061"  # North
+    ja: "  ＜北＞  "
+  east:
+    en: " \uE044\uE05A\uE06C\uE06D "  # East
+    ja: "  ＜東＞  "
+  south:
+    en: "\uE052\uE068\uE06E\uE06D\uE061"  # South
+    ja: "  ＜南＞  "
+  west:
+    en: " \uE056\uE05E\uE06C\uE06D "  # West
+    ja: "  ＜西＞  "
+  chest:
+    en: "\uE042\uE061\uE05E\uE06C\uE06D"  # Chest
+    ja: "宝箱がある"
+  coffin:
+    en: "\uE042\uE068\uE05F\uE05F\uE062\uE067"  # Coffin
+    ja: "古い棺がある"
+  klimb:
+    en: "\uE04A-\uE065\uE062\uE066\uE05B"  # K-limb
+    ja: "\uE04A\uE065\uE062\uE066\uE05B"  # Klimb
+  klimb_question:
+    en: "\uE075"  # ?
+    ja: "\uE075"  # ?
+  klimb_what:
+    en: "\uE070\uE061\uE05A\uE06D\uE075"  # what?
+    ja: "えっ\uE075"  # えっ?
+  no_ladders:
+    en: "\uE053\uE061\uE05E\uE06B\uE05E’\uE06C \uE067\uE068 \uE065\uE05A\uE05D\uE05D\uE05E\uE06B\uE06C\uE074"  # There’s no ladders!
+    ja: "そこには はしごがない\uE074"  # そこには はしごがない!
 
 items:
   inventory:

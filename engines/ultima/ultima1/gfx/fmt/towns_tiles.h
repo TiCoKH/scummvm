@@ -34,6 +34,7 @@ namespace Gfx {
 class TownsTiles {
 public:
 	static const int kTileSize = 32;
+	static const int kTilePixels = kTileSize * kTileSize;
 	static const int kTilesPerSet = 64;
 
 	bool load();
@@ -47,8 +48,10 @@ public:
 	void drawTile(byte *dest, int pitch, int tile) const;
 	void drawSprite(byte *dest, int pitch, int sprite) const;
 
+	/** Read an image with one set of tiles, one byte per pixel */
+	static bool loadSet(const char *fileName, byte *dest);
+
 private:
-	static const int kTilePixels = kTileSize * kTileSize;
 	static const int kWaterFrames = 16;
 
 	Common::Array<byte> _mapTiles;
@@ -60,7 +63,6 @@ private:
 	int _castleFrame = 0;
 	int _castleCounter = 4;
 
-	static bool loadSet(const char *fileName, byte *dest);
 	static bool advanceFlag(int &counter, int restart);
 	void drawMasked(byte *dest, int pitch, int image) const;
 };

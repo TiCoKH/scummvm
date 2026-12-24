@@ -129,6 +129,18 @@ void TownsOverworld::drawAttributes() {
 }
 
 void TownsOverworld::drawMap() {
+	if (_dungeon.isActive())
+		_dungeonView.draw(&_viewPixels[0], kViewSize, _dungeon);
+	else
+		drawTiles();
+
+	screen().setWritePage(1);
+	screen().putPixelBlock(&_viewPixels[0], _viewPixels.size(), VIEW_X, VIEW_Y,
+		kViewSize, kViewSize, 8);
+	screen().setWritePage(0);
+}
+
+void TownsOverworld::drawTiles() {
 	const int left = player()._mapX - kViewTiles / 2;
 	const int top = player()._mapY - kViewTiles / 2;
 
@@ -149,11 +161,6 @@ void TownsOverworld::drawMap() {
 			drawSpriteAt(entity._x, entity._y, entity._sprite);
 	}
 	drawSpriteAt(player()._mapX, player()._mapY, playerSprite());
-
-	screen().setWritePage(1);
-	screen().putPixelBlock(&_viewPixels[0], _viewPixels.size(), VIEW_X, VIEW_Y,
-		kViewSize, kViewSize, 8);
-	screen().setWritePage(0);
 }
 
 bool TownsOverworld::toView(int mapX, int mapY, int &x, int &y) {
@@ -208,6 +215,10 @@ void TownsOverworld::pass() {
 }
 
 void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
+	if (_dungeon.isActive()) {
+		moveInDungeon(deltaX, deltaY);
+		return;
+	}
 	if (_location.isActive()) {
 		moveInLocation(deltaX, deltaY, directionKey);
 		return;
@@ -255,7 +266,7 @@ void TownsOverworld::moveInLocation(int deltaX, int deltaY, const char *directio
 
 void TownsOverworld::board() {
 	Data::TownsCharacter &c = player();
-	if (_location.isActive()) {
+	if (!isOutdoors()) {
 		message("transport.board_what");
 		endTurn();
 		return;
@@ -315,7 +326,7 @@ void TownsOverworld::closeNotice() {
 }
 
 void TownsOverworld::leaveVehicle() {
-	if (_location.isActive())
+	if (!isOutdoors())
 		message("transport.exit_question");
 	else if (player()._vehicle == Data::TVEHICLE_FOOT)
 		message("transport.exit_what");
@@ -329,24 +340,18 @@ void TownsOverworld::leaveVehicle() {
 void TownsOverworld::enterLocation() {
 	Data::TownsCharacter &c = player();
 	const int number = Data::TownsLocation::find(c._mapX, c._mapY);
-	const byte tile = _world.getTerrain(c._mapX, c._mapY);
-	const bool isDungeon = tile == Data::TTILE_DUNGEON;
+	const bool isDungeon = Data::TownsLocation::isDungeon(number);
 	const Data::TownsLandmark landmark = Data::TownsLocation::getLandmark(number);
-	const bool isCity = landmark == Data::TLANDMARK_NONE &&
+	const bool isCity = landmark == Data::TLANDMARK_NONE && !isDungeon &&
 		!Data::TownsLocation::isCastle(number);
 
-	if (_location.isActive() || (number == 0 && !isDungeon)) {
+	if (!isOutdoors() || number == 0) {
 		message("world.enter");
 		endTurn();
 		return;
 	}
 	if (c._vehicle != Data::TVEHICLE_FOOT) {
 		message("transport.exit_craft");
-		endTurn();
-		return;
-	}
-	if (isDungeon) {
-		showDialog(_("This place is not implemented yet for the FM Towns version."));
 		endTurn();
 		return;
 	}
@@ -358,7 +363,14 @@ void TownsOverworld::enterLocation() {
 	print(*_messageBox, Common::String::format("world.location%d", number).c_str());
 	if (isCity)
 		print(*_messageBox, "world.city_entered");
+	else if (isDungeon)
+		print(*_messageBox, "dungeon.entered");
 	_messageBox->advanceLine();
+
+	if (isDungeon) {
+		enterDungeon();
+		return;
+	}
 
 	if (landmark != Data::TLANDMARK_NONE) {
 		visitLandmark(landmark);
@@ -532,11 +544,13 @@ void TownsOverworld::entertain(Data::TownsPerson &person) {
 void TownsOverworld::endTurn() {
 	Data::TownsCharacter &c = player();
 	_idleFrames = 0;
-	++c._turnCount;
+	// Time stands still in the dungeons
+	if (!_dungeon.isActive())
+		++c._turnCount;
 
 	if (_location.isActive()) {
 		movePeople();
-	} else {
+	} else if (!_dungeon.isActive()) {
 		if (_foodCounter >= FOOD_TURNS[c._vehicle]) {
 			_foodCounter = 0;
 			--c._food;
@@ -548,12 +562,16 @@ void TownsOverworld::endTurn() {
 	if (c._hits < 1 || c._food < 1)
 		die();
 
+	if (_dungeon.isActive())
+		drawDungeonStatus();
 	drawMap();
 	present();
 }
 
 void TownsOverworld::die() {
 	Data::TownsCharacter &c = player();
+	if (_dungeon.isActive())
+		leaveDungeon();
 	if (_location.isActive())
 		returnToWorld();
 	message("mondain.thou_art_dead");
@@ -602,7 +620,7 @@ void TownsOverworld::findStartingPlace() {
 
 void TownsOverworld::askSave() {
 	message("ui.quit");
-	if (_location.isActive()) {
+	if (!isOutdoors()) {
 		message("ui.only_outdoors");
 		endTurn();
 		return;
@@ -654,7 +672,7 @@ bool TownsOverworld::saveCharacter() {
 }
 
 void TownsOverworld::start() {
-	if (!_world.load(player()) || !_tiles.load()) {
+	if (!_world.load(player()) || !_tiles.load() || !_dungeonView.load()) {
 		showDialog(_("Could not load the FM Towns map."));
 		replaceView("TownsTitle");
 		return;
@@ -663,6 +681,7 @@ void TownsOverworld::start() {
 	// The game starts on foot, with a vehicle in use left where the player is
 	player()._vehicle = Data::TVEHICLE_FOOT;
 	_location.leave();
+	_dungeon.leave();
 	_shopNameTime = 0;
 	_pages.clear();
 	_viewPixels.resize(kViewSize * kViewSize);
@@ -692,11 +711,13 @@ void TownsOverworld::freeResources() {
 	delete _messageBox;
 	delete _locationBox;
 	delete _noticeBox;
+	delete _levelBox;
 	_statusBox = nullptr;
 	_attributeBox = nullptr;
 	_messageBox = nullptr;
 	_locationBox = nullptr;
 	_noticeBox = nullptr;
+	_levelBox = nullptr;
 
 	_state = kStateNone;
 	TownsGameView::freeResources();
@@ -794,6 +815,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		break;
 	case Common::KEYCODE_e:
 		enterLocation();
+		break;
+	case Common::KEYCODE_k:
+		climbLadder();
 		break;
 	case Common::KEYCODE_t:
 		trade();

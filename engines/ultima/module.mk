@@ -54,6 +54,7 @@ MODULE_OBJS += \
 	ultima1/data/savegame.o \
 	ultima1/data/space_map.o \
 	ultima1/data/tiles.o \
+	ultima1/data/towns_dungeon.o \
 	ultima1/data/towns_location.o \
 	ultima1/data/towns_roster.o \
 	ultima1/data/towns_shop.o \
@@ -67,6 +68,7 @@ MODULE_OBJS += \
 	ultima1/gfx/fmt/text_box.o \
 	ultima1/gfx/fmt/tiff.o \
 	ultima1/gfx/fmt/tiff_loader.o \
+	ultima1/gfx/fmt/towns_dungeon_view.o \
 	ultima1/gfx/fmt/towns_screen.o \
 	ultima1/gfx/fmt/towns_sjis_rasterizer.o \
 	ultima1/gfx/fmt/towns_tiles.o \
@@ -111,6 +113,7 @@ MODULE_OBJS += \
 	ultima1/views/fmt/towns_roster_view.o \
 	ultima1/views/fmt/towns_title.o \
 	ultima1/views/fmt/towns_trade.o \
+	ultima1/views/fmt/towns_underworld.o \
 	ultima1/views/full_screen_dialog.o \
 	ultima1/views/game.o \
 	ultima1/views/location_map.o \

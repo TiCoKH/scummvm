@@ -24,9 +24,11 @@
 
 #include "common/array.h"
 #include "common/str-array.h"
+#include "ultima/ultima1/data/towns_dungeon.h"
 #include "ultima/ultima1/data/towns_location.h"
 #include "ultima/ultima1/data/towns_shop.h"
 #include "ultima/ultima1/data/towns_world.h"
+#include "ultima/ultima1/gfx/fmt/towns_dungeon_view.h"
 #include "ultima/ultima1/gfx/fmt/towns_tiles.h"
 #include "ultima/ultima1/views/fmt/towns_game_view.h"
 
@@ -35,8 +37,9 @@ namespace Ultima1 {
 namespace Views {
 
 /**
- * Overworld of the FM Towns game, with its cities and castles. So far the
- * player can only travel, walk around, trade, talk to the kings and visit landmarks.
+ * Overworld of the FM Towns game, with its cities, castles and dungeons.
+ * So far the player can only travel, walk around, trade, talk to the kings,
+ * visit landmarks and explore the dungeons.
  */
 class TownsOverworld : public TownsGameView {
 private:
@@ -60,9 +63,11 @@ private:
 
 	Data::TownsWorld _world;
 	Data::TownsLocation _location;
+	Data::TownsDungeon _dungeon;
 	int _worldX = 0;			// Where the player entered the location
 	int _worldY = 0;
 	Gfx::TownsTiles _tiles;
+	Gfx::TownsDungeonView _dungeonView;
 	Common::Array<byte> _viewPixels;
 	State _state = kStateNone;
 	uint32 _nextFrameTime = 0;
@@ -76,6 +81,7 @@ private:
 	Gfx::TextBox *_messageBox = nullptr;
 	Gfx::TextBox *_locationBox = nullptr;
 	Gfx::TextBox *_noticeBox = nullptr;
+	Gfx::TextBox *_levelBox = nullptr;	// Only in a dungeon
 
 	Data::TownsShopType _shop = Data::TSHOP_NONE;
 	bool _buying = false;
@@ -88,12 +94,14 @@ private:
 
 	static Data::TownsCharacter &player();
 	int playerSprite() const;
+	bool isOutdoors() const { return !_location.isActive() && !_dungeon.isActive(); }
 
 	void drawStatusColumn();
 	void drawStatusLabels();
 	void drawResources();
 	void drawAttributes();
 	void drawMap();
+	void drawTiles();
 	/** Convert a position on the map to one in the view, if it is visible */
 	static bool toView(int mapX, int mapY, int &x, int &y);
 	void drawSpriteAt(int mapX, int mapY, int sprite);
@@ -155,6 +163,11 @@ private:
 	void giveGem();
 	/** Wait for a key before the turn ends */
 	void waitForKey();
+	void enterDungeon();
+	void leaveDungeon();
+	void moveInDungeon(int deltaX, int deltaY);
+	void climbLadder();
+	void drawDungeonStatus();
 	void askSave();
 	void handleSaveKey(const KeypressMessage &msg);
 	/** Save the character to the roster, or else show an error */

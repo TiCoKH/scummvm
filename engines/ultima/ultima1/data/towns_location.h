@@ -73,14 +73,18 @@ enum TownsObstacle {
  */
 class TownsLocation {
 public:
-	/** Number of the city (1 to 32), castle (33 to 40) or landmark (41 to 48) there, or 0 */
+	/**
+	 * Number of the city (1 to 32), castle (33 to 40), landmark (41 to 48)
+	 * or dungeon (49 to 84) there, or 0
+	 */
 	static int find(int worldX, int worldY);
 	static bool isCastle(int number) {
 		return number > kCities && number <= kCities + kCastles;
 	}
+	static bool isDungeon(int number) { return number > kCities + kCastles + kLandmarks; }
 	/** Landmark with a number from find(), or TLANDMARK_NONE */
 	static TownsLandmark getLandmark(int number) {
-		return number > kCities + kCastles ?
+		return number > kCities + kCastles && !isDungeon(number) ?
 			(TownsLandmark)(number - kCities - kCastles - 1) : TLANDMARK_NONE;
 	}
 
@@ -108,6 +112,7 @@ public:
 private:
 	static const int kCities = 32;
 	static const int kCastles = 8;
+	static const int kLandmarks = 8;
 	static const int kCastleMaps = 2;
 	static const int kCityMaps = 8;
 	static const int kRowsPerMap = 30;
