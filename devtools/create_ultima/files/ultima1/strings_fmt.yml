@@ -264,14 +264,14 @@ world:
     en: "\uE053\uE061\uE05E　\uE05C\uE062\uE06D\uE072　\uE068\uE05F"  # The city of
     ja: ""
   you_are_at_sea:
-    en: "TODO"   # efs_You_are_at_sea
-    ja: "TODO"
+    en: "\uE058\uE068\uE06E　\uE05A\uE06B\uE05E　\uE05A\uE06D　\uE06C\uE05E\uE05A"  # You are at sea
+    ja: "海の上"
   you_are_in_woods:
-    en: "TODO"   # efs_You_are_in_the_woods
-    ja: "TODO"
+    en: "\uE058\uE068\uE06E　\uE05A\uE06B\uE05E　\uE062\uE067　\uE06D\uE061\uE05E\u000a　　　\uE070\uE068\uE068\uE05D\uE06C"  # You are in the woods
+    ja: "森林の中"
   you_are_in_lands:
-    en: "TODO"   # efs_You_are_in_the_lands
-    ja: "TODO"
+    en: "\uE058\uE068\uE06E　\uE05A\uE06B\uE05E　\uE062\uE067　\uE06D\uE061\uE05E\u000a　　\uE065\uE05A\uE067\uE05D\uE06C"  # You are in the lands
+    ja: ""
   head:
     en: "\uE047\uE044\uE040\uE043：  "  # HEAD：
     ja: "進行方向：  "
@@ -578,6 +578,27 @@ world:
   monster14:
     en: "\uE056\uE05A\uE067\uE05D\uE05E\uE06B\uE062\uE067\uE060\uE056\uE05A\uE06B\uE065\uE068\uE05C\uE064"  # WanderingWarlock
     ja: "ワンダーリングウォーロック"
+  in_the_city_of:
+    en: "\uE06D\uE061\uE05E　\uE05C\uE062\uE06D\uE072　\uE068\uE05F"  # the city of
+    ja: ""
+  in_the_city_end:
+    en: ""
+    ja: "の町"
+  land_end:
+    en: ""
+    ja: "の土地"
+  land0:
+    en: "\uE068\uE05F　\uE04B\uE068\uE06B\uE05D　\uE041\uE06B\uE062\uE06D\uE062\uE06C\uE061"  # of Lord British
+    ja: "ロードブリティッシュ"
+  land1:
+    en: "\uE068\uE05F　\uE06D\uE061\uE05E　\uE045\uE05E\uE06E\uE05D\uE05A\uE065　\uE04B\uE068\uE06B\uE05D\uE06C"  # of the Feudal Lords
+    ja: "領主"
+  land2:
+    en: "\uE068\uE05F　\uE06D\uE061\uE05E　\uE043\uE05A\uE06B\uE064　\uE054\uE067\uE064\uE067\uE068\uE070\uE067"  # of the Dark Unknown
+    ja: "誰も知らない暗黒"
+  land3:
+    en: "\uE068\uE05F　\uE043\uE05A\uE067\uE060\uE05E\uE06B　\uE05A\uE067\uE05D　\uE043\uE05E\uE06C\uE069\uE05A\uE062\uE06B"  # of Danger and Despair
+    ja: "脅威と絶望"
 
 dungeon:
   dungeon_level:
@@ -712,17 +733,26 @@ dungeon:
   monster24:
     en: "\uE041\uE05A\uE065\uE06B\uE068\uE067"  # Balron
     ja: "バルロン"
+  search_find:
+    en: "\uE053\uE061\uE068\uE06E　\uE05D\uE068\uE06C\uE06D　\uE05F\uE062\uE067\uE05D　　"  # Thou dost find
+    ja: "　探してみ"
+  search_secret_door:
+    en: "\uE05A　\uE06C\uE05E\uE05C\uE06B\uE05E\uE06D　\uE05D\uE068\uE068\uE06B\uE074"  # a secret door!
+    ja: "たら隠されたドアが見つかった\uE074"  # たら隠されたドアが見つかった!
+  search_nothing:
+    en: "\uE067\uE068\uE06D\uE061\uE062\uE067\uE060"  # nothing
+    ja: "ても何もなかった\uE091"  # ても何もなかった.
 
 items:
   inventory:
     en: "TODO"   # efs_Inventory
     ja: "TODO"
   get:
-    en: "TODO"   # efs_Get
-    ja: "TODO"
+    en: "　\uE046\uE05E\uE06D"  # Get
+    ja: "　取る"
   drop:
-    en: "TODO"   # efs_Drop
-    ja: "TODO"
+    en: "\uE043\uE06B\uE068\uE069"  # Drop
+    ja: "落とす"
   found_key:
     en: "　　　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D\u000a　　\uE05F\uE068\uE06E\uE067\uE05D　\uE05A　\uE064\uE05E\uE072\uE074"  # Thou hast found a key!
     ja: "鍵を見つけた\uE074"  # 鍵を見つけた!
@@ -780,6 +810,126 @@ items:
   unlock_what:
     en: "\uE070\uE061\uE05A\uE06D\uE075"  # what?
     ja: "何だ\uE075"  # 何だ?
+  inform_and_search:
+    en: "\uE048\uE067\uE05F\uE068\uE06B\uE066　\uE05A\uE067\uE05D\u000a\uE06C\uE05E\uE05A\uE06B\uE05C\uE061"  # Inform and search
+    ja: "情報調査"
+  get_what:
+    en: "　\uE070\uE061\uE05A\uE06D\uE075"  # what?
+    ja: "　何だ\uE075"  # 何だ?
+  get_nothing_here:
+    en: "　－\uE067\uE068\uE06D\uE061\uE062\uE067\uE060　\uE061\uE05E\uE06B\uE05E\uE074"  # －nothing here!
+    ja: "　－ここには何もない\uE074"  # －ここには何もない!
+  steal:
+    en: "\uE052\uE06D\uE05E\uE05A\uE065"  # Steal
+    ja: "盗む "
+  steal_question:
+    en: "\uE075"  # ?
+    ja: "\uE075"  # ?
+  steal_nothing_here:
+    en: "　－　\uE067\uE068\uE06D\uE061\uE062\uE067\uE060　\uE061\uE05E\uE06B\uE05E\uE074"  # － nothing here!
+    ja: "　－　ここには何もない\uE074"  # － ここには何もない!
+  caught:
+    en: "\uE04E\uE061　\uE067\uE068\uE074\u000a\uE053\uE061\uE068\uE06E \uE070\uE05E\uE06B\uE06D \uE05C\uE05A\uE06E\uE060\uE061\uE06D\uE074"  # Oh no! Thou wert caught!
+    ja: "見つかってしまった\uE074"  # 見つかってしまった!
+  find_armour:
+    en: "\uE053\uE061\uE068\uE06E \uE05D\uE068\uE06C\uE06D \uE05F\uE062\uE067\uE05D　"  # Thou dost find
+    ja: "あなたは"
+  find_a:
+    en: "\uE05A"  # a
+    ja: ""
+  find_armour_end:
+    en: ""
+    ja: "を見つけた."
+  find_food:
+    en: "　\uE053\uE061\uE068\uE06E　\uE05D\uE068\uE06C\uE06D　\uE05F\uE062\uE067\uE05D"  # Thou dost find
+    ja: "あなたは"
+  find_bags_of:
+    en: "　\uE05B\uE05A\uE060\uE06C　\uE068\uE05F"  # bags of
+    ja: "個の食料を見つけた."
+  find_food_end:
+    en: "\uE05F\uE068\uE068\uE05D\uE074"  # food!
+    ja: ""
+  find_weapon:
+    en: "\uE053\uE061\uE068\uE06E \uE05D\uE068\uE06C\uE06D \uE05F\uE062\uE067\uE05D　\uE05A"  # Thou dost find a
+    ja: ""
+  find_n:
+    en: "\uE067"  # n
+    ja: ""
+  find_weapon_end:
+    en: ""
+    ja: "を見つけた\uE074"  # を見つけた!
+  drop_question:
+    en: "\uE043\uE06B\uE068\uE069\uE075"  # Drop?
+    ja: "捨てる\uE075"  # 捨てる?
+  drop_kind:
+    en: "\uE04Fence\uE092\uE056eapon\uE092\uE040rmour："  # Pence,Weapon,Armour：
+    ja: "(\uE04F)お金\uE092(\uE056)武器\uE092(\uE040)防具："  # (P)お金,(W)武器,(A)防具：
+  drop_nothing:
+    en: "\uE067\uE068\uE06D\uE061\uE062\uE067\uE060"  # nothing
+    ja: "なにもしなかった"
+  drop_weapon:
+    en: "\uE070\uE05E\uE05A\uE069\uE068\uE067："  # weapon：
+    ja: "どの武器\uE075："  # どの武器?：
+  drop_armour:
+    en: "\uE05A\uE06B\uE066\uE068\uE06E\uE06B："  # armour：
+    ja: "どの防具\uE075："  # どの防具?：
+  drop_none:
+    en: "\uE067\uE068\uE067\uE05E"  # none
+    ja: "何もしなかった\uE091"  # 何もしなかった.
+  drop_pence:
+    en: "\uE069\uE05E\uE067\uE05C\uE05E："  # pence：
+    ja: "いくら\uE075："  # いくら?：
+  no_pence:
+    en: "\uE067\uE068\uE067\uE05E"  # none
+    ja: "払わない"
+  not_that_much:
+    en: "\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D　\uE067\uE068\uE06D\u000a\uE06D\uE061\uE05A\uE06D　\uE066\uE06E\uE05C\uE061\uE074"  # Thou hast not that much!
+    ja: "そんなにお金を持っていない\uE074"  # そんなにお金を持っていない!
+  offer_ok:
+    en: "\uE04E\uE064\uE074"  # Ok!
+    ja: "\uE04E\uE064\uE074"  # Ok!
+  offer_hits:
+    en: ""
+    ja: "ヒットポイントが"
+  offer_hits_end:
+    en: "　\uE047\uE062\uE06D　\uE04F\uE068\uE062\uE067\uE06D\uE06C"  # Hit Points
+    ja: "ふえた．"
+  offer_spell_end:
+    en: ""
+    ja: "の呪文をみつけた．"
+  offer_points:
+    en: ""
+    ja: "ポイント"
+  offer_points_end:
+    en: ""
+    ja: "がふえた．"
+  offer_weapon_end:
+    en: ""
+    ja: "をみつけた．"
+  offer_food:
+    en: ""
+    ja: "食料が"
+  offer_food_end:
+    en: "　\uE045\uE068\uE068\uE05D\uE06C"  # Foods
+    ja: "ふえた．"
+  attribute0:
+    en: "\uE052\uE06D\uE06B\uE05E\uE067\uE060\uE06D\uE061"  # Strength
+    ja: "強さ"
+  attribute1:
+    en: "\uE040\uE060\uE062\uE065\uE062\uE06D\uE072"  # Agility
+    ja: "素早さ"
+  attribute2:
+    en: "\uE052\uE06D\uE05A\uE066\uE062\uE067\uE05A"  # Stamina
+    ja: "体力"
+  attribute3:
+    en: "\uE042\uE061\uE05A\uE06B\uE062\uE06C\uE066\uE05A"  # Charisma
+    ja: "魅力"
+  attribute4:
+    en: "\uE056\uE062\uE06C\uE05D\uE068\uE066"  # Wisdom
+    ja: "賢明さ"
+  attribute5:
+    en: "\uE048\uE067\uE06D\uE05E\uE065\uE065\uE062\uE060\uE05E\uE067\uE05C\uE05E"  # Intelligence
+    ja: "知力"
 
 weapons:
   weapon:
@@ -824,8 +974,8 @@ spells:
     en: "\uE052\uE061\uE05A\uE073\uE05A\uE066\uE074"  # Shazam!
     ja: "\uE052\uE061\uE05A\uE073\uE05A\uE066\uE074"  # Shazam!
   alakazot:
-    en: "TODO"   # efs_Alakazot
-    ja: "TODO"
+    en: "\uE040\uE065\uE05A\uE064\uE05A\uE073\uE068\uE06D\uE074"  # Alakazot!
+    ja: "\uE040\uE065\uE05A\uE064\uE05A\uE073\uE068\uE06D\uE074"  # Alakazot!
   no_effect:
     en: "　\uE047\uE066\uE066\uE066\uE066\uE091\uE091\uE091\u000a　　\uE067\uE068　\uE05E\uE05F\uE05F\uE05E\uE05C\uE06D\uE074"  # Hmmmm... no effect!
     ja: "効果がない\uE074"  # 効果がない!
@@ -1485,8 +1635,8 @@ king:
     en: "　　　\uE047\uE05E　\uE06B\uE05E\uE063\uE05E\uE05C\uE06D\uE06C\u000a　　\uE06D\uE061\uE062\uE067\uE05E　\uE068\uE05F\uE05F\uE05E\uE06B\uE074"  # He rejects thine offer!
     ja: "　王様は申し出を断わった\uE074"  # 王様は申し出を断わった!
   no_kings_permission:
-    en: "TODO"   # efs_Thou_hast_not_the_king_s
-    ja: "TODO"
+    en: "　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D　\uE067\uE068\uE06D\u000a　\uE06D\uE061\uE05E　\uE064\uE062\uE067\uE060’\uE06C"  # Thou hast not the king’s
+    ja: "　あなたは王様の許可を"
   quest_completed:
     en: "\uE040 \uE06A\uE06E\uE05E\uE06C\uE06D　\uE061\uE05A\uE06C　\uE05B\uE05E\uE05E\uE067\u000a\uE05C\uE068\uE066\uE069\uE065\uE05E\uE06D\uE05E\uE05D"  # A quest has been completed
     ja: "探索は完了した\uE091"  # 探索は完了した.
@@ -1583,6 +1733,9 @@ king:
   gem3:
     en: "\uE045\uE068\uE06B　\uE06D\uE061\uE062\uE06C　\uE048　\uE06C\uE061\uE05A\uE065\uE065　　　\uE06D\uE05E\uE065\uE065　\uE06D\uE061\uE05E\uE05E\u000a　　\uE06D\uE068　\uE06D\uE05A\uE064\uE05E　\uE067\uE062\uE067\uE05E　　　 \uE062\uE06D\uE05E\uE066\uE06C　\uE05F\uE06B\uE068\uE066　\uE066\uE072 　　\uE06C\uE06D\uE068\uE06B\uE05E\uE06B\uE068\uE068\uE066\uE06C－\uE05B\uE06E\uE06D　　　　\uE068\uE067\uE065\uE072　\uE067\uE062\uE067\uE05E\uE074　　　　 \uE053\uE061\uE05E　\uE064\uE062\uE067\uE060　\uE05A\uE065\uE06C\uE068 　　　\uE060\uE062\uE06F\uE05E\uE06C　\uE06D\uE061\uE05E\uE05E　\uE05A　　　　　\uE070\uE061\uE062\uE06D\uE05E　\uE060\uE05E\uE066\uE074　　　"  # For this I shall tell thee to take nine items from my storerooms－but only nine! The king also gives thee a white gem!
     ja: "\u000a　　　王様はこう言った：\u000a　「私の貯蔵保管庫から，\uE07Eつの\u000a　アイテムをとるのだ\uE074\u000a　ただし\uE07Eつだけだ\uE074」\u000a　王様から白い石を貰い受けた\uE074"  # 王様はこう言った： 「私の貯蔵保管庫から，9つの アイテムをとるのだ! ただし9つだけだ!」 王様から白い石を貰い受けた!
+  no_kings_permission2:
+    en: "　\uE069\uE05E\uE06B\uE066\uE062\uE06C\uE06C\uE062\uE068\uE067\uE074"  # permission!
+    ja: "　とっていない\uE074"  # とっていない!
 
 npc:
   none_will_talk:

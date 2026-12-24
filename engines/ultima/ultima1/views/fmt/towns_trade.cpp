@@ -177,7 +177,9 @@ void TownsOverworld::handleTradeAmount(const KeypressMessage &msg) {
 }
 
 void TownsOverworld::acceptAmount() {
-	if (_location.isInCastle())
+	if (_droppingPence)
+		dropPence();
+	else if (_location.isInCastle())
 		payKing();
 	else
 		buyFood();
@@ -539,7 +541,12 @@ void TownsOverworld::giveStrength() {
 
 void TownsOverworld::giveGem() {
 	const int continent = Data::TownsWorld::getContinent(_worldX, _worldY);
+	const int WHITE_GEM = 3;
+	const int REWARD_ITEMS = 9;
+
 	++player()._gems[continent];
+	if (continent == WHITE_GEM)
+		_location.allowItems(REWARD_ITEMS);
 
 	delete _noticeBox;
 	_noticeBox = createBox(370, 111, 263, 182, 31, 11, 15, 15, 10);

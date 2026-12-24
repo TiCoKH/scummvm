@@ -205,6 +205,7 @@ bool TownsLocation::enter(int number) {
 	_number = number;
 	_isHostile = false;
 	_keyLock = 0;
+	_allowedItems = 0;
 	_mapIndex = isInCastle() ? (number - 1) % kCastleMaps :
 		kCastleMaps + (number - 1) % kCityMaps;
 
@@ -291,6 +292,14 @@ bool TownsLocation::openDoor(int x, int y) {
 		return false;
 
 	_map[(y - 1) * OVERWORLD_WIDTH + x] = FLOOR;
+	return true;
+}
+
+bool TownsLocation::takeAllowedItem() {
+	if (_allowedItems == 0)
+		return false;
+
+	--_allowedItems;
 	return true;
 }
 

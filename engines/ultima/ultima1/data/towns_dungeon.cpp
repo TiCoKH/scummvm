@@ -161,6 +161,16 @@ void TownsDungeon::removeItem() {
 		_tiles[_x][_y] = TDUNGEON_FLOOR;
 }
 
+bool TownsDungeon::findSecretDoor() {
+	int x, y;
+	if (!getPosition(1, 0, x, y) || _tiles[x][y] != TDUNGEON_SECRET_DOOR ||
+			_tiles[_x][_y] == TDUNGEON_DOOR)
+		return false;
+
+	_tiles[x][y] = TDUNGEON_DOOR;
+	return true;
+}
+
 bool TownsDungeon::createLadder(TownsDungeonTile ladder) {
 	if ((ladder == TDUNGEON_LADDER_DOWN && _level == kLevels) ||
 			_tiles[_x][_y] == TDUNGEON_FORCE_FIELD || (_x % 2 == 0 && _y % 2 == 0))

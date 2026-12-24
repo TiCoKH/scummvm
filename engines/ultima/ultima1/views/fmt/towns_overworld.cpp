@@ -734,15 +734,15 @@ void TownsOverworld::handleReadyKind(const KeypressMessage &msg) {
 	switch (msg.keycode) {
 	case Common::KEYCODE_a:
 		_readyList = { "weapons.ready_armour", "armour_names.long%d",
-			c._armour, ARRAYSIZE(c._armour), &c._readyArmour };
+			c._armour, ARRAYSIZE(c._armour), &c._readyArmour, 0 };
 		break;
 	case Common::KEYCODE_s:
 		_readyList = { "spells.spell_label", "spells.long%d",
-			c._spells, ARRAYSIZE(c._spells), &c._readySpell };
+			c._spells, ARRAYSIZE(c._spells), &c._readySpell, 0 };
 		break;
 	case Common::KEYCODE_w:
 		_readyList = { "weapons.ready_weapon", "weapon_names.long%d",
-			c._weapons, ARRAYSIZE(c._weapons), &c._readyWeapon };
+			c._weapons, ARRAYSIZE(c._weapons), &c._readyWeapon, 0 };
 		break;
 	default:
 		message("weapons.ready_nothing");
@@ -763,11 +763,11 @@ void TownsOverworld::listReadyItems() {
 
 	// Bare hands, no armour and prayer have an amount too, but it isn't positive
 	int listed = 0;
-	for (int i = 0; i < _readyList._count; ++i)
+	for (int i = _readyList._first; i < _readyList._count; ++i)
 		listed += _readyList._amounts[i] != 0;
 
 	int row = 9 - listed / 2;
-	for (int i = 0; i < _readyList._count; ++i) {
+	for (int i = _readyList._first; i < _readyList._count; ++i) {
 		if (_readyList._amounts[i] == 0)
 			continue;
 
@@ -794,7 +794,10 @@ void TownsOverworld::handleReadyItem(const KeypressMessage &msg) {
 	print(*_messageBox,
 		Common::String::format(_readyList._nameKey, *_readyList._ready).c_str());
 	message("weapons.ready_done");
+	closeReadyList();
+}
 
+void TownsOverworld::closeReadyList() {
 	// Color 0 shows the map again
 	_noticeBox->hide(0);
 	delete _noticeBox;
@@ -871,6 +874,7 @@ void TownsOverworld::start() {
 	_shopNameTime = 0;
 	_pages.clear();
 	_effects.clear();
+	_droppingPence = false;
 	_viewPixels.resize(kViewSize * kViewSize);
 	_frame = 0;
 	_idleFrames = 0;
@@ -968,6 +972,12 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case kStateReadyItem:
 		handleReadyItem(msg);
 		return true;
+	case kStateDropKind:
+		handleDropKind(msg);
+		return true;
+	case kStateDropItem:
+		handleDropItem(msg);
+		return true;
 	case kStatePrincess:
 		closePrincessPage();
 		return true;
@@ -1019,11 +1029,20 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case Common::KEYCODE_c:
 		cast();
 		break;
+	case Common::KEYCODE_d:
+		drop();
+		break;
 	case Common::KEYCODE_e:
 		enterLocation();
 		break;
 	case Common::KEYCODE_f:
 		fire();
+		break;
+	case Common::KEYCODE_g:
+		get();
+		break;
+	case Common::KEYCODE_i:
+		inform();
 		break;
 	case Common::KEYCODE_k:
 		climbLadder();
@@ -1033,6 +1052,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		break;
 	case Common::KEYCODE_r:
 		ready();
+		break;
+	case Common::KEYCODE_s:
+		steal();
 		break;
 	case Common::KEYCODE_t:
 		trade();

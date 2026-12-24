@@ -128,6 +128,11 @@ public:
 	/** Open the door there. Returns false if the key is for the other one. */
 	bool openDoor(int x, int y);
 
+	/** Let the player take a number of things from the castle's storerooms */
+	void allowItems(int count) { _allowedItems = count; }
+	/** Use up one of these. Returns false if there are none left. */
+	bool takeAllowedItem();
+
 private:
 	static const int kCities = 32;
 	static const int kCastles = 8;
@@ -143,6 +148,7 @@ private:
 	int _mapIndex = 0;		// Castles first
 	bool _isHostile = false;
 	int _keyLock = 0;		// Tile where the key fits, or 0
+	int _allowedItems = 0;
 };
 
 } // namespace Data

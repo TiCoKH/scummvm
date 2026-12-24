@@ -39,7 +39,8 @@ namespace Views {
 /**
  * Overworld of the FM Towns game, with its cities, castles and dungeons.
  * So far the player can only travel, walk around, trade, talk to the kings,
- * visit landmarks, ready equipment, cast spells, fight and explore the dungeons.
+ * visit landmarks, ready equipment, cast spells, fight, steal, drop things and
+ * explore the dungeons.
  */
 class TownsOverworld : public TownsGameView {
 private:
@@ -58,6 +59,8 @@ private:
 		kStatePubDrunk,		// Same
 		kStateReadyKind,	// Weapon, armour or spell
 		kStateReadyItem,
+		kStateDropKind,		// Pence, weapon or armour
+		kStateDropItem,
 		kStateDirection,
 		kStatePrincess		// Waits for a key, with a box over the attributes
 	};
@@ -76,13 +79,14 @@ private:
 		int _sprite;
 	};
 
-	/** One kind of the things that the player can ready */
+	/** One kind of the things that the player can ready or drop */
 	struct ReadyList {
 		const char *_titleKey;
 		const char *_nameKey;	// Format with the number of the item
-		const int *_amounts;
+		int *_amounts;
 		int _count;
 		int *_ready;
+		int _first;				// Item
 	};
 
 	static const int kViewTiles = 11;
@@ -116,6 +120,7 @@ private:
 	bool _refused = false;		// The merchant does not want to trade
 	Common::Array<int> _tradeItems;
 	Common::String _amount;
+	bool _droppingPence = false;	// What the amount is for
 	uint32 _shopNameTime = 0;	// When the rest of the name is shown
 	int _alesDrunk = 0;
 	bool _readyForTimeTravel = false;	// The princess still has to say so
@@ -173,6 +178,7 @@ private:
 	void handleReadyKind(const KeypressMessage &msg);
 	void listReadyItems();
 	void handleReadyItem(const KeypressMessage &msg);
+	void closeReadyList();
 	void trade();
 	void handleTradeKind(const KeypressMessage &msg);
 	void handleTradeItem(const KeypressMessage &msg);
@@ -233,6 +239,22 @@ private:
 	void monsterAttack(int type);
 	void stealWeapon();
 	void drawDungeonStatus();
+	void inform();
+	void searchDungeon();
+	void get();
+	void steal();
+	/** Returns true if the guards noticed it */
+	bool isCaught();
+	void findArmour();
+	void findFood();
+	void findWeapon();
+	void drop();
+	void handleDropKind(const KeypressMessage &msg);
+	void handleDropItem(const KeypressMessage &msg);
+	/** Use the number that the player typed */
+	void dropPence();
+	void offerInCastle(int pence);
+	void offerInCity(int pence);
 	void attack();
 	void askDirection(DirectionUse use);
 	void handleDirection(const KeypressMessage &msg);

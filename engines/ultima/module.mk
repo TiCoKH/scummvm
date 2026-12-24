@@ -110,6 +110,7 @@ MODULE_OBJS += \
 	ultima1/views/fmt/towns_combat.o \
 	ultima1/views/fmt/towns_game_view.o \
 	ultima1/views/fmt/towns_intro.o \
+	ultima1/views/fmt/towns_items.o \
 	ultima1/views/fmt/towns_overworld.o \
 	ultima1/views/fmt/towns_roster_view.o \
 	ultima1/views/fmt/towns_title.o \

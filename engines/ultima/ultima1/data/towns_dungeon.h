@@ -118,6 +118,8 @@ public:
 	bool releaseMonster();
 	/** Remove the chest or coffin where the player is */
 	void removeItem();
+	/** Make the secret door ahead visible. Returns false if there is none. */
+	bool findSecretDoor();
 
 	// The spells return false if they don't work there
 	/** Create a ladder where the player is */
