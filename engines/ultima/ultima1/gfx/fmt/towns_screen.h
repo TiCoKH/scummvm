@@ -37,6 +37,8 @@ namespace Gfx {
 /** FM Towns default 16-color palette (RGB triplets) */
 extern const byte FMTOWNS_DEFAULT_PALETTE[16 * 3];
 
+class SjisTextRasterizer;
+
 // Helper class for FM-Towns output (required for specific hardware effects like switching graphics layers on and off).
 
 class TownsScreen {
@@ -78,13 +80,23 @@ public:
 	/** Update entries 1..15, preserving entry 0. Input is 16 RGB triplets. */
 	void applyDefaultPalette4bit(const byte *rgb);
 	void setForegroundColor(uint16 colorID);
+	uint16 getForegroundColor() const { return _writePage->foreColor; }
 	void setBackgroundColor(uint16 colorID);
+	uint16 getBackgroundColor() const { return _writePage->backColor; }
 	void setSurfaceFillColor(uint16 colorID);
 	void setTransparentColor(uint16 colorID);
 	void setTransparentColorEnabled(int page, bool enabled);
-	/** Nonzero raster operations are recorded but rejected when drawing. */
+	enum EGBWriteMode {
+		kWriteReplace = 0,
+		kWriteXor = 4,
+		kWriteOpaque = 9	///< Text also draws its background
+	};
+	/** Other raster operations are recorded but rejected when drawing. */
 	void setWriteMode(uint16 mode) { _writeMode = mode; }
 	uint16 getWriteMode() const { return _writeMode; }
+	enum EGBFontStyle {
+		kFontBold = 0x0001
+	};
 	void setFontStyle(uint16 style) { _fontStyle = style; }
 	uint16 getFontStyle() const { return _fontStyle; }
 	enum EGBPaintMode {
@@ -128,18 +140,17 @@ public:
 	 * Blits headerImage at (0,0) on the current write page, then renders
 	 * title centered at baseline y=19 with foreground 14, background 11,
 	 * font style 1. Resets font style to 0 on return.
-	 * titleFont must render ASCII via EGB_asciiString semantics.
 	 */
 	void drawHeader(const Graphics::Surface &headerImage, const Common::String &title,
-			void *sjisFont = nullptr);
+			SjisTextRasterizer &rasterizer);
 	/**
 	 * UT1DEMO page layout: page 0 = 640x480 indexed (1x1), page 1 = 320x240 direct-color (2x2).
 	 * Applies the default 16-color palette to page 0 and leaves page 0 as the write page.
 	 */
 	void setupDemoLayout(const byte *defaultPaletteRGB48);
 	/**
-	 * DARKNESS page layout: both pages indexed 640x480 (1x1).
-	 * Page 1 display origin is shifted to (54,49) (GFX_setDisplayOriginPreset(1)).
+	 * DARKNESS page layout: both pages indexed (1x1). Page 1 is 768 pixels wide
+	 * and shows its part starting at (54,49) (GFX_setDisplayOriginPreset(1)).
 	 * Leaves page 0 as the write page.
 	 */
 	void setupDarknessLayout(const byte *defaultPaletteRGB48);

@@ -24,10 +24,7 @@
 #include "common/rect.h"
 #include "common/textconsole.h"
 #include "graphics/palette.h"
-#include "ultima/ultima1/gfx/font.h"
-#ifdef USE_SJIS
-#include "graphics/sjis.h"
-#endif
+#include "ultima/ultima1/gfx/fmt/text_box.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -236,8 +233,9 @@ bool TownsScreen::canDraw(const char *operation) const {
 	// Supported write modes:
 	//   0 = normal replace (EGB default)
 	//   4 = XOR (SCR_clearBoxArea highlight raster)
-	//   9 = replace-with-transparency (DARKNESS default; equivalent to 0 for indexed pages)
-	if (_writeMode != 0 && _writeMode != 4 && _writeMode != 9) {
+	//   9 = opaque (default of the games; differs from 0 only for text)
+	if (_writeMode != kWriteReplace && _writeMode != kWriteXor &&
+			_writeMode != kWriteOpaque) {
 		warning("TownsScreen::%s(): Unsupported write mode %u", operation, _writeMode);
 		return false;
 	}
@@ -269,13 +267,13 @@ void TownsScreen::drawRectangleWithMode(int x1, int y1, int x2, int y2, uint16 m
 		return;
 	if (mode & kPaintFillSolid) {
 		if (_writeMode == 4) {
-			// XOR fill: invert every pixel in the region
+			// XOR fill, which includes the border
 			Graphics::Surface &surface = *_writePage->layer.surfacePtr();
-			const uint32 xorMask = (_writePage->bpp == 1) ? 0xff : 0xffff;
 			for (int y = rect.top; y < rect.bottom; ++y) {
 				for (int x = rect.left; x < rect.right; ++x)
-					surface.setPixel(x, y, surface.getPixel(x, y) ^ xorMask);
+					surface.setPixel(x, y, surface.getPixel(x, y) ^ _writePage->fillColor);
 			}
+			mode &= ~kPaintBorderSolid;
 		} else {
 			_writePage->layer.fillRect(rect, _writePage->fillColor);
 		}
@@ -474,7 +472,7 @@ void TownsScreen::drawMainScreenFrame(int x, int y, int width, int height, uint1
 }
 
 void TownsScreen::drawHeader(const Graphics::Surface &headerImage, const Common::String &title,
-		void *sjisFont) {
+		SjisTextRasterizer &rasterizer) {
 	if (!_writePage->ready)
 		return;
 
@@ -487,57 +485,43 @@ void TownsScreen::drawHeader(const Graphics::Surface &headerImage, const Common:
 	if (title.empty())
 		return;
 
-#ifdef USE_SJIS
-	if (sjisFont) {
-		Graphics::FontSJIS *font = static_cast<Graphics::FontSJIS *>(sjisFont);
-		font->toggleFatPrint(true);
-		const uint glyphW = font->getCharWidth('A');
-		const uint glyphH = font->getFontHeight();
-		const int titleLen = (int)title.size();
-		const int titleX = (640 - titleLen * (int)glyphW) / 2;
-		const int titleY = (24 - (int)glyphH) / 2;
-		Graphics::ManagedSurface &surf = _writePage->layer;
-		int cx = titleX;
-		for (int i = 0; i < titleLen; ++i) {
-			const uint16 ch = (byte)title[i];
-			font->drawChar(surf.getBasePtr(cx, titleY), ch,
-					surf.pitch, surf.format.bytesPerPixel, 14, 11, -1, -1);
-			cx += font->getCharWidth(ch);
-		}
-		font->toggleFatPrint(false);
-		invalidateRect(titleX, titleY, titleLen * (int)glyphW, (int)glyphH);
-		return;
-	}
-#endif
+	const int width = title.size() * 8;
+	const int x = (640 - width) / 2;
+	const int baselineY = 19;
+	const uint16 previousMode = _writeMode;
 
-	Gfx::Font font;
-	const int titleLen = (int)title.size();
-	const int titleX = (640 - titleLen * 8) / 2;
-	const Common::Rect r(titleX, 12, titleX + titleLen * 8, 12 + font.getFontHeight());
-	_writePage->layer.fillRect(r, 11);
-	font.drawString(&_writePage->layer, title, titleX, 12, titleLen * 8, 14);
-	invalidateRect(r.left, r.top, r.width(), r.height());
+	setForegroundColor(14);
+	setBackgroundColor(11);
+	setFontStyle(kFontBold);
+	_writeMode = kWriteOpaque;
+	rasterizer.drawSjisBytes(*this, x, baselineY,
+			reinterpret_cast<const byte *>(title.c_str()), title.size());
+	_writeMode = previousMode;
+	setFontStyle(0);
+	invalidateRect(x, baselineY - 15, width, 16);
 }
 
 void TownsScreen::setupDemoLayout(const byte *defaultPaletteRGB48) {
 	setupPage(0, 640, 480, 1, 1, 16);
 	setupPage(1, 320, 240, 2, 2, 32768);
 	setWritePage(0);
+	setWriteMode(kWriteOpaque);
 	if (defaultPaletteRGB48)
 		setPaletteForPage(0, defaultPaletteRGB48, 0, 16);
 }
 
 void TownsScreen::setupDarknessLayout(const byte *defaultPaletteRGB48) {
 	setupPage(0, 640, 480, 1, 1, 16);
-	setupPage(1, 640, 480, 1, 1, 16);
+	setupPage(1, 768, 480, 1, 1, 16);
 	setWritePage(0);
+	setWriteMode(kWriteOpaque);
 	if (defaultPaletteRGB48) {
 		setPaletteForPage(0, defaultPaletteRGB48, 0, 16);
 		setPaletteForPage(1, defaultPaletteRGB48, 0, 16);
 	}
 	// DARKNESS GFX_setDisplayOriginPreset(1): EGB_displayStart(work, 1, 54, 49)
-	// Sets the display origin for page 1 — the page appears offset on screen.
-	setDisplayOrigin(1, 54, 49);
+	// Page 1 pixel (54,49) is the top left of the screen.
+	setDisplayOrigin(1, -54, -49);
 }
 
 void TownsScreen::plotPixelClipped(int x, int y, uint16 color) {

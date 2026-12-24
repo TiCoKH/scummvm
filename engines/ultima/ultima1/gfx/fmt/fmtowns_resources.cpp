@@ -24,11 +24,36 @@
 #include "common/file.h"
 #include "common/hashmap.h"
 #include "common/str.h"
+#include "common/ustr.h"
+#include "common/util.h"
+#include "ultima/ultima1/gfx/fmt/fmt_string_util.h"
 
 namespace Ultima {
 namespace Ultima1 {
 
 static const char *const TODO = "TODO";
+
+// Convert \uXXXX escapes, used for the ExtFont characters, to UTF-8
+static Common::String decodeEscapes(const Common::String &str) {
+	Common::String out;
+	for (uint i = 0; i < str.size(); ++i) {
+		uint32 cp = 0;
+		uint digits = 0;
+		if (str[i] == '\\' && i + 5 < str.size() && str[i + 1] == 'u') {
+			while (digits < 4 && Common::isXDigit(str[i + 2 + digits])) {
+				const char ch = str[i + 2 + digits++];
+				cp = cp * 16 + (Common::isDigit(ch) ? ch - '0' : (ch | 0x20) - 'a' + 10);
+			}
+		}
+		if (digits == 4) {
+			out += Common::U32String((Common::u32char_type_t)cp).encode();
+			i += 5;
+		} else {
+			out += str[i];
+		}
+	}
+	return out;
+}
 
 // ---------------------------------------------------------------------------
 // Minimal line-by-line parser for strings_fmt.yml.
@@ -43,11 +68,10 @@ void FMTownsResources::loadFromYml() {
 	if (!f.open(Common::Path("strings_fmt.yml")))
 		return;
 
-	struct Entry { Common::String en, ja; };
-	Common::HashMap<Common::String, Entry> table;
+	Common::HashMap<Common::String, Text> &table = _texts;
 
 	Common::String section, key;
-	Entry cur;
+	Text cur;
 	bool inEntry = false;
 
 	while (!f.eos()) {
@@ -78,7 +102,7 @@ void FMTownsResources::loadFromYml() {
 			if (inEntry) table[section + "." + key] = cur;
 			if (trimmed.hasSuffix(":")) {
 				key = Common::String(trimmed.c_str(), trimmed.size() - 1);
-				cur = Entry();
+				cur = Text();
 				inEntry = true;
 			}
 		} else if (indent == 4 && inEntry) {
@@ -87,7 +111,7 @@ void FMTownsResources::loadFromYml() {
 				if (q1 == -1) return "";
 				int q2 = s.findLastOf('"');
 				if (q2 <= q1) return "";
-				return Common::String(s.c_str() + q1 + 1, q2 - q1 - 1);
+				return decodeEscapes(Common::String(s.c_str() + q1 + 1, q2 - q1 - 1));
 			};
 			if (trimmed.hasPrefix("en:"))
 				cur.en = extractVal(trimmed);
@@ -218,6 +242,15 @@ FMTownsResources::FMTownsResources() {
 	ATTEMPTING_RESURRECTION = TODO;
 	PRINCESS = TODO; THOU_HAST_SAVED = TODO; THE_PRINCESS = TODO;
 	SHE_GIVETH_THEE = TODO; HIT_POINTS_4II = TODO;
+}
+
+Common::String FMTownsResources::text(const char *key) const {
+	Common::HashMap<Common::String, Text>::const_iterator it = _texts.find(key);
+	if (it == _texts.end())
+		return Common::String();
+
+	const Text &entry = it->_value;
+	return fmtUtf8ToSjis(str(entry.en.c_str(), entry.ja.c_str()));
 }
 
 } // End of namespace Ultima1

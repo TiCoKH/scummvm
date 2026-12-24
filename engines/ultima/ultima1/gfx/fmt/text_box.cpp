@@ -23,6 +23,7 @@
 #include "ultima/ultima1/gfx/fmt/text_box.h"
 
 #include "common/textconsole.h"
+#include "ultima/ultima1/gfx/fmt/ext_font.h"
 #include "ultima/ultima1/gfx/fmt/towns_screen.h"
 
 namespace Ultima {
@@ -113,10 +114,6 @@ void TextBox::applyFont() {
 	if (_state.textBackgroundMode == -1)
 		_screen.setBackgroundColor(_state.backgroundColor);
 	_screen.setFontStyle(_state.fontStyle);
-}
-
-bool TextBox::isLeadByte(byte ch) {
-	return (ch >= 0x81 && ch <= 0x9f) || (ch >= 0xe0 && ch <= 0xfc);
 }
 
 bool TextBox::isTrailByte(byte ch) {
@@ -223,6 +220,11 @@ void TextBox::setCursor(int32 column, int32 row) {
 	_state.cursorRow = row;
 }
 
+void TextBox::setFontColor(uint16 color) {
+	_state.fontColor = color;
+	_screen.setForegroundColor(color);
+}
+
 void TextBox::hide(uint16 eraseColor) {
 	if (!_initialized || _state.needsRedraw)
 		return;
@@ -273,54 +275,6 @@ void TextBox::highlightArea(int32 xCell, int32 yCell, int32 xEnd, int32 yEnd) {
 	_screen.setPaintMode(savedPaintMode);
 }
 
-// ASCII-to-SJIS mapping table from TEXT_drawMappedExtendedGlyph / DARKNESS reference.
-static uint16 mappedAsciiToSjis(char ch) {
-	switch (ch) {
-	case ' ':  return 0x8140;
-	case '!':  return 0xeb74;
-	case '/':  return 0x815e;
-	case '0':  return 0x824f; // -0x7f15 as unsigned 16-bit
-	case '1':  return 0xeb76;
-	case '2':  return 0xeb77;
-	case '3':  return 0xeb78;
-	case '4':  return 0xeb79;
-	case '5':  return 0xeb7a;
-	case '6':  return 0xeb7b;
-	case '7':  return 0xeb7c;
-	case '8':  return 0xeb7d;
-	case '9':  return 0xeb7e;
-	case ':':  return 0x8146;
-	case '?':  return 0xeb75;
-	case 'A':  return 0xeb40;
-	case 'B':  return 0xeb41;
-	case 'C':  return 0xeb42;
-	case 'D':  return 0xeb43;
-	case 'E':  return 0xeb44;
-	case 'F':  return 0xeb45;
-	case 'G':  return 0xeb46;
-	case 'H':  return 0xeb47;
-	case 'I':  return 0xeb48;
-	case 'J':  return 0xeb49;
-	case 'K':  return 0xeb4a;
-	case 'L':  return 0xeb4b;
-	case 'M':  return 0xeb4c;
-	case 'N':  return 0xeb4d;
-	case 'O':  return 0xeb4e;
-	case 'P':  return 0xeb4f;
-	case 'Q':  return 0xeb50;
-	case 'R':  return 0xeb51;
-	case 'S':  return 0xeb52;
-	case 'T':  return 0xeb53;
-	case 'U':  return 0xeb54;
-	case 'V':  return 0xeb55;
-	case 'W':  return 0xeb56;
-	case 'X':  return 0xeb57;
-	case 'Y':  return 0xeb58;
-	case 'Z':  return 0xeb59;
-	default:   return 0;
-	}
-}
-
 void TextBox::printMappedAscii(const char *text) {
 	if (!_initialized || !text)
 		return;
@@ -333,7 +287,7 @@ void TextBox::printMappedAscii(const char *text) {
 			else
 				++_state.cursorRow;
 		}
-		const uint16 sjis = mappedAsciiToSjis(*text);
+		const uint16 sjis = ExtFont::fromAscii(*text);
 		if (sjis) {
 			const int x = _state.x + 4 + _state.cursorColumn * 8;
 			const int baselineY = _state.y + 17 + _state.cursorRow * 16;
@@ -350,15 +304,15 @@ void TextBox::putCharData(const byte *glyphData) {
 	if (!_initialized || !glyphData)
 		return;
 
-	// GFX_putCharDataIntoBox positions via EGB_asciiString then draws a 16x16
-	// raw glyph via EGB_anyChar. We pass the data through the rasterizer as a
-	// 2-byte SJIS sequence; callers supplying actual raw pixel data should use
-	// getWriteSurface() directly and call invalidateRect themselves.
 	const int x = _state.x + 4 + _state.cursorColumn * 8;
 	const int baselineY = _state.y + 17 + _state.cursorRow * 16;
-	_rasterizer.drawSjisBytes(_screen, static_cast<int16>(x),
-			static_cast<int16>(baselineY), glyphData, 2);
+	_rasterizer.drawGlyph(_screen, static_cast<int16>(x),
+			static_cast<int16>(baselineY), glyphData);
 	_screen.invalidateRect(x, baselineY - 15, 16, 16);
+}
+
+bool TextBox::isLeadByte(byte ch) {
+	return (ch >= 0x81 && ch <= 0x9f) || (ch >= 0xe0 && ch <= 0xfc);
 }
 
 } // namespace Gfx

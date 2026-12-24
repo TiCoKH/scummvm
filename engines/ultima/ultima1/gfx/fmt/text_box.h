@@ -32,14 +32,17 @@ namespace Gfx {
 class TownsScreen;
 
 /**
- * Draws the exact Shift-JIS bytes on the active TownsScreen write page.
- * baselineY is the glyph's lower-left anchor; TextBox invalidates the region.
+ * Draws text on the active TownsScreen write page. baselineY is the glyph's
+ * lower-left anchor; the caller invalidates the region.
  */
 class SjisTextRasterizer {
 public:
 	virtual ~SjisTextRasterizer() {}
 	virtual void drawSjisBytes(TownsScreen &screen, int16 x, int16 baselineY,
 			const byte *sjis, uint16 byteLength) = 0;
+	/** EGB_anyChar: draw a 16x16 bitmap of 16 big-endian rows. */
+	virtual void drawGlyph(TownsScreen &screen, int16 x, int16 baselineY,
+			const byte *glyph) = 0;
 };
 
 struct TextBoxState {
@@ -93,6 +96,8 @@ public:
 	void advanceLine();
 	void scrollUpOneLine();
 	void setCursor(int32 column, int32 row);
+	/** TXT_setBoxForegroundColor */
+	void setFontColor(uint16 color);
 	/**
 	 * GFX_drawBoxBorder: if needsRedraw is false (box is visible), erases the
 	 * full box rectangle with the given color, resets textBackgroundMode to -1
@@ -122,13 +127,14 @@ public:
 	 */
 	void printMappedAscii(const char *text);
 	/**
-	 * GFX_putCharDataIntoBox: render a single 16x16 glyph supplied as raw
-	 * pixel data at the current cursor position without advancing the cursor.
+	 * GFX_putCharDataIntoBox: render a 16x16 bitmap (32 bytes) at the current
+	 * cursor position without advancing the cursor.
 	 */
 	void putCharData(const byte *glyphData);
 
-private:
 	static bool isLeadByte(byte ch);
+
+private:
 	static bool isTrailByte(byte ch);
 	void renderSegment(const byte *text, uint16 length);
 

@@ -45,6 +45,7 @@
 #include "ultima/ultima1/data/savegame.h"
 #include "ultima/ultima1/data/space_map.h"
 #include "ultima/ultima1/data/tiles.h"
+#include "ultima/ultima1/data/towns_roster.h"
 #include "ultima/ultima1/logic/logic.h"
 
 namespace Ultima {
@@ -72,7 +73,7 @@ protected:
 	Common::Error run() override;
 
 	/**
-	 * Runs the FM Towns version, which so far only has its intro
+	 * Runs the FM Towns version, which so far only has the overworld
 	 */
 	Common::Error runFMTowns();
 
@@ -122,6 +123,7 @@ public:
 	int _cockpitTargetStage = 0;
 	int _cockpitApproachTimer = 0;
 	Gfx::TownsScreen *_townsScreen = nullptr;
+	Data::TownsCharacter _townsCharacter;	// Character being played on FM Towns
 
 public:
 	Ultima1Engine(OSystem *syst, const Ultima::UltimaGameDescription *gameDesc);

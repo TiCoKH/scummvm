@@ -27,20 +27,18 @@
 #include "ultima/ultima1/gfx/fmt/fmtowns_resources.h"
 #include "ultima/ultima1/views/fmt/intro_towns_port.h"
 
-namespace Graphics {
-class FontSJIS;
-}
-
 namespace Ultima {
 namespace Ultima1 {
+namespace Gfx {
+class TownsSjisRasterizer;
+}
+
 namespace Views {
 
 using namespace Graphics::Views;
 
-class TownsSjisRasterizer;
-
 /**
- * FM Towns intro (UT1DEMO) followed by a provisional menu
+ * FM Towns intro (UT1DEMO), which goes on to the title of the game
  */
 class TownsIntro : public Shared::View, public IntroKeyboardBuffer {
 private:
@@ -49,13 +47,11 @@ private:
 	Common::String _introText[IntroAssets::kTextCount];
 	IntroAssets _introAssets;
 	FMTownsResources *_fmtRes = nullptr;
-	Graphics::FontSJIS *_sjisFont = nullptr;
-	TownsSjisRasterizer *_rasterizer = nullptr;
+	Gfx::TownsSjisRasterizer *_rasterizer = nullptr;
 	Gfx::TextBox *_box0 = nullptr;
 	IntroTownsGraphics *_graphics = nullptr;
 	IntroTownsPort *_introPort = nullptr;
 	IntroView *_intro = nullptr;
-	bool _menuVisible = false;
 	bool _startPending = false;
 	Common::String _headerTitle;
 
@@ -64,8 +60,6 @@ private:
 	void setIntroStrings();
 	void startIntro();
 	void finishIntro();
-	void drawMainMenu();
-	void showMessage(const Common::U32String &text);
 
 	void clearPendingKeyPresses() override;
 

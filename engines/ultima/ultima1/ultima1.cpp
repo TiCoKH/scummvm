@@ -122,6 +122,10 @@ Common::Error Ultima1Engine::runFMTowns() {
 	if (graphicsDir.exists() && graphicsDir.isDirectory())
 		SearchMan.addDirectory("ultima1-towns-graphics", graphicsDir);
 
+	// The font shared by the trilogy is in the parent folder. The low priority
+	// keeps other files there from replacing the game's own.
+	SearchMan.addDirectory("ultima1-towns-disc", gameDir.getParent(), -1);
+
 	Common::U32String errMsg;
 	if (!Common::load_engine_data("ultima.dat", "ultima1", 1, 0, errMsg))
 		warning("No FM Towns strings: %s", errMsg.encode().c_str());
@@ -142,7 +146,7 @@ Common::Error Ultima1Engine::runFMTowns() {
 
 void Ultima1Engine::returnToMainMenu() {
 	if (isFMTowns()) {
-		replaceView("TownsIntro", true);
+		replaceView("TownsTitle", true);
 		return;
 	}
 

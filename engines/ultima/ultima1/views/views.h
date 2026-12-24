@@ -39,6 +39,9 @@
 #include "ultima/ultima1/views/interactions/space_station.h"
 #include "ultima/ultima1/views/interactions/win.h"
 #include "ultima/ultima1/views/fmt/towns_intro.h"
+#include "ultima/ultima1/views/fmt/towns_overworld.h"
+#include "ultima/ultima1/views/fmt/towns_roster_view.h"
+#include "ultima/ultima1/views/fmt/towns_title.h"
 #include "ultima/ultima1/views/create_character.h"
 #include "ultima/ultima1/views/dungeon_map.h"
 #include "ultima/ultima1/views/game.h"
@@ -87,6 +90,9 @@ struct Views {
 	Startup _startup;
 	Title _title;
 	TownsIntro _townsIntro;
+	TownsOverworld _townsOverworld;
+	TownsRosterView _townsRosterView;
+	TownsTitle _townsTitle;
 	ZStats _zStats;
 };
 

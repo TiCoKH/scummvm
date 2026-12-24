@@ -25,6 +25,8 @@
 
 #include "common/config-manager.h"
 #include "common/language.h"
+#include "common/hash-str.h"
+#include "common/hashmap.h"
 #include "common/str.h"
 #include "common/array.h"
 
@@ -335,7 +337,21 @@ public:
 
 	FMTownsResources();
 
+	/** True if the string file has the text */
+	bool hasText(const char *key) const { return _texts.contains(key); }
+
+	/**
+	 * Text of a "section.key" of the string file in the active language,
+	 * as Shift-JIS for the text boxes. Empty if there is none.
+	 */
+	Common::String text(const char *key) const;
+
 private:
+	struct Text {
+		Common::String en, ja;
+	};
+	Common::HashMap<Common::String, Text> _texts;
+
 	// Backing storage for INTRO_HEADER_EN/JA pointers
 	Common::String _introHeaderEn;
 	Common::String _introHeaderJa;

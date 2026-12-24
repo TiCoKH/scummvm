@@ -121,17 +121,17 @@ combat:
 
 movement:
   north:
-    en: "TODO"   # efs_North
-    ja: "TODO"
+    en: "\uE04D\uE068\uE06B\uE06D\uE061"  # North
+    ja: "北"
   south:
-    en: "TODO"   # efs_South
-    ja: "TODO"
+    en: "\uE052\uE068\uE06E\uE06D\uE061"  # South
+    ja: "南"
   east:
-    en: "TODO"   # efs_East
-    ja: "TODO"
+    en: "\uE044\uE05A\uE06C\uE06D"  # East
+    ja: "東"
   west:
-    en: "TODO"   # efs_West
-    ja: "TODO"
+    en: "\uE056\uE05E\uE06C\uE06D"  # West
+    ja: "西"
   blocked:
     en: "TODO"   # efs_Blocked
     ja: "TODO"
@@ -153,6 +153,30 @@ movement:
   wall_blocks:
     en: "TODO"   # efs_Wall_blocks_your_way
     ja: "TODO"
+  moved:
+    en: ""
+    ja: "へ進む"
+  no_water:
+    en: "\uE058\uE068\uE06E \uE05C\uE05A\uE067’\uE06D　\uE070\uE05A\uE065\uE064\u000a　\uE068\uE067　\uE070\uE05A\uE06D\uE05E\uE06B\uE074"  # You can't walk on water!
+    ja: "水の上は歩けない\uE074"  # 水の上は歩けない!
+  no_mountains:
+    en: "\uE04C\uE068\uE06E\uE067\uE06D\uE05A\uE062\uE067\uE06C　\uE05A\uE06B\uE05E\u000a　\uE062\uE066\uE069\uE05A\uE06C\uE06C\uE05A\uE05B\uE065\uE05E\uE074"  # Mountains are impassable!
+    ja: "山には入れない\uE074"  # 山には入れない!
+  no_woods_aircar:
+    en: "\uE040\uE062\uE06B\uE05C\uE05A\uE06B\uE06C　\uE05C\uE05A\uE067’\uE06D\u000a　\uE069\uE05A\uE06C\uE06C　\uE070\uE068\uE068\uE05D\uE06C\uE074"  # Aircars can't pass woods!
+    ja: "エアカーは森を通過できない\uE074"  # エアカーは森を通過できない!
+  frigate_on_land:
+    en: "\uE045\uE06B\uE062\uE060\uE05A\uE06D\uE05E\uE06C　\uE065\uE062\uE064\uE05E\u000a　\uE070\uE05A\uE06D\uE05E\uE06B\uE074"  # Frigates like water!
+    ja: "フリゲートは水上専用だ\uE074"  # フリゲートは水上専用だ!
+  raft_on_land:
+    en: "\uE051\uE05A\uE05F\uE06D\uE06C　\uE065\uE062\uE064\uE05E　\uE070\uE05A\uE06D\uE05E\uE06B\uE074"  # Rafts like water!
+    ja: "いかだは水上専用だ\uE074"  # いかだは水上専用だ!
+  blocked_by:
+    en: "\uE041\uE065\uE068\uE05C\uE064\uE05E\uE05D　\uE05B\uE072　\uE05A"  # Blocked by a
+    ja: "ぶつかった\uE074"  # ぶつかった!
+  vehicle_stuck:
+    en: "\uE042\uE05A\uE067’\uE06D　\uE066\uE068\uE06F\uE05E\u000a　\uE068\uE067　\uE065\uE05A\uE067\uE05D\uE074"  # Can't move on land!
+    ja: "動くことができない\uE074"  # 動くことができない!
 
 world:
   entering:
@@ -258,11 +282,11 @@ weapons:
     en: "TODO"   # efs_Ready
     ja: "TODO"
   weap_label:
-    en: "TODO"   # efs_Weap  (status column label)
-    ja: "TODO"
+    en: "　\uE056\uE05E\uE05A\uE069："  # Weap:
+    ja: "　　武　器："
   armr_label:
-    en: "TODO"   # efs_Armr  (status column label)
-    ja: "TODO"
+    en: "　\uE040\uE06B\uE066\uE06B："  # Armr:
+    ja: "　　防　具："
 
 spells:
   cast:
@@ -319,23 +343,23 @@ stats:
     en: "TODO"   # efs_Type
     ja: "TODO"
   strength:
-    en: "TODO"   # efs_Strength
-    ja: "TODO"
+    en: "　\uE052\uE06D\uE06B\uE05E\uE067\uE060\uE06D\uE061　　："  # Strength :
+    ja: "　　強　さ　　　　　　："
   agility:
-    en: "TODO"   # efs_Agility
-    ja: "TODO"
+    en: "　\uE040\uE060\uE062\uE065\uE062\uE06D\uE072 　 　："  # Agility :
+    ja: " 　素 早 さ 　　　　　："
   stamina:
-    en: "TODO"   # efs_Stamina
-    ja: "TODO"
+    en: "　\uE052\uE06D\uE05A\uE066\uE062\uE067\uE05A 　 　："  # Stamina :
+    ja: "    体  力　　　　　　："
   charisma:
-    en: "TODO"   # efs_Charisma
-    ja: "TODO"
+    en: "　\uE042\uE061\uE05A\uE06B\uE062\uE06C\uE066\uE05A　　："  # Charisma :
+    ja: "    魅  力　　　　　　："
   wisdom:
-    en: "TODO"   # efs_Wisdom
-    ja: "TODO"
+    en: "　\uE056\uE062\uE06C\uE05D\uE068\uE066　　　　："  # Wisdom :
+    ja: "   賢 明 さ 　　　　　："
   intelligence:
-    en: "TODO"   # efs_Inteligence
-    ja: "TODO"
+    en: "\uE048\uE067\uE06D\uE05E\uE065\uE062\uE060\uE05E\uE067\uE05C\uE05E："  # Inteligence:
+    ja: "    知　力　　　　　　："
   hit_points:
     en: "TODO"   # efs_Hit_points
     ja: "TODO"
@@ -349,11 +373,11 @@ stats:
     en: "TODO"   # efs_Gold
     ja: "TODO"
   hp_ex_label:
-    en: "TODO"   # efs_Hp_ex  (column header)
-    ja: "TODO"
+    en: "\uE047\uE069:　　　　　\uE044\uE071:"  # Hp: Ex:
+    ja: ""
   fd_cn_label:
-    en: "TODO"   # efs_Fd_cn  (column header)
-    ja: "TODO"
+    en: "\uE045\uE05D:　　　　　\uE042\uE067:"  # Fd: Cn:
+    ja: ""
 
 currency:
   copper_pence:
@@ -371,35 +395,77 @@ currency:
 
 race_sex_class:
   race_human:
-    en: "TODO"   # efs_H_uman
-    ja: "TODO"
+    en: "\uE047\uE06E\uE066\uE05A\uE067"  # Human
+    ja: "人間"
   race_elf:
-    en: "TODO"   # efs_E_lf
-    ja: "TODO"
+    en: "\uE044\uE065\uE05F"  # Elf
+    ja: "エルフ"
   race_dwarf:
-    en: "TODO"   # efs_D_warf
-    ja: "TODO"
+    en: "\uE043\uE070\uE05A\uE06B\uE05F"  # Dwarf
+    ja: "ドワ－フ"
   race_bobbit:
-    en: "TODO"   # efs_B_obbit
-    ja: "TODO"
+    en: "\uE041\uE068\uE05B\uE05B\uE062\uE06D"  # Bobbit
+    ja: "ボビット"
   sex_male:
-    en: "TODO"   # efs_M_ale
-    ja: "TODO"
+    en: "\uE04C\uE05A\uE065\uE05E"  # Male
+    ja: "男性"
   sex_female:
-    en: "TODO"   # efs_F_emale
-    ja: "TODO"
+    en: "\uE045\uE05E\uE066\uE05A\uE065\uE05E"  # Female
+    ja: "女性"
   class_fighter:
-    en: "TODO"   # efs_F_ighter
-    ja: "TODO"
+    en: "\uE045\uE062\uE060\uE061\uE06D\uE05E\uE06B"  # Fighter
+    ja: "戦士"
   class_cleric:
-    en: "TODO"   # efs_C_leric
-    ja: "TODO"
+    en: "\uE042\uE065\uE05E\uE06B\uE062\uE05C"  # Cleric
+    ja: "僧侶"
   class_wizard:
-    en: "TODO"   # efs_W_izard
-    ja: "TODO"
+    en: "\uE056\uE062\uE073\uE05A\uE06B\uE05D"  # Wizard
+    ja: "魔術師"
   class_thief:
-    en: "TODO"   # efs_T_hief
-    ja: "TODO"
+    en: "\uE053\uE061\uE062\uE05E\uE05F"  # Thief
+    ja: "盗賊"
+  sex_other:
+    en: "\uE04E\uE06D\uE061\uE05E\uE06B"  # Other
+    ja: "どちらともいえない"
+  choose_race:
+    en: "［\uE051\uE05A\uE05C\uE05E］"  # [Race]
+    ja: "［ 種 族 ］"
+  choose_human:
+    en: "\uE047\uE094\uE06E\uE066\uE05A\uE067"  # H)uman
+    ja: "\uE047\uE094人  間"  # H)人 間
+  choose_elf:
+    en: "\uE044\uE094\uE065\uE05F"  # E)lf
+    ja: "\uE044\uE094エ ル フ"  # E)エ ル フ
+  choose_dwarf:
+    en: "\uE043\uE094\uE070\uE05A\uE06B\uE05F"  # D)warf
+    ja: "\uE043\uE094ドワ－フ"  # D)ドワ-フ
+  choose_bobbit:
+    en: "\uE041\uE094\uE068\uE05B\uE05B\uE062\uE06D"  # B)obbit
+    ja: "\uE041\uE094ボビット"  # B)ボビット
+  choose_sex:
+    en: "［\uE052\uE05E\uE071］"  # [Sex]
+    ja: "［ 性 別 ］"
+  choose_male:
+    en: "\uE04C\uE094\uE05A\uE065\uE05E"  # M)ale
+    ja: "\uE04C\uE094男  性"  # M)男 性
+  choose_female:
+    en: "\uE045\uE094\uE05E\uE066\uE05A\uE065\uE05E"  # F)emale
+    ja: "\uE045\uE094女  性"  # F)女 性
+  choose_class:
+    en: "［\uE053\uE072\uE069\uE05E］"  # [Type]
+    ja: "［ 職 業 ］"
+  choose_fighter:
+    en: "\uE045\uE094\uE062\uE060\uE061\uE06D\uE05E\uE06B　"  # F)ighter
+    ja: "\uE045\uE094戦  士　　　  "  # F)戦 士
+  choose_cleric:
+    en: "\uE042\uE094\uE065\uE05E\uE06B\uE062\uE05C　　"  # C)leric
+    ja: "\uE042\uE094僧  侶　　　　"  # C)僧 侶
+  choose_wizard:
+    en: "\uE056\uE094\uE062\uE073\uE05A\uE06B\uE05D　　"  # W)izard
+    ja: "\uE056\uE094魔術師        "  # W)魔術師
+  choose_thief:
+    en: "\uE053\uE094\uE061\uE062\uE05E\uE05F　　　"  # T)hief
+    ja: "\uE053\uE094盗  賊　　　　"  # T)盗 賊
 
 trade:
   buy_sell:
@@ -576,8 +642,8 @@ space:
     en: "TODO"   # efs_Center
     ja: "TODO"
   pass:
-    en: "TODO"   # efs_Pass
-    ja: "TODO"
+    en: "\uE04F\uE05A\uE06C\uE06C"  # Pass
+    ja: "パス"
   no_fuel:
     en: "TODO"   # efs_No_fuel
     ja: "TODO"
@@ -617,64 +683,187 @@ space:
 
 roster:
   register_label:
-    en: "TODO"   # efs_Register
-    ja: "TODO"
+    en: "\uE051\uE05E\uE060\uE062\uE06C\uE06D\uE05E\uE06B"  # Register
+    ja: "キャラクタ登録簿"
   empty:
-    en: "TODO"   # efs_Empty
-    ja: "TODO"
+    en: "\uE044\uE066\uE069\uE06D\uE072"  # Empty
+    ja: "［ 未 登 録 ］"
   generate_character:
-    en: "TODO"   # efs_Generate_character
-    ja: "TODO"
+    en: "［\uE046\uE05E\uE067\uE05E\uE06B\uE05A\uE06D\uE05E　\uE042\uE061\uE05A\uE06B\uE05A\uE05C\uE06D\uE05E\uE06B］"  # [Generate Character]
+    ja: "　　　　　［キャラクタを作る］"
   create:
-    en: "TODO"   # efs_Create
-    ja: "TODO"
+    en: "\uE042\uE06B\uE05E\uE05A\uE06D\uE05E"  # Create
+    ja: "キャラクタ作成"
   created:
-    en: "TODO"   # efs_Created
-    ja: "TODO"
+    en: "－－\uE042\uE06B\uE05E\uE05A\uE06D\uE05E\uE05D\uE074　　　　　　　"  # --Created!
+    ja: "－－登録されました 　　　　"
   terminate:
-    en: "TODO"   # efs_Terminate
-    ja: "TODO"
+    en: "\uE053\uE05E\uE06B\uE066\uE062\uE067\uE05A\uE06D\uE05E\uE074"  # Terminate!
+    ja: "キャラクタの削除"
   terminated:
-    en: "TODO"   # efs_Terminated
-    ja: "TODO"
+    en: "　　\uE053\uE05E\uE06B\uE066\uE062\uE067\uE05A\uE06D\uE05E\uE05D\uE074　　　　　　　　　　　　　　"  # Terminated!
+    ja: "　　削除されました\uE074　　　　　　　　　　　　　　　　　"  # 削除されました!
   look_at_character:
-    en: "TODO"   # efs_Look_at_a_character
-    ja: "TODO"
+    en: "\uE04B\uE068\uE068\uE064　\uE05A\uE06D　\uE05A　\uE042\uE061\uE05A\uE06B\uE05A\uE05C\uE06D\uE05E\uE06B"  # Look at a Character
+    ja: "キャラクタの状態を見る"
   select_player:
-    en: "TODO"   # efs_Select_player
-    ja: "TODO"
+    en: "［ \uE052\uE05E\uE065\uE05E\uE05C\uE06D　\uE04F\uE065\uE05A\uE072\uE05E\uE06B ］"  # [ Select Player ]
+    ja: "　［ プレイヤ－を選択 ］"
   select_with_arrows:
-    en: "TODO"   # efs_Select_with_arrows
-    ja: "TODO"
+    en: "\uE052\uE05E\uE065\uE05E\uE05C\uE06D　\uE070\uE062\uE06D\uE061　\uE05A\uE06B\uE06B\uE068\uE070\uE06C　　　　"  # Select with arrows
+    ja: "矢印キ－で選んでください　　　　　　　　　　"
   selected:
-    en: "TODO"   # efs_Selected
-    ja: "TODO"
+    en: "\uE052\uE05E\uE065\uE05E\uE05C\uE06D\uE05E\uE05D\uE074　　　　　　　　　　　　　"  # Selected!
+    ja: "選択されました　　　　　　　　　　　　　　　"
   no_one_there:
-    en: "TODO"   # efs_No_one_there
-    ja: "TODO"
+    en: "\uE093\uE04D\uE068　\uE068\uE067\uE05E　\uE06D\uE061\uE05E\uE06B\uE05E\uE094        "  # (No one there)
+    ja: "\uE093そこには誰もいない\uE094             "  # (そこには誰もいない)
   not_empty:
-    en: "TODO"   # efs_Not_empty
-    ja: "TODO"
+    en: "\uE093\uE04D\uE068\uE06D　\uE044\uE066\uE069\uE06D\uE072\uE074\uE094　　　　　"  # (Not Empty!)
+    ja: "\uE093 誰かいる\uE074\uE094　　　　　　　　　"  # ( 誰かいる!)
   points_label:
-    en: "TODO"   # efs_Points_2i
-    ja: "TODO"
+    en: "　　　　　　\uE04F\uE068\uE062\uE067\uE06D\uE06C：\uE078\uE080"  # Points:30
+    ja: "              ポイント  ：\uE078\uE080"  # ポイント :30
   canceled:
-    en: "TODO"   # efs_Canceled
-    ja: "TODO"
+    en: "\uE042\uE05A\uE067\uE05C\uE05E\uE065\uE05E\uE05D　　　　　　　　　　　　　"  # Canceled
+    ja: "中止しました　　　　　　　　　　　　　　　　"
   option:
-    en: "TODO"   # efs_Option
-    ja: "TODO"
+    en: "\uE04E\uE069\uE06D\uE062\uE068\uE067："  # Option:
+    ja: "＜ 選　択 ＞　："
   more:
     en: "TODO"   # efs_More
     ja: "TODO"
   ztats:
     en: "TODO"   # efs_Ztats
     ja: "TODO"
+  confirm_player:
+    en: "　－－\uE052\uE05E\uE065\uE05E\uE05C\uE06D\uE075　　　　　　　　　　　　"  # --Select?
+    ja: "　－－を選択しますか\uE075　　　　　　　　　　　"  # --を選択しますか?
+  generate_first:
+    en: "\uE046\uE05E\uE067\uE05E\uE06B\uE05A\uE06D\uE05E\uE05F\uE062\uE06B\uE06C\uE06D\uE074　\uE04F\uE06E\uE06C\uE061［\uE052\uE04F\uE040\uE042\uE044］"  # Generatefirst! Push[SPACE]
+    ja: "まず\uE092キャラクタを作成してください［何かキ－を押す］"  # まず,キャラクタを作成してください[何かキ-を押す]
+  create_confirm:
+    en: "－－\uE042\uE06B\uE05E\uE05A\uE06D\uE05E\uE075                "  # --Create?
+    ja: "－－登録しますか\uE075         "  # --登録しますか?
+  terminate_confirm:
+    en: "　－－\uE053\uE05E\uE06B\uE066\uE062\uE067\uE05A\uE06D\uE05E\uE075　　　　　　　"  # --Terminate?
+    ja: "　－－を削除しますか\uE075　　　　　　　　　"  # --を削除しますか?
+  terminate_select:
+    en: "　　\uE052\uE05E\uE065\uE05E\uE05C\uE06D　\uE070\uE062\uE06D\uE061　\uE05A\uE06B\uE06B\uE068\uE070\uE06C　　　　　　　　"  # Select with arrows
+    ja: "　　矢印キ－で選んでください.　　　　　　　　　　　　　"
+  terminate_canceled:
+    en: "　　\uE042\uE05A\uE067\uE05C\uE05E\uE065\uE05E\uE05D　　　　　　　　　　　　　　　　　　"  # Canceled
+    ja: "　　中止しました.　　　　　　　　　　　　　　　　　　　"
+  entry:
+    en: "\uE044\uE067\uE06D\uE06B\uE072\uE093\uE076－\uE079\uE094＃      "  # Entry(1-4)＃
+    ja: "登録番号\uE093\uE076－\uE079\uE094　－      "  # 登録番号(1-4) -
+  entry_invalid:
+    en: "\uE093\uE04E\uE067\uE065\uE072　\uE076－\uE079\uE074\uE094               "  # (Only 1-4!)
+    ja: "\uE093\uE076　～　\uE079を入力\uE074\uE094                "  # (1 ～ 4を入力!)
+  no_entry:
+    en: "\uE093\uE04D\uE068　\uE068\uE067\uE05E　\uE06D\uE061\uE05E\uE06B\uE05E\uE094　　　　　"  # (No one there)
+    ja: "\uE093誰も登録されていない\uE094　　　　　"  # (誰も登録されていない)
+  create_race:
+    en: "　　　　　　　　\uE051\uE05A\uE05C\uE05E："  # Race:
+    ja: "              種　　族  ："
+  create_sex:
+    en: "　　　　　　　　\uE052 \uE05E \uE071："  # S e x:
+    ja: "              性　　別  ："
+  create_type:
+    en: "　　　　　　　　\uE053\uE072\uE069\uE05E："  # Type:
+    ja: "              職　　業  ："
+  create_name:
+    en: "　　　　　　　　\uE04D\uE05A\uE066\uE05E："  # Name:
+    ja: "        　    名　　前  ："
+  create_strength:
+    en: "\uE052\uE06D\uE06B\uE05E\uE067\uE060\uE06D\uE061\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091　 "  # Strength........
+    ja: "強   さ 　\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091　"  # 強 さ ..........
+  look_strength:
+    en: "　　　　\uE052\uE06D\uE06B\uE05E\uE067\uE060\uE06D\uE061："  # Strength:
+    ja: "              強　  さ  ："
+  create_agility:
+    en: "\uE040\uE060\uE062\uE065\uE062\uE06D\uE072\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091　 "  # Agility.........
+    ja: "素 早 さ　\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091　"  # 素 早 さ ..........
+  look_agility:
+    en: "　　　　　\uE040\uE060\uE062\uE065\uE062\uE06D\uE072："  # Agility:
+    ja: "              素 早 さ  ："
+  create_stamina:
+    en: "\uE052\uE06D\uE05A\uE066\uE062\uE067\uE05A\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091　 "  # Stamina.........
+    ja: "体   力 　\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091　"  # 体 力 ..........
+  look_stamina:
+    en: "　　　　　\uE052\uE06D\uE05A\uE066\uE062\uE067\uE05A："  # Stamina:
+    ja: "              体  　力  ："
+  create_charisma:
+    en: "\uE042\uE061\uE05A\uE06B\uE062\uE06C\uE066\uE05A\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091　 "  # Charisma........
+    ja: "魅   力 　\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091　"  # 魅 力 ..........
+  look_charisma:
+    en: "　　　　\uE042\uE061\uE05A\uE06B\uE062\uE06C\uE066\uE05A："  # Charisma:
+    ja: "              魅  　力  ："
+  create_wisdom:
+    en: "\uE056\uE062\uE06C\uE05D\uE068\uE066\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091　 "  # Wisdom..........
+    ja: "賢 明 さ　\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091  "  # 賢 明 さ ..........
+  look_wisdom:
+    en: "　　　　　　\uE056\uE062\uE06C\uE05D\uE068\uE066："  # Wisdom:
+    ja: "              賢 明 さ  ："
+  create_intelligence:
+    en: "\uE048\uE067\uE06D\uE05E\uE065\uE065\uE062\uE060\uE05E\uE067\uE05C\uE05E\uE091\uE091\uE091\uE091　 "  # Intelligence....
+    ja: "知   力 　\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091\uE091　"  # 知 力 ..........
+  look_intelligence:
+    en: "\uE048\uE067\uE06D\uE05E\uE065\uE065\uE062\uE060\uE05E\uE067\uE05C\uE05E："  # Intelligence:
+    ja: "              知  　力  ："
+  look_weapon:
+    en: "　　　　　　\uE056\uE05E\uE05A\uE069\uE068\uE067："  # Weapon:
+    ja: "              武  　器  ："
+  look_armour:
+    en: "　　　　　　\uE040\uE06B\uE066\uE068\uE06E\uE06B："  # Armour:
+    ja: "              防　  具  ："
+  look_hits:
+    en: "　　\uE047\uE062\uE06D　\uE069\uE068\uE062\uE067\uE06D\uE06C："  # Hit points:
+    ja: "        ヒットポイント  ："
+  look_experience:
+    en: "　　\uE044\uE071\uE069\uE05E\uE06B\uE062\uE05E\uE067\uE05C\uE05E："  # Experience:
+    ja: "              経 験 値  ："
+  look_food:
+    en: "　　　　　　　　\uE045\uE068\uE068\uE05D："  # Food:
+    ja: "              食  　料  ："
+  look_gold:
+    en: "　　　　　　　　\uE046\uE068\uE065\uE05D："  # Gold:
+    ja: "              お　  金  ："
+  menu_examine:
+    en: "  \uE044\uE071\uE05A\uE066\uE062\uE067\uE05E　\uE06D\uE061\uE05E　\uE051\uE05E\uE060\uE062\uE06C\uE06D\uE05E\uE06B  "  # Examine the Register
+    ja: "  \uE044\uE094登録したキャラクタを調べる            "  # E)登録したキャラクタを調べる
+  menu_examine_chosen:
+    en: "\uE044\uE071\uE05A\uE066\uE062\uE067\uE05E"  # Examine
+    ja: "状態を見る      "
+  menu_create:
+    en: "  \uE042\uE06B\uE05E\uE05A\uE06D\uE05E　\uE05A　\uE042\uE061\uE05A\uE06B\uE05A\uE05C\uE06D\uE05E\uE06B      "  # Create a Character
+    ja: "  \uE042\uE094キャラクタを作る                      "  # C)キャラクタを作る
+  menu_create_chosen:
+    en: "\uE042\uE06B\uE05E\uE05A\uE06D\uE05E  "  # Create
+    ja: "キャラクタを作る"
+  menu_terminate:
+    en: "  \uE053\uE05E\uE06B\uE066\uE062\uE067\uE05A\uE06D\uE05E　\uE05A　\uE042\uE061\uE05A\uE06B\uE05A\uE05C\uE06D\uE05E\uE06B"  # Terminate a Character
+    ja: "  \uE053\uE094キャラクタを削除する                  "  # T)キャラクタを削除する
+  menu_terminate_chosen:
+    en: "\uE053\uE05E\uE06B\uE066\uE062\uE067\uE05A\uE06D\uE05E"  # Terminate
+    ja: "削除する　　　　"
+  menu_main:
+    en: "  \uE04C\uE05A\uE062\uE067　\uE04C\uE05E\uE067\uE06E                        "  # Main Menu
+    ja: "  \uE04C\uE094メインメニュ－にもどる                "  # M)メインメニュ-にもどる
+  menu_main_chosen:
+    en: "\uE04C\uE05A\uE062\uE067      "  # Main
+    ja: "メインに戻る    "
+  menu_look:
+    en: "  \uE04B\uE068\uE068\uE064　\uE05A\uE06D　\uE05A　\uE042\uE061\uE05A\uE06B\uE05A\uE05C\uE06D\uE05E\uE06B    "  # Look at a Character
+    ja: "  \uE04B\uE094キャラクタを見る                      "  # L)キャラクタを見る
+  menu_look_chosen:
+    en: "\uE04B\uE068\uE068\uE064      "  # Look
+    ja: "キャラクタを見る"
 
 ui:
   huh:
-    en: "TODO"   # efs_Huh
-    ja: "TODO"
+    en: "\uE047\uE06E\uE061\uE075"  # Huh?
+    ja: "へえ\uE075"  # へえ?
   what:
     en: "TODO"   # efs_what
     ja: "TODO"
@@ -691,14 +880,14 @@ ui:
     en: "TODO"   # efs_Done
     ja: "TODO"
   press_space:
-    en: "TODO"   # efs_Press_space
-    ja: "TODO"
+    en: "\uE04F\uE06B\uE05E\uE06C\uE06C［\uE052\uE069\uE05A\uE05C\uE05E］"  # Press[Space]
+    ja: "何かキ－を押してください。"
   press_space_continue:
     en: "TODO"   # efs_Press_space_to_continue
     ja: "TODO"
   push_y_n:
-    en: "TODO"   # efs_Push_y_for_yes_or_n_for_no
-    ja: "TODO"
+    en: "  \uE04E\uE091\uE04A\uE091\uE075\uE093\uE058／\uE04D\uE094"  # O.K.?(Y/N)
+    ja: "  \uE04E\uE091\uE04A\uE091\uE075\uE093\uE058／\uE04D\uE094"  # O.K.?(Y/N)
   save_game:
     en: "TODO"   # efs_save_game
     ja: "TODO"
@@ -715,8 +904,8 @@ ui:
     en: "TODO"   # efs_Wait_saving_roster_data
     ja: "TODO"
   mode_english:
-    en: "TODO"   # efs_mode_english
-    ja: "TODO"
+    en: "\uE04C\uE04E\uE043\uE044：［\uE044\uE04D\uE046\uE04B\uE048\uE052\uE047］"  # MODE:[ENGLISH]
+    ja: "表示モ－ド:［日本語］"
   bgm_on:
     en: "TODO"   # efs_BGM_on
     ja: "TODO"
@@ -800,11 +989,14 @@ mondain:
     en: "TODO"   # efs_THOU_art_victorious
     ja: "TODO"
   thou_art_dead:
-    en: "TODO"   # efs_THOU_art_dead
-    ja: "TODO"
+    en: "\uE06D\uE061\uE068\uE06E　\uE05A\uE06B\uE06D　\uE05D\uE05E\uE05A\uE05D\uE074"  # thou art dead!
+    ja: "ソ－サリアの未来は閉ざされた\uE074"  # ソ-サリアの未来は閉ざされた!
   attempting_resurrection:
-    en: "TODO"   # efs_Attempting_resurrection
-    ja: "TODO"
+    en: "　　\uE040\uE06D\uE06D\uE05E\uE066\uE069\uE06D\uE062\uE067\uE060\u000a　 \uE06B\uE05E\uE06C\uE06E\uE06B\uE06B\uE05E\uE05C\uE06D\uE062\uE068\uE067\uE074"  # Attempting resurrection!
+    ja: "よみがえるべし\uE074シャザム\uE074"  # よみがえるべし!シャザム!
+  returned:
+    en: "　\uE058\uE068\uE06E \uE06B\uE05E\uE06D\uE06E\uE06B\uE067\uE05E\uE05D \uE06D\uE068\u000a　　　　\uE052\uE068\uE06C\uE05A\uE06B\uE062\uE05A\uE074"  # You returned to Sosaria!
+    ja: "　なつかしきソ－サリア\uE074"  # なつかしきソ-サリア!
 
 princess:
   princess:
@@ -822,3 +1014,122 @@ princess:
   hit_points_4ii:
     en: "TODO"   # efs_4IIhit_points
     ja: "TODO"
+
+weapon_names:
+  weapon0:
+    en: "\uE061\uE05A\uE067\uE05D\uE06C"  # hands
+    ja: "素手"
+  weapon1:
+    en: "\uE05D\uE05A\uE060\uE060\uE05E\uE06B"  # dagger
+    ja: "短剣"
+  weapon2:
+    en: "\uE066\uE05A\uE05C\uE05E"  # mace
+    ja: "槌矛"
+  weapon3:
+    en: "\uE05A\uE071\uE05E"  # axe
+    ja: "戦斧"
+  weapon4:
+    en: "\uE06B\uE068\uE069\uE05E"  # rope
+    ja: "ロ－プ\uE095スパイク"  # ロ-プ&スパイク
+  weapon5:
+    en: "\uE06C\uE070\uE068\uE06B\uE05D"  # sword
+    ja: "剣"
+  weapon6:
+    en: "\uE046\uE091\uE06C\uE070\uE068\uE06B\uE05D"  # G.sword
+    ja: "長剣"
+  weapon7:
+    en: "\uE05B\uE068\uE070"  # bow
+    ja: "弓矢"
+  weapon8:
+    en: "\uE05A\uE066\uE06E\uE065\uE05E\uE06D"  # amulet
+    ja: "魔除け"
+  weapon9:
+    en: "\uE070\uE05A\uE067\uE05D"  # wand
+    ja: "杖"
+  weapon10:
+    en: "\uE06C\uE06D\uE05A\uE05F\uE05F"  # staff
+    ja: "棒"
+  weapon11:
+    en: "\uE06D\uE06B\uE062\uE05A\uE067\uE060\uE065\uE05E"  # triangle
+    ja: "トライアングル"
+  weapon12:
+    en: "\uE069\uE062\uE06C\uE06D\uE068\uE065"  # pistol
+    ja: "拳銃"
+  weapon13:
+    en: "\uE04B\uE091\uE06C\uE070\uE068\uE06B\uE05D"  # L.sword
+    ja: "ライトソ－ド"
+  weapon14:
+    en: "\uE069\uE061\uE05A\uE073\uE068\uE06B"  # phazor
+    ja: "フェイザ－"
+  weapon15:
+    en: "\uE05B\uE065\uE05A\uE06C\uE06D\uE05E\uE06B"  # blaster
+    ja: "ブラスタ－"
+
+armour_names:
+  armour0:
+    en: "\uE052\uE064\uE062\uE067"  # Skin
+    ja: "裸"
+  armour1:
+    en: "\uE04B\uE05E\uE05A\uE06D\uE061\uE05E\uE06B"  # Leather
+    ja: "革の鎧"
+  armour2:
+    en: "\uE042\uE061\uE05A\uE062\uE067　\uE066\uE05A\uE062\uE065"  # Chain mail
+    ja: "鎖かたびら"
+  armour3:
+    en: "\uE04F\uE065\uE05A\uE06D\uE05E　\uE066\uE05A\uE062\uE065"  # Plate mail
+    ja: "鉄の鎧"
+  armour4:
+    en: "\uE055\uE05C\uE06E\uE066\uE091\uE06C\uE06E\uE062\uE06D"  # Vcum.suit
+    ja: "宇宙服"
+  armour5:
+    en: "\uE051\uE05E\uE05F\uE091\uE06C\uE06E\uE062\uE06D"  # Ref.suit
+    ja: "リフレクトス－ツ"
+
+menu:
+  return_to_os:
+    en: "\uE051\uE05E\uE06D\uE06E\uE06B\uE067　\uE06D\uE068　\uE053\uE04E\uE056\uE04D\uE052　\uE04E\uE052"  # Return to TOWNS OS
+    ja: "\uE051\uE094\uE053\uE04E\uE056\uE04D\uE052　\uE04E\uE052に戻る          "  # R)TOWNS OSに戻る
+  return_to_os_chosen:
+    en: "\uE051\uE05E\uE06D\uE06E\uE06B\uE067"  # Return
+    ja: "\uE04E\uE052に戻る"  # OSに戻る
+  generate:
+    en: "\uE046\uE05E\uE067\uE05E\uE06B\uE05A\uE06D\uE05E　\uE042\uE061\uE05A\uE06B\uE05A\uE05C\uE06D\uE05E\uE06B"  # Generate Character
+    ja: "\uE046\uE094キャラクタを作る　　　　　　　　"  # G)キャラクタを作る
+  generate_chosen:
+    en: "\uE046\uE05E\uE067\uE05E\uE06B\uE05A\uE06D\uE05E"  # Generate
+    ja: "キャラクタ作成"
+  continue:
+    en: "\uE049\uE068\uE06E\uE06B\uE067\uE05E\uE072　\uE04E\uE067\uE070\uE05A\uE06B\uE05D　　　　"  # Journey Onward
+    ja: "\uE049\uE094旅を続ける                      "  # J)旅を続ける
+  continue_chosen:
+    en: "\uE042\uE068\uE067\uE06D\uE062\uE067\uE06E\uE05E"  # Continue
+    ja: "探索の旅へ"
+
+title:
+  header:
+    en: "Ultima I  - The First Age of Darkness -"
+    ja: ""
+  line:
+    en: "■■■■■■■■■■■"
+    ja: ""
+  name:
+    en: "　\uE054\uE065\uE06D\uE062\uE066\uE05A　\uE048　"  # Ultima I
+    ja: " 　ウルティマ　\uE048　 "  # ウルティマ I
+  copyright:
+    en: "\uE042\uE068\uE069\uE072\uE06B\uE062\uE060\uE061\uE06D\uE093\uE042\uE094 \uE04E\uE06B\uE062\uE060\uE062\uE067 \uE052\uE072\uE06C\uE06D\uE05E\uE066\uE06C\uE092\uE048\uE067\uE05C\uE091"  # Copyright(C) Origin Systems,Inc.
+    ja: ""
+  trademark:
+    en: "\uE054\uE065\uE06D\uE062\uE066\uE05A \uE05A\uE067\uE05D \uE04B\uE068\uE06B\uE05D　\uE041\uE06B\uE062\uE06D\uE062\uE06C\uE061 \uE05A\uE06B\uE05E"  # Ultima and Lord British are
+    ja: ""
+  trademark2:
+    en: "\uE053\uE06B\uE05A\uE05D\uE05E\uE066\uE05A\uE06B\uE064\uE06C \uE068\uE05F \uE051\uE062\uE05C\uE061\uE05A\uE06B\uE05D \uE046\uE05A\uE06B\uE06B\uE062\uE068\uE06D\uE06D"  # Trademarks of Richard Garriott
+    ja: ""
+  presented:
+    en: "\uE04F\uE06B\uE05E\uE06C\uE05E\uE067\uE06D\uE05E\uE05D　\uE05B\uE072　\uE045\uE054\uE049\uE048\uE053\uE052\uE054"  # Presented by FUJITSU
+    ja: "             富士通株式会社  提供    "
+  motto1:
+    en: "　　\uE05F\uE06B\uE068\uE066 \uE05D\uE05A\uE06B\uE064\uE05E\uE06C\uE06D \uE05D\uE06E\uE067\uE060\uE05E\uE068\uE067\uE06C\uE092\uE06D\uE068"  # from darkest dungeons,to
+    ja: "           \uE091\uE091暗く,深いダンジョンから \uE091\uE091　　　　　　"  # ..暗く,深いダンジョンから ..
+  motto2:
+    en: "　　　　　\uE091\uE091\uE091　\uE05D\uE05E\uE05E\uE069\uE05E\uE06C\uE06D \uE06C\uE069\uE05A\uE05C\uE05E\uE074"  # ... deepest space!
+    ja: "           　\uE091\uE091　はるかなる宇宙へ　\uE091\uE091"  # .. はるかなる宇宙へ ..

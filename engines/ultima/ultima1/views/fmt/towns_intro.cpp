@@ -25,16 +25,11 @@
 #include "common/events.h"
 #include "common/system.h"
 #include "common/textconsole.h"
-#include "common/translation.h"
-#ifdef USE_SJIS
-#include "graphics/sjis.h"
-#endif
-#include "gui/message.h"
 #include "ultima/ultima1/ultima1.h"
-#include "ultima/ultima1/gfx/font.h"
 #include "ultima/ultima1/gfx/fmt/fmt_string_util.h"
 #include "ultima/ultima1/gfx/fmt/tiff_loader.h"
 #include "ultima/ultima1/gfx/fmt/towns_screen.h"
+#include "ultima/ultima1/gfx/fmt/towns_sjis_rasterizer.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -60,53 +55,7 @@ Gfx::TextBoxConfig box0Config() {
 	return c;
 }
 
-const char *const MENU_TEXT[] = {
-	"*** Ultima I ***", "from darkest", "dungeons, to", "deepest space!",
-	"a) Generate new character", "b) Continue previous game"
-};
-
 } // End of anonymous namespace
-
-class TownsSjisRasterizer : public Gfx::SjisTextRasterizer {
-public:
-	explicit TownsSjisRasterizer(Graphics::FontSJIS *font) : _font(font) {}
-
-	void drawSjisBytes(Gfx::TownsScreen &screen, int16 x, int16 baselineY,
-			const byte *sjis, uint16 byteLength) override {
-		Graphics::ManagedSurface &surf = screen.getWriteSurface();
-#ifdef USE_SJIS
-		if (_font) {
-			const byte *p = sjis;
-			const byte *end = sjis + byteLength;
-			int cx = x;
-			while (p < end) {
-				uint16 ch;
-				if ((*p >= 0x81 && *p <= 0x9F) || (*p >= 0xE0 && *p <= 0xEF)) {
-					if (p + 1 >= end)
-						break;
-					// FontSJIS expects the lead byte in the low byte
-					ch = p[0] | (p[1] << 8);
-					p += 2;
-				} else {
-					ch = *p++;
-				}
-				const int glyphTop = baselineY - (int)_font->getFontHeight() + 1;
-				_font->drawChar(surf.getBasePtr(cx, glyphTop), ch,
-						surf.pitch, surf.format.bytesPerPixel, 15, 0, -1, -1);
-				cx += _font->getCharWidth(ch);
-			}
-			return;
-		}
-#endif
-		// Without a Kanji font, draw the ASCII bytes with the 8x8 font
-		Gfx::Font font;
-		Common::String str(reinterpret_cast<const char *>(sjis), byteLength);
-		font.drawString(&surf, str, x, baselineY - 7, surf.w - x, 15);
-	}
-
-private:
-	Graphics::FontSJIS *_font;
-};
 
 TownsIntro::TownsIntro() : Shared::View("TownsIntro") {
 }
@@ -119,12 +68,8 @@ bool TownsIntro::loadResources() {
 	Gfx::TownsScreen &screen = *g_engine->_townsScreen;
 	_fmtRes = new FMTownsResources();
 
-#ifdef USE_SJIS
-	_sjisFont = Graphics::FontSJIS::createFont(Common::kPlatformFMTowns);
-	if (!_sjisFont)
-		warning("FM Towns SJIS font not available (FMT_FNT.ROM or SJIS.FNT missing)");
-#endif
-	_rasterizer = new TownsSjisRasterizer(_sjisFont);
+	_rasterizer = new Gfx::TownsSjisRasterizer();
+	_rasterizer->loadFonts();
 
 	screen.setupDemoLayout(Gfx::FMTOWNS_DEFAULT_PALETTE);
 	_box0 = new Gfx::TextBox(screen, *_rasterizer);
@@ -170,16 +115,12 @@ void TownsIntro::freeResources() {
 	delete _graphics;
 	delete _box0;
 	delete _rasterizer;
-#ifdef USE_SJIS
-	delete _sjisFont;
-#endif
 	_intro = nullptr;
 	_fmtRes = nullptr;
 	_introPort = nullptr;
 	_graphics = nullptr;
 	_box0 = nullptr;
 	_rasterizer = nullptr;
-	_sjisFont = nullptr;
 
 	_header.free();
 	for (Graphics::Surface &slide : _slides)
@@ -211,13 +152,12 @@ void TownsIntro::startIntro() {
 	setIntroStrings();
 	delete _intro;
 	_intro = new IntroView(*_introPort, _introAssets, kMillisPerDelayUnit);
-	_menuVisible = false;
 	_headerTitle = fmtUtf8ToSjis(FMTownsResources::str(
 		_fmtRes->INTRO_HEADER_EN, _fmtRes->INTRO_HEADER_JA));
 
 	screen.setWritePage(0);
 	screen.drawMainScreenFrame(0, 24, 640, 400, 0);
-	screen.drawHeader(_header, _headerTitle, _sjisFont);
+	screen.drawHeader(_header, _headerTitle, *_rasterizer);
 	_intro->start(g_system->getMillis());
 	finishIntro();
 }
@@ -227,29 +167,8 @@ void TownsIntro::finishIntro() {
 	if (state == IntroView::kFailed)
 		error("FM Towns intro could not draw an image or text");
 	if (state == IntroView::kCompleted || state == IntroView::kInterrupted) {
-		_menuVisible = true;
-		redraw();
+		replaceView("TownsTitle");
 	}
-}
-
-void TownsIntro::drawMainMenu() {
-	g_engine->_townsScreen->setWritePage(0);
-	_box0->prepare();
-	_box0->setCursor(0, 0);
-	for (uint i = 0; i < ARRAYSIZE(MENU_TEXT); ++i) {
-		_box0->printSjis(MENU_TEXT[i]);
-		_box0->advanceLine();
-	}
-	_box0->printSjis("r) Replay intro");
-	_box0->advanceLine();
-	_box0->printSjis("q) Quit");
-	_introPort->present();
-}
-
-void TownsIntro::showMessage(const Common::U32String &text) {
-	GUI::MessageDialog dialog(text);
-	dialog.runModal();
-	redraw();
 }
 
 void TownsIntro::clearPendingKeyPresses() {
@@ -286,28 +205,6 @@ bool TownsIntro::msgKeypress(const KeypressMessage &msg) {
 		event.kbd = msg;
 		if (_intro->handleEvent(event))
 			finishIntro();
-		return true;
-	}
-
-	if (!_menuVisible)
-		return true;
-
-	switch (msg.keycode) {
-	case Common::KEYCODE_a:
-		showMessage(_("FM Towns character generation is not implemented yet."));
-		break;
-	case Common::KEYCODE_b:
-		showMessage(_("FM Towns save loading is not implemented yet."));
-		break;
-	case Common::KEYCODE_r:
-		startIntro();
-		break;
-	case Common::KEYCODE_ESCAPE:
-	case Common::KEYCODE_q:
-		g_engine->quitGame();
-		break;
-	default:
-		break;
 	}
 	return true;
 }
@@ -325,9 +222,7 @@ bool TownsIntro::tick() {
 }
 
 void TownsIntro::draw() {
-	if (_menuVisible)
-		drawMainMenu();
-	else if (_intro)
+	if (_intro)
 		g_engine->_townsScreen->update(*g_engine->getScreen());
 }
 
