@@ -39,7 +39,8 @@ namespace Views {
 /**
  * Overworld of the FM Towns game, with its cities, castles and dungeons.
  * So far the player can only travel, walk around, trade, talk to the kings,
- * visit landmarks, and explore the dungeons and fight there.
+ * visit landmarks, ready equipment, cast spells, and explore the dungeons and
+ * fight there.
  */
 class TownsOverworld : public TownsGameView {
 private:
@@ -55,7 +56,19 @@ private:
 		kStateTradeAmount,
 		kStateKingOffer,	// Pence or service
 		kStatePubServed,	// Waits for a key
-		kStatePubDrunk		// Same
+		kStatePubDrunk,		// Same
+		kStateReadyKind,	// Weapon, armour or spell
+		kStateReadyItem,
+		kStateCastDirection
+	};
+
+	/** One kind of the things that the player can ready */
+	struct ReadyList {
+		const char *_titleKey;
+		const char *_nameKey;	// Format with the number of the item
+		const int *_amounts;
+		int _count;
+		int *_ready;
 	};
 
 	static const int kViewTiles = 11;
@@ -92,6 +105,7 @@ private:
 	uint32 _shopNameTime = 0;	// When the rest of the name is shown
 	int _alesDrunk = 0;
 	Common::StringArray _pages;	// Rumours still to be shown
+	ReadyList _readyList = {};
 
 	static Data::TownsCharacter &player();
 	int playerSprite() const;
@@ -133,6 +147,10 @@ private:
 	void endTurn();
 	void die();
 	void findStartingPlace();
+	void ready();
+	void handleReadyKind(const KeypressMessage &msg);
+	void listReadyItems();
+	void handleReadyItem(const KeypressMessage &msg);
 	void trade();
 	void handleTradeKind(const KeypressMessage &msg);
 	void handleTradeItem(const KeypressMessage &msg);
@@ -173,13 +191,20 @@ private:
 	void rewardExplorer();
 	void attack();
 	void hitMonster(Data::TownsMonster &monster, int damage);
-	void killMonster(Data::TownsMonster &monster);
+	void killMonster(Data::TownsMonster &monster, const char *messageKey);
 	void openCoffin();
 	void unlock();
 	void unlockChest();
 	/** Take the coins out of an opened chest or coffin */
 	void emptyContainer();
 	void findCoins(int amount);
+	void cast();
+	void handleCastDirection(const KeypressMessage &msg);
+	void pray();
+	void castInDungeon(int spell);
+	/** Returns false if the spell failed */
+	bool useDungeonSpell(int spell);
+	int getMagicPower();
 	void printMonsterName(int type);
 	void moveMonsters();
 	void monsterAttack(int type);

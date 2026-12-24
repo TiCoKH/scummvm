@@ -626,6 +626,91 @@ void TownsOverworld::findStartingPlace() {
 	}
 }
 
+void TownsOverworld::ready() {
+	message("weapons.ready");
+	message("weapons.ready_kind");
+	_state = kStateReadyKind;
+	present();
+}
+
+void TownsOverworld::handleReadyKind(const KeypressMessage &msg) {
+	if (msg.ascii == 0)
+		return;
+
+	Data::TownsCharacter &c = player();
+	switch (msg.keycode) {
+	case Common::KEYCODE_a:
+		_readyList = { "weapons.ready_armour", "armour_names.long%d",
+			c._armour, ARRAYSIZE(c._armour), &c._readyArmour };
+		break;
+	case Common::KEYCODE_s:
+		_readyList = { "spells.spell_label", "spells.long%d",
+			c._spells, ARRAYSIZE(c._spells), &c._readySpell };
+		break;
+	case Common::KEYCODE_w:
+		_readyList = { "weapons.ready_weapon", "weapon_names.long%d",
+			c._weapons, ARRAYSIZE(c._weapons), &c._readyWeapon };
+		break;
+	default:
+		message("weapons.ready_nothing");
+		_state = kStateWalk;
+		endTurn();
+		return;
+	}
+
+	listReadyItems();
+	message("weapons.ready_item");
+	_state = kStateReadyItem;
+	present();
+}
+
+void TownsOverworld::listReadyItems() {
+	_noticeBox = createBox(28, 81, 316, 284, 41, 17, 15, 15, 9);
+	printAt(*_noticeBox, 13, 0, _readyList._titleKey);
+
+	// Bare hands, no armour and prayer have an amount too, but it isn't positive
+	int listed = 0;
+	for (int i = 0; i < _readyList._count; ++i)
+		listed += _readyList._amounts[i] != 0;
+
+	int row = 9 - listed / 2;
+	for (int i = 0; i < _readyList._count; ++i) {
+		if (_readyList._amounts[i] == 0)
+			continue;
+
+		const char letter[] = { (char)('A' + i), '\0' };
+		_noticeBox->applyFont();
+		_noticeBox->setCursor(2, row);
+		_noticeBox->printMappedAscii(letter);
+		_noticeBox->printSjis(")");
+		print(*_noticeBox, Common::String::format(_readyList._nameKey, i).c_str());
+		++row;
+	}
+}
+
+void TownsOverworld::handleReadyItem(const KeypressMessage &msg) {
+	if (msg.ascii == 0)
+		return;
+
+	// With any other key it stays the same
+	const int item = msg.keycode - Common::KEYCODE_a;
+	if (item >= 0 && item < _readyList._count && _readyList._amounts[item] != 0)
+		*_readyList._ready = item;
+
+	_messageBox->applyFont();
+	print(*_messageBox,
+		Common::String::format(_readyList._nameKey, *_readyList._ready).c_str());
+	message("weapons.ready_done");
+
+	// Color 0 shows the map again
+	_noticeBox->hide(0);
+	delete _noticeBox;
+	_noticeBox = nullptr;
+	drawAttributes();
+	_state = kStateWalk;
+	endTurn();
+}
+
 void TownsOverworld::askSave() {
 	message("ui.quit");
 	if (!isOutdoors()) {
@@ -783,6 +868,15 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case kStatePubDrunk:
 		finishAle();
 		return true;
+	case kStateReadyKind:
+		handleReadyKind(msg);
+		return true;
+	case kStateReadyItem:
+		handleReadyItem(msg);
+		return true;
+	case kStateCastDirection:
+		handleCastDirection(msg);
+		return true;
 	default:
 		break;
 	}
@@ -824,6 +918,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case Common::KEYCODE_b:
 		board();
 		break;
+	case Common::KEYCODE_c:
+		cast();
+		break;
 	case Common::KEYCODE_e:
 		enterLocation();
 		break;
@@ -832,6 +929,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		break;
 	case Common::KEYCODE_o:
 		openCoffin();
+		break;
+	case Common::KEYCODE_r:
+		ready();
 		break;
 	case Common::KEYCODE_t:
 		trade();

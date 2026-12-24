@@ -19,10 +19,11 @@
  *
  */
 
-// Dungeon part of the overworld view
+// Dungeons and magic, part of the overworld view
 #include "ultima/ultima1/views/fmt/towns_overworld.h"
 
 #include "common/util.h"
+#include "ultima/ultima1/data/data.h"
 #include "ultima/ultima1/gfx/fmt/fmtowns_resources.h"
 
 namespace Ultima {
@@ -30,6 +31,8 @@ namespace Ultima1 {
 namespace Views {
 
 static const int MAX_VALUE = 9999;
+// Not the numbers of the DOS version
+static const int CLASS_CLERIC = 1;
 static const int CLASS_THIEF = 3;
 
 // In squares, 0 for the weapons that only help with magic
@@ -175,7 +178,7 @@ void TownsOverworld::attack() {
 void TownsOverworld::hitMonster(Data::TownsMonster &monster, int damage) {
 	message("combat.hit", 14);
 	if (damage >= monster._hits) {
-		killMonster(monster);
+		killMonster(monster, "combat.killed");
 		return;
 	}
 
@@ -184,12 +187,12 @@ void TownsOverworld::hitMonster(Data::TownsMonster &monster, int damage) {
 	monster._hits -= damage;
 }
 
-void TownsOverworld::killMonster(Data::TownsMonster &monster) {
+void TownsOverworld::killMonster(Data::TownsMonster &monster, const char *messageKey) {
 	Data::TownsCharacter &c = player();
 	const int level = _dungeon.level();
 
 	printMonsterName(monster._type);
-	message("combat.killed");
+	message(messageKey);
 	const int castle = monster.questCastle();
 	if (castle >= 0 && c.completeQuest(castle))
 		message("king.quest_completed", 11);
@@ -286,6 +289,196 @@ void TownsOverworld::findCoins(int amount) {
 	optionalMessage("trade.coins_found");
 	c._gold += amount;
 	drawResources();
+}
+
+void TownsOverworld::cast() {
+	Data::TownsCharacter &c = player();
+	if (_location.isActive()) {
+		message("spells.cast_nothing");
+		message("spells.no_effect");
+		endTurn();
+		return;
+	}
+
+	message("spells.cast");
+	message(Common::String::format("spells.long%d", c._readySpell).c_str());
+	if (c._readySpell == Data::SPELL_PRAYER) {
+		pray();
+	} else if (c._spells[c._readySpell] < 1) {
+		message("spells.used_up_spell");
+	} else {
+		--c._spells[c._readySpell];
+		if (_dungeon.isActive()) {
+			message(Common::String::format("spells.phrase%d", c._readySpell).c_str());
+			castInDungeon(c._readySpell);
+		} else if (c._readySpell == Data::SPELL_MAGIC_MISSILE || c._readySpell == Data::SPELL_KILL) {
+			message("spells.cast_direction");
+			_state = kStateCastDirection;
+			present();
+			return;
+		} else {
+			message("spells.dungeon_spell_only");
+		}
+	}
+	endTurn();
+}
+
+void TownsOverworld::handleCastDirection(const KeypressMessage &msg) {
+	Data::TownsCharacter &c = player();
+	const char *directionKey = nullptr;
+	switch (msg.keycode) {
+	case Common::KEYCODE_LEFT:
+	case Common::KEYCODE_KP4:
+		directionKey = "movement.west";
+		break;
+	case Common::KEYCODE_RIGHT:
+	case Common::KEYCODE_KP6:
+		directionKey = "movement.east";
+		break;
+	case Common::KEYCODE_UP:
+	case Common::KEYCODE_KP8:
+		directionKey = "movement.north";
+		break;
+	case Common::KEYCODE_DOWN:
+	case Common::KEYCODE_KP2:
+		directionKey = "movement.south";
+		break;
+	default:
+		if (msg.ascii == 0)
+			return;
+		break;
+	}
+
+	if (directionKey) {
+		message(directionKey);
+		message(c._readySpell == Data::SPELL_MAGIC_MISSILE ?
+			"spells.missile_phrase" : "spells.kill_phrase");
+		if (c._class == CLASS_CLERIC || getRandomNumber(1, 100) < c._wisdom + 50) {
+			// There are no monsters to hit outside of the dungeons yet
+			_messageBox->advanceLine();
+			message("combat.miss");
+		} else {
+			message("spells.failed");
+		}
+	} else {
+		message("spells.nothing");
+		++c._spells[c._readySpell];
+	}
+	_state = kStateWalk;
+	endTurn();
+}
+
+void TownsOverworld::pray() {
+	const int ENOUGH = 15;
+
+	Data::TownsCharacter &c = player();
+	_messageBox->advanceLine();
+	message("spells.phrase0");
+
+	if (_dungeon.isActive()) {
+		const int spell = getRandomNumber(Data::SPELL_OPEN, Data::SPELL_KILL);
+		castInDungeon(spell == Data::SPELL_STEAL ? (int)Data::SPELL_LADDER_DOWN : spell);
+	} else if (c._hits < ENOUGH) {
+		c._hits = ENOUGH;
+		message("spells.shazam");
+		drawResources();
+	} else if (c._food < ENOUGH) {
+		c._food = ENOUGH;
+		message("spells.shazam");
+		drawResources();
+	} else {
+		// Can also remove a monster, but there are none outside yet
+		message("spells.no_effect");
+	}
+}
+
+void TownsOverworld::castInDungeon(int spell) {
+	if (!useDungeonSpell(spell))
+		message("spells.failed");
+}
+
+bool TownsOverworld::useDungeonSpell(int spell) {
+	Data::TownsMonster *monster;
+
+	switch (spell) {
+	case Data::SPELL_OPEN:
+	case Data::SPELL_UNLOCK:
+		if (_dungeon.getItem(0, 0) != (spell == Data::SPELL_OPEN ?
+				Data::TITEM_COFFIN : Data::TITEM_CHEST))
+			return false;
+		_messageBox->applyFont();
+		print(*_messageBox, spell == Data::SPELL_OPEN ? "items.coffin" : "items.chest");
+		message("items.opened");
+		emptyContainer();
+		return true;
+
+	case Data::SPELL_MAGIC_MISSILE:
+		monster = _dungeon.findTarget(5);
+		if (!monster)
+			return false;
+		if (_dungeon.canHit(*monster))
+			hitMonster(*monster, getMagicPower());
+		else
+			message("combat.missed");
+		return true;
+
+	case Data::SPELL_LADDER_DOWN:
+	case Data::SPELL_LADDER_UP:
+		if (!_dungeon.createLadder(spell == Data::SPELL_LADDER_DOWN ?
+				Data::TDUNGEON_LADDER_DOWN : Data::TDUNGEON_LADDER_UP))
+			return false;
+		message("spells.ladder_created");
+		return true;
+
+	case Data::SPELL_BLINK:
+		if (!_dungeon.teleport())
+			return false;
+		message("spells.teleported");
+		return true;
+
+	case Data::SPELL_CREATE:
+		if (!_dungeon.createField())
+			return false;
+		message("spells.field_created");
+		return true;
+
+	case Data::SPELL_DESTROY:
+		if (!_dungeon.destroyField())
+			return false;
+		message("spells.field_destroyed");
+		return true;
+
+	case Data::SPELL_KILL:
+		monster = _dungeon.getMonster(1);
+		if (!monster)
+			return false;
+		if (_dungeon.canHit(*monster))
+			killMonster(*monster, "combat.destroyed");
+		else
+			message("combat.missed");
+		return true;
+
+	default:
+		// Steal does nothing here, in the original too
+		return true;
+	}
+}
+
+int TownsOverworld::getMagicPower() {
+	const Data::TownsCharacter &c = player();
+	const int power = getRandomNumber(1, c._intelligence);
+
+	switch (c._readyWeapon) {
+	case Data::WEAPON_AMULET:
+		return power * 3 / 2;
+	case Data::WEAPON_WAND:
+		return power * 2;
+	case Data::WEAPON_STAFF:
+	case Data::WEAPON_TRIANGLE:
+		return power * 3;
+	default:
+		return power;
+	}
 }
 
 void TownsOverworld::printMonsterName(int type) {

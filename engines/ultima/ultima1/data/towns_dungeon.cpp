@@ -115,7 +115,9 @@ bool TownsDungeon::canHit(const TownsMonster &monster) const {
 	if (tile == TDUNGEON_DOOR)
 		return target == TDUNGEON_FLOOR || target == TDUNGEON_LADDER_DOWN ||
 			target == TDUNGEON_LADDER_UP;
-	return tile != TDUNGEON_SECRET_DOOR;
+	// A created ladder can lead into a wall or field
+	return tile != TDUNGEON_WALL && tile != TDUNGEON_SECRET_DOOR &&
+		tile != TDUNGEON_FORCE_FIELD;
 }
 
 bool TownsDungeon::isNextTo(const TownsMonster &monster) const {
@@ -157,6 +159,50 @@ void TownsDungeon::removeItem() {
 	// Not for an item that a ladder was put over, or the ladder would be lost
 	if (_tiles[_x][_y] == TDUNGEON_CONTAINER)
 		_tiles[_x][_y] = TDUNGEON_FLOOR;
+}
+
+bool TownsDungeon::createLadder(TownsDungeonTile ladder) {
+	if ((ladder == TDUNGEON_LADDER_DOWN && _level == kLevels) ||
+			_tiles[_x][_y] == TDUNGEON_FORCE_FIELD || (_x % 2 == 0 && _y % 2 == 0))
+		return false;
+
+	_tiles[_x][_y] = ladder;
+	return true;
+}
+
+bool TownsDungeon::teleport() {
+	for (int tries = 0; tries < kMaxTeleportTries; ++tries) {
+		const int x = getRandomNumber(1, LAST - 1);
+		const int y = getRandomNumber(1, LAST - 1);
+		const byte tile = _tiles[x][y];
+		if ((x == _x && y == _y) || tile == TDUNGEON_WALL || tile == TDUNGEON_SECRET_DOOR ||
+				tile == TDUNGEON_FORCE_FIELD || findMonster(x, y))
+			continue;
+
+		_x = x;
+		_y = y;
+		return true;
+	}
+	return false;
+}
+
+bool TownsDungeon::createField() {
+	int x, y;
+	if (!getPosition(1, 0, x, y) || _tiles[x][y] != TDUNGEON_FLOOR ||
+			_items[x][y] != TITEM_NONE || findMonster(x, y))
+		return false;
+
+	_tiles[x][y] = TDUNGEON_FORCE_FIELD;
+	return true;
+}
+
+bool TownsDungeon::destroyField() {
+	int x, y;
+	if (!getPosition(1, 0, x, y) || _tiles[x][y] != TDUNGEON_FORCE_FIELD)
+		return false;
+
+	_tiles[x][y] = TDUNGEON_FLOOR;
+	return true;
 }
 
 void TownsDungeon::createLevel() {

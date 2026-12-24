@@ -113,8 +113,8 @@ combat:
     en: "\uE04C\uE05E\uE067\uE06D\uE05A\uE065　\uE05A\uE06D\uE06D\uE05A\uE05C\uE064\uE074"  # Mental attack!
     ja: "心理攻撃\uE074"  # 心理攻撃!
   miss:
-    en: "TODO"   # efs_Miss
-    ja: "TODO"
+    en: "\uE04C\uE062\uE06C\uE06C\uE074"  # Miss!
+    ja: "ミス\uE074"  # ミス!
   hit_stats_reduced:
     en: "TODO"   # efs_Hit_stats_are_reduced
     ja: "TODO"
@@ -136,6 +136,9 @@ combat:
   damage_taken:
     en: "　\uE05D\uE05A\uE066\uE05A\uE060\uE05E\uE074"  # damage!
     ja: "のダメージを受けた"
+  destroyed:
+    en: "　\uE05D\uE05E\uE06C\uE06D\uE06B\uE068\uE072\uE05E\uE05D\uE074"  # destroyed!
+    ja: "を破壊した\uE074"  # を破壊した!
 
 movement:
   north:
@@ -646,14 +649,14 @@ items:
     en: "\uE04E\uE069\uE05E\uE067\uE075"  # Open?
     ja: "開ける\uE075"  # 開ける?
   opened:
-    en: "TODO"   # efs_opened
-    ja: "TODO"
+    en: "　\uE068\uE069\uE05E\uE067\uE05E\uE05D\uE074"  # opened!
+    ja: "が開いた\uE074"  # が開いた!
   chest:
-    en: "TODO"   # efs_Chest
-    ja: "TODO"
+    en: "\uE042\uE061\uE05E\uE06C\uE06D"  # Chest
+    ja: "宝箱"
   coffin:
-    en: "TODO"   # efs_Coffin
-    ja: "TODO"
+    en: "\uE042\uE068\uE05F\uE05F\uE062\uE067"  # Coffin
+    ja: "古いひつぎ"
   set_off_trap:
     en: "\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D　\uE06C\uE05E\uE06D\u000a\uE068\uE05F\uE05F　\uE05A　\uE06D\uE06B\uE05A\uE069\uE074"  # Thou hast set off a trap!
     ja: "わなに引っかかった\uE074"  # わなに引っかかった!
@@ -690,52 +693,70 @@ weapons:
     en: "TODO"   # efs_Armour
     ja: "TODO"
   ready:
-    en: "TODO"   # efs_Ready
-    ja: "TODO"
+    en: "\uE051\uE05E\uE05A\uE05D\uE072"  # Ready
+    ja: "\uE051\uE094準備する"  # R)準備する
   weap_label:
     en: "　\uE056\uE05E\uE05A\uE069："  # Weap:
     ja: "　　武　器："
   armr_label:
     en: "　\uE040\uE06B\uE066\uE06B："  # Armr:
     ja: "　　防　具："
+  ready_kind:
+    en: "\uE056)eapon\uE092\uE040)rmour\uE092\uE052)pell："  # W)eapon,A)rmour,S)pell：
+    ja: "(\uE056)武器\uE092(\uE040)防具\uE092(\uE052)魔法："  # (W)武器,(A)防具,(S)魔法：
+  ready_weapon:
+    en: "\uE070\uE05E\uE05A\uE069\uE068\uE067："  # weapon：
+    ja: "　　武器："
+  ready_armour:
+    en: "\uE05A\uE06B\uE066\uE068\uE06E\uE06B："  # armour：
+    ja: "　　防具："
+  ready_item:
+    en: "\uE051\uE05E\uE05A\uE05D\uE072"  # Ready
+    ja: "準備する"
+  ready_done:
+    en: ""
+    ja: "を準備した\uE091"  # を準備した.
+  ready_nothing:
+    en: "\uE067\uE068\uE06D\uE061\uE062\uE067\uE060"  # nothing
+    ja: "何も準備しない"
 
 spells:
   cast:
-    en: "TODO"   # efs_Cast
-    ja: "TODO"
+    en: "\uE042\uE05A\uE06C\uE06D"  # Cast
+    ja: "魔法 "
   shazam:
-    en: "TODO"   # efs_Shazam
-    ja: "TODO"
+    en: "\uE052\uE061\uE05A\uE073\uE05A\uE066\uE074"  # Shazam!
+    ja: "\uE052\uE061\uE05A\uE073\uE05A\uE066\uE074"  # Shazam!
   alakazot:
     en: "TODO"   # efs_Alakazot
     ja: "TODO"
   no_effect:
-    en: "TODO"   # efs_Hmmm_no_effect
-    ja: "TODO"
+    en: "　\uE047\uE066\uE066\uE066\uE066\uE091\uE091\uE091\u000a　　\uE067\uE068　\uE05E\uE05F\uE05F\uE05E\uE05C\uE06D\uE074"  # Hmmmm... no effect!
+    ja: "効果がない\uE074"  # 効果がない!
   failed:
-    en: "TODO"   # efs_Failed
-    ja: "TODO"
+    en: "\uE045\uE05A\uE062\uE065\uE05E\uE05D\uE074"  # Failed!
+    ja: "失敗した\uE074"  # 失敗した!
   teleported:
-    en: "TODO"   # efs_Teleported
-    ja: "TODO"
+    en: "\uE053\uE05E\uE065\uE05E\uE069\uE068\uE06B\uE06D\uE05E\uE05D\uE074"  # Teleported!
+    ja: "移動した\uE074"  # 移動した!
   field_created:
-    en: "TODO"   # efs_Field_created
-    ja: "TODO"
+    en: "\uE045\uE062\uE05E\uE065\uE05D　\uE05C\uE06B\uE05E\uE05A\uE06D\uE05E\uE05D\uE074"  # Field created!
+    ja: "魔法の壁が現れた\uE074"  # 魔法の壁が現れた!
   field_destroyed:
-    en: "TODO"   # efs_Field_destroyed
-    ja: "TODO"
+    en: "\uE045\uE062\uE05E\uE065\uE05D　\uE05D\uE05E\uE06C\uE06D\uE06B\uE068\uE072\uE05E\uE05D\uE074"  # Field destroyed!
+    ja: "魔法の壁が消えた\uE074"  # 魔法の壁が消えた!
   monster_removed:
     en: "TODO"   # efs_Monster_removed
     ja: "TODO"
   used_up_spell:
-    en: "TODO"   # efs_You_ve_used_up_that_spell
-    ja: "TODO"
+    en: "\uE058\uE068\uE06E’\uE06F\uE05E　\uE06E\uE06C\uE05E\uE05D　\uE06E\uE069\u000a\uE06D\uE061\uE05A\uE06D　\uE06C\uE069\uE05E\uE065\uE065\uE074"  # You’ve used up that spell!
+    ja: "魔法を使いきった\uE074"  # 魔法を使いきった!
   dungeon_spell_only:
-    en: "TODO"   # efs_Failed_dungeon_spell_only
-    ja: "TODO"
+    en: "\uE045\uE05A\uE062\uE065\uE05E\uE05D\uE092\uE05D\uE06E\uE067\uE060\uE05E\uE068\uE067\u000a\uE06C\uE069\uE05E\uE065\uE065　\uE068\uE067\uE065\uE072\uE074"  # Failed,dungeon spell only!
+    ja: "失敗した\uE092ここでは使えない\uE074"  # 失敗した,ここでは使えない!
   spell_label:
-    en: "TODO"   # efs_spell
-    ja: "TODO"
+    en: "\uE06C\uE069\uE05E\uE065\uE065："  # spell：
+    ja: "　　魔法:"
   spell1:
     en: "\uE04E\uE069\uE05E\uE067"  # Open
     ja: "\uE04E\uE069\uE05E\uE067"  # Open
@@ -796,6 +817,60 @@ spells:
   long10:
     en: "\uE04A\uE062\uE065\uE065"  # Kill
     ja: "\uE04A\uE062\uE065\uE065"  # Kill
+  cast_nothing:
+    en: "\uE042\uE05A\uE06C\uE06D　－－"  # Cast －－
+    ja: "魔法　－－"
+  cast_direction:
+    en: "："
+    ja: "："
+  nothing:
+    en: "\uE04D\uE068\uE06D\uE061\uE062\uE067\uE060"  # Nothing
+    ja: "なにもおきない"
+  ladder_created:
+    en: "\uE04B\uE05A\uE05D\uE05D\uE05E\uE06B　\uE05C\uE06B\uE05E\uE05A\uE06D\uE05E\uE05D\uE074"  # Ladder created!
+    ja: "はしごが現れた\uE074"  # はしごが現れた!
+  missile_phrase:
+    en: "\uE090\uE043\uE044\uE04B\uE042\uE048\uE04E－\uE044\uE051\uE044－\uE054\uE048\uE090"  # "DELCIO－ERE－UI"
+    ja: "\uE090\uE043\uE044\uE04B\uE042\uE048\uE04E－\uE044\uE051\uE044－\uE054\uE048\uE090"  # "DELCIO－ERE－UI"
+  kill_phrase:
+    en: "\uE090\uE048\uE04D\uE053\uE044\uE051\uE045\uE048\uE042\uE048\uE04E－\uE04D\uE054\uE04D\uE042\uE074\uE090"  # "INTERFICIO－NUNC!"
+    ja: "\uE090\uE048\uE04D\uE053\uE044\uE051\uE045\uE048\uE042\uE048\uE04E－\uE04D\uE054\uE04D\uE042\uE074\uE090"  # "INTERFICIO－NUNC!"
+  long0:
+    en: "\uE04F\uE06B\uE05A\uE072\uE05E\uE06B"  # Prayer
+    ja: "\uE04F\uE06B\uE05A\uE072\uE05E\uE06B"  # Prayer
+  phrase0:
+    en: "\uE04F\uE04E\uE053\uE044\uE04D\uE053\uE048\uE052-\uE04B\uE040\uE043\uE048\uE054\uE052\uE074"  # POTENTIS-LADIUS!
+    ja: "\uE04F\uE04E\uE053\uE044\uE04D\uE053\uE048\uE052-\uE04B\uE040\uE043\uE048\uE054\uE052\uE074"  # POTENTIS-LADIUS!
+  phrase1:
+    en: "\uE040\uE04F\uE044\uE051\uE053\uE054\uE052\uE074"  # APERTUS!
+    ja: "\uE040\uE04F\uE044\uE051\uE053\uE054\uE052\uE074"  # APERTUS!
+  phrase2:
+    en: "\uE04F\uE044\uE042\uE054\uE04D\uE048\uE040\uE074"  # PECUNIA!
+    ja: "\uE04F\uE044\uE042\uE054\uE04D\uE048\uE040\uE074"  # PECUNIA!
+  phrase3:
+    en: "\uE055\uE040\uE052\uE053\uE04E\uE074"  # VASTO!
+    ja: "\uE055\uE040\uE052\uE053\uE04E\uE074"  # VASTO!
+  phrase4:
+    en: "\uE04D\uE054\uE043\uE04E\uE074"  # NUDO!
+    ja: "\uE04D\uE054\uE043\uE04E\uE074"  # NUDO!
+  phrase5:
+    en: "\uE048\uE04D\uE045\uE044\uE051\uE054\uE052\uE074"  # INFERUS!
+    ja: "\uE048\uE04D\uE045\uE044\uE051\uE054\uE052\uE074"  # INFERUS!
+  phrase6:
+    en: "\uE040\uE052\uE042\uE044\uE04D\uE043\uE04E\uE074"  # ASCENDO!
+    ja: "\uE040\uE052\uE042\uE044\uE04D\uE043\uE04E\uE074"  # ASCENDO!
+  phrase7:
+    en: "\uE043\uE054\uE042\uE048\uE052－\uE044\uE043\uE054\uE042\uE04E\uE074"  # DUCIS－EDUCO!
+    ja: "\uE043\uE054\uE042\uE048\uE052－\uE044\uE043\uE054\uE042\uE04E\uE074"  # DUCIS－EDUCO!
+  phrase8:
+    en: "\uE052\uE053\uE051\uE054\uE057\uE048\uE074"  # STRUXI!
+    ja: "\uE052\uE053\uE051\uE054\uE057\uE048\uE074"  # STRUXI!
+  phrase9:
+    en: "\uE043\uE044\uE04B\uE048\uE04E\uE074"  # DELIO!
+    ja: "\uE043\uE044\uE04B\uE048\uE04E\uE074"  # DELIO!
+  phrase10:
+    en: "\uE048\uE04D\uE053\uE044\uE051\uE045\uE048\uE042\uE048\uE04E\uE074"  # INTERFICIO!
+    ja: "\uE048\uE04D\uE053\uE044\uE051\uE045\uE048\uE042\uE048\uE04E\uE074"  # INTERFICIO!
 
 stats:
   name_label:
@@ -2015,6 +2090,9 @@ weapon_names:
   long15:
     en: "\uE041\uE065\uE05A\uE06C\uE06D\uE05E\uE06B"  # Blaster
     ja: "ブラスタ－"
+  long0:
+    en: "\uE047\uE05A\uE067\uE05D\uE06C"  # Hands
+    ja: "素手"
 
 armour_names:
   armour0:
@@ -2050,6 +2128,9 @@ armour_names:
   long5:
     en: "\uE051\uE05E\uE05F\uE065\uE05E\uE05C\uE06D　\uE06C\uE06E\uE062\uE06D"  # Reflect suit
     ja: "リフレクトス－ツ"
+  long0:
+    en: "\uE052\uE064\uE062\uE067"  # Skin
+    ja: "裸"
 
 menu:
   return_to_os:

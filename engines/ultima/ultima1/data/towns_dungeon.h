@@ -119,11 +119,21 @@ public:
 	/** Remove the chest or coffin where the player is */
 	void removeItem();
 
+	// The spells return false if they don't work there
+	/** Create a ladder where the player is */
+	bool createLadder(TownsDungeonTile ladder);
+	/** Move the player to a random free square */
+	bool teleport();
+	/** Create or destroy the force field ahead */
+	bool createField();
+	bool destroyField();
+
 private:
 	static const int kMonstersPerLevel = 3;
 	static const int kMonsterSlots = 5;
 	static const int kMonsterSight = 7;
 	static const int kMaxTypeTries = 50;
+	static const int kMaxTeleportTries = 500;
 
 	uint32 _randomState = 0;
 	uint32 _seed = 0;
