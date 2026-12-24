@@ -114,6 +114,8 @@ public:
 	void deliverVehicle(int vehicle, int cityX, int cityY);
 	/** Put a time machine in the northwest of the world */
 	void deliverTimeMachine();
+	/** Vehicles of one kind that the character has, with the one in use */
+	int countVehicles(int vehicle, const TownsCharacter &character) const;
 
 	TownsMoveResult checkMove(int x, int y, int vehicle) const;
 

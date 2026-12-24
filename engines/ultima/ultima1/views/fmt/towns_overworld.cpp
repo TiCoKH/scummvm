@@ -408,6 +408,8 @@ void TownsOverworld::enterLocation() {
 	_worldY = c._mapY;
 	c._mapX = _location.startX();
 	c._mapY = _location.startY();
+	if (_location.isInCastle())
+		_lastCastle = _location.castleIndex();
 	_alesDrunk = 0;
 	_idleFrames = 0;
 	drawMap();
@@ -464,18 +466,9 @@ void TownsOverworld::closePrincessPage() {
 }
 
 void TownsOverworld::visitLandmark(Data::TownsLandmark landmark) {
-	// Raised edge: left, top, right, bottom and color
-	static const int16 EDGES[][5] = {
-		{ 14, 67, 356, 68, 9 }, { 14, 67, 15, 377, 9 },
-		{ 13, 379, 359, 379, 13 }, { 14, 380, 359, 380, 13 },
-		{ 358, 66, 358, 380, 13 }, { 359, 67, 359, 380, 13 },
-		{ 12, 377, 357, 378, 15 }, { 356, 65, 357, 378, 15 }
-	};
 	Data::TownsCharacter &c = player();
 
-	_noticeBox = createBox(12, 65, 348, 316, 41, 18, 11, 15, 10);
-	for (const int16 *edge : EDGES)
-		screen().drawColoredRectangle(edge[0], edge[1], edge[2], edge[3], edge[4]);
+	openMapBox(11);
 	printAt(*_noticeBox, 0, 2, Common::String::format("landmark.text%d", landmark).c_str());
 
 	// The odd landmarks are the quests of the odd castles, in reverse order
@@ -492,6 +485,21 @@ void TownsOverworld::visitLandmark(Data::TownsLandmark landmark) {
 	_state = kStateLandmark;
 	drawMap();
 	present();
+}
+
+void TownsOverworld::openMapBox(uint16 fontColor) {
+	// Raised edge: left, top, right, bottom and color
+	static const int16 EDGES[][5] = {
+		{ 14, 67, 356, 68, 9 }, { 14, 67, 15, 377, 9 },
+		{ 13, 379, 359, 379, 13 }, { 14, 380, 359, 380, 13 },
+		{ 358, 66, 358, 380, 13 }, { 359, 67, 359, 380, 13 },
+		{ 12, 377, 357, 378, 15 }, { 356, 65, 357, 378, 15 }
+	};
+
+	delete _noticeBox;
+	_noticeBox = createBox(12, 65, 348, 316, 41, 18, fontColor, 15, 10);
+	for (const int16 *edge : EDGES)
+		screen().drawColoredRectangle(edge[0], edge[1], edge[2], edge[3], edge[4]);
 }
 
 bool TownsOverworld::useLandmark(Data::TownsLandmark landmark) {
@@ -875,6 +883,8 @@ void TownsOverworld::start() {
 	_pages.clear();
 	_effects.clear();
 	_droppingPence = false;
+	_inventory.clear();
+	_lastCastle = -1;
 	_viewPixels.resize(kViewSize * kViewSize);
 	_frame = 0;
 	_idleFrames = 0;
@@ -978,6 +988,13 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case kStateDropItem:
 		handleDropItem(msg);
 		return true;
+	case kStateInventory:
+		if (msg.ascii != 0)
+			closeInventoryPage();
+		return true;
+	case kStateYell:
+		handleYellKey(msg);
+		return true;
 	case kStatePrincess:
 		closePrincessPage();
 		return true;
@@ -1064,6 +1081,12 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		break;
 	case Common::KEYCODE_x:
 		leaveVehicle();
+		break;
+	case Common::KEYCODE_y:
+		yell();
+		break;
+	case Common::KEYCODE_z:
+		showInventory();
 		break;
 	case Common::KEYCODE_q:
 		askSave();

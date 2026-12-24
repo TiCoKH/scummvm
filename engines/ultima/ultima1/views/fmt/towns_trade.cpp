@@ -158,11 +158,7 @@ void TownsOverworld::handleTradeAmount(const KeypressMessage &msg) {
 		if (_amount.empty())
 			return;
 		_amount.deleteLastChar();
-		const int column = _messageBox->state().cursorColumn - 2;
-		const int row = _messageBox->state().cursorRow;
-		_messageBox->fillArea(column, row, column + 3, row);
-		_messageBox->setCursor(column, row);
-		present();
+		eraseTypedCharacter();
 	} else if (msg.keycode == Common::KEYCODE_RETURN || msg.keycode == Common::KEYCODE_KP_ENTER) {
 		acceptAmount();
 	} else if (msg.ascii >= '0' && msg.ascii <= '9' && (msg.ascii != '0' || !_amount.empty())) {
@@ -174,6 +170,14 @@ void TownsOverworld::handleTradeAmount(const KeypressMessage &msg) {
 		if (_amount.size() == MAX_AMOUNT_DIGITS)
 			acceptAmount();
 	}
+}
+
+void TownsOverworld::eraseTypedCharacter() {
+	const int column = _messageBox->state().cursorColumn - 2;
+	const int row = _messageBox->state().cursorRow;
+	_messageBox->fillArea(column, row, column + 3, row);
+	_messageBox->setCursor(column, row);
+	present();
 }
 
 void TownsOverworld::acceptAmount() {

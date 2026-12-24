@@ -226,6 +226,15 @@ void TownsWorld::deliverTimeMachine() {
 	}
 }
 
+int TownsWorld::countVehicles(int vehicle, const TownsCharacter &character) const {
+	int count = character._vehicle == vehicle ? 1 : 0;
+	for (const TownsEntity &entity : _entities) {
+		if (entity._tile == vehicle - TVEHICLE_HORSE + TTILE_FIRST_VEHICLE)
+			++count;
+	}
+	return count;
+}
+
 TownsMoveResult TownsWorld::checkMove(int x, int y, int vehicle) const {
 	const int tile = getTile(x, y);
 

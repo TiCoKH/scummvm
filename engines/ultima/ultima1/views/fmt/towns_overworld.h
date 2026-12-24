@@ -39,8 +39,8 @@ namespace Views {
 /**
  * Overworld of the FM Towns game, with its cities, castles and dungeons.
  * So far the player can only travel, walk around, trade, talk to the kings,
- * visit landmarks, ready equipment, cast spells, fight, steal, drop things and
- * explore the dungeons.
+ * visit landmarks, ready equipment, cast spells, fight, steal, drop things,
+ * yell and explore the dungeons.
  */
 class TownsOverworld : public TownsGameView {
 private:
@@ -61,6 +61,8 @@ private:
 		kStateReadyItem,
 		kStateDropKind,		// Pence, weapon or armour
 		kStateDropItem,
+		kStateInventory,	// Waits for a key, with a box over the map
+		kStateYell,
 		kStateDirection,
 		kStatePrincess		// Waits for a key, with a box over the attributes
 	};
@@ -87,6 +89,13 @@ private:
 		int _count;
 		int *_ready;
 		int _first;				// Item
+	};
+
+	/** Line of the inventory */
+	struct InventoryLine {
+		Common::String _nameKey;
+		int _value;
+		bool _ready;
 	};
 
 	static const int kViewTiles = 11;
@@ -126,6 +135,9 @@ private:
 	bool _readyForTimeTravel = false;	// The princess still has to say so
 	Common::StringArray _pages;	// Rumours still to be shown
 	ReadyList _readyList = {};
+	Common::Array<InventoryLine> _inventory;	// Still to be shown
+	Common::String _word;		// To yell
+	int _lastCastle = -1;		// That the player entered (0 to 7)
 	DirectionUse _directionUse = kUseAttack;
 	Common::Array<Effect> _effects;	// Still to be shown on the map
 
@@ -163,6 +175,8 @@ private:
 	void showPrincessPage(const char *format);
 	void closePrincessPage();
 	void visitLandmark(Data::TownsLandmark landmark);
+	/** Open a box with a raised edge over the map */
+	void openMapBox(uint16 fontColor);
 	/** Returns true if the landmark did something for the player */
 	bool useLandmark(Data::TownsLandmark landmark);
 	void closeLandmark();
@@ -183,6 +197,8 @@ private:
 	void handleTradeKind(const KeypressMessage &msg);
 	void handleTradeItem(const KeypressMessage &msg);
 	void handleTradeAmount(const KeypressMessage &msg);
+	/** Erase the last character that the player typed from the messages */
+	void eraseTypedCharacter();
 	/** Use the number that the player typed */
 	void acceptAmount();
 	void openTradeBox();
@@ -255,6 +271,18 @@ private:
 	void dropPence();
 	void offerInCastle(int pence);
 	void offerInCity(int pence);
+	void showInventory();
+	void addInventoryLine(const Common::String &nameKey, int value, bool isReady = false);
+	void listInventory(int row);
+	void closeInventoryPage();
+	void yell();
+	void handleYellKey(const KeypressMessage &msg);
+	void useWord(const Common::String &word);
+	/** Repeat what a king asked for */
+	void recallQuest();
+	/** The original has words for testing. Returns false for any other word. */
+	bool useDebugWord(const Common::String &word);
+	void showDebugMode();
 	void attack();
 	void askDirection(DirectionUse use);
 	void handleDirection(const KeypressMessage &msg);

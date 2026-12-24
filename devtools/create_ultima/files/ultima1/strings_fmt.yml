@@ -745,8 +745,8 @@ dungeon:
 
 items:
   inventory:
-    en: "TODO"   # efs_Inventory
-    ja: "TODO"
+    en: "\uE048\uE067\uE06F\uE05E\uE067\uE06D\uE068\uE06B\uE072"  # Inventory
+    ja: "\uE048\uE067\uE06F\uE05E\uE067\uE06D\uE068\uE06B\uE072"  # Inventory
   get:
     en: "　\uE046\uE05E\uE06D"  # Get
     ja: "　取る"
@@ -930,6 +930,24 @@ items:
   attribute5:
     en: "\uE048\uE067\uE06D\uE05E\uE065\uE065\uE062\uE060\uE05E\uE067\uE05C\uE05E"  # Intelligence
     ja: "知力"
+  more:
+    en: "　\uE04C\uE068\uE06B\uE05E　"  # More
+    ja: "　他にまだあります\uE093次のペ－ジへ\uE094"  # 他にまだあります(次のペ－ジへ)
+  dot:
+    en: "\uE091"  # .
+    ja: ""
+  gem0:
+    en: "\uE051\uE05E\uE05D　\uE046\uE05E\uE066"  # Red Gem
+    ja: "赤の石"
+  gem1:
+    en: "\uE046\uE06B\uE05E\uE05E\uE067　\uE046\uE05E\uE066"  # Green Gem
+    ja: "緑の石"
+  gem2:
+    en: "\uE041\uE065\uE06E\uE05E　\uE046\uE05E\uE066"  # Blue Gem
+    ja: "青の石"
+  gem3:
+    en: "\uE056\uE061\uE062\uE06D\uE05E　\uE046\uE05E\uE066"  # White Gem
+    ja: "白の石"
 
 weapons:
   weapon:
@@ -1120,20 +1138,20 @@ spells:
 
 stats:
   name_label:
-    en: "TODO"   # efs_Name
-    ja: "TODO"
+    en: "\uE04D\uE05A\uE066\uE05E："  # Name：
+    ja: "プレイヤ－："
   a_level:
-    en: "TODO"   # efs_A_level
-    ja: "TODO"
+    en: "\uE040　\uE04B\uE05E\uE06F\uE05E\uE065"  # A Level
+    ja: "現在のレベル： "
   sex_label:
-    en: "TODO"   # efs_Sex
-    ja: "TODO"
+    en: "\uE052\uE05E\uE071　："  # Sex ：
+    ja: "性別："
   race_label:
-    en: "TODO"   # efs_Race
-    ja: "TODO"
+    en: "\uE051\uE05A\uE05C\uE05E："  # Race：
+    ja: "種族："
   type_label:
-    en: "TODO"   # efs_Type
-    ja: "TODO"
+    en: "\uE053\uE072\uE069\uE05E："  # Type：
+    ja: "職業："
   strength:
     en: "　\uE052\uE06D\uE06B\uE05E\uE067\uE060\uE06D\uE061　　："  # Strength :
     ja: "　　強　さ　　　　　　："
@@ -1153,8 +1171,8 @@ stats:
     en: "\uE048\uE067\uE06D\uE05E\uE065\uE062\uE060\uE05E\uE067\uE05C\uE05E："  # Inteligence:
     ja: "    知　力　　　　　　："
   hit_points:
-    en: "TODO"   # efs_Hit_points
-    ja: "TODO"
+    en: "\uE047\uE062\uE06D　\uE04F\uE068\uE062\uE067\uE06D\uE06C"  # Hit Points
+    ja: "ヒットポイント"
   experience:
     en: "TODO"   # efs_Experience
     ja: "TODO"
@@ -1170,20 +1188,23 @@ stats:
   fd_cn_label:
     en: "\uE045\uE05D:　　　　　\uE042\uE067:"  # Fd: Cn:
     ja: ""
+  ztats:
+    en: "\uE059\uE06D\uE05A\uE06D\uE06C"  # Ztats
+    ja: "ステイタス"
 
 currency:
   copper_pence:
-    en: "TODO"   # efs_Copper_pence
-    ja: "TODO"
+    en: "\uE042\uE068\uE069\uE069\uE05E\uE06B　\uE069\uE05E\uE067\uE05C\uE05E\uE091"  # Copper pence.
+    ja: "\uE042\uE068\uE069\uE069\uE05E\uE06B　\uE069\uE05E\uE067\uE05C\uE05E\uE091"  # Copper pence.
   silver_pieces:
-    en: "TODO"   # efs_Silver_pieces
-    ja: "TODO"
+    en: "\uE052\uE062\uE065\uE06F\uE05E\uE06B　\uE069\uE062\uE05E\uE05C\uE05E\uE06C"  # Silver pieces
+    ja: "\uE052\uE062\uE065\uE06F\uE05E\uE06B　\uE069\uE062\uE05E\uE05C\uE05E\uE06C"  # Silver pieces
   gold_crowns:
-    en: "TODO"   # efs_Gold_crowns
-    ja: "TODO"
+    en: "\uE046\uE068\uE065\uE05D　\uE05C\uE06B\uE068\uE070\uE067\uE06C\uE091\uE091"  # Gold crowns..
+    ja: "\uE046\uE068\uE065\uE05D　\uE05C\uE06B\uE068\uE070\uE067\uE06C\uE091\uE091"  # Gold crowns..
   enemy_vessels:
-    en: "TODO"   # efs_Enemy_vessels
-    ja: "TODO"
+    en: "\uE044\uE067\uE05E\uE066\uE072　\uE06F\uE05E\uE06C\uE06C\uE05E\uE065\uE06C"  # Enemy vessels
+    ja: "撃追した敵宇宙船\uE091\uE091\uE091\uE091\uE091"  # 撃追した敵宇宙船.....
 
 race_sex_class:
   race_human:
@@ -1745,11 +1766,11 @@ npc:
     en: "TODO"   # efs_Noise
     ja: "TODO"
   yell:
-    en: "TODO"   # efs_Yell
-    ja: "TODO"
+    en: "\uE058\uE05E\uE065\uE065"  # Yell
+    ja: "\uE058\uE094叫ぶ"  # Y)叫ぶ
   word:
-    en: "TODO"   # efs_Word
-    ja: "TODO"
+    en: "\uE056\uE068\uE06B\uE05D\uE075"  # Word?
+    ja: "何と叫ぶ\uE075"  # 何と叫ぶ?
   bard_sings:
     en: "　\uE048\uE068\uE065\uE068　\uE06D\uE061\uE05E　\uE041\uE05A\uE06B\uE05D\u000a　\uE06C\uE062\uE067\uE060\uE06C："  # Iolo the Bard sings：
     ja: "吟遊詩人のイオロが何か歌っている："
@@ -1819,6 +1840,78 @@ npc:
   attacked_by_guard:
     en: "　\uE040\uE06D\uE06D\uE05A\uE05C\uE064\uE05E\uE05D　\uE05B\uE072\u000a　　　\uE060\uE06E\uE05A\uE06B\uE05D\uE074"  # Attacked by guard!
     ja: "　衛兵の攻撃\uE074"  # 衛兵の攻撃!
+  yell_pass:
+    en: "\uE04F\uE05A\uE06C\uE06C\uE091\uE091"  # Pass..
+    ja: "パス\uE091\uE091\uE091"  # パス...
+  help_voice:
+    en: ""
+    ja: "王様の声が聞こえる\uE091\uE091\uE091"  # 王様の声が聞こえる...
+  help_find:
+    en: "\uE046\uE068 \uE05F\uE068\uE06B\uE06D\uE061 \uE05A\uE067\uE05D \uE05F\uE062\uE067\uE05D"  # Go forth and find
+    ja: ""
+  help_find_end:
+    en: ""
+    ja: "に行ってほしいのだ\uE074"  # に行ってほしいのだ!
+  help_kill:
+    en: "\uE046\uE068 \uE067\uE068\uE070　\uE05A\uE067\uE05D \uE064\uE062\uE065\uE065 \uE05A"  # Go now and kill a
+    ja: ""
+  help_kill_end:
+    en: ""
+    ja: "を倒すのだ．"
+  yell_evocare:
+    en: "\uE058\uE068\uE06E \uE05A\uE06B\uE05E \uE069\uE065\uE05A\uE072\uE062\uE067\uE060\u000a\uE054\uE04B\uE053\uE048\uE04C\uE040\uE081\uE074"  # You are playing ULTIMA1!
+    ja: "それは、ウルティマ\uE081だよ\uE074"  # それは、ウルティマ1だよ!
+  yell_ultima:
+    en: "\uE04A\uE048\uE04D\uE046　\uE04E\uE045　\uE051\uE04F\uE046\uE074"  # KING OF RPG!
+    ja: "\uE051\uE04F\uE046の王者\uE074\uE074"  # RPGの王者!!
+  yell_hohoho:
+    en: "\uE047\uE040\uE04F\uE04F\uE058\uE074"  # HAPPY!
+    ja: "うれぴ－\uE074\uE074"  # うれぴ－!!
+  yell_zzz:
+    en: "\uE040\uE06B\uE05E \uE072\uE068\uE06E \uE06C\uE065\uE05E\uE05E\uE069\uE072\uE075"  # Are you sleepy?
+    ja: "眠いの\uE075"  # 眠いの?
+  yell_iolo:
+    en: "\uE04C\uE072　\uE068\uE065\uE05D　\uE05F\uE06B\uE05E\uE062\uE067\uE05D\uE074"  # My old freind!
+    ja: "ああ\uE092我が旧友よ\uE074"  # ああ,我が旧友よ!
+  yell_towns:
+    en: "\uE058\uE04E\uE054\uE051　\uE045\uE051\uE044\uE048\uE04D\uE043\uE074"  # YOUR FREIND!
+    ja: "あなたの良き友\uE074"  # あなたの良き友!
+  yell_british:
+    en: "MAYBE WITH YOU,ALWAYS!"
+    ja: "いつも汝とともに\uE074"  # いつも汝とともに!
+  yell_food:
+    en: "\uE045\uE068\uE068\uE05D\uE074"  # Food!
+    ja: "まいど\uE074"  # まいど!
+  yell_money:
+    en: "\uE04C\uE068\uE067\uE05E\uE072\uE074"  # Money!
+    ja: "おおきに\uE074"  # おおきに!
+  yell_power:
+    en: "\uE04F\uE068\uE070\uE05E\uE06B\uE074"  # Power!
+    ja: "いきまっせ\uE074"  # いきまっせ!
+  yell_x:
+    en: "\uE071："  # x：
+    ja: "\uE071："  # x：
+  yell_y:
+    en: "\uE072："  # y：
+    ja: "\uE072："  # y：
+  yell_thank_you:
+    en: "\uE053\uE061\uE05A\uE067\uE064 \uE072\uE068\uE06E\uE074"  # Thank you!
+    ja: "有り難うごぜえます\uE074"  # 有り難うごぜえます!
+  yell_mode:
+    en: "\uE066\uE068\uE05D\uE05E：\uE044\uE067\uE060\uE065\uE062\uE06C\uE061"  # mode：English
+    ja: "日本語表示モ－ド"
+  yell_mode1:
+    en: "\uE059\uE068\uE066\uE05B\uE062\uE05E\uE074"  # Zombie!
+    ja: "ゾンビモ－ド"
+  yell_mode2:
+    en: "\uE043\uE06E\uE067\uE060\uE05E\uE068\uE067 \uE066\uE05A\uE06C\uE06D\uE05E\uE06B"  # Dungeon master
+    ja: "ダンジョンマスタ－"
+  yell_mode3:
+    en: "\uE054\uE065\uE06D\uE062\uE066\uE05A \uE066\uE05A\uE06C\uE06D\uE05E\uE06B"  # Ultima master
+    ja: "ウルティママスタ－"
+  yell_mode4:
+    en: "\uE051\uE062\uE05C\uE061\uE066\uE05A\uE067"  # Richman
+    ja: "お金持ちモ－ド"
 
 transport:
   board:
