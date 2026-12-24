@@ -330,9 +330,12 @@ void TownsOverworld::enterLocation() {
 	Data::TownsCharacter &c = player();
 	const int number = Data::TownsLocation::find(c._mapX, c._mapY);
 	const byte tile = _world.getTerrain(c._mapX, c._mapY);
-	const bool isOther = tile == Data::TTILE_DUNGEON || tile == Data::TTILE_LANDMARK;
+	const bool isDungeon = tile == Data::TTILE_DUNGEON;
+	const Data::TownsLandmark landmark = Data::TownsLocation::getLandmark(number);
+	const bool isCity = landmark == Data::TLANDMARK_NONE &&
+		!Data::TownsLocation::isCastle(number);
 
-	if (_location.isActive() || (number == 0 && !isOther)) {
+	if (_location.isActive() || (number == 0 && !isDungeon)) {
 		message("world.enter");
 		endTurn();
 		return;
@@ -342,20 +345,25 @@ void TownsOverworld::enterLocation() {
 		endTurn();
 		return;
 	}
-	if (isOther) {
+	if (isDungeon) {
 		showDialog(_("This place is not implemented yet for the FM Towns version."));
 		endTurn();
 		return;
 	}
 
 	message("world.entering");
-	if (!Data::TownsLocation::isCastle(number))
+	if (isCity)
 		message("world.the_city_of");
 	_messageBox->applyFont();
 	print(*_messageBox, Common::String::format("world.location%d", number).c_str());
-	if (!Data::TownsLocation::isCastle(number))
+	if (isCity)
 		print(*_messageBox, "world.city_entered");
 	_messageBox->advanceLine();
+
+	if (landmark != Data::TLANDMARK_NONE) {
+		visitLandmark(landmark);
+		return;
+	}
 
 	if (!_location.enter(number)) {
 		showDialog(_("Could not load the FM Towns map."));
@@ -378,6 +386,96 @@ void TownsOverworld::returnToWorld() {
 	_location.leave();
 	player()._mapX = _worldX;
 	player()._mapY = _worldY;
+}
+
+void TownsOverworld::visitLandmark(Data::TownsLandmark landmark) {
+	// Raised edge: left, top, right, bottom and color
+	static const int16 EDGES[][5] = {
+		{ 14, 67, 356, 68, 9 }, { 14, 67, 15, 377, 9 },
+		{ 13, 379, 359, 379, 13 }, { 14, 380, 359, 380, 13 },
+		{ 358, 66, 358, 380, 13 }, { 359, 67, 359, 380, 13 },
+		{ 12, 377, 357, 378, 15 }, { 356, 65, 357, 378, 15 }
+	};
+	Data::TownsCharacter &c = player();
+
+	_noticeBox = createBox(12, 65, 348, 316, 41, 18, 11, 15, 10);
+	for (const int16 *edge : EDGES)
+		screen().drawColoredRectangle(edge[0], edge[1], edge[2], edge[3], edge[4]);
+	printAt(*_noticeBox, 0, 2, Common::String::format("landmark.text%d", landmark).c_str());
+
+	// The odd landmarks are the quests of the odd castles, in reverse order
+	if (landmark % 2 && c.completeQuest(Data::TLANDMARK_GRAVE_OF_THE_LOST_SOUL - landmark))
+		message("king.quest_completed", 11);
+
+	// Another landmark must be visited before the same one works again
+	const bool isNew = landmark != c._landmark;
+	if (isNew)
+		c._landmark = landmark;
+	if (landmark != Data::TLANDMARK_EASTERN_SIGN_POST && !(isNew && useLandmark(landmark)))
+		printAt(*_noticeBox, 2, 16, "landmark.no_effect");
+
+	_state = kStateLandmark;
+	drawMap();
+	present();
+}
+
+bool TownsOverworld::useLandmark(Data::TownsLandmark landmark) {
+	struct Effect {
+		int Data::TownsCharacter::*_attribute;
+		const char *_name;
+	};
+	// In the order of TownsLandmark
+	static const Effect EFFECTS[] = {
+		{ &Data::TownsCharacter::_agility, "landmark.agility" },
+		{ &Data::TownsCharacter::_intelligence, "landmark.intelligence" },
+		{ nullptr, nullptr },
+		{ &Data::TownsCharacter::_wisdom, "landmark.wisdom" },
+		{ &Data::TownsCharacter::_stamina, "landmark.stamina" },
+		{ &Data::TownsCharacter::_charisma, "landmark.charisma" },
+		{ nullptr, nullptr },
+		{ &Data::TownsCharacter::_stamina, "landmark.stamina" }
+	};
+	Data::TownsCharacter &c = player();
+
+	if (landmark == Data::TLANDMARK_PILLARS_OF_THE_ARGONAUTS) {
+		const int weapon = c.findMissingWeapon();
+		if (weapon == 0)
+			return false;
+
+		++c._weapons[weapon];
+		printAt(*_noticeBox, 2, 15, "landmark.you_find");
+		printAt(*_noticeBox, 2, 16,
+			Common::String::format("weapon_names.long%d", weapon).c_str());
+		print(*_noticeBox, "landmark.found");
+		return true;
+	}
+
+	const Effect &effect = EFFECTS[landmark];
+	if (!effect._name)
+		return false;
+	const int points = c.raiseAttribute(effect._attribute);
+	if (points == 0)
+		return false;
+
+	printAt(*_noticeBox, 2, 15, "landmark.gain");
+	_noticeBox->setCursor(2, 16);
+	printNumber(*_noticeBox, points, 2);
+	print(*_noticeBox, "landmark.points");
+	print(*_noticeBox, effect._name);
+	print(*_noticeBox, "landmark.gained");
+	return true;
+}
+
+void TownsOverworld::closeLandmark() {
+	// Color 0 shows the map again
+	_noticeBox->hide(0);
+	delete _noticeBox;
+	_noticeBox = nullptr;
+
+	skipMessageLine();
+	drawAttributes();
+	_state = kStateWalk;
+	endTurn();
 }
 
 void TownsOverworld::movePeople() {
@@ -634,6 +732,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 			cancelTrade();
 		else
 			closeNotice();
+		return true;
+	case kStateLandmark:
+		closeLandmark();
 		return true;
 	case kStateTradeKind:
 		handleTradeKind(msg);

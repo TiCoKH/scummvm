@@ -99,6 +99,13 @@ struct TownsCharacter {
 	 * with the bonuses and the starting equipment
 	 */
 	void setStartingValues();
+
+	/** Raise an attribute by a tenth. Returns the points gained. */
+	int raiseAttribute(int TownsCharacter::*attribute);
+	/** First weapon that the character doesn't have, or 0 */
+	int findMissingWeapon() const;
+	/** Returns false if the king of the castle didn't ask for it */
+	bool completeQuest(int castle);
 };
 
 /**

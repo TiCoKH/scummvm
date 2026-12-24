@@ -34,13 +34,14 @@ namespace Data {
 static const byte FIRST_WALL = 36;
 static const byte LOCKED_DOOR = 12;
 
-// Position in the world of the cities and then the castles
+// Position in the world of the cities, the castles and then the landmarks
 static const byte LOCATIONS[][2] = {
 	{ 39, 39 }, { 66, 41 }, { 25, 61 }, { 46, 28 }, { 52, 63 }, { 18, 34 }, { 70, 63 }, { 64, 22 },
 	{ 126, 36 }, { 128, 63 }, { 148, 22 }, { 115, 43 }, { 150, 49 }, { 121, 15 }, { 150, 67 }, { 109, 61 },
 	{ 42, 119 }, { 44, 92 }, { 64, 133 }, { 31, 112 }, { 66, 106 }, { 37, 140 }, { 66, 88 }, { 25, 94 },
 	{ 128, 117 }, { 101, 119 }, { 142, 139 }, { 121, 106 }, { 115, 141 }, { 149, 112 }, { 97, 141 }, { 103, 100 },
-	{ 40, 38 }, { 32, 27 }, { 125, 37 }, { 114, 29 }, { 41, 118 }, { 30, 126 }, { 127, 116 }, { 135, 105 }
+	{ 40, 38 }, { 32, 27 }, { 125, 37 }, { 114, 29 }, { 41, 118 }, { 30, 126 }, { 127, 116 }, { 135, 105 },
+	{ 36, 9 }, { 69, 10 }, { 96, 33 }, { 97, 66 }, { 13, 89 }, { 12, 122 }, { 131, 87 }, { 98, 88 }
 };
 
 // The two castles and then the eight cities, unused entries are left out

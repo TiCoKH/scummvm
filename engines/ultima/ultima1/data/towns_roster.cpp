@@ -153,6 +153,29 @@ void TownsCharacter::setStartingValues() {
 	}
 }
 
+int TownsCharacter::raiseAttribute(int TownsCharacter::*attribute) {
+	const int MAX_ATTRIBUTE = 99;
+	const int value = this->*attribute;
+	const int points = CLIP(MAX_ATTRIBUTE - value, 0, (value + 8) / 10);
+	this->*attribute += points;
+	return points;
+}
+
+int TownsCharacter::findMissingWeapon() const {
+	for (int i = 1; i < ARRAYSIZE(_weapons); ++i) {
+		if (_weapons[i] == 0)
+			return i;
+	}
+	return 0;
+}
+
+bool TownsCharacter::completeQuest(int castle) {
+	if (_quests[castle] != TQUEST_ACTIVE)
+		return false;
+	_quests[castle] = TQUEST_COMPLETED;
+	return true;
+}
+
 bool TownsRoster::load() {
 	Common::ScopedPtr<Common::InSaveFile> saveFile(
 		g_system->getSavefileManager()->openForLoading(getSaveName()));

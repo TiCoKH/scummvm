@@ -49,6 +49,18 @@ struct TownsPerson {
 };
 
 /** What is at a position in a city or castle */
+enum TownsLandmark {
+	TLANDMARK_NONE = -1,
+	TLANDMARK_PILLARS_OF_PROTECTION,
+	TLANDMARK_TOWER_OF_KNOWLEDGE,
+	TLANDMARK_PILLARS_OF_THE_ARGONAUTS,
+	TLANDMARK_PILLAR_OF_OZYMANDIAS,
+	TLANDMARK_SIGN_POST,
+	TLANDMARK_SOUTHERN_SIGN_POST,
+	TLANDMARK_EASTERN_SIGN_POST,
+	TLANDMARK_GRAVE_OF_THE_LOST_SOUL
+};
+
 enum TownsObstacle {
 	TOBSTACLE_NONE,
 	TOBSTACLE_WALL,			// Also water and outside of the map
@@ -61,9 +73,16 @@ enum TownsObstacle {
  */
 class TownsLocation {
 public:
-	/** Number of the city (1 to 32) or castle (33 to 40) there, or else 0 */
+	/** Number of the city (1 to 32), castle (33 to 40) or landmark (41 to 48) there, or 0 */
 	static int find(int worldX, int worldY);
-	static bool isCastle(int number) { return number > kCities; }
+	static bool isCastle(int number) {
+		return number > kCities && number <= kCities + kCastles;
+	}
+	/** Landmark with a number from find(), or TLANDMARK_NONE */
+	static TownsLandmark getLandmark(int number) {
+		return number > kCities + kCastles ?
+			(TownsLandmark)(number - kCities - kCastles - 1) : TLANDMARK_NONE;
+	}
 
 	/** Load the map and put the people in it */
 	bool enter(int number);
@@ -88,6 +107,7 @@ public:
 
 private:
 	static const int kCities = 32;
+	static const int kCastles = 8;
 	static const int kCastleMaps = 2;
 	static const int kCityMaps = 8;
 	static const int kRowsPerMap = 30;

@@ -36,7 +36,7 @@ namespace Views {
 
 /**
  * Overworld of the FM Towns game, with its cities and castles. So far the
- * player can only travel, walk around, trade and talk to the kings.
+ * player can only travel, walk around, trade, talk to the kings and visit landmarks.
  */
 class TownsOverworld : public TownsGameView {
 private:
@@ -46,6 +46,7 @@ private:
 		kStateAskSave,
 		kStateWaitKey,		// With a text in the info box
 		kStateNotice,		// Waits for a key, with a box over the attributes
+		kStateLandmark,		// Waits for a key, with a box over the map
 		kStateTradeKind,	// Buy or sell
 		kStateTradeItem,
 		kStateTradeAmount,
@@ -110,6 +111,10 @@ private:
 	void leaveVehicle();
 	void enterLocation();
 	void returnToWorld();
+	void visitLandmark(Data::TownsLandmark landmark);
+	/** Returns true if the landmark did something for the player */
+	bool useLandmark(Data::TownsLandmark landmark);
+	void closeLandmark();
 	void movePeople();
 	/** Take a random step. Returns true if the player is in the way. */
 	bool wander(Data::TownsPerson &person);
