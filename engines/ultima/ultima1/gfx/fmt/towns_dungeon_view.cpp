@@ -42,6 +42,19 @@ struct ObjectPattern {
 	uint16 _offset;			// In OBJECT_PATTERN_TILES
 };
 
+struct MonsterImage {
+	const char *_fileName;
+	int _size;
+	int _x, _y;
+};
+
+// For each distance
+static const MonsterImage MONSTER_IMAGES[] = {
+	{ "DUNMON1.TIF", 128, 104, 112 },
+	{ "DUNMON2.TIF", 64, 136, 144 },
+	{ "DUNMON3.TIF", 32, 160, 160 }
+};
+
 // Drawn as another tile, and doesn't cover the objects behind it
 static const byte OPEN_CORNER = 128;
 static const byte OPEN_CORNER_TILE = 44;
@@ -152,6 +165,13 @@ bool TownsDungeonView::load() {
 	_wallTiles.resize(2 * setPixels);
 	_objectTiles.resize(setPixels);
 
+	for (int i = 0; i < kMonsterDistances; ++i) {
+		const MonsterImage &image = MONSTER_IMAGES[i];
+		_monsters[i].resize(kMonsterTypes * image._size * image._size);
+		if (!TownsTiles::loadSet(image._fileName, &_monsters[i][0], _monsters[i].size()))
+			return false;
+	}
+
 	return TownsTiles::loadSet("DUNG1.TIF", &_wallTiles[0]) &&
 		TownsTiles::loadSet("DUNG2.TIF", &_wallTiles[setPixels]) &&
 		TownsTiles::loadSet("CHEST.TIF", &_objectTiles[0]);
@@ -188,18 +208,51 @@ void TownsDungeonView::draw(byte *dest, int pitch, const TownsDungeon &dungeon) 
 		const byte *walls = &_wallTiles[window._walls[i] * TownsTiles::kTilePixels];
 		for (int y = 0; y < tileSize; ++y)
 			memcpy(tileDest + y * pitch, walls + y * tileSize, tileSize);
+	}
 
-		for (int layer = 0; layer < kObjectLayers; ++layer) {
+	const int distance = findMonster(dungeon);
+	for (int layer = 0; layer < kObjectLayers; ++layer) {
+		for (int i = 0; i < kWindowSize; ++i) {
 			const byte tile = window._objects[layer][i];
 			if (tile == 0)
 				continue;
+			byte *tileDest = dest + (i / kWindowTiles * pitch + i % kWindowTiles) * tileSize;
 			const byte *src = &_objectTiles[tile * TownsTiles::kTilePixels];
 			for (int j = 0; j < TownsTiles::kTilePixels; ++j) {
 				if (src[j])
 					tileDest[j / tileSize * pitch + j % tileSize] = src[j];
 			}
 		}
+
+		if (distance != 0 && layer == kMonsterDistances - distance)
+			drawMonster(dest, pitch, dungeon.getMonster(distance)->_type, distance);
 	}
+}
+
+void TownsDungeonView::drawMonster(byte *dest, int pitch, int type, int distance) const {
+	const MonsterImage &image = MONSTER_IMAGES[distance - 1];
+	const byte *src = &_monsters[distance - 1][type * image._size * image._size];
+	dest += image._y * pitch + image._x;
+	for (int y = 0; y < image._size; ++y, dest += pitch) {
+		for (int x = 0; x < image._size; ++x, ++src) {
+			if (*src)
+				dest[x] = *src;
+		}
+	}
+}
+
+int TownsDungeonView::findMonster(const TownsDungeon &dungeon) {
+	if (dungeon.getTile(0, 0) == TDUNGEON_SECRET_DOOR)
+		return 0;
+
+	for (int distance = 1; distance <= kMonsterDistances; ++distance) {
+		const byte tile = dungeon.getTile(distance, 0);
+		if (tile == TDUNGEON_WALL || tile == TDUNGEON_SECRET_DOOR || tile == TDUNGEON_DOOR)
+			return 0;
+		if (dungeon.getMonster(distance))
+			return distance;
+	}
+	return 0;
 }
 
 byte TownsDungeonView::getFarTile(byte left, byte right) {

@@ -22,7 +22,7 @@
 #ifndef ULTIMA_ULTIMA1_DATA_TOWNS_DUNGEON_H
 #define ULTIMA_ULTIMA1_DATA_TOWNS_DUNGEON_H
 
-#include "common/scummsys.h"
+#include "common/array.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -52,6 +52,25 @@ enum TownsDirection {
 	TDIR_WEST
 };
 
+// Types that behave differently from the others. There are five types for each
+// two levels, 25 in all.
+enum TownsMonsterType {
+	TMONSTER_THIEF = 2,
+	TMONSTER_GELATINOUS_CUBE = 9,
+	TMONSTER_GREMLIN = 16,
+	TMONSTER_MIND_WHIPPER = 21
+};
+
+struct TownsMonster {
+	int _type;
+	int _x;
+	int _y;
+	int _hits;
+
+	/** Castle (0 to 7) with the quest to kill this type, or -1 */
+	int questCastle() const;
+};
+
 /**
  * Dungeon of the FM Towns version with the player in it. The layout of a level
  * is random, but always the same for a character.
@@ -75,12 +94,32 @@ public:
 
 	/** Turn to the right by a number of quarter turns */
 	void turn(int quarters);
-	/** Step forward. Returns false if the way is blocked. */
+	/** Step forward. Returns false if a wall, field or monster is in the way. */
 	bool stepForward();
 	/** Climb the ladder there. The dungeon is left above the first level. */
 	void climb();
 
+	Common::Array<TownsMonster> &monsters() { return _monsters; }
+	/** Monster straight ahead at the distance, or nullptr */
+	TownsMonster *getMonster(int ahead);
+	const TownsMonster *getMonster(int ahead) const;
+	/** Nearest monster in the range of a weapon, or nullptr */
+	TownsMonster *findTarget(int range);
+	/** Whether the player can hit the monster from where they stand */
+	bool canHit(const TownsMonster &monster) const;
+	bool isNextTo(const TownsMonster &monster) const;
+	/** Whether a monster next to the player can attack */
+	bool canAttack(const TownsMonster &monster) const;
+	/** Move a monster that is close enough towards the player */
+	void moveMonster(TownsMonster &monster);
+	/** Remove a killed monster. Another one appears somewhere on the level. */
+	void killMonster(TownsMonster &monster);
+
 private:
+	static const int kMonstersPerLevel = 3;
+	static const int kMonsterSlots = 5;
+	static const int kMonsterSight = 7;
+
 	uint32 _randomState = 0;
 	uint32 _seed = 0;
 	int _level = 0;
@@ -89,8 +128,13 @@ private:
 	TownsDirection _direction = TDIR_SOUTH;
 	byte _tiles[kSize][kSize] = {};		// Column and row
 	byte _items[kSize][kSize] = {};
+	Common::Array<TownsMonster> _monsters;
 
 	void createLevel();
+	/** Put a monster of an unused type on a free square, if one is found */
+	void addMonster();
+	const TownsMonster *findMonster(int x, int y) const;
+	bool stepMonster(TownsMonster &monster, int deltaX, int deltaY);
 	/** Convert a relative position. Returns false if it is outside of the map. */
 	bool getPosition(int ahead, int right, int &x, int &y) const;
 	/** Same generator as the original, as the layouts depend on it */

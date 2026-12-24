@@ -97,21 +97,21 @@ void TownsTiles::drawSprite(byte *dest, int pitch, int sprite) const {
 	drawMasked(dest, pitch, sprite ^ (_swapped[sprite / 2] ? 1 : 0));
 }
 
-bool TownsTiles::loadSet(const char *fileName, byte *dest) {
+bool TownsTiles::loadSet(const char *fileName, byte *dest, int pixels) {
 	// The TIFF header is ignored, as not all of the files have a valid one
 	const int kHeaderSize = 512;
 
 	Common::File f;
 	if (!f.open(fileName) || !f.seek(kHeaderSize) ||
-			f.size() - kHeaderSize < kTilesPerSet * kTilePixels / 2) {
+			f.size() - kHeaderSize < pixels / 2) {
 		warning("TownsTiles: Could not read '%s'", fileName);
 		return false;
 	}
 
-	for (int i = 0; i < kTilesPerSet * kTilePixels; i += 2) {
-		const byte pixels = f.readByte();
-		dest[i] = pixels & 15;
-		dest[i + 1] = pixels >> 4;
+	for (int i = 0; i < pixels; i += 2) {
+		const byte pair = f.readByte();
+		dest[i] = pair & 15;
+		dest[i + 1] = pair >> 4;
 	}
 	return !f.err();
 }

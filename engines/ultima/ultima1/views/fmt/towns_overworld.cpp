@@ -26,6 +26,7 @@
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/data/map.h"
 #include "ultima/ultima1/gfx/fmt/darkness_layout.h"
+#include "ultima/ultima1/gfx/fmt/fmtowns_resources.h"
 #include "ultima/ultima1/gfx/fmt/towns_screen.h"
 #include "ultima/ultima1/gfx/fmt/towns_sjis_rasterizer.h"
 
@@ -188,6 +189,11 @@ void TownsOverworld::message(const char *key, uint16 color) {
 	print(*_messageBox, key);
 	_messageBox->advanceLine();
 	_messageBox->setFontColor(15);
+}
+
+void TownsOverworld::optionalMessage(const char *key) {
+	if (!_resources->text(key).empty())
+		message(key);
 }
 
 void TownsOverworld::animate() {
@@ -550,7 +556,9 @@ void TownsOverworld::endTurn() {
 
 	if (_location.isActive()) {
 		movePeople();
-	} else if (!_dungeon.isActive()) {
+	} else if (_dungeon.isActive()) {
+		moveMonsters();
+	} else {
 		if (_foodCounter >= FOOD_TURNS[c._vehicle]) {
 			_foodCounter = 0;
 			--c._food;
@@ -809,6 +817,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		} else {
 			pass();
 		}
+		break;
+	case Common::KEYCODE_a:
+		attack();
 		break;
 	case Common::KEYCODE_b:
 		board();

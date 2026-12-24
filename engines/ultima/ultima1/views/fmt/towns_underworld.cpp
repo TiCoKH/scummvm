@@ -22,9 +22,17 @@
 // Dungeon part of the overworld view
 #include "ultima/ultima1/views/fmt/towns_overworld.h"
 
+#include "common/util.h"
+#include "ultima/ultima1/gfx/fmt/fmtowns_resources.h"
+
 namespace Ultima {
 namespace Ultima1 {
 namespace Views {
+
+static const int MAX_VALUE = 9999;
+
+// In squares, 0 for the weapons that only help with magic
+static const byte WEAPON_RANGES[] = { 1, 1, 1, 1, 0, 1, 1, 3, 0, 0, 0, 1, 3, 1, 3, 3 };
 
 void TownsOverworld::enterDungeon() {
 	const Data::TownsCharacter &c = player();
@@ -32,6 +40,7 @@ void TownsOverworld::enterDungeon() {
 	// The turn ends when the player leaves
 	_dungeon.enter(c._mapX, c._mapY, c._randomSeed);
 	_levelBox = createBox(152, 25, 68, 20, 7, 0, 15, 14, 9);
+	_hitsReward = 0;
 	_idleFrames = 0;
 	drawDungeonStatus();
 	drawMap();
@@ -77,7 +86,9 @@ void TownsOverworld::moveInDungeon(int deltaX, int deltaY) {
 		}
 
 		const int item = _dungeon.getItem(1, 0);
-		if (item == Data::TITEM_CHEST)
+		if (_dungeon.getMonster(1))
+			message("movement.path_blocked");
+		else if (item == Data::TITEM_CHEST)
 			message("dungeon.chest");
 		else if (item == Data::TITEM_COFFIN)
 			message("dungeon.coffin");
@@ -105,6 +116,7 @@ void TownsOverworld::climbLadder() {
 		if (_dungeon.isActive()) {
 			message("dungeon.go_upstairs");
 		} else {
+			rewardExplorer();
 			leaveDungeon();
 			message("dungeon.you_exited_dungeon");
 		}
@@ -114,6 +126,188 @@ void TownsOverworld::climbLadder() {
 		_messageBox->advanceLine();
 	}
 	endTurn();
+}
+
+void TownsOverworld::rewardExplorer() {
+	Data::TownsCharacter &c = player();
+	const int hits = MIN(_hitsReward, MAX_VALUE - c._hits);
+	if (hits == 0)
+		return;
+
+	message("items.thou_dost_gain");
+	printNumber(*_messageBox, hits, 4);
+	message("items.hit_points");
+	c._hits += hits;
+	drawResources();
+}
+
+void TownsOverworld::attack() {
+	const Data::TownsCharacter &c = player();
+	if (!_dungeon.isActive()) {
+		// Not implemented yet
+		message("ui.huh");
+		endTurn();
+		return;
+	}
+
+	message("combat.attack_with");
+	print(*_messageBox,
+		Common::String::format("weapon_names.weapon%d", c._readyWeapon).c_str());
+	message("combat.attack_end");
+
+	const int range = WEAPON_RANGES[c._readyWeapon];
+	Data::TownsMonster *monster = _dungeon.findTarget(range);
+	if (range == 0) {
+		message("combat.attack_question");
+	} else if (!monster) {
+		message("combat.nothing");
+	} else {
+		const int damage = getRandomNumber(2, c._readyWeapon * 8 + c._strength);
+		if (getRandomNumber(1, 100) <= c._agility + 50 && _dungeon.canHit(*monster))
+			hitMonster(*monster, damage);
+		else
+			message("combat.missed");
+	}
+	endTurn();
+}
+
+void TownsOverworld::hitMonster(Data::TownsMonster &monster, int damage) {
+	message("combat.hit", 14);
+	if (damage >= monster._hits) {
+		killMonster(monster);
+		return;
+	}
+
+	printNumber(*_messageBox, damage, 3);
+	message("combat.damage");
+	monster._hits -= damage;
+}
+
+void TownsOverworld::killMonster(Data::TownsMonster &monster) {
+	Data::TownsCharacter &c = player();
+	const int level = _dungeon.level();
+
+	printMonsterName(monster._type);
+	message("combat.killed");
+	const int castle = monster.questCastle();
+	if (castle >= 0 && c.completeQuest(castle))
+		message("king.quest_completed", 11);
+
+	findCoins(getRandomNumber(2, level * 3 + 10 + monster._type));
+	const int experience = getRandomNumber(2, level * level + 10);
+	c._experience += experience;
+	_hitsReward += experience * 2;
+	drawResources();
+	_dungeon.killMonster(monster);
+}
+
+void TownsOverworld::findCoins(int amount) {
+	Data::TownsCharacter &c = player();
+	optionalMessage("items.thou_dost_find");
+	if (c._gold + amount > MAX_VALUE) {
+		amount = MAX_VALUE - c._gold;
+		message("trade.too_much_money");
+	}
+	if (amount == 0)
+		return;
+
+	// Never enough for a gold coin, which is worth 1000
+	if (amount % 10 != 0) {
+		printNumber(*_messageBox, amount % 10, 3);
+		message("trade.copper");
+	}
+	if (amount / 10 != 0) {
+		printNumber(*_messageBox, amount / 10, 3);
+		message("trade.silver");
+	}
+	optionalMessage("trade.coins_found");
+	c._gold += amount;
+}
+
+void TownsOverworld::printMonsterName(int type) {
+	_messageBox->applyFont();
+	print(*_messageBox, Common::String::format("dungeon.monster%d", type).c_str());
+}
+
+void TownsOverworld::moveMonsters() {
+	const Data::TownsCharacter &c = player();
+	for (Data::TownsMonster &monster : _dungeon.monsters()) {
+		if (!_dungeon.isNextTo(monster))
+			_dungeon.moveMonster(monster);
+		else if (_dungeon.canAttack(monster))
+			monsterAttack(monster._type);
+
+		if (c._hits < 1 || c._food < 1)
+			break;
+	}
+}
+
+void TownsOverworld::monsterAttack(int type) {
+	Data::TownsCharacter &c = player();
+	message("combat.attacked_by");
+	printMonsterName(type);
+	message("combat.attacked_by_end");
+
+	if (getRandomNumber(1, 255) <= c._readyArmour * 8 + c._stamina / 2 + 56) {
+		message("combat.missed");
+		return;
+	}
+
+	int damage = type * type + _dungeon.level();
+	if (damage > 255)
+		damage = getRandomNumber(type + 1, 255);
+
+	if (type == Data::TMONSTER_GELATINOUS_CUBE && c._readyArmour != 0) {
+		message("combat.armor_destroyed");
+		--c._armour[c._readyArmour];
+		c._readyArmour = 0;
+		drawAttributes();
+		return;
+	}
+	if (type == Data::TMONSTER_GREMLIN) {
+		message("npc.gremlin_stole");
+		c._food /= 2;
+		drawResources();
+		return;
+	}
+	if (type == Data::TMONSTER_MIND_WHIPPER && getRandomNumber(1, 255) < 128) {
+		message("combat.mental_attack");
+		c._intelligence = c._intelligence / 2 + 5;
+		drawAttributes();
+		return;
+	}
+	if (type == Data::TMONSTER_THIEF)
+		stealWeapon();
+
+	message("combat.hit", 14);
+	printNumber(*_messageBox, damage, 3);
+	message("combat.damage_taken");
+	c._hits -= damage;
+	drawResources();
+}
+
+void TownsOverworld::stealWeapon() {
+	// Longer names don't fit on the same line
+	const uint kShortName = 11;
+
+	Data::TownsCharacter &c = player();
+	for (int i = 1; i < ARRAYSIZE(c._weapons); ++i) {
+		if (c._weapons[i] == 0 || i == c._readyWeapon)
+			continue;
+
+		const Common::String key = Common::String::format("weapon_names.long%d", i);
+		_messageBox->applyFont();
+		print(*_messageBox, "npc.thief_stole");
+		_messageBox->printMappedAscii(" ");
+		if (_resources->text(key.c_str()).size() > kShortName)
+			_messageBox->advanceLine();
+		_messageBox->applyFont();
+		print(*_messageBox, key.c_str());
+		message("npc.thief_stole_end");
+		--c._weapons[i];
+		drawAttributes();
+		return;
+	}
 }
 
 void TownsOverworld::drawDungeonStatus() {

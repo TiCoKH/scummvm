@@ -34,6 +34,15 @@ static const byte FIELD_ROWS[] = { 1, 1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 8, 8, 9, 
 
 static const int LAST = TownsDungeon::kSize - 1;
 
+static int getSign(int value) {
+	return value > 0 ? 1 : (value < 0 ? -1 : 0);
+}
+
+int TownsMonster::questCastle() const {
+	// The last type of every two levels, except for the first two
+	return _type % 5 == 4 && _type > 4 ? (_type + 1) / 5 * 2 - 3 : -1;
+}
+
 void TownsDungeon::enter(int worldX, int worldY, int randomSeed) {
 	_seed = worldX * 5 + worldY * 3 + randomSeed;
 	_level = 1;
@@ -60,7 +69,8 @@ void TownsDungeon::turn(int quarters) {
 bool TownsDungeon::stepForward() {
 	const byte tile = getTile(1, 0);
 	int x, y;
-	if (tile == TDUNGEON_WALL || tile == TDUNGEON_FORCE_FIELD || !getPosition(1, 0, x, y))
+	if (tile == TDUNGEON_WALL || tile == TDUNGEON_FORCE_FIELD ||
+			!getPosition(1, 0, x, y) || findMonster(x, y))
 		return false;
 
 	_x = x;
@@ -72,6 +82,63 @@ void TownsDungeon::climb() {
 	_level += getTile(0, 0) == TDUNGEON_LADDER_UP ? -1 : 1;
 	if (_level > 0)
 		createLevel();
+}
+
+TownsMonster *TownsDungeon::getMonster(int ahead) {
+	return const_cast<TownsMonster *>(
+		static_cast<const TownsDungeon *>(this)->getMonster(ahead));
+}
+
+const TownsMonster *TownsDungeon::getMonster(int ahead) const {
+	int x, y;
+	return getPosition(ahead, 0, x, y) ? findMonster(x, y) : nullptr;
+}
+
+TownsMonster *TownsDungeon::findTarget(int range) {
+	for (int ahead = 1; ahead <= range; ++ahead) {
+		const byte tile = getTile(ahead, 0);
+		if (tile == TDUNGEON_WALL || tile == TDUNGEON_SECRET_DOOR ||
+				tile == TDUNGEON_FORCE_FIELD)
+			return nullptr;
+
+		// A door can be hit into, but not through
+		TownsMonster *monster = getMonster(ahead);
+		if (monster || tile == TDUNGEON_DOOR)
+			return monster;
+	}
+	return nullptr;
+}
+
+bool TownsDungeon::canHit(const TownsMonster &monster) const {
+	const byte tile = getTile(0, 0);
+	const byte target = _tiles[monster._x][monster._y];
+	if (tile == TDUNGEON_DOOR)
+		return target == TDUNGEON_FLOOR || target == TDUNGEON_LADDER_DOWN ||
+			target == TDUNGEON_LADDER_UP;
+	return tile != TDUNGEON_SECRET_DOOR;
+}
+
+bool TownsDungeon::isNextTo(const TownsMonster &monster) const {
+	return ABS(_x - monster._x) + ABS(_y - monster._y) == 1;
+}
+
+bool TownsDungeon::canAttack(const TownsMonster &monster) const {
+	const byte tile = getTile(0, 0);
+	return _tiles[monster._x][monster._y] != TDUNGEON_DOOR ||
+		(tile != TDUNGEON_DOOR && tile != TDUNGEON_SECRET_DOOR);
+}
+
+void TownsDungeon::moveMonster(TownsMonster &monster) {
+	const int deltaX = _x - monster._x;
+	const int deltaY = _y - monster._y;
+	if (ABS(deltaX) + ABS(deltaY) < kMonsterSight &&
+			!stepMonster(monster, getSign(deltaX), 0))
+		stepMonster(monster, 0, getSign(deltaY));
+}
+
+void TownsDungeon::killMonster(TownsMonster &monster) {
+	_monsters.remove_at(&monster - &_monsters[0]);
+	addMonster();
 }
 
 void TownsDungeon::createLevel() {
@@ -131,6 +198,62 @@ void TownsDungeon::createLevel() {
 		_tiles[1][1] = TDUNGEON_LADDER_UP;
 	if (_level == 1 || _level == kLevels)
 		_tiles[7][3] = TDUNGEON_FLOOR;
+
+	_monsters.clear();
+	for (int i = 0; i < kMonstersPerLevel; ++i)
+		addMonster();
+}
+
+void TownsDungeon::addMonster() {
+	int x = 0;
+	int y = 0;
+	bool isFree = false;
+	for (int tries = 0; tries < 500 && !isFree; ++tries) {
+		x = getRandomNumber(0, 242) % 9 + 1;
+		y = getRandomNumber(0, 242) % 9 + 1;
+		isFree = (_tiles[x][y] == TDUNGEON_FLOOR || _tiles[x][y] == TDUNGEON_DOOR) &&
+			!findMonster(x, y);
+	}
+	if (!isFree || (x == _x && y == _y))
+		return;
+
+	bool used[kMonsterSlots] = {};
+	for (const TownsMonster &monster : _monsters)
+		used[monster._type % kMonsterSlots] = true;
+	int slot;
+	do {
+		slot = getRandomNumber(0, kMonsterSlots - 1);
+	} while (used[slot]);
+
+	TownsMonster monster;
+	monster._type = (_level - 1) / 2 * kMonsterSlots + slot;
+	monster._x = x;
+	monster._y = y;
+	monster._hits = getRandomNumber(1, _level * _level + 1) + 10 + monster._type;
+	_monsters.push_back(monster);
+}
+
+const TownsMonster *TownsDungeon::findMonster(int x, int y) const {
+	for (const TownsMonster &monster : _monsters) {
+		if (monster._x == x && monster._y == y)
+			return &monster;
+	}
+	return nullptr;
+}
+
+bool TownsDungeon::stepMonster(TownsMonster &monster, int deltaX, int deltaY) {
+	const int x = monster._x + deltaX;
+	const int y = monster._y + deltaY;
+	const byte tile = _tiles[x][y];
+
+	// As in the original, monsters don't enter the player's row or column
+	if ((tile != TDUNGEON_FLOOR && tile != TDUNGEON_DOOR) || x == _x || y == _y ||
+			findMonster(x, y))
+		return false;
+
+	monster._x = x;
+	monster._y = y;
+	return true;
 }
 
 bool TownsDungeon::getPosition(int ahead, int right, int &x, int &y) const {

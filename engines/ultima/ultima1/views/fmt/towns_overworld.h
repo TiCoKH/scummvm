@@ -39,7 +39,7 @@ namespace Views {
 /**
  * Overworld of the FM Towns game, with its cities, castles and dungeons.
  * So far the player can only travel, walk around, trade, talk to the kings,
- * visit landmarks and explore the dungeons.
+ * visit landmarks, and explore the dungeons and fight there.
  */
 class TownsOverworld : public TownsGameView {
 private:
@@ -64,6 +64,7 @@ private:
 	Data::TownsWorld _world;
 	Data::TownsLocation _location;
 	Data::TownsDungeon _dungeon;
+	int _hitsReward = 0;		// For leaving the dungeon
 	int _worldX = 0;			// Where the player entered the location
 	int _worldY = 0;
 	Gfx::TownsTiles _tiles;
@@ -108,6 +109,8 @@ private:
 	/** Sometimes switch to the other image, for a sprite that is visible */
 	void animateSpriteAt(int mapX, int mapY, int sprite);
 	void message(const char *key, uint16 color = 15);
+	/** Show a message that only one of the languages has */
+	void optionalMessage(const char *key);
 
 	void animate();
 	void pass();
@@ -167,6 +170,15 @@ private:
 	void leaveDungeon();
 	void moveInDungeon(int deltaX, int deltaY);
 	void climbLadder();
+	void rewardExplorer();
+	void attack();
+	void hitMonster(Data::TownsMonster &monster, int damage);
+	void killMonster(Data::TownsMonster &monster);
+	void findCoins(int amount);
+	void printMonsterName(int type);
+	void moveMonsters();
+	void monsterAttack(int type);
+	void stealWeapon();
 	void drawDungeonStatus();
 	void askSave();
 	void handleSaveKey(const KeypressMessage &msg);

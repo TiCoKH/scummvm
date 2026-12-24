@@ -89,35 +89,53 @@ intro:
 
 combat:
   attacked_by:
-    en: "TODO"   # efs_Attacked_by
-    ja: "TODO"
+    en: "\uE040\uE06D\uE06D\uE05A\uE05C\uE064\uE05E\uE05D　\uE05B\uE072　"  # Attacked by
+    ja: ""
   attacks:
     en: "TODO"   # efs_attacks
     ja: "TODO"
   hit:
-    en: "TODO"   # efs_Hit
-    ja: "TODO"
+    en: "\uE047\uE062\uE06D\uE074"  # Hit!
+    ja: "\uE047\uE062\uE06D\uE074"  # Hit!
   missed:
-    en: "TODO"   # efs_Missed
-    ja: "TODO"
+    en: "\uE04C\uE062\uE06C\uE06C\uE05E\uE05D\uE074"  # Missed!
+    ja: "ミス\uE074"  # ミス!
   damage:
-    en: "TODO"   # efs_damage
-    ja: "TODO"
+    en: "　\uE05D\uE05A\uE066\uE05A\uE060\uE05E\uE074"  # damage!
+    ja: "のダメージを与えた\uE074"  # のダメージを与えた!
   killed:
-    en: "TODO"   # efs_killed / efs_Killed_the
-    ja: "TODO"
+    en: "　\uE064\uE062\uE065\uE065\uE05E\uE05D\uE074"  # killed!
+    ja: "をやっつけた\uE074"  # をやっつけた!
   armor_destroyed:
-    en: "TODO"   # efs_Armor_destroyed
-    ja: "TODO"
+    en: "\uE040\uE06B\uE066\uE068\uE06B　\uE05D\uE05E\uE06C\uE06D\uE06B\uE068\uE072\uE05E\uE05D\uE074"  # Armor destroyed!
+    ja: "防具が破壊された\uE074"  # 防具が破壊された!
   mental_attack:
-    en: "TODO"   # efs_Mental_attack
-    ja: "TODO"
+    en: "\uE04C\uE05E\uE067\uE06D\uE05A\uE065　\uE05A\uE06D\uE06D\uE05A\uE05C\uE064\uE074"  # Mental attack!
+    ja: "心理攻撃\uE074"  # 心理攻撃!
   miss:
     en: "TODO"   # efs_Miss
     ja: "TODO"
   hit_stats_reduced:
     en: "TODO"   # efs_Hit_stats_are_reduced
     ja: "TODO"
+  attacked_by_end:
+    en: "\uE074"  # !
+    ja: "の攻撃\uE074"  # の攻撃!
+  attack_with:
+    en: "\uE040\uE06D\uE06D\uE05A\uE05C\uE064　\uE070\uE062\uE06D\uE061　"  # Attack with
+    ja: "\uE040\uE06D\uE06D\uE05A\uE05C\uE064"  # Attack
+  attack_end:
+    en: ""
+    ja: "で攻撃\uE074"  # で攻撃!
+  attack_question:
+    en: "\uE075"  # ?
+    ja: "\uE075"  # ?
+  nothing:
+    en: "\uE04D\uE068\uE06D\uE061\uE062\uE067\uE060"  # Nothing
+    ja: "攻撃できない"
+  damage_taken:
+    en: "　\uE05D\uE05A\uE066\uE05A\uE060\uE05E\uE074"  # damage!
+    ja: "のダメージを受けた"
 
 movement:
   north:
@@ -520,6 +538,81 @@ dungeon:
   no_ladders:
     en: "\uE053\uE061\uE05E\uE06B\uE05E’\uE06C \uE067\uE068 \uE065\uE05A\uE05D\uE05D\uE05E\uE06B\uE06C\uE074"  # There’s no ladders!
     ja: "そこには はしごがない\uE074"  # そこには はしごがない!
+  monster0:
+    en: "\uE051\uE05A\uE067\uE060\uE05E\uE06B"  # Ranger
+    ja: "レンジャー"
+  monster1:
+    en: "\uE052\uE064\uE05E\uE065\uE05E\uE06D\uE068\uE067"  # Skeleton
+    ja: "スケルトン"
+  monster2:
+    en: "\uE053\uE061\uE062\uE05E\uE05F"  # Thief
+    ja: "シーフ"
+  monster3:
+    en: "\uE046\uE062\uE05A\uE067\uE06D　\uE06B\uE05A\uE06D"  # Giant rat
+    ja: "ジャイアントラット"
+  monster4:
+    en: "\uE041\uE05A\uE06D"  # Bat
+    ja: "バット"
+  monster5:
+    en: "\uE052\uE069\uE062\uE05D\uE05E\uE06B"  # Spider
+    ja: "スパイダー"
+  monster6:
+    en: "\uE055\uE062\uE069\uE05E\uE06B"  # Viper
+    ja: "バーパー"
+  monster7:
+    en: "\uE04E\uE06B\uE05C"  # Orc
+    ja: "オーク"
+  monster8:
+    en: "\uE042\uE072\uE05C\uE065\uE068\uE069\uE06C"  # Cyclops
+    ja: "サイクロポス"
+  monster9:
+    en: "\uE046\uE05E\uE065\uE05A\uE06D\uE062\uE067\uE068\uE06E\uE06C　\uE05C\uE06E\uE05B\uE05E"  # Gelatinous cube
+    ja: "ジェラティナスキューブ"
+  monster10:
+    en: "\uE044\uE06D\uE06D\uE062\uE067"  # Ettin
+    ja: "エティン"
+  monster11:
+    en: "\uE04C\uE062\uE066\uE062\uE05C"  # Mimic
+    ja: "ミミック"
+  monster12:
+    en: "\uE04B\uE062\uE073\uE05A\uE06B\uE05D　\uE066\uE05A\uE067"  # Lizard man
+    ja: "リザードマン"
+  monster13:
+    en: "\uE04C\uE062\uE067\uE05A\uE06D\uE068\uE06E\uE06B"  # Minatour
+    ja: "ミノタウロス"
+  monster14:
+    en: "\uE042\uE05A\uE06B\uE06B\uE062\uE068\uE067　\uE05C\uE06B\uE05E\uE05E\uE069\uE05E\uE06B"  # Carrion creeper
+    ja: "キャリオンクリーパー"
+  monster15:
+    en: "\uE053\uE05A\uE067\uE060\uE065\uE05E\uE06B"  # Tangler
+    ja: "タングラー"
+  monster16:
+    en: "\uE046\uE06B\uE05E\uE066\uE065\uE062\uE067"  # Gremlin
+    ja: "グレムリン"
+  monster17:
+    en: "\uE056\uE05A\uE067\uE05D\uE05E\uE06B\uE062\uE067\uE060　\uE05E\uE072\uE05E\uE06C"  # Wandering eyes
+    ja: "ワンダリングアイズ"
+  monster18:
+    en: "\uE056\uE06B\uE05A\uE062\uE06D\uE061"  # Wraith
+    ja: "レイス"
+  monster19:
+    en: "\uE04B\uE062\uE05C\uE061"  # Lich
+    ja: "リッチ"
+  monster20:
+    en: "\uE048\uE067\uE06F\uE062\uE06C\uE062\uE05B\uE065\uE05E　\uE06C\uE05E\uE05E\uE064\uE05E\uE06B"  # Invisible seeker
+    ja: "インビジブルシーカー"
+  monster21:
+    en: "\uE04C\uE062\uE067\uE05D　\uE070\uE061\uE062\uE069\uE069\uE05E\uE06B"  # Mind whipper
+    ja: "マインドウィッパー"
+  monster22:
+    en: "\uE059\uE068\uE06B\uE067"  # Zorn
+    ja: "ゾーン"
+  monster23:
+    en: "\uE043\uE05A\uE05E\uE066\uE068\uE067"  # Daemon
+    ja: "デーモン"
+  monster24:
+    en: "\uE041\uE05A\uE065\uE06B\uE068\uE067"  # Balron
+    ja: "バルロン"
 
 items:
   inventory:
@@ -544,11 +637,11 @@ items:
     en: "TODO"   # efs_Opened_the_door / efs_The_door_is_open
     ja: "TODO"
   thou_dost_find:
-    en: "TODO"   # efs_Thou_dost_find
-    ja: "TODO"
+    en: "\uE053\uE061\uE068\uE06E　\uE05D\uE068\uE06C\uE06D　\uE05F\uE062\uE067\uE05D："  # Thou dost find：
+    ja: ""
   thou_dost_gain:
-    en: "TODO"   # efs_Thou_dost_gain
-    ja: "TODO"
+    en: "\uE053\uE061\uE068\uE06E　\uE05D\uE068\uE06C\uE06D　\uE060\uE05A\uE062\uE067"  # Thou dost gain
+    ja: "ヒットポイントが"
   open:
     en: "TODO"   # efs_Open
     ja: "TODO"
@@ -567,6 +660,9 @@ items:
   cant_leave_it_here:
     en: "TODO"   # efs_Thy_canst_not_leave_it_here
     ja: "TODO"
+  hit_points:
+    en: "　\uE061\uE062\uE06D　\uE069\uE068\uE062\uE067\uE06D\uE06C"  # hit points
+    ja: "　ふえた\uE091"  # ふえた.
 
 weapons:
   weapon:
@@ -859,11 +955,11 @@ trade:
     en: "TODO"   # efs_pence
     ja: "TODO"
   copper:
-    en: "TODO"   # efs_copper
-    ja: "TODO"
+    en: "　\uE05C\uE068\uE069\uE069\uE05E\uE06B\uE074"  # copper!
+    ja: "　\uE05C\uE068\uE069\uE069\uE05E\uE06B"  # copper
   silver:
-    en: "TODO"   # efs_silver
-    ja: "TODO"
+    en: "　\uE06C\uE062\uE065\uE06F\uE05E\uE06B\uE074"  # silver!
+    ja: "　\uE06C\uE062\uE065\uE06F\uE05E\uE06B"  # silver
   gold:
     en: "TODO"   # efs_gold
     ja: "TODO"
@@ -924,6 +1020,12 @@ trade:
   closed:
     en: "　　　\uE042\uE065\uE068\uE06C\uE05E\uE05D　\uE05F\uE068\uE06B\u000a\u000a　　　　\uE06D\uE061\uE05E　\uE05D\uE05A\uE072\uE091"  # Closed for the day.
     ja: "　　 本日は閉店いたしました\uE091"  # 本日は閉店いたしました.
+  coins_found:
+    en: ""
+    ja: "のコインを見つけた\uE074"  # のコインを見つけた!
+  too_much_money:
+    en: "\uE06D\uE068\uE068　\uE066\uE06E\uE05C\uE061　\uE066\uE068\uE067\uE05E\uE072\uE074"  # too much money!
+    ja: "これ以上お金が持てません."
 
 pub:
   broke:
@@ -1325,14 +1427,17 @@ npc:
     en: "　\uE053\uE061\uE05E　\uE063\uE05E\uE06C\uE06D\uE05E\uE06B\u000a\uE06C\uE06D\uE068\uE065\uE05E　\uE06C\uE068\uE066\uE05E\uE06D\uE061\uE062\uE067\uE060\uE074"  # The jester stole something!
     ja: "　道化師に何かを盗まれた\uE074"  # 道化師に何かを盗まれた!
   thief_stole:
-    en: "TODO"   # efs_Thief_stole_a
-    ja: "TODO"
+    en: "\uE053\uE061\uE062\uE05E\uE05F　\uE06C\uE06D\uE068\uE065\uE05E　\uE05A"  # Thief stole a
+    ja: "シーフが"
   gremlin_stole:
-    en: "TODO"   # efs_A_gremlin_stole_some_food
-    ja: "TODO"
+    en: "\uE040　\uE060\uE06B\uE05E\uE066\uE065\uE062\uE067　\uE06C\uE06D\uE068\uE065\uE05E\u000a　\uE06C\uE068\uE066\uE05E　\uE05F\uE068\uE068\uE05D\uE074"  # A gremlin stole some food!
+    ja: "　グレムリンが何か盗んだ\uE074"  # グレムリンが何か盗んだ!
   jester_song2:
     en: "　　\uE060\uE068\uE06D　\uE06D\uE061\uE05E　\uE064\uE05E\uE072\uE074"  # got the key!
     ja: "　｢私は鍵を持っているよ！｣"
+  thief_stole_end:
+    en: ""
+    ja: "を盗んだ"
 
 transport:
   board:

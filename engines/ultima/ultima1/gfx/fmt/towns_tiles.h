@@ -48,8 +48,9 @@ public:
 	void drawTile(byte *dest, int pitch, int tile) const;
 	void drawSprite(byte *dest, int pitch, int sprite) const;
 
-	/** Read an image with one set of tiles, one byte per pixel */
-	static bool loadSet(const char *fileName, byte *dest);
+	/** Read an image with a set of tiles or sprites, one byte per pixel */
+	static bool loadSet(const char *fileName, byte *dest,
+		int pixels = kTilesPerSet * kTilePixels);
 
 private:
 	static const int kWaterFrames = 16;
