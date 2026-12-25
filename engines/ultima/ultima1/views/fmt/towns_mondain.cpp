@@ -752,7 +752,7 @@ void TownsMondain::startEnding() {
 		{ 12, 41, 357, 42, 9 }, { 12, 41, 13, 412, 9 }, { 12, 413, 13, 414, 11 }
 	};
 
-	sound().playEndingTrack();
+	sound().playCdTrack(kCdTrackEnding);
 	delete _noticeBox;
 	_noticeBox = createBox(12, 41, 348, 374, 43, 22, 11, 11, 10);
 	for (const int16 *edge : EDGES)
@@ -766,6 +766,7 @@ void TownsMondain::startEnding() {
 
 void TownsMondain::showEndingLine() {
 	if (_endingLine == ENDING_LINES) {
+		sound().playCdTrack(kCdTrackRoster);
 		showInfo("mondain.restart");
 		_state = kStateFinished;
 		return;

@@ -1021,6 +1021,14 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case Common::KEYCODE_g:
 		get();
 		break;
+	case Common::KEYCODE_h:
+	case Common::KEYCODE_v:
+		// These only work in space
+		message(msg.keycode == Common::KEYCODE_h ?
+			"space.hyperjump_question" : "mondain.view");
+		sound().playEffect(kEffectWhat);
+		endTurn();
+		break;
 	case Common::KEYCODE_i:
 		inform();
 		break;
@@ -1058,7 +1066,6 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		askSave();
 		break;
 	default:
-		// Also for the commands that aren't implemented yet
 		if (msg.ascii > 0 && msg.ascii < 128) {
 			message("ui.huh");
 			sound().playEffect(kEffectWhat);

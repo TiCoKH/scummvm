@@ -43,6 +43,13 @@ enum TownsTune {
 	kTuneCity = 8
 };
 
+/** Audio tracks of the CD */
+enum TownsCdTrack {
+	kCdTrackTitle = 4,		// Also for the intro
+	kCdTrackRoster = 7,
+	kCdTrackEnding = 8
+};
+
 /** Sound effects, named after the list in the sound test */
 enum TownsEffect {
 	kEffectBump,
@@ -75,9 +82,10 @@ public:
 
 	/** Play one of the tunes (0 to 11) until another one starts */
 	void playTune(int number);
+	/** Play a track of the CD, if there is one, until something else starts */
+	void playCdTrack(TownsCdTrack track);
+	/** Also stops the CD */
 	void stopTune();
-	/** Play the audio track of the CD for the ending, if there is one */
-	void playEndingTrack();
 
 	/** Play an effect after those of the same turn, cutting them short */
 	void playEffect(int number);

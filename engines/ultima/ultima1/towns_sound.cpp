@@ -88,6 +88,7 @@ static const Tune TUNES[TownsSound::kTuneCount] = {
 };
 
 TownsSound::TownsSound(Audio::Mixer *mixer) : _player(new EuphonyPlayer(mixer)) {
+	g_system->getAudioCDManager()->open();
 	if (!_player->init()) {
 		warning("Could not start the FM Towns sound");
 		delete _player;
@@ -102,6 +103,7 @@ TownsSound::TownsSound(Audio::Mixer *mixer) : _player(new EuphonyPlayer(mixer)) 
 }
 
 TownsSound::~TownsSound() {
+	g_system->getAudioCDManager()->stop();
 	// It uses the data of the track and the effects
 	delete _player;
 }
@@ -135,19 +137,17 @@ void TownsSound::playTune(int number) {
 	_player->startTrack(&_track[0], _track.size(), barLength);
 }
 
+void TownsSound::playCdTrack(TownsCdTrack track) {
+	stopTune();
+	// As in the original, the noise switch has no effect on the CD
+	g_system->getAudioCDManager()->play(track, -1, 0, 0);
+}
+
 void TownsSound::stopTune() {
 	if (_player)
 		_player->stop();
 	_loopStart = 0;
 	g_system->getAudioCDManager()->stop();
-}
-
-void TownsSound::playEndingTrack() {
-	const int ENDING_TRACK = 8;
-
-	stopTune();
-	if (isMusicOn())
-		g_system->getAudioCDManager()->play(ENDING_TRACK, -1, 0, 0);
 }
 
 void TownsSound::playEffect(int number) {

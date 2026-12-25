@@ -598,6 +598,7 @@ bool TownsRosterView::saveCharacter(const Data::TownsCharacter &character) {
 
 void TownsRosterView::start() {
 	_roster.load();
+	sound().playCdTrack(kCdTrackRoster);
 	openScreen();
 	_box = createBox(5, 28, 630, 390, 77, 23, 11, 15, 13);
 	_box->setFontColor(14);

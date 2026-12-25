@@ -25,6 +25,7 @@
 #include "common/events.h"
 #include "common/system.h"
 #include "common/textconsole.h"
+#include "ultima/ultima1/towns_sound.h"
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/gfx/fmt/fmt_string_util.h"
 #include "ultima/ultima1/gfx/fmt/tiff_loader.h"
@@ -158,6 +159,7 @@ void TownsIntro::startIntro() {
 	screen.setWritePage(0);
 	screen.drawMainScreenFrame(0, 24, 640, 400, 0);
 	screen.drawHeader(_header, _headerTitle, *_rasterizer);
+	g_engine->_townsSound->playCdTrack(kCdTrackTitle);
 	_intro->start(g_system->getMillis());
 	finishIntro();
 }
@@ -167,6 +169,7 @@ void TownsIntro::finishIntro() {
 	if (state == IntroView::kFailed)
 		error("FM Towns intro could not draw an image or text");
 	if (state == IntroView::kCompleted || state == IntroView::kInterrupted) {
+		g_engine->_townsSound->stopTune();
 		replaceView("TownsTitle");
 	}
 }

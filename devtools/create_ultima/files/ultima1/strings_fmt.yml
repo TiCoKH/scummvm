@@ -2246,6 +2246,9 @@ space:
   steer3:
     en: "\uE043\uE062\uE06F\uE05E"  # Dive
     ja: "下降"
+  hyperjump_question:
+    en: "\uE047\uE072\uE069\uE05E\uE06B\uE049\uE06E\uE066\uE069\uE075"  # HyperJump?
+    ja: "ハイパージャンプ\uE075"  # ハイパージャンプ?
 
 roster:
   register_label:

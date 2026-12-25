@@ -93,6 +93,7 @@ void TownsTitle::showPicture() {
 		Gfx::TIFFLoader::loadTIFFImage(ANIMATION_FILES[i], &_animation[i]);
 	scr.setWritePage(0);
 
+	sound().playCdTrack(kCdTrackTitle);
 	_state = kStatePicture;
 	_pictureFrame = 0;
 	drawAnimation();
