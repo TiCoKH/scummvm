@@ -33,6 +33,8 @@
 #include "ultima/ultima2/console.h"
 #include "ultima/ultima2/metaengine.h"
 #include "ultima/ultima2/data/secret_archive.h"
+#include "ultima/ultima2/data/towns_roster.h"
+#include "ultima/ultima2/data/towns_world_state.h"
 #include "ultima/ultima2/gfx/dungeon_pictures.h"
 #include "ultima/ultima2/gfx/text.h"
 #include "ultima/ultima2/logic/space_logic.h"
@@ -58,6 +60,8 @@ Ultima2Engine::Ultima2Engine(OSystem *syst, const Ultima::UltimaGameDescription 
 Ultima2Engine::~Ultima2Engine() {
 	delete _townsScreen;
 	delete _townsSound;
+	delete _townsRoster;
+	delete _townsWorlds;
 	Gfx::DungeonPictures::unload();
 	delete _pcSpeaker;
 }
@@ -87,7 +91,7 @@ Common::String Ultima2Engine::getGameId() const {
 
 void Ultima2Engine::returnToMainMenu() {
 	if (isFMTowns()) {
-		replaceView("TownsOverworld", true);
+		replaceView("TownsTitle", true);
 		return;
 	}
 
@@ -167,10 +171,12 @@ Common::Error Ultima2Engine::runFMTowns() {
 
 	_townsScreen = new Shared::TownsScreen(640, 480);
 	_townsSound = new Shared::TownsSound(_mixer);
+	_townsRoster = new Data::TownsRoster();
+	_townsWorlds = new Data::TownsWorldState();
 	setDebugger(new Console());
 
 	Views::TownsViews views;
-	addView("TownsOverworld");
+	addView("TownsTitle");
 	runGame();
 	(void)views;
 

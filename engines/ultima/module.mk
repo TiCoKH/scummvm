@@ -164,7 +164,9 @@ MODULE_OBJS += \
 	ultima2/data/towns_items.o \
 	ultima2/data/towns_map.o \
 	ultima2/data/towns_people.o \
+	ultima2/data/towns_roster.o \
 	ultima2/data/towns_world.o \
+	ultima2/data/towns_world_state.o \
 	ultima2/gfx/composite.o \
 	ultima2/gfx/dungeon_pictures.o \
 	ultima2/gfx/ega_picture.o \
@@ -181,7 +183,10 @@ MODULE_OBJS += \
 	ultima2/views/create_character.o \
 	ultima2/views/dungeon_map.o \
 	ultima2/views/ending.o \
+	ultima2/views/fmt/towns_game_view.o \
 	ultima2/views/fmt/towns_overworld.o \
+	ultima2/views/fmt/towns_roster_view.o \
+	ultima2/views/fmt/towns_title.o \
 	ultima2/views/game.o \
 	ultima2/views/helm_map.o \
 	ultima2/views/location_map.o \

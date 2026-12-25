@@ -124,6 +124,32 @@ void TownsView::drawCursor(TextBox &box) {
 	box.setCursor(column, row);
 }
 
+void TownsView::typeCharacter(TextBox &box, char c) {
+	const char text[] = { c, '\0' };
+	_entry += c;
+	box.applyFont();
+	box.printMappedAscii(text);
+	present();
+}
+
+void TownsView::eraseCharacter(TextBox &box) {
+	if (_entry.empty())
+		return;
+
+	eraseCursor(box);
+	_entry.deleteLastChar();
+	box.setCursor(box.state().cursorColumn - 2, box.state().cursorRow);
+	present();
+}
+
+void TownsView::eraseCursor(TextBox &box) {
+	const int column = box.state().cursorColumn;
+	const int row = box.state().cursorRow;
+	box.applyFont();
+	box.printMappedAscii(" ");
+	box.setCursor(column, row);
+}
+
 void TownsView::openList(TextBox &box, int column, int row, int width,
 		const char *letters) {
 	_listBox = &box;

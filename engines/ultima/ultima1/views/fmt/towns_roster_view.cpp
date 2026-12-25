@@ -239,32 +239,6 @@ void TownsRosterView::startEntry(int column, int row) {
 	present();
 }
 
-void TownsRosterView::typeCharacter(char c) {
-	const char text[] = { c, '\0' };
-	_entry += c;
-	_box->applyFont();
-	_box->printMappedAscii(text);
-	present();
-}
-
-void TownsRosterView::eraseCharacter() {
-	if (_entry.empty())
-		return;
-
-	eraseCursor();
-	_entry.deleteLastChar();
-	_box->setCursor(_box->state().cursorColumn - 2, _box->state().cursorRow);
-	present();
-}
-
-void TownsRosterView::eraseCursor() {
-	const int column = _box->state().cursorColumn;
-	const int row = _box->state().cursorRow;
-	_box->applyFont();
-	_box->printMappedAscii(" ");
-	_box->setCursor(column, row);
-}
-
 void TownsRosterView::handleSlotKey(const KeypressMessage &msg) {
 	switch (msg.keycode) {
 	case Common::KEYCODE_ESCAPE:
@@ -277,11 +251,11 @@ void TownsRosterView::handleSlotKey(const KeypressMessage &msg) {
 		break;
 	case Common::KEYCODE_BACKSPACE:
 	case Common::KEYCODE_LEFT:
-		eraseCharacter();
+		eraseCharacter(*_box);
 		break;
 	default:
 		if (Common::isDigit(msg.ascii)) {
-			typeCharacter((char)msg.ascii);
+			typeCharacter(*_box, (char)msg.ascii);
 			if (_entry.size() == 2)
 				enterSlot();
 		}
@@ -291,7 +265,7 @@ void TownsRosterView::handleSlotKey(const KeypressMessage &msg) {
 
 void TownsRosterView::enterSlot() {
 	const int number = atoi(_entry.c_str());
-	eraseCursor();
+	eraseCursor(*_box);
 	_box->setFontColor(11);
 
 	if (number == 0) {
@@ -489,7 +463,7 @@ void TownsRosterView::handleNameKey(const KeypressMessage &msg) {
 		break;
 	case Common::KEYCODE_RETURN:
 	case Common::KEYCODE_KP_ENTER:
-		eraseCursor();
+		eraseCursor(*_box);
 		_entry.trim();
 		if (_entry.empty()) {
 			startCreate();
@@ -502,13 +476,13 @@ void TownsRosterView::handleNameKey(const KeypressMessage &msg) {
 		break;
 	case Common::KEYCODE_BACKSPACE:
 	case Common::KEYCODE_LEFT:
-		eraseCharacter();
+		eraseCharacter(*_box);
 		break;
 	default:
 		// The font has only capital letters for names
 		if (_entry.size() < (uint)Data::TOWNS_NAME_LENGTH &&
 				(Common::isAlnum(msg.ascii) || msg.ascii == ' '))
-			typeCharacter((char)toupper(msg.ascii));
+			typeCharacter(*_box, (char)toupper(msg.ascii));
 		break;
 	}
 }

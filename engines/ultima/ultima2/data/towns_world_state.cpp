@@ -1,0 +1,135 @@
+/* ScummVM - Graphic Adventure Engine
+ *
+ * ScummVM is the legal property of its developers, whose names
+ * are too numerous to list here. Please refer to the COPYRIGHT
+ * file distributed with this source distribution.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+#include "ultima/ultima2/data/towns_world_state.h"
+
+#include "common/config-manager.h"
+#include "common/file.h"
+#include "common/ptr.h"
+#include "common/savefile.h"
+#include "common/system.h"
+#include "common/textconsole.h"
+
+namespace Ultima {
+namespace Ultima2 {
+namespace Data {
+
+void TownsWorldState::reset() {
+	for (auto &world : _monsters) {
+		for (TownsMonster &monster : world)
+			monster = TownsMonster();
+	}
+	_objects.clear();
+	_objects.resize(kObjectBytes);
+
+	// The original also keeps the monsters of the last game that was played
+	for (int i = 0; i < TOWNS_LEGENDS_MONSTERS; ++i) {
+		const TownsPerson &person = TOWNS_LEGENDS[i];
+		const TownsMonsterInfo *info = TownsMonsters::getInfo(person._type);
+		TownsMonster &monster = _monsters[TWORLD_LEGENDS][i];
+		monster._type = person._type;
+		monster._x = person._x;
+		monster._y = person._y;
+		monster._hits = info ? info->_hits : 0;
+		monster._state = person._state;
+	}
+}
+
+TownsLoadResult TownsWorldState::load(int slot) {
+	reset();
+
+	bool isLoaded;
+	Common::SaveFileManager *saves = g_system->getSavefileManager();
+	if (saves->exists(getSaveName(slot))) {
+		Common::ScopedPtr<Common::InSaveFile> saveFile(
+			saves->openForLoading(getSaveName(slot)));
+		isLoaded = saveFile && load(*saveFile);
+	} else {
+		Common::File f;
+		if (!f.open(Common::Path(getFileName(slot))))
+			return TLOAD_MISSING;
+		isLoaded = load(f);
+	}
+
+	if (isLoaded)
+		return TLOAD_OK;
+	warning("TownsWorldState: '%s' is damaged", getFileName(slot).c_str());
+	reset();
+	return TLOAD_DAMAGED;
+}
+
+bool TownsWorldState::save(int slot) const {
+	Common::ScopedPtr<Common::OutSaveFile> f(
+		g_system->getSavefileManager()->openForSaving(getSaveName(slot), false));
+	if (!f)
+		return false;
+
+	for (const auto &world : _monsters) {
+		for (const TownsMonster &monster : world)
+			f->writeSint32LE(monster._x);
+		for (const TownsMonster &monster : world)
+			f->writeSint32LE(monster._y);
+		for (const TownsMonster &monster : world)
+			f->writeSint32LE(monster._hits);
+		for (const TownsMonster &monster : world)
+			f->writeSint32LE(monster._type);
+		for (int i = 0; i < TOWNS_MAX_PEOPLE; ++i)
+			f->writeSint32LE(0);
+		for (const TownsMonster &monster : world)
+			f->writeSint32LE(monster._state);
+	}
+	f->write(&_objects[0], _objects.size());
+	f->finalize();
+	return !f->err();
+}
+
+bool TownsWorldState::load(Common::SeekableReadStream &stream) {
+	if (stream.size() != kFileSize)
+		return false;
+
+	for (auto &world : _monsters) {
+		for (TownsMonster &monster : world)
+			monster._x = stream.readSint32LE();
+		for (TownsMonster &monster : world)
+			monster._y = stream.readSint32LE();
+		for (TownsMonster &monster : world)
+			monster._hits = stream.readSint32LE();
+		for (TownsMonster &monster : world)
+			monster._type = stream.readSint32LE();
+		stream.skip(TOWNS_MAX_PEOPLE * 4);
+		for (TownsMonster &monster : world)
+			monster._state = stream.readSint32LE();
+	}
+	return stream.read(&_objects[0], _objects.size()) == _objects.size() && !stream.err();
+}
+
+Common::String TownsWorldState::getFileName(int slot) {
+	return Common::String::format("WORLD%d.UT2", slot + 1);
+}
+
+Common::String TownsWorldState::getSaveName(int slot) {
+	return Common::String::format("%s-world%d.ut2",
+		ConfMan.getActiveDomainName().c_str(), slot + 1);
+}
+
+} // namespace Data
+} // namespace Ultima2
+} // namespace Ultima

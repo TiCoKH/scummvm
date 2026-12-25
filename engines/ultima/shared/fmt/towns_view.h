@@ -46,6 +46,7 @@ protected:
 	FMTownsResources *_resources = nullptr;
 	TownsSjisRasterizer *_rasterizer = nullptr;
 	TextBox *_infoBox = nullptr;
+	Common::String _entry;		// Text being typed
 
 	/** Called on the first frame after getting the focus */
 	virtual void start() = 0;
@@ -66,6 +67,12 @@ protected:
 	void printName(TextBox &box, int column, int row, const Common::String &name);
 	/** Draw the animated cursor at the text position */
 	void drawCursor(TextBox &box);
+
+	/** Add a character to the typed text and show it */
+	void typeCharacter(TextBox &box, char c);
+	/** Remove the last character of the typed text */
+	void eraseCharacter(TextBox &box);
+	void eraseCursor(TextBox &box);
 
 	/** Highlight the first item of a list, with one letter per item to choose it */
 	void openList(TextBox &box, int column, int row, int width, const char *letters);

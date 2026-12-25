@@ -23,25 +23,34 @@
 #define ULTIMA_ULTIMA2_VIEWS_FMT_TOWNS_OVERWORLD_H
 
 #include "common/array.h"
-#include "ultima/shared/fmt/towns_view.h"
 #include "ultima/ultima2/data/towns_map.h"
+#include "ultima/ultima2/data/towns_roster.h"
 #include "ultima/ultima2/gfx/fmt/towns_tiles.h"
+#include "ultima/ultima2/views/fmt/towns_game_view.h"
 
 namespace Ultima {
 namespace Ultima2 {
 namespace Views {
 
 /** The worlds of the FM Towns version */
-class TownsOverworld : public Shared::TownsView {
+class TownsOverworld : public TownsGameView {
 private:
+	enum ValuePage {
+		kPageAttributes = 0,
+		kPageCommands = 1,
+		kPageMagic = 2,
+		kPageCount = 3
+	};
+
 	static const int kViewTiles = 11;
 	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
 
 	Data::TownsMap _map;
-	Data::TownsPosition _player;
 	Gfx::TownsTiles _tiles;
 	Common::Array<byte> _viewPixels;
 	bool _isActive = false;
+	bool _askExit = false;		// Asks if the game should end
+	int _valuePage = kPageAttributes;
 	uint32 _nextFrameTime = 0;
 	uint _frame = 0;
 
@@ -49,6 +58,14 @@ private:
 	Shared::TextBox *_valueBox = nullptr;
 	Shared::TextBox *_messageBox = nullptr;
 
+	Data::TownsCharacter &player() const;
+
+	void drawLabels();
+	void drawStatus();
+	void drawPlayerImage();
+	/** Show the attributes or a list of the commands or spells */
+	void openValuePage(int page);
+	void drawValues();
 	void drawPosition();
 	void drawMap();
 	void animate();
@@ -57,12 +74,12 @@ private:
 	/** Put the cursor where the next command is shown */
 	void prompt();
 	void move(int deltaX, int deltaY, const char *directionKey);
+	void saveAndQuit();
+	void handleExitKey(const Graphics::Views::KeypressMessage &msg);
 
 protected:
 	void start() override;
 	void freeResources() override;
-	Shared::TownsScreen &screen() const override;
-	Shared::TownsSound &sound() const override;
 
 public:
 	TownsOverworld();
@@ -70,7 +87,7 @@ public:
 
 	/** Put the player somewhere else. Returns false if there is no such place. */
 	bool goTo(const Data::TownsPosition &position);
-	const Data::TownsPosition &position() const { return _player; }
+	Data::TownsPosition position() const;
 
 	bool msgKeypress(const Graphics::Views::KeypressMessage &msg) override;
 	bool tick() override;

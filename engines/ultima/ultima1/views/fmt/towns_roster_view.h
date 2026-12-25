@@ -77,7 +77,6 @@ private:
 	Data::TownsRoster _roster;
 	int _slot = 0;
 	bool _looking = false;			// The number is for looking at a character
-	Common::String _entry;
 
 	Data::TownsCharacter _character;	// Character being generated
 	int _step = 0;
@@ -94,9 +93,6 @@ private:
 	void showValue(int row, const char *key, int value);
 
 	void startEntry(int column, int row);
-	void typeCharacter(char c);
-	void eraseCharacter();
-	void eraseCursor();
 	void handleSlotKey(const KeypressMessage &msg);
 	void enterSlot();
 

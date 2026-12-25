@@ -49,6 +49,11 @@ class TownsSound;
 
 namespace Ultima2 {
 
+namespace Data {
+class TownsRoster;
+class TownsWorldState;
+}
+
 struct Ultima2GameDescription;
 
 class Ultima2Engine : public Engine, public Shared::Events {
@@ -103,6 +108,8 @@ public:
 	Common::SharedPtr<Logic::Logic> _logic;
 	Shared::TownsScreen *_townsScreen = nullptr;
 	Shared::TownsSound *_townsSound = nullptr;
+	Data::TownsRoster *_townsRoster = nullptr;
+	Data::TownsWorldState *_townsWorlds = nullptr;	// Of the current character
 
 	// Lets the player choose which attribute the Offer command's gift raises,
 	// as in the Ultima II Upgrade, rather than it being random

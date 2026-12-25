@@ -155,6 +155,30 @@ title:
   cant_load_world:
     en: "{Can}’{t} {load} {World} {Data!}"
     ja: "世界デ－タが読めません"
+  line:
+    en: "■■■■■■■■■■■"
+    ja: "■■■■■■■■■■■"
+  name:
+    en: "　{Ultima Ⅱ}"
+    ja: " 　ウルティマ　{Ⅱ}"
+  copyright:
+    en: "{Copyright(C)} {Origin} {Systems,Inc.}"
+    ja: "{Copyright(C)} {Origin} {Systems,Inc.}"
+  trademark:
+    en: "{Ultima} {and} {Lord British} {are}"
+    ja: "{Ultima} {and} {Lord British} {are}"
+  trademark2:
+    en: "{Trademarks} {of} {Richard} {Garriott}"
+    ja: "{Trademarks} {of} {Richard} {Garriott}"
+  presented:
+    en: "{Presented by FUJITSU}"
+    ja: "             富士通株式会社  提供    "
+  motto1:
+    en: "{TRAVERSE} {DEEP} {DARK} {DUNGEONS,}"
+    ja: "暗く深いダンジョンの底から　遙かなる大銀河の彼方へ{!}"
+  motto2:
+    en: "{TRAVEL} {THROUGHOUT} {THE} {GALAXY!}"
+    ja: "　　"
 
 status:
   x:
@@ -443,6 +467,12 @@ create:
   selected:
     en: "     {Selected!}　　 　　　　　　　　"
     ja: "     選択されました　　　　　　　　　 　　"
+  entry:
+    en: "{Entry(1}－{4)}＃      "
+    ja: "登録番号{(1}－{4)}　－      "
+  entry_invalid:
+    en: "{(1}－{4 Only!)}               "
+    ja: "{(1}　～　{4}を入力{!)}                "
 
 ztats:
   title:
@@ -2153,6 +2183,15 @@ option:
   journey:
     en: "{Journey}"
     ja: "探索の旅へ"
+  return_item:
+    en: "{Return to TOWNS} {OS} "
+    ja: "{R)TOWNS} {OS}に戻る           "
+  generate_item:
+    en: "{Generate Character}"
+    ja: "{G)}キャラクタを作る　　　　　　　　"
+  journey_item:
+    en: "{Journey Onward}        "
+    ja: "{J)}旅を続ける                      "
 
 race:
   human:
@@ -2264,6 +2303,21 @@ create_menu:
   look:
     en: "{Look}      "
     ja: "キャラクタを見る"
+  examine_item:
+    en: "  {Examine the Register}  "
+    ja: "  {E)}登録したキャラクタを調べる            "
+  create_item:
+    en: "  {Create a Character}      "
+    ja: "  {C)}キャラクタを作る                      "
+  terminate_item:
+    en: "  {Terminate a Character}"
+    ja: "  {T)}キャラクタを削除する                  "
+  main_item:
+    en: "  {Main Menu}                        "
+    ja: "  {M)}メインメニュ－にもどる                "
+  look_item:
+    en: "  {Look at a Character}    "
+    ja: "  {L)}キャラクタを見る                      "
 
 item:
   ring:
