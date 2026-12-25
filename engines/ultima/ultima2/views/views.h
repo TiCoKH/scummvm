@@ -26,6 +26,7 @@
 #include "ultima/ultima2/views/create_character.h"
 #include "ultima/ultima2/views/dungeon_map.h"
 #include "ultima/ultima2/views/ending.h"
+#include "ultima/ultima2/views/fmt/towns_overworld.h"
 #include "ultima/ultima2/views/game.h"
 #include "ultima/ultima2/views/helm_map.h"
 #include "ultima/ultima2/views/location_map.h"
@@ -85,6 +86,11 @@ struct Views {
 	Title _title;
 	HelmMap _helmMap;
 	ZStats _zstats;
+};
+
+/** Views of the FM Towns version, which uses none of the others */
+struct TownsViews {
+	TownsOverworld _townsOverworld;
 };
 
 } // namespace Views

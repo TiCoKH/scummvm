@@ -11,6 +11,26 @@ MODULE_OBJS += \
     shared/engine/events.o
 endif
 
+# FM Towns versions of the trilogy
+ifdef USE_VIEWS
+ifdef USE_SJIS
+ifdef USE_FMTOWNS_PC98_AUDIO
+MODULE_OBJS += \
+	shared/fmt/ext_font.o \
+	shared/fmt/fmt_string_util.o \
+	shared/fmt/fmtowns_resources.o \
+	shared/fmt/text_box.o \
+	shared/fmt/tiff.o \
+	shared/fmt/tiff_loader.o \
+	shared/fmt/towns_layout.o \
+	shared/fmt/towns_screen.o \
+	shared/fmt/towns_sjis_rasterizer.o \
+	shared/fmt/towns_sound.o \
+	shared/fmt/towns_view.o
+endif
+endif
+endif
+
 ifdef ENABLE_AKALABETH
 MODULE_OBJS += \
 	ultima0/ultima0.o \
@@ -42,15 +62,6 @@ endif
 
 ifdef ENABLE_ULTIMA1
 MODULE_OBJS += \
-	shared/fmt/ext_font.o \
-	shared/fmt/fmt_string_util.o \
-	shared/fmt/fmtowns_resources.o \
-	shared/fmt/text_box.o \
-	shared/fmt/tiff.o \
-	shared/fmt/tiff_loader.o \
-	shared/fmt/towns_screen.o \
-	shared/fmt/towns_sjis_rasterizer.o \
-	shared/fmt/towns_sound.o \
 	ultima1/ultima1.o \
 	ultima1/console.o \
 	ultima1/metaengine.o \
@@ -72,7 +83,6 @@ MODULE_OBJS += \
 	ultima1/data/towns_world.o \
 	ultima1/gfx/dungeon_pictures.o \
 	ultima1/gfx/font.o \
-	ultima1/gfx/fmt/darkness_layout.o \
 	ultima1/gfx/fmt/towns_dungeon_view.o \
 	ultima1/gfx/fmt/towns_tiles.o \
 	ultima1/gfx/pic_decoder.o \
@@ -152,11 +162,13 @@ MODULE_OBJS += \
 	ultima2/data/secret_archive.o \
 	ultima2/data/tiles.o \
 	ultima2/data/towns_items.o \
+	ultima2/data/towns_map.o \
 	ultima2/data/towns_people.o \
 	ultima2/data/towns_world.o \
 	ultima2/gfx/composite.o \
 	ultima2/gfx/dungeon_pictures.o \
 	ultima2/gfx/ega_picture.o \
+	ultima2/gfx/fmt/towns_tiles.o \
 	ultima2/gfx/pic_decoder.o \
 	ultima2/gfx/text.o \
 	ultima2/gfx/text_cursor.o \
@@ -169,6 +181,7 @@ MODULE_OBJS += \
 	ultima2/views/create_character.o \
 	ultima2/views/dungeon_map.o \
 	ultima2/views/ending.o \
+	ultima2/views/fmt/towns_overworld.o \
 	ultima2/views/game.o \
 	ultima2/views/helm_map.o \
 	ultima2/views/location_map.o \

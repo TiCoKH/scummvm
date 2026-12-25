@@ -26,11 +26,17 @@
 #include "ultima/ultima2/logic/dungeon_logic.h"
 #include "ultima/ultima2/logic/overworld_logic.h"
 #include "ultima/ultima2/logic/space_logic.h"
+#include "ultima/ultima2/views/fmt/towns_overworld.h"
 
 namespace Ultima {
 namespace Ultima2 {
 
 Console::Console() : GUI::Debugger() {
+	if (g_engine->isFMTowns()) {
+		registerCmd("world", WRAP_METHOD(Console, cmdWorld));
+		return;
+	}
+
 	registerCmd("map", WRAP_METHOD(Console, cmdMap));
 	registerCmd("tiles", WRAP_METHOD(Console, cmdTiles));
 	registerCmd("teleport", WRAP_METHOD(Console, cmdTeleport));
@@ -587,6 +593,26 @@ bool Console::cmdSave(int argc, const char **argv) {
 	sg.exportOriginal(f);
 	f.close();
 	debugPrintf("Exported %s\n", filename.c_str());
+	return true;
+}
+
+bool Console::cmdWorld(int argc, const char **argv) {
+	auto *view = dynamic_cast<Views::TownsOverworld *>(g_engine->focusedView());
+	if (!view || (argc != 2 && argc != 4)) {
+		debugPrintf("world <0 to %d> [<x> <y>]\n", Data::TOWNS_WORLD_COUNT - 1);
+		return true;
+	}
+
+	Data::TownsPosition position = view->position();
+	position._world = atoi(argv[1]);
+	if (argc == 4) {
+		position._x = atoi(argv[2]);
+		position._y = atoi(argv[3]);
+	}
+	if (view->goTo(position))
+		return false;
+
+	debugPrintf("No such place\n");
 	return true;
 }
 

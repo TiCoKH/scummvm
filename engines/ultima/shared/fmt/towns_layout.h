@@ -19,31 +19,28 @@
  *
  */
 
-
-#ifndef ULTIMA_ULTIMA1_GFX_FMT_DARKNESS_LAYOUT_H
-#define ULTIMA_ULTIMA1_GFX_FMT_DARKNESS_LAYOUT_H
+#ifndef ULTIMA_SHARED_FMT_TOWNS_LAYOUT_H
+#define ULTIMA_SHARED_FMT_TOWNS_LAYOUT_H
 
 #include "ultima/shared/fmt/text_box.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
-// The standard boxes of the game. Each function sets up its boxes and draws
+// The standard boxes of the games. Each function sets up its boxes and draws
 // them on page 0.
 
 /** SCR_setupInfoLineBox: the line at the bottom of the screen */
-void setupInfoLineBox(Shared::TextBox &box, Shared::TownsScreen &screen);
+void setupInfoLineBox(TextBox &box, TownsScreen &screen);
 
 /** SCR_mainPlayField: the name of the place, below the map */
-void setupLocationBox(Shared::TextBox &box, Shared::TownsScreen &screen);
+void setupLocationBox(TextBox &box, TownsScreen &screen);
 
 /** SCR_mainStatusColumn: the name, the attributes and the messages */
-void setupStatusColumn(Shared::TextBox &nameBox, Shared::TextBox &attrBox,
-		Shared::TextBox &msgBox, Shared::TownsScreen &screen);
+void setupStatusColumn(TextBox &nameBox, TextBox &attrBox,
+		TextBox &msgBox, TownsScreen &screen);
 
-} // namespace Gfx
-} // namespace Ultima1
+} // namespace Shared
 } // namespace Ultima
 
 #endif

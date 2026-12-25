@@ -21,8 +21,7 @@
 
 #include "ultima/ultima1/gfx/fmt/towns_tiles.h"
 
-#include "common/file.h"
-#include "common/textconsole.h"
+#include "ultima/shared/fmt/tiff_loader.h"
 #include "ultima/ultima1/data/towns_world.h"
 
 namespace Ultima {
@@ -98,22 +97,7 @@ void TownsTiles::drawSprite(byte *dest, int pitch, int sprite) const {
 }
 
 bool TownsTiles::loadSet(const char *fileName, byte *dest, int pixels) {
-	// The TIFF header is ignored, as not all of the files have a valid one
-	const int kHeaderSize = 512;
-
-	Common::File f;
-	if (!f.open(fileName) || !f.seek(kHeaderSize) ||
-			f.size() - kHeaderSize < pixels / 2) {
-		warning("TownsTiles: Could not read '%s'", fileName);
-		return false;
-	}
-
-	for (int i = 0; i < pixels; i += 2) {
-		const byte pair = f.readByte();
-		dest[i] = pair & 15;
-		dest[i + 1] = pair >> 4;
-	}
-	return !f.err();
+	return Shared::TIFFLoader::loadTiles(fileName, dest, pixels);
 }
 
 bool TownsTiles::advanceFlag(int &counter, int restart) {

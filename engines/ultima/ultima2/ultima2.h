@@ -41,6 +41,12 @@ class PCSpeaker;
 }
 
 namespace Ultima {
+
+namespace Shared {
+class TownsScreen;
+class TownsSound;
+}
+
 namespace Ultima2 {
 
 struct Ultima2GameDescription;
@@ -52,6 +58,11 @@ private:
 protected:
 	// Engine APIs
 	Common::Error run() override;
+
+	/**
+	 * Runs the FM Towns version, which has its own views and data
+	 */
+	Common::Error runFMTowns();
 
 	/**
 	 * Returns true if the game should quit
@@ -90,6 +101,8 @@ public:
 	Data::Map _map;
 	Data::MapDungeon _dungeon;
 	Common::SharedPtr<Logic::Logic> _logic;
+	Shared::TownsScreen *_townsScreen = nullptr;
+	Shared::TownsSound *_townsSound = nullptr;
 
 	// Lets the player choose which attribute the Offer command's gift raises,
 	// as in the Ultima II Upgrade, rather than it being random
@@ -129,6 +142,10 @@ public:
 	 * Returns true for the version with the Ultima II Upgrade applied
 	 */
 	bool isEnhanced() const;
+
+	bool isFMTowns() const {
+		return _gameDescription->desc.platform == Common::kPlatformFMTowns;
+	}
 
 	/**
 	 * Returns the game Id
@@ -197,6 +214,8 @@ public:
 	 * as the graphics mode
 	 */
 	void applyGameSettings() override;
+
+	void syncSoundSettings() override;
 
 	/**
 	 * Pause for a given number of milliseconds

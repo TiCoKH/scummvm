@@ -25,8 +25,8 @@
 #include "common/translation.h"
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/data/map.h"
-#include "ultima/ultima1/gfx/fmt/darkness_layout.h"
 #include "ultima/shared/fmt/fmtowns_resources.h"
+#include "ultima/shared/fmt/towns_layout.h"
 #include "ultima/shared/fmt/towns_screen.h"
 #include "ultima/shared/fmt/towns_sjis_rasterizer.h"
 
@@ -65,7 +65,7 @@ int TownsOverworld::playerSprite() const {
 }
 
 void TownsOverworld::drawStatusColumn() {
-	Gfx::setupStatusColumn(*_statusBox, *_attributeBox, *_messageBox, screen());
+	Shared::setupStatusColumn(*_statusBox, *_attributeBox, *_messageBox, screen());
 	drawStatusLabels();
 	drawResources();
 	drawAttributes();
@@ -848,7 +848,7 @@ void TownsOverworld::start() {
 	_attributeBox = new Shared::TextBox(screen(), *_rasterizer);
 	_messageBox = new Shared::TextBox(screen(), *_rasterizer);
 	_locationBox = new Shared::TextBox(screen(), *_rasterizer);
-	Gfx::setupLocationBox(*_locationBox, screen());
+	Shared::setupLocationBox(*_locationBox, screen());
 	drawStatusColumn();
 	sound().playTune(kTuneWorld);
 	if (player()._hits < 1 || player()._food < 1)

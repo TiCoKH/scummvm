@@ -45,5 +45,23 @@ bool TIFFLoader::loadTIFFImage(const Common::String &filepath, Graphics::Surface
 	return true;
 }
 
+bool TIFFLoader::loadTiles(const char *fileName, byte *dest, int pixels) {
+	const int kHeaderSize = 512;
+
+	Common::File f;
+	if (!f.open(fileName) || !f.seek(kHeaderSize) ||
+			f.size() - kHeaderSize < pixels / 2) {
+		warning("Could not read the FM Towns tiles '%s'", fileName);
+		return false;
+	}
+
+	for (int i = 0; i < pixels; i += 2) {
+		const byte pair = f.readByte();
+		dest[i] = pair & 15;
+		dest[i + 1] = pair >> 4;
+	}
+	return !f.err();
+}
+
 } // End of namespace Shared
 } // End of namespace Ultima 

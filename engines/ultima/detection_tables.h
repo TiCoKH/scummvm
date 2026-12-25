@@ -193,11 +193,11 @@ static const UltimaGameDescription GAME_DESCRIPTIONS[] = {
 		// Ultima II - Revenge of the Enchantress (Ultima Trilogy), FM Towns version
 		{
 			"ultima2",
-			_s("The FM Towns version is not supported yet"),
+			0,
 			AD_ENTRY1s("ut2/map.mp2", "4944e5140799731ba0ffe2d4f1d8c44d", 167936),
 			Common::JA_JPN,
 			Common::kPlatformFMTowns,
-			ADGF_UNSUPPORTED | ADGF_ADDENGLISH,
+			ADGF_UNSTABLE | ADGF_ADDENGLISH,
 			GUI_OPTIONS_ULTIMA2_FMT
 		},
 		GAME_ULTIMA2,

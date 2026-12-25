@@ -55,6 +55,12 @@ public:
 	 */
 
 	static bool loadTIFFImage(const Common::String &filepath, Graphics::Surface *dest);
+
+	/**
+	 * Read the pixels of a 16-color image with tiles, one byte per pixel.
+	 * Its header is ignored, as not all of the files have a valid one.
+	 */
+	static bool loadTiles(const char *fileName, byte *dest, int pixels);
 };
 /** @} */
 } // End of namespace Shared

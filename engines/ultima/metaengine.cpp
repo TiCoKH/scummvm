@@ -324,6 +324,10 @@ const ADExtraGuiOptionsMap *UltimaMetaEngine::getAdvancedExtraGuiOptions() const
 
 GUI::OptionsContainerWidget *UltimaMetaEngine::buildEngineOptionsWidget(GUI::GuiObject *boss,
 		const Common::String &name, const Common::String &target) const {
+	// The render modes are those of the DOS versions
+	if (Common::parsePlatform(ConfMan.get("platform", target)) == Common::kPlatformFMTowns)
+		return AdvancedMetaEngine::buildEngineOptionsWidget(boss, name, target);
+
 #ifdef ENABLE_ULTIMA1
 	if (getGameId(target) == "ultima1") {
 		return new Ultima::Shared::GraphicsOptionsWidget(boss, name, target,
