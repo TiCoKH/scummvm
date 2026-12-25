@@ -55,6 +55,7 @@ MODULE_OBJS += \
 	ultima1/data/savegame.o \
 	ultima1/data/space_map.o \
 	ultima1/data/tiles.o \
+	ultima1/data/towns_arena.o \
 	ultima1/data/towns_dungeon.o \
 	ultima1/data/towns_galaxy.o \
 	ultima1/data/towns_location.o \
@@ -113,6 +114,7 @@ MODULE_OBJS += \
 	ultima1/views/fmt/towns_game_view.o \
 	ultima1/views/fmt/towns_intro.o \
 	ultima1/views/fmt/towns_items.o \
+	ultima1/views/fmt/towns_mondain.o \
 	ultima1/views/fmt/towns_overworld.o \
 	ultima1/views/fmt/towns_play_view.o \
 	ultima1/views/fmt/towns_roster_view.o \

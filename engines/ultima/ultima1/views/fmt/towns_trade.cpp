@@ -174,14 +174,6 @@ void TownsOverworld::handleTradeAmount(const KeypressMessage &msg) {
 	}
 }
 
-void TownsOverworld::eraseTypedCharacter() {
-	const int column = _messageBox->state().cursorColumn - 2;
-	const int row = _messageBox->state().cursorRow;
-	_messageBox->fillArea(column, row, column + 3, row);
-	_messageBox->setCursor(column, row);
-	present();
-}
-
 void TownsOverworld::acceptAmount() {
 	if (_droppingPence)
 		dropPence();

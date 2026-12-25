@@ -21,6 +21,7 @@
 
 #include "ultima/ultima1/views/fmt/towns_play_view.h"
 
+#include "common/util.h"
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/data/towns_world.h"
 #include "ultima/ultima1/gfx/fmt/fmtowns_resources.h"
@@ -28,6 +29,8 @@
 namespace Ultima {
 namespace Ultima1 {
 namespace Views {
+
+static const int MAX_VALUE = 9999;
 
 Data::TownsCharacter &TownsPlayView::player() {
 	return g_engine->_townsCharacter;
@@ -135,6 +138,159 @@ void TownsPlayView::printInventory(int row, int lastRow) {
 	if (!_inventory.empty())
 		printAt(*_noticeBox, 0, lastRow + 1, "items.more");
 	showInfo("ui.press_space_continue");
+}
+
+void TownsPlayView::printResources(Gfx::TextBox &box) {
+	Data::TownsCharacter &c = player();
+	c._hits = CLIP(c._hits, 0, MAX_VALUE);
+	c._food = CLIP(c._food, 0, MAX_VALUE);
+	c._experience = CLIP(c._experience, 0, MAX_VALUE);
+	c._gold = CLIP(c._gold, 0, MAX_VALUE);
+
+	box.setFontColor(c._hits == 0 ? 14 : (c._hits < 50 ? 11 : 15));
+	box.applyFont();
+	box.setCursor(7, 1);
+	printNumber(box, c._hits, 4);
+	box.setCursor(7, 2);
+	printNumber(box, c._food, 4);
+	box.setCursor(22, 1);
+	printNumber(box, c._experience, 4);
+	box.setCursor(22, 2);
+	printNumber(box, c._gold, 4);
+	box.setFontColor(15);
+}
+
+bool TownsPlayView::chooseReadyKind(const KeypressMessage &msg) {
+	Data::TownsCharacter &c = player();
+	switch (msg.keycode) {
+	case Common::KEYCODE_a:
+		_readyList = { "weapons.ready_armour", "armour_names.long%d",
+			c._armour, ARRAYSIZE(c._armour), &c._readyArmour, 0 };
+		break;
+	case Common::KEYCODE_s:
+		_readyList = { "spells.spell_label", "spells.long%d",
+			c._spells, ARRAYSIZE(c._spells), &c._readySpell, 0 };
+		break;
+	case Common::KEYCODE_w:
+		_readyList = { "weapons.ready_weapon", "weapon_names.long%d",
+			c._weapons, ARRAYSIZE(c._weapons), &c._readyWeapon, 0 };
+		break;
+	default:
+		message("weapons.ready_nothing");
+		return false;
+	}
+	return true;
+}
+
+void TownsPlayView::listReadyItems(int y, int height) {
+	_noticeBox = createBox(28, y, 316, height, 41, 17, 15, 15, 9);
+	printAt(*_noticeBox, 13, 0, _readyList._titleKey);
+
+	// Bare hands, no armour and prayer have an amount too, but it isn't positive
+	int listed = 0;
+	for (int i = _readyList._first; i < _readyList._count; ++i)
+		listed += _readyList._amounts[i] != 0;
+
+	int row = 9 - listed / 2;
+	for (int i = _readyList._first; i < _readyList._count; ++i) {
+		if (_readyList._amounts[i] == 0)
+			continue;
+
+		const char letter[] = { (char)('A' + i), '\0' };
+		_noticeBox->applyFont();
+		_noticeBox->setCursor(2, row);
+		_noticeBox->printMappedAscii(letter);
+		_noticeBox->printSjis(")");
+		print(*_noticeBox, Common::String::format(_readyList._nameKey, i).c_str());
+		++row;
+	}
+}
+
+void TownsPlayView::readyItem(const KeypressMessage &msg) {
+	// With any other key it stays the same
+	const int item = msg.keycode - Common::KEYCODE_a;
+	if (item >= 0 && item < _readyList._count && _readyList._amounts[item] != 0)
+		*_readyList._ready = item;
+
+	_messageBox->applyFont();
+	print(*_messageBox,
+		Common::String::format(_readyList._nameKey, *_readyList._ready).c_str());
+	message("weapons.ready_done");
+}
+
+void TownsPlayView::eraseTypedCharacter() {
+	const int column = _messageBox->state().cursorColumn - 2;
+	const int row = _messageBox->state().cursorRow;
+	_messageBox->fillArea(column, row, column + 3, row);
+	_messageBox->setCursor(column, row);
+	present();
+}
+
+void TownsPlayView::askWord() {
+	message("npc.yell");
+	_messageBox->applyFont();
+	print(*_messageBox, "npc.word");
+	_word.clear();
+}
+
+bool TownsPlayView::typeWord(const KeypressMessage &msg) {
+	const uint MAX_LENGTH = 9;
+
+	if (msg.keycode == Common::KEYCODE_BACKSPACE) {
+		if (!_word.empty()) {
+			_word.deleteLastChar();
+			eraseTypedCharacter();
+		}
+		return false;
+	}
+
+	if (msg.keycode == Common::KEYCODE_ESCAPE || msg.keycode == Common::KEYCODE_RETURN ||
+			msg.keycode == Common::KEYCODE_KP_ENTER) {
+		skipMessageLine();
+		if (msg.keycode == Common::KEYCODE_ESCAPE)
+			_word.clear();
+		if (_word.empty())
+			return true;
+
+		// Only the first word counts
+		_word.trim();
+		const size_t end = _word.findFirstOf(' ');
+		if (end != Common::String::npos)
+			_word = _word.substr(0, end);
+		return true;
+	}
+
+	if (_word.size() < MAX_LENGTH && (Common::isAlnum(msg.ascii) || msg.ascii == ' ')) {
+		const char letter[] = { (char)toupper(msg.ascii), '\0' };
+		_word += letter[0];
+		_messageBox->applyFont();
+		_messageBox->printMappedAscii(letter);
+		present();
+	}
+	return false;
+}
+
+bool TownsPlayView::replyToWord(const Common::String &word) {
+	static const char *const REPLIES[][2] = {
+		{ "EVOCARE", "npc.yell_evocare" }, { "ULTIMA", "npc.yell_ultima" },
+		{ "HOHOHO", "npc.yell_hohoho" }, { "ZZZ", "npc.yell_zzz" },
+		{ "IOLO", "npc.yell_iolo" }, { "TOWNS", "npc.yell_towns" },
+		{ "BRITISH", "npc.yell_british" }
+	};
+
+	for (const char *const *reply : REPLIES) {
+		if (word == reply[0]) {
+			if (reply == REPLIES[0])
+				sound().playEffect(kEffectFuzz);
+			message(reply[1]);
+			return true;
+		}
+	}
+	if (word != "VOLUME" && word != "VOL")
+		return false;
+
+	cycleSoundMode();
+	return true;
 }
 
 void TownsPlayView::cycleSoundMode() {

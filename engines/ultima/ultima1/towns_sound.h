@@ -38,6 +38,7 @@ enum TownsTune {
 	kTuneWorld = 0,
 	kTuneSpace = 1,
 	kTuneDungeon = 2,
+	kTuneBattle = 3,
 	kTuneCastle = 6,
 	kTuneCity = 8
 };
@@ -75,6 +76,8 @@ public:
 	/** Play one of the tunes (0 to 11) until another one starts */
 	void playTune(int number);
 	void stopTune();
+	/** Play the audio track of the CD for the ending, if there is one */
+	void playEndingTrack();
 
 	/** Play an effect after those of the same turn, cutting them short */
 	void playEffect(int number);

@@ -23,6 +23,7 @@
 
 #include "audio/mixer.h"
 #include "audio/softsynth/fmtowns_pc98/towns_euphony.h"
+#include "backends/audiocd/audiocd.h"
 #include "common/config-manager.h"
 #include "common/endian.h"
 #include "common/file.h"
@@ -138,6 +139,15 @@ void TownsSound::stopTune() {
 	if (_player)
 		_player->stop();
 	_loopStart = 0;
+	g_system->getAudioCDManager()->stop();
+}
+
+void TownsSound::playEndingTrack() {
+	const int ENDING_TRACK = 8;
+
+	stopTune();
+	if (isMusicOn())
+		g_system->getAudioCDManager()->play(ENDING_TRACK, -1, 0, 0);
 }
 
 void TownsSound::playEffect(int number) {

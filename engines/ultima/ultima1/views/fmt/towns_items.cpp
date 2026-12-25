@@ -44,7 +44,6 @@ static const byte ATTRIBUTE_TILE = 0x40;
 static const byte GIFT_TILE = 0x41;
 static const byte HARVEST_TILE = 0x42;
 
-static const uint MAX_WORD_LENGTH = 9;
 static const int NAMED_TUNES = 10;
 
 void TownsOverworld::inform() {
@@ -425,79 +424,35 @@ void TownsOverworld::closeInventoryPage() {
 }
 
 void TownsOverworld::yell() {
-	message("npc.yell");
-	_messageBox->applyFont();
-	print(*_messageBox, "npc.word");
-	_word.clear();
+	askWord();
 	_state = kStateYell;
 	present();
 }
 
 void TownsOverworld::handleYellKey(const KeypressMessage &msg) {
-	if (msg.keycode == Common::KEYCODE_BACKSPACE) {
-		if (!_word.empty()) {
-			_word.deleteLastChar();
-			eraseTypedCharacter();
-		}
+	if (!typeWord(msg))
 		return;
-	}
 
-	const bool isCanceled = msg.keycode == Common::KEYCODE_ESCAPE;
-	if (isCanceled || msg.keycode == Common::KEYCODE_RETURN ||
-			msg.keycode == Common::KEYCODE_KP_ENTER) {
-		skipMessageLine();
-		_state = kStateWalk;
-		if (isCanceled || _word.empty())
-			message("npc.yell_pass");
-		else
-			useWord(_word);
-		// The sound tests still need a number
-		if (_state == kStateWalk)
-			endTurn();
-		return;
-	}
-
-	if (_word.size() < MAX_WORD_LENGTH && (Common::isAlnum(msg.ascii) || msg.ascii == ' ')) {
-		const char letter[] = { (char)toupper(msg.ascii), '\0' };
-		_word += letter[0];
-		_messageBox->applyFont();
-		_messageBox->printMappedAscii(letter);
-		present();
-	}
+	_state = kStateWalk;
+	if (_word.empty())
+		message("npc.yell_pass");
+	else
+		useWord(_word);
+	// The sound tests still need a number
+	if (_state == kStateWalk)
+		endTurn();
 }
 
 void TownsOverworld::useWord(const Common::String &word) {
-	static const char *const REPLIES[][2] = {
-		{ "EVOCARE", "npc.yell_evocare" }, { "ULTIMA", "npc.yell_ultima" },
-		{ "HOHOHO", "npc.yell_hohoho" }, { "ZZZ", "npc.yell_zzz" },
-		{ "IOLO", "npc.yell_iolo" }, { "TOWNS", "npc.yell_towns" },
-		{ "BRITISH", "npc.yell_british" }
-	};
-
-	// Only the first word counts
-	Common::String first = word;
-	first.trim();
-	const size_t end = first.findFirstOf(' ');
-	if (end != Common::String::npos)
-		first = first.substr(0, end);
-
-	for (const char *const *reply : REPLIES) {
-		if (first == reply[0]) {
-			if (reply == REPLIES[0])
-				sound().playEffect(kEffectFuzz);
-			message(reply[1]);
-			return;
-		}
-	}
-	if (first == "HELP")
+	if (replyToWord(word))
+		return;
+	if (word == "HELP")
 		recallQuest();
-	else if (first == "MODE")
+	else if (word == "MODE")
 		showDebugMode();
-	else if (first == "VOLUME" || first == "VOL")
-		cycleSoundMode();
-	else if (first == "SOUND" || first == "MUSIC")
-		askSoundNumber(first == "MUSIC");
-	else if (!useDebugWord(first))
+	else if (word == "SOUND" || word == "MUSIC")
+		askSoundNumber(word == "MUSIC");
+	else if (!useDebugWord(word))
 		_messageBox->advanceLine();
 }
 
@@ -581,7 +536,12 @@ bool TownsOverworld::useDebugWord(const Common::String &word) {
 		const int SUPPLIES = 1000;
 		if (isOutdoors()) {
 			c._shipFuel = c._shipShield = SUPPLIES;
-			enterSpace();
+			leaveSosaria("TownsSpace");
+			return true;
+		}
+	} else if (word == "MNDN") {
+		if (isOutdoors()) {
+			leaveSosaria("TownsMondain");
 			return true;
 		}
 	} else if (word == "NANNO") {

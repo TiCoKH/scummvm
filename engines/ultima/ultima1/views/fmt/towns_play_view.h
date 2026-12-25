@@ -47,6 +47,19 @@ protected:
 	};
 	Common::Array<InventoryLine> _inventory;	// Still to be shown
 
+	/** One kind of the things that the player can ready or drop */
+	struct ReadyList {
+		const char *_titleKey;
+		const char *_nameKey;	// Format with the number of the item
+		int *_amounts;
+		int _count;
+		int *_ready;
+		int _first;				// Item
+	};
+
+	ReadyList _readyList = {};
+	Common::String _word;		// To yell
+
 	static Data::TownsCharacter &player();
 	/** Number that the player owns, with the one in use */
 	virtual int countVehicles(int vehicle) const = 0;
@@ -62,6 +75,22 @@ protected:
 	void printCharacter(int row);
 	/** Print as much of the inventory as there is room for */
 	void printInventory(int row, int lastRow);
+	/** Print the hits, food, experience and coins next to their labels */
+	void printResources(Gfx::TextBox &box);
+
+	/** Returns false if the key isn't for one of the kinds */
+	bool chooseReadyKind(const KeypressMessage &msg);
+	/** Show the items of the kind in the notice box */
+	void listReadyItems(int y = 81, int height = 284);
+	void readyItem(const KeypressMessage &msg);
+
+	/** Erase the last character that the player typed from the messages */
+	void eraseTypedCharacter();
+	void askWord();
+	/** Returns true when the word is finished. It's empty if there is none. */
+	bool typeWord(const KeypressMessage &msg);
+	/** Returns false if the word needs another reply */
+	bool replyToWord(const Common::String &word);
 	/** Turn the music and the sound effects on or off */
 	void cycleSoundMode();
 

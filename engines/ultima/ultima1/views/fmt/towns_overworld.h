@@ -40,7 +40,7 @@ namespace Views {
  * Overworld of the FM Towns game, with its cities, castles and dungeons.
  * So far the player can only travel, walk around, trade, talk to the kings,
  * visit landmarks, ready equipment, cast spells, fight, steal, drop things,
- * yell, explore the dungeons and go to space.
+ * yell, explore the dungeons and travel through space and time.
  */
 class TownsOverworld : public TownsPlayView {
 private:
@@ -82,16 +82,6 @@ private:
 		int _sprite;
 	};
 
-	/** One kind of the things that the player can ready or drop */
-	struct ReadyList {
-		const char *_titleKey;
-		const char *_nameKey;	// Format with the number of the item
-		int *_amounts;
-		int _count;
-		int *_ready;
-		int _first;				// Item
-	};
-
 	static const int kViewTiles = 11;
 	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
 
@@ -109,7 +99,7 @@ private:
 	uint _frame = 0;
 	uint _idleFrames = 0;
 	int _foodCounter = 1;
-	bool _inSpace = false;		// Until the player returns
+	bool _isAway = false;		// Until the player returns to Sosaria
 	bool _facingWest = false;	// Only for vehicles
 
 	Gfx::TextBox *_statusBox = nullptr;
@@ -128,8 +118,6 @@ private:
 	int _alesDrunk = 0;
 	bool _readyForTimeTravel = false;	// The princess still has to say so
 	Common::StringArray _pages;	// Rumours still to be shown
-	ReadyList _readyList = {};
-	Common::String _word;		// To yell
 	int _lastCastle = -1;		// That the player entered (0 to 7)
 	DirectionUse _directionUse = kUseAttack;
 	Common::Array<Effect> _effects;	// Still to be shown on the map
@@ -155,7 +143,8 @@ private:
 	void move(int deltaX, int deltaY, const char *directionKey);
 	void moveInLocation(int deltaX, int deltaY, const char *directionKey);
 	void board();
-	void enterSpace();
+	/** Continue in the view for space or time travel */
+	void leaveSosaria(const char *view);
 	void useTimeMachine();
 	void closeNotice();
 	void leaveVehicle();
@@ -181,15 +170,12 @@ private:
 	void findStartingPlace();
 	void ready();
 	void handleReadyKind(const KeypressMessage &msg);
-	void listReadyItems();
 	void handleReadyItem(const KeypressMessage &msg);
 	void closeReadyList();
 	void trade();
 	void handleTradeKind(const KeypressMessage &msg);
 	void handleTradeItem(const KeypressMessage &msg);
 	void handleTradeAmount(const KeypressMessage &msg);
-	/** Erase the last character that the player typed from the messages */
-	void eraseTypedCharacter();
 	/** Use the number that the player typed */
 	void acceptAmount();
 	void openTradeBox();

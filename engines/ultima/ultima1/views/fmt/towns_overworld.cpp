@@ -39,7 +39,6 @@ static const uint32 FRAME_MILLIS = 100;
 // Passes by itself when no key is pressed for this long
 static const uint IDLE_FRAMES = 1500;
 static const uint PLAYER_FRAMES = 3;
-static const int MAX_VALUE = 9999;
 
 // Position of the map on page 1
 static const int VIEW_X = 64;
@@ -88,23 +87,7 @@ void TownsOverworld::drawStatusLabels() {
 }
 
 void TownsOverworld::drawResources() {
-	Data::TownsCharacter &c = player();
-	c._hits = CLIP(c._hits, 0, MAX_VALUE);
-	c._food = CLIP(c._food, 0, MAX_VALUE);
-	c._experience = CLIP(c._experience, 0, MAX_VALUE);
-	c._gold = CLIP(c._gold, 0, MAX_VALUE);
-
-	_statusBox->setFontColor(c._hits == 0 ? 14 : (c._hits < 50 ? 11 : 15));
-	_statusBox->applyFont();
-	_statusBox->setCursor(7, 1);
-	printNumber(*_statusBox, c._hits, 4);
-	_statusBox->setCursor(7, 2);
-	printNumber(*_statusBox, c._food, 4);
-	_statusBox->setCursor(22, 1);
-	printNumber(*_statusBox, c._experience, 4);
-	_statusBox->setCursor(22, 2);
-	printNumber(*_statusBox, c._gold, 4);
-	_statusBox->setFontColor(15);
+	printResources(*_statusBox);
 }
 
 void TownsOverworld::drawAttributes() {
@@ -308,17 +291,17 @@ void TownsOverworld::board() {
 		return;
 	}
 	if (c._vehicle == Data::TVEHICLE_SHUTTLE) {
-		enterSpace();
+		leaveSosaria("TownsSpace");
 		return;
 	}
 	endTurn();
 }
 
-void TownsOverworld::enterSpace() {
+void TownsOverworld::leaveSosaria(const char *view) {
 	// Only for the counts in the inventory
 	_world.storeVehicles(player());
-	_inSpace = true;
-	replaceView("TownsSpace");
+	_isAway = true;
+	replaceView(view);
 }
 
 void TownsOverworld::useTimeMachine() {
@@ -326,8 +309,7 @@ void TownsOverworld::useTimeMachine() {
 	for (int gem : player()._gems)
 		hasGems = hasGems && gem != 0;
 	if (hasGems) {
-		showDialog(_("Time travel is not implemented yet for the FM Towns version."));
-		endTurn();
+		leaveSosaria("TownsMondain");
 		return;
 	}
 
@@ -752,23 +734,7 @@ void TownsOverworld::ready() {
 void TownsOverworld::handleReadyKind(const KeypressMessage &msg) {
 	if (msg.ascii == 0)
 		return;
-
-	Data::TownsCharacter &c = player();
-	switch (msg.keycode) {
-	case Common::KEYCODE_a:
-		_readyList = { "weapons.ready_armour", "armour_names.long%d",
-			c._armour, ARRAYSIZE(c._armour), &c._readyArmour, 0 };
-		break;
-	case Common::KEYCODE_s:
-		_readyList = { "spells.spell_label", "spells.long%d",
-			c._spells, ARRAYSIZE(c._spells), &c._readySpell, 0 };
-		break;
-	case Common::KEYCODE_w:
-		_readyList = { "weapons.ready_weapon", "weapon_names.long%d",
-			c._weapons, ARRAYSIZE(c._weapons), &c._readyWeapon, 0 };
-		break;
-	default:
-		message("weapons.ready_nothing");
+	if (!chooseReadyKind(msg)) {
 		_state = kStateWalk;
 		endTurn();
 		return;
@@ -780,43 +746,11 @@ void TownsOverworld::handleReadyKind(const KeypressMessage &msg) {
 	present();
 }
 
-void TownsOverworld::listReadyItems() {
-	_noticeBox = createBox(28, 81, 316, 284, 41, 17, 15, 15, 9);
-	printAt(*_noticeBox, 13, 0, _readyList._titleKey);
-
-	// Bare hands, no armour and prayer have an amount too, but it isn't positive
-	int listed = 0;
-	for (int i = _readyList._first; i < _readyList._count; ++i)
-		listed += _readyList._amounts[i] != 0;
-
-	int row = 9 - listed / 2;
-	for (int i = _readyList._first; i < _readyList._count; ++i) {
-		if (_readyList._amounts[i] == 0)
-			continue;
-
-		const char letter[] = { (char)('A' + i), '\0' };
-		_noticeBox->applyFont();
-		_noticeBox->setCursor(2, row);
-		_noticeBox->printMappedAscii(letter);
-		_noticeBox->printSjis(")");
-		print(*_noticeBox, Common::String::format(_readyList._nameKey, i).c_str());
-		++row;
-	}
-}
-
 void TownsOverworld::handleReadyItem(const KeypressMessage &msg) {
 	if (msg.ascii == 0)
 		return;
 
-	// With any other key it stays the same
-	const int item = msg.keycode - Common::KEYCODE_a;
-	if (item >= 0 && item < _readyList._count && _readyList._amounts[item] != 0)
-		*_readyList._ready = item;
-
-	_messageBox->applyFont();
-	print(*_messageBox,
-		Common::String::format(_readyList._nameKey, *_readyList._ready).c_str());
-	message("weapons.ready_done");
+	readyItem(msg);
 	closeReadyList();
 }
 
@@ -885,8 +819,8 @@ bool TownsOverworld::saveCharacter() {
 }
 
 void TownsOverworld::start() {
-	const bool isReturning = _inSpace;
-	_inSpace = false;
+	const bool isReturning = _isAway;
+	_isAway = false;
 	if (!isReturning &&
 			(!_world.load(player()) || !_tiles.load() || !_dungeonView.load())) {
 		showDialog(_("Could not load the FM Towns map."));
