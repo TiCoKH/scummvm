@@ -52,7 +52,6 @@ Common::Rect clipInclusiveRect(int64 x1, int64 y1, int64 x2, int64 y2, int width
 } // End of anonymous namespace
 
 TownsScreen::TownsScreen(int width, int height) : _height(height), _width(width),
-		_scrollOffset(0), _scrollRemainder(0),
 		_numDirtyRects(0), _paintMode(kPaintBorderSolid | kPaintFillSolid),
 		_writeMode(0), _fontStyle(0) {
 	_writePage = &_page[0];
@@ -78,7 +77,6 @@ void TownsScreen::setupLayer(int width, int height, int scaleW, int scaleH, int 
 	_writePage->scaleW = scaleW;
 	_writePage->scaleH = scaleH;
 	_writePage->numCol = numCol;
-	_writePage->hScroll = 0;
 	_writePage->originX = 0;
 	_writePage->originY = 0;
 	_writePage->foreColor = 0;
@@ -154,10 +152,6 @@ uint8 TownsScreen::getVisiblePages() const {
 	return (_page[0].enabled ? 1 : 0) | (_page[1].enabled ? 2 : 0);
 }
 
-void TownsScreen::setPalette(const byte *colors) {
-	setPaletteForPage(getWritePage(), colors, 0, _writePage->numCol);
-}
-
 void TownsScreen::setPaletteForPage(int page, const byte *rgb, uint16 start, uint16 count) {
 	if (page < 0 || page > 1 || !rgb || !count || !_page[page].ready ||
 			!_page[page].layer.format.isCLUT8() ||
@@ -167,11 +161,6 @@ void TownsScreen::setPaletteForPage(int page, const byte *rgb, uint16 start, uin
 	}
 	_page[page].layer.setPalette(rgb, start, count);
 	markFullDirty();
-}
-
-void TownsScreen::setPaletteEntry(int page, uint16 index, byte red, byte green, byte blue) {
-	const byte rgb[] = { red, green, blue };
-	setPaletteForPage(page, rgb, index, 1);
 }
 
 void TownsScreen::applyDefaultPalette4bit(const byte *rgb) {
@@ -205,24 +194,6 @@ void TownsScreen::setSurfaceFillColor(uint16 colorID) {
 		return;
 	}
 	_writePage->fillColor = colorID;
-}
-
-void TownsScreen::setTransparentColor(uint16 colorID) {
-	if (colorID >= _writePage->numCol) {
-		warning("TownsScreen::setTransparentColor(): Invalid color %u", colorID);
-		return;
-	}
-	_writePage->transColor = colorID;
-	markFullDirty();
-}
-
-void TownsScreen::setTransparentColorEnabled(int page, bool enabled) {
-	if (page < 0 || page > 1) {
-		warning("TownsScreen::setTransparentColorEnabled(): Invalid page %d", page);
-		return;
-	}
-	_page[page].transparentEnabled = enabled;
-	markFullDirty();
 }
 
 bool TownsScreen::canDraw(const char *operation) const {
@@ -395,10 +366,6 @@ void TownsScreen::invalidateRect(int x, int y, int width, int height) {
 			int64(y) + height - 1, _writePage->layer.w, _writePage->layer.h);
 	if (rect.isEmpty())
 		return;
-	if (_writePage->hScroll) {
-		markFullDirty();
-		return;
-	}
 	// Translate page coordinates to screen coordinates using the display origin.
 	const int screenX = rect.left * _writePage->scaleW + _writePage->originX;
 	const int screenY = rect.top  * _writePage->scaleH + _writePage->originY;
@@ -413,7 +380,6 @@ void TownsScreen::setWritePage(int pageID) {
 	}
 	_writePage = &_page[pageID];
 }
-
 
 void TownsScreen::drawMainScreenFrame(int x, int y, int width, int height, uint16 color) {
 	if (!canDraw("drawMainScreenFrame"))
@@ -527,17 +493,6 @@ void TownsScreen::setupDarknessLayout(const byte *defaultPaletteRGB48) {
 void TownsScreen::plotPixelClipped(int x, int y, uint16 color) {
 	if (x >= 0 && y >= 0 && x < _writePage->layer.w && y < _writePage->layer.h)
 		_writePage->layer.setPixel(x, y, color);
-}
-
-void TownsScreen::drawCirclePoints(int xc, int yc, int x, int y) {
-	_writePage->layer.setPixel(xc+x, yc+y, _writePage->foreColor);
-	_writePage->layer.setPixel(xc+y, yc+x, _writePage->foreColor);
-	_writePage->layer.setPixel(xc-x, yc+y, _writePage->foreColor);
-	_writePage->layer.setPixel(xc-y, yc+x, _writePage->foreColor);
-	_writePage->layer.setPixel(xc+x, yc-y, _writePage->foreColor);
-	_writePage->layer.setPixel(xc+y, yc-x, _writePage->foreColor);
-	_writePage->layer.setPixel(xc-x, yc-y, _writePage->foreColor);
-	_writePage->layer.setPixel(xc-y, yc-x, _writePage->foreColor);
 }
 
 bool TownsScreen::isInArcSweep(int px, int py, int sx, int sy, int ex, int ey) {
@@ -655,61 +610,6 @@ void TownsScreen::drawFan(int16 center_x, int16 center_y, int16 start_x, int16 s
 	}
 	invalidateRect(center_x - radius, center_y - radius, 2 * radius + 1, 2 * radius + 1);
 }
-void TownsScreen::clearLayer(int layer) {
-	if (layer < 0 || layer > 1 || !_page[layer].ready) {
-		warning("TownsScreen::clearLayer(): Invalid or uninitialized layer %d", layer);
-		return;
-	}
-
-	TownsScreenLayer *l = &_page[layer];
-	l->layer.clear(l->backColor);
-	markFullDirty();
-}
-
-void TownsScreen::drawRectangle(Common::Rect rect) {
-	drawRectangleC(rect, _writePage->fillColor);
-}
-
-void TownsScreen::drawRectangleC(Common::Rect rect, int color) {
-	if (!canDraw("drawRectangleC"))
-		return;
-	if (color < 0 || color >= _writePage->numCol) {
-		warning("TownsScreen::drawRectangleC(): Invalid color %d", color);
-		return;
-	}
-	rect.clip(Common::Rect(_writePage->layer.w, _writePage->layer.h));
-	if (!rect.isEmpty()) {
-		_writePage->layer.fillRect(rect, color);
-		invalidateRect(rect.left, rect.top, rect.width(), rect.height());
-	}
-}
-
-void TownsScreen::drawRectangleS(const Common::Point &ps, int w, int h) {
-	drawRectangleSC(ps, w, h, _writePage->fillColor);
-}
-
-void TownsScreen::drawRectangleSC(const Common::Point &ps, int w, int h, int color) {
-	if (w <= 0 || h <= 0) {
-		warning("TownsScreen::drawRectangleSC(): Invalid size");
-		return;
-	}
-	drawRectangleC(clipInclusiveRect(ps.x, ps.y, int64(ps.x) + w - 1,
-			int64(ps.y) + h - 1, _writePage->layer.w, _writePage->layer.h), color);
-}
-
-uint8 *TownsScreen::getLayerPixels(int layer, int x, int y) const {
-	if (layer < 0 || layer > 1)
-		return nullptr;
-
-	const TownsScreenLayer &page = _page[layer];
-	if (!page.ready)
-		return nullptr;
-	if (x < 0 || y < 0 || x >= page.layer.w || y >= page.layer.h) {
-		warning("TownsScreen::getLayerPixels(): Coordinates outside the requested layer");
-		return nullptr;
-	}
-	return const_cast<uint8 *>(static_cast<const uint8 *>(page.layer.getBasePtr(x, y)));
-}
 
 void TownsScreen::addDirtyRect(int x, int y, int w, int h) {
 	if (w <= 0 || h <= 0 || _numDirtyRects > kDirtyRectsMax)
@@ -752,13 +652,12 @@ void TownsScreen::update(Graphics::Screen &dest) {
 					const TownsScreenLayer &page = _page[i];
 					if (!page.ready || !page.enabled)
 						continue;
-					// Page pixel (0,0) appears at screen (originX, originY); hScroll
-					// shifts the source within the page surface.
+					// Page pixel (0,0) appears at screen (originX, originY)
 					const int px = x - page.originX;
 					const int py = y - page.originY;
 					if (px < 0 || py < 0)
 						continue;
-					const int sx = (px / page.scaleW + page.hScroll) % page.layer.w;
+					const int sx = px / page.scaleW;
 					const int sy = py / page.scaleH;
 					if (sx >= page.layer.w || sy >= page.layer.h)
 						continue;
@@ -784,28 +683,6 @@ void TownsScreen::update(Graphics::Screen &dest) {
 	}
 	_dirtyRects.clear();
 	_numDirtyRects = 0;
-}
-
-void TownsScreen::scrollLayers(int flags, int offset, bool fast) {
-	// This actually supports layer 0 only, since this is all we need.
-	_scrollRemainder += offset;
-	if (!_scrollRemainder)
-		return;
-
-	int step = (_scrollRemainder > 0) ? -1 : 1;
-
-	_scrollRemainder += step;
-	_scrollOffset = (_scrollOffset + step + _page[0].layer.w) % _page[0].layer.w;
-
-	markFullDirty();
-
-	for (int i = 0; i < 2; ++i) {
-		if (!(flags & (1 << i)))
-			continue;
-		TownsScreenLayer *l = &_page[i];
-		if (l->ready)
-			l->hScroll = _scrollOffset % l->layer.w;
-	}
 }
 
 } // End of namespace Gfx

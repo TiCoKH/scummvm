@@ -19,7 +19,6 @@
  *
  */
 
-
 #ifndef ULTIMA_ULTIMA1_GFX_FMT_TOWNS_SCREEN_H
 #define ULTIMA_ULTIMA1_GFX_FMT_TOWNS_SCREEN_H
 
@@ -70,13 +69,10 @@ public:
 	/**
 	 * EGB_displayStart(work, page, x, y): set the display origin for a page.
 	 * The compositor places the page's top-left pixel at screen position (x, y),
-	 * clipping rather than wrapping. Distinct from hScroll (source scroll).
+	 * clipping rather than wrapping.
 	 */
 	void setDisplayOrigin(int page, int16 x, int16 y);
-	void clearLayer(int layer);
-	void setPalette(const byte *colors);
 	void setPaletteForPage(int page, const byte *rgb, uint16 start, uint16 count);
-	void setPaletteEntry(int page, uint16 index, byte red, byte green, byte blue);
 	/** Update entries 1..15, preserving entry 0. Input is 16 RGB triplets. */
 	void applyDefaultPalette4bit(const byte *rgb);
 	void setForegroundColor(uint16 colorID);
@@ -84,8 +80,6 @@ public:
 	void setBackgroundColor(uint16 colorID);
 	uint16 getBackgroundColor() const { return _writePage->backColor; }
 	void setSurfaceFillColor(uint16 colorID);
-	void setTransparentColor(uint16 colorID);
-	void setTransparentColorEnabled(int page, bool enabled);
 	enum EGBWriteMode {
 		kWriteReplace = 0,
 		kWriteXor = 4,
@@ -121,12 +115,8 @@ public:
 	void scrollRegion(int x1, int y1, int x2, int y2,
 		int deltaX, int deltaY, bool fillExposed);
 	Graphics::ManagedSurface &getWriteSurface();
-	/** Invalidate active-page coordinates, accounting for page scaling/scroll. */
+	/** Invalidate active-page coordinates, accounting for page scaling. */
 	void invalidateRect(int x, int y, int width, int height);
-	void drawRectangle(Common::Rect rect);
-	void drawRectangleC(Common::Rect rect, int color);
-	void drawRectangleS(const Common::Point &ps, int w, int h);
-	void drawRectangleSC(const Common::Point &ps, int w, int h, int color);
 	void setWritePage(int page);
 	/**
 	 * SCR_drawMainBoxFrame / GFX_drawMainScreenBorder equivalent.
@@ -168,12 +158,9 @@ public:
 	 */
 	void drawFan(int16 center_x, int16 center_y, int16 start_x, int16 start_y, int16 end_x, int16 end_y, int16 radius);
 	void addDirtyRect(int x, int y, int w, int h);
-	void scrollLayers(int flags, int offset, bool fast);
 	/** Compose dirty regions of the enabled pages into an RGB screen. */
 	void update(Graphics::Screen &dest);
-	bool isScrolling(int direction, int threshold = 0) const { return (direction == 0) ? _scrollRemainder != threshold : (direction == 1 ? _scrollRemainder > threshold : _scrollRemainder < threshold); }
 
-	uint8 *getLayerPixels(int layer, int x, int y) const;
 	int getLayerPitch(int layer) const { return (layer >= 0 && layer < 2) ? _page[layer].layer.pitch : 0; }
 	int getLayerWidth(int layer) const { return (layer >= 0 && layer < 2) ? _page[layer].layer.w : 0; }
 	int getLayerHeight(int layer) const { return (layer >= 0 && layer < 2) ? _page[layer].layer.h : 0; }
@@ -186,7 +173,6 @@ private:
 		Graphics::ManagedSurface layer;
 		uint16 bpp = 0;
 		uint16 numCol = 0;
-		uint16 hScroll = 0;     ///< Source scroll offset (scrollLayers)
 		int16 originX = 0;      ///< EGB_displayStart destination X (display origin)
 		int16 originY = 0;      ///< EGB_displayStart destination Y (display origin)
 		uint16 foreColor = 0;
@@ -203,8 +189,6 @@ private:
 
 	int _height;
 	int _width;
-	uint16 _scrollOffset;
-	int _scrollRemainder;
 
 	int _numDirtyRects;
 	uint16 _paintMode;
@@ -213,7 +197,6 @@ private:
 	Common::List<Common::Rect> _dirtyRects;
 	TownsScreenLayer *_writePage;
 
-	void drawCirclePoints(int xc, int yc, int x, int y);
 	void drawRectangleWithMode(int x1, int y1, int x2, int y2, uint16 mode);
 	void markFullDirty();
 	bool canDraw(const char *operation) const;
