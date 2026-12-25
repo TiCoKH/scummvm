@@ -72,8 +72,8 @@ private:
 	uint32 _nextCursorTime = 0;
 	int _menuItem = 0;
 
-	Gfx::TextBox *_box = nullptr;
-	Gfx::TextBox *_popup = nullptr;
+	Shared::TextBox *_box = nullptr;
+	Shared::TextBox *_popup = nullptr;
 	Data::TownsRoster _roster;
 	int _slot = 0;
 	bool _looking = false;			// The number is for looking at a character

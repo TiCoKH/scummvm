@@ -68,9 +68,9 @@ private:
 	Data::TownsGalaxy _galaxy;
 	Common::Array<byte> _spaceTiles;
 	Common::Array<byte> _playerTiles;
-	Gfx::TextBox *_viewBox = nullptr;
-	Gfx::TextBox *_statusBox = nullptr;
-	Gfx::TextBox *_sideBox = nullptr;
+	Shared::TextBox *_viewBox = nullptr;
+	Shared::TextBox *_statusBox = nullptr;
+	Shared::TextBox *_sideBox = nullptr;
 	State _state = kStateNone;
 	uint32 _nextTime = 0;		// Of anything but flying
 	uint32 _lastTime = 0;

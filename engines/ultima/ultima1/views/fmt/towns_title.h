@@ -58,9 +58,9 @@ private:
 	uint _pictureFrame = 0;
 	Graphics::Surface _animation[3];
 
-	Gfx::TextBox *_titleBox = nullptr;
-	Gfx::TextBox *_menuBox = nullptr;
-	Gfx::TextBox *_selectBox = nullptr;
+	Shared::TextBox *_titleBox = nullptr;
+	Shared::TextBox *_menuBox = nullptr;
+	Shared::TextBox *_selectBox = nullptr;
 	int _selection = 0;		// Menu item or character that was chosen
 	bool _startWithMenu = false;
 	Data::TownsRoster _roster;

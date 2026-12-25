@@ -24,15 +24,16 @@
 
 #include "graphics/surface.h"
 #include "ultima/shared/engine/view.h"
-#include "ultima/ultima1/gfx/fmt/fmtowns_resources.h"
+#include "ultima/shared/fmt/fmtowns_resources.h"
 #include "ultima/ultima1/views/fmt/intro_towns_port.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+
+namespace Shared {
 class TownsSjisRasterizer;
 }
 
+namespace Ultima1 {
 namespace Views {
 
 using namespace Graphics::Views;
@@ -46,9 +47,9 @@ private:
 	Graphics::Surface _slides[4];
 	Common::String _introText[IntroAssets::kTextCount];
 	IntroAssets _introAssets;
-	FMTownsResources *_fmtRes = nullptr;
-	Gfx::TownsSjisRasterizer *_rasterizer = nullptr;
-	Gfx::TextBox *_box0 = nullptr;
+	Shared::FMTownsResources *_fmtRes = nullptr;
+	Shared::TownsSjisRasterizer *_rasterizer = nullptr;
+	Shared::TextBox *_box0 = nullptr;
 	IntroTownsGraphics *_graphics = nullptr;
 	IntroTownsPort *_introPort = nullptr;
 	IntroView *_intro = nullptr;

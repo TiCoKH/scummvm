@@ -24,7 +24,7 @@
 #include "common/translation.h"
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/data/data.h"
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_screen.h"
 #include "ultima/ultima1/gfx/fmt/towns_tiles.h"
 
 namespace Ultima {
@@ -207,7 +207,7 @@ void TownsMondain::closeNotice() {
 
 void TownsMondain::refuse(const char *key) {
 	message(key);
-	sound().playEffect(kEffectWhat);
+	sound().playEffect(Shared::kEffectWhat);
 }
 
 void TownsMondain::endTurn() {
@@ -254,7 +254,7 @@ void TownsMondain::endTurn() {
 void TownsMondain::mondainAttacks() {
 	const Data::TownsCharacter &c = player();
 	message("mondain.attacked");
-	sound().playEffect(kEffectMonster);
+	sound().playEffect(Shared::kEffectMonster);
 
 	// In the original armour and stamina make it worse
 	const int chance = (c._readyArmour * 8 + 185 - c._stamina / 2) * 2;
@@ -273,7 +273,7 @@ void TownsMondain::mondainCasts() {
 
 	message("mondain.mondain_casts");
 	message(SPELLS[spell]);
-	sound().playEffect(kEffectCast);
+	sound().playEffect(Shared::kEffectCast);
 
 	bool isHit;
 	if (spell == 0)
@@ -314,7 +314,7 @@ void TownsMondain::hurtPlayer(int damage) {
 	printNumber(*_messageBox, damage, 3);
 	message("mondain.hit_damage");
 	player()._hits -= damage;
-	sound().playEffect(kEffectHit);
+	sound().playEffect(Shared::kEffectHit);
 }
 
 void TownsMondain::move(int deltaX, int deltaY, const char *directionKey) {
@@ -324,16 +324,16 @@ void TownsMondain::move(int deltaX, int deltaY, const char *directionKey) {
 		break;
 	case Data::TSTEP_BLOCKED:
 		message("mondain.blocked");
-		sound().playEffect(kEffectBump);
+		sound().playEffect(Shared::kEffectBump);
 		break;
 	case Data::TSTEP_BURNED: {
 		const int damage = MAX(player()._hits / 10, 1);
-		sound().playEffect(kEffectBump);
+		sound().playEffect(Shared::kEffectBump);
 		message("mondain.burned");
 		printNumber(*_messageBox, damage, 3);
 		message("combat.damage_by_guard");
 		player()._hits -= damage;
-		sound().playEffect(kEffectHit);
+		sound().playEffect(Shared::kEffectHit);
 		break;
 	}
 	}
@@ -399,7 +399,7 @@ void TownsMondain::handleDirection(const KeypressMessage &msg) {
 	if (!directionKey) {
 		message("mondain.nothing");
 		if (_isCasting) {
-			sound().playEffect(kEffectCast);
+			sound().playEffect(Shared::kEffectCast);
 			if (c._readySpell == Data::SPELL_MAGIC_MISSILE)
 				showSpellResult(false);
 		}
@@ -426,7 +426,7 @@ void TownsMondain::strike(int deltaX, int deltaY, int range, int damage, int cha
 	message("mondain.hit_mondain");
 	printNumber(*_messageBox, damage, 3);
 	message("combat.damage");
-	sound().playEffect(kEffectHit);
+	sound().playEffect(Shared::kEffectHit);
 }
 
 void TownsMondain::cast() {
@@ -439,7 +439,7 @@ void TownsMondain::cast() {
 	if (spell != Data::SPELL_PRAYER && c._spells[spell] < 1) {
 		_messageBox->advanceLine();
 		message("mondain.used_up_spell");
-		sound().playEffect(kEffectCast);
+		sound().playEffect(Shared::kEffectCast);
 		endTurn();
 		return;
 	}
@@ -468,7 +468,7 @@ void TownsMondain::cast() {
 			message("mondain.stronger");
 			message("mondain.stronger2");
 			_arena.strengthenMondain();
-			sound().playEffect(kEffectCast);
+			sound().playEffect(Shared::kEffectCast);
 		} else {
 			showSpellResult(false);
 		}
@@ -503,7 +503,7 @@ void TownsMondain::castAhead(int deltaX, int deltaY) {
 
 void TownsMondain::showSpellResult(bool hasWorked) {
 	message(hasWorked ? "mondain.done" : "spells.failed");
-	sound().playEffect(kEffectCast);
+	sound().playEffect(Shared::kEffectCast);
 }
 
 bool TownsMondain::isSpellSuccessful() {
@@ -547,7 +547,7 @@ void TownsMondain::get() {
 	printNumber(*_messageBox, damage, 4);
 	message("combat.damage_by_guard");
 	for (int i = 0; i < EXPLOSIONS; ++i)
-		sound().playEffect(kEffectHit);
+		sound().playEffect(Shared::kEffectHit);
 	message("mondain.gem_destroyed");
 	c._hits -= damage;
 	_hasWon = _arena.mood() == Data::TMONDAIN_DEAD;
@@ -734,7 +734,7 @@ void TownsMondain::win() {
 	_noticeBox->setFontColor(11);
 	printAt(*_noticeBox, 1, 5, "mondain.thou_art_victorious");
 	for (int i = 0; i < FANFARES; ++i)
-		sound().playEffect(kEffectCast);
+		sound().playEffect(Shared::kEffectCast);
 
 	_state = kStateVictorious;
 	_nextTime = g_system->getMillis() + VICTORIOUS_MILLIS;

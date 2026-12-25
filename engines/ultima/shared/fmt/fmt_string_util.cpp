@@ -19,12 +19,12 @@
  *
  */
 
-#include "ultima/ultima1/gfx/fmt/fmt_string_util.h"
+#include "ultima/shared/fmt/fmt_string_util.h"
 #include "common/str-enc.h"
 #include "common/ustr.h"
 
 namespace Ultima {
-namespace Ultima1 {
+namespace Shared {
 
 static void appendSjis(Common::String &out, Common::U32String &run) {
 	if (run.empty())
@@ -59,5 +59,5 @@ Common::String fmtUtf8ToSjis(const char *utf8) {
 	return out;
 }
 
-} // End of namespace Ultima1
+} // End of namespace Shared
 } // End of namespace Ultima

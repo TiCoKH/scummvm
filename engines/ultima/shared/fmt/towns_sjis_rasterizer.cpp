@@ -19,19 +19,18 @@
  *
  */
 
-#include "ultima/ultima1/gfx/fmt/towns_sjis_rasterizer.h"
+#include "ultima/shared/fmt/towns_sjis_rasterizer.h"
 
 #include "common/endian.h"
 #include "common/textconsole.h"
+#include "graphics/fonts/dosfont.h"
 #ifdef USE_SJIS
 #include "graphics/sjis.h"
 #endif
-#include "ultima/ultima1/gfx/font.h"
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_screen.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
 static const int kCharHeight = 16;
 
@@ -120,7 +119,7 @@ void TownsSjisRasterizer::drawFontChar(TownsScreen &screen, int x, int top,
 #endif
 	// Without a Kanji font, only ASCII can be shown
 	if (code < 0x80) {
-		Font font;
+		Graphics::DosFont font;
 		font.drawChar(&surf, code, x, top + 8, color);
 	}
 }
@@ -146,6 +145,5 @@ void TownsSjisRasterizer::drawBitmap(TownsScreen &screen, int x, int top,
 	}
 }
 
-} // namespace Gfx
-} // namespace Ultima1
+} // namespace Shared
 } // namespace Ultima

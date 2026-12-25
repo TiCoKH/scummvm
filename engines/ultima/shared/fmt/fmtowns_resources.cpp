@@ -20,7 +20,7 @@
  */
 
 
-#include "ultima/ultima1/gfx/fmt/fmtowns_resources.h"
+#include "ultima/shared/fmt/fmtowns_resources.h"
 #include "common/file.h"
 #include "common/hashmap.h"
 #include "common/str.h"
@@ -28,11 +28,11 @@
 #include "common/textconsole.h"
 #include "common/ustr.h"
 #include "common/util.h"
-#include "ultima/ultima1/gfx/fmt/ext_font.h"
-#include "ultima/ultima1/gfx/fmt/fmt_string_util.h"
+#include "ultima/shared/fmt/ext_font.h"
+#include "ultima/shared/fmt/fmt_string_util.h"
 
 namespace Ultima {
-namespace Ultima1 {
+namespace Shared {
 
 // Convert the escapes, and the ExtFont characters in braces, to plain UTF-8
 static Common::String decodeText(const Common::String &str) {
@@ -66,7 +66,7 @@ static Common::String decodeText(const Common::String &str) {
 		}
 
 		if (isExt) {
-			const uint16 code = Gfx::ExtFont::fromUnicode(cp);
+			const uint16 code = ExtFont::fromUnicode(cp);
 			if (code)
 				cp = 0xe000 | (code & 0xff);
 			else if (cp == ' ')
@@ -146,48 +146,20 @@ void FMTownsResources::loadFromYml() {
 	if (inEntry)
 		table[section + "." + key] = cur;
 	f.close();
-
-	// Intro header: prefer intro.header, fall back to common.header
-	for (const char *hk : {"common.header", "intro.header"}) {
-		if (table.contains(hk)) {
-			_introHeaderEn = table[hk].en;
-			_introHeaderJa = table[hk].ja;
-			INTRO_HEADER_EN = _introHeaderEn.c_str();
-			INTRO_HEADER_JA = _introHeaderJa.c_str();
-		}
-	}
-
-	static const char *const slideKeys[kIntroTextCount] = {
-		"intro.slide1_1", "intro.slide1_2", "intro.slide1_3",
-		"intro.slide1_4", "intro.slide1_5", "intro.slide1_6",
-		"intro.slide2_1", "intro.slide2_2", "intro.slide2_3",
-		"intro.slide2_4", "intro.slide2_5", "intro.slide2_6",
-		"intro.slide2_7", "intro.slide2_8", "intro.slide3_1",
-		"intro.slide3_2", "intro.slide3_3", "intro.slide3_4",
-		"intro.slide3_5", "intro.slide4_1", "intro.slide4_2"
-	};
-	for (int i = 0; i < kIntroTextCount; ++i) {
-		if (table.contains(slideKeys[i])) {
-			INTRO_SLIDE_EN[i] = table[slideKeys[i]].en;
-			INTRO_SLIDE_JA[i] = table[slideKeys[i]].ja;
-		}
-	}
 }
 
 FMTownsResources::FMTownsResources() {
-	INTRO_HEADER_EN = "";
-	INTRO_HEADER_JA = "";
 	loadFromYml();
 }
 
-Common::String FMTownsResources::text(const char *key) const {
+Common::String FMTownsResources::text(const char *key, bool japanese) const {
 	Common::HashMap<Common::String, Text>::const_iterator it = _texts.find(key);
 	if (it == _texts.end())
 		return Common::String();
 
 	const Text &entry = it->_value;
-	return fmtUtf8ToSjis(isJapanese() ? entry.ja.c_str() : entry.en.c_str());
+	return fmtUtf8ToSjis(japanese ? entry.ja.c_str() : entry.en.c_str());
 }
 
-} // End of namespace Ultima1
+} // End of namespace Shared
 } // End of namespace Ultima

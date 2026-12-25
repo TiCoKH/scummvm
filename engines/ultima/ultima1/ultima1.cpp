@@ -32,11 +32,11 @@
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/console.h"
 #include "ultima/ultima1/sound_effects.h"
-#include "ultima/ultima1/towns_sound.h"
+#include "ultima/shared/fmt/towns_sound.h"
 #include "ultima/ultima1/gfx/dungeon_pictures.h"
 #include "ultima/shared/engine/graphics_options.h"
 #include "ultima/ultima1/gfx/font.h"
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_screen.h"
 #include "ultima/ultima1/views/views.h"
 #include "ultima/ultima1/views/map.h"
 #include "ultima/ultima1/metaengine.h"
@@ -128,8 +128,8 @@ Common::Error Ultima1Engine::runFMTowns() {
 	if (!Common::load_engine_data("ultima.dat", "ultima1", 1, 0, errMsg))
 		warning("No FM Towns strings: %s", errMsg.encode().c_str());
 
-	_townsScreen = new Gfx::TownsScreen(640, 480);
-	_townsSound = new TownsSound(_mixer);
+	_townsScreen = new Shared::TownsScreen(640, 480);
+	_townsSound = new Shared::TownsSound(_mixer);
 	setDebugger(new Console());
 
 	Views::TownsViews views;

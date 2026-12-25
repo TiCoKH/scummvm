@@ -54,7 +54,7 @@ private:
 
 	Data::TownsArena _arena;
 	Common::Array<byte> _tiles;		// The map tiles and both sprite sets
-	Gfx::TextBox *_statusBox = nullptr;
+	Shared::TextBox *_statusBox = nullptr;
 	State _state = kStateNone;
 	uint32 _nextTime = 0;
 	uint _idleFrames = 0;

@@ -19,8 +19,8 @@
  *
  */
 
-#ifndef ULTIMA_ULTIMA1_GFX_FMT_TOWNS_SCREEN_H
-#define ULTIMA_ULTIMA1_GFX_FMT_TOWNS_SCREEN_H
+#ifndef ULTIMA_SHARED_FMT_TOWNS_SCREEN_H
+#define ULTIMA_SHARED_FMT_TOWNS_SCREEN_H
 
 #include "common/list.h"
 #include "common/rect.h"
@@ -30,8 +30,7 @@
 #include "graphics/surface.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
 /** FM Towns default 16-color palette (RGB triplets) */
 extern const byte FMTOWNS_DEFAULT_PALETTE[16 * 3];
@@ -206,7 +205,6 @@ private:
 	static bool isInArcSweep(int px, int py, int sx, int sy, int ex, int ey);
 };
 
-} // End of namespace Gfx
-} // End of namespace Ultima1
+} // End of namespace Shared
 } // End of namespace Ultima
 #endif

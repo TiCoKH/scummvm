@@ -19,29 +19,30 @@
  *
  */
 
-
-#ifndef ULTIMA_ULTIMA1_GFX_FMT_FMT_STRING_UTIL_H
-#define ULTIMA_ULTIMA1_GFX_FMT_FMT_STRING_UTIL_H
-
-#include "common/str.h"
+#ifndef ULTIMA_ULTIMA1_TOWNS_MUSIC_H
+#define ULTIMA_ULTIMA1_TOWNS_MUSIC_H
 
 namespace Ultima {
 namespace Ultima1 {
 
-/**
- * Convert a UTF-8 string from FMTownsResources to the raw byte sequence
- * expected by the DARKNESS text renderer.
- *
- * Encoding rules:
- *   - ASCII bytes (0x00-0x7F) pass through unchanged.
- *   - Standard UTF-8 multibyte sequences are converted to Shift-JIS.
- *   - PUA codepoints U+E000..U+E0FF (UTF-8: EE 80 80 .. EE 83 BF) are
- *     emitted as the two-byte custom-font sequence 0xEB 0xNN, where NN is
- *     the low byte of the codepoint (U+E01A -> 0xEB 0x1A).
- */
-Common::String fmtUtf8ToSjis(const char *utf8);
+/** Tunes of the game. The others can only be heard in the music test. */
+enum TownsTune {
+	kTuneWorld = 0,
+	kTuneSpace = 1,
+	kTuneDungeon = 2,
+	kTuneBattle = 3,
+	kTuneCastle = 6,
+	kTuneCity = 8
+};
 
-} // End of namespace Ultima1
-} // End of namespace Ultima
+/** Audio tracks of the CD */
+enum TownsCdTrack {
+	kCdTrackTitle = 4,		// Also for the intro
+	kCdTrackRoster = 7,
+	kCdTrackEnding = 8
+};
+
+} // namespace Ultima1
+} // namespace Ultima
 
 #endif

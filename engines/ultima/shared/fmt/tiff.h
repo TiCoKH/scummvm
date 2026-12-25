@@ -19,8 +19,8 @@
  *
  */
 
-#ifndef ULTIMA_ULTIMA1_GFX_FMT_TIFF_H
-#define ULTIMA_ULTIMA1_GFX_FMT_TIFF_H
+#ifndef ULTIMA_SHARED_FMT_TIFF_H
+#define ULTIMA_SHARED_FMT_TIFF_H
 
 #include "common/array.h"
 #include "common/endian.h"
@@ -73,8 +73,7 @@ struct Surface;
 }
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
 /**
  * @defgroup image_tiff TIFF decoder (FMTowns specific)
@@ -92,7 +91,7 @@ namespace Gfx {
  * Decoded image storage is limited to 64 MiB.
  *
  * Used in engines:
- * - Ultima 1 (FMTowns)
+ * - Ultima (FMTowns)
  * @{
  */
 
@@ -130,8 +129,7 @@ private:
 	bool loadBitmap(Common::SeekableReadStream &stream);
 };
 /** @} */
-} // End of namespace Gfx
-} // End of namespace Ultima1
+} // End of namespace Shared
 } // End of namespace Ultima
 
 #endif

@@ -19,16 +19,15 @@
  *
  */
 
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_screen.h"
 #include "common/endian.h"
 #include "common/rect.h"
 #include "common/textconsole.h"
 #include "graphics/palette.h"
-#include "ultima/ultima1/gfx/fmt/text_box.h"
+#include "ultima/shared/fmt/text_box.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
 const byte FMTOWNS_DEFAULT_PALETTE[16 * 3] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -685,6 +684,5 @@ void TownsScreen::update(Graphics::Screen &dest) {
 	_numDirtyRects = 0;
 }
 
-} // End of namespace Gfx
-} // End of namespace Ultima1
+} // End of namespace Shared
 } // End of namespace Ultima

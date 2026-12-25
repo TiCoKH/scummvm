@@ -20,16 +20,15 @@
  */
 
 
-#ifndef ULTIMA_ULTIMA1_GFX_FMT_TIFF_LOADER_H
-#define ULTIMA_ULTIMA1_GFX_FMT_TIFF_LOADER_H
+#ifndef ULTIMA_SHARED_FMT_TIFF_LOADER_H
+#define ULTIMA_SHARED_FMT_TIFF_LOADER_H
 
 #include "common/str.h"
 #include "graphics/surface.h"
-#include "ultima/ultima1/gfx/fmt/tiff.h"
+#include "ultima/shared/fmt/tiff.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
 /**
  * Class for loading TIFF files.
@@ -58,8 +57,7 @@ public:
 	static bool loadTIFFImage(const Common::String &filepath, Graphics::Surface *dest);
 };
 /** @} */
-} // End of namespace Gfx 
-} // End of namespace Ultima1
+} // End of namespace Shared
 } // End of namespace Ultima 
 
 #endif

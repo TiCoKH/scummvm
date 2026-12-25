@@ -23,7 +23,7 @@
 #ifndef ULTIMA_ULTIMA1_VIEWS_FMT_INTRO_TOWNS_GRAPHICS_H
 #define ULTIMA_ULTIMA1_VIEWS_FMT_INTRO_TOWNS_GRAPHICS_H
 
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_screen.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -44,7 +44,7 @@ struct IntroSlideRaster {
  */
 class IntroTownsGraphics {
 public:
-	IntroTownsGraphics(Gfx::TownsScreen &screen, const byte *defaultPaletteRGB48);
+	IntroTownsGraphics(Shared::TownsScreen &screen, const byte *defaultPaletteRGB48);
 
 	void setSlideRaster(int index, const IntroSlideRaster &raster);
 	/** Mode 0, write page 1, transfer at (31,16), write page 0, restore entries 1..15. */
@@ -53,7 +53,7 @@ public:
 	void present();
 
 private:
-	Gfx::TownsScreen &_screen;
+	Shared::TownsScreen &_screen;
 	const byte *_defaultPaletteRGB48;
 	IntroSlideRaster _slides[4];
 };

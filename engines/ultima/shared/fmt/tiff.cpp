@@ -20,12 +20,11 @@
  */
 
 
-#include "ultima/ultima1/gfx/fmt/tiff.h"
+#include "ultima/shared/fmt/tiff.h"
 #include "common/util.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
 
 TIFFDecoder::TIFFDecoder() {
@@ -248,6 +247,5 @@ bool TIFFDecoder::loadBitmap(Common::SeekableReadStream &stream) {
 	return true;
 }
 
-} // End of namespace Gfx
-} // End of namespace Ultima1
+} // End of namespace Shared
 } // End of namespace Ultima

@@ -36,8 +36,8 @@ namespace Views {
  */
 class TownsPlayView : public TownsGameView {
 protected:
-	Gfx::TextBox *_messageBox = nullptr;
-	Gfx::TextBox *_noticeBox = nullptr;
+	Shared::TextBox *_messageBox = nullptr;
+	Shared::TextBox *_noticeBox = nullptr;
 
 	/** Line of the inventory */
 	struct InventoryLine {
@@ -76,7 +76,7 @@ protected:
 	/** Print as much of the inventory as there is room for */
 	void printInventory(int row, int lastRow);
 	/** Print the hits, food, experience and coins next to their labels */
-	void printResources(Gfx::TextBox &box);
+	void printResources(Shared::TextBox &box);
 
 	/** Returns false if the key isn't for one of the kinds */
 	bool chooseReadyKind(const KeypressMessage &msg);

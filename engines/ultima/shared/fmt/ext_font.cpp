@@ -19,15 +19,14 @@
  *
  */
 
-#include "ultima/ultima1/gfx/fmt/ext_font.h"
+#include "ultima/shared/fmt/ext_font.h"
 
 #include "common/endian.h"
 #include "common/file.h"
 #include "common/textconsole.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
 // Characters shown by the glyphs, starting at 0xEB40. Spaces are symbols
 // (moon phases, wait cursor) and '1'..'3' after '0' are Roman numerals.
@@ -131,6 +130,5 @@ int ExtFont::glyphIndex(uint16 code) {
 	return trail - (trail > 0x7f ? 0x41 : 0x40);
 }
 
-} // namespace Gfx
-} // namespace Ultima1
+} // namespace Shared
 } // namespace Ultima

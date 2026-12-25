@@ -20,15 +20,14 @@
  */
 
 
-#include "ultima/ultima1/gfx/fmt/text_box.h"
+#include "ultima/shared/fmt/text_box.h"
 
 #include "common/textconsole.h"
-#include "ultima/ultima1/gfx/fmt/ext_font.h"
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
+#include "ultima/shared/fmt/ext_font.h"
+#include "ultima/shared/fmt/towns_screen.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
 TextBox::TextBox(TownsScreen &screen, SjisTextRasterizer &rasterizer) :
 		_screen(screen), _rasterizer(rasterizer), _state(), _initialized(false) {
@@ -304,6 +303,5 @@ bool TextBox::isLeadByte(byte ch) {
 	return (ch >= 0x81 && ch <= 0x9f) || (ch >= 0xe0 && ch <= 0xfc);
 }
 
-} // namespace Gfx
-} // namespace Ultima1
+} // namespace Shared
 } // namespace Ultima

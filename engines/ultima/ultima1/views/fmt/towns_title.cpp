@@ -24,8 +24,8 @@
 #include "common/system.h"
 #include "common/textconsole.h"
 #include "ultima/ultima1/ultima1.h"
-#include "ultima/ultima1/gfx/fmt/tiff_loader.h"
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
+#include "ultima/shared/fmt/tiff_loader.h"
+#include "ultima/shared/fmt/towns_screen.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -49,7 +49,7 @@ static const char *const MENU_CHOSEN_KEYS[] = {
 };
 
 void TownsTitle::showText() {
-	Gfx::TownsScreen &scr = screen();
+	Shared::TownsScreen &scr = screen();
 	scr.setLegacyDisplayPage(0);
 	scr.setWritePage(1);
 	scr.drawColoredRectangle(0, 0, scr.getLayerWidth(1) - 1, scr.getLayerHeight(1) - 1, 0);
@@ -77,20 +77,20 @@ void TownsTitle::showText() {
 }
 
 void TownsTitle::showPicture() {
-	Gfx::TownsScreen &scr = screen();
+	Shared::TownsScreen &scr = screen();
 	clearInfo();
 	scr.setWritePage(1);
 	scr.drawColoredRectangle(0, 0, scr.getLayerWidth(1) - 1, scr.getLayerHeight(1) - 1, 0);
 
 	Graphics::Surface image;
-	if (Gfx::TIFFLoader::loadTIFFImage("UT1T_2.TIF", &image))
+	if (Shared::TIFFLoader::loadTIFFImage("UT1T_2.TIF", &image))
 		drawImage(image, 446, 91);
-	if (Gfx::TIFFLoader::loadTIFFImage("UT1T_1.TIF", &image))
+	if (Shared::TIFFLoader::loadTIFFImage("UT1T_1.TIF", &image))
 		drawImage(image, 62, 83);
 	image.free();
 
 	for (uint i = 0; i < ARRAYSIZE(ANIMATION_FILES); ++i)
-		Gfx::TIFFLoader::loadTIFFImage(ANIMATION_FILES[i], &_animation[i]);
+		Shared::TIFFLoader::loadTIFFImage(ANIMATION_FILES[i], &_animation[i]);
 	scr.setWritePage(0);
 
 	sound().playCdTrack(kCdTrackTitle);
@@ -155,7 +155,7 @@ void TownsTitle::runMenuItem() {
 	default:
 		_roster.load();
 		if (_roster.isEmpty()) {
-			sound().playEffect(kEffectFuzz);
+			sound().playEffect(Shared::kEffectFuzz);
 			showInfo("roster.generate_first");
 			present();
 			_state = kStateNoPlayers;

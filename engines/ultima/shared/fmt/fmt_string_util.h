@@ -20,32 +20,28 @@
  */
 
 
-#include "ultima/ultima1/gfx/fmt/tiff_loader.h"
-#include "ultima/ultima1/gfx/fmt/tiff.h"
-#include "common/file.h"
-#include "common/util.h"
+#ifndef ULTIMA_SHARED_FMT_FMT_STRING_UTIL_H
+#define ULTIMA_SHARED_FMT_FMT_STRING_UTIL_H
+
+#include "common/str.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
-bool TIFFLoader::loadTIFFImage(const Common::String &filepath, Graphics::Surface *dest) {
-	assert(dest);
-	Common::File source;
-	if (!source.open(Common::Path(filepath))) {
-		warning("Could not open TIFF image '%s'", filepath.c_str());
-		return false;
-	}
-	TIFFDecoder tiff;
-	if (!tiff.loadStream(source)) {
-		warning("Error while reading TIFF image '%s'", filepath.c_str());
-		return false;
-	}
-	const Graphics::Surface *sourceSurface = tiff.getSurface();
-	dest->copyFrom(*sourceSurface);
-	return true;
-}
+/**
+ * Convert a UTF-8 string from FMTownsResources to the raw byte sequence
+ * expected by the text renderer of the games.
+ *
+ * Encoding rules:
+ *   - ASCII bytes (0x00-0x7F) pass through unchanged.
+ *   - Standard UTF-8 multibyte sequences are converted to Shift-JIS.
+ *   - PUA codepoints U+E000..U+E0FF (UTF-8: EE 80 80 .. EE 83 BF) are
+ *     emitted as the two-byte custom-font sequence 0xEB 0xNN, where NN is
+ *     the low byte of the codepoint (U+E01A -> 0xEB 0x1A).
+ */
+Common::String fmtUtf8ToSjis(const char *utf8);
 
-} // End of namespace Gfx 
-} // End of namespace Ultima1
-} // End of namespace Ultima 
+} // End of namespace Shared
+} // End of namespace Ultima
+
+#endif

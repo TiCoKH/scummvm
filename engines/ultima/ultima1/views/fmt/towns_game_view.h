@@ -23,19 +23,19 @@
 #define ULTIMA_ULTIMA1_VIEWS_FMT_TOWNS_GAME_VIEW_H
 
 #include "ultima/shared/engine/view.h"
-#include "ultima/ultima1/gfx/fmt/text_box.h"
-#include "ultima/ultima1/towns_sound.h"
+#include "ultima/shared/fmt/text_box.h"
+#include "ultima/shared/fmt/towns_sound.h"
+#include "ultima/ultima1/towns_music.h"
 
 namespace Ultima {
-namespace Ultima1 {
 
+namespace Shared {
 class FMTownsResources;
-
-namespace Gfx {
 class TownsScreen;
 class TownsSjisRasterizer;
 }
 
+namespace Ultima1 {
 namespace Views {
 
 using namespace Graphics::Views;
@@ -50,32 +50,32 @@ protected:
 	static const int kListNone = -1;
 	static const int kListCanceled = -2;
 
-	FMTownsResources *_resources = nullptr;
-	Gfx::TownsSjisRasterizer *_rasterizer = nullptr;
-	Gfx::TextBox *_infoBox = nullptr;
+	Shared::FMTownsResources *_resources = nullptr;
+	Shared::TownsSjisRasterizer *_rasterizer = nullptr;
+	Shared::TextBox *_infoBox = nullptr;
 
 	/** Called on the first frame after getting the focus */
 	virtual void start() = 0;
 	virtual void freeResources();
 
-	Gfx::TownsScreen &screen() const;
-	TownsSound &sound() const;
+	Shared::TownsScreen &screen() const;
+	Shared::TownsSound &sound() const;
 	/** Set up both pages, with the frame, the header and the info line */
 	void openScreen();
 	void present();
 
-	Gfx::TextBox *createBox(int x, int y, int width, int height, int columns,
+	Shared::TextBox *createBox(int x, int y, int width, int height, int columns,
 		int rows, uint16 fontColor, uint16 borderColor, uint16 backColor);
 	bool hasText(const char *key) const;
-	void print(Gfx::TextBox &box, const char *key);
-	void printAt(Gfx::TextBox &box, int column, int row, const char *key);
-	void printNumber(Gfx::TextBox &box, int value, int digits);
-	void printName(Gfx::TextBox &box, int column, int row, const Common::String &name);
+	void print(Shared::TextBox &box, const char *key);
+	void printAt(Shared::TextBox &box, int column, int row, const char *key);
+	void printNumber(Shared::TextBox &box, int value, int digits);
+	void printName(Shared::TextBox &box, int column, int row, const Common::String &name);
 	/** Draw the animated cursor at the text position */
-	void drawCursor(Gfx::TextBox &box);
+	void drawCursor(Shared::TextBox &box);
 
 	/** Highlight the first item of a list, with one letter per item to choose it */
-	void openList(Gfx::TextBox &box, int column, int row, int width, const char *letters);
+	void openList(Shared::TextBox &box, int column, int row, int width, const char *letters);
 	/** Move through the list. Its highlight is removed when this ends. */
 	int handleListKey(const KeypressMessage &msg);
 	void closeList();
@@ -97,7 +97,7 @@ public:
 private:
 	bool _startPending = false;
 
-	Gfx::TextBox *_listBox = nullptr;
+	Shared::TextBox *_listBox = nullptr;
 	int _listColumn = 0;
 	int _listRow = 0;
 	int _listWidth = 0;

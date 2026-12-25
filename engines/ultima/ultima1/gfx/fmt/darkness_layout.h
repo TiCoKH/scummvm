@@ -23,7 +23,7 @@
 #ifndef ULTIMA_ULTIMA1_GFX_FMT_DARKNESS_LAYOUT_H
 #define ULTIMA_ULTIMA1_GFX_FMT_DARKNESS_LAYOUT_H
 
-#include "ultima/ultima1/gfx/fmt/text_box.h"
+#include "ultima/shared/fmt/text_box.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -33,14 +33,14 @@ namespace Gfx {
 // them on page 0.
 
 /** SCR_setupInfoLineBox: the line at the bottom of the screen */
-void setupInfoLineBox(TextBox &box, TownsScreen &screen);
+void setupInfoLineBox(Shared::TextBox &box, Shared::TownsScreen &screen);
 
 /** SCR_mainPlayField: the name of the place, below the map */
-void setupLocationBox(TextBox &box, TownsScreen &screen);
+void setupLocationBox(Shared::TextBox &box, Shared::TownsScreen &screen);
 
 /** SCR_mainStatusColumn: the name, the attributes and the messages */
-void setupStatusColumn(TextBox &nameBox, TextBox &attrBox, TextBox &msgBox,
-		TownsScreen &screen);
+void setupStatusColumn(Shared::TextBox &nameBox, Shared::TextBox &attrBox,
+		Shared::TextBox &msgBox, Shared::TownsScreen &screen);
 
 } // namespace Gfx
 } // namespace Ultima1

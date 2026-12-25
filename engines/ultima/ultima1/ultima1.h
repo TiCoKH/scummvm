@@ -49,15 +49,15 @@
 #include "ultima/ultima1/logic/logic.h"
 
 namespace Ultima {
+
+namespace Shared {
+class TownsScreen;
+class TownsSound;
+}
+
 namespace Ultima1 {
 
 struct Ultima1GameDescription;
-
-class TownsSound;
-
-namespace Gfx {
-class TownsScreen;
-}
 
 class Ultima1Engine : public Engine, public Shared::Events {
 private:
@@ -124,8 +124,8 @@ public:
 	// gating how often it advances (approachTimer)
 	int _cockpitTargetStage = 0;
 	int _cockpitApproachTimer = 0;
-	Gfx::TownsScreen *_townsScreen = nullptr;
-	TownsSound *_townsSound = nullptr;
+	Shared::TownsScreen *_townsScreen = nullptr;
+	Shared::TownsSound *_townsSound = nullptr;
 	Data::TownsCharacter _townsCharacter;	// Character being played on FM Towns
 	int _townsSlot = 0;						// and its number in the roster
 

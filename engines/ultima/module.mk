@@ -42,11 +42,19 @@ endif
 
 ifdef ENABLE_ULTIMA1
 MODULE_OBJS += \
+	shared/fmt/ext_font.o \
+	shared/fmt/fmt_string_util.o \
+	shared/fmt/fmtowns_resources.o \
+	shared/fmt/text_box.o \
+	shared/fmt/tiff.o \
+	shared/fmt/tiff_loader.o \
+	shared/fmt/towns_screen.o \
+	shared/fmt/towns_sjis_rasterizer.o \
+	shared/fmt/towns_sound.o \
 	ultima1/ultima1.o \
 	ultima1/console.o \
 	ultima1/metaengine.o \
 	ultima1/sound_effects.o \
-	ultima1/towns_sound.o \
 	ultima1/core/strings.o \
 	ultima1/data/data.o \
 	ultima1/data/entity.o \
@@ -65,15 +73,7 @@ MODULE_OBJS += \
 	ultima1/gfx/dungeon_pictures.o \
 	ultima1/gfx/font.o \
 	ultima1/gfx/fmt/darkness_layout.o \
-	ultima1/gfx/fmt/ext_font.o \
-	ultima1/gfx/fmt/fmt_string_util.o \
-	ultima1/gfx/fmt/fmtowns_resources.o \
-	ultima1/gfx/fmt/text_box.o \
-	ultima1/gfx/fmt/tiff.o \
-	ultima1/gfx/fmt/tiff_loader.o \
 	ultima1/gfx/fmt/towns_dungeon_view.o \
-	ultima1/gfx/fmt/towns_screen.o \
-	ultima1/gfx/fmt/towns_sjis_rasterizer.o \
 	ultima1/gfx/fmt/towns_tiles.o \
 	ultima1/gfx/pic_decoder.o \
 	ultima1/gfx/render_mode.o \

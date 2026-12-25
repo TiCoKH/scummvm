@@ -26,9 +26,9 @@
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/data/map.h"
 #include "ultima/ultima1/gfx/fmt/darkness_layout.h"
-#include "ultima/ultima1/gfx/fmt/fmtowns_resources.h"
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
-#include "ultima/ultima1/gfx/fmt/towns_sjis_rasterizer.h"
+#include "ultima/shared/fmt/fmtowns_resources.h"
+#include "ultima/shared/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_sjis_rasterizer.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -220,7 +220,7 @@ void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
 		print(*_messageBox, directionKey);
 		message("movement.moved");
 	} else {
-		sound().playEffect(kEffectBump);
+		sound().playEffect(Shared::kEffectBump);
 		if (result == Data::TMOVE_MONSTER)
 			showBlockingMonster(c._mapX + deltaX, c._mapY + deltaY);
 		else if (result != Data::TMOVE_SILENT)
@@ -256,7 +256,7 @@ void TownsOverworld::moveInLocation(int deltaX, int deltaY, const char *directio
 			returnToWorld();
 	}
 	if (isBlocked)
-		sound().playEffect(kEffectBump);
+		sound().playEffect(Shared::kEffectBump);
 	endTurn();
 }
 
@@ -264,19 +264,19 @@ void TownsOverworld::board() {
 	Data::TownsCharacter &c = player();
 	if (!isOutdoors()) {
 		message("transport.board_what");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
 	if (c._vehicle != Data::TVEHICLE_FOOT) {
 		message("transport.exit_craft");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
 	if (!_world.boardVehicle(c)) {
 		message("transport.nothing_to_board");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -342,7 +342,7 @@ void TownsOverworld::leaveVehicle() {
 
 	message(problem ? problem : "transport.exit");
 	if (problem)
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 	endTurn();
 }
 
@@ -356,13 +356,13 @@ void TownsOverworld::enterLocation() {
 
 	if (!isOutdoors() || number == 0) {
 		message("world.enter");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
 	if (c._vehicle != Data::TVEHICLE_FOOT) {
 		message("transport.exit_craft");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -674,7 +674,7 @@ void TownsOverworld::die() {
 		leaveDungeon();
 	if (_location.isActive())
 		returnToWorld();
-	sound().playEffect(kEffectHit);
+	sound().playEffect(Shared::kEffectHit);
 	message("mondain.thou_art_dead");
 	message("mondain.attempting_resurrection");
 
@@ -696,7 +696,7 @@ void TownsOverworld::die() {
 	drawResources();
 	drawAttributes();
 	message("mondain.returned");
-	sound().playEffect(kEffectCast);
+	sound().playEffect(Shared::kEffectCast);
 	sound().playTune(kTuneWorld);
 }
 
@@ -767,7 +767,7 @@ void TownsOverworld::askSave() {
 	message("ui.quit");
 	if (!isOutdoors()) {
 		message("ui.only_outdoors");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -844,10 +844,10 @@ void TownsOverworld::start() {
 
 	openScreen();
 	screen().drawMainScreenFrame(0, 24, 640, 400, 13);
-	_statusBox = new Gfx::TextBox(screen(), *_rasterizer);
-	_attributeBox = new Gfx::TextBox(screen(), *_rasterizer);
-	_messageBox = new Gfx::TextBox(screen(), *_rasterizer);
-	_locationBox = new Gfx::TextBox(screen(), *_rasterizer);
+	_statusBox = new Shared::TextBox(screen(), *_rasterizer);
+	_attributeBox = new Shared::TextBox(screen(), *_rasterizer);
+	_messageBox = new Shared::TextBox(screen(), *_rasterizer);
+	_locationBox = new Shared::TextBox(screen(), *_rasterizer);
 	Gfx::setupLocationBox(*_locationBox, screen());
 	drawStatusColumn();
 	sound().playTune(kTuneWorld);
@@ -999,7 +999,7 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case Common::KEYCODE_p:
 		if (_location.isActive()) {
 			message("ui.huh");
-			sound().playEffect(kEffectWhat);
+			sound().playEffect(Shared::kEffectWhat);
 			endTurn();
 		} else {
 			pass();
@@ -1031,7 +1031,7 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		// These only work in space
 		message(msg.keycode == Common::KEYCODE_h ?
 			"space.hyperjump_question" : "mondain.view");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		break;
 	case Common::KEYCODE_i:
@@ -1073,7 +1073,7 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	default:
 		if (msg.ascii > 0 && msg.ascii < 128) {
 			message("ui.huh");
-			sound().playEffect(kEffectWhat);
+			sound().playEffect(Shared::kEffectWhat);
 			endTurn();
 		}
 		break;

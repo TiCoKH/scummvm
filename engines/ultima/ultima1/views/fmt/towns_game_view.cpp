@@ -26,10 +26,10 @@
 #include "gui/message.h"
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/gfx/fmt/darkness_layout.h"
-#include "ultima/ultima1/gfx/fmt/fmtowns_resources.h"
-#include "ultima/ultima1/gfx/fmt/tiff_loader.h"
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
-#include "ultima/ultima1/gfx/fmt/towns_sjis_rasterizer.h"
+#include "ultima/shared/fmt/fmtowns_resources.h"
+#include "ultima/shared/fmt/tiff_loader.h"
+#include "ultima/shared/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_sjis_rasterizer.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -48,24 +48,24 @@ void TownsGameView::freeResources() {
 	_resources = nullptr;
 }
 
-Gfx::TownsScreen &TownsGameView::screen() const {
+Shared::TownsScreen &TownsGameView::screen() const {
 	return *g_engine->_townsScreen;
 }
 
-TownsSound &TownsGameView::sound() const {
+Shared::TownsSound &TownsGameView::sound() const {
 	return *g_engine->_townsSound;
 }
 
 void TownsGameView::openScreen() {
-	screen().setupDarknessLayout(Gfx::FMTOWNS_DEFAULT_PALETTE);
+	screen().setupDarknessLayout(Shared::FMTOWNS_DEFAULT_PALETTE);
 	screen().drawMainScreenFrame(0, 24, 640, 400, 0);
 
 	delete _infoBox;
-	_infoBox = new Gfx::TextBox(screen(), *_rasterizer);
+	_infoBox = new Shared::TextBox(screen(), *_rasterizer);
 	Gfx::setupInfoLineBox(*_infoBox, screen());
 
 	Graphics::Surface header;
-	if (!Gfx::TIFFLoader::loadTIFFImage("HEADTTL.TIF", &header))
+	if (!Shared::TIFFLoader::loadTIFFImage("HEADTTL.TIF", &header))
 		warning("Could not load the FM Towns header");
 	screen().drawHeader(header, _resources->text("title.header"), *_rasterizer);
 	header.free();
@@ -75,10 +75,10 @@ void TownsGameView::present() {
 	screen().update(*g_engine->getScreen());
 }
 
-Gfx::TextBox *TownsGameView::createBox(int x, int y, int width, int height,
+Shared::TextBox *TownsGameView::createBox(int x, int y, int width, int height,
 		int columns, int rows, uint16 fontColor, uint16 borderColor,
 		uint16 backColor) {
-	Gfx::TextBoxConfig config;
+	Shared::TextBoxConfig config;
 	config.x = x;
 	config.y = y;
 	config.width = width;
@@ -89,7 +89,7 @@ Gfx::TextBox *TownsGameView::createBox(int x, int y, int width, int height,
 	config.borderColor = borderColor;
 	config.backgroundColor = backColor;
 
-	Gfx::TextBox *box = new Gfx::TextBox(screen(), *_rasterizer);
+	Shared::TextBox *box = new Shared::TextBox(screen(), *_rasterizer);
 	box->initialize(config);
 	box->drawFrame();
 	box->applyFont();
@@ -100,28 +100,28 @@ bool TownsGameView::hasText(const char *key) const {
 	return _resources->hasText(key);
 }
 
-void TownsGameView::print(Gfx::TextBox &box, const char *key) {
+void TownsGameView::print(Shared::TextBox &box, const char *key) {
 	box.printSjis(_resources->text(key).c_str());
 }
 
-void TownsGameView::printAt(Gfx::TextBox &box, int column, int row, const char *key) {
+void TownsGameView::printAt(Shared::TextBox &box, int column, int row, const char *key) {
 	box.applyFont();
 	box.setCursor(column, row);
 	print(box, key);
 }
 
-void TownsGameView::printNumber(Gfx::TextBox &box, int value, int digits) {
+void TownsGameView::printNumber(Shared::TextBox &box, int value, int digits) {
 	box.printMappedAscii(Common::String::format("%*d", digits, value).c_str());
 }
 
-void TownsGameView::printName(Gfx::TextBox &box, int column, int row,
+void TownsGameView::printName(Shared::TextBox &box, int column, int row,
 		const Common::String &name) {
 	box.applyFont();
 	box.setCursor(column, row);
 	box.printMappedAscii(name.c_str());
 }
 
-void TownsGameView::drawCursor(Gfx::TextBox &box) {
+void TownsGameView::drawCursor(Shared::TextBox &box) {
 	// Four characters of the ExtFont
 	const char cursor[] = {
 		'\xeb', (char)(0x8c + g_system->getMillis() / CURSOR_MILLIS % 4), '\0'
@@ -134,7 +134,7 @@ void TownsGameView::drawCursor(Gfx::TextBox &box) {
 	box.setCursor(column, row);
 }
 
-void TownsGameView::openList(Gfx::TextBox &box, int column, int row, int width,
+void TownsGameView::openList(Shared::TextBox &box, int column, int row, int width,
 		const char *letters) {
 	_listBox = &box;
 	_listColumn = column;
@@ -213,10 +213,10 @@ TownsGameView::~TownsGameView() {
 }
 
 bool TownsGameView::msgFocus(const FocusMessage &msg) {
-	_resources = new FMTownsResources();
+	_resources = new Shared::FMTownsResources();
 	if (!_resources->hasText("menu.continue"))
 		warning("The FM Towns game texts are missing, strings_fmt.yml is out of date");
-	_rasterizer = new Gfx::TownsSjisRasterizer();
+	_rasterizer = new Shared::TownsSjisRasterizer();
 	_rasterizer->loadFonts();
 
 	_startPending = true;

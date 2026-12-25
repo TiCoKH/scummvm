@@ -21,17 +21,17 @@
 
 
 #include "ultima/ultima1/gfx/fmt/darkness_layout.h"
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_screen.h"
 
 namespace Ultima {
 namespace Ultima1 {
 namespace Gfx {
 
-static void initAndDraw(TextBox &box, TownsScreen &screen,
+static void initAndDraw(Shared::TextBox &box, Shared::TownsScreen &screen,
 		int32 x, int32 y, int32 w, int32 h,
 		int32 maxCol, int32 maxRow,
 		uint16 fontColor, uint16 borderColor, uint16 bgColor) {
-	TextBoxConfig cfg;
+	Shared::TextBoxConfig cfg;
 	cfg.x = x;
 	cfg.y = y;
 	cfg.width = w;
@@ -53,13 +53,13 @@ static void initAndDraw(TextBox &box, TownsScreen &screen,
 
 // SCR_setupInfoLineBox
 // GFX_initTextBox(2, 16, 432, 608, 20, 77, 0, 15, 15, 14) + applyFont + drawBox
-void setupInfoLineBox(TextBox &box, TownsScreen &screen) {
+void setupInfoLineBox(Shared::TextBox &box, Shared::TownsScreen &screen) {
 	initAndDraw(box, screen, 16, 432, 608, 20, 77, 0, 15, 15, 14);
 }
 
 // SCR_mainPlayField
 // GFX_initTextBox(3, 58, 401, 256, 20, 30, 0, 15, 15, 10) + drawBox
-void setupLocationBox(TextBox &box, TownsScreen &screen) {
+void setupLocationBox(Shared::TextBox &box, Shared::TownsScreen &screen) {
 	initAndDraw(box, screen, 58, 401, 256, 20, 30, 0, 15, 15, 10);
 }
 
@@ -67,8 +67,8 @@ void setupLocationBox(TextBox &box, TownsScreen &screen) {
 // Box 10: GFX_initTextBox(10, 370, 47, 263, 52, 31, 2, 15, 15, 0) + applyFont + drawBox
 // Box 11: GFX_initTextBox(11, 370, 111, 263, 182, 31, 10, 15, 15, 0) + applyFont + drawBox
 // Box  7: GFX_initTextBox(7, 370, 303, 263, 117, 31, 6, 15, 15, 0) + applyFont + drawBox
-void setupStatusColumn(TextBox &nameBox, TextBox &attrBox, TextBox &msgBox,
-		TownsScreen &screen) {
+void setupStatusColumn(Shared::TextBox &nameBox, Shared::TextBox &attrBox,
+		Shared::TextBox &msgBox, Shared::TownsScreen &screen) {
 	initAndDraw(nameBox, screen, 370,  47, 263,  52, 31,  2, 15, 15, 0);
 	initAndDraw(attrBox, screen, 370, 111, 263, 182, 31, 10, 15, 15, 0);
 	initAndDraw(msgBox,  screen, 370, 303, 263, 117, 31,  6, 15, 15, 0);

@@ -23,7 +23,7 @@
 #ifndef ULTIMA_ULTIMA1_VIEWS_FMT_INTRO_TOWNS_PORT_H
 #define ULTIMA_ULTIMA1_VIEWS_FMT_INTRO_TOWNS_PORT_H
 
-#include "ultima/ultima1/gfx/fmt/text_box.h"
+#include "ultima/shared/fmt/text_box.h"
 #include "ultima/ultima1/views/fmt/intro_towns_graphics.h"
 #include "ultima/ultima1/views/fmt/intro_view.h"
 
@@ -39,7 +39,7 @@ public:
 
 class IntroTownsPort : public IntroPort {
 public:
-	IntroTownsPort(IntroTownsGraphics &graphics, Gfx::TextBox &box0,
+	IntroTownsPort(IntroTownsGraphics &graphics, Shared::TextBox &box0,
 			IntroKeyboardBuffer &keyboard);
 
 	/**
@@ -59,7 +59,7 @@ public:
 	void clearPendingKeyboard() override;
 
 private:
-	Gfx::TextBox &_box0;
+	Shared::TextBox &_box0;
 	IntroTownsGraphics &_graphics;
 	IntroKeyboardBuffer &_keyboard;
 	bool _keepLastLine = false;

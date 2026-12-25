@@ -100,10 +100,10 @@ private:
 	bool _isReturning = false;	// From space or time travel
 	bool _facingWest = false;	// Only for vehicles
 
-	Gfx::TextBox *_statusBox = nullptr;
-	Gfx::TextBox *_attributeBox = nullptr;
-	Gfx::TextBox *_locationBox = nullptr;
-	Gfx::TextBox *_levelBox = nullptr;	// Only in a dungeon
+	Shared::TextBox *_statusBox = nullptr;
+	Shared::TextBox *_attributeBox = nullptr;
+	Shared::TextBox *_locationBox = nullptr;
+	Shared::TextBox *_levelBox = nullptr;	// Only in a dungeon
 
 	Data::TownsShopType _shop = Data::TSHOP_NONE;
 	bool _buying = false;

@@ -24,7 +24,7 @@
 #include "common/util.h"
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/data/towns_world.h"
-#include "ultima/ultima1/gfx/fmt/fmtowns_resources.h"
+#include "ultima/shared/fmt/fmtowns_resources.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -48,7 +48,7 @@ void TownsPlayView::optionalMessage(const char *key) {
 }
 
 void TownsPlayView::skipMessageLine() {
-	const Gfx::TextBoxState &state = _messageBox->state();
+	const Shared::TextBoxState &state = _messageBox->state();
 	_messageBox->applyFont();
 	_messageBox->fillArea(state.cursorColumn, state.cursorRow,
 		state.cursorColumn + 1, state.cursorRow);
@@ -138,7 +138,7 @@ void TownsPlayView::printInventory(int row, int lastRow) {
 	showInfo("ui.press_space_continue");
 }
 
-void TownsPlayView::printResources(Gfx::TextBox &box) {
+void TownsPlayView::printResources(Shared::TextBox &box) {
 	Data::TownsCharacter &c = player();
 	c._hits = CLIP(c._hits, 0, Data::TOWNS_MAX_VALUE);
 	c._food = CLIP(c._food, 0, Data::TOWNS_MAX_VALUE);
@@ -279,7 +279,7 @@ bool TownsPlayView::replyToWord(const Common::String &word) {
 	for (const char *const *reply : REPLIES) {
 		if (word == reply[0]) {
 			if (reply == REPLIES[0])
-				sound().playEffect(kEffectFuzz);
+				sound().playEffect(Shared::kEffectFuzz);
 			message(reply[1]);
 			return true;
 		}

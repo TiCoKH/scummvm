@@ -23,7 +23,7 @@
 #include "ultima/ultima1/views/fmt/towns_overworld.h"
 
 #include "common/system.h"
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_screen.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -46,7 +46,7 @@ void TownsOverworld::trade() {
 	}
 	if (!_location.isActive()) {
 		message("trade.transact_what");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -61,7 +61,7 @@ void TownsOverworld::trade() {
 	if (_shop == Data::TSHOP_NONE) {
 		_messageBox->advanceLine();
 		message("trade.not_by_counter");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -259,7 +259,7 @@ void TownsOverworld::buyItem(int item) {
 	if (!Data::TownsShop::pay(c, Data::TownsShop::getPrice(_shop, item, c))) {
 		message("trade.nothing");
 		message("trade.cant_afford");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		finishTrade();
 		return;
 	}
@@ -326,7 +326,7 @@ void TownsOverworld::buyFood() {
 	} else {
 		message("trade.nothing");
 		message("trade.cant_afford");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 	}
 	finishTrade();
 }
@@ -460,7 +460,7 @@ void TownsOverworld::payKing() {
 	} else if (pence > c._gold) {
 		skipMessageLine();
 		message("king.not_that_much");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 	} else {
 		const int hits = pence * 3 / 2;
 		c._gold -= pence;

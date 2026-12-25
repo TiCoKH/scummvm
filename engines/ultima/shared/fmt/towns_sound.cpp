@@ -19,7 +19,7 @@
  *
  */
 
-#include "ultima/ultima1/towns_sound.h"
+#include "ultima/shared/fmt/towns_sound.h"
 
 #include "audio/mixer.h"
 #include "audio/softsynth/fmtowns_pc98/towns_euphony.h"
@@ -31,7 +31,7 @@
 #include "common/textconsole.h"
 
 namespace Ultima {
-namespace Ultima1 {
+namespace Shared {
 
 static const int FM_CHANNELS = 6;
 static const int EFFECT_CHANNEL = 0x47;
@@ -138,7 +138,7 @@ void TownsSound::playTune(int number) {
 	_player->startTrack(&_track[0], _track.size(), barLength);
 }
 
-void TownsSound::playCdTrack(TownsCdTrack track) {
+void TownsSound::playCdTrack(int track) {
 	const int CD_CHANNELS = 1;
 	const int CD_VOLUME = 127;
 
@@ -275,5 +275,5 @@ void TownsSound::startEffect(int number) {
 	driver->playSoundEffect(EFFECT_CHANNEL, effect[EFFECT_NOTE_POS], MAX_VOLUME, &effect[0]);
 }
 
-} // namespace Ultima1
+} // namespace Shared
 } // namespace Ultima

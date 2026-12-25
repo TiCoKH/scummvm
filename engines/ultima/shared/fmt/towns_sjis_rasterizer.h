@@ -19,19 +19,18 @@
  *
  */
 
-#ifndef ULTIMA_ULTIMA1_GFX_FMT_TOWNS_SJIS_RASTERIZER_H
-#define ULTIMA_ULTIMA1_GFX_FMT_TOWNS_SJIS_RASTERIZER_H
+#ifndef ULTIMA_SHARED_FMT_TOWNS_SJIS_RASTERIZER_H
+#define ULTIMA_SHARED_FMT_TOWNS_SJIS_RASTERIZER_H
 
-#include "ultima/ultima1/gfx/fmt/ext_font.h"
-#include "ultima/ultima1/gfx/fmt/text_box.h"
+#include "ultima/shared/fmt/ext_font.h"
+#include "ultima/shared/fmt/text_box.h"
 
 namespace Graphics {
 class FontSJIS;
 }
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
 /**
  * Text output of the FM Towns backend: Kanji ROM characters and the games'
@@ -58,8 +57,7 @@ private:
 	ExtFont _extFont;
 };
 
-} // namespace Gfx
-} // namespace Ultima1
+} // namespace Shared
 } // namespace Ultima
 
 #endif

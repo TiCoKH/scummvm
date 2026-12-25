@@ -24,7 +24,7 @@
 #include "ultima/ultima1/views/fmt/towns_overworld.h"
 
 #include "common/util.h"
-#include "ultima/ultima1/gfx/fmt/fmtowns_resources.h"
+#include "ultima/shared/fmt/fmtowns_resources.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -98,13 +98,13 @@ void TownsOverworld::searchDungeon() {
 void TownsOverworld::get() {
 	message("items.get");
 	if (!_location.isActive()) {
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
 	if (!_location.isInCastle()) {
 		message("items.get_what");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -116,7 +116,7 @@ void TownsOverworld::get() {
 		_messageBox->advanceLine();
 		message("king.no_kings_permission");
 		message("king.no_kings_permission2");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 	} else if (tile == ARMOUR_TILE) {
 		findArmour();
 	} else if (tile == FOOD_TILE) {
@@ -131,7 +131,7 @@ void TownsOverworld::steal() {
 	message("items.steal");
 	if (!_location.isActive()) {
 		message("items.steal_question");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -139,7 +139,7 @@ void TownsOverworld::steal() {
 	const byte tile = _location.getTile(player()._mapX, player()._mapY);
 	if (tile != ARMOUR_TILE && tile != FOOD_TILE && tile != WEAPON_TILE) {
 		message("items.steal_nothing_here");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 	} else if (isCaught()) {
 		_messageBox->advanceLine();
 		message("items.caught");
@@ -170,7 +170,7 @@ void TownsOverworld::findArmour() {
 	if (item == REFLECT_SUIT)
 		print(*_messageBox, "items.find_a");
 	// The Japanese text goes on in the same line
-	if (item == REFLECT_SUIT || !FMTownsResources::isJapanese())
+	if (item == REFLECT_SUIT || !Shared::FMTownsResources::isJapanese())
 		_messageBox->advanceLine();
 	_messageBox->applyFont();
 	print(*_messageBox, Common::String::format("armour_names.long%d", item).c_str());
@@ -203,7 +203,7 @@ void TownsOverworld::findWeapon() {
 	print(*_messageBox, "items.find_weapon");
 	if (item == AXE || item == AMULET)
 		print(*_messageBox, "items.find_n");
-	if (!FMTownsResources::isJapanese())
+	if (!Shared::FMTownsResources::isJapanese())
 		_messageBox->advanceLine();
 	_messageBox->applyFont();
 	print(*_messageBox, Common::String::format("weapon_names.long%d", item).c_str());
@@ -216,7 +216,7 @@ void TownsOverworld::findWeapon() {
 void TownsOverworld::drop() {
 	if (!_location.isActive()) {
 		message("items.drop_question");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -299,7 +299,7 @@ void TownsOverworld::dropPence() {
 		message("items.no_pence");
 	} else if (pence > c._gold) {
 		message("items.not_that_much");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 	} else {
 		c._gold -= pence;
 		if (_location.isInCastle())
@@ -331,7 +331,7 @@ void TownsOverworld::offerInCastle(int pence) {
 	}
 
 	message("spells.shazam");
-	sound().playEffect(kEffectCast);
+	sound().playEffect(Shared::kEffectCast);
 	if (tile == ATTRIBUTE_TILE) {
 		const int index = getRandomNumber(0, ARRAYSIZE(ATTRIBUTES) - 1);
 		int &attribute = c.*ATTRIBUTES[index];
@@ -376,7 +376,7 @@ void TownsOverworld::offerInCity(int pence) {
 	print(*_messageBox, "items.offer_hits");
 	printNumber(*_messageBox, hits, 4);
 	message("items.offer_hits_end");
-	sound().playEffect(kEffectCast);
+	sound().playEffect(Shared::kEffectCast);
 
 	if (getRandomNumber(1, 255) >= SPELL_CHANCE) {
 		message("spells.shazam");
@@ -605,19 +605,19 @@ void TownsOverworld::handleSoundTest(const KeypressMessage &msg) {
 		if (_amount.size() == MAX_DIGITS)
 			playTestedSound();
 	} else {
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 	}
 }
 
 void TownsOverworld::playTestedSound() {
 	const int number = atoi(_amount.c_str());
 	const bool isCanceled = _amount.empty();
-	const int count = _testingMusic ? (int)TownsSound::kTuneCount : (int)kEffectCount;
+	const int count = _testingMusic ? (int)Shared::TownsSound::kTuneCount : (int)Shared::kEffectCount;
 	skipMessageLine();
 	_amount.clear();
 
 	if (!isCanceled && (number < 1 || number > count)) {
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		message(_testingMusic ? "ui.music_select" : "ui.se_select");
 		present();
 		return;

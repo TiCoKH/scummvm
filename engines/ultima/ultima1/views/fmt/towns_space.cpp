@@ -23,8 +23,8 @@
 
 #include "common/translation.h"
 #include "ultima/ultima1/ultima1.h"
-#include "ultima/ultima1/gfx/fmt/towns_screen.h"
-#include "ultima/ultima1/gfx/fmt/towns_sjis_rasterizer.h"
+#include "ultima/shared/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_sjis_rasterizer.h"
 #include "ultima/ultima1/gfx/fmt/towns_tiles.h"
 
 namespace Ultima {
@@ -272,7 +272,7 @@ void TownsSpace::flyInSector() {
 		land();
 		break;
 	case Data::TFLIGHT_CRASH:
-		crash(kEffectHit);
+		crash(Shared::kEffectHit);
 		break;
 	case Data::TFLIGHT_DOCKED:
 		dock();
@@ -529,12 +529,12 @@ void TownsSpace::enemyFires() {
 		addBeam(x, y, 326, 53, 11);
 	else
 		addBeam(x, y, roll <= 0xc0 ? VIEW_RIGHT : VIEW_LEFT, 192, 11);
-	sound().playEffect(kEffectFire);
+	sound().playEffect(Shared::kEffectFire);
 	showBeams();
 
 	if (isHit) {
 		message("space.been_hit");
-		sound().playEffect(kEffectHit);
+		sound().playEffect(Shared::kEffectHit);
 		damageShield(DAMAGE);
 	}
 }
@@ -595,7 +595,7 @@ void TownsSpace::move(Data::TownsDockSide direction) {
 	const Data::TownsDockSide side = _galaxy.getDockSide();
 	const bool isDocked = side != Data::TDOCK_NONE && side != Data::TDOCK_MISSED;
 	if (isDocked && direction != Data::TDOCK_BOTTOM) {
-		crash(kEffectBump);
+		crash(Shared::kEffectBump);
 		return;
 	}
 
@@ -662,7 +662,7 @@ void TownsSpace::fire() {
 
 	if (!_isFrontView) {
 		message("space.fire_question");
-		sound().playEffect(kEffectWhat);
+		sound().playEffect(Shared::kEffectWhat);
 		return;
 	}
 
@@ -682,11 +682,11 @@ void TownsSpace::fire() {
 		drawTile(_spaceTiles, EMPTY_TILE, _enemy.x, _enemy.y);
 	addBeam(VIEW_LEFT, VIEW_BOTTOM, _crosshair.x, _crosshair.y, 14);
 	addBeam(VIEW_RIGHT, VIEW_BOTTOM, _crosshair.x, _crosshair.y, 14);
-	sound().playEffect(kEffectFire);
+	sound().playEffect(Shared::kEffectFire);
 
 	if (isHit) {
 		Data::TownsCharacter &c = player();
-		sound().playEffect(kEffectHit);
+		sound().playEffect(Shared::kEffectHit);
 		message("space.hit");
 		c._experience += REWARD;
 		++c._enemyVessels;
@@ -1105,7 +1105,7 @@ bool TownsSpace::msgKeypress(const KeypressMessage &msg) {
 			text = reply._reply;
 	}
 	message(text);
-	sound().playEffect(kEffectWhat);
+	sound().playEffect(Shared::kEffectWhat);
 	return true;
 }
 

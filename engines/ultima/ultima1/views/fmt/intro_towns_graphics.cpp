@@ -28,7 +28,7 @@ namespace Ultima {
 namespace Ultima1 {
 namespace Views {
 
-IntroTownsGraphics::IntroTownsGraphics(Gfx::TownsScreen &screen,
+IntroTownsGraphics::IntroTownsGraphics(Shared::TownsScreen &screen,
 		const byte *defaultPaletteRGB48) :
 		_screen(screen), _defaultPaletteRGB48(defaultPaletteRGB48) {
 	if (!defaultPaletteRGB48)

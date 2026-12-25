@@ -19,8 +19,8 @@
  *
  */
 
-#ifndef ULTIMA_ULTIMA1_TOWNS_SOUND_H
-#define ULTIMA_ULTIMA1_TOWNS_SOUND_H
+#ifndef ULTIMA_SHARED_FMT_TOWNS_SOUND_H
+#define ULTIMA_SHARED_FMT_TOWNS_SOUND_H
 
 #include "common/array.h"
 
@@ -31,24 +31,7 @@ class Mixer;
 }
 
 namespace Ultima {
-namespace Ultima1 {
-
-/** Tunes of the game. The others can only be heard in the music test. */
-enum TownsTune {
-	kTuneWorld = 0,
-	kTuneSpace = 1,
-	kTuneDungeon = 2,
-	kTuneBattle = 3,
-	kTuneCastle = 6,
-	kTuneCity = 8
-};
-
-/** Audio tracks of the CD */
-enum TownsCdTrack {
-	kCdTrackTitle = 4,		// Also for the intro
-	kCdTrackRoster = 7,
-	kCdTrackEnding = 8
-};
+namespace Shared {
 
 /** Sound effects, named after the list in the sound test */
 enum TownsEffect {
@@ -70,8 +53,8 @@ enum TownsEffect {
 };
 
 /**
- * Music and sound effects of the FM Towns version. It stays silent when the
- * files are missing.
+ * Music and sound effects of the FM Towns versions, which have the same tunes
+ * and effects. It stays silent when the files are missing.
  */
 class TownsSound {
 public:
@@ -83,7 +66,7 @@ public:
 	/** Play one of the tunes (0 to 11) until another one starts */
 	void playTune(int number);
 	/** Play a track of the CD, if there is one, until something else starts */
-	void playCdTrack(TownsCdTrack track);
+	void playCdTrack(int track);
 	/** Also stops the CD */
 	void stopTune();
 
@@ -120,7 +103,7 @@ private:
 	void startEffect(int number);
 };
 
-} // namespace Ultima1
+} // namespace Shared
 } // namespace Ultima
 
 #endif

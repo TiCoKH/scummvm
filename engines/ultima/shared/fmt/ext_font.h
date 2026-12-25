@@ -19,14 +19,13 @@
  *
  */
 
-#ifndef ULTIMA_ULTIMA1_GFX_FMT_EXT_FONT_H
-#define ULTIMA_ULTIMA1_GFX_FMT_EXT_FONT_H
+#ifndef ULTIMA_SHARED_FMT_EXT_FONT_H
+#define ULTIMA_SHARED_FMT_EXT_FONT_H
 
 #include "common/path.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
 /**
  * The games' own 16x16 characters (UTFONT.FNT), which GAIJI2.COM registers
@@ -75,8 +74,7 @@ private:
 	bool _loaded;
 };
 
-} // namespace Gfx
-} // namespace Ultima1
+} // namespace Shared
 } // namespace Ultima
 
 #endif

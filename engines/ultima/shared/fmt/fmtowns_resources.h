@@ -20,8 +20,8 @@
  */
 
 
-#ifndef ULTIMA_ULTIMA1_GFX_FMT_FMTOWNS_RESOURCES_H
-#define ULTIMA_ULTIMA1_GFX_FMT_FMTOWNS_RESOURCES_H
+#ifndef ULTIMA_SHARED_FMT_FMTOWNS_RESOURCES_H
+#define ULTIMA_SHARED_FMT_FMTOWNS_RESOURCES_H
 
 #include "common/config-manager.h"
 #include "common/language.h"
@@ -31,7 +31,7 @@
 #include "common/array.h"
 
 namespace Ultima {
-namespace Ultima1 {
+namespace Shared {
 
 /**
  * Texts of the FM Towns version in English and Japanese, from strings_fmt.yml.
@@ -44,25 +44,6 @@ public:
 		return Common::parseLanguage(ConfMan.get("language")) == Common::JA_JPN;
 	}
 
-	/**
-	 * Returns the en or ja string based on the active ScummVM language setting.
-	 * The English one is also used if there is no Japanese one.
-	 */
-	static const char *str(const char *en, const char *ja) {
-		if (isJapanese() && ja && *ja)
-			return ja;
-		return en;
-	}
-
-	// --- Intro ---
-	const char *INTRO_HEADER_EN;
-	const char *INTRO_HEADER_JA;
-
-	// --- Intro slide text (UTF-8), in the order the intro script prints them ---
-	enum { kIntroTextCount = 21 };
-	Common::String INTRO_SLIDE_EN[kIntroTextCount];
-	Common::String INTRO_SLIDE_JA[kIntroTextCount];
-
 	FMTownsResources();
 
 	/** True if the string file has the text */
@@ -73,7 +54,10 @@ public:
 	 * as Shift-JIS for the text boxes. Empty if there is none: the original
 	 * leaves some lines blank in one of the languages.
 	 */
-	Common::String text(const char *key) const;
+	Common::String text(const char *key) const { return text(key, isJapanese()); }
+
+	/** The same in the given language */
+	Common::String text(const char *key, bool japanese) const;
 
 private:
 	struct Text {
@@ -81,13 +65,10 @@ private:
 	};
 	Common::HashMap<Common::String, Text> _texts;
 
-	// Backing storage for INTRO_HEADER_EN/JA pointers
-	Common::String _introHeaderEn;
-	Common::String _introHeaderJa;
 	void loadFromYml();
 };
 
-} // End of namespace Ultima1
+} // End of namespace Shared
 } // End of namespace Ultima
 
 #endif

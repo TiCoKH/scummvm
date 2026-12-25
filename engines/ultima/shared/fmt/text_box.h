@@ -20,14 +20,13 @@
  */
 
 
-#ifndef ULTIMA_ULTIMA1_GFX_FMT_TEXT_BOX_H
-#define ULTIMA_ULTIMA1_GFX_FMT_TEXT_BOX_H
+#ifndef ULTIMA_SHARED_FMT_TEXT_BOX_H
+#define ULTIMA_SHARED_FMT_TEXT_BOX_H
 
 #include "common/scummsys.h"
 
 namespace Ultima {
-namespace Ultima1 {
-namespace Gfx {
+namespace Shared {
 
 class TownsScreen;
 
@@ -136,8 +135,7 @@ private:
 	bool _initialized;
 };
 
-} // namespace Gfx
-} // namespace Ultima1
+} // namespace Shared
 } // namespace Ultima
 
 #endif

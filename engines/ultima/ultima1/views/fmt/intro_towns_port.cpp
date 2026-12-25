@@ -28,7 +28,7 @@ namespace Ultima {
 namespace Ultima1 {
 namespace Views {
 
-IntroTownsPort::IntroTownsPort(IntroTownsGraphics &graphics, Gfx::TextBox &box0,
+IntroTownsPort::IntroTownsPort(IntroTownsGraphics &graphics, Shared::TextBox &box0,
 		IntroKeyboardBuffer &keyboard) :
 		_box0(box0), _graphics(graphics), _keyboard(keyboard) {
 	if (!box0.isInitialized())
