@@ -24,33 +24,59 @@
 #include "common/file.h"
 #include "common/hashmap.h"
 #include "common/str.h"
+#include "common/str-enc.h"
+#include "common/textconsole.h"
 #include "common/ustr.h"
 #include "common/util.h"
+#include "ultima/ultima1/gfx/fmt/ext_font.h"
 #include "ultima/ultima1/gfx/fmt/fmt_string_util.h"
 
 namespace Ultima {
 namespace Ultima1 {
 
-// Convert \uXXXX escapes, used for the ExtFont characters, to UTF-8
-static Common::String decodeEscapes(const Common::String &str) {
-	Common::String out;
-	for (uint i = 0; i < str.size(); ++i) {
-		uint32 cp = 0;
-		uint digits = 0;
-		if (str[i] == '\\' && i + 5 < str.size() && str[i + 1] == 'u') {
-			while (digits < 4 && Common::isXDigit(str[i + 2 + digits])) {
-				const char ch = str[i + 2 + digits++];
-				cp = cp * 16 + (Common::isDigit(ch) ? ch - '0' : (ch | 0x20) - 'a' + 10);
+// Convert the escapes, and the ExtFont characters in braces, to plain UTF-8
+static Common::String decodeText(const Common::String &str) {
+	const Common::U32String text = Common::convertToU32String(str.c_str(), Common::kUtf8);
+	Common::U32String out;
+	bool isExt = false;
+
+	for (uint i = 0; i < text.size(); ++i) {
+		Common::u32char_type_t cp = text[i];
+		if (cp == '{' || cp == '}') {
+			isExt = cp == '{';
+			continue;
+		}
+
+		if (cp == '\\' && i + 1 < text.size()) {
+			cp = text[++i];
+			if (cp == 'n') {
+				out += '\n';
+				continue;
+			}
+			if (cp == 'u') {
+				cp = 0;
+				for (uint digits = 0; digits < 4 && i + 1 < text.size() &&
+						text[i + 1] < 0x80 && Common::isXDigit(text[i + 1]); ++digits) {
+					const Common::u32char_type_t ch = text[++i];
+					cp = cp * 16 + (Common::isDigit(ch) ? ch - '0' : (ch | 0x20) - 'a' + 10);
+				}
+				out += cp;
+				continue;
 			}
 		}
-		if (digits == 4) {
-			out += Common::U32String((Common::u32char_type_t)cp).encode();
-			i += 5;
-		} else {
-			out += str[i];
+
+		if (isExt) {
+			const uint16 code = Gfx::ExtFont::fromUnicode(cp);
+			if (code)
+				cp = 0xe000 | (code & 0xff);
+			else if (cp == ' ')
+				cp = 0x3000;
+			else
+				warning("strings_fmt.yml: No ExtFont character for U+%04X", cp);
 		}
+		out += cp;
 	}
-	return out;
+	return out.encode();
 }
 
 // ---------------------------------------------------------------------------
@@ -109,7 +135,7 @@ void FMTownsResources::loadFromYml() {
 				if (q1 == -1) return "";
 				int q2 = s.findLastOf('"');
 				if (q2 <= q1) return "";
-				return decodeEscapes(Common::String(s.c_str() + q1 + 1, q2 - q1 - 1));
+				return decodeText(Common::String(s.c_str() + q1 + 1, q2 - q1 - 1));
 			};
 			if (trimmed.hasPrefix("en:"))
 				cur.en = extractVal(trimmed);

@@ -35,7 +35,8 @@ namespace Ultima1 {
 
 /**
  * Texts of the FM Towns version in English and Japanese, from strings_fmt.yml.
- * The custom font glyphs (0xEB 0xNN in the original) are U+E000 to U+E0FF.
+ * The file has the ExtFont characters (0xEB 0xNN in the original) in braces.
+ * Here they are U+E000 to U+E0FF.
  */
 class FMTownsResources {
 public:

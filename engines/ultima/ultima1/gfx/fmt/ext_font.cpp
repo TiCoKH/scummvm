@@ -100,6 +100,22 @@ uint16 ExtFont::fromAscii(char ch) {
 	}
 }
 
+uint16 ExtFont::fromUnicode(uint32 ch) {
+	const uint ROMAN_ONE = 0x2160;
+
+	if (ch >= ROMAN_ONE && ch < ROMAN_ONE + 3)
+		return 0xeb81 + (ch - ROMAN_ONE);
+	if (ch <= ' ' || ch >= 0x7f)
+		return 0;
+
+	// The digits come before the Roman numerals
+	const char *pos = strchr(GLYPH_ASCII, (char)ch);
+	if (!pos)
+		return 0;
+	const uint index = pos - GLYPH_ASCII;
+	return 0xeb40 + index + (index >= 0x3f ? 1 : 0);
+}
+
 char ExtFont::toAscii(uint16 code) {
 	const int index = glyphIndex(code);
 	if (index < 0 || index >= (int)sizeof(GLYPH_ASCII) - 1 ||

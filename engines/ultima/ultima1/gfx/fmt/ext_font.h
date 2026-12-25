@@ -59,6 +59,12 @@ public:
 	 */
 	static uint16 fromAscii(char ch);
 
+	/**
+	 * Get the glyph that shows a character. Unlike fromAscii() it has all of
+	 * the letters, and the Roman numerals U+2160 to U+2162. 0 if there is none.
+	 */
+	static uint16 fromUnicode(uint32 ch);
+
 	/** Get the ASCII character a glyph shows, or 0 if there is none. */
 	static char toAscii(uint16 code);
 
