@@ -44,7 +44,6 @@ static const uint32 FRONT_FRAME_MILLIS[] = { 133, 133, 117, 100, 83, 67, 50, 33,
 // Passes by itself when no key is pressed for this long
 static const uint IDLE_FRAMES = 1500;
 
-static const int MAX_VALUE = 9999;
 static const int MAX_SPEED = 8;
 
 // Tiles of UT1SPACE.TIF. Each type of ship has one for each facing, first
@@ -97,8 +96,8 @@ void TownsSpace::drawStatus() {
 	const int LOW_SUPPLIES = 100;
 	Data::TownsCharacter &c = player();
 	const Data::TownsShip &ship = _galaxy.ship();
-	c._experience = CLIP(c._experience, 0, MAX_VALUE);
-	c._gold = CLIP(c._gold, 0, MAX_VALUE);
+	c._experience = CLIP(c._experience, 0, Data::TOWNS_MAX_VALUE);
+	c._gold = CLIP(c._gold, 0, Data::TOWNS_MAX_VALUE);
 	const int values[] = {
 		ship._shield, ship._fuel, c._experience, c._gold, c._enemyVessels
 	};

@@ -62,7 +62,7 @@ void TownsGameView::openScreen() {
 
 	delete _infoBox;
 	_infoBox = new Gfx::TextBox(screen(), *_rasterizer);
-	Gfx::setupInfoLineBox(*_infoBox, screen(), *_rasterizer);
+	Gfx::setupInfoLineBox(*_infoBox, screen());
 
 	Graphics::Surface header;
 	if (!Gfx::TIFFLoader::loadTIFFImage("HEADTTL.TIF", &header))

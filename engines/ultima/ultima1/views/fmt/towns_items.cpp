@@ -30,9 +30,7 @@ namespace Ultima {
 namespace Ultima1 {
 namespace Views {
 
-static const int MAX_VALUE = 9999;
 static const int MAX_ITEM_COUNT = 255;
-static const int CLASS_THIEF = 3;
 
 // Tiles next to the goods in the castles and the shops
 static const byte ARMOUR_TILE = 0x44;
@@ -157,7 +155,7 @@ void TownsOverworld::steal() {
 }
 
 bool TownsOverworld::isCaught() {
-	const int chance = player()._class == CLASS_THIEF ? 38 : 78;
+	const int chance = player()._class == Data::TCLASS_THIEF ? 38 : 78;
 	return _location.isHostile() || getRandomNumber(1, 255) < chance;
 }
 
@@ -512,13 +510,13 @@ bool TownsOverworld::useDebugWord(const Common::String &word) {
 		return false;
 
 	if (word == "FOD") {
-		c._food = MAX_VALUE;
+		c._food = Data::TOWNS_MAX_VALUE;
 		message("npc.yell_food");
 	} else if (word == "GLD") {
-		c._gold = MAX_VALUE;
+		c._gold = Data::TOWNS_MAX_VALUE;
 		message("npc.yell_money");
 	} else if (word == "HPT") {
-		c._hits = MAX_VALUE;
+		c._hits = Data::TOWNS_MAX_VALUE;
 		message("npc.yell_power");
 	} else if (word == "POS") {
 		_messageBox->applyFont();
@@ -529,7 +527,7 @@ bool TownsOverworld::useDebugWord(const Common::String &word) {
 		printNumber(*_messageBox, c._mapY, 3);
 		_messageBox->advanceLine();
 	} else if (word == "ZOMBIE") {
-		c._hits = c._food = c._experience = c._gold = MAX_VALUE;
+		c._hits = c._food = c._experience = c._gold = Data::TOWNS_MAX_VALUE;
 		c._weapons[BEST_WEAPON] = MIN(c._weapons[BEST_WEAPON] + 1, MAX_ITEM_COUNT);
 		c._armour[BEST_ARMOUR] = MIN(c._armour[BEST_ARMOUR] + 1, MAX_ITEM_COUNT);
 		c._readyWeapon = BEST_WEAPON;

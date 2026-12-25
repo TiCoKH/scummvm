@@ -27,11 +27,10 @@ namespace Ultima {
 namespace Ultima1 {
 namespace Gfx {
 
-static bool initAndDraw(TextBox &box, TownsScreen &screen, SjisTextRasterizer &rasterizer,
+static void initAndDraw(TextBox &box, TownsScreen &screen,
 		int32 x, int32 y, int32 w, int32 h,
 		int32 maxCol, int32 maxRow,
-		uint16 fontColor, uint16 borderColor, uint16 bgColor,
-		bool drawFrame_) {
+		uint16 fontColor, uint16 borderColor, uint16 bgColor) {
 	TextBoxConfig cfg;
 	cfg.x = x;
 	cfg.y = y;
@@ -46,25 +45,22 @@ static bool initAndDraw(TextBox &box, TownsScreen &screen, SjisTextRasterizer &r
 
 	// Re-use existing TextBox object: reconstruct in-place via initialize.
 	if (!box.initialize(cfg))
-		return false;
-	if (drawFrame_) {
-		screen.setWritePage(0);
-		box.applyFont();
-		box.drawFrame();
-	}
-	return true;
+		return;
+	screen.setWritePage(0);
+	box.applyFont();
+	box.drawFrame();
 }
 
 // SCR_setupInfoLineBox
 // GFX_initTextBox(2, 16, 432, 608, 20, 77, 0, 15, 15, 14) + applyFont + drawBox
-void setupInfoLineBox(TextBox &box, TownsScreen &screen, SjisTextRasterizer &rasterizer) {
-	initAndDraw(box, screen, rasterizer, 16, 432, 608, 20, 77, 0, 15, 15, 14, true);
+void setupInfoLineBox(TextBox &box, TownsScreen &screen) {
+	initAndDraw(box, screen, 16, 432, 608, 20, 77, 0, 15, 15, 14);
 }
 
 // SCR_mainPlayField
 // GFX_initTextBox(3, 58, 401, 256, 20, 30, 0, 15, 15, 10) + drawBox
-void setupLocationBox(TextBox &box, TownsScreen &screen, SjisTextRasterizer &rasterizer) {
-	initAndDraw(box, screen, rasterizer, 58, 401, 256, 20, 30, 0, 15, 15, 10, true);
+void setupLocationBox(TextBox &box, TownsScreen &screen) {
+	initAndDraw(box, screen, 58, 401, 256, 20, 30, 0, 15, 15, 10);
 }
 
 // SCR_mainStatusColumn
@@ -72,16 +68,10 @@ void setupLocationBox(TextBox &box, TownsScreen &screen, SjisTextRasterizer &ras
 // Box 11: GFX_initTextBox(11, 370, 111, 263, 182, 31, 10, 15, 15, 0) + applyFont + drawBox
 // Box  7: GFX_initTextBox(7, 370, 303, 263, 117, 31, 6, 15, 15, 0) + applyFont + drawBox
 void setupStatusColumn(TextBox &nameBox, TextBox &attrBox, TextBox &msgBox,
-		TownsScreen &screen, SjisTextRasterizer &rasterizer) {
-	initAndDraw(nameBox, screen, rasterizer, 370,  47, 263,  52, 31,  2, 15, 15, 0, true);
-	initAndDraw(attrBox, screen, rasterizer, 370, 111, 263, 182, 31, 10, 15, 15, 0, true);
-	initAndDraw(msgBox,  screen, rasterizer, 370, 303, 263, 117, 31,  6, 15, 15, 0, true);
-}
-
-// SCR_setupMainScreenBox
-// GFX_initTextBox(14, 24, 64, 216, 326, 26, 19, 15, 11, 14) — no drawBox
-void setupMainScreenBox(TextBox &box, TownsScreen &screen, SjisTextRasterizer &rasterizer) {
-	initAndDraw(box, screen, rasterizer, 24, 64, 216, 326, 26, 19, 15, 11, 14, false);
+		TownsScreen &screen) {
+	initAndDraw(nameBox, screen, 370,  47, 263,  52, 31,  2, 15, 15, 0);
+	initAndDraw(attrBox, screen, 370, 111, 263, 182, 31, 10, 15, 15, 0);
+	initAndDraw(msgBox,  screen, 370, 303, 263, 117, 31,  6, 15, 15, 0);
 }
 
 } // namespace Gfx

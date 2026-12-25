@@ -300,17 +300,6 @@ void TextBox::printMappedAscii(const char *text) {
 	}
 }
 
-void TextBox::putCharData(const byte *glyphData) {
-	if (!_initialized || !glyphData)
-		return;
-
-	const int x = _state.x + 4 + _state.cursorColumn * 8;
-	const int baselineY = _state.y + 17 + _state.cursorRow * 16;
-	_rasterizer.drawGlyph(_screen, static_cast<int16>(x),
-			static_cast<int16>(baselineY), glyphData);
-	_screen.invalidateRect(x, baselineY - 15, 16, 16);
-}
-
 bool TextBox::isLeadByte(byte ch) {
 	return (ch >= 0x81 && ch <= 0x9f) || (ch >= 0xe0 && ch <= 0xfc);
 }

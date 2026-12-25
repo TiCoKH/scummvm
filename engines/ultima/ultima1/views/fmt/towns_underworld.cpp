@@ -30,11 +30,6 @@ namespace Ultima {
 namespace Ultima1 {
 namespace Views {
 
-static const int MAX_VALUE = 9999;
-// Not the numbers of the DOS version
-static const int CLASS_CLERIC = 1;
-static const int CLASS_THIEF = 3;
-
 void TownsOverworld::enterDungeon() {
 	const Data::TownsCharacter &c = player();
 
@@ -143,7 +138,7 @@ void TownsOverworld::climbLadder() {
 
 void TownsOverworld::rewardExplorer() {
 	Data::TownsCharacter &c = player();
-	const int hits = MIN(_hitsReward, MAX_VALUE - c._hits);
+	const int hits = MIN(_hitsReward, Data::TOWNS_MAX_VALUE - c._hits);
 	if (hits == 0)
 		return;
 
@@ -232,7 +227,7 @@ void TownsOverworld::unlockChest() {
 	if (_dungeon.getItem(0, 0) != Data::TITEM_CHEST) {
 		message("items.none_here");
 		sound().playEffect(kEffectWhat);
-	} else if (c._agility < getRandomNumber(1, 75) && c._class != CLASS_THIEF) {
+	} else if (c._agility < getRandomNumber(1, 75) && c._class != Data::TCLASS_THIEF) {
 		message("items.set_off_trap");
 		sound().playEffect(kEffectHit);
 		c._hits -= _dungeon.level();
@@ -270,8 +265,8 @@ void TownsOverworld::findCoins(int amount) {
 
 void TownsOverworld::giveCoins(int amount) {
 	Data::TownsCharacter &c = player();
-	if (c._gold + amount > MAX_VALUE) {
-		amount = MAX_VALUE - c._gold;
+	if (c._gold + amount > Data::TOWNS_MAX_VALUE) {
+		amount = Data::TOWNS_MAX_VALUE - c._gold;
 		message("trade.too_much_money");
 	}
 	if (amount == 0)
@@ -334,7 +329,7 @@ void TownsOverworld::castAhead(int deltaX, int deltaY) {
 	const bool isMissile = c._readySpell == Data::SPELL_MAGIC_MISSILE;
 	message(isMissile ? "spells.missile_phrase" : "spells.kill_phrase");
 	sound().playEffect(kEffectCast);
-	if (c._class != CLASS_CLERIC && getRandomNumber(1, 100) >= c._wisdom + 50) {
+	if (c._class != Data::TCLASS_CLERIC && getRandomNumber(1, 100) >= c._wisdom + 50) {
 		message("spells.failed");
 		return;
 	}

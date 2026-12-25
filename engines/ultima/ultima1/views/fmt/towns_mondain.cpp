@@ -39,7 +39,6 @@ static const uint32 LINE_MILLIS = 1400;
 // Passes by itself when no key is pressed for this long
 static const uint IDLE_FRAMES = 1500;
 
-static const int CLASS_CLERIC = 1;
 static const int ENDING_LINES = 39;
 
 // Images of the map tiles, UT1TILE0.TIF and UT1TILE1.TIF, one after the other
@@ -56,9 +55,6 @@ static const int TIME_MACHINE_IMAGE = 128 + 52;
 // Position of the arena on the screen
 static const int ARENA_X = 16;
 static const int ARENA_Y = 37;
-
-// In squares, 0 for the weapons that only help with magic
-static const byte WEAPON_RANGES[] = { 1, 1, 1, 1, 0, 1, 1, 3, 0, 0, 0, 1, 3, 1, 3, 3 };
 
 int TownsMondain::countVehicles(int vehicle) const {
 	return player()._vehicles[vehicle];
@@ -352,7 +348,7 @@ void TownsMondain::attack() {
 	_messageBox->applyFont();
 	print(*_messageBox, Common::String::format("weapon_names.weapon%d", weapon).c_str());
 	print(*_messageBox, "combat.attack_end");
-	if (WEAPON_RANGES[weapon] == 0) {
+	if (player().getWeaponRange() == 0) {
 		refuse("combat.attack_question");
 		endTurn();
 		return;
@@ -412,7 +408,7 @@ void TownsMondain::handleDirection(const KeypressMessage &msg) {
 		if (_isCasting) {
 			castAhead(deltaX, deltaY);
 		} else {
-			strike(deltaX, deltaY, WEAPON_RANGES[c._readyWeapon],
+			strike(deltaX, deltaY, c.getWeaponRange(),
 				getRandomNumber(2, MAX(c._readyWeapon * 3 + c._strength, 2)),
 				c._agility + 50);
 		}
@@ -512,7 +508,7 @@ void TownsMondain::showSpellResult(bool hasWorked) {
 
 bool TownsMondain::isSpellSuccessful() {
 	const Data::TownsCharacter &c = player();
-	return getRandomNumber(1, 249) < c._intelligence + 160 || c._class == CLASS_CLERIC;
+	return getRandomNumber(1, 249) < c._intelligence + 160 || c._class == Data::TCLASS_CLERIC;
 }
 
 int TownsMondain::getMagicPower() {

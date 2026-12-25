@@ -48,7 +48,7 @@ struct TownsPerson {
 	int _sprite;
 };
 
-/** What is at a position in a city or castle */
+/** Landmarks of the world, in the order of their numbers */
 enum TownsLandmark {
 	TLANDMARK_NONE = -1,
 	TLANDMARK_PILLARS_OF_PROTECTION,
@@ -61,6 +61,7 @@ enum TownsLandmark {
 	TLANDMARK_GRAVE_OF_THE_LOST_SOUL
 };
 
+/** What is at a position in a city or castle */
 enum TownsObstacle {
 	TOBSTACLE_NONE,
 	TOBSTACLE_WALL,			// Also water and outside of the map

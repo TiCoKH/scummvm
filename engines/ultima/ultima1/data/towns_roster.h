@@ -33,6 +33,15 @@ namespace Data {
 constexpr int TOWNS_ROSTER_SIZE = 4;
 constexpr int TOWNS_SAVED_VEHICLES = 17;
 constexpr int TOWNS_NAME_LENGTH = 14;
+constexpr int TOWNS_MAX_VALUE = 9999;	// Of hits, food, experience and gold
+
+/** Not the numbers of the DOS version */
+enum TownsClass {
+	TCLASS_FIGHTER,
+	TCLASS_CLERIC,
+	TCLASS_WIZARD,
+	TCLASS_THIEF
+};
 
 enum TownsQuestState {
 	TQUEST_NONE,
@@ -46,7 +55,7 @@ enum TownsQuestState {
 struct TownsCharacter {
 	Common::String _name;		// Empty for an unused slot
 	int _race = 0;
-	int _class = 0;
+	int _class = 0;			// TownsClass
 	int _sex = 0;
 
 	int _hits = 0;
@@ -102,6 +111,8 @@ struct TownsCharacter {
 
 	/** Raise an attribute by a tenth. Returns the points gained. */
 	int raiseAttribute(int TownsCharacter::*attribute);
+	/** In squares, 0 for the weapons that only help with magic */
+	int getWeaponRange() const;
 	/** First weapon that the character doesn't have, or 0 */
 	int findMissingWeapon() const;
 	/** Returns false if the king of the castle didn't ask for it */
@@ -118,7 +129,8 @@ public:
 	/** Read the file. All slots are empty if it is missing or damaged. */
 	bool load();
 	bool load(Common::SeekableReadStream &stream);
-	bool save() const;
+	/** A damaged file is copied first. Without a copy it isn't replaced. */
+	bool save();
 	void save(Common::WriteStream &stream) const;
 
 	bool isEmpty() const;
@@ -127,6 +139,7 @@ public:
 
 private:
 	TownsCharacter _characters[TOWNS_ROSTER_SIZE];
+	bool _isDamaged = false;	// The savegame file has more than was loaded
 
 	void clear();
 	static Common::String getSaveName();

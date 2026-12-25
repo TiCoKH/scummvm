@@ -34,9 +34,6 @@ static const int MONSTER_SHOT = 69;
 static const int PLAYER_SHOT = 70;
 static const int EXPLOSION = 71;
 
-// In squares, 0 for the weapons that only help with magic
-static const byte WEAPON_RANGES[] = { 1, 1, 1, 1, 0, 1, 1, 3, 0, 0, 0, 1, 3, 1, 3, 3 };
-
 void TownsOverworld::attack() {
 	const Data::TownsCharacter &c = player();
 	message("combat.attack_with");
@@ -44,7 +41,7 @@ void TownsOverworld::attack() {
 		Common::String::format("weapon_names.weapon%d", c._readyWeapon).c_str());
 	message("combat.attack_end");
 
-	const int range = WEAPON_RANGES[c._readyWeapon];
+	const int range = c.getWeaponRange();
 	if (range == 0) {
 		message("combat.attack_question");
 		sound().playEffect(kEffectWhat);
@@ -124,7 +121,7 @@ void TownsOverworld::handleDirection(const KeypressMessage &msg) {
 	message(directionKey);
 	switch (_directionUse) {
 	case kUseAttack:
-		strike(deltaX, deltaY, WEAPON_RANGES[c._readyWeapon],
+		strike(deltaX, deltaY, c.getWeaponRange(),
 			getRandomNumber(2, MAX(c._readyWeapon * 8 + c._strength, 2)), c._agility + 50);
 		break;
 	case kUseFire:

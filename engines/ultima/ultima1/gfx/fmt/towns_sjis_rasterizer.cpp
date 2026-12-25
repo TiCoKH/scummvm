@@ -87,13 +87,6 @@ void TownsSjisRasterizer::drawSjisBytes(TownsScreen &screen, int16 x,
 	}
 }
 
-void TownsSjisRasterizer::drawGlyph(TownsScreen &screen, int16 x,
-		int16 baselineY, const byte *glyph) {
-	const int top = baselineY - kCharHeight + 1;
-	drawBackground(screen, x, top, ExtFont::kGlyphWidth);
-	drawBitmap(screen, x, top, glyph);
-}
-
 void TownsSjisRasterizer::drawBackground(TownsScreen &screen, int x, int top,
 		int width) {
 	if (screen.getWriteMode() != TownsScreen::kWriteOpaque)

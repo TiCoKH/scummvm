@@ -38,9 +38,7 @@ namespace Views {
 
 /**
  * Overworld of the FM Towns game, with its cities, castles and dungeons.
- * So far the player can only travel, walk around, trade, talk to the kings,
- * visit landmarks, ready equipment, cast spells, fight, steal, drop things,
- * yell, explore the dungeons and travel through space and time.
+ * Space and time travel have their own views.
  */
 class TownsOverworld : public TownsPlayView {
 private:
@@ -99,7 +97,7 @@ private:
 	uint _frame = 0;
 	uint _idleFrames = 0;
 	int _foodCounter = 1;
-	bool _isAway = false;		// Until the player returns to Sosaria
+	bool _isReturning = false;	// From space or time travel
 	bool _facingWest = false;	// Only for vehicles
 
 	Gfx::TextBox *_statusBox = nullptr;
@@ -294,6 +292,7 @@ public:
 	TownsOverworld();
 	~TownsOverworld() override;
 
+	bool msgFocus(const FocusMessage &msg) override;
 	bool msgKeypress(const KeypressMessage &msg) override;
 	bool tick() override;
 };

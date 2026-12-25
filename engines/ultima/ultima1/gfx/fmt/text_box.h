@@ -40,9 +40,6 @@ public:
 	virtual ~SjisTextRasterizer() {}
 	virtual void drawSjisBytes(TownsScreen &screen, int16 x, int16 baselineY,
 			const byte *sjis, uint16 byteLength) = 0;
-	/** EGB_anyChar: draw a 16x16 bitmap of 16 big-endian rows. */
-	virtual void drawGlyph(TownsScreen &screen, int16 x, int16 baselineY,
-			const byte *glyph) = 0;
 };
 
 struct TextBoxState {
@@ -126,11 +123,6 @@ public:
 	 * Wraps and scrolls identically to printSjis.
 	 */
 	void printMappedAscii(const char *text);
-	/**
-	 * GFX_putCharDataIntoBox: render a 16x16 bitmap (32 bytes) at the current
-	 * cursor position without advancing the cursor.
-	 */
-	void putCharData(const byte *glyphData);
 
 	static bool isLeadByte(byte ch);
 

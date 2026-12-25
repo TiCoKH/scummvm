@@ -113,14 +113,14 @@ void TownsCharacter::setStartingValues() {
 	}
 
 	switch (_class) {
-	case 0:		// Fighter
+	case TCLASS_FIGHTER:
 		_strength += 10;
 		_agility += 10;
 		break;
-	case 1:		// Cleric
+	case TCLASS_CLERIC:
 		_wisdom += 10;
 		break;
-	case 2:		// Wizard
+	case TCLASS_WIZARD:
 		_intelligence += 10;
 		break;
 	default:	// Thief
@@ -161,6 +161,11 @@ int TownsCharacter::raiseAttribute(int TownsCharacter::*attribute) {
 	return points;
 }
 
+int TownsCharacter::getWeaponRange() const {
+	static const byte RANGES[] = { 1, 1, 1, 1, 0, 1, 1, 3, 0, 0, 0, 1, 3, 1, 3, 3 };
+	return RANGES[_readyWeapon];
+}
+
 int TownsCharacter::findMissingWeapon() const {
 	for (int i = 1; i < ARRAYSIZE(_weapons); ++i) {
 		if (_weapons[i] == 0)
@@ -177,10 +182,18 @@ bool TownsCharacter::completeQuest(int castle) {
 }
 
 bool TownsRoster::load() {
-	Common::ScopedPtr<Common::InSaveFile> saveFile(
-		g_system->getSavefileManager()->openForLoading(getSaveName()));
-	if (saveFile)
-		return load(*saveFile);
+	Common::SaveFileManager *saves = g_system->getSavefileManager();
+	if (saves->exists(getSaveName())) {
+		Common::ScopedPtr<Common::InSaveFile> saveFile(
+			saves->openForLoading(getSaveName()));
+		if (saveFile)
+			return load(*saveFile);
+
+		warning("TownsRoster: Could not open the savegame file");
+		clear();
+		_isDamaged = true;
+		return false;
+	}
 
 	Common::File f;
 	if (!f.open(ROSTER_FILE)) {
@@ -188,7 +201,10 @@ bool TownsRoster::load() {
 		return false;
 	}
 
-	return load(f);
+	const bool isLoaded = load(f);
+	// This file is never overwritten
+	_isDamaged = false;
+	return isLoaded;
 }
 
 bool TownsRoster::load(Common::SeekableReadStream &stream) {
@@ -198,6 +214,7 @@ bool TownsRoster::load(Common::SeekableReadStream &stream) {
 	Common::String language;
 	if (!readLine(stream).hasPrefix("Ro") || !readValue(stream, language)) {
 		warning("TownsRoster: '%s' is not a roster", ROSTER_FILE);
+		_isDamaged = true;
 		return false;
 	}
 
@@ -206,10 +223,12 @@ bool TownsRoster::load(Common::SeekableReadStream &stream) {
 		if (!readCharacter(stream, c)) {
 			warning("TownsRoster: '%s' is damaged at character %d", ROSTER_FILE, i);
 			clear();
+			_isDamaged = true;
 			return false;
 		}
 		if (!c.isEmpty() && !c.isValid()) {
 			warning("TownsRoster: Skipped invalid character %d", i);
+			_isDamaged = true;
 			continue;
 		}
 		_characters[i] = c;
@@ -218,10 +237,17 @@ bool TownsRoster::load(Common::SeekableReadStream &stream) {
 	return true;
 }
 
-bool TownsRoster::save() const {
+bool TownsRoster::save() {
+	Common::SaveFileManager *saves = g_system->getSavefileManager();
+	if (_isDamaged && !saves->copySavefile(getSaveName(), getSaveName() + ".bak", false)) {
+		warning("TownsRoster: Could not copy the damaged roster");
+		return false;
+	}
+	_isDamaged = false;
+
 	// Uncompressed, so that the original can use the file
 	Common::ScopedPtr<Common::OutSaveFile> f(
-		g_system->getSavefileManager()->openForSaving(getSaveName(), false));
+		saves->openForSaving(getSaveName(), false));
 	if (!f)
 		return false;
 
@@ -250,6 +276,7 @@ bool TownsRoster::isEmpty() const {
 void TownsRoster::clear() {
 	for (TownsCharacter &c : _characters)
 		c = TownsCharacter();
+	_isDamaged = false;
 }
 
 Common::String TownsRoster::getSaveName() {

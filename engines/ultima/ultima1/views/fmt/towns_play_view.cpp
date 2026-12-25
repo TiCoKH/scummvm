@@ -30,8 +30,6 @@ namespace Ultima {
 namespace Ultima1 {
 namespace Views {
 
-static const int MAX_VALUE = 9999;
-
 Data::TownsCharacter &TownsPlayView::player() {
 	return g_engine->_townsCharacter;
 }
@@ -142,10 +140,10 @@ void TownsPlayView::printInventory(int row, int lastRow) {
 
 void TownsPlayView::printResources(Gfx::TextBox &box) {
 	Data::TownsCharacter &c = player();
-	c._hits = CLIP(c._hits, 0, MAX_VALUE);
-	c._food = CLIP(c._food, 0, MAX_VALUE);
-	c._experience = CLIP(c._experience, 0, MAX_VALUE);
-	c._gold = CLIP(c._gold, 0, MAX_VALUE);
+	c._hits = CLIP(c._hits, 0, Data::TOWNS_MAX_VALUE);
+	c._food = CLIP(c._food, 0, Data::TOWNS_MAX_VALUE);
+	c._experience = CLIP(c._experience, 0, Data::TOWNS_MAX_VALUE);
+	c._gold = CLIP(c._gold, 0, Data::TOWNS_MAX_VALUE);
 
 	box.setFontColor(c._hits == 0 ? 14 : (c._hits < 50 ? 11 : 15));
 	box.applyFont();

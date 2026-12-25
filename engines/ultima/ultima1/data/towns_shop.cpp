@@ -28,7 +28,6 @@ namespace Ultima1 {
 namespace Data {
 
 static const int MAX_ITEM_COUNT = 255;
-static const int CLASS_WIZARD = 2;
 static const int SPELL_STEAL = 4;
 // As many as fit in the box
 static const uint MAX_WEAPON_OFFERS = 7;
@@ -71,7 +70,7 @@ Common::Array<int> TownsShop::getGoods(TownsShopType type, int shop,
 		break;
 	case TSHOP_MAGIC:
 		first = shop % 2 ? 2 : 1;
-		last = first + ((allSpells || c._class == CLASS_WIZARD) ? 8 : 4);
+		last = first + ((allSpells || c._class == TCLASS_WIZARD) ? 8 : 4);
 		break;
 	default:
 		break;

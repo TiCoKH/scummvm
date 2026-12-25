@@ -65,7 +65,7 @@ int TownsOverworld::playerSprite() const {
 }
 
 void TownsOverworld::drawStatusColumn() {
-	Gfx::setupStatusColumn(*_statusBox, *_attributeBox, *_messageBox, screen(), *_rasterizer);
+	Gfx::setupStatusColumn(*_statusBox, *_attributeBox, *_messageBox, screen());
 	drawStatusLabels();
 	drawResources();
 	drawAttributes();
@@ -300,7 +300,6 @@ void TownsOverworld::board() {
 void TownsOverworld::leaveSosaria(const char *view) {
 	// Only for the counts in the inventory
 	_world.storeVehicles(player());
-	_isAway = true;
 	replaceView(view);
 }
 
@@ -819,9 +818,7 @@ bool TownsOverworld::saveCharacter() {
 }
 
 void TownsOverworld::start() {
-	const bool isReturning = _isAway;
-	_isAway = false;
-	if (!isReturning &&
+	if (!_isReturning &&
 			(!_world.load(player()) || !_tiles.load() || !_dungeonView.load())) {
 		showDialog(_("Could not load the FM Towns map."));
 		replaceView("TownsTitle");
@@ -829,7 +826,7 @@ void TownsOverworld::start() {
 	}
 
 	// The game starts on foot, with a vehicle in use left where the player is
-	if (!isReturning) {
+	if (!_isReturning) {
 		player()._vehicle = Data::TVEHICLE_FOOT;
 		_lastCastle = -1;
 	}
@@ -851,7 +848,7 @@ void TownsOverworld::start() {
 	_attributeBox = new Gfx::TextBox(screen(), *_rasterizer);
 	_messageBox = new Gfx::TextBox(screen(), *_rasterizer);
 	_locationBox = new Gfx::TextBox(screen(), *_rasterizer);
-	Gfx::setupLocationBox(*_locationBox, screen(), *_rasterizer);
+	Gfx::setupLocationBox(*_locationBox, screen());
 	drawStatusColumn();
 	sound().playTune(kTuneWorld);
 	if (player()._hits < 1 || player()._food < 1)
@@ -887,6 +884,14 @@ TownsOverworld::TownsOverworld() : TownsPlayView("TownsOverworld") {
 
 TownsOverworld::~TownsOverworld() {
 	TownsOverworld::freeResources();
+}
+
+bool TownsOverworld::msgFocus(const FocusMessage &msg) {
+	// Any other view starts a new game, which needs its own world
+	const Common::String priorName = msg._priorView ?
+		msg._priorView->getName() : Common::String();
+	_isReturning = priorName == "TownsSpace" || priorName == "TownsMondain";
+	return TownsPlayView::msgFocus(msg);
 }
 
 bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {

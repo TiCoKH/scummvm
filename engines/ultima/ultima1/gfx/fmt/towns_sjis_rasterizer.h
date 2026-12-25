@@ -48,8 +48,6 @@ public:
 
 	void drawSjisBytes(TownsScreen &screen, int16 x, int16 baselineY,
 			const byte *sjis, uint16 byteLength) override;
-	void drawGlyph(TownsScreen &screen, int16 x, int16 baselineY,
-			const byte *glyph) override;
 
 private:
 	void drawBackground(TownsScreen &screen, int x, int top, int width);
