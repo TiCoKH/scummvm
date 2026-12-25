@@ -75,7 +75,7 @@ protected:
 	Common::Error run() override;
 
 	/**
-	 * Runs the FM Towns version, which so far only has the overworld
+	 * Runs the FM Towns version, which has its own views and data
 	 */
 	Common::Error runFMTowns();
 

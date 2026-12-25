@@ -109,12 +109,13 @@ TownsSound::~TownsSound() {
 }
 
 void TownsSound::playTune(int number) {
+	// Also stops the CD, which works without the player
+	stopTune();
 	if (!_player)
 		return;
 
 	const Tune &tune = TUNES[number];
 	int barLength, tempo;
-	stopTune();
 	if (!loadTrack(tune._file, barLength, tempo))
 		return;
 

@@ -63,7 +63,7 @@ void TownsOverworld::attack() {
 	if (!monster) {
 		message("combat.nothing");
 	} else {
-		const int damage = getRandomNumber(2, c._readyWeapon * 8 + c._strength);
+		const int damage = getRandomNumber(2, MAX(c._readyWeapon * 8 + c._strength, 2));
 		if (getRandomNumber(1, 100) <= c._agility + 50 && _dungeon.canHit(*monster))
 			hitMonster(*monster, damage);
 		else
@@ -125,7 +125,7 @@ void TownsOverworld::handleDirection(const KeypressMessage &msg) {
 	switch (_directionUse) {
 	case kUseAttack:
 		strike(deltaX, deltaY, WEAPON_RANGES[c._readyWeapon],
-			getRandomNumber(2, c._readyWeapon * 8 + c._strength), c._agility + 50);
+			getRandomNumber(2, MAX(c._readyWeapon * 8 + c._strength, 2)), c._agility + 50);
 		break;
 	case kUseFire:
 		strike(deltaX, deltaY, 3, getRandomNumber(1, c._vehicle * 10) + 30, 80);

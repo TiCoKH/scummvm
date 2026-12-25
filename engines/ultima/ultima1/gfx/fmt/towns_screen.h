@@ -112,7 +112,7 @@ public:
 	/** Sets foreground/fill colors and temporarily uses write mode zero. */
 	void drawColoredRectangle(int x1, int y1, int x2, int y2, uint16 color);
 	/**
-	 * Tightly packed rows: low nibble first at 4bpp, little-endian at 16bpp.
+	 * Tightly packed rows: low nibble first at 4bpp, native-endian at 16bpp.
 	 * Packed words retain bit 15; it is not interpreted as conventional alpha.
 	 */
 	bool putPixelBlock(const byte *src, uint32 srcSize, int x, int y,

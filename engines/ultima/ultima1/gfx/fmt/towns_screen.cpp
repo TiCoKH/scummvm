@@ -342,7 +342,7 @@ bool TownsScreen::putPixelBlock(const byte *src, uint32 srcSize, int x, int y,
 			const uint32 sx = uint32(int64(dx) - x);
 			const uint32 pixel = sourceBitsPerPixel == 4 ?
 					((sx & 1) ? row[sx / 2] >> 4 : row[sx / 2] & 15) :
-					(sourceBitsPerPixel == 8 ? row[sx] : READ_LE_UINT16(row + sx * 2));
+					(sourceBitsPerPixel == 8 ? row[sx] : READ_UINT16(row + sx * 2));
 			_writePage->layer.setPixel(dx, dy, pixel);
 		}
 	}

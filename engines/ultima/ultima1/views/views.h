@@ -91,13 +91,17 @@ struct Views {
 	SpaceMap _spaceMap;
 	Startup _startup;
 	Title _title;
+	ZStats _zStats;
+};
+
+/** Views of the FM Towns version, which uses none of the others */
+struct TownsViews {
 	TownsIntro _townsIntro;
 	TownsMondain _townsMondain;
 	TownsOverworld _townsOverworld;
 	TownsRosterView _townsRosterView;
 	TownsSpace _townsSpace;
 	TownsTitle _townsTitle;
-	ZStats _zStats;
 };
 
 } // namespace Views

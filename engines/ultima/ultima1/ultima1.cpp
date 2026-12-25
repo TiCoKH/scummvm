@@ -132,7 +132,7 @@ Common::Error Ultima1Engine::runFMTowns() {
 	_townsSound = new TownsSound(_mixer);
 	setDebugger(new Console());
 
-	Views::Views views;
+	Views::TownsViews views;
 	addView("TownsIntro");
 	runGame();
 	(void)views;

@@ -449,7 +449,7 @@ bool TownsOverworld::useDungeonSpell(int spell) {
 
 int TownsOverworld::getMagicPower() {
 	const Data::TownsCharacter &c = player();
-	const int power = getRandomNumber(1, c._intelligence);
+	const int power = getRandomNumber(1, MAX(c._intelligence, 1));
 
 	switch (c._readyWeapon) {
 	case Data::WEAPON_AMULET:
