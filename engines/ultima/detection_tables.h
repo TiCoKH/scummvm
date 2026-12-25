@@ -25,7 +25,9 @@ namespace Ultima {
 #define GUI_OPTIONS_ULTIMA1	GUIO1(GAMEOPTION_ULTIMA1_PICTURE_DUNGEONS)
 #define GUI_OPTIONS_ULTIMA1_FMT	GUIO1(GUIO_MIDITOWNS)
 #define GUI_OPTIONS_ULTIMA2	GUIO4(GAMEOPTION_ULTIMA2_STAT_BOOST, GAMEOPTION_ULTIMA2_MIXED_CASE, GAMEOPTION_LESS_HUNGER, GAMEOPTION_ULTIMA2_PICTURE_DUNGEONS)
+#define GUI_OPTIONS_ULTIMA2_FMT	GUIO1(GUIO_MIDITOWNS)
 #define GUI_OPTIONS_ULTIMA3	GUIO6(GAMEOPTION_ULTIMA3_MORE_MONSTERS, GAMEOPTION_LESS_HUNGER, GAMEOPTION_ULTIMA3_MOON_ICONS, GAMEOPTION_ULTIMA3_MIDI_MUSIC, GAMEOPTION_ULTIMA3_TIMED_SOUNDS, GAMEOPTION_ULTIMA3_PICTURE_DUNGEONS)
+#define GUI_OPTIONS_ULTIMA3_FMT	GUIO1(GUIO_MIDITOWNS)
 #define GUI_OPTIONS_ULTIMA4	GUIO1(GUIO_NOSPEECH)
 #define GUI_OPTIONS_ULTIMA5	GUIO1(GAMEOPTION_ULTIMA5_UPGRADE_MUSIC)
 #define GUI_OPTIONS_ULTIMA6	GUIO0()
@@ -127,11 +129,12 @@ static const UltimaGameDescription GAME_DESCRIPTIONS[] = {
 
 	{
 		// Ultima I - The First Age of Darkness (Ultima Trilogy), FM Towns version
+		// The games of the trilogy share a folder. Their entries need the same
+		// number of files, or only the one with the most is detected.
 		{
 			"ultima1",
 			0,
-			AD_ENTRY2s("map1.mp1",		"5842cc60d0bf1ecc4e473db1579afc96", 26208,
-					   "maptown.mp1",	"37aa42ad4279a40be703883645d3793e", 26208),
+			AD_ENTRY1s("ut1/map1.mp1", "5842cc60d0bf1ecc4e473db1579afc96", 26208),
 			Common::JA_JPN,
 			Common::kPlatformFMTowns,
 			ADGF_UNSTABLE | ADGF_ADDENGLISH,
@@ -187,6 +190,21 @@ static const UltimaGameDescription GAME_DESCRIPTIONS[] = {
 	},
 
 	{
+		// Ultima II - Revenge of the Enchantress (Ultima Trilogy), FM Towns version
+		{
+			"ultima2",
+			_s("The FM Towns version is not supported yet"),
+			AD_ENTRY1s("ut2/map.mp2", "4944e5140799731ba0ffe2d4f1d8c44d", 167936),
+			Common::JA_JPN,
+			Common::kPlatformFMTowns,
+			ADGF_UNSUPPORTED | ADGF_ADDENGLISH,
+			GUI_OPTIONS_ULTIMA2_FMT
+		},
+		GAME_ULTIMA2,
+		0
+	},
+
+	{
 		// Ultima III - Exodus
 		{
 			"ultima3",
@@ -214,6 +232,21 @@ static const UltimaGameDescription GAME_DESCRIPTIONS[] = {
 		},
 		GAME_ULTIMA3,
 		GF_ENHANCED
+	},
+
+	{
+		// Ultima III - Exodus (Ultima Trilogy), FM Towns version
+		{
+			"ultima3",
+			_s("The FM Towns version is not supported yet"),
+			AD_ENTRY1s("ut3/sosaria.mp3", "91c2fc8020bc3b55f2f9d5d97d26e573", 4096),
+			Common::JA_JPN,
+			Common::kPlatformFMTowns,
+			ADGF_UNSUPPORTED | ADGF_ADDENGLISH,
+			GUI_OPTIONS_ULTIMA3_FMT
+		},
+		GAME_ULTIMA3,
+		0
 	},
 
 	{

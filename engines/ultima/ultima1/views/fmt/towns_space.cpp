@@ -349,7 +349,7 @@ void TownsSpace::chooseShip(Data::TownsDockSide side) {
 	skipMessageLine();
 	_messageBox->advanceLine();
 	if (!_galaxy.selectShip(side)) {
-		optionalMessage("space.port_not_available");
+		message("space.port_not_available");
 		message("space.port_not_available2");
 		askShip();
 		return;
@@ -367,15 +367,15 @@ void TownsSpace::chooseShip(Data::TownsDockSide side) {
 void TownsSpace::land() {
 	const Data::TownsShip &ship = _galaxy.ship();
 	if (ship._type != Data::TSHIP_SHUTTLE) {
-		optionalMessage("space.only_shuttles");
-		optionalMessage("space.only_shuttles2");
+		message("space.only_shuttles");
+		message("space.only_shuttles2");
 		message("space.only_shuttles3");
 		message("space.only_shuttles4");
 		die();
 		return;
 	}
 
-	optionalMessage("space.landed");
+	message("space.landed");
 	message("space.landed2");
 	player()._shipFuel = ship._fuel;
 	player()._shipShield = ship._shield;

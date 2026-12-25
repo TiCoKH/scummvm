@@ -21,7 +21,6 @@
 
 #include "ultima/ultima1/views/fmt/towns_intro.h"
 #include "common/array.h"
-#include "common/config-manager.h"
 #include "common/events.h"
 #include "common/system.h"
 #include "common/textconsole.h"
@@ -39,6 +38,7 @@ namespace Views {
 namespace {
 
 const uint32 kMillisPerDelayUnit = 100;
+const int kTextColumns = 71;
 
 // UT1DEMO box 0: GFX_initTextBox(0, 29, 362, 592, 52, 71, 2, 15, 15, 10)
 Gfx::TextBoxConfig box0Config() {
@@ -47,13 +47,37 @@ Gfx::TextBoxConfig box0Config() {
 	c.y = 362;
 	c.width = 592;
 	c.height = 52;
-	c.requestedColumns = 71;
+	c.requestedColumns = kTextColumns;
 	c.requestedRows = 2;
 	c.fontColor = 15;
 	c.borderColor = 15;
 	c.backgroundColor = 10;
 	c.textBackgroundMode = -1;
 	return c;
+}
+
+// The original breaks lines after any character, which only suits Japanese
+Common::String wrapWords(const Common::String &text, int &column) {
+	Common::String result;
+	for (uint i = 0; i < text.size(); ++i) {
+		uint wordEnd = i + 1;
+		while (wordEnd < text.size() && text[wordEnd] != ' ')
+			++wordEnd;
+
+		if (text[i] == ' ' && column + (int)(wordEnd - i) > kTextColumns) {
+			result += '\n';
+			column = 0;
+		} else {
+			result += text[i];
+			++column;
+		}
+	}
+	return result;
+}
+
+// Texts that the script prints right after the one before, in the same line
+bool isContinuation(uint index) {
+	return index == 5 || index == 9 || index == 12 || index == 20;
 }
 
 } // End of anonymous namespace
@@ -88,8 +112,9 @@ bool TownsIntro::loadResources() {
 		return false;
 	}
 
+	// In the order of the story, which isn't the one of the names
 	const char *const names[] = {
-		"UT1_1.TIF", "UT1_2.TIF", "UT1_3.TIF", "UT1_4.TIF"
+		"UT1_1.TIF", "UT1_3.TIF", "UT1_2.TIF", "UT1_4.TIF"
 	};
 	for (uint i = 0; i < ARRAYSIZE(names); ++i) {
 		if (!Gfx::TIFFLoader::loadTIFFImage(names[i], &_slides[i]) ||
@@ -129,14 +154,21 @@ void TownsIntro::freeResources() {
 }
 
 void TownsIntro::setIntroStrings() {
-	const bool isJapanese =
-		Common::parseLanguage(ConfMan.get("language")) == Common::JA_JPN;
+	const bool isJapanese = FMTownsResources::isJapanese();
+	_introPort->setKeepLastLine(!isJapanese);
 
+	int column = 0;
 	for (uint i = 0; i < IntroAssets::kTextCount; ++i) {
 		const Common::String &ja = _fmtRes->INTRO_SLIDE_JA[i];
-		const Common::String &text = (isJapanese && !ja.empty()) ?
-			ja : _fmtRes->INTRO_SLIDE_EN[i];
-		_introText[i] = fmtUtf8ToSjis(text.c_str());
+		if (isJapanese && !ja.empty()) {
+			_introText[i] = fmtUtf8ToSjis(ja.c_str());
+			continue;
+		}
+
+		if (!isContinuation(i))
+			column = 0;
+		_introText[i] = wrapWords(
+			fmtUtf8ToSjis(_fmtRes->INTRO_SLIDE_EN[i].c_str()), column);
 	}
 
 	// The script skips the first byte of these three strings

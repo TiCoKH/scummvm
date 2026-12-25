@@ -45,11 +45,16 @@ namespace Ultima1 {
  */
 class FMTownsResources {
 public:
+	static bool isJapanese() {
+		return Common::parseLanguage(ConfMan.get("language")) == Common::JA_JPN;
+	}
+
 	/**
 	 * Returns the en or ja string based on the active ScummVM language setting.
+	 * The English one is also used if there is no Japanese one.
 	 */
 	static const char *str(const char *en, const char *ja) {
-		if (Common::parseLanguage(ConfMan.get("language")) == Common::JA_JPN && ja && *ja)
+		if (isJapanese() && ja && *ja)
 			return ja;
 		return en;
 	}
@@ -342,7 +347,8 @@ public:
 
 	/**
 	 * Text of a "section.key" of the string file in the active language,
-	 * as Shift-JIS for the text boxes. Empty if there is none.
+	 * as Shift-JIS for the text boxes. Empty if there is none: the original
+	 * leaves some lines blank in one of the languages.
 	 */
 	Common::String text(const char *key) const;
 

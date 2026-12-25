@@ -59,18 +59,24 @@ void IntroTownsPort::prepareTextBox(uint8 boxIndex) {
 void IntroTownsPort::printTextBoxString(uint8 boxIndex, const char *sjisBytes) {
 	if (boxIndex != 0)
 		error("IntroTownsPort: Unsupported text box %u", boxIndex);
+	for (; _pendingLines > 0; --_pendingLines)
+		_box0.advanceLine();
 	_box0.printSjis(sjisBytes);
 }
 
 void IntroTownsPort::advanceTextBoxLine(uint8 boxIndex) {
 	if (boxIndex != 0)
 		error("IntroTownsPort: Unsupported text box %u", boxIndex);
-	_box0.advanceLine();
+	if (_keepLastLine)
+		++_pendingLines;
+	else
+		_box0.advanceLine();
 }
 
 void IntroTownsPort::resetBoxTo(uint8 boxIndex, int32 column, int32 row) {
 	if (boxIndex != 0)
 		error("IntroTownsPort: Unsupported text box %u", boxIndex);
+	_pendingLines = 0;
 	_box0.setCursor(column, row);
 }
 

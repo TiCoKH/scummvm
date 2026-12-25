@@ -65,7 +65,7 @@ void TownsOverworld::inform() {
 			!Data::TownsLocation::isCastle(number) &&
 			Data::TownsLocation::getLandmark(number) == Data::TLANDMARK_NONE;
 		if (isCity)
-			optionalMessage("world.in_the_city_of");
+			message("world.in_the_city_of");
 		_messageBox->applyFont();
 		print(*_messageBox, Common::String::format("world.location%d", number).c_str());
 		if (isCity)
@@ -81,7 +81,7 @@ void TownsOverworld::inform() {
 	} else if (terrain == WOODS_TILE) {
 		message("world.you_are_in_woods");
 	} else {
-		optionalMessage("world.you_are_in_lands");
+		message("world.you_are_in_lands");
 		_messageBox->applyFont();
 		print(*_messageBox, Common::String::format("world.land%d",
 			Data::TownsWorld::getContinent(c._mapX, c._mapY)).c_str());
@@ -171,7 +171,9 @@ void TownsOverworld::findArmour() {
 	print(*_messageBox, "items.find_armour");
 	if (item == REFLECT_SUIT)
 		print(*_messageBox, "items.find_a");
-	_messageBox->advanceLine();
+	// The Japanese text goes on in the same line
+	if (item == REFLECT_SUIT || !FMTownsResources::isJapanese())
+		_messageBox->advanceLine();
 	_messageBox->applyFont();
 	print(*_messageBox, Common::String::format("armour_names.long%d", item).c_str());
 	message("items.find_armour_end");
@@ -186,7 +188,7 @@ void TownsOverworld::findFood() {
 	message("items.find_food");
 	printNumber(*_messageBox, packs, 1);
 	message("items.find_bags_of");
-	optionalMessage("items.find_food_end");
+	message("items.find_food_end");
 
 	player()._food += packs;
 	drawResources();
@@ -203,7 +205,8 @@ void TownsOverworld::findWeapon() {
 	print(*_messageBox, "items.find_weapon");
 	if (item == AXE || item == AMULET)
 		print(*_messageBox, "items.find_n");
-	_messageBox->advanceLine();
+	if (!FMTownsResources::isJapanese())
+		_messageBox->advanceLine();
 	_messageBox->applyFont();
 	print(*_messageBox, Common::String::format("weapon_names.long%d", item).c_str());
 	message("items.find_weapon_end");
@@ -477,12 +480,12 @@ void TownsOverworld::recallQuest() {
 
 	optionalMessage("npc.help_voice");
 	if (castle % 2) {
-		optionalMessage("npc.help_kill");
+		message("npc.help_kill");
 		printMonsterName((castle + 1) * 5 / 2 + 4);
 		message("npc.help_kill_end");
 	} else {
 		const int LAST_LANDMARK = 48;
-		optionalMessage("npc.help_find");
+		message("npc.help_find");
 		_messageBox->applyFont();
 		print(*_messageBox,
 			Common::String::format("world.location%d", LAST_LANDMARK - castle).c_str());

@@ -138,7 +138,13 @@ void TownsSound::playTune(int number) {
 }
 
 void TownsSound::playCdTrack(TownsCdTrack track) {
+	const int CD_CHANNELS = 1;
+	const int CD_VOLUME = 127;
+
 	stopTune();
+	// The driver mutes the CD until its volume is set
+	if (_player)
+		_player->driver()->setOutputVolume(CD_CHANNELS, CD_VOLUME, CD_VOLUME);
 	// As in the original, the noise switch has no effect on the CD
 	g_system->getAudioCDManager()->play(track, -1, 0, 0);
 }

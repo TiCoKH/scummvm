@@ -4,6 +4,7 @@
 # Each entry has two language keys:
 #   en: English text  (original array[0])
 #   ja: Japanese text (original array[1], SJIS-derived)
+#       An empty text stays blank, as in the original.
 #
 # Custom font glyphs (original 0xEB 0xNN two-byte sequences) are stored as
 # Unicode PUA codepoints U+E000..U+E0FF.  The mapping is direct:
@@ -17,12 +18,12 @@
 common:
   header:
     en: "Ultima Trilogy I,II,III"
-    ja: ""
+    ja: "Ultima Trilogy I,II,III"
 
 intro:
   header:
     en: "Episode I : The First Age of Darkness" # decoded="Episode I : The First Age of Darkness"
-    ja: ""
+    ja: "Episode I : The First Age of Darkness" # decoded="Episode I : The First Age of Darkness"
   slide1_1:
     en: "The first tale...."
     ja: "最初の物語・・・・" # decoded="最初の物語・・・・"
@@ -39,7 +40,7 @@ intro:
     en: "  You come closer, adding yourself to the circle of townsfolk."
     ja: "　君は近づき、村人の輪の中に加わった。" # decoded="　君は近づき、村人の輪の中に加わった。"
   slide1_6:
-    en: "To the sound of his lute, in a soft voice, the bard begins to spin his tale."
+    en: " To the sound of his lute, in a soft voice, the bard begins to spin his tale."
     ja: "リュ−トの音色にあわせて、吟遊詩人が静かに語り始めた。" # decoded="リュ−トの音色にあわせて、吟遊詩人が静かに語り始めた。"
   slide2_1:
     en: "  This is the first of our tales. It took place in a time now long, long ago..."
@@ -48,16 +49,16 @@ intro:
     en: "  In a time when this land was still called Sosaria... still fractured... still ruled by a number of feudal lords."
     ja: "　それは、まだこの土地が「ソーサリア」と呼ばれ、未だ統一されず、何人もの領主たちによって治められていた頃のこと。" # decoded="　それは、まだこの土地が「ソーサリア」と呼ばれ、未だ統一されず、何人もの領主たちによって治められていた頃のこと。"
   slide2_3:
-    en: "  Our forefathers loved this land – tilled its earth; made their homes atop it; and died upon it."
+    en: "  Our forefathers loved this land - tilled its earth; made their homes atop it; and died upon it."
     ja: "　我等の祖先はこの大地をこよなく愛し、耕し、生きて、そして死んでいった。" # decoded="　我等の祖先はこの大地をこよなく愛し、耕し、生きて、そして死んでいった。"
   slide2_4:
-    en: "Many lived lives of peace; others, of strife."
+    en: " Many lived lives of peace; others, of strife."
     ja: "多くの者は幸せの中で、そして他の者は戦いの中で。" # decoded="多くの者は幸せの中で、そして他の者は戦いの中で。"
   slide2_5:
     en: "  Conflict between the rapacious feudal lords was constant, but for the most part, the days of peace remained unbroken."
     ja: "  欲深かな領主の間の争いは絶えなかったが、概ね平和な日々が続いていた。" # decoded="  欲深かな領主の間の争いは絶えなかったが、概ね平和な日々が続いていた。"
   slide2_6:
-    en: "  But when did it all end..."
+    en: "  But when did it all end"
     ja: "  しかし、それはいつのことだったのだろう" # decoded="  しかし、それはいつのことだったのだろう"
   slide2_7:
     en: "...?" 
@@ -69,22 +70,22 @@ intro:
     en: "  As the people were assailed by endless catastrophe, horrible beasts ran rampant through Sosaria's villages, often leaving little but ruins in their wake."
     ja: "　度重なる災いにより、ソーサリアの村々は恐るべき怪物たちに踏みにじられ、その多くが廃墟と化してしまった。" # decoded="　度重なる災いにより、ソーサリアの村々は恐るべき怪物たちに踏みにじられ、その多くが廃墟と化してしまった。"
   slide3_2:
-    en: "  These were all caused by the appearance of Mondain – the name we now have all come to despise."
+    en: "  These were all caused by the appearance of Mondain - the name we now have all come to despise."
     ja: "　それは、今なお忌まわしき名として知られる「モンデイン」の出現により引き起こされたものだったのだ。" # decoded="　それは、今なお忌まわしき名として知られる「モンデイン」の出現により引き起こされたものだったのだ。"
   slide3_3:
     en: "The monsters he unleashed besieged the castles and burned the villages to the ground. The people fled their homes in panic, and the feudal lords cared only about protecting their own keeps."
     ja: "　モンデインの解き放した化物どもは、城を襲い、村を焼き払った。人々は逃げ惑い、領主たちは自らの城を守るのみであった。" # decoded="　モンデインの解き放した化物どもは、城を襲い、村を焼き払った。人々は逃げ惑い、領主たちは自らの城を守るのみであった。"
   slide3_4:
-    en: "  Only one among them – a deeply wise young king by the name of"
+    en: "  Only one among them - a deeply wise young king by the name of"
     ja: "　しかし、その中でただ一人・・・若く英知に満ちた王、" # decoded="　しかし、その中でただ一人・・・若く英知に満ちた王、"
   slide3_5:
-    en: "Lord British – dreamt of a Sosaria united as a peaceful realm..."
+    en: "Lord British - dreamt of a Sosaria united as a peaceful realm..."
     ja: "「ロード・ブリティッシュ」は、ソーサリアの平和と統一を望んでいた・・・。" # decoded="「ロード・ブリティッシュ」は、ソーサリアの平和と統一を望んでいた・・・。"
   slide4_1:
     en: "  A hero was summoned by the king's own hand, and a hero answered his plea."
     ja: "　王の手により勇者が召喚され、勇者はその要請を受けた。" # decoded="　王の手により勇者が召喚され、勇者はその要請を受けた。"
   slide4_2:
-    en: "The chosen one now set out on the king's quest – to vanquish the great evil of Mondain!"
+    en: " The chosen one now set out on the king's quest - to vanquish the great evil of Mondain!"
     ja: "運命に選ばれたる勇者は、邪悪強大なるモンデインを倒さんと、今、旅立つ！" # decoded="運命に選ばれたる勇者は、邪悪強大なるモンデインを倒さんと、今、旅立つ！"
 
 combat:
@@ -851,7 +852,7 @@ items:
     ja: ""
   find_weapon:
     en: "\uE053\uE061\uE068\uE06E \uE05D\uE068\uE06C\uE06D \uE05F\uE062\uE067\uE05D　\uE05A"  # Thou dost find a
-    ja: ""
+    ja: "あなたは"
   find_n:
     en: "\uE067"  # n
     ja: ""
@@ -1184,10 +1185,10 @@ stats:
     ja: "TODO"
   hp_ex_label:
     en: "\uE047\uE069:　　　　　\uE044\uE071:"  # Hp: Ex:
-    ja: ""
+    ja: "\uE047\uE069:　　　　　\uE044\uE071:"  # Hp: Ex:
   fd_cn_label:
     en: "\uE045\uE05D:　　　　　\uE042\uE067:"  # Fd: Cn:
-    ja: ""
+    ja: "\uE045\uE05D:　　　　　\uE042\uE067:"  # Fd: Cn:
   ztats:
     en: "\uE059\uE06D\uE05A\uE06D\uE06C"  # Ztats
     ja: "ステイタス"
@@ -2763,10 +2764,10 @@ mondain:
     ja: "　何かキ－を押して下さい\uE093\uE053\uE04E\uE056\uE04D\uE052　\uE04E\uE052に戻ります\uE094"  # 何かキ－を押して下さい(TOWNS OSに戻ります)
   without_gem0:
     en: "　\uE04C\uE068\uE067\uE05D\uE05A\uE062\uE067’\uE06C　\uE066\uE05A\uE060\uE062\uE05C\uE05A\uE065"  # Mondain’s magical
-    ja: " "
+    ja: ""
   without_gem1:
     en: "　　\uE05A\uE06E\uE06B\uE05A　\uE05D\uE068\uE06D\uE061　\uE06C\uE05E\uE05E\uE066　"  # aura doth seem
-    ja: " "
+    ja: ""
   without_gem2:
     en: "　　\uE06C\uE06E\uE05B\uE06C\uE06D\uE05A\uE067\uE06D\uE062\uE05A\uE065\uE065\uE072"  # substantially
     ja: "　　モンデインの魔術のオーラは"
@@ -2775,7 +2776,7 @@ mondain:
     ja: "　　石が無いために、減ったようである。"
   without_gem4:
     en: "　\uE05A\uE05B\uE06C\uE05E\uE067\uE05C\uE05E　\uE068\uE05F　\uE06D\uE061\uE05E　\uE060\uE05E\uE066\uE091"  # absence of the gem.
-    ja: " "
+    ja: ""
   making_gem0:
     en: "　\uE091\uE091\uE091\uE062\uE06D　\uE065\uE068\uE068\uE064\uE06C　\uE05A\uE06C　\uE062\uE05F"  # ...it looks as if
     ja: "　\uE091\uE091\uE091どうもモンデインが邪悪の石を"  # ...どうもモンデインが邪悪の石を
@@ -2784,7 +2785,7 @@ mondain:
     ja: "　　創りあげているようだ\uE091"  # 創りあげているようだ.
   defeated0:
     en: "　　\uE053\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D　\uE05B\uE05E\uE05E\uE067"  # Thou hast been
-    ja: " "
+    ja: ""
   defeated1:
     en: "　　　 \uE05D\uE05E\uE05F\uE05E\uE05A\uE06D\uE05E\uE05D　\uE05B\uE072"  # defeated by
     ja: "　あなたは"
@@ -2799,7 +2800,7 @@ mondain:
     ja: "　世界は闇に閉ざされた\uE091\uE091"  # 世界は闇に閉ざされた..
   defeated5:
     en: "　　　　 \uE048\uE052　\uE043\uE04E\uE04E\uE04C\uE044\uE043\uE074"  # IS DOOMED!
-    ja: " "
+    ja: ""
   craft0:
     en: "　\uE044\uE067\uE06D\uE05E\uE06B\uE062\uE067\uE060　\uE06D\uE061\uE05E　\uE05C\uE06B\uE05A\uE05F\uE06D\uE092"  # Entering the craft,
     ja: "　その乗り物に乗ると"
@@ -2808,10 +2809,10 @@ mondain:
     ja: "　\uE079箇所の穴の上の印を見つけた"  # 4箇所の穴の上の印を見つけた
   craft2:
     en: "　\uE05F\uE068\uE06E\uE06B　\uE061\uE068\uE065\uE05E\uE06C　\uE066\uE05A\uE06B\uE064\uE05E\uE05D：　"  # four holes marked：
-    ja: " "
+    ja: ""
   craft3:
     en: "　　　\uE053\uE061\uE05E　\uE069\uE06B\uE068\uE069\uE05E\uE06B　\uE060\uE05E\uE066\uE06C　　"  # The proper gems
-    ja: " "
+    ja: ""
   craft4:
     en: "　　\uE05F\uE062\uE06D　\uE062\uE067　\uE05E\uE05A\uE05C\uE061　\uE061\uE068\uE065\uE05E\uE091　"  # fit in each hole.
     ja: "　それぞれの穴に適切な石が入っている"
@@ -2829,16 +2830,16 @@ mondain:
     ja: "　出られないこと\uE091"  # 出られないこと.
   craft9:
     en: "　　　 \uE066\uE05A\uE06B\uE064\uE05E\uE05D　\uE04B\uE040\uE054\uE04D\uE042\uE047\uE092 　　"  # marked LAUNCH,
-    ja: " "
+    ja: ""
   craft10:
     en: " \uE05A\uE067\uE05D　\uE06D\uE061\uE068\uE06E　\uE05A\uE06B\uE06D　\uE065\uE068\uE05C\uE064\uE05E\uE05D "  # and thou art locked
     ja: "　もはや、前進あるのみだ\uE074"  # もはや、前進あるのみだ!
   craft11:
     en: "　\uE062\uE067\uE092\uE070\uE062\uE06D\uE061　\uE067\uE068\uE06D\uE061\uE062\uE067\uE060　\uE06D\uE068　"  # in,with nothing to
-    ja: " "
+    ja: ""
   craft12:
     en: "　　\uE05D\uE068　\uE05B\uE06E\uE06D　\uE069\uE06B\uE05E\uE06C\uE06C　\uE062\uE06D\uE074　　"  # do but press it!
-    ja: " "
+    ja: ""
   hole0:
     en: "　　　\uE051"  # R
     ja: "　　　\uE051"  # R
@@ -2853,13 +2854,13 @@ mondain:
     ja: "　　　\uE056"  # W
   launch0:
     en: "\uE040\uE06C　\uE06C\uE068\uE068\uE067　\uE05A\uE06C　\uE06D\uE061\uE068\uE06E　\uE061\uE05A\uE06C\uE06D"  # As soon as thou hast
-    ja: " "
+    ja: ""
   launch1:
     en: "　 \uE069\uE06B\uE05E\uE06C\uE06C\uE05E\uE05D　\uE06D\uE061\uE05E　\uE065\uE05A\uE06B\uE060\uE05E 　"  # pressed the large
-    ja: " "
+    ja: ""
   launch2:
     en: " \uE05B\uE065\uE05A\uE05C\uE064　\uE05B\uE06E\uE06D\uE06D\uE068\uE067\uE092\uE065\uE062\uE060\uE061\uE06D\uE06C "  # black button,lights
-    ja: " "
+    ja: ""
   launch3:
     en: "\uE05B\uE05E\uE060\uE062\uE067 \uE06D\uE068　\uE05D\uE05A\uE067\uE05C\uE05E \uE05A\uE05C\uE06B\uE068\uE06C\uE06C"  # begin to dance across
     ja: "　　大きな発射ボタンを押すと"
@@ -2883,16 +2884,16 @@ mondain:
     ja: "　時の旅に出発したのであった\uE091\uE091\uE091\uE091"  # 時の旅に出発したのであった....
   launch10:
     en: "　 \uE05A\uE067\uE05D　\uE06B\uE05A\uE06D\uE06D\uE065\uE05E　\uE05A\uE06C　\uE06D\uE061\uE072 　"  # and rattle as thy
-    ja: " "
+    ja: ""
   launch11:
     en: "\uE063\uE068\uE06E\uE06B\uE067\uE05E\uE072　\uE06D\uE061\uE06B\uE068\uE06E\uE060\uE061　\uE06D\uE062\uE066\uE05E"  # journey through time
-    ja: " "
+    ja: ""
   launch12:
     en: "　　　　　　\uE05B\uE05E\uE060\uE062\uE067\uE06C\uE091\uE091\uE091　　　　　"  # begins...
-    ja: " "
+    ja: ""
   moment0:
     en: "　　 \uE040\uE05F\uE06D\uE05E\uE06B　\uE05B\uE06E\uE06D　\uE05A　\uE05F\uE05E\uE070 　　"  # After but a few
-    ja: " "
+    ja: ""
   moment1:
     en: "　 \uE066\uE068\uE066\uE05E\uE067\uE06D\uE06C　\uE06D\uE061\uE068\uE06E　\uE05D\uE068\uE06C\uE06D 　"  # moments thou dost
     ja: "　その後ほんの\uE077、\uE078分程度であったが"  # その後ほんの2、3分程度であったが
@@ -2904,7 +2905,7 @@ mondain:
     ja: "　感じた\uE091"  # 感じた.
   moment4:
     en: "　　　　　\uE06D\uE061\uE072　\uE05C\uE06B\uE05A\uE05F\uE06D\uE091\uE091\uE091　　　"  # thy craft...
-    ja: " "
+    ja: ""
   face0:
     en: "　\uE091\uE091\uE091\uE040　\uE066\uE068\uE066\uE05E\uE067\uE06D　\uE065\uE05A\uE06D\uE05E\uE06B\uE092　"  # ...A moment later,
     ja: "　　\uE091\uE091\uE091そして、しばらくすると"  # ...そして、しばらくすると
@@ -2925,40 +2926,40 @@ mondain:
     ja: "　 銀色の稲妻が\uE092モンデインの死を告げた\uE091"  # 銀色の稲妻が,モンデインの死を告げた.
   ending1:
     en: "\uE065\uE062\uE060\uE061\uE06D\uE067\uE062\uE067\uE060　\uE061\uE05E\uE06B\uE05A\uE065\uE05D\uE06C　\uE06D\uE061\uE05E"  # lightning heralds the
-    ja: " "
+    ja: ""
   ending2:
     en: "　　\uE05D\uE05E\uE05A\uE06D\uE061　\uE068\uE05F　\uE04C\uE068\uE067\uE05D\uE05A\uE062\uE067\uE091　　"  # death of Mondain.
     ja: "　　　魔法使いの断末魔の叫びは\uE092耳に"  # 魔法使いの断末魔の叫びは,耳に
   ending3:
     en: " \uE045\uE065\uE05E\uE05E\uE06D\uE062\uE067\uE060　\uE060\uE065\uE062\uE066\uE069\uE06C\uE05E\uE06C　\uE068\uE05F "  # Fleeting glimpses of
-    ja: " "
+    ja: ""
   ending4:
     en: "　 \uE05F\uE05A\uE06D\uE05E\uE06C　\uE05A\uE06F\uE068\uE062\uE05D\uE05E\uE05D　\uE06B\uE06E\uE06C\uE061　 "  # fates avoided rush
     ja: "　  鳴り響く\uE092運命のはかない一瞬となり\uE092"  # 鳴り響く,運命のはかない一瞬となり,
   ending5:
     en: "　\uE06D\uE061\uE06B\uE068\uE06E\uE060\uE061　\uE06D\uE061\uE072　\uE066\uE062\uE067\uE05D　\uE05A\uE06C　"  # through thy mind as
-    ja: " "
+    ja: ""
   ending6:
     en: "　\uE06D\uE061\uE05E　\uE05A\uE06B\uE05C\uE05A\uE067\uE05E　\uE069\uE068\uE070\uE05E\uE06B　\uE068\uE05F　"  # the arcane power of
     ja: "　　　 あなたの心を突き抜けていった\uE091"  # あなたの心を突き抜けていった.
   ending7:
     en: "　\uE066\uE05A\uE060\uE05E’\uE06C　\uE05D\uE072\uE062\uE067\uE060　\uE06C\uE05C\uE06B\uE05E\uE05A\uE066　"  # mage’s dying scream
-    ja: " "
+    ja: ""
   ending8:
     en: "　 \uE05E\uE05C\uE061\uE068\uE05E\uE06C　\uE062\uE067　\uE06D\uE061\uE072　\uE05E\uE05A\uE06B\uE06C\uE091 "  # echoes in thy ears.
     ja: "　　　　不思議な眠気があなたを襲い\uE092"  # 不思議な眠気があなたを襲い,
   ending9:
     en: "\uE040　\uE06D\uE061\uE068\uE06E\uE06C\uE05A\uE067\uE05D　\uE072\uE05E\uE05A\uE06B\uE06C　\uE069\uE05A\uE06C\uE06C"  # A thousand years pass
-    ja: " "
+    ja: ""
   ending10:
     en: "　　\uE062\uE067　\uE05B\uE06E\uE06D　\uE05A　\uE066\uE068\uE066\uE05E\uE067\uE06D’\uE06C　　"  # in but a moment’s
     ja: "　　　　 一千年が一瞬に過ぎ去った\uE091"  # 一千年が一瞬に過ぎ去った.
   ending11:
     en: "　　\uE06D\uE062\uE066\uE05E　\uE05A\uE06C　\uE05A　\uE06C\uE06D\uE06B\uE05A\uE067\uE060\uE05E　　"  # time as a strange
-    ja: " "
+    ja: ""
   ending12:
     en: "\uE06C\uE065\uE05E\uE05E\uE069　\uE068\uE06F\uE05E\uE06B\uE05C\uE068\uE066\uE05E\uE06C　\uE06D\uE061\uE05E\uE05E\uE091"  # sleep overcomes thee.
-    ja: " "
+    ja: ""
   ending13:
     en: ""
     ja: ""
@@ -2967,7 +2968,7 @@ mondain:
     ja: "　　目を覚ますと\uE092あなたは自分が新しい"  # 目を覚ますと,あなたは自分が新しい
   ending15:
     en: "　　\uE05D\uE068\uE06C\uE06D　\uE05F\uE062\uE067\uE05D　\uE06D\uE061\uE072\uE06C\uE05E\uE065\uE05F　　"  # dost find thyself
-    ja: " "
+    ja: ""
   ending16:
     en: "　\uE062\uE067　\uE067\uE05E\uE070　\uE06C\uE06E\uE06B\uE06B\uE068\uE06E\uE067\uE05D\uE062\uE067\uE060\uE06C\uE091"  # in new surroundings.
     ja: "　　　　世界にいることに気がついた\uE091"  # 世界にいることに気がついた.
@@ -2976,25 +2977,25 @@ mondain:
     ja: ""
   ending18:
     en: "　 \uE040　\uE06C\uE06D\uE05A\uE06D\uE05E\uE065\uE072　\uE072\uE068\uE06E\uE06D\uE061　\uE062\uE067　 "  # A stately youth in
-    ja: " "
+    ja: ""
   ending19:
     en: "　 \uE06F\uE062\uE068\uE065\uE05E\uE06D　\uE06B\uE068\uE05B\uE05E\uE06C　\uE061\uE05E\uE065\uE069\uE06C　 "  # violet robes helps
     ja: "　　 菫色のロ－ブを纏った荘厳な若者を"
   ending20:
     en: "　　 \uE06D\uE061\uE05E\uE05E　\uE06D\uE068　\uE06D\uE061\uE072　\uE05F\uE05E\uE05E\uE06D　　 "  # thee to thy feet
-    ja: " "
+    ja: ""
   ending21:
     en: "　\uE070\uE061\uE05E\uE06B\uE05E\uE06E\uE069\uE068\uE067　\uE06D\uE061\uE068\uE06E　\uE05D\uE068\uE06C\uE06D　"  # whereupon thou dost
     ja: "　　　　　 何千もの人々が見上げ\uE092"  # 何千もの人々が見上げ,
   ending22:
     en: "　　\uE06C\uE05E\uE05E　\uE06D\uE061\uE05E　\uE06D\uE061\uE068\uE06E\uE06C\uE05A\uE067\uE05D\uE06C　　"  # see the thousands
-    ja: " "
+    ja: ""
   ending23:
     en: "　 \uE070\uE061\uE068　\uE060\uE05A\uE073\uE05E　\uE06E\uE069\uE068\uE067　\uE06D\uE061\uE05E\uE05E　 "  # who gaze upon thee
     ja: "　　　　　　　 崇め奉った\uE091　　　"  # 崇め奉った.
   ending24:
     en: "　　　　\uE062\uE067　\uE05A\uE05D\uE068\uE06B\uE05A\uE06D\uE062\uE068\uE067\uE091　　　　"  # in adoration.
-    ja: " "
+    ja: ""
   ending25:
     en: ""
     ja: ""
@@ -3003,37 +3004,37 @@ mondain:
     ja: "　　\uE090尊き者よ\uE092あなたの無心な勇気が"  # "尊き者よ,あなたの無心な勇気が
   ending27:
     en: "　　　 \uE061\uE05A\uE06D\uE061　\uE06C\uE05A\uE06F\uE05E\uE05D　\uE068\uE06E\uE06B　　　 "  # hath saved our
-    ja: " "
+    ja: ""
   ending28:
     en: "\uE069\uE05E\uE068\uE069\uE065\uE05E\uE092\uE066\uE072　\uE070\uE068\uE06B\uE06D\uE061\uE072　\uE068\uE067\uE05E\uE091"  # people,my worthy one.
     ja: "　　　　　　 人々を救ったのだ\uE091"  # 人々を救ったのだ.
   ending29:
     en: " \uE052\uE061\uE068\uE06E\uE065\uE05D　\uE068\uE06E\uE06B　\uE060\uE06B\uE05A\uE06D\uE062\uE06D\uE06E\uE05D\uE05E "  # Should our gratitude
-    ja: " "
+    ja: ""
   ending30:
     en: "　\uE05A\uE065\uE068\uE067\uE05E　\uE067\uE068\uE06D　\uE05B\uE05E　\uE05E\uE067\uE068\uE06E\uE060\uE061　"  # alone not be enough
     ja: "　　　　 その感謝の気持ちとして\uE092"  # その感謝の気持ちとして,
   ending31:
     en: " \uE06D\uE068　\uE06C\uE06E\uE06C\uE06D\uE05A\uE062\uE067　\uE06D\uE061\uE05E\uE05E\uE092\uE064\uE067\uE068\uE070 "  # to sustain thee,know
-    ja: " "
+    ja: ""
   ending32:
     en: "　\uE06D\uE061\uE05A\uE06D　\uE048\uE092\uE04B\uE068\uE05A\uE05D　\uE041\uE06B\uE062\uE06D\uE062\uE06C\uE061\uE092"  # that I,Load British,
     ja: "　　　 世\uE092ロ－ド・ブリティッシュは"  # 世,ロ－ド・ブリティッシュは
   ending33:
     en: "　 \uE061\uE05E\uE06B\uE05E\uE05B\uE072　\uE068\uE06B\uE05D\uE05A\uE062\uE067　\uE06D\uE061\uE05A\uE06D　 "  # hereby ordain that
-    ja: " "
+    ja: ""
   ending34:
     en: "　\uE06D\uE061\uE05E　\uE05E\uE067\uE06D\uE062\uE06B\uE05E　\uE06B\uE05E\uE05A\uE065\uE066　\uE068\uE05F　"  # the entire realm of
     ja: "　　　　　ソ－サリアの全ての領土を"
   ending35:
     en: "　　\uE052\uE068\uE06C\uE05A\uE06B\uE062\uE05A　\uE05B\uE05E　\uE05A\uE06D　\uE06D\uE061\uE072　　"  # Sosaria be at thy
-    ja: " "
+    ja: ""
   ending36:
     en: " \uE06C\uE05E\uE06B\uE06F\uE062\uE05C\uE05E　\uE05F\uE068\uE06B　\uE05A\uE065\uE065　\uE06D\uE062\uE066\uE05E "  # service for all time
     ja: "　　　　　　あなたに授けよう\uE091"  # あなたに授けよう.
   ending37:
     en: "　　　　　\uE061\uE05E\uE067\uE05C\uE05E\uE05F\uE068\uE06B\uE06D\uE061\uE091　　　　　"  # henceforth.
-    ja: " "
+    ja: ""
   ending38:
     en: "　\uE052\uE068　\uE065\uE05E\uE06D　\uE062\uE06D　\uE05B\uE05E　\uE05D\uE068\uE067\uE05E\uE091\uE090　"  # So let it be done."
     ja: "　　　　 末永く大切にするがよい\uE091\uE090"  # 末永く大切にするがよい."
@@ -3274,22 +3275,22 @@ menu:
 title:
   header:
     en: "Ultima I  - The First Age of Darkness -"
-    ja: ""
+    ja: "Ultima I  - The First Age of Darkness -"
   line:
     en: "■■■■■■■■■■■"
-    ja: ""
+    ja: "■■■■■■■■■■■"
   name:
     en: "　\uE054\uE065\uE06D\uE062\uE066\uE05A　\uE048　"  # Ultima I
     ja: " 　ウルティマ　\uE048　 "  # ウルティマ I
   copyright:
     en: "\uE042\uE068\uE069\uE072\uE06B\uE062\uE060\uE061\uE06D\uE093\uE042\uE094 \uE04E\uE06B\uE062\uE060\uE062\uE067 \uE052\uE072\uE06C\uE06D\uE05E\uE066\uE06C\uE092\uE048\uE067\uE05C\uE091"  # Copyright(C) Origin Systems,Inc.
-    ja: ""
+    ja: "\uE042\uE068\uE069\uE072\uE06B\uE062\uE060\uE061\uE06D\uE093\uE042\uE094 \uE04E\uE06B\uE062\uE060\uE062\uE067 \uE052\uE072\uE06C\uE06D\uE05E\uE066\uE06C\uE092\uE048\uE067\uE05C\uE091"  # Copyright(C) Origin Systems,Inc.
   trademark:
     en: "\uE054\uE065\uE06D\uE062\uE066\uE05A \uE05A\uE067\uE05D \uE04B\uE068\uE06B\uE05D　\uE041\uE06B\uE062\uE06D\uE062\uE06C\uE061 \uE05A\uE06B\uE05E"  # Ultima and Lord British are
-    ja: ""
+    ja: "\uE054\uE065\uE06D\uE062\uE066\uE05A \uE05A\uE067\uE05D \uE04B\uE068\uE06B\uE05D　\uE041\uE06B\uE062\uE06D\uE062\uE06C\uE061 \uE05A\uE06B\uE05E"  # Ultima and Lord British are
   trademark2:
     en: "\uE053\uE06B\uE05A\uE05D\uE05E\uE066\uE05A\uE06B\uE064\uE06C \uE068\uE05F \uE051\uE062\uE05C\uE061\uE05A\uE06B\uE05D \uE046\uE05A\uE06B\uE06B\uE062\uE068\uE06D\uE06D"  # Trademarks of Richard Garriott
-    ja: ""
+    ja: "\uE053\uE06B\uE05A\uE05D\uE05E\uE066\uE05A\uE06B\uE064\uE06C \uE068\uE05F \uE051\uE062\uE05C\uE061\uE05A\uE06B\uE05D \uE046\uE05A\uE06B\uE06B\uE062\uE068\uE06D\uE06D"  # Trademarks of Richard Garriott
   presented:
     en: "\uE04F\uE06B\uE05E\uE06C\uE05E\uE067\uE06D\uE05E\uE05D　\uE05B\uE072　\uE045\uE054\uE049\uE048\uE053\uE052\uE054"  # Presented by FUJITSU
     ja: "             富士通株式会社  提供    "

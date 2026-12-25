@@ -79,7 +79,7 @@ void FMTownsResources::loadFromYml() {
 		char c;
 		while (!f.eos()) {
 			c = (char)f.readByte();
-			if (c == '\n') break;
+			if (f.eos() || c == '\n') break;
 			if (c != '\r') line += c;
 		}
 
@@ -250,7 +250,7 @@ Common::String FMTownsResources::text(const char *key) const {
 		return Common::String();
 
 	const Text &entry = it->_value;
-	return fmtUtf8ToSjis(str(entry.en.c_str(), entry.ja.c_str()));
+	return fmtUtf8ToSjis(isJapanese() ? entry.ja.c_str() : entry.en.c_str());
 }
 
 } // End of namespace Ultima1

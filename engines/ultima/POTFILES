@@ -1,3 +1,4 @@
+engines/ultima/detection_tables.h
 engines/ultima/metaengine.cpp
 engines/ultima/shared/engine/graphics_options.cpp
 engines/ultima/ultima0/metaengine.cpp

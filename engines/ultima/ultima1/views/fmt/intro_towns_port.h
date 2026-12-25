@@ -42,6 +42,12 @@ public:
 	IntroTownsPort(IntroTownsGraphics &graphics, Gfx::TextBox &box0,
 			IntroKeyboardBuffer &keyboard);
 
+	/**
+	 * Start a new line only once there is text for it, so that it doesn't
+	 * scroll away the first line of a text that fills the box
+	 */
+	void setKeepLastLine(bool keep) { _keepLastLine = keep; }
+
 	bool drawSlide(uint8 slideIndex) override;
 	void applyTextBoxFont(uint8 boxIndex) override;
 	void setDisplayPage(int32 legacyMode) override;
@@ -56,6 +62,8 @@ private:
 	Gfx::TextBox &_box0;
 	IntroTownsGraphics &_graphics;
 	IntroKeyboardBuffer &_keyboard;
+	bool _keepLastLine = false;
+	int _pendingLines = 0;
 };
 
 } // namespace Views

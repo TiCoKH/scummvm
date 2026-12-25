@@ -118,18 +118,11 @@ Common::Error Ultima1Engine::runFMTowns() {
 	if (g_system->getScreenFormat() != format)
 		return Common::kUnsupportedColorMode;
 
-	// The images and sounds are in folders next to the game folder
+	// The game folder is the one of the trilogy, with the font. The detector
+	// has already added the folder with the maps.
 	const Common::FSNode gameDir(ConfMan.getPath("path"));
-	const Common::FSNode graphicsDir = gameDir.getParent().getChild("GRAPH");
-	if (graphicsDir.exists() && graphicsDir.isDirectory())
-		SearchMan.addDirectory("ultima1-towns-graphics", graphicsDir);
-	const Common::FSNode soundDir = gameDir.getParent().getChild("SOUND");
-	if (soundDir.exists() && soundDir.isDirectory())
-		SearchMan.addDirectory("ultima1-towns-sound", soundDir);
-
-	// The font shared by the trilogy is in the parent folder. The low priority
-	// keeps other files there from replacing the game's own.
-	SearchMan.addDirectory("ultima1-towns-disc", gameDir.getParent(), -1);
+	for (const char *folder : { "graph", "sound" })
+		SearchMan.addSubDirectoryMatching(gameDir, folder, 1);
 
 	Common::U32String errMsg;
 	if (!Common::load_engine_data("ultima.dat", "ultima1", 1, 0, errMsg))
