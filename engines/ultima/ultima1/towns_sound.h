@@ -36,6 +36,7 @@ namespace Ultima1 {
 /** Tunes of the game. The others can only be heard in the music test. */
 enum TownsTune {
 	kTuneWorld = 0,
+	kTuneSpace = 1,
 	kTuneDungeon = 2,
 	kTuneCastle = 6,
 	kTuneCity = 8

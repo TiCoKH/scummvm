@@ -393,99 +393,22 @@ void TownsOverworld::offerInCity(int pence) {
 }
 
 void TownsOverworld::showInventory() {
-	static const char *const SEX_KEYS[] = {
-		"race_sex_class.sex_male", "race_sex_class.sex_female", "race_sex_class.sex_other"
-	};
-	static const char *const RACE_KEYS[] = {
-		"race_sex_class.race_human", "race_sex_class.race_elf",
-		"race_sex_class.race_dwarf", "race_sex_class.race_bobbit"
-	};
-	static const char *const CLASS_KEYS[] = {
-		"race_sex_class.class_fighter", "race_sex_class.class_cleric",
-		"race_sex_class.class_wizard", "race_sex_class.class_thief"
-	};
 	const int FIRST_ROW = 7;
 
-	const Data::TownsCharacter &c = player();
-	const int attributes[] = {
-		c._strength, c._agility, c._stamina, c._charisma, c._wisdom, c._intelligence
-	};
-
-	_inventory.clear();
-	addInventoryLine("stats.hit_points", c._hits);
-	for (int i = 0; i < ARRAYSIZE(attributes); ++i)
-		addInventoryLine(Common::String::format("items.attribute%d", i), attributes[i]);
-	addInventoryLine("currency.copper_pence", c._gold % 10);
-	addInventoryLine("currency.silver_pieces", c._gold % 100 / 10);
-	addInventoryLine("currency.gold_crowns", c._gold / 100);
-	addInventoryLine("currency.enemy_vessels", c._enemyVessels);
-	for (int i = 1; i < ARRAYSIZE(c._armour); ++i) {
-		addInventoryLine(Common::String::format("armour_names.long%d", i),
-			c._armour[i], i == c._readyArmour);
-	}
-	for (int i = 1; i < ARRAYSIZE(c._weapons); ++i) {
-		addInventoryLine(Common::String::format("weapon_names.long%d", i),
-			c._weapons[i], i == c._readyWeapon);
-	}
-	for (int i = 1; i < ARRAYSIZE(c._spells); ++i) {
-		addInventoryLine(Common::String::format("spells.long%d", i),
-			c._spells[i], i == c._readySpell);
-	}
-	for (int i = Data::TVEHICLE_HORSE; i <= Data::TVEHICLE_TIME_MACHINE; ++i) {
-		addInventoryLine(Common::String::format("transport.vehicle%d", i),
-			_world.countVehicles(i, c), i == c._vehicle);
-	}
-	for (int i = 0; i < ARRAYSIZE(c._gems); ++i)
-		addInventoryLine(Common::String::format("items.gem%d", i), c._gems[i]);
-
+	collectInventory();
 	message("stats.ztats");
 	openMapBox(15);
 	_noticeBox->setFontColor(11);
 	printAt(*_noticeBox, 12, 1, "items.inventory");
 	_noticeBox->setFontColor(15);
-	printAt(*_noticeBox, 2, 2, "stats.name_label");
-	_noticeBox->printMappedAscii(c._name.c_str());
-	printAt(*_noticeBox, 2, 3, "stats.a_level");
-	_noticeBox->setCursor(36, 3);
-	printNumber(*_noticeBox, c._experience / 1000 + 1, 2);
-	printAt(*_noticeBox, 2, 4, "stats.sex_label");
-	printAt(*_noticeBox, 24, 4, SEX_KEYS[c._sex]);
-	printAt(*_noticeBox, 2, 5, "stats.race_label");
-	printAt(*_noticeBox, 24, 5, RACE_KEYS[c._race]);
-	printAt(*_noticeBox, 2, 6, "stats.type_label");
-	printAt(*_noticeBox, 24, 6, CLASS_KEYS[c._class]);
+	printCharacter(2);
 	listInventory(FIRST_ROW);
-}
-
-void TownsOverworld::addInventoryLine(const Common::String &nameKey, int value,
-		bool isReady) {
-	if (value == 0)
-		return;
-
-	const InventoryLine line = { nameKey, value, isReady };
-	_inventory.push_back(line);
 }
 
 void TownsOverworld::listInventory(int row) {
 	const int LAST_ROW = 16;
-	const uint NAME_LENGTH = 13;	// Shorter names are followed by dots
 
-	for (; row <= LAST_ROW && !_inventory.empty(); ++row) {
-		const InventoryLine line = _inventory.remove_at(0);
-		printAt(*_noticeBox, 2, row, line._nameKey.c_str());
-		for (uint i = _resources->text(line._nameKey.c_str()).size(); i < NAME_LENGTH; ++i)
-			print(*_noticeBox, "items.dot");
-
-		_noticeBox->setFontColor(line._ready ? 14 : 15);
-		_noticeBox->applyFont();
-		_noticeBox->setCursor(32, row);
-		printNumber(*_noticeBox, line._value, 4);
-		_noticeBox->setFontColor(15);
-	}
-
-	if (!_inventory.empty())
-		printAt(*_noticeBox, 0, LAST_ROW + 1, "items.more");
-	showInfo("ui.press_space_continue");
+	printInventory(row, LAST_ROW);
 	_state = kStateInventory;
 	drawMap();
 	present();
@@ -654,6 +577,13 @@ bool TownsOverworld::useDebugWord(const Common::String &word) {
 		c._readyWeapon = BEST_WEAPON;
 		c._readyArmour = BEST_ARMOUR;
 		message("npc.yell_thank_you");
+	} else if (word == "SPC") {
+		const int SUPPLIES = 1000;
+		if (isOutdoors()) {
+			c._shipFuel = c._shipShield = SUPPLIES;
+			enterSpace();
+			return true;
+		}
 	} else if (word == "NANNO") {
 		c._debugMode = 0;
 		c._gold += BONUS;
@@ -678,13 +608,6 @@ void TownsOverworld::makeNoise() {
 	message("npc.noise");
 	cycleSoundMode();
 	endTurn();
-}
-
-void TownsOverworld::cycleSoundMode() {
-	sound().cycleMode();
-	message("ui.volume");
-	message(sound().isMusicOn() ? "ui.bgm_on" : "ui.bgm_off");
-	message(sound().areEffectsOn() ? "ui.se_on" : "ui.se_off");
 }
 
 void TownsOverworld::askSoundNumber(bool isMusic) {

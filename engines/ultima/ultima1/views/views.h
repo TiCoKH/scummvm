@@ -41,6 +41,7 @@
 #include "ultima/ultima1/views/fmt/towns_intro.h"
 #include "ultima/ultima1/views/fmt/towns_overworld.h"
 #include "ultima/ultima1/views/fmt/towns_roster_view.h"
+#include "ultima/ultima1/views/fmt/towns_space.h"
 #include "ultima/ultima1/views/fmt/towns_title.h"
 #include "ultima/ultima1/views/create_character.h"
 #include "ultima/ultima1/views/dungeon_map.h"
@@ -92,6 +93,7 @@ struct Views {
 	TownsIntro _townsIntro;
 	TownsOverworld _townsOverworld;
 	TownsRosterView _townsRosterView;
+	TownsSpace _townsSpace;
 	TownsTitle _townsTitle;
 	ZStats _zStats;
 };

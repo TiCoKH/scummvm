@@ -56,6 +56,7 @@ MODULE_OBJS += \
 	ultima1/data/space_map.o \
 	ultima1/data/tiles.o \
 	ultima1/data/towns_dungeon.o \
+	ultima1/data/towns_galaxy.o \
 	ultima1/data/towns_location.o \
 	ultima1/data/towns_roster.o \
 	ultima1/data/towns_shop.o \
@@ -113,7 +114,9 @@ MODULE_OBJS += \
 	ultima1/views/fmt/towns_intro.o \
 	ultima1/views/fmt/towns_items.o \
 	ultima1/views/fmt/towns_overworld.o \
+	ultima1/views/fmt/towns_play_view.o \
 	ultima1/views/fmt/towns_roster_view.o \
+	ultima1/views/fmt/towns_space.o \
 	ultima1/views/fmt/towns_title.o \
 	ultima1/views/fmt/towns_trade.o \
 	ultima1/views/fmt/towns_underworld.o \

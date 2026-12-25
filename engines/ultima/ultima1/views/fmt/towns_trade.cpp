@@ -211,15 +211,6 @@ void TownsOverworld::cancelTrade() {
 	closeNotice();
 }
 
-void TownsOverworld::skipMessageLine() {
-	const Gfx::TextBoxState &state = _messageBox->state();
-	_messageBox->applyFont();
-	_messageBox->fillArea(state.cursorColumn, state.cursorRow,
-		state.cursorColumn + 1, state.cursorRow);
-	_messageBox->applyFont();
-	_messageBox->advanceLine();
-}
-
 void TownsOverworld::showShopName() {
 	const Common::String key = Common::String::format("shop_names.%s%d",
 		SHOP_KEYS[_shop], _location.shopIndex());

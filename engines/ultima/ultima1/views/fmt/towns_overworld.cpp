@@ -55,8 +55,8 @@ static const char *const MOVE_KEYS[] = {
 	"movement.vehicle_stuck"
 };
 
-Data::TownsCharacter &TownsOverworld::player() {
-	return g_engine->_townsCharacter;
+int TownsOverworld::countVehicles(int vehicle) const {
+	return _world.countVehicles(vehicle, player());
 }
 
 int TownsOverworld::playerSprite() const {
@@ -185,19 +185,6 @@ void TownsOverworld::animateSpriteAt(int mapX, int mapY, int sprite) {
 		_tiles.swapSprite(sprite);
 }
 
-void TownsOverworld::message(const char *key, uint16 color) {
-	_messageBox->setFontColor(color);
-	_messageBox->applyFont();
-	print(*_messageBox, key);
-	_messageBox->advanceLine();
-	_messageBox->setFontColor(15);
-}
-
-void TownsOverworld::optionalMessage(const char *key) {
-	if (!_resources->text(key).empty())
-		message(key);
-}
-
 void TownsOverworld::animate() {
 	++_frame;
 	if (!_effects.empty())
@@ -320,9 +307,18 @@ void TownsOverworld::board() {
 		useTimeMachine();
 		return;
 	}
-	if (c._vehicle == Data::TVEHICLE_SHUTTLE)
-		showDialog(_("Space travel is not implemented yet for the FM Towns version."));
+	if (c._vehicle == Data::TVEHICLE_SHUTTLE) {
+		enterSpace();
+		return;
+	}
 	endTurn();
+}
+
+void TownsOverworld::enterSpace() {
+	// Only for the counts in the inventory
+	_world.storeVehicles(player());
+	_inSpace = true;
+	replaceView("TownsSpace");
 }
 
 void TownsOverworld::useTimeMachine() {
@@ -889,14 +885,20 @@ bool TownsOverworld::saveCharacter() {
 }
 
 void TownsOverworld::start() {
-	if (!_world.load(player()) || !_tiles.load() || !_dungeonView.load()) {
+	const bool isReturning = _inSpace;
+	_inSpace = false;
+	if (!isReturning &&
+			(!_world.load(player()) || !_tiles.load() || !_dungeonView.load())) {
 		showDialog(_("Could not load the FM Towns map."));
 		replaceView("TownsTitle");
 		return;
 	}
 
 	// The game starts on foot, with a vehicle in use left where the player is
-	player()._vehicle = Data::TVEHICLE_FOOT;
+	if (!isReturning) {
+		player()._vehicle = Data::TVEHICLE_FOOT;
+		_lastCastle = -1;
+	}
 	_location.leave();
 	_dungeon.leave();
 	_shopNameTime = 0;
@@ -904,7 +906,6 @@ void TownsOverworld::start() {
 	_effects.clear();
 	_droppingPence = false;
 	_inventory.clear();
-	_lastCastle = -1;
 	_viewPixels.resize(kViewSize * kViewSize);
 	_frame = 0;
 	_idleFrames = 0;
@@ -923,6 +924,8 @@ void TownsOverworld::start() {
 		die();
 
 	_state = kStateWalk;
+	if (player()._vehicle != Data::TVEHICLE_FOOT)
+		leaveVehicle();
 	drawMap();
 	present();
 }
@@ -930,15 +933,11 @@ void TownsOverworld::start() {
 void TownsOverworld::freeResources() {
 	delete _statusBox;
 	delete _attributeBox;
-	delete _messageBox;
 	delete _locationBox;
-	delete _noticeBox;
 	delete _levelBox;
 	_statusBox = nullptr;
 	_attributeBox = nullptr;
-	_messageBox = nullptr;
 	_locationBox = nullptr;
-	_noticeBox = nullptr;
 	_levelBox = nullptr;
 
 	if (_state != kStateNone) {
@@ -946,10 +945,10 @@ void TownsOverworld::freeResources() {
 		sound().stopTune();
 	}
 	_state = kStateNone;
-	TownsGameView::freeResources();
+	TownsPlayView::freeResources();
 }
 
-TownsOverworld::TownsOverworld() : TownsGameView("TownsOverworld") {
+TownsOverworld::TownsOverworld() : TownsPlayView("TownsOverworld") {
 }
 
 TownsOverworld::~TownsOverworld() {
@@ -1146,7 +1145,7 @@ bool TownsOverworld::tick() {
 		if (_state == kStateWalk && ++_idleFrames >= IDLE_FRAMES)
 			pass();
 	}
-	return TownsGameView::tick();
+	return TownsPlayView::tick();
 }
 
 } // namespace Views
