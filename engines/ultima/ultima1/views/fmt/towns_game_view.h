@@ -24,6 +24,7 @@
 
 #include "ultima/shared/engine/view.h"
 #include "ultima/ultima1/gfx/fmt/text_box.h"
+#include "ultima/ultima1/towns_sound.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -58,6 +59,7 @@ protected:
 	virtual void freeResources();
 
 	Gfx::TownsScreen &screen() const;
+	TownsSound &sound() const;
 	/** Set up both pages, with the frame, the header and the info line */
 	void openScreen();
 	void present();

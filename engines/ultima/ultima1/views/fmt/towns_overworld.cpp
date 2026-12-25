@@ -249,10 +249,12 @@ void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
 		_messageBox->applyFont();
 		print(*_messageBox, directionKey);
 		message("movement.moved");
-	} else if (result == Data::TMOVE_MONSTER) {
-		showBlockingMonster(c._mapX + deltaX, c._mapY + deltaY);
-	} else if (result != Data::TMOVE_SILENT) {
-		message(MOVE_KEYS[result]);
+	} else {
+		sound().playEffect(kEffectBump);
+		if (result == Data::TMOVE_MONSTER)
+			showBlockingMonster(c._mapX + deltaX, c._mapY + deltaY);
+		else if (result != Data::TMOVE_SILENT)
+			message(MOVE_KEYS[result]);
 	}
 	endTurn();
 }
@@ -261,6 +263,7 @@ void TownsOverworld::moveInLocation(int deltaX, int deltaY, const char *directio
 	Data::TownsCharacter &c = player();
 	const int x = c._mapX + deltaX;
 	const int y = c._mapY + deltaY;
+	bool isBlocked = true;
 
 	if (Data::TownsWorld::isWater(_location.getTile(x, y))) {
 		message("movement.no_water");
@@ -273,6 +276,7 @@ void TownsOverworld::moveInLocation(int deltaX, int deltaY, const char *directio
 		message("movement.blocked");
 	} else if (_location.isOutside(x, y) ||
 			_location.getObstacle(x, y) == Data::TOBSTACLE_NONE) {
+		isBlocked = false;
 		c._mapX = x;
 		c._mapY = y;
 		_messageBox->applyFont();
@@ -281,6 +285,8 @@ void TownsOverworld::moveInLocation(int deltaX, int deltaY, const char *directio
 		if (_location.isOutside(x, y))
 			returnToWorld();
 	}
+	if (isBlocked)
+		sound().playEffect(kEffectBump);
 	endTurn();
 }
 
@@ -288,16 +294,19 @@ void TownsOverworld::board() {
 	Data::TownsCharacter &c = player();
 	if (!isOutdoors()) {
 		message("transport.board_what");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
 	if (c._vehicle != Data::TVEHICLE_FOOT) {
 		message("transport.exit_craft");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
 	if (!_world.boardVehicle(c)) {
 		message("transport.nothing_to_board");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -346,14 +355,17 @@ void TownsOverworld::closeNotice() {
 }
 
 void TownsOverworld::leaveVehicle() {
+	const char *problem = nullptr;
 	if (!isOutdoors())
-		message("transport.exit_question");
+		problem = "transport.exit_question";
 	else if (player()._vehicle == Data::TVEHICLE_FOOT)
-		message("transport.exit_what");
-	else if (_world.leaveVehicle(player()))
-		message("transport.exit");
-	else
-		message("transport.cannot_leave");
+		problem = "transport.exit_what";
+	else if (!_world.leaveVehicle(player()))
+		problem = "transport.cannot_leave";
+
+	message(problem ? problem : "transport.exit");
+	if (problem)
+		sound().playEffect(kEffectWhat);
 	endTurn();
 }
 
@@ -367,11 +379,13 @@ void TownsOverworld::enterLocation() {
 
 	if (!isOutdoors() || number == 0) {
 		message("world.enter");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
 	if (c._vehicle != Data::TVEHICLE_FOOT) {
 		message("transport.exit_craft");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -410,6 +424,7 @@ void TownsOverworld::enterLocation() {
 	c._mapY = _location.startY();
 	if (_location.isInCastle())
 		_lastCastle = _location.castleIndex();
+	sound().playTune(_location.isInCastle() ? kTuneCastle : kTuneCity);
 	_alesDrunk = 0;
 	_idleFrames = 0;
 	drawMap();
@@ -420,6 +435,7 @@ void TownsOverworld::returnToWorld() {
 	_location.leave();
 	player()._mapX = _worldX;
 	player()._mapY = _worldY;
+	sound().playTune(kTuneWorld);
 }
 
 void TownsOverworld::rescuePrincess() {
@@ -681,6 +697,7 @@ void TownsOverworld::die() {
 		leaveDungeon();
 	if (_location.isActive())
 		returnToWorld();
+	sound().playEffect(kEffectHit);
 	message("mondain.thou_art_dead");
 	message("mondain.attempting_resurrection");
 
@@ -702,6 +719,8 @@ void TownsOverworld::die() {
 	drawResources();
 	drawAttributes();
 	message("mondain.returned");
+	sound().playEffect(kEffectCast);
+	sound().playTune(kTuneWorld);
 }
 
 void TownsOverworld::findStartingPlace() {
@@ -819,6 +838,7 @@ void TownsOverworld::askSave() {
 	message("ui.quit");
 	if (!isOutdoors()) {
 		message("ui.only_outdoors");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -898,6 +918,7 @@ void TownsOverworld::start() {
 	_locationBox = new Gfx::TextBox(screen(), *_rasterizer);
 	Gfx::setupLocationBox(*_locationBox, screen(), *_rasterizer);
 	drawStatusColumn();
+	sound().playTune(kTuneWorld);
 	if (player()._hits < 1 || player()._food < 1)
 		die();
 
@@ -920,6 +941,10 @@ void TownsOverworld::freeResources() {
 	_noticeBox = nullptr;
 	_levelBox = nullptr;
 
+	if (_state != kStateNone) {
+		sound().clearPendingEffects();
+		sound().stopTune();
+	}
 	_state = kStateNone;
 	TownsGameView::freeResources();
 }
@@ -995,6 +1020,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case kStateYell:
 		handleYellKey(msg);
 		return true;
+	case kStateSoundTest:
+		handleSoundTest(msg);
+		return true;
 	case kStatePrincess:
 		closePrincessPage();
 		return true;
@@ -1006,6 +1034,7 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	}
 
 	_effects.clear();
+	sound().clearPendingEffects();
 	switch (msg.keycode) {
 	case Common::KEYCODE_LEFT:
 	case Common::KEYCODE_KP4:
@@ -1032,6 +1061,7 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case Common::KEYCODE_p:
 		if (_location.isActive()) {
 			message("ui.huh");
+			sound().playEffect(kEffectWhat);
 			endTurn();
 		} else {
 			pass();
@@ -1064,6 +1094,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case Common::KEYCODE_k:
 		climbLadder();
 		break;
+	case Common::KEYCODE_n:
+		makeNoise();
+		break;
 	case Common::KEYCODE_o:
 		openCoffin();
 		break;
@@ -1095,6 +1128,7 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		// Also for the commands that aren't implemented yet
 		if (msg.ascii > 0 && msg.ascii < 128) {
 			message("ui.huh");
+			sound().playEffect(kEffectWhat);
 			endTurn();
 		}
 		break;

@@ -41,6 +41,7 @@ void TownsOverworld::enterDungeon() {
 	// The turn ends when the player leaves
 	_dungeon.enter(c._mapX, c._mapY, c._randomSeed);
 	_levelBox = createBox(152, 25, 68, 20, 7, 0, 15, 14, 9);
+	sound().playTune(kTuneDungeon);
 	_hitsReward = 0;
 	_idleFrames = 0;
 	drawDungeonStatus();
@@ -52,6 +53,7 @@ void TownsOverworld::leaveDungeon() {
 	_dungeon.leave();
 	_locationBox->applyFont();
 	_locationBox->advanceLine();
+	sound().playTune(kTuneWorld);
 
 	// The box is over the border of the screen
 	_levelBox->hide(13);
@@ -71,15 +73,19 @@ void TownsOverworld::moveInDungeon(int deltaX, int deltaY) {
 
 		switch (_dungeon.getTile(1, 0)) {
 		case Data::TDUNGEON_DOOR:
+			sound().playEffect(kEffectDoor);
 			message("movement.opened_door");
 			break;
 		case Data::TDUNGEON_WALL:
+			sound().playEffect(kEffectBump);
 			message("movement.wall_blocks");
 			break;
 		case Data::TDUNGEON_SECRET_DOOR:
+			sound().playEffect(kEffectDoor);
 			message("movement.found_corridor");
 			break;
 		case Data::TDUNGEON_FORCE_FIELD:
+			sound().playEffect(kEffectSwell);
 			message("dungeon.force_field");
 			break;
 		default:
@@ -87,12 +93,14 @@ void TownsOverworld::moveInDungeon(int deltaX, int deltaY) {
 		}
 
 		const int item = _dungeon.getItem(1, 0);
-		if (_dungeon.getMonster(1))
+		if (_dungeon.getMonster(1)) {
+			sound().playEffect(kEffectBump);
 			message("movement.path_blocked");
-		else if (item == Data::TITEM_CHEST)
+		} else if (item == Data::TITEM_CHEST) {
 			message("dungeon.chest");
-		else if (item == Data::TITEM_COFFIN)
+		} else if (item == Data::TITEM_COFFIN) {
 			message("dungeon.coffin");
+		}
 		_dungeon.stepForward();
 	}
 	endTurn();
@@ -102,6 +110,7 @@ void TownsOverworld::climbLadder() {
 	message("dungeon.klimb");
 	if (!_dungeon.isActive()) {
 		message("dungeon.klimb_question");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -110,12 +119,14 @@ void TownsOverworld::climbLadder() {
 	if (tile == Data::TDUNGEON_LADDER_DOWN) {
 		message("dungeon.down_to_level");
 		_dungeon.climb();
+		sound().playTune(kTuneDungeon);
 		message("dungeon.go_downstairs");
 	} else if (tile == Data::TDUNGEON_LADDER_UP) {
 		message("dungeon.up_to_level");
 		_dungeon.climb();
 		if (_dungeon.isActive()) {
 			message("dungeon.go_upstairs");
+			sound().playTune(kTuneDungeon);
 		} else {
 			rewardExplorer();
 			leaveDungeon();
@@ -123,6 +134,7 @@ void TownsOverworld::climbLadder() {
 		}
 	} else {
 		message("dungeon.klimb_what");
+		sound().playEffect(kEffectWhat);
 		message("dungeon.no_ladders");
 		_messageBox->advanceLine();
 	}
@@ -175,6 +187,7 @@ void TownsOverworld::killMonster(Data::TownsMonster &monster, const char *messag
 void TownsOverworld::openCoffin() {
 	if (!_dungeon.isActive()) {
 		message("items.open");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -182,6 +195,7 @@ void TownsOverworld::openCoffin() {
 	message("items.open_coffin");
 	if (_dungeon.getItem(0, 0) != Data::TITEM_COFFIN) {
 		message("items.none_here");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -207,6 +221,7 @@ void TownsOverworld::unlock() {
 		unlockDoor();
 	} else {
 		message("items.unlock_question");
+		sound().playEffect(kEffectWhat);
 	}
 	endTurn();
 }
@@ -216,8 +231,10 @@ void TownsOverworld::unlockChest() {
 	message("items.unlock_chest");
 	if (_dungeon.getItem(0, 0) != Data::TITEM_CHEST) {
 		message("items.none_here");
+		sound().playEffect(kEffectWhat);
 	} else if (c._agility < getRandomNumber(1, 75) && c._class != CLASS_THIEF) {
 		message("items.set_off_trap");
+		sound().playEffect(kEffectHit);
 		c._hits -= _dungeon.level();
 		drawResources();
 	} else {
@@ -228,14 +245,16 @@ void TownsOverworld::unlockChest() {
 void TownsOverworld::unlockDoor() {
 	const Data::TownsCharacter &c = player();
 	_messageBox->advanceLine();
-	if (!_location.isAtLock(c._mapX, c._mapY))
+	if (!_location.isAtLock(c._mapX, c._mapY)) {
 		message("items.unlock_what");
-	else if (!_location.hasKey())
+		sound().playEffect(kEffectWhat);
+	} else if (!_location.hasKey()) {
 		message("items.no_key");
-	else if (_location.openDoor(c._mapX, c._mapY))
+	} else if (_location.openDoor(c._mapX, c._mapY)) {
 		message("items.door_is_open");
-	else
+	} else {
 		message("items.incorrect_key");
+	}
 }
 
 void TownsOverworld::emptyContainer() {
@@ -278,6 +297,7 @@ void TownsOverworld::cast() {
 	if (_location.isActive()) {
 		message("spells.cast_nothing");
 		message("spells.no_effect");
+		sound().playEffect(kEffectCast);
 		endTurn();
 		return;
 	}
@@ -288,6 +308,7 @@ void TownsOverworld::cast() {
 		pray();
 	} else if (c._spells[c._readySpell] < 1) {
 		message("spells.used_up_spell");
+		sound().playEffect(kEffectCast);
 	} else {
 		--c._spells[c._readySpell];
 		if (_dungeon.isActive()) {
@@ -299,6 +320,7 @@ void TownsOverworld::cast() {
 			return;
 		} else {
 			message("spells.dungeon_spell_only");
+			sound().playEffect(kEffectCast);
 		}
 	}
 	endTurn();
@@ -311,6 +333,7 @@ void TownsOverworld::castAhead(int deltaX, int deltaY) {
 	const Data::TownsCharacter &c = player();
 	const bool isMissile = c._readySpell == Data::SPELL_MAGIC_MISSILE;
 	message(isMissile ? "spells.missile_phrase" : "spells.kill_phrase");
+	sound().playEffect(kEffectCast);
 	if (c._class != CLASS_CLERIC && getRandomNumber(1, 100) >= c._wisdom + 50) {
 		message("spells.failed");
 		return;
@@ -330,7 +353,11 @@ void TownsOverworld::pray() {
 	if (_dungeon.isActive()) {
 		const int spell = getRandomNumber(Data::SPELL_OPEN, Data::SPELL_KILL);
 		castInDungeon(spell == Data::SPELL_STEAL ? (int)Data::SPELL_LADDER_DOWN : spell);
-	} else if (c._hits < ENOUGH) {
+		return;
+	}
+
+	sound().playEffect(kEffectCast);
+	if (c._hits < ENOUGH) {
 		c._hits = ENOUGH;
 		message("spells.shazam");
 		drawResources();
@@ -346,8 +373,11 @@ void TownsOverworld::pray() {
 }
 
 void TownsOverworld::castInDungeon(int spell) {
-	if (!useDungeonSpell(spell))
+	const bool isUsed = useDungeonSpell(spell);
+	if (!isUsed)
 		message("spells.failed");
+	if (!isUsed || (spell != Data::SPELL_MAGIC_MISSILE && spell != Data::SPELL_KILL))
+		sound().playEffect(kEffectCast);
 }
 
 bool TownsOverworld::useDungeonSpell(int spell) {
@@ -457,6 +487,7 @@ void TownsOverworld::monsterAttack(int type) {
 	message("combat.attacked_by");
 	printMonsterName(type);
 	message("combat.attacked_by_end");
+	sound().playEffect(kEffectMonster);
 
 	if (getRandomNumber(1, 255) <= c._readyArmour * 8 + c._stamina / 2 + 56) {
 		message("combat.missed");
@@ -489,6 +520,7 @@ void TownsOverworld::monsterAttack(int type) {
 	if (type == Data::TMONSTER_THIEF)
 		stealWeapon();
 
+	sound().playEffect(kEffectHit);
 	message("combat.hit", 14);
 	printNumber(*_messageBox, damage, 3);
 	message("combat.damage_taken");

@@ -1763,8 +1763,8 @@ npc:
     en: "　\uE04D\uE068\uE067\uE05E　\uE070\uE062\uE065\uE065　\uE06D\uE05A\uE065\uE064\u000a　\uE06D\uE068　\uE06D\uE061\uE05E\uE05E\uE074"  # None will talk to thee!
     ja: "誰もあなたとは話さない\uE074"  # 誰もあなたとは話さない!
   noise:
-    en: "TODO"   # efs_Noise
-    ja: "TODO"
+    en: "\uE04D\uE068\uE062\uE06C\uE05E"  # Noise
+    ja: "\uE04D\uE068\uE062\uE06C\uE05E"  # Noise
   yell:
     en: "\uE058\uE05E\uE065\uE065"  # Yell
     ja: "\uE058\uE094叫ぶ"  # Y)叫ぶ
@@ -2257,26 +2257,26 @@ ui:
     en: "\uE04C\uE04E\uE043\uE044：［\uE044\uE04D\uE046\uE04B\uE048\uE052\uE047］"  # MODE:[ENGLISH]
     ja: "表示モ－ド:［日本語］"
   bgm_on:
-    en: "TODO"   # efs_BGM_on
-    ja: "TODO"
+    en: "  \uE041\uE046\uE04C：\uE04E\uE04D"  # BGM：ON
+    ja: "  \uE041\uE046\uE04C：\uE04E\uE04D"  # BGM：ON
   bgm_off:
-    en: "TODO"   # efs_BGM_off
-    ja: "TODO"
+    en: "  \uE041\uE046\uE04C：\uE04E\uE045\uE045"  # BGM：OFF
+    ja: "  \uE041\uE046\uE04C：\uE04E\uE045\uE045"  # BGM：OFF
   se_on:
-    en: "TODO"   # efs_SE_on
-    ja: "TODO"
+    en: "  \uE052\uE044　：\uE04E\uE04D"  # SE ：ON
+    ja: "  \uE052\uE044　：\uE04E\uE04D"  # SE ：ON
   se_off:
-    en: "TODO"   # efs_SE_off
-    ja: "TODO"
+    en: "  \uE052\uE044　：\uE04E\uE045\uE045"  # SE ：OFF
+    ja: "  \uE052\uE044　：\uE04E\uE045\uE045"  # SE ：OFF
   volume:
-    en: "TODO"   # efs_Volume
-    ja: "TODO"
+    en: "\uE055\uE068\uE065\uE06E\uE066\uE05E"  # Volume
+    ja: "ボリュ－ム コントロ－ル"
   music_test:
-    en: "TODO"   # efs_Music_test
-    ja: "TODO"
+    en: "\uE04C\uE06E\uE06C\uE062\uE05C　\uE06D\uE05E\uE06C\uE06D"  # Music test
+    ja: "\uE045\uE04C音楽演奏テスト"  # FM音楽演奏テスト
   se_test:
-    en: "TODO"   # efs_SE_test
-    ja: "TODO"
+    en: "\uE052\uE044　\uE06D\uE05E\uE06C\uE06D"  # SE test
+    ja: "\uE04F\uE042\uE04C\uE052\uE044テスト"  # PCMSEテスト
   quit:
     en: "\uE050\uE06E\uE062\uE06D　－"  # Quit －
     ja: "\uE050\uE06E\uE062\uE06D\u000a保存－"  # Quit 保存－
@@ -2289,6 +2289,84 @@ ui:
   only_outdoors:
     en: "　\uE068\uE067\uE065\uE072　\uE05A\uE065\uE065\uE068\uE070\uE05E\uE05D\u000a　　\uE068\uE06E\uE06D\uE05D\uE068\uE068\uE06B\uE06C\uE074"  # only allowed outdoors!
     ja: "　ここではできません\uE091"  # ここではできません.
+  music_select:
+    en: "\uE052\uE05E\uE065\uE05E\uE05C\uE06D\uE093\uE076－\uE076\uE077\uE094"  # Select(1－12)
+    ja: "楽曲選択\uE093\uE076－\uE076\uE077\uE094"  # 楽曲選択(1－12)
+  se_select:
+    en: "\uE052\uE05E\uE065\uE05E\uE05C\uE06D\uE093\uE076－\uE076\uE079\uE094"  # Select(1－14)
+    ja: "\uE052\uE044選択\uE093\uE076－\uE076\uE079\uE094"  # SE選択(1－14)
+  tune1:
+    en: "Theme of Sosaria"
+    ja: "Theme of Sosaria"
+  tune2:
+    en: "What's a fantastic fountain!"
+    ja: "What's a fantastic fountain!"
+  tune3:
+    en: "In a deep dungeon"
+    ja: "In a deep dungeon"
+  tune4:
+    en: "Fight!Fight!Fight!"
+    ja: "Fight!Fight!Fight!"
+  tune5:
+    en: "Severe conflict"
+    ja: "Severe conflict"
+  tune6:
+    en: "Dark field"
+    ja: "Dark field"
+  tune7:
+    en: "Lord British"
+    ja: "Lord British"
+  tune8:
+    en: "Amem"
+    ja: "Amem"
+  tune9:
+    en: "YASURAGI"
+    ja: "YASURAGI"
+  tune10:
+    en: "Voyger"
+    ja: "Voyger"
+  effect1:
+    en: "\uE041\uE054\uE04C\uE04F"  # BUMP
+    ja: "\uE041\uE054\uE04C\uE04F"  # BUMP
+  effect2:
+    en: "\uE056\uE047\uE040\uE053\uE075"  # WHAT?
+    ja: "\uE056\uE047\uE040\uE053\uE075"  # WHAT?
+  effect3:
+    en: "\uE052\uE056\uE044\uE04B\uE04B"  # SWELL
+    ja: "\uE052\uE056\uE044\uE04B\uE04B"  # SWELL
+  effect4:
+    en: "\uE045\uE054\uE059\uE059\uE074"  # FUZZ!
+    ja: "\uE045\uE054\uE059\uE059\uE074"  # FUZZ!
+  effect5:
+    en: "\uE045\uE048\uE051\uE044\uE074"  # FIRE!
+    ja: "\uE045\uE048\uE051\uE044\uE074"  # FIRE!
+  effect6:
+    en: "\uE042\uE040\uE052\uE053\uE074"  # CAST!
+    ja: "\uE042\uE040\uE052\uE053\uE074"  # CAST!
+  effect7:
+    en: "\uE052\uE056\uE04E\uE051\uE043"  # SWORD
+    ja: "\uE052\uE056\uE04E\uE051\uE043"  # SWORD
+  effect8:
+    en: "\uE04C\uE04E\uE04D\uE052\uE053\uE044\uE051"  # MONSTER
+    ja: "\uE04C\uE04E\uE04D\uE052\uE053\uE044\uE051"  # MONSTER
+  effect9:
+    en: "\uE047\uE048\uE053\uE074\uE074"  # HIT!!
+    ja: "\uE047\uE048\uE053\uE074\uE074"  # HIT!!
+  effect10:
+    en: "\uE043\uE04E\uE04E\uE051"  # DOOR
+    ja: "\uE043\uE04E\uE04E\uE051"  # DOOR
+  effect11:
+    en: "\uE052\uE04F\uE044\uE04B\uE04B"  # SPELL
+    ja: "\uE052\uE04F\uE044\uE04B\uE04B"  # SPELL
+  effect12:
+    en: "\uE056\uE047\uE048\uE051\uE04B"  # WHIRL
+    ja: "\uE056\uE047\uE048\uE051\uE04B"  # WHIRL
+  effect13:
+    en: "\uE056\uE048\uE04D\uE043"  # WIND
+    ja: "\uE056\uE048\uE04D\uE043"  # WIND
+  effect14:
+    en: "\uE04F\uE054\uE04D\uE042\uE047"  # PUNCH
+    ja: "\uE04F\uE054\uE04D\uE042\uE047"  # PUNCH
 
 error:
   short_of_memory:

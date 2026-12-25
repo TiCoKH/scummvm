@@ -53,6 +53,8 @@ namespace Ultima1 {
 
 struct Ultima1GameDescription;
 
+class TownsSound;
+
 namespace Gfx {
 class TownsScreen;
 }
@@ -123,6 +125,7 @@ public:
 	int _cockpitTargetStage = 0;
 	int _cockpitApproachTimer = 0;
 	Gfx::TownsScreen *_townsScreen = nullptr;
+	TownsSound *_townsSound = nullptr;
 	Data::TownsCharacter _townsCharacter;	// Character being played on FM Towns
 	int _townsSlot = 0;						// and its number in the roster
 
@@ -207,6 +210,8 @@ public:
 	 * Picks up changes made to the game options
 	 */
 	void applyGameSettings() override;
+
+	void syncSoundSettings() override;
 
 	/**
 	 * Returns a font object that GfxSurface instances can use

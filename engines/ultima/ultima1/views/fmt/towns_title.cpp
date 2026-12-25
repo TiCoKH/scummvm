@@ -154,6 +154,7 @@ void TownsTitle::runMenuItem() {
 	default:
 		_roster.load();
 		if (_roster.isEmpty()) {
+			sound().playEffect(kEffectFuzz);
 			showInfo("roster.generate_first");
 			present();
 			_state = kStateNoPlayers;

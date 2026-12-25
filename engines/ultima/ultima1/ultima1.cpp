@@ -32,6 +32,7 @@
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/console.h"
 #include "ultima/ultima1/sound_effects.h"
+#include "ultima/ultima1/towns_sound.h"
 #include "ultima/ultima1/gfx/dungeon_pictures.h"
 #include "ultima/shared/engine/graphics_options.h"
 #include "ultima/ultima1/gfx/font.h"
@@ -55,6 +56,7 @@ Ultima1Engine::Ultima1Engine(OSystem *syst, const Ultima::UltimaGameDescription 
 
 Ultima1Engine::~Ultima1Engine() {
 	delete _townsScreen;
+	delete _townsSound;
 	Gfx::DungeonPictures::unload();
 	_mixer->stopHandle(_effectHandle);
 }
@@ -116,11 +118,14 @@ Common::Error Ultima1Engine::runFMTowns() {
 	if (g_system->getScreenFormat() != format)
 		return Common::kUnsupportedColorMode;
 
-	// The images are in the GRAPH folder next to the game folder
+	// The images and sounds are in folders next to the game folder
 	const Common::FSNode gameDir(ConfMan.getPath("path"));
 	const Common::FSNode graphicsDir = gameDir.getParent().getChild("GRAPH");
 	if (graphicsDir.exists() && graphicsDir.isDirectory())
 		SearchMan.addDirectory("ultima1-towns-graphics", graphicsDir);
+	const Common::FSNode soundDir = gameDir.getParent().getChild("SOUND");
+	if (soundDir.exists() && soundDir.isDirectory())
+		SearchMan.addDirectory("ultima1-towns-sound", soundDir);
 
 	// The font shared by the trilogy is in the parent folder. The low priority
 	// keeps other files there from replacing the game's own.
@@ -131,6 +136,7 @@ Common::Error Ultima1Engine::runFMTowns() {
 		warning("No FM Towns strings: %s", errMsg.encode().c_str());
 
 	_townsScreen = new Gfx::TownsScreen(640, 480);
+	_townsSound = new TownsSound(_mixer);
 	setDebugger(new Console());
 
 	Views::Views views;
@@ -273,6 +279,12 @@ void Ultima1Engine::applyGameSettings() {
 	// The dungeon pictures can be turned on and off without changing the mode
 	if (focusedView())
 		focusedView()->redraw();
+}
+
+void Ultima1Engine::syncSoundSettings() {
+	Engine::syncSoundSettings();
+	if (_townsSound)
+		_townsSound->updateVolume();
 }
 
 void Ultima1Engine::setRenderMode(Data::RenderMode mode) {

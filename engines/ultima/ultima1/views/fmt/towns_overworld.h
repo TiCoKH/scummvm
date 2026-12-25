@@ -64,6 +64,7 @@ private:
 		kStateInventory,	// Waits for a key, with a box over the map
 		kStateYell,
 		kStateDirection,
+		kStateSoundTest,	// Number of a tune or an effect
 		kStatePrincess		// Waits for a key, with a box over the attributes
 	};
 
@@ -130,6 +131,7 @@ private:
 	Common::Array<int> _tradeItems;
 	Common::String _amount;
 	bool _droppingPence = false;	// What the amount is for
+	bool _testingMusic = false;	// Same, in the sound test
 	uint32 _shopNameTime = 0;	// When the rest of the name is shown
 	int _alesDrunk = 0;
 	bool _readyForTimeTravel = false;	// The princess still has to say so
@@ -283,6 +285,14 @@ private:
 	/** The original has words for testing. Returns false for any other word. */
 	bool useDebugWord(const Common::String &word);
 	void showDebugMode();
+	/** Turn the music and the sound effects on or off */
+	void makeNoise();
+	void cycleSoundMode();
+	/** The original can play any tune or effect as a test */
+	void askSoundNumber(bool isMusic);
+	void handleSoundTest(const KeypressMessage &msg);
+	/** Use the number that the player typed */
+	void playTestedSound();
 	void attack();
 	void askDirection(DirectionUse use);
 	void handleDirection(const KeypressMessage &msg);

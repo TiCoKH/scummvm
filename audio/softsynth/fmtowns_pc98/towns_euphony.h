@@ -128,6 +128,8 @@ public:
 	void setLoopStatus(bool loop);
 
 	bool isPlaying() {return _playing; }
+	/** Next event of the track */
+	const uint8 *getPosition() const { return _musicPos; }
 
 	int configPart_enable(int part, int val);
 	int configPart_setType(int part, int val);

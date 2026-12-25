@@ -52,6 +52,10 @@ Gfx::TownsScreen &TownsGameView::screen() const {
 	return *g_engine->_townsScreen;
 }
 
+TownsSound &TownsGameView::sound() const {
+	return *g_engine->_townsSound;
+}
+
 void TownsGameView::openScreen() {
 	screen().setupDarknessLayout(Gfx::FMTOWNS_DEFAULT_PALETTE);
 	screen().drawMainScreenFrame(0, 24, 640, 400, 0);
@@ -229,6 +233,7 @@ bool TownsGameView::tick() {
 		_startPending = false;
 		start();
 	}
+	sound().update();
 	return Shared::View::tick();
 }
 

@@ -47,6 +47,7 @@ void TownsOverworld::attack() {
 	const int range = WEAPON_RANGES[c._readyWeapon];
 	if (range == 0) {
 		message("combat.attack_question");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -57,6 +58,7 @@ void TownsOverworld::attack() {
 		return;
 	}
 
+	sound().playEffect(kEffectSpell);
 	Data::TownsMonster *monster = _dungeon.findTarget(range);
 	if (!monster) {
 		message("combat.nothing");
@@ -139,6 +141,7 @@ void TownsOverworld::fire() {
 	const int vehicle = player()._vehicle;
 	if (!isOutdoors()) {
 		message("combat.fire_question");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -146,6 +149,7 @@ void TownsOverworld::fire() {
 	message("combat.fire");
 	if (vehicle != Data::TVEHICLE_FRIGATE && vehicle != Data::TVEHICLE_AIRCAR) {
 		message("combat.fire_what");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -198,10 +202,12 @@ void TownsOverworld::strike(int deltaX, int deltaY, int range, int damage, int c
 		message("combat.hit_the_end");
 		printNumber(*_messageBox, damage, 3);
 		message("combat.damage_done");
+		sound().playEffect(c._vehicle == Data::TVEHICLE_FRIGATE ? kEffectFire : kEffectMonster);
 		return;
 	}
 
 	message("combat.killed_the_end");
+	sound().playEffect(kEffectHit);
 	const int power = Data::TownsWorld::getPower(tile);
 	_world.removeEntity(x, y);
 	c._experience += getRandomNumber(2, power * 5);
@@ -212,6 +218,7 @@ void TownsOverworld::strike(int deltaX, int deltaY, int range, int damage, int c
 void TownsOverworld::strikePerson(int deltaX, int deltaY, int range, int damage, int chance) {
 	Data::TownsCharacter &c = player();
 	Data::TownsPerson *person = nullptr;
+	sound().playEffect(kEffectSpell);
 	for (int i = 1; i <= range && !person; ++i)
 		person = _location.findPerson(c._mapX + deltaX * i, c._mapY + deltaY * i);
 	if (!person || getRandomNumber(1, 100) > chance) {
@@ -222,6 +229,7 @@ void TownsOverworld::strikePerson(int deltaX, int deltaY, int range, int damage,
 	message("npc.hit");
 	printPersonName(*person);
 	message("npc.hit_end");
+	sound().playEffect(kEffectHit);
 	_location.setHostile();
 
 	if (damage < person->_hits) {
@@ -306,6 +314,7 @@ void TownsOverworld::attackedByWorldMonster(const Data::TownsEntity &monster) {
 
 	printEntityName(monster._tile);
 	message("combat.attacks");
+	sound().playEffect(kEffectMonster);
 
 	// The steps don't change direction, so some shots go past the player
 	int x = monster._x;
@@ -326,6 +335,7 @@ void TownsOverworld::attackedByWorldMonster(const Data::TownsEntity &monster) {
 
 	addEffect(x, y, EXPLOSION);
 	const int damage = getRandomNumber(1, Data::TownsWorld::getPower(monster._tile) * 2 + 1);
+	sound().playEffect(kEffectHit);
 	message("combat.hit", 14);
 	printNumber(*_messageBox, damage, 3);
 	message("combat.damage_suffered");
@@ -367,6 +377,7 @@ bool TownsOverworld::isNextToPlayer(const Data::TownsPerson &person) const {
 void TownsOverworld::guardAttack() {
 	Data::TownsCharacter &c = player();
 	message("npc.attacked_by_guard");
+	sound().playEffect(kEffectSpell);
 	if (getRandomNumber(1, 255) < c._readyArmour * 8 + c._stamina / 2 + 56) {
 		message("npc.missed");
 		return;
@@ -375,6 +386,7 @@ void TownsOverworld::guardAttack() {
 	const int damage = getRandomNumber(2, c._hits / 128 + 15);
 	printNumber(*_messageBox, damage, 3);
 	message("combat.damage_by_guard");
+	sound().playEffect(kEffectHit);
 	c._hits -= damage;
 	drawResources();
 }

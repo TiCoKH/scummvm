@@ -45,6 +45,7 @@ static const byte GIFT_TILE = 0x41;
 static const byte HARVEST_TILE = 0x42;
 
 static const uint MAX_WORD_LENGTH = 9;
+static const int NAMED_TUNES = 10;
 
 void TownsOverworld::inform() {
 	const int WOODS_TILE = 3;
@@ -100,11 +101,13 @@ void TownsOverworld::searchDungeon() {
 void TownsOverworld::get() {
 	message("items.get");
 	if (!_location.isActive()) {
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
 	if (!_location.isInCastle()) {
 		message("items.get_what");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -116,6 +119,7 @@ void TownsOverworld::get() {
 		_messageBox->advanceLine();
 		message("king.no_kings_permission");
 		message("king.no_kings_permission2");
+		sound().playEffect(kEffectWhat);
 	} else if (tile == ARMOUR_TILE) {
 		findArmour();
 	} else if (tile == FOOD_TILE) {
@@ -130,6 +134,7 @@ void TownsOverworld::steal() {
 	message("items.steal");
 	if (!_location.isActive()) {
 		message("items.steal_question");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -137,6 +142,7 @@ void TownsOverworld::steal() {
 	const byte tile = _location.getTile(player()._mapX, player()._mapY);
 	if (tile != ARMOUR_TILE && tile != FOOD_TILE && tile != WEAPON_TILE) {
 		message("items.steal_nothing_here");
+		sound().playEffect(kEffectWhat);
 	} else if (isCaught()) {
 		_messageBox->advanceLine();
 		message("items.caught");
@@ -210,6 +216,7 @@ void TownsOverworld::findWeapon() {
 void TownsOverworld::drop() {
 	if (!_location.isActive()) {
 		message("items.drop_question");
+		sound().playEffect(kEffectWhat);
 		endTurn();
 		return;
 	}
@@ -292,6 +299,7 @@ void TownsOverworld::dropPence() {
 		message("items.no_pence");
 	} else if (pence > c._gold) {
 		message("items.not_that_much");
+		sound().playEffect(kEffectWhat);
 	} else {
 		c._gold -= pence;
 		if (_location.isInCastle())
@@ -323,6 +331,7 @@ void TownsOverworld::offerInCastle(int pence) {
 	}
 
 	message("spells.shazam");
+	sound().playEffect(kEffectCast);
 	if (tile == ATTRIBUTE_TILE) {
 		const int index = getRandomNumber(0, ARRAYSIZE(ATTRIBUTES) - 1);
 		int &attribute = c.*ATTRIBUTES[index];
@@ -367,6 +376,7 @@ void TownsOverworld::offerInCity(int pence) {
 	print(*_messageBox, "items.offer_hits");
 	printNumber(*_messageBox, hits, 4);
 	message("items.offer_hits_end");
+	sound().playEffect(kEffectCast);
 
 	if (getRandomNumber(1, 255) >= SPELL_CHANCE) {
 		message("spells.shazam");
@@ -513,12 +523,14 @@ void TownsOverworld::handleYellKey(const KeypressMessage &msg) {
 	if (isCanceled || msg.keycode == Common::KEYCODE_RETURN ||
 			msg.keycode == Common::KEYCODE_KP_ENTER) {
 		skipMessageLine();
+		_state = kStateWalk;
 		if (isCanceled || _word.empty())
 			message("npc.yell_pass");
 		else
 			useWord(_word);
-		_state = kStateWalk;
-		endTurn();
+		// The sound tests still need a number
+		if (_state == kStateWalk)
+			endTurn();
 		return;
 	}
 
@@ -548,6 +560,8 @@ void TownsOverworld::useWord(const Common::String &word) {
 
 	for (const char *const *reply : REPLIES) {
 		if (first == reply[0]) {
+			if (reply == REPLIES[0])
+				sound().playEffect(kEffectFuzz);
 			message(reply[1]);
 			return;
 		}
@@ -556,6 +570,10 @@ void TownsOverworld::useWord(const Common::String &word) {
 		recallQuest();
 	else if (first == "MODE")
 		showDebugMode();
+	else if (first == "VOLUME" || first == "VOL")
+		cycleSoundMode();
+	else if (first == "SOUND" || first == "MUSIC")
+		askSoundNumber(first == "MUSIC");
 	else if (!useDebugWord(first))
 		_messageBox->advanceLine();
 }
@@ -654,6 +672,84 @@ void TownsOverworld::showDebugMode() {
 	message("npc.yell_mode");
 	if (mode >= 1 && mode <= MODES)
 		message(Common::String::format("npc.yell_mode%d", mode).c_str());
+}
+
+void TownsOverworld::makeNoise() {
+	message("npc.noise");
+	cycleSoundMode();
+	endTurn();
+}
+
+void TownsOverworld::cycleSoundMode() {
+	sound().cycleMode();
+	message("ui.volume");
+	message(sound().isMusicOn() ? "ui.bgm_on" : "ui.bgm_off");
+	message(sound().areEffectsOn() ? "ui.se_on" : "ui.se_off");
+}
+
+void TownsOverworld::askSoundNumber(bool isMusic) {
+	_testingMusic = isMusic;
+	_amount.clear();
+	message(isMusic ? "ui.music_test" : "ui.se_test");
+	message(isMusic ? "ui.music_select" : "ui.se_select");
+	_state = kStateSoundTest;
+	present();
+}
+
+void TownsOverworld::handleSoundTest(const KeypressMessage &msg) {
+	const uint MAX_DIGITS = 2;
+
+	if (msg.ascii == 0)
+		return;
+
+	if (msg.keycode == Common::KEYCODE_BACKSPACE) {
+		if (!_amount.empty()) {
+			_amount.deleteLastChar();
+			eraseTypedCharacter();
+		}
+	} else if (msg.keycode == Common::KEYCODE_ESCAPE) {
+		_amount.clear();
+		playTestedSound();
+	} else if (msg.keycode == Common::KEYCODE_RETURN || msg.keycode == Common::KEYCODE_KP_ENTER) {
+		playTestedSound();
+	} else if (msg.ascii >= '0' && msg.ascii <= '9') {
+		const char digit[] = { (char)msg.ascii, '\0' };
+		_amount += digit[0];
+		_messageBox->applyFont();
+		_messageBox->printMappedAscii(digit);
+		present();
+		if (_amount.size() == MAX_DIGITS)
+			playTestedSound();
+	} else {
+		sound().playEffect(kEffectWhat);
+	}
+}
+
+void TownsOverworld::playTestedSound() {
+	const int number = atoi(_amount.c_str());
+	const bool isCanceled = _amount.empty();
+	const int count = _testingMusic ? (int)TownsSound::kTuneCount : (int)kEffectCount;
+	skipMessageLine();
+	_amount.clear();
+
+	if (!isCanceled && (number < 1 || number > count)) {
+		sound().playEffect(kEffectWhat);
+		message(_testingMusic ? "ui.music_select" : "ui.se_select");
+		present();
+		return;
+	}
+
+	if (!isCanceled && _testingMusic) {
+		// The last two are variants of the first one, without a name
+		if (number <= NAMED_TUNES)
+			message(Common::String::format("ui.tune%d", number).c_str());
+		sound().playTune(number - 1);
+	} else if (!isCanceled) {
+		message(Common::String::format("ui.effect%d", number).c_str());
+		sound().playEffect(number - 1);
+	}
+	_state = kStateWalk;
+	endTurn();
 }
 
 } // namespace Views
