@@ -151,6 +151,9 @@ MODULE_OBJS += \
 	ultima2/data/savegame.o \
 	ultima2/data/secret_archive.o \
 	ultima2/data/tiles.o \
+	ultima2/data/towns_items.o \
+	ultima2/data/towns_people.o \
+	ultima2/data/towns_world.o \
 	ultima2/gfx/composite.o \
 	ultima2/gfx/dungeon_pictures.o \
 	ultima2/gfx/ega_picture.o \
