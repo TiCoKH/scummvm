@@ -243,11 +243,14 @@ MODULE_OBJS += \
 	ultima3/data/savegame.o \
 	ultima3/data/towns_combat.o \
 	ultima3/data/towns_items.o \
+	ultima3/data/towns_map.o \
+	ultima3/data/towns_moons.o \
 	ultima3/data/towns_people.o \
 	ultima3/data/towns_world.o \
 	ultima3/gfx/charset.o \
 	ultima3/gfx/composite.o \
 	ultima3/gfx/dungeon_view.o \
+	ultima3/gfx/fmt/towns_tiles.o \
 	ultima3/gfx/frame.o \
 	ultima3/gfx/message_log.o \
 	ultima3/gfx/overview.o \
@@ -291,6 +294,7 @@ MODULE_OBJS += \
 	ultima3/views/interactions/ztats.o \
 	ultima3/views/fmt/towns_game_view.o \
 	ultima3/views/fmt/towns_intro.o \
+	ultima3/views/fmt/towns_overworld.o \
 	ultima3/views/fmt/towns_title.o \
 	ultima3/views/journey_onward.o \
 	ultima3/views/location_map.o \

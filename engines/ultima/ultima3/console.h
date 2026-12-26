@@ -68,6 +68,8 @@ private:
 	bool cmdExodus(int argc, const char **argv);
 	bool cmdMoon(int argc, const char **argv);
 	bool cmdMusic(int argc, const char **argv);
+	bool cmdTownsMap(int argc, const char **argv);
+	bool cmdTownsMoons(int argc, const char **argv);
 
 public:
 	Console();

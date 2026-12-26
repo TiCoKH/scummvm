@@ -25,6 +25,14 @@
 namespace Ultima {
 namespace Ultima3 {
 
+/** Tunes of the game */
+enum TownsTune {
+	kTuneWorld = 0,
+	kTuneExodus = 3,
+	kTuneCastle = 6,
+	kTuneTown = 8
+};
+
 /** Audio tracks of the CD */
 enum TownsCdTrack {
 	kCdTrackTitle = 6,

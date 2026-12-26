@@ -38,6 +38,7 @@
 #include "ultima/ultima3/views/terminate_character.h"
 #include "ultima/ultima3/views/title.h"
 #include "ultima/ultima3/views/fmt/towns_intro.h"
+#include "ultima/ultima3/views/fmt/towns_overworld.h"
 #include "ultima/ultima3/views/fmt/towns_title.h"
 
 namespace Ultima {
@@ -64,6 +65,7 @@ struct Views {
 /** Views of the FM Towns version, which uses none of the others */
 struct TownsViews {
 	TownsIntro _townsIntro;
+	TownsOverworld _townsOverworld;
 	TownsTitle _townsTitle;
 };
 

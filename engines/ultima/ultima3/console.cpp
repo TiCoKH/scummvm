@@ -26,6 +26,7 @@
 #include "ultima/ultima3/data/data.h"
 #include "ultima/ultima3/logic/location_logic.h"
 #include "ultima/ultima3/views/combat_map.h"
+#include "ultima/ultima3/views/fmt/towns_overworld.h"
 
 namespace Ultima {
 namespace Ultima3 {
@@ -39,9 +40,12 @@ constexpr const char *ROSTER_FILE = "ROSTER.ULT";
 constexpr const char *PARTY_FILE = "PARTY.ULT";
 
 Console::Console() : GUI::Debugger() {
-	// The commands are for the data of the DOS version
-	if (g_engine->isFMTowns())
+	// The other commands are for the data of the DOS version
+	if (g_engine->isFMTowns()) {
+		registerCmd("map", WRAP_METHOD(Console, cmdTownsMap));
+		registerCmd("moons", WRAP_METHOD(Console, cmdTownsMoons));
 		return;
+	}
 
 	registerCmd("map", WRAP_METHOD(Console, cmdMap));
 	registerCmd("tiles", WRAP_METHOD(Console, cmdTiles));
@@ -802,6 +806,47 @@ bool Console::cmdSave(int argc, const char **argv) {
 
 	debugPrintf("Exported %s, %s and %s\n", ROSTER_FILE, PARTY_FILE, WORLD_FILE);
 	return true;
+}
+
+bool Console::cmdTownsMap(int argc, const char **argv) {
+	auto *view = dynamic_cast<Views::TownsOverworld *>(g_engine->focusedView());
+	if (!view || (argc != 2 && argc != 4)) {
+		debugPrintf("map <place> [<x> <y>], only in the game\n");
+		debugPrintf("  -1: Sosaria\n");
+		for (int i = 0; i <= Data::TPLACE_FAWN; ++i)
+			debugPrintf("  %2d: %s\n", i, Data::TownsWorld::getPlace(i)._file);
+		return true;
+	}
+
+	const int place = atoi(argv[1]);
+	int x = Data::TownsWorld::kStartX;
+	int y = Data::TownsWorld::kStartY;
+	if (argc == 4) {
+		x = atoi(argv[2]);
+		y = atoi(argv[3]);
+	} else if (place >= 0 && place < Data::TPLACE_COUNT) {
+		x = Data::TownsWorld::getPlace(place)._startX;
+		y = Data::TownsWorld::getPlace(place)._startY;
+	}
+	if (view->goTo(place, x, y))
+		return false;
+
+	debugPrintf("No such place\n");
+	return true;
+}
+
+bool Console::cmdTownsMoons(int argc, const char **argv) {
+	auto *view = dynamic_cast<Views::TownsOverworld *>(g_engine->focusedView());
+	const int phase1 = argc == 3 ? atoi(argv[1]) : -1;
+	const int phase2 = argc == 3 ? atoi(argv[2]) : -1;
+	if (!view || phase1 < 0 || phase1 >= Data::TOWNS_MOON_PHASES ||
+			phase2 < 0 || phase2 >= Data::TOWNS_MOON_PHASES) {
+		debugPrintf("moons <phase 0 to 7> <phase 0 to 7>, only in the game\n");
+		return true;
+	}
+
+	view->setMoons(phase1, phase2);
+	return false;
 }
 
 } // namespace Ultima3

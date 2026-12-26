@@ -294,11 +294,8 @@ void TownsTitle::runMenuItem() {
 		openMenu();
 		break;
 	default:
-		// There can't be a party yet
-		sound().playEffect(Shared::kEffectFuzz);
-		showInfo("title.no_roster");
-		_state = kStateMessage;
-		present();
+		// There can't be a party yet, so this just shows the world
+		replaceView("TownsOverworld");
 		break;
 	}
 }
