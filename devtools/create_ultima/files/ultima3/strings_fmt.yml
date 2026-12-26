@@ -1,0 +1,146 @@
+# Texts of Ultima III for FM Towns (EXODUS.EXP) and its intro (UT3DEMO.EXP)
+# in English (en) and Japanese (ja).
+# Encoding: UTF-8. An empty text stays blank, as in the original.
+#
+#   {Attack}   characters of the game's own font (UTFONT.FNT), 16 pixels wide.
+#              A space in the braces is a wide one (U+3000).
+#              {Ⅰ}, {Ⅱ} and {Ⅲ} are the Roman numerals.
+#   Attack     ASCII, 8 pixels wide
+#   攻撃       Shift-JIS characters, 16 pixels wide
+#   \n         new line
+#   \"         quotation mark
+#   \uE0xx     character 0xEBxx of the game's own font, for the symbols
+#
+# The number sign can't be used in a text, it starts a comment.
+
+intro:
+  header:
+    en: "Episode III : - EXODUS -"
+    ja: "Episode III : - EXODUS -"
+  slide1_1:
+    en: "  The third tale begins decades after Minax fell and her evil world was laid to rest."
+    ja: "　３つめの物語は、ミナクスが倒れ、邪悪なる世界が葬りさられてから、数十年後に始まる。"
+  slide1_2:
+    en: "  Evil had been wiped out completely, and the hordes of orcs that had threatened the people were gone, no one knew where. Calm and peaceful days had returned to the kingdom."
+    ja: "　悪が完全に滅び、人々の脅威であったオ－クの群れは何処へともなく消え去っていた。王国には、再びゆったりとした平和な時が流れていた。"
+  slide1_3:
+    en: "  One day, an adventurer who kept watch for evil brought back a stone tablet from the ruins of Minax's castle. Strange letters were carved in it."
+    ja: "　ある日、悪の監視を続けていた冒険者の一人が、ミナクスの居城の廃墟から、不思議な文字が刻まれた石板を持ち帰った。"
+  slide1_4:
+    en: "  The wise priests and clerics of Yew studied it. It seemed that the hateful Mondain and Minax had used the tablet in a spell to awaken something."
+    ja: "　ユ－の賢明なる神官や僧侶達が調べたところ、石板は、いまわしきモンデインやミナクスが、なにかを覚醒する呪術に用いたものらしかった。"
+  slide1_5:
+    en: "  But whether it was a human, a thing or a demon, not even the most gifted of the priests could tell."
+    ja: "　しかし、それが人間なのか、物であるのか、悪魔であるのか、いかに優れた神官であろうと、解明することはできなかった。"
+  slide2_1:
+    en: "  Several more decades went by."
+    ja: "　それから、更に数十年が過ぎた。"
+  slide2_2:
+    en: "The kingdom had lived in peace, with nothing to trouble it, until one ominous event began to follow another."
+    ja: "それまで、何事もなく平和に暮らしていた王国に、次第に不吉な事件が続くようになった。"
+  slide2_3:
+    en: "It started when a red comet suddenly appeared in the sky where the two moons, Trammel and Felucca, shine."
+    ja: "トラメル，フェルッカの２つの月が輝く天空に、突如として赤い彗星があらわれてからの事である。"
+  slide2_4:
+    en: "The ominous star broke apart, and its fragments rained down on the land."
+    ja: "その不吉な星は、砕け散ると、その破片を地上に降り注いだのである。"
+  slide2_5:
+    en: "They gouged the earth, and an eerie rumbling rose from the depths. Quake after quake shook the land of Sosaria, and hordes of orcs once again threatened the safety of travelers."
+    ja: "破片は大地を抉り、地底からは不気味な鳴動が響いた。幾度となく続く地震がソ－サリアの大地を揺るがし、オ－クの群れが再び旅人の安全を脅かすようになった。"
+  slide2_6:
+    en: "People fled to the towns, to live behind the protection of walls and moats."
+    ja: "人々は城壁と堀に守られた、町へ逃げるように移り住んだ。"
+  slide2_7:
+    en: "The sea routes were closed as well, by dangerous sea monsters and pirate ships. Evil had risen again on the earth!"
+    ja: "海上の交通も、危険な海獣や海賊船の出現により閉ざされてしまった。地上に悪が蘇ったのだ！"
+  slide3_1:
+    en: "  Amid the violent quakes and rumbling, a sinister island rose from the sea in a great flood of lava."
+    ja: "　激しく続く地震と鳴動の中で、おびただしい溶岩とともに、不気味な島が浮かび上がった。"
+  slide3_2:
+    en: "Some reported that they had seen a castle in the clouds of steam, but not a single person believed them."
+    ja: "吹き上がる蒸気の中に、城を見たという報告もあったが、誰一人として、信じる者はいなかった。"
+  slide3_3:
+    en: "  But Lord British, the wise ruler, sensed something evil on that island and ordered an expedition to explore it."
+    ja: "　しかし、その島に、邪悪な気配を感じとった賢明なる君主、ロ－ド・ブリティッシュは、島の探索を命じた。"
+  slide3_4:
+    en: "The expedition never returned. Except for one lone survivor..."
+    ja: "が、探索隊は帰ってこなかった。たった、一人の生存者を除いては・・・"
+  slide3_5:
+    en: "Badly wounded, the explorer kept repeating, as if in delirium:"
+    ja: "深い傷を負ったその探索者は、うわごとのように、こう繰り返した。"
+  slide3_6:
+    en: "'From the depths of hell... Revenge!... It awakens... No! Hurry... It must be stopped... Quickly... To the castle of lava!'"
+    ja: "「地獄の底から・・・　復讐だ！・・・　目を覚ます　・・・　いけない！　急いで・・・　止めなければ・・・　早く・・　溶岩の城へ！」"
+  slide4_1:
+    en: "  With danger upon the kingdom once more, Lord British decided to summon heroes."
+    ja: "　またも、王国を襲った危機に対して、ロ－ド・ブリティシュは勇者を召還することを決意した。"
+  slide4_2:
+    en: "But the task given to the heroes is difficult in the extreme."
+    ja: "が、勇者達に課せられた使命は、困難を極めるものである。"
+  slide4_3:
+    en: "Monsters roam the land as if they owned it, and countless dungeons lie in wait to swallow them up."
+    ja: "地上を怪物達がわがもの顔に歩き回り、数知れぬダンジョンは、彼らを飲み込もうと待ち構えている。"
+  slide4_4:
+    en: "What is more, no one even knows what the enemy is."
+    ja: "しかも、敵の正体すらつかめてはいないのである。"
+  slide4_5:
+    en: "  There is only one clue left..."
+    ja: "　一つだけ残された手掛かりは・・・"
+  slide4_6:
+    en: "On the deck of a ship whose crew was gone, as if carried off by a demon, a single word had been written in blood... 'EXODUS'."
+    ja: "悪魔に連れ去られてしまったかのように、乗務員が消えてしまった船の甲板に書き残されていた血文字・・・「ＥＸＯＤＵＳ」の文字だけであった。"
+
+title:
+  header:
+    en: "Ultima III  - EXODUS -"
+    ja: "Ultima III  - EXODUS -"
+  option:
+    en: "{Option}："
+    ja: "＜選　択＞　："
+  line:
+    en: "■■■■■■■■■■■"
+    ja: "■■■■■■■■■■■"
+  name:
+    en: "　{Ultima Ⅲ}"
+    ja: " 　ウルティマ　{Ⅲ}"
+  copyright:
+    en: "{Copyright(C)} {Origin} {Systems,Inc.}"
+    ja: "{Copyright(C)} {Origin} {Systems,Inc.}"
+  trademark:
+    en: "{Ultima} {and} {Lord British} {are}"
+    ja: "{Ultima} {and} {Lord British} {are}"
+  trademark2:
+    en: "{Trademarks} {of} {Richard} {Garriott}"
+    ja: "{Trademarks} {of} {Richard} {Garriott}"
+  presented:
+    en: "{Presented by FUJITSU}"
+    ja: "             富士通株式会社  提供    "
+  motto1:
+    en: "{From the depth of hell...}"
+    ja: "{...}おぞましき　地獄の深淵より{...}　　　　　　"
+  motto2:
+    en: "{... he comes for VENGEANCE!}"
+    ja: "　{..}　奴は　復讐のために　はいあがってきた　{...!}"
+  no_roster:
+    en: "{Organize first! Push}［{SPACE}］"
+    ja: "まず{,}パ－ティを編制してください［何かキ－を押す］"
+
+option:
+  return:
+    en: "{Return}"
+    ja: "{OS}に戻る"
+  organize:
+    en: "{Organize}"
+    ja: "パ－ティを編制"
+  journey:
+    en: "{Journey}"
+    ja: "探索の旅へ"
+  return_item:
+    en: "{Return to TOWNS} {OS} "
+    ja: "{R)TOWNS} {OS}に戻る           "
+  organize_item:
+    en: "{Organize a Party}    "
+    ja: "{O)}パ－ティを編制する              "
+  journey_item:
+    en: "{Journey Onward}        "
+    ja: "{J)}旅を続ける                      "

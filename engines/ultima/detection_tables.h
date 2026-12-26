@@ -238,11 +238,11 @@ static const UltimaGameDescription GAME_DESCRIPTIONS[] = {
 		// Ultima III - Exodus (Ultima Trilogy), FM Towns version
 		{
 			"ultima3",
-			_s("The FM Towns version is not supported yet"),
+			0,
 			AD_ENTRY1s("ut3/sosaria.mp3", "91c2fc8020bc3b55f2f9d5d97d26e573", 4096),
 			Common::JA_JPN,
 			Common::kPlatformFMTowns,
-			ADGF_UNSUPPORTED | ADGF_ADDENGLISH,
+			ADGF_UNSTABLE | ADGF_ADDENGLISH,
 			GUI_OPTIONS_ULTIMA3_FMT
 		},
 		GAME_ULTIMA3,

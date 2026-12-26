@@ -21,12 +21,15 @@
 
 #include "common/config-manager.h"
 #include "common/engine_data.h"
+#include "common/fs.h"
 #include "common/system.h"
 #include "common/savefile.h"
 #include "engines/util.h"
 #include "audio/decoders/raw.h"
 #include "audio/softsynth/pcspk.h"
 #include "ultima/shared/engine/graphics_options.h"
+#include "ultima/shared/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_sound.h"
 #include "ultima/ultima3/ultima3.h"
 #include "ultima/ultima3/console.h"
 #include "ultima/ultima3/metaengine.h"
@@ -80,6 +83,8 @@ void Ultima3Engine::loadOptions() {
 Ultima3Engine::~Ultima3Engine() {
 	_mixer->stopHandle(_effectHandle);
 	delete _pcSpeaker;
+	delete _townsScreen;
+	delete _townsSound;
 }
 
 uint32 Ultima3Engine::getFeatures() const {
@@ -92,6 +97,9 @@ Common::String Ultima3Engine::getGameId() const {
 
 Common::Error Ultima3Engine::run() {
 	MetaEngine::setKeybindingMode(KBMODE_MINIMAL);
+
+	if (isFMTowns())
+		return runFMTowns();
 
 	// Initialize 320x200 graphics mode
 	initGraphics(320, 200);
@@ -120,7 +128,44 @@ Common::Error Ultima3Engine::run() {
 	return Common::kNoError;
 }
 
+Common::Error Ultima3Engine::runFMTowns() {
+#ifdef USE_RGB_COLOR
+	const Graphics::PixelFormat format(2, 5, 6, 5, 0, 11, 5, 0, 0);
+	initGraphics(640, 480, &format);
+	if (g_system->getScreenFormat() != format)
+		return Common::kUnsupportedColorMode;
+
+	// The game folder is the one of the trilogy, with the font. The detector
+	// has already added the folder with the maps.
+	const Common::FSNode gameDir(ConfMan.getPath("path"));
+	for (const char *folder : { "graph", "sound" })
+		SearchMan.addSubDirectoryMatching(gameDir, folder, 1);
+
+	Common::U32String errMsg;
+	if (!Common::load_engine_data("ultima.dat", "ultima3", 1, 0, errMsg))
+		warning("No FM Towns strings: %s", errMsg.encode().c_str());
+
+	_townsScreen = new Shared::TownsScreen(640, 480);
+	_townsSound = new Shared::TownsSound(_mixer);
+	setDebugger(new Console());
+
+	Views::TownsViews views;
+	addView("TownsIntro");
+	runGame();
+	(void)views;
+
+	return Common::kNoError;
+#else
+	return Common::kUnsupportedColorMode;
+#endif
+}
+
 void Ultima3Engine::returnToMainMenu() {
+	if (isFMTowns()) {
+		replaceView("TownsTitle", true);
+		return;
+	}
+
 	// Back to the start of the game, which has no music
 	auto *game = dynamic_cast<Views::Game *>(baseView()->findView(gameViewName()));
 	if (game)
@@ -131,6 +176,9 @@ void Ultima3Engine::returnToMainMenu() {
 }
 
 void Ultima3Engine::applyGameSettings() {
+	if (isFMTowns())
+		return;
+
 	loadOptions();
 
 	// The renderer can be changed from the game options dialog
@@ -147,6 +195,12 @@ void Ultima3Engine::applyGameSettings() {
 		focusedView()->redraw();
 }
 
+void Ultima3Engine::syncSoundSettings() {
+	Engine::syncSoundSettings();
+	if (_townsSound)
+		_townsSound->updateVolume();
+}
+
 bool Ultima3Engine::canSaveGameStateCurrently(Common::U32String *) {
 	// Anything but the title sequence, which isn't a state worth keeping
 	UIElement *view = focusedView();
@@ -159,7 +213,7 @@ bool Ultima3Engine::canSaveGameStateCurrently(Common::U32String *) {
 }
 
 bool Ultima3Engine::canLoadGameStateCurrently(Common::U32String *) {
-	return true;
+	return !isFMTowns();
 }
 
 Common::Error Ultima3Engine::syncGame(Common::Serializer &s) {

@@ -23,6 +23,7 @@ MODULE_OBJS += \
 	shared/fmt/tiff.o \
 	shared/fmt/tiff_loader.o \
 	shared/fmt/towns_dungeon_view.o \
+	shared/fmt/towns_intro_view.o \
 	shared/fmt/towns_layout.o \
 	shared/fmt/towns_screen.o \
 	shared/fmt/towns_sjis_rasterizer.o \
@@ -284,6 +285,9 @@ MODULE_OBJS += \
 	ultima3/views/interactions/unlock_door.o \
 	ultima3/views/interactions/yell.o \
 	ultima3/views/interactions/ztats.o \
+	ultima3/views/fmt/towns_game_view.o \
+	ultima3/views/fmt/towns_intro.o \
+	ultima3/views/fmt/towns_title.o \
 	ultima3/views/journey_onward.o \
 	ultima3/views/location_map.o \
 	ultima3/views/logo_screen.o \

@@ -50,6 +50,12 @@ class PCSpeaker;
 }
 
 namespace Ultima {
+
+namespace Shared {
+class TownsScreen;
+class TownsSound;
+}
+
 namespace Ultima3 {
 
 struct Ultima3GameDescription;
@@ -68,10 +74,13 @@ private:
 	 */
 	void loadOptions();
 
+	Common::Error runFMTowns();
+
 protected:
 	// Engine APIs
 	Common::Error run() override;
 	void applyGameSettings() override;
+	void syncSoundSettings() override;
 
 	/**
 	 * Returns true if the game should quit
@@ -161,10 +170,17 @@ public:
 	// movement through normally impassable terrain
 	bool _intangible = false;
 
+	Shared::TownsScreen *_townsScreen = nullptr;
+	Shared::TownsSound *_townsSound = nullptr;
+
 	Ultima3Engine(OSystem *syst, const Ultima::UltimaGameDescription *gameDesc);
 	~Ultima3Engine() override;
 
 	uint32 getFeatures() const;
+
+	bool isFMTowns() const {
+		return _gameDescription->desc.platform == Common::kPlatformFMTowns;
+	}
 
 	/**
 	 * Returns the game Id

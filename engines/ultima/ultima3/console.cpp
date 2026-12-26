@@ -39,6 +39,10 @@ constexpr const char *ROSTER_FILE = "ROSTER.ULT";
 constexpr const char *PARTY_FILE = "PARTY.ULT";
 
 Console::Console() : GUI::Debugger() {
+	// The commands are for the data of the DOS version
+	if (g_engine->isFMTowns())
+		return;
+
 	registerCmd("map", WRAP_METHOD(Console, cmdMap));
 	registerCmd("tiles", WRAP_METHOD(Console, cmdTiles));
 	registerCmd("teleport", WRAP_METHOD(Console, cmdTeleport));

@@ -22,42 +22,20 @@
 #ifndef ULTIMA_ULTIMA2_VIEWS_FMT_TOWNS_INTRO_H
 #define ULTIMA_ULTIMA2_VIEWS_FMT_TOWNS_INTRO_H
 
-#include "graphics/surface.h"
-#include "ultima/ultima2/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_intro_view.h"
 
 namespace Ultima {
 namespace Ultima2 {
 namespace Views {
 
-/** Intro of the FM Towns version (UT2DEMO), which goes on to the title */
-class TownsIntro : public TownsGameView {
-private:
-	static const int kPictures = 4;
-
-	bool _isRunning = false;
-	bool _isLineDue = false;	// The next English text starts a new line
-	int _step = 0;
-	uint32 _nextTime = 0;
-	Graphics::Surface _pictures[kPictures];
-	Shared::TextBox *_storyBox = nullptr;
-
-	void loadPictures();
-	void showPicture(int number);
-	void showText(int number);
-	/** Go on until the next pause */
-	void showNextSteps();
-	void finish();
-
+/** Intro of the FM Towns version (UT2DEMO) */
+class TownsIntro : public Shared::TownsIntroView {
 protected:
-	void start() override;
-	void freeResources() override;
+	Shared::TownsScreen &screen() const override;
+	Shared::TownsSound &sound() const override;
 
 public:
 	TownsIntro();
-	~TownsIntro() override;
-
-	bool msgKeypress(const Graphics::Views::KeypressMessage &msg) override;
-	bool tick() override;
 };
 
 } // namespace Views
