@@ -39,6 +39,7 @@ struct TownsMonster {
 	int _x = 0;
 	int _y = 0;
 	int _mode = 0;				// TownsMonsterMode
+	int _dialog = 0;			// What it says
 	int _time = -1;				// Turns until it vanishes, or -1
 
 	/** False for chests, vehicles and what always stands still */
@@ -48,7 +49,10 @@ struct TownsMonster {
 	bool isPirateOrDragon() const { return _type == TMONSTER_PIRATE || _type == TMONSTER_DRAGON; }
 };
 
-/** Everything in Sosaria that changes, from WORLD.UT3 */
+/**
+ * Everything in Sosaria that changes, from WORLD.UT3. While the party is in a
+ * town, the monsters are the people there.
+ */
 class TownsWorldState {
 public:
 	TownsMonster _monsters[TOWNS_MONSTER_SLOTS];
@@ -64,7 +68,13 @@ public:
 	 */
 	bool create();
 	TownsLoadResult load();
+	/** Only possible in Sosaria */
 	bool save();
+
+	/** Replace the monsters with the people and chests of a place (MON_loadPlace) */
+	void enterPlace(int place);
+	/** Get back the monsters of Sosaria */
+	void leavePlace();
 
 	/** Returns nullptr if there is none */
 	TownsMonster *findMonster(int x, int y);
@@ -77,8 +87,8 @@ public:
 	/** Let chests and ships vanish after their time */
 	void passTurn();
 	/**
-	 * Move a monster towards the party. Returns false if it reaches it,
-	 * then it stays where it is.
+	 * Move a monster towards the party, or let somebody in a town wander.
+	 * Returns false if it reaches the party, then it stays where it is.
 	 */
 	bool moveMonster(const TownsMap &map, TownsMonster &monster, int partyX, int partyY);
 	/** Fill the first slots with new monsters, most of the time (MON_trySpawn) */
@@ -87,11 +97,18 @@ public:
 	void leaveRemains(const TownsMap &map, TownsMonster &monster, bool isPartyOnShip);
 	/** Put the horse or ship of the party on the map. Others vanish soon. */
 	void leaveVehicle(int type, int x, int y);
+	/** Let all guards come at the party, and also the king */
+	void callGuards(bool withKing);
 
 private:
 	static const int kRandomMonsters = 25;
 	static const int kNewMonsters = 16;	// Slots for the ones that come up later
 
+	TownsMonster _storedMonsters[TOWNS_MONSTER_SLOTS];	// Of Sosaria, meanwhile
+	bool _isInPlace = false;
+
+	/** Returns how many there are */
+	int addPeople(const TownsPerson *people);
 	/** Without a number of tries it goes on until there is a place */
 	void addRandomMonster(const TownsMap &map, TownsMonster &monster, int partyX, int partyY,
 		int tries = -1);

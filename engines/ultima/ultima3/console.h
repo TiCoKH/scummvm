@@ -73,6 +73,8 @@ private:
 	bool cmdTownsVehicle(int argc, const char **argv);
 	bool cmdTownsFight(int argc, const char **argv);
 	bool cmdTownsMagic(int argc, const char **argv);
+	bool cmdTownsGold(int argc, const char **argv);
+	bool cmdTownsExperience(int argc, const char **argv);
 
 public:
 	Console();

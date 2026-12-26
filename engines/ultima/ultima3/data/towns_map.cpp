@@ -103,6 +103,11 @@ TownsMoveResult TownsMap::checkMove(int x, int y) const {
 	return TMOVE_OK;
 }
 
+void TownsMap::openDoor(int x, int y) {
+	if (getTile(x, y) == TTILE_DOOR)
+		_tiles[wrap(y) * TOWNS_MAP_SIZE + wrap(x)] = TTILE_TILE;
+}
+
 void TownsMap::setDawnVisible(bool isVisible) {
 	if (_place == TPLACE_NONE)
 		setWorldTile(TPLACE_DAWN, isVisible ? TTILE_TOWN : TTILE_FOREST);

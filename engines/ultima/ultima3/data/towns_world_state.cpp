@@ -21,6 +21,7 @@
 
 #include "ultima/ultima3/data/towns_world_state.h"
 
+#include "common/algorithm.h"
 #include "common/textconsole.h"
 #include "common/util.h"
 #include "ultima/ultima3/data/towns_map.h"
@@ -33,7 +34,7 @@ namespace Data {
 static const char *const WORLD_FILE = "WORLD.UT3";
 static const char *const WORLD_TITLE = "World data";
 
-static const int CHEST_TILE = 0x70;
+static const int CHEST_TILE = TownsWorld::kChestTile;
 static const int HORSE_TILE = 0x71;
 static const int SHIP_TILE = 0x75;
 static const int PIRATE_SHIP_TILE = 0x77;
@@ -43,8 +44,11 @@ static const int SUNK_SHIP_TILE = 0x7b;
 static const int REMAINS_TIME = 128;
 static const int OLD_VEHICLE_TIME = 8;
 
+static const int HORSE_DIALOG = 81;
+
 bool TownsMonster::isMoving() const {
-	return _mode != TMODE_STANDS && _type != TMONSTER_NONE && _type != TMONSTER_CHEST &&
+	return (_mode == TMODE_WANDERS || _mode == TMODE_COMES) &&
+		_type != TMONSTER_NONE && _type != TMONSTER_CHEST &&
 		_type != TMONSTER_HORSE && _type != TMONSTER_SUNK_SHIP;
 }
 
@@ -63,15 +67,7 @@ bool TownsWorldState::create() {
 		return false;
 
 	*this = TownsWorldState();
-	int count = 0;
-	for (const TownsPerson *p = TownsMonsters::getWorldStart(); p->_type != TMONSTER_NONE; ++p) {
-		TownsMonster &monster = _monsters[count++];
-		monster._type = p->_type;
-		monster._tile = p->_tile;
-		monster._x = p->_x;
-		monster._y = p->_y;
-		monster._mode = p->_mode;
-	}
+	const int count = addPeople(TownsMonsters::getWorldStart());
 
 	assert(count + kRandomMonsters <= TOWNS_MONSTER_SLOTS);
 	for (int i = 0; i < kRandomMonsters; ++i)
@@ -102,10 +98,35 @@ TownsLoadResult TownsWorldState::load() {
 }
 
 bool TownsWorldState::save() {
+	assert(!_isInPlace);
 	TownsTextFile file;
 	file.create(WORLD_TITLE);
 	synchronize(file);
 	return file.save(WORLD_FILE);
+}
+
+void TownsWorldState::enterPlace(int place) {
+	const TownsPlace &info = TownsWorld::getPlace(place);
+
+	if (!_isInPlace)
+		Common::copy(_monsters, _monsters + TOWNS_MONSTER_SLOTS, _storedMonsters);
+	_isInPlace = true;
+
+	int count = addPeople(info._people);
+	for (const TownsPosition *chest = info._chests; chest && chest->_x >= 0; ++chest) {
+		assert(count < TOWNS_MONSTER_SLOTS);
+		TownsMonster &monster = _monsters[count++];
+		monster._type = TMONSTER_CHEST;
+		monster._tile = CHEST_TILE;
+		monster._x = chest->_x;
+		monster._y = chest->_y;
+	}
+}
+
+void TownsWorldState::leavePlace() {
+	if (_isInPlace)
+		Common::copy(_storedMonsters, _storedMonsters + TOWNS_MONSTER_SLOTS, _monsters);
+	_isInPlace = false;
 }
 
 TownsMonster *TownsWorldState::findMonster(int x, int y) {
@@ -130,13 +151,13 @@ bool TownsWorldState::isGate(int x, int y) const {
 }
 
 int TownsWorldState::getObject(const TownsMap &map, int x, int y) const {
-	if (isWhirlpool(x, y))
+	if (!_isInPlace && isWhirlpool(x, y))
 		return TMONSTER_WHIRLPOOL;
 
 	const TownsMonster *monster = findMonster(x, y);
 	if (monster)
 		return monster->_type;
-	return isGate(x, y) ? (int)TTILE_MOON_GATE : map.getTerrain(x, y);
+	return !_isInPlace && isGate(x, y) ? (int)TTILE_MOON_GATE : map.getTerrain(x, y);
 }
 
 void TownsWorldState::passTurn() {
@@ -150,11 +171,24 @@ void TownsWorldState::passTurn() {
 
 bool TownsWorldState::moveMonster(const TownsMap &map, TownsMonster &monster,
 		int partyX, int partyY) {
-	// It doesn't know that the world goes around
-	int x = monster._x + (partyX > monster._x) - (partyX < monster._x);
-	int y = monster._y + (partyY > monster._y) - (partyY < monster._y);
-	if (x == partyX && y == partyY)
-		return false;
+	int x;
+	int y;
+
+	if (_isInPlace && monster._mode == TMODE_WANDERS) {
+		if (g_engine->getRandomNumber(9) <= 4)
+			return true;
+		x = monster._x + g_engine->getRandomNumber(2) - 1;
+		y = monster._y + g_engine->getRandomNumber(2) - 1;
+		// People don't leave
+		if (x <= 0 || x >= TOWNS_MAP_SIZE - 1 || y <= 0 || y >= TOWNS_MAP_SIZE - 1)
+			return true;
+	} else {
+		// It doesn't know that the world goes around
+		x = monster._x + (partyX > monster._x) - (partyX < monster._x);
+		y = monster._y + (partyY > monster._y) - (partyY < monster._y);
+		if (x == partyX && y == partyY)
+			return false;
+	}
 
 	if (!canStay(map, monster, x, y, partyX, partyY)) {
 		if (canStay(map, monster, monster._x, y, partyX, partyY))
@@ -211,7 +245,7 @@ void TownsWorldState::leaveVehicle(int type, int x, int y) {
 		return;
 
 	for (TownsMonster &monster : _monsters) {
-		if (monster._type == type)
+		if (monster._type == type && !_isInPlace)
 			monster._time = OLD_VEHICLE_TIME;
 	}
 	*vehicle = TownsMonster();
@@ -219,6 +253,31 @@ void TownsWorldState::leaveVehicle(int type, int x, int y) {
 	vehicle->_tile = type == TMONSTER_HORSE ? HORSE_TILE : SHIP_TILE;
 	vehicle->_x = x;
 	vehicle->_y = y;
+	vehicle->_dialog = HORSE_DIALOG;
+}
+
+void TownsWorldState::callGuards(bool withKing) {
+	for (TownsMonster &monster : _monsters) {
+		if (monster._type == TMONSTER_GUARD || (withKing && monster._type == TMONSTER_BRITISH))
+			monster._mode = TMODE_COMES;
+	}
+}
+
+int TownsWorldState::addPeople(const TownsPerson *people) {
+	int count = 0;
+
+	Common::fill(_monsters, _monsters + TOWNS_MONSTER_SLOTS, TownsMonster());
+	for (const TownsPerson *p = people; p && p->_type != TMONSTER_NONE; ++p) {
+		assert(count < TOWNS_MONSTER_SLOTS);
+		TownsMonster &monster = _monsters[count++];
+		monster._type = p->_type;
+		monster._tile = p->_tile;
+		monster._x = p->_x;
+		monster._y = p->_y;
+		monster._mode = p->_mode;
+		monster._dialog = p->_dialog;
+	}
+	return count;
 }
 
 void TownsWorldState::addRandomMonster(const TownsMap &map, TownsMonster &monster,
@@ -248,7 +307,7 @@ void TownsWorldState::addRandomMonster(const TownsMap &map, TownsMonster &monste
 
 bool TownsWorldState::canStay(const TownsMap &map, const TownsMonster &monster, int x, int y,
 		int partyX, int partyY) const {
-	if ((x == partyX && y == partyY) || isWhirlpool(x, y))
+	if ((x == partyX && y == partyY) || (!_isInPlace && isWhirlpool(x, y)))
 		return false;
 
 	const TownsMonster *other = findMonster(x, y);
@@ -312,6 +371,9 @@ bool TownsWorldState::cleanUp() {
 			monster = TownsMonster();
 			isClean = false;
 		}
+		// Not in the file
+		if (monster._type == TMONSTER_HORSE)
+			monster._dialog = HORSE_DIALOG;
 	}
 	_whirlpoolX = TownsMap::wrap(_whirlpoolX);
 	_whirlpoolY = TownsMap::wrap(_whirlpoolY);

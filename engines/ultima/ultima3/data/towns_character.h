@@ -35,6 +35,7 @@ constexpr int TOWNS_NAME_LENGTH = 8;
 constexpr int TOWNS_MAX_GOLD = 9999;
 constexpr int TOWNS_MAX_EXPERIENCE = 2500;
 constexpr int TOWNS_FOOD_UNIT = 100;	// Food is kept in hundredths
+constexpr int TOWNS_MAX_FOOD = 9999 * TOWNS_FOOD_UNIT;
 
 /** In the order of the files */
 enum TownsMark {
@@ -51,6 +52,14 @@ enum TownsCard {
 	TCARD_SOL = 2,
 	TCARD_LOVE = 3,
 	TCARD_COUNT = 4
+};
+
+/** What Lord British says */
+enum TownsKingAnswer {
+	TKING_MORE_EXPERIENCE,
+	TKING_NO_MORE,
+	TKING_SEEK_MARK,
+	TKING_GREATER
 };
 
 /** Character record of the FM Towns version */
@@ -109,6 +118,12 @@ struct TownsCharacter {
 	void addExperience(int amount);
 	/** Gets nothing if it would be too much */
 	void addGold(int amount);
+	/** Returns false if there isn't enough gold */
+	bool pay(int amount);
+	/** Get more highest hits from the king, if there is enough experience */
+	TownsKingAnswer askKing();
+	/** For evading traps and stealing, against a random number up to 128 */
+	int getSkill() const;
 	/** Get back the magic of a turn */
 	void recoverMagic();
 

@@ -75,7 +75,7 @@ enum TownsMonsterType {
 enum TownsMonsterMode {
 	TMODE_STANDS = 0,
 	TMODE_WANDERS = 1,
-	TMODE_STANDS_2 = 2,	// Does the same as 0
+	TMODE_STANDS_2 = 2,	// The original loses these in a corner of the map
 	TMODE_COMES = 3		// At the party. Doesn't talk, but the merchants trade.
 };
 

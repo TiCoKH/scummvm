@@ -260,7 +260,7 @@ void TownsOverworld::doSpell(int effect) {
 		break;
 	case kSpellView:
 		sound().playEffect(Shared::kEffectCast);
-		openOverview();
+		openOverview("spell_effect.peer_outdoor");
 		break;
 	case kSpellResurrect:
 		sound().playEffect(Shared::kEffectCast);
@@ -435,7 +435,7 @@ void TownsOverworld::openChestWithSpell() {
 		return;
 	}
 
-	Data::TownsMonster *chest = isInWorld() ? world().findMonster(_x, _y) : nullptr;
+	Data::TownsMonster *chest = world().findMonster(_x, _y);
 	if (chest && chest->_type == Data::TMONSTER_CHEST) {
 		chest->_type = Data::TMONSTER_NONE;
 		openChest(_actor);
@@ -462,7 +462,7 @@ void TownsOverworld::stopTime(int index) {
 		sound().playEffect(Shared::kEffectCast);
 }
 
-void TownsOverworld::openOverview() {
+void TownsOverworld::openOverview(const char *key) {
 	const int SIZE = Data::TOWNS_MAP_SIZE * OVERVIEW_CELL;
 	Common::Array<byte> pixels(SIZE * SIZE);
 
@@ -479,7 +479,7 @@ void TownsOverworld::openOverview() {
 	}
 
 	sound().playEffect(Shared::kEffectSwell);
-	message("spell_effect.peer_outdoor");
+	message(key);
 	clearField();
 	screen().putPixelBlock(&pixels[0], pixels.size(), OVERVIEW_X, OVERVIEW_Y, SIZE, SIZE, 8);
 	showInfo("peer.push_space");

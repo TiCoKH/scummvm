@@ -28,6 +28,10 @@ namespace Ultima {
 namespace Ultima3 {
 namespace Data {
 
+static const int HITS_PER_LEVEL = 100;
+static const int MAX_HITS = 2500;
+static const int MAX_HITS_WITHOUT_MARK = 500;
+
 bool TownsCharacter::isValid() const {
 	return TownsItems::getRace((char)_race) && TownsItems::getProfession((char)_profession) &&
 		TownsItems::getSexKey((char)_sex) && TownsItems::getStatusKey((char)_status) &&
@@ -77,6 +81,43 @@ void TownsCharacter::addExperience(int amount) {
 void TownsCharacter::addGold(int amount) {
 	if (_gold + amount <= TOWNS_MAX_GOLD)
 		_gold += amount;
+}
+
+bool TownsCharacter::pay(int amount) {
+	if (_gold < amount)
+		return false;
+	_gold -= amount;
+	return true;
+}
+
+TownsKingAnswer TownsCharacter::askKing() {
+	const bool hasMark = _marks[TMARK_KINGS] != 0;
+
+	if (_experience / HITS_PER_LEVEL < _maxHits / HITS_PER_LEVEL)
+		return TKING_MORE_EXPERIENCE;
+	if (_maxHits >= MAX_HITS)
+		return TKING_NO_MORE;
+	if (_maxHits >= MAX_HITS_WITHOUT_MARK && !hasMark)
+		return TKING_SEEK_MARK;
+
+	_maxHits += HITS_PER_LEVEL;
+	if (!hasMark)
+		_maxHits = MIN(_maxHits, MAX_HITS_WITHOUT_MARK);
+	return TKING_GREATER;
+}
+
+int TownsCharacter::getSkill() const {
+	// The original looks for these letters in the race
+	switch (_profession) {
+	case TPROFESSION_BARBARIAN:
+	case TPROFESSION_ILLUSIONIST:
+	case TPROFESSION_RANGER:
+		return _dexterity + 40;
+	case TPROFESSION_THIEF:
+		return _dexterity + 80;
+	default:
+		return _dexterity;
+	}
 }
 
 void TownsCharacter::recoverMagic() {

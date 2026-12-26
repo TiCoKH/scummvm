@@ -73,6 +73,7 @@ public:
 	/** Form the party at the start of Sosaria, and save nothing yet */
 	void form(const int *slots);
 	void disperse();
+	void swapMembers(int index1, int index2);
 
 private:
 	TownsCharacter _register[TOWNS_REGISTER_SIZE];

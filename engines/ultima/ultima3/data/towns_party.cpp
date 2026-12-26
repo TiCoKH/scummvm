@@ -22,6 +22,7 @@
 #include "ultima/ultima3/data/towns_party.h"
 
 #include "common/textconsole.h"
+#include "common/util.h"
 #include "ultima/shared/fmt/fmtowns_resources.h"
 
 namespace Ultima {
@@ -142,6 +143,11 @@ void TownsParty::disperse() {
 		_slots[i] = 0;
 	}
 	_isFormed = false;
+}
+
+void TownsParty::swapMembers(int index1, int index2) {
+	SWAP(_members[index1], _members[index2]);
+	SWAP(_slots[index1], _slots[index2]);
 }
 
 TownsLoadResult TownsParty::loadRegister() {

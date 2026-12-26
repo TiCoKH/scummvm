@@ -85,6 +85,17 @@ void TownsOverworld::closeStatusBox() {
 	_statusBox = nullptr;
 }
 
+int TownsOverworld::getLastItem(bool isArmour) const {
+	if (isArmour) {
+		if (party()._canUseExoticArmour)
+			return Data::TARMOUR_EXOTIC;
+		return party()._canUseExotics ? Data::TARMOUR_PLATE_2 : Data::TARMOUR_PLATE;
+	}
+	if (party()._canUseExoticArms)
+		return Data::TWEAPON_EXOTIC;
+	return party()._canUseExotics ? Data::TWEAPON_SWORD_4 : Data::TWEAPON_TWO_HANDED_SWORD;
+}
+
 void TownsOverworld::chooseWeapon(int index) {
 	_actor = index;
 	chooseItem(false);
@@ -101,17 +112,7 @@ void TownsOverworld::chooseItem(bool isArmour) {
 		return;
 	}
 
-	// The exotic ones have to be found first
-	int last;
-	if (isArmour) {
-		last = party()._canUseExotics ? Data::TARMOUR_PLATE_2 : Data::TARMOUR_PLATE;
-		if (party()._canUseExoticArmour)
-			last = Data::TARMOUR_EXOTIC;
-	} else {
-		last = party()._canUseExotics ? Data::TWEAPON_SWORD_4 : Data::TWEAPON_TWO_HANDED_SWORD;
-		if (party()._canUseExoticArms)
-			last = Data::TWEAPON_EXOTIC;
-	}
+	const int last = getLastItem(isArmour);
 	Common::String letters;
 	for (int i = 0; i <= last; ++i)
 		letters += (char)('A' + i);

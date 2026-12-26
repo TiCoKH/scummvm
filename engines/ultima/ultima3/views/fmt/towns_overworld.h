@@ -41,7 +41,10 @@ private:
 	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
 
 	typedef Graphics::Views::KeypressMessage KeypressMessage;
-	/** Gets the direction, or else the member, or the position among the letters */
+	/**
+	 * Gets the direction, or else the member, the position among the letters,
+	 * the number, the length of the word in _entry, or 1 for yes
+	 */
 	typedef void (TownsOverworld::*AnswerAction)(int answer);
 
 	enum State {
@@ -51,6 +54,10 @@ private:
 		kStateDirection,
 		kStatePlayer,
 		kStateLetter,
+		kStateNumber,
+		kStateWord,
+		kStateYesNo,
+		kStateMore,				// Waits for a key before the next text
 		kStateZtats,
 		kStateOverview,			// Shows the whole map
 		kStateBattle,			// Something happens, or it's the turn of the monsters
@@ -119,7 +126,13 @@ private:
 	bool _canBeDead = false;	// The member that is asked for
 	Common::String _letters;	// That can be answered
 	int _letterEffect = 0;		// Sound for the others
-	int _actor = 0;				// Member that casts a spell, readies something or is shown
+	int _maxDigits = 0;
+	int _actor = 0;				// Member that does something or is shown
+	int _receiver = 0;			// Member that gets something
+	int _item = 0;				// What is chosen in a shop or handed over
+	int _handKind = 0;
+	bool _isArmour = false;		// Or else weapons
+	bool _isSelling = false;
 	bool _isClericSpell = false;
 	int _spellPower = 0;
 	int _wind = 0;				// 0 for none, or north, east, south, west
@@ -152,11 +165,14 @@ private:
 	Data::TownsParty &party() const;
 	Data::TownsWorldState &world() const;
 	bool isInWorld() const { return _map.place() == Data::TPLACE_NONE; }
+	/** Not in Exodus */
+	bool isInTown() const;
 	bool isWaiting() const { return _state == kStateCommand && !_battle.isActive(); }
 	/** What is there, a tile or a monster type */
 	int getObject(int x, int y) const;
 
 	void openPlayerBoxes();
+	void closePlayerBoxes();
 	void closeBoxes();
 	/** Show the values and the picture of a member (SCR_drawPlayer) */
 	void drawPlayer(int index);
@@ -200,6 +216,15 @@ private:
 	void handlePlayer(const KeypressMessage &msg);
 	void askLetter(AnswerAction action, const Common::String &letters, int effect);
 	void handleLetter(const KeypressMessage &msg);
+	/** Ask for a number of 2 or 4 digits. It doesn't start with 0 if it has 4. */
+	void askNumber(AnswerAction action, int digits);
+	void handleNumber(const KeypressMessage &msg);
+	void askWord(AnswerAction action);
+	void handleWord(const KeypressMessage &msg);
+	void askYesNo(AnswerAction action);
+	void handleYesNo(const KeypressMessage &msg);
+	void waitForKey(AnswerAction action);
+	void handleMore(const KeypressMessage &msg);
 	/** Go on with an answer. Ends the turn if that asks for nothing else. */
 	void answer(int answer);
 	/** Quit and save */
@@ -215,6 +240,8 @@ private:
 	void die();
 	/** Go on with the last saved game */
 	void revive();
+	/** Load the map and the people of a place, or of Sosaria */
+	bool changePlace(int place, int x, int y);
 
 	// Vehicles and monsters, in towns_monsters.cpp
 	void board();
@@ -226,6 +253,8 @@ private:
 	/** Shoot from a cell of the view (MON_shoot) */
 	void monsterShoot(int column, int row);
 	void hitByShot();
+	/** Hurt all members (PTY_bombDamage) */
+	void bombParty();
 
 	// Combat, in towns_fight.cpp
 	void attack(int direction);
@@ -274,13 +303,15 @@ private:
 	void recallMember(int index);
 	void openChestWithSpell();
 	void stopTime(int index);
-	void openOverview();
+	void openOverview(const char *key);
 	void drawOverviewParty();
 	void closeOverview(const KeypressMessage &msg);
 
 	// Equipment and status, in towns_status.cpp
 	void openStatusBox();
 	void closeStatusBox();
+	/** The exotic ones have to be found first */
+	int getLastItem(bool isArmour) const;
 	void chooseWeapon(int index);
 	void chooseArmour(int index);
 	void chooseItem(bool isArmour);
@@ -295,6 +326,77 @@ private:
 	void handleZtatsKey(const KeypressMessage &msg);
 	/** Give a member what is in a chest (PTY_openChest) */
 	void openChest(int index);
+
+	// Towns, castles and chests, in towns_places.cpp
+	void enter();
+	void leavePlace();
+	void transactBy(int index);
+	void transact(int direction);
+	void talkToKing();
+	void getChest(int index);
+	void springTrap(int index);
+	bool evadeTrap(int index);
+	void stealChest(int index);
+	void unlockBy(int index);
+	void unlockDoor(int direction);
+	void look(int direction);
+
+	// Shops, in towns_shops.cpp. The customer is the _actor.
+	void enterShop(int shop);
+	bool pay(int amount) { return party().member(_actor).pay(amount); }
+	/** Print a clue in another color */
+	void printClue(const Common::String &key);
+	void offerDrink(int);
+	void buyDrink(int amount);
+	void askForOffer(int);
+	void makeOffer(int amount);
+	void askSage(int);
+	void hearSage(int);
+	void buyHorse(int isWanted);
+	void buyFood(int amount);
+	void showHealings(int);
+	void chooseHealing(int healing);
+	void payHealing(int index);
+	void healPatient(int index);
+	void showArmsMenu();
+	void chooseTrade(int trade);
+	void openPriceList();
+	void askForArms();
+	void chooseArms(int position);
+	void trade(int isWanted);
+	/** Close the list and leave the shop */
+	void leaveArmsShop();
+	/** Text of the weapon shop or of the armour shop */
+	Common::String getArmsKey(const char *name) const;
+	int getArmsCount() const;
+	int &getArms(Data::TownsCharacter &c) const;
+	void showTools(int);
+	void askForMoreTools(int);
+	void chooseTool(int tool);
+	void buyTools(int amount);
+
+	// Other commands of the party, in towns_commands.cpp
+	void handFrom(int index);
+	void handTo(int index);
+	void chooseHandKind(int kind);
+	void handFood(int amount);
+	void handGold(int amount);
+	void chooseHandItem(int item);
+	int &getHandItem(Data::TownsCharacter &c) const;
+	void handItems(int amount);
+	void joinGold(int index);
+	void modifyOrder(int index);
+	void exchangeWith(int index);
+	void peerAtGem(int index);
+	void changeVolume();
+	void askOtherCommand(int index);
+	void doOtherCommand(int length);
+	void showLastHelp(int);
+	void dig();
+	void findExotics(int &owned);
+	void showStaff(int);
+	void pray();
+	void bribe(int direction);
 
 protected:
 	void start() override;

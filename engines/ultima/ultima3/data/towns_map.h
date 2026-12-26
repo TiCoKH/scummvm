@@ -64,6 +64,8 @@ public:
 	/** Whether the party can go there on foot */
 	TownsMoveResult checkMove(int x, int y) const;
 
+	/** Replace a door with the floor, until the map is loaded again */
+	void openDoor(int x, int y);
 	/** Dawn is only there while both moons are new */
 	void setDawnVisible(bool isVisible);
 

@@ -59,9 +59,9 @@ static int getDeltaY(int direction) {
 }
 
 void TownsOverworld::attack(int direction) {
-	Data::TownsMonster *monster = isInWorld() ? world().findMonster(
+	Data::TownsMonster *monster = world().findMonster(
 		Data::TownsMap::wrap(_x + getDeltaX(direction)),
-		Data::TownsMap::wrap(_y + getDeltaY(direction))) : nullptr;
+		Data::TownsMap::wrap(_y + getDeltaY(direction)));
 	if (monster)
 		fight(*monster, false);
 	else
@@ -75,6 +75,12 @@ bool TownsOverworld::fight(Data::TownsMonster &monster, bool isAttacked) {
 
 	_enemy = &monster - world()._monsters;
 	_isAttacked = isAttacked;
+
+	// The king doesn't mind being attacked himself
+	const int mode = monster._mode;
+	world().callGuards(true);
+	monster._mode = mode;
+
 	_killCount = 0;
 	_steps.clear();
 	_battle.start(monster._type, Data::TownsCombat::getArena(monster._type, _map.getTile(_x, _y),
@@ -572,7 +578,8 @@ void TownsOverworld::leaveBattle(bool isWon) {
 	updateSprite();
 	_state = kStateCommand;
 	if (_isAttacked) {
-		world().spawnMonsters(_map, _x, _y);
+		if (isInWorld())
+			world().spawnMonsters(_map, _x, _y);
 		prompt();
 	} else {
 		finishTurn();

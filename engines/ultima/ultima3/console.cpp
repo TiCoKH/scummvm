@@ -47,6 +47,8 @@ Console::Console() : GUI::Debugger() {
 		registerCmd("vehicle", WRAP_METHOD(Console, cmdTownsVehicle));
 		registerCmd("fight", WRAP_METHOD(Console, cmdTownsFight));
 		registerCmd("magic", WRAP_METHOD(Console, cmdTownsMagic));
+		registerCmd("gold", WRAP_METHOD(Console, cmdTownsGold));
+		registerCmd("experience", WRAP_METHOD(Console, cmdTownsExperience));
 		return;
 	}
 
@@ -895,6 +897,33 @@ bool Console::cmdTownsMagic(int argc, const char **argv) {
 
 	view->fillMagic();
 	return false;
+}
+
+bool Console::cmdTownsGold(int argc, const char **argv) {
+	Data::TownsParty &party = *g_engine->_townsParty;
+	if (!party.isFormed()) {
+		debugPrintf("There is no party\n");
+		return true;
+	}
+
+	for (int i = 0; i < Data::TOWNS_PARTY_SIZE; ++i)
+		party.member(i)._gold = Data::TOWNS_MAX_GOLD;
+	debugPrintf("Gold set to %d\n", Data::TOWNS_MAX_GOLD);
+	return true;
+}
+
+bool Console::cmdTownsExperience(int argc, const char **argv) {
+	Data::TownsParty &party = *g_engine->_townsParty;
+	const int experience = argc == 2 ? atoi(argv[1]) : -1;
+	if (!party.isFormed() || experience < 0 || experience > Data::TOWNS_MAX_EXPERIENCE) {
+		debugPrintf("experience <0 to %d>, only with a party\n", Data::TOWNS_MAX_EXPERIENCE);
+		return true;
+	}
+
+	for (int i = 0; i < Data::TOWNS_PARTY_SIZE; ++i)
+		party.member(i)._experience = experience;
+	debugPrintf("Experience set to %d\n", experience);
+	return true;
 }
 
 } // namespace Ultima3

@@ -47,7 +47,7 @@ void TownsOverworld::board() {
 		return;
 	}
 
-	Data::TownsMonster *monster = isInWorld() ? world().findMonster(_x, _y) : nullptr;
+	Data::TownsMonster *monster = world().findMonster(_x, _y);
 	const int type = monster ? monster->_type : (int)Data::TMONSTER_NONE;
 	if (type != Data::TMONSTER_HORSE && type != Data::TMONSTER_SHIP) {
 		message("board.board");
@@ -70,8 +70,8 @@ void TownsOverworld::leaveVehicle() {
 	if (vehicle == Data::TMONSTER_PARTY) {
 		sound().playEffect(Shared::kEffectWhat);
 		message("board.nothing_boarded");
-	} else if (!isInWorld() ||
-			terrain != (vehicle == Data::TMONSTER_HORSE ? Data::TTILE_GRASS : Data::TTILE_WATER)) {
+	} else if (terrain != (vehicle == Data::TMONSTER_HORSE ? Data::TTILE_GRASS :
+			Data::TTILE_WATER)) {
 		sound().playEffect(Shared::kEffectFuzz);
 		message("board.not_here");
 	} else {
@@ -190,7 +190,10 @@ void TownsOverworld::monsterShoot(int column, int row) {
 void TownsOverworld::hitByShot() {
 	for (int i = 1; i < EXPLOSION_FRAMES; ++i)
 		addEffect(kViewCenter, kViewCenter, SHOT_SPRITE + i);
+	bombParty();
+}
 
+void TownsOverworld::bombParty() {
 	for (int i = 0; i < Data::TOWNS_PARTY_SIZE; ++i) {
 		Data::TownsCharacter &c = party().member(i);
 		if (!c.isAlive())
