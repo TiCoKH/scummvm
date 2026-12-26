@@ -21,6 +21,7 @@
 
 #include "ultima/ultima2/views/fmt/towns_overworld.h"
 
+#include "common/system.h"
 #include "common/util.h"
 
 namespace Ultima {
@@ -48,6 +49,10 @@ static const int MAX_PARALYZED_TURNS = 5;
 static const int MISSILE_DAMAGE = 10;
 static const int CANNON_DAMAGE = 16;
 static const int DRAGON_DAMAGE = 50;
+static const int MINAX_DAMAGE = 100;
+static const int MINAX_RANGE = 3;
+
+static const uint32 VICTORY_MILLIS = 2000;
 
 // Slots for new monsters. The others are only filled at the start.
 static const int ERA_SPAWNS = 12;
@@ -126,6 +131,8 @@ void TownsOverworld::damageMonster(Data::TownsMonster &monster) {
 	}
 	if (monster._hits < 1)
 		defeatMonster(monster);
+	else if (monster._type == Data::TMONSTER_MINAX)
+		moveMinax(monster);
 }
 
 void TownsOverworld::defeatMonster(Data::TownsMonster &monster) {
@@ -135,6 +142,11 @@ void TownsOverworld::defeatMonster(Data::TownsMonster &monster) {
 
 	for (int i = 0; i < 3; ++i)
 		sound().playEffect(Shared::kEffectHit);
+	if (type == Data::TMONSTER_MINAX) {
+		message("attack.you_defeated_minax");
+		win();
+		return;
+	}
 	printText("attack.you_defeated");
 	printText(Data::TownsMonsters::getNameKey(monster._tile));
 	message("attack.defeated_end");
@@ -166,6 +178,36 @@ void TownsOverworld::alarmMonsters() {
 		if (monsters[i]._type != Data::TMONSTER_NONE)
 			monsters[i]._state = Data::TSTATE_ATTACKS;
 	}
+}
+
+void TownsOverworld::moveMinax(Data::TownsMonster &minax) {
+	sound().playEffect(Shared::kEffectSwell);
+	startFlash(kFlashSpell);
+	worlds().setObject(mapNumber(), minax._x, minax._y, Data::TOBJECT_NONE);
+	SWAP(minax._x, minax._y);
+	worlds().setObject(mapNumber(), minax._x, minax._y, minax._tile);
+	minax._state = Data::TSTATE_STANDS;
+	message("attack.shes_gone");
+}
+
+void TownsOverworld::minaxAttack(const Data::TownsMonster &minax) {
+	const Data::TownsCharacter &c = player();
+	if (ABS(minax._x - c._x) > MINAX_RANGE || ABS(minax._y - c._y) > MINAX_RANGE)
+		return;
+
+	sound().playEffect(Shared::kEffectCast);
+	startFlash(kFlashSpell);
+	message("enemy.minax_cries_die_fool");
+	sound().playEffect(Shared::kEffectHit);
+	damagePlayer(MINAX_DAMAGE);
+}
+
+void TownsOverworld::win() {
+	for (int i = 0; i < 3; ++i)
+		sound().playEffect(Shared::kEffectHit);
+	startFlash(kFlashVictory);
+	_state = kStateVictory;
+	_nextStepTime = g_system->getMillis() + VICTORY_MILLIS;
 }
 
 void TownsOverworld::giveReward(int type) {
@@ -340,6 +382,9 @@ void TownsOverworld::moveMonsters() {
 		Data::TownsMonster &monster = monsters[i];
 		if (monster._type == Data::TMONSTER_NONE)
 			continue;
+
+		if (isPlace && monster._type == Data::TMONSTER_MINAX)
+			minaxAttack(monster);
 
 		const bool attacks = monster._state == Data::TSTATE_ATTACKS;
 		int x, y;

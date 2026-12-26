@@ -26,6 +26,7 @@
 #include "ultima/ultima2/views/create_character.h"
 #include "ultima/ultima2/views/dungeon_map.h"
 #include "ultima/ultima2/views/ending.h"
+#include "ultima/ultima2/views/fmt/towns_ending.h"
 #include "ultima/ultima2/views/fmt/towns_overworld.h"
 #include "ultima/ultima2/views/fmt/towns_roster_view.h"
 #include "ultima/ultima2/views/fmt/towns_title.h"
@@ -92,6 +93,7 @@ struct Views {
 
 /** Views of the FM Towns version, which uses none of the others */
 struct TownsViews {
+	TownsEnding _townsEnding;
 	TownsOverworld _townsOverworld;
 	TownsRosterView _townsRoster;
 	TownsTitle _townsTitle;

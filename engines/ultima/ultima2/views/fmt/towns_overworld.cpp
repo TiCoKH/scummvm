@@ -105,6 +105,7 @@ static const FlashColor SPELL_COLORS[] = {
 	{ 5, { 0, 100, 0 } }, { 6, { 0, 255, 150 } }, { 7, { 255, 255, 255 } }
 };
 static const int SPELL_FLASH_FRAMES = 4;
+static const int VICTORY_FLASH_FRAMES = 3 * SPELL_FLASH_FRAMES;
 static const int GATE_FLASH_FRAMES = 7;
 
 static const char *const ATTRIBUTE_KEYS[] = {
@@ -358,7 +359,8 @@ void TownsOverworld::animate() {
 
 	drawMap();
 	if (_state != kStateAsleep && _state != kStateMore &&
-			_state != kStateCountdown && _state != kStateHyperdrive)
+			_state != kStateCountdown && _state != kStateHyperdrive &&
+			_state != kStateVictory)
 		drawCursor(*_messageBox);
 	present();
 }
@@ -382,7 +384,7 @@ void TownsOverworld::showFlashFrame() {
 		if (frame < frames - 1)
 			Common::fill(palette + 3, palette + 3 * (frame + 2), 255);
 	} else {
-		frames = SPELL_FLASH_FRAMES;
+		frames = _flash == kFlashVictory ? VICTORY_FLASH_FRAMES : SPELL_FLASH_FRAMES;
 		if (frame % 2 == 0) {
 			for (const FlashColor &color : SPELL_COLORS)
 				Common::copy(color._rgb, color._rgb + 3, palette + color._index * 3);
@@ -1272,7 +1274,7 @@ TownsOverworld::~TownsOverworld() {
 }
 
 bool TownsOverworld::goTo(const Data::TownsPosition &position) {
-	if (_state == kStateNone || _state == kStateDead ||
+	if (_state == kStateNone || _state == kStateDead || _state == kStateVictory ||
 			_state == kStateCountdown || _flight != kFlightNone ||
 			position._world < 0 || position._world >= Data::TOWNS_WORLD_COUNT ||
 			position._x != Data::TownsMap::wrap(position._x) ||
@@ -1364,6 +1366,10 @@ bool TownsOverworld::tick() {
 	}
 	if (_state == kStateCountdown || _state == kStateFlying || _state == kStateHyperdrive)
 		updateFlight(now);
+	if (_state == kStateVictory && now >= _nextStepTime) {
+		replaceView("TownsEnding");
+		return true;
+	}
 	if (_state != kStateNone && now >= _nextFrameTime) {
 		_nextFrameTime = now + FRAME_MILLIS;
 		animate();

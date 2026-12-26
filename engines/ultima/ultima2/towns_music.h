@@ -39,7 +39,8 @@ enum TownsTune {
 /** Audio tracks of the CD */
 enum TownsCdTrack {
 	kCdTrackTitle = 5,
-	kCdTrackRoster = 7
+	kCdTrackRoster = 7,
+	kCdTrackEnding = 8
 };
 
 } // namespace Ultima2

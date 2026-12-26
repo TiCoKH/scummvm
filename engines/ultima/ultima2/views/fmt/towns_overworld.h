@@ -58,7 +58,8 @@ private:
 		kStateCoordinate,	// Typing the goal of the hyperdrive
 		kStateHyperdrive,
 		kStateAsleep,		// The turns pass without commands
-		kStateDead			// Waits for a key
+		kStateDead,			// Waits for a key
+		kStateVictory		// Before the ending
 	};
 
 	enum Flight {
@@ -82,6 +83,7 @@ private:
 	enum Flash {
 		kFlashNone,
 		kFlashSpell,
+		kFlashVictory,		// The one of a spell, three times
 		kFlashGate
 	};
 
@@ -130,7 +132,7 @@ private:
 	int _flashFrame = 0;
 
 	Flight _flight = kFlightNone;
-	uint32 _nextStepTime = 0;	// Of a flight or its countdown
+	uint32 _nextStepTime = 0;	// Of a flight, its countdown or the victory
 	int _countdown = 0;
 	Common::Point _planeStep;	// Direction of the plane
 	int _orbitSteps = 0;
@@ -241,6 +243,10 @@ private:
 	void damageMonster(Data::TownsMonster &monster);
 	void defeatMonster(Data::TownsMonster &monster);
 	void alarmMonsters();
+	/** Minax flees after each hit */
+	void moveMinax(Data::TownsMonster &minax);
+	void minaxAttack(const Data::TownsMonster &minax);
+	void win();
 	void giveReward(int type);
 	void removeMonster(Data::TownsMonster &monster, int object = Data::TOBJECT_NONE);
 	void addGold(int amount);

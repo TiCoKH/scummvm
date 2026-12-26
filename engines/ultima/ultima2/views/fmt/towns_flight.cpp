@@ -298,6 +298,9 @@ void TownsOverworld::land() {
 void TownsOverworld::jump() {
 	sound().playEffect(Shared::kEffectWhat);
 	message("command.jump_whhee");
+	// The original shows the ending to cheaters
+	if (player().getCheatMode() != Data::TCHEAT_NONE)
+		win();
 }
 
 void TownsOverworld::drawSpaceStatus() {
