@@ -42,7 +42,14 @@ static const int VIEW_X = 64;
 static const int VIEW_Y = 96;
 
 static const int PROMPT_COLUMN = 2;
-static const int FIGHTER_SPRITE = 0;
+
+// Picture of the first member, the others are below
+static const int PLAYER_PICTURE_X = 580;
+static const int PLAYER_PICTURE_Y = 63;
+static const int PLAYER_DISTANCE = 64;
+static const int DEAD_SPRITE = 0x7f;
+static const int ASHES_SPRITE = 0x80;
+static const int LOW_HITS = 50;
 
 static const char *const WIND_KEYS[] = {
 	"status.calm_wind", "status.north_wind", "status.east_wind",
@@ -62,6 +69,60 @@ static int getTune(int place) {
 	}
 }
 
+Data::TownsParty &TownsOverworld::party() const {
+	return *g_engine->_townsParty;
+}
+
+Data::TownsWorldState &TownsOverworld::world() const {
+	return *g_engine->_townsWorld;
+}
+
+void TownsOverworld::openPlayerBoxes() {
+	for (int i = 0; i < Data::TOWNS_PARTY_SIZE; ++i) {
+		_playerBoxes[i] = createBox(370, 47 + i * PLAYER_DISTANCE, 263, 52, 31, 2, 15, 15, 0);
+		printName(*_playerBoxes[i], 0, 0, party().member(i)._name);
+		printAt(*_playerBoxes[i], 2, 1, "status.hits_magic");
+		printAt(*_playerBoxes[i], 2, 2, "status.food_level");
+		drawPlayer(i);
+	}
+}
+
+void TownsOverworld::drawPlayer(int index) {
+	const int SIZE = Gfx::TownsTiles::kTileSize;
+	const Data::TownsCharacter &c = party().member(index);
+	Shared::TextBox &box = *_playerBoxes[index];
+
+	if (!c.isAlive())
+		box.setFontColor(14);
+	else
+		box.setFontColor(c._hits < LOW_HITS ? 11 : 15);
+	box.applyFont();
+	box.setCursor(6, 1);
+	printNumber(box, c._hits, 4);
+	box.setCursor(20, 1);
+	printNumber(box, c._magic, 2);
+	box.setCursor(6, 2);
+	printNumber(box, c._food / Data::TOWNS_FOOD_UNIT, 4);
+	box.setCursor(20, 2);
+	printNumber(box, c.getLevel(), 2);
+	box.setFontColor(15);
+
+	int sprite = c.getSprite();
+	if (c._status == Data::TSTATUS_DEAD)
+		sprite = DEAD_SPRITE;
+	else if (c._status == Data::TSTATUS_ASHES)
+		sprite = ASHES_SPRITE;
+
+	byte pixels[Gfx::TownsTiles::kTilePixels] = {};
+	_tiles.drawSprite(pixels, SIZE, sprite, false);
+	if (c._status == Data::TSTATUS_POISONED) {
+		for (byte &pixel : pixels)
+			pixel &= 0x0e;
+	}
+	screen().putPixelBlock(pixels, sizeof(pixels), PLAYER_PICTURE_X,
+		PLAYER_PICTURE_Y + index * PLAYER_DISTANCE, SIZE, SIZE, 8);
+}
+
 void TownsOverworld::drawMap() {
 	const int TILE_SIZE = Gfx::TownsTiles::kTileSize;
 	const int CENTER = kViewTiles / 2;
@@ -79,16 +140,16 @@ void TownsOverworld::drawMap() {
 	}
 
 	if (isWorld) {
-		const Data::TownsPosition gate = _moons.getGate();
+		const Data::TownsPosition gate = world()._moons.getGate();
 		const int x = Data::TownsMap::wrap(gate._x - _x + CENTER);
 		const int y = Data::TownsMap::wrap(gate._y - _y + CENTER);
 		if (x < kViewTiles && y < kViewTiles &&
 				view[y * kViewTiles + x] != Data::TownsMap::kHiddenTile)
 			_tiles.drawGate(&_viewPixels[(y * kViewSize + x) * TILE_SIZE], kViewSize,
-				_moons.getGateSize());
+				world()._moons.getGateSize());
 	}
 	_tiles.drawSprite(&_viewPixels[(CENTER * kViewSize + CENTER) * TILE_SIZE],
-		kViewSize, FIGHTER_SPRITE);
+		kViewSize, _sprite);
 
 	screen().setWritePage(1);
 	screen().putPixelBlock(&_viewPixels[0], _viewPixels.size(), VIEW_X, VIEW_Y,
@@ -97,8 +158,8 @@ void TownsOverworld::drawMap() {
 }
 
 void TownsOverworld::drawMoons() {
-	drawMoon(1, _moons.phase1());
-	drawMoon(4, _moons.phase2());
+	drawMoon(1, world()._moons.phase1());
+	drawMoon(4, world()._moons.phase2());
 }
 
 void TownsOverworld::drawMoon(int column, int phase) {
@@ -140,7 +201,7 @@ void TownsOverworld::updateWind() {
 void TownsOverworld::animate() {
 	_tiles.animate();
 	if (++_frame % PARTY_FRAMES == 0)
-		_tiles.swapSprite(FIGHTER_SPRITE);
+		_tiles.swapSprite(_sprite);
 
 	drawMap();
 	updateWind();
@@ -186,18 +247,70 @@ void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
 	}
 }
 
+void TownsOverworld::saveGame() {
+	message("quit.command");
+	if (_map.place() != Data::TPLACE_NONE) {
+		sound().playEffect(Shared::kEffectFuzz);
+		message("quit.only_outdoors");
+		return;
+	}
+
+	message("quit.please_wait");
+	present();
+	party()._x = _x;
+	party()._y = _y;
+	if (world().save() && party().saveParty())
+		message("quit.save_end");
+	else
+		showDialog(_("Could not save the game."));
+
+	_messageBox->applyFont();
+	print(*_messageBox, "quit.exit_question");
+	showInfo("ask.yes_or_no");
+	_state = kStateConfirmExit;
+}
+
+void TownsOverworld::answerExit(const Graphics::Views::KeypressMessage &msg) {
+	const char *key;
+	switch (msg.keycode) {
+	case Common::KEYCODE_y:
+		replaceView("TownsTitle");
+		return;
+	case Common::KEYCODE_n:
+		key = "ask.no";
+		break;
+	case Common::KEYCODE_ESCAPE:
+		key = "ask.pass";
+		break;
+	default:
+		return;
+	}
+
+	clearInfo();
+	message(key);
+	_state = kStateCommand;
+	endTurn();
+	prompt();
+	drawMap();
+	present();
+}
+
 void TownsOverworld::endTurn() {
+	++party()._moves;
+
 	// The moons only move in Sosaria
 	if (_map.place() != Data::TPLACE_NONE)
 		return;
 
-	_moons.passTurn();
-	_map.setDawnVisible(_moons.isDawnVisible());
+	world()._moons.passTurn();
+	_map.setDawnVisible(world()._moons.isDawnVisible());
 	drawMoons();
 }
 
 void TownsOverworld::start() {
-	if (!_tiles.load()) {
+	// The party was loaded by the title. A world can be made again.
+	const bool hasWorld = world().load() == Data::TLOAD_OK || world().create();
+	if (!hasWorld || !_tiles.load()) {
 		showDialog(_("Could not load the FM Towns map."));
 		g_engine->quitGame();
 		return;
@@ -206,12 +319,11 @@ void TownsOverworld::start() {
 	_viewPixels.resize(kViewSize * kViewSize);
 	_frame = 0;
 	_windFrames = 0;
-	_moons.set(0, 0);
+	_sprite = party().leader().getSprite();
 
 	openScreen();
 	screen().drawMainScreenFrame(0, 24, 640, 400, 13);
-	for (int i = 0; i < kPartySize; ++i)
-		_playerBoxes[i] = createBox(370, 47 + i * 64, 263, 52, 31, 2, 15, 15, 0);
+	openPlayerBoxes();
 	_messageBox = createBox(370, 303, 263, 117, 31, 6, 15, 15, 0);
 	_windBox = createBox(95, 401, 180, 20, 20, 0, 15, 15, 10);
 	_moonBox = createBox(152, 25, 68, 20, 7, 0, 11, 14, 9);
@@ -219,9 +331,9 @@ void TownsOverworld::start() {
 	updateWind();
 	prompt();
 
-	_isActive = true;
-	if (!goTo(Data::TPLACE_NONE, Data::TownsWorld::kStartX, Data::TownsWorld::kStartY)) {
-		_isActive = false;
+	_state = kStateCommand;
+	if (!goTo(Data::TPLACE_NONE, party()._x, party()._y)) {
+		_state = kStateNone;
 		showDialog(_("Could not load the FM Towns map."));
 		g_engine->quitGame();
 	}
@@ -239,11 +351,11 @@ void TownsOverworld::freeResources() {
 	_windBox = nullptr;
 	_moonBox = nullptr;
 
-	if (_isActive) {
+	if (isActive()) {
 		sound().clearPendingEffects();
 		sound().stopTune();
 	}
-	_isActive = false;
+	_state = kStateNone;
 	TownsGameView::freeResources();
 }
 
@@ -255,13 +367,13 @@ TownsOverworld::~TownsOverworld() {
 }
 
 bool TownsOverworld::goTo(int place, int x, int y) {
-	if (!_isActive || x != Data::TownsMap::wrap(x) || y != Data::TownsMap::wrap(y))
+	if (!isActive() || x != Data::TownsMap::wrap(x) || y != Data::TownsMap::wrap(y))
 		return false;
 
 	if (place == Data::TPLACE_NONE) {
 		if (!_map.enterWorld())
 			return false;
-		_map.setDawnVisible(_moons.isDawnVisible());
+		_map.setDawnVisible(world()._moons.isDawnVisible());
 	} else {
 		if (place < 0 || place >= Data::TPLACE_COUNT)
 			return false;
@@ -280,18 +392,22 @@ bool TownsOverworld::goTo(int place, int x, int y) {
 }
 
 void TownsOverworld::setMoons(int phase1, int phase2) {
-	if (!_isActive)
+	if (!isActive())
 		return;
 
-	_moons.set(phase1, phase2);
-	_map.setDawnVisible(_moons.isDawnVisible());
+	world()._moons.set(phase1, phase2);
+	_map.setDawnVisible(world()._moons.isDawnVisible());
 	drawMoons();
 	drawMap();
 	present();
 }
 
 bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
-	if (!_isActive)
+	if (_state == kStateConfirmExit) {
+		answerExit(msg);
+		return true;
+	}
+	if (_state != kStateCommand)
 		return true;
 
 	switch (msg.keycode) {
@@ -316,6 +432,13 @@ bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 	case Common::KEYCODE_ESCAPE:
 		message("common.pass");
 		break;
+	case Common::KEYCODE_q:
+		saveGame();
+		if (_state != kStateCommand) {
+			present();
+			return true;
+		}
+		break;
 	default:
 		if (msg.ascii == 0)
 			return true;
@@ -333,7 +456,7 @@ bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 
 bool TownsOverworld::tick() {
 	const uint32 now = g_system->getMillis();
-	if (_isActive && now >= _nextFrameTime) {
+	if (isActive() && now >= _nextFrameTime) {
 		_nextFrameTime = now + FRAME_MILLIS;
 		animate();
 	}

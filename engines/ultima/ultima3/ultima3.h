@@ -58,6 +58,11 @@ class TownsSound;
 
 namespace Ultima3 {
 
+namespace Data {
+class TownsParty;
+class TownsWorldState;
+}
+
 struct Ultima3GameDescription;
 
 class Ultima3Engine : public Engine, public Shared::Events {
@@ -172,6 +177,8 @@ public:
 
 	Shared::TownsScreen *_townsScreen = nullptr;
 	Shared::TownsSound *_townsSound = nullptr;
+	Data::TownsParty *_townsParty = nullptr;
+	Data::TownsWorldState *_townsWorld = nullptr;
 
 	Ultima3Engine(OSystem *syst, const Ultima::UltimaGameDescription *gameDesc);
 	~Ultima3Engine() override;

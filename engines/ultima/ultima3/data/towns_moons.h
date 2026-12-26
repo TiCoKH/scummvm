@@ -28,6 +28,8 @@ namespace Ultima {
 namespace Ultima3 {
 namespace Data {
 
+class TownsTextFile;
+
 /** The two moons of Sosaria and the moon gate */
 class TownsMoons {
 public:
@@ -48,6 +50,9 @@ public:
 
 	/** Rows of the picture of a phase, with the left pixel in the highest bit */
 	static const uint16 *getPicture(int phase);
+
+	/** Read or write the end of WORLD.UT3 */
+	void synchronize(TownsTextFile &file);
 
 private:
 	// Turns for each phase

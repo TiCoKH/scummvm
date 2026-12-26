@@ -77,6 +77,10 @@ private:
 	void openMenu();
 	void chooseMenuItem();
 	void runMenuItem();
+	/** Start the game, if there is a party */
+	void startJourney();
+	/** Say what is missing, and go back to the menu */
+	void refuse(const char *key);
 
 protected:
 	void start() override;

@@ -22,6 +22,7 @@
 #include "ultima/ultima3/data/towns_moons.h"
 
 #include "common/util.h"
+#include "ultima/ultima3/data/towns_text_file.h"
 
 namespace Ultima {
 namespace Ultima3 {
@@ -83,6 +84,26 @@ int TownsMoons::getGateSize() const {
 const uint16 *TownsMoons::getPicture(int phase) {
 	assert(phase >= 0 && phase < TOWNS_MOON_PHASES);
 	return PICTURES[phase];
+}
+
+void TownsMoons::synchronize(TownsTextFile &file) {
+	// The place of the gate always belongs to the phase
+	int gateX = getGate()._x;
+	int gateY = getGate()._y;
+	int gateTime = 0;		// Not used
+
+	file.syncNumber("Moon1", _phase1);
+	file.syncNumber("Moon2", _phase2);
+	file.syncNumber("Moon1time", _turnsLeft1);
+	file.syncNumber("Moon2time", _turnsLeft2);
+	file.syncNumber("Gate_X", gateX);
+	file.syncNumber("Gate_Y", gateY);
+	file.syncNumber("Gatetime", gateTime);
+
+	_phase1 = CLIP<int>(_phase1, 0, TOWNS_MOON_PHASES - 1);
+	_phase2 = CLIP<int>(_phase2, 0, TOWNS_MOON_PHASES - 1);
+	_turnsLeft1 = CLIP<int>(_turnsLeft1, 0, kTurns1 - 1);
+	_turnsLeft2 = CLIP<int>(_turnsLeft2, 0, kTurns2 - 1);
 }
 
 void TownsMoons::advance(int &phase, int &turnsLeft, int turns) {

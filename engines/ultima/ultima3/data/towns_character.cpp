@@ -1,0 +1,105 @@
+/* ScummVM - Graphic Adventure Engine
+ *
+ * ScummVM is the legal property of its developers, whose names
+ * are too numerous to list here. Please refer to the COPYRIGHT
+ * file distributed with this source distribution.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+#include "ultima/ultima3/data/towns_character.h"
+
+#include "common/util.h"
+#include "ultima/ultima3/data/towns_text_file.h"
+
+namespace Ultima {
+namespace Ultima3 {
+namespace Data {
+
+bool TownsCharacter::isValid() const {
+	return TownsItems::getRace((char)_race) && TownsItems::getProfession((char)_profession) &&
+		TownsItems::getSexKey((char)_sex) && TownsItems::getStatusKey((char)_status) &&
+		_readyArmour >= 0 && _readyArmour < TOWNS_ARMOUR_COUNT &&
+		_readyWeapon >= 0 && _readyWeapon < TOWNS_WEAPON_COUNT;
+}
+
+int TownsCharacter::getLevel() const {
+	return CLIP(_experience / 100 + 1, 1, 99);
+}
+
+int TownsCharacter::getSprite() const {
+	const TownsProfessionInfo *profession = TownsItems::getProfession((char)_profession);
+	const int sprite = profession ? profession->_combatTile : 0;
+	return _sex == TSEX_FEMALE ? sprite + 2 : sprite;
+}
+
+void TownsCharacter::setStartingValues() {
+	_status = TSTATUS_GOOD;
+	_magic = TownsItems::getMaxMagic((char)_profession, _intelligence, _wisdom);
+	_hits = 150;
+	_maxHits = 150;
+	_food = 150 * TOWNS_FOOD_UNIT;
+	_gold = 150;
+	_armours[TARMOUR_SKIN] = 1;
+	_armours[TARMOUR_CLOTH] = 1;
+	_weapons[TWEAPON_HAND] = 1;
+	_weapons[TWEAPON_DAGGER] = 1;
+}
+
+void TownsCharacter::synchronize(TownsTextFile &file) {
+	static const char *const MARK_NAMES[TMARK_COUNT] = {
+		"  KING", "  SNAKE", "  FIRE", "  FORCE"
+	};
+	static const char *const CARD_NAMES[TCARD_COUNT] = {
+		"  DEATH", "  MOON", "  SOL", "  LOVE"
+	};
+
+	for (int i = 0; i < TMARK_COUNT; ++i)
+		file.syncFlag(MARK_NAMES[i], _marks[i]);
+	for (int i = 0; i < TCARD_COUNT; ++i)
+		file.syncFlag(CARD_NAMES[i], _cards[i]);
+
+	file.syncNumber("  TORCHES", _torches);
+	file.syncFlag("  MEMBER", _isMember);
+	file.syncLetter("  STATUS", _status);
+	file.syncNumber("  STRENGTH", _strength);
+	file.syncNumber("  DEXTERITY", _dexterity);
+	file.syncNumber("  INTELLIGENCE", _intelligence);
+	file.syncNumber("  WISDOM", _wisdom);
+	file.syncLetter("  RACE", _race);
+	file.syncLetter("  PROFESSION", _profession);
+	file.syncLetter("  SEX", _sex);
+	file.syncNumber("  MAGIC", _magic);
+	file.syncNumber("  HITPOINT", _hits);
+	file.syncNumber("  MAXHIT", _maxHits);
+	file.syncNumber("  EXPERIENCE", _experience);
+	file.syncNumber("  FOOD1", _food);
+	file.syncNumber("  FOOD2", _food2);
+	file.syncNumber("  GOLD", _gold);
+	file.syncNumber("  GEM", _gems);
+	file.syncNumber("  KEY", _keys);
+	file.syncNumber("  POWDER", _powders);
+
+	file.syncIndex("  ARMOUR", _readyArmour);
+	for (int i = 0; i < TOWNS_ARMOUR_COUNT; ++i)
+		file.syncNumber(Common::String::format("  ARMOUR%d", i + 1), _armours[i]);
+	file.syncIndex("  WEAPON", _readyWeapon);
+	for (int i = 0; i < TOWNS_WEAPON_COUNT; ++i)
+		file.syncNumber(Common::String::format("  WEAPON%02d", i + 1), _weapons[i]);
+}
+
+} // namespace Data
+} // namespace Ultima3
+} // namespace Ultima

@@ -22,9 +22,9 @@
 #include "ultima/ultima3/views/fmt/towns_title.h"
 
 #include "common/system.h"
-#include "common/translation.h"
 #include "ultima/shared/fmt/tiff_loader.h"
 #include "ultima/shared/fmt/towns_screen.h"
+#include "ultima/ultima3/data/towns_party.h"
 #include "ultima/ultima3/towns_music.h"
 #include "ultima/ultima3/ultima3.h"
 
@@ -290,14 +290,32 @@ void TownsTitle::runMenuItem() {
 		g_engine->quitGame();
 		break;
 	case kMenuOrganize:
-		showDialog(_("This part of the FM Towns version is not supported yet."));
-		openMenu();
+		replaceView("TownsRegister");
 		break;
 	default:
-		// There can't be a party yet, so this just shows the world
-		replaceView("TownsOverworld");
+		startJourney();
 		break;
 	}
+}
+
+void TownsTitle::startJourney() {
+	if (!Data::TownsParty::hasFiles()) {
+		refuse("title.no_roster");
+		return;
+	}
+
+	g_engine->_townsParty->load();
+	if (g_engine->_townsParty->isFormed())
+		replaceView("TownsOverworld");
+	else
+		refuse("form.form_first");
+}
+
+void TownsTitle::refuse(const char *key) {
+	sound().playEffect(Shared::kEffectFuzz);
+	showInfo(key);
+	_state = kStateMessage;
+	present();
 }
 
 void TownsTitle::start() {

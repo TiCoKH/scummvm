@@ -24,7 +24,8 @@
 
 #include "common/array.h"
 #include "ultima/ultima3/data/towns_map.h"
-#include "ultima/ultima3/data/towns_moons.h"
+#include "ultima/ultima3/data/towns_party.h"
+#include "ultima/ultima3/data/towns_world_state.h"
 #include "ultima/ultima3/gfx/fmt/towns_tiles.h"
 #include "ultima/ultima3/views/fmt/towns_game_view.h"
 
@@ -37,25 +38,37 @@ class TownsOverworld : public TownsGameView {
 private:
 	static const int kViewTiles = Data::TownsMap::kViewTiles;
 	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
-	static const int kPartySize = 4;
+
+	enum State {
+		kStateNone,
+		kStateCommand,
+		kStateConfirmExit
+	};
 
 	Data::TownsMap _map;
-	Data::TownsMoons _moons;
 	Gfx::TownsTiles _tiles;
 	Common::Array<byte> _viewPixels;
-	bool _isActive = false;
-	int _x = Data::TownsWorld::kStartX;
-	int _y = Data::TownsWorld::kStartY;
+	State _state = kStateNone;
+	int _x = 0;
+	int _y = 0;
+	int _sprite = 0;			// Picture of the party
 	int _wind = 0;				// 0 for none, or north, east, south, west
 	int _windFrames = 0;		// Until it may change
 	uint32 _nextFrameTime = 0;
 	uint _frame = 0;
 
-	Shared::TextBox *_playerBoxes[kPartySize] = {};
+	Shared::TextBox *_playerBoxes[Data::TOWNS_PARTY_SIZE] = {};
 	Shared::TextBox *_messageBox = nullptr;
 	Shared::TextBox *_windBox = nullptr;
 	Shared::TextBox *_moonBox = nullptr;
 
+	Data::TownsParty &party() const;
+	Data::TownsWorldState &world() const;
+	bool isActive() const { return _state != kStateNone; }
+
+	void openPlayerBoxes();
+	/** Show the values and the picture of a member (SCR_drawPlayer) */
+	void drawPlayer(int index);
 	void drawMap();
 	void drawMoons();
 	void drawMoon(int column, int phase);
@@ -66,6 +79,9 @@ private:
 	/** Put the cursor where the next command is shown */
 	void prompt();
 	void move(int deltaX, int deltaY, const char *directionKey);
+	/** Quit and save */
+	void saveGame();
+	void answerExit(const Graphics::Views::KeypressMessage &msg);
 	void endTurn();
 
 protected:

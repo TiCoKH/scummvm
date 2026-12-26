@@ -39,6 +39,7 @@
 #include "ultima/ultima3/views/title.h"
 #include "ultima/ultima3/views/fmt/towns_intro.h"
 #include "ultima/ultima3/views/fmt/towns_overworld.h"
+#include "ultima/ultima3/views/fmt/towns_register.h"
 #include "ultima/ultima3/views/fmt/towns_title.h"
 
 namespace Ultima {
@@ -66,6 +67,7 @@ struct Views {
 struct TownsViews {
 	TownsIntro _townsIntro;
 	TownsOverworld _townsOverworld;
+	TownsRegister _townsRegister;
 	TownsTitle _townsTitle;
 };
 

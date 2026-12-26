@@ -36,6 +36,8 @@
 #include "ultima/ultima3/music.h"
 #include "ultima/ultima3/sound_effects.h"
 #include "ultima/ultima3/data/data.h"
+#include "ultima/ultima3/data/towns_party.h"
+#include "ultima/ultima3/data/towns_world_state.h"
 #include "ultima/ultima3/gfx/charset.h"
 #include "ultima/ultima3/gfx/dungeon_view.h"
 #include "ultima/ultima3/gfx/shapes.h"
@@ -85,6 +87,8 @@ Ultima3Engine::~Ultima3Engine() {
 	delete _pcSpeaker;
 	delete _townsScreen;
 	delete _townsSound;
+	delete _townsParty;
+	delete _townsWorld;
 }
 
 uint32 Ultima3Engine::getFeatures() const {
@@ -147,6 +151,8 @@ Common::Error Ultima3Engine::runFMTowns() {
 
 	_townsScreen = new Shared::TownsScreen(640, 480);
 	_townsSound = new Shared::TownsSound(_mixer);
+	_townsParty = new Data::TownsParty();
+	_townsWorld = new Data::TownsWorldState();
 	setDebugger(new Console());
 
 	Views::TownsViews views;
