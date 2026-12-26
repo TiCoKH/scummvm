@@ -144,3 +144,3638 @@ option:
   journey_item:
     en: "{Journey Onward}        "
     ja: "{J)}旅を続ける                      "
+
+common:
+  press_space:
+    en: "{Press}［{Space}］"
+    ja: "何かキ－を押してください。"
+  pass:
+    en: "{Pass..}"
+    ja: "パス{...}"
+  what:
+    en: "{What?}"
+    ja: "えっ{?}"
+  menu_exit:
+    en: "  {Q}－{Exit}"
+    ja: "  {Q}－やめる"
+  you_need:
+    en: "{You need}："
+    ja: "どうしますか{?}"
+  exit:
+    en: "{Exit..}"
+    ja: "やめる{...}"
+
+disk:
+  write_protected:
+    en: "{Write} {Protected!} {Push}［{SPACE}］"
+    ja: "ディスクが書き込み許可でない{!}［許可にしたらキ－を押せ］"
+  not_ready:
+    en: "{Drive} {is} {not} {ready!} {Push}［{SPACE}］"
+    ja: "ディスクをドライブ０に挿入せよ。［挿入したらキ－を押せ］"
+  insert_blank:
+    en: "{Initialize} {A} {Disk!} {Push}［{SPACE}］"
+    ja: "初期化したディスクをドライブ０に挿入せよ。［キ－を押せ］"
+  wrong_disk:
+    en: "{A WRONG DISK! Push}［{SPACE}］"
+    ja: "正しいディスクをドライブ０に挿入せよ{!}［挿入したらキ－を押せ］"
+  insert_disk:
+    en: "{0Drive is not ready! Push}［{SPACE}］"
+    ja: "ディスクをドライブ０に挿入するがよい。［挿入したらキ－を押せ］"
+  insert_blank_2:
+    en: "{Initialize A Disk! Push}［{SPACE}］"
+    ja: "初期化したディスクをドライブ０に挿入せよ。［キ－を押す］"
+  warning:
+    en: "{WARNING}：{WRITE} {PROTECTED}"
+    ja: "注意：ディスクが書き込み禁止である{!}"
+  map_data_error:
+    en: "{MAP} {DATA} {ERROR}"
+    ja: "マップデ－タの読み込みに失敗しました"
+  saving_roster:
+    en: "{Wait}：{Saving Roster data}"
+    ja: "名簿デ－タを保存中です"
+  saving_party:
+    en: "{Wait}：{Saving Party data}"
+    ja: "パ－ティのデ－タを保存中です"
+  saving_players:
+    en: "{Wait}：{Saving Player data}"
+    ja: "旅のパ－ティのデ－タを保存中です"
+  saving_world:
+    en: "{Wait}：{Saving World data}"
+    ja: "世界デ－タを保存中です"
+  dungeon_data_error:
+    en: "{DUNGEON} {DATA} {ERROR}"
+    ja: "ダンジョンデ－タが読めませんでした"
+  making_world:
+    en: "{Wait}：{Making World data}"
+    ja: "世界デ－タを作成しています"
+
+ask:
+  pass_number:
+    en: "{Pass}　"
+    ja: "パス{..}　"
+  yes_or_no:
+    en: "{Push}　［{Y}］{for Yes,or}　［{N}］{for No.}"
+    ja: "承諾するならば［{Y}］を{,}しないならば［{N}］を押せ{!}"
+  yes:
+    en: "{YES}　"
+    ja: "{YES}　"
+  no:
+    en: "{NO}　　"
+    ja: "{NO}　　"
+  pass:
+    en: "{PASS}"
+    ja: "パス{..}"
+  player_help:
+    en: "{Select a player(1}－{4)!}"
+    ja: "{1}から{4}のキ－で{,}仲間から誰か{1}人を選べ。"
+  he_is_dead:
+    en: "{He lives in Hell now.}"
+    ja: "彼は黄泉の国をさまよっておる。"
+  she_is_dead:
+    en: "{She lives in Hell now.}"
+    ja: "彼女は黄泉の国をさまよっておる。"
+  direction:
+    en: "{Direct?}"
+    ja: "どの方向へ{?}　"
+  direction_help:
+    en: "{Direct with a arrow key!}"
+    ja: "カ－ソルキ－を用いて{,}方向を示せ{!}"
+  north:
+    en: "{North}"
+    ja: "北へ"
+  south:
+    en: "{South}"
+    ja: "南へ"
+  east:
+    en: "{East}"
+    ja: "東へ"
+  west:
+    en: "{West}"
+    ja: "西へ"
+  more:
+    en: "{Press} ［{SPACE}］ {to} {read} {more.}"
+    ja: "何かキ－を押して続けよ{!}"
+
+status:
+  calm_wind:
+    en: "{Calm  Wind}"
+    ja: "　　おだやかな風　　"
+  north_wind:
+    en: "{North Wind}"
+    ja: "　　北　 の　 風　　"
+  east_wind:
+    en: "{East  Wind}"
+    ja: "　　東　 の　 風　　"
+  south_wind:
+    en: "{South Wind}"
+    ja: "　　南　 の　 風　　"
+  west_wind:
+    en: "{West  Wind}"
+    ja: "　　西　 の　 風　　"
+  hits_magic:
+    en: "{H}：　　　　　{M}："
+    ja: "{H}：　　　　　{M}："
+  food_level:
+    en: "{F}：　　　　　{L}："
+    ja: "{F}：　　　　　{L}："
+  moves:
+    en: "  {moves}"
+    ja: "  {moves}"
+
+help:
+  # The original only has Japanese here.
+  position:
+    en: "X =      Y =     (    )"
+    ja: "X =      Y =     (    )"
+  map_sosaria:
+    en: "MAP:Sosaria"
+    ja: "MAP:ソ－サリア大陸"
+  map_towne:
+    en: "MAP:Towne"
+    ja: "MAP:町の中"
+  map_exodus:
+    en: "MAP:Castle of Exodus"
+    ja: "MAP:エクソダス城"
+  map_shrine:
+    en: "MAP:Shrine"
+    ja: "MAP:神殿の中"
+  map_ambrosia:
+    en: "MAP:Ambrosia"
+    ja: "MAP:アムブロシア"
+  map_dungeon:
+    en: "MAP:Dungeon"
+    ja: "MAP:ダンジョンの中"
+  map_combat:
+    en: "＜＜{Combat}＞＞"
+    ja: "＜＜戦闘中＞＞"
+  commands:
+    en: "    ［{COMMANDS}］"
+    ja: "   ［コマンドリスト］    "
+  commands_a:
+    en: "A)ttack     N)egate time"
+    ja: "A)ttack 戦闘 N)egate 停止"
+  commands_b:
+    en: "B)oard      O)ther      "
+    ja: "B)oard  搭乗 O)ther  他  "
+  commands_c:
+    en: "C)ast       P)eer at gem"
+    ja: "C)ast   呪文 P)eer   俯瞰"
+  commands_d:
+    en: "D)escend    Q)uit&save  "
+    ja: "D)ecend 降下 Q)uit&save  "
+  commands_e:
+    en: "E)nter      R)eady      "
+    ja: "E)nter  入る R)eady  装備"
+  commands_f:
+    en: "F)ire       S)teal chest"
+    ja: "F)ire   砲撃 S)teal  盗む"
+  commands_g:
+    en: "G)et chest  T)ransact   "
+    ja: "G)et    取る T)rans- 話す"
+  commands_h:
+    en: "H)and       U)nlock     "
+    ja: "H)and   渡す U)nlock 解錠"
+  commands_i:
+    en: "I)gnite     V)olume     "
+    ja: "I)gnite 松明 V)olume 音声"
+  commands_j:
+    en: "J)oin gold  W)ear       "
+    ja: "J)oin   集金 W)ear   防具"
+  commands_k:
+    en: "K)limb      X)-it       "
+    ja: "K)limb  上昇 X)-it   出る"
+  commands_l:
+    en: "L)ook       Y)ell       "
+    ja: "L)ook   調査 Y)ell   叫ぶ"
+  commands_m:
+    en: "M)odify     Z)tats      "
+    ja: "M)odify 隊列 Z)Stat  状態"
+  cleric:
+    en: "     ［{CLERIC}］"
+    ja: "［マジックリスト(祈祷)］ "
+  cleric_a:
+    en: "A)PONTORI   dispels dead"
+    ja: "A)PONTRI  ｱﾝﾃﾞｯﾄﾞ系を解呪"
+  cleric_b:
+    en: "B)APPAR UNEM opens chest"
+    ja: "B)APPAR UNEM     解錠呪文"
+  cleric_c:
+    en: "C)SANCTU           heals"
+    ja: "C)SANCTU         治癒呪文"
+  cleric_d:
+    en: "D)LUMINAE          light"
+    ja: "D)LUMINAE        光明呪文"
+  cleric_e:
+    en: "E)REC SU              up"
+    ja: "E)REC SU         上昇呪文"
+  cleric_f:
+    en: "F)REC DU            down"
+    ja: "F)REC DU         下降呪文"
+  cleric_g:
+    en: "G)LIB REC     teleports "
+    ja: "G)LIB REC        壁抜呪文"
+  cleric_h:
+    en: "H)ALCORT    cures poison"
+    ja: "H)ALCORT         解毒呪文"
+  cleric_i:
+    en: "I)SEQUITU       way out "
+    ja: "I)SEQUITU        脱出呪文"
+  cleric_j:
+    en: "J)SOMINAE   bright light"
+    ja: "J)SOMINAE        光明呪文"
+  cleric_k:
+    en: "K)SANCTU MANI heals much"
+    ja: "K)SANCTU MANI    治癒呪文"
+  cleric_l:
+    en: "L)VIEDA     view of area"
+    ja: "L)VIEDA          鳥瞰呪文"
+  cleric_m:
+    en: "M)EXCUUN  magic missile "
+    ja: "M)EXCUUN       魔法矢呪文"
+  cleric_n:
+    en: "N)SURMANDUM     revives "
+    ja: "N)SURMANDUM      復活呪文"
+  cleric_o:
+    en: "O)ZXKUQYB   destroys all"
+    ja: "O)ZXKUQYB        破壊呪文"
+  cleric_p:
+    en: "P)ANJU SERMANI from ash "
+    ja: "P)ANJU SERMANI   復活呪文"
+  wizard:
+    en: "     ［{WIZARD}］"
+    ja: "［マジックリスト(魔術)］ "
+  wizard_a:
+    en: "A)REPOND    dispels orcs"
+    ja: "A)REPOND     魔獣解呪呪文"
+  wizard_b:
+    en: "B)MITTAR   magic missile"
+    ja: "B)MITTAR           魔法弾"
+  wizard_c:
+    en: "C)LORUM            light"
+    ja: "C)LORUM          光明呪文"
+  wizard_d:
+    en: "D)DOR ACRON         down"
+    ja: "D)DOR ACRON      下降呪文"
+  wizard_e:
+    en: "E)SUR ACRON           up"
+    ja: "E)SUR ACRON      上昇呪文"
+  wizard_f:
+    en: "F)FULGAR       fire ball"
+    ja: "F)FULGAR         魔法火球"
+  wizard_g:
+    en: "G)DAG ACRON    teleports"
+    ja: "G)DAG ACRON  瞬間移動呪文"
+  wizard_h:
+    en: "H)MENTAR     drains life"
+    ja: "H)MENTAR     生命吸引呪文"
+  wizard_i:
+    en: "I)DAG LORUM bright light"
+    ja: "I)DAG LORUM      光明呪文"
+  wizard_j:
+    en: "J)FAL DIVI cleric spells"
+    ja: "J)FAL DIVI 祈祷呪開眼呪文"
+  wizard_k:
+    en: "K)NOXUM           flames"
+    ja: "K)NOXUM          火炎呪文"
+  wizard_l:
+    en: "L)DECORP        destroys"
+    ja: "L)DECORP         消滅呪文"
+  wizard_m:
+    en: "M)ALTAIR      stops time"
+    ja: "M)ALTAIR     時間停止呪文"
+  wizard_n:
+    en: "N)DAG MENTAR  kills many"
+    ja: "N)DAG ENTAIR     殺戮呪文"
+  wizard_o:
+    en: "O)NECORP     weakens all"
+    ja: "O)NECORP     生命消滅呪文"
+  wizard_p:
+    en: "P)             forbidden"
+    ja: "P)                   禁呪"
+
+register:
+  title:
+    en: "{Register}"
+    ja: "キャラクタ登録簿"
+  empty:
+    en: "{Empty}"
+    ja: "［未登録］"
+  header:
+    en: "［{Party Organization}］"
+    ja: "        ［  パ－ティを編制する  ］      "
+  option:
+    en: "{Option}："
+    ja: "＜選　択＞　："
+  canceled:
+    en: "{Canceled!}　            "
+    ja: "中止しました　　　         "
+  entry:
+    en: "{Entry(1}－{20)}＃      "
+    ja: "登録番号{(1}－{20)}　－      "
+  entry_range:
+    en: "{(1}－{20 Only!)}               "
+    ja: "{(1}　～　{20}を入力{!)}                "
+  pass:
+    en: "{Pass...}"
+    ja: "パス{.....}"
+
+create:
+  sex_heading:
+    en: "［{Sex}］"
+    ja: "［性別］"
+  sex_male:
+    en: "{M)ale}"
+    ja: "{M)}男性"
+  sex_female:
+    en: "{F)emale}"
+    ja: "{F)}女性"
+  race_heading:
+    en: "［{Race}］"
+    ja: "［種族］"
+  race_human:
+    en: "{H)uman}"
+    ja: "{H)}人間"
+  race_elf:
+    en: "{E)lf}"
+    ja: "{E)}エルフ"
+  race_dwarf:
+    en: "{D)warf}"
+    ja: "{D)}ドワ－フ"
+  race_bobbit:
+    en: "{B)obbit}"
+    ja: "{B)}ボビット"
+  race_fuzzy:
+    en: "{F)uzzy}"
+    ja: "{F)}ファジィ－"
+  type_heading:
+    en: "［{Type}］"
+    ja: "［職業］"
+  types1:
+    en: "{F)ighter  B)arbarian}　　"
+    ja: "{F)}戦士　　　　　　{B)}野蛮人　　　　　　　"
+  types2:
+    en: "{C)leric   D)ruid}　　　　　　"
+    ja: "{C)}僧侶　　　　　　{D)}ドルイド僧　　　　　"
+  types3:
+    en: "{W)izard   I)llusionist}"
+    ja: "{W)}魔法使い        {I)}幻術師"
+  types4:
+    en: "{T)hief    A)lchemist}　　"
+    ja: "{T)}盗賊　　　　　　{A)}錬金術師　　　　　　"
+  types5:
+    en: "{P)aladin  R)anger}　　　　　"
+    ja: "{P)}聖騎士　　　　　{R)}遊撃兵　　　　　　　"
+  types6:
+    en: "{L)ark}"
+    ja: "{L)}吟遊詩人"
+  create_question:
+    en: "－－{Create?}                "
+    ja: "－－登録しますか{?}         "
+  ok:
+    en: "{O.K.?(Y}／{N)}"
+    ja: "{O.K.?(Y}／{N)}"
+  title:
+    en: "{Create}"
+    ja: "キャラクタ作成"
+  not_empty:
+    en: "{(Not Empty!)}　　　　　"
+    ja: "{(}誰かいる{!)}　　　　　　　　　"
+  points:
+    en: "　　　　　　{Points}：{50}"
+    ja: "                ポイント：{50}"
+  label_name:
+    en: "　　　　　　　　{Name}："
+    ja: "                名　　前："
+  label_sex:
+    en: "　　　　　　　　{S} {e} {x}："
+    ja: "                性　　別："
+  label_race:
+    en: "　　　　　　　　{Race}："
+    ja: "                種　　族："
+  label_type:
+    en: "　　　　　　　　{Type}："
+    ja: "                職　　業："
+  label_strength:
+    en: "{Strength........}　"
+    ja: "戦闘力{.............}　"
+  label_dexterity:
+    en: "{Dexterity.......}　"
+    ja: "素早さ{.............}　"
+  label_intelligence:
+    en: "{Intelligence....}　"
+    ja: "知　性{.............}　"
+  label_wisdom:
+    en: "{Wisdom..........}　"
+    ja: "賢明さ{.............}　"
+  created:
+    en: "－－{Created!}　　　　　　　"
+    ja: "－－登録されました 　　　　"
+
+terminate:
+  title:
+    en: "{Terminate!}"
+    ja: "キャラクタの削除"
+  which_member:
+    en: "{Which member?}　　　　　"
+    ja: "どのキャラクタを削除しますか{?}"
+  help:
+    en: "{Select with arrows}　"
+    ja: "矢印キ－で選んでください              "
+  canceled:
+    en: "{Canceled}                        "
+    ja: "中止しました                        "
+  with_a_party:
+    en: "{(With a party)}　　　　"
+    ja: "{(}パ－ティに参加中{)}　　　　　　"
+  no_one_there:
+    en: "{(No one there)}        "
+    ja: "{(}そこには誰もいない{)}             "
+  question:
+    en: "　－－　{Terminate?}　　　"
+    ja: "　－－　を削除しますか{?} 　　　"
+  ok:
+    en: "{O.K.?(Y}／{N)}"
+    ja: "{O.K.?(Y}／{N)}"
+  terminated:
+    en: "{Terminated!}　　　　　　　　　　"
+    ja: "削除されました　　　　　　　　　　　　　　"
+
+look_character:
+  title:
+    en: "{Look at a Character}"
+    ja: "キャラクタ－の状態を見る"
+  no_one_there:
+    en: "{(No one there)}　　　　"
+    ja: "{(}誰も登録されていない{)}　　　　"
+  label_name:
+    en: "　　　　　　　　{Name}："
+    ja: "                名　　前："
+  label_sex:
+    en: "　　　　　　　　{S} {e} {x}："
+    ja: "                性　　別："
+  label_race:
+    en: "　　　　　　　　{Race}："
+    ja: "                種　　族："
+  label_type:
+    en: "　　　　　　　　{Type}："
+    ja: "                職　　業："
+  label_status:
+    en: "　　　　　　{Status}："
+    ja: "        コンディション  ："
+  label_weapon:
+    en: "　　　　　　{Weapon}："
+    ja: "                武　器  ："
+  label_armour:
+    en: "　　　　　　{Armour}："
+    ja: "                防　具  ："
+  label_strength:
+    en: "　　　　{Strength}："
+    ja: "                戦闘力  ："
+  label_dexterity:
+    en: "　　　{Dexterity}："
+    ja: "                素早さ  ："
+  label_intelligence:
+    en: "{Intelligence}："
+    ja: "                知  性  ："
+  label_wisdom:
+    en: "　　　　　　{Wisdom}："
+    ja: "                賢明さ  ："
+  label_hit_points:
+    en: "　　{Hit points}："
+    ja: "        ヒットポイント  ："
+  label_experience:
+    en: "　　{Experience}："
+    ja: "                経験値  ："
+  label_food:
+    en: "　　　　　　　　{Food}："
+    ja: "                食　料  ："
+  label_gold:
+    en: "　　　　　　　　{Gold}："
+    ja: "                お　金  ："
+
+form:
+  loading:
+    en: "{Loading} {data!}"
+    ja: "デ－タを読み込んでいます{!}"
+  form_first:
+    en: "{Form first! Push}［{SPACE}］"
+    ja: "まず{,}パ－ティを編制してください［何かキ－を押す］"
+  title:
+    en: "{Form the party}："
+    ja: "パ－ティを編制する          ："
+  party_in_use:
+    en: "{(Party in Use)}        "
+    ja: "{(}パ－ティは編制済{)}                "
+  which_member:
+    en: "{Which member?}　　　　　"
+    ja: "どのキャラクタをパ－ティに入れますか{?}"
+  help:
+    en: "{Select with arrows}　"
+    ja: "矢印キ－で選んでください              "
+  canceled:
+    en: "{Canceled}                        "
+    ja: "編制を中止しました                      "
+  already_selected:
+    en: "{(Already Selected)}"
+    ja: "{(}既に選択済{)}                      "
+  no_one_there:
+    en: "{(No one there)}        "
+    ja: "{(}そこには誰もいない{)}             "
+  no_active_players:
+    en: "{(No Active Players)}"
+    ja: "{(}生きているプレイヤ－がいない{)}  "
+  ok:
+    en: "{O.K.?(Y}／{N)}                  "
+    ja: "登録しますか{?(Y}／{N)}               "
+  canceled_end:
+    en: "{Canceled!}　            "
+    ja: "編制を中止しました　　　         "
+  formed:
+    en: "{(Formed)}                    "
+    ja: "{(}編制しました{)}                    "
+
+disperse:
+  title:
+    en: "{Disperse the party}"
+    ja: "パ－ティを解散する"
+  no_party:
+    en: "{(No Party)}                "
+    ja: "{(}パ－ティがいない{)}                "
+  canceled:
+    en: "{Canceled!}　            "
+    ja: "解散を中止しました　　　         "
+  dispersed:
+    en: "{(Dispersed!)}"
+    ja: "{(}解散した{!)}"
+
+ztats:
+  show_all:
+    en: "{Players}’{Status}"
+    ja: "プレイヤ－の状態を見る"
+  status:
+    en: "　　{STATUS}　　"
+    ja: "　プレイヤ－の状態　"
+  name:
+    en: "{Name}："
+    ja: "名　前　："
+  attributes:
+    en: "　［{ATTRIBUTES}］"
+    ja: "　［一般能力値］"
+  str:
+    en: "{Str.....}　："
+    ja: "戦闘力{......}："
+  dex:
+    en: "{Dex.....}　："
+    ja: "素早さ{......}："
+  int:
+    en: "{Int.....}　："
+    ja: "知　性{......}："
+  wis:
+    en: "{Wis.....}　："
+    ja: "賢明さ{......}："
+  m_p:
+    en: "{M.P.....}　："
+    ja: "マジックポイント{.}："
+  h_p:
+    en: "{H.P.....}　："
+    ja: "ヒットポイント{..}："
+  m_h:
+    en: "{M.H.....}　："
+    ja: "最大ヒットポイント："
+  exp:
+    en: "{Exp.....}　："
+    ja: "経験値{......}："
+  inventory:
+    en: "　［{Inventory}］"
+    ja: "　［持ち物］"
+  gold:
+    en: "{Gold....}　："
+    ja: "ゴ－ルド{.....}："
+  gems:
+    en: "{Gems....}　："
+    ja: "水晶球{......}："
+  keys:
+    en: "{keys....}　："
+    ja: "鍵{........}："
+  powd:
+    en: "{Powd....}　："
+    ja: "時の砂{......}："
+  trch:
+    en: "{Trch....}　："
+    ja: "松明{.......}："
+  card_of_death:
+    en: "{Card} {of} {Death}"
+    ja: "「 死 」のカ－ド　　　　"
+  card_of_sol:
+    en: "{Card} {of} {Sol}　　"
+    ja: "「太陽」のカ－ド　　　　"
+  card_of_love:
+    en: "{Card} {of} {Love}　"
+    ja: "「 愛 」のカ－ド　　　　"
+  card_of_moons:
+    en: "{Card} {of} {Moons}"
+    ja: "「 月 」のカ－ド　　　　"
+  mark_of_force:
+    en: "{Mark} {of} {Force}"
+    ja: "「 力 」の印　　　　　　"
+  mark_of_fire:
+    en: "{Mark} {of} {Fire}　"
+    ja: "「 火 」の印　　　　　　"
+  mark_of_snake:
+    en: "{Mark} {of} {Snake}"
+    ja: "「 蛇 」の印　　　　　　"
+  mark_of_kings:
+    en: "{Mark} {of} {Kings}"
+    ja: "「 王 」の印　　　　　　"
+  weapon:
+    en: "{Weapon..}　："
+    ja: "装備中の武器{..}　："
+  armour:
+    en: "{Armour..}　："
+    ja: "装備中の防具{..}　："
+  weapons:
+    en: "　［{Weapons}］"
+    ja: "　［持っている武器］"
+  armours:
+    en: "　［{Armours}］"
+    ja: "　［持っている防具］"
+  question:
+    en: "{Z)status}\n{Whose} {status?}\n－"
+    ja: "{Z)}プレイヤ－の状態を見る\n誰を見るか{?}\n－"
+
+move:
+  blocks_thing:
+    en: "{blocks you!}"
+    ja: "があって進めない{!}"
+  blocks_person:
+    en: "{blocks you!}"
+    ja: "がいて進めない{!}"
+  whirlpool_blocks:
+    en: "{Whirlpool} {blocks}\n{you!}"
+    ja: "大渦巻があって進めない{!}"
+  blocks_thing_spaced:
+    en: "　{blocks you!}"
+    ja: "があって進めない{!}"
+  blocks_person_spaced:
+    en: "　{blocks you!}"
+    ja: "がいて進めない{!}"
+  counter_blocks:
+    en: "{You} {can}'{t} {go} {that}\n{way!}"
+    ja: "進めない{!}"
+  north:
+    en: "{North}"
+    ja: "北へ進む"
+  south:
+    en: "{South}"
+    ja: "南へ進む"
+  east:
+    en: "{East}"
+    ja: "東へ進む"
+  west:
+    en: "{West}"
+    ja: "西へ進む"
+
+turn:
+  poisoned:
+    en: "{Poisoned!}"
+    ja: "毒がまわっている{!}"
+  starving:
+    en: "{Starving!}"
+    ja: "食料がない{!}"
+  all_dead:
+    en: "{All are dead!}"
+    ja: "パ－ティ－は全滅した{!}"
+  returned:
+    en: "{You} {returned} {to}\n{Sosaria!}"
+    ja: "なつかしきソ－サリア{!}"
+  klimb_up:
+    en: "{Klimb} {Up}"
+    ja: "{K)}梯子を上る"
+  not_here:
+    en: "{Not} {here!}"
+    ja: "ここでは{,}出来ぬ{!}"
+  descend:
+    en: "{Descend}"
+    ja: "{D)}梯子を下る"
+  what:
+    en: "{What?}"
+    ja: "えっ{??}"
+
+whirlpool:
+  ship_destroyed:
+    en: "{A ship was}\n{destroyed...}"
+    ja: "船が沈んだ{...}"
+  engulfed:
+    en: "{A} {huge} {whirlpool}\n{engulfed} {your}\n{ship!}"
+    ja: "巨大な渦巻があなたの乗った船を\n巻き込んでしまった{!}"
+  dragged:
+    en: "{Dragged} {into} {the}\n{waterly} {grave,}"
+    ja: "海底の墓場に引き込まれながら{,}"
+  fainted:
+    en: "{you} {fainted} {away}\n......"
+    ja: "あなたは気を失っていった{.}"
+  dark:
+    en: "{All} {is} {dark!}"
+    ja: "何も見えない{!}"
+  made_it:
+    en: "{You} {made} {it!}"
+    ja: "助かったぞ{!}"
+  wait1:
+    en: "  {wait..}"
+    ja: "どれだけの時間が"
+  wait2:
+    en: "{..}"
+    ja: "過ぎたのか{?}"
+  where:
+    en: "{\"Where} {am} {I?\"}"
+    ja: "「ここは何処なんだろう{?}」"
+  awakened:
+    en: "{You} {awakened} {and}\n{saw} {the} {sky,the}\n{sea,and} {the}\n{grass} {plane.}"
+    ja: "意識を取り戻したあなたは{,}空や海や草原を見渡した{.}"
+  red:
+    en: "{Everything} {was}\n{in} {red!}"
+    ja: "すべてのものが赤かった{!}"
+  started:
+    en: "{You} {searched} {for}\n{some} {items} {you}\n{needed,and}\n{started} {to} {walk}\n{into} {the} {unknown}\n{world.}"
+    ja: "あなたは必要なものを探し集める\nと未知の世界の探索へでかけてい\nった{.}"
+
+fire:
+  fire:
+    en: "{Fire!}"
+    ja: "{F}：砲撃{!}"
+  what:
+    en: "{What?}"
+    ja: "えっ{??}"
+  not_onboard:
+    en: "{Not onboard!}"
+    ja: "船に乗っていない{!}"
+  pass:
+    en: "{Pass..}"
+    ja: "パス{..}"
+  destroyed:
+    en: "　{destroyed!}"
+    ja: "　を撃破した{!}"
+  miss:
+    en: "{Miss!}"
+    ja: "当たらない{!}"
+
+join:
+  command:
+    en: "{Join gold}"
+    ja: "{J)}お金を集める"
+  to_whom:
+    en: "{to ?}"
+    ja: "誰に{?}"
+  no_room:
+    en: "{No room!}"
+    ja: "これ以上持てない{!}"
+  gold_joined:
+    en: "{gold} {joined}"
+    ja: "ゴ－ルドを集めた"
+
+ignite:
+  command:
+    en: "{Ignite a torch}"
+    ja: "{I)}松明をつける"
+  not_here:
+    en: "{Not} {here!}"
+    ja: "ここでは{,}出来ぬ{!}"
+  question:
+    en: "{Whose torch?}"
+    ja: "誰の松明をつける{?}"
+  no_torches:
+    en: "{Oops!}\n{Too few torches!}"
+    ja: "うっ{!}松明がない{!}"
+
+negate:
+  command:
+    en: "{Negate time}"
+    ja: "{N)}時の流れから抜ける"
+  question:
+    en: "{Whose powder?}"
+    ja: "誰の「時の砂」を使う{?}"
+  no_powders:
+    en: "{Oops!}\n{Too few powders!}"
+    ja: "うっ{!}「時の砂」がない{!}"
+
+yell:
+  command:
+    en: "{Yell}\n{Whom?}"
+    ja: "{Y)}叫ぶ\n誰が叫ぶか{?}"
+  word:
+    en: "{Word?}"
+    ja: "何と叫ぶ{?}"
+  onboard:
+    en: "{Onboard!}"
+    ja: "船に乗るべし{!}"
+  thank_you:
+    en: "{Thank} {you!}"
+    ja: "有り難うごぜえます{!}"
+  money:
+    en: "{Money!}"
+    ja: "有り難うごぜえます{!}"
+  king_of_rpg:
+    en: "{KING OF RPG!}"
+    ja: "{RPG}の王者{!!}"
+  happy:
+    en: "{HAPPY!}"
+    ja: "うれぴ－{!!}"
+  kyon2:
+    en: "{KYON2!}"
+    ja: "{KYON2!}"
+  are_you_sleepy:
+    en: "{Are} {you} {sleepy?}"
+    ja: "眠いの{?}"
+  my_old_freind:
+    en: "{My old freind!}"
+    ja: "ああ{,}我が旧友よ{!}"
+  your_freind:
+    en: "{YOUR FREIND!}"
+    ja: "あなたの良き友{!}"
+  my_heart:
+    en: "{My heart!}"
+    ja: "我が心の君{!}"
+  maybe_with_you_always:
+    en: "MAYBE WITH YOU,ALWAYS!"
+    ja: "いつも汝とともに{!}"
+  mode_english:
+    en: "{mode}：{English}"
+    ja: "日本語表示モ－ド"
+  dungeon_master:
+    en: "{Dungeon} {master}"
+    ja: "ダンジョンマスタ－"
+  ultima_master:
+    en: "{Ultima} {master}"
+    ja: "ウルティママスタ－"
+  zombie:
+    en: "{Zombie!}"
+    ja: "ゾンビモ－ド"
+  richman:
+    en: "{Richman}"
+    ja: "お金持ちモ－ド"
+  no_effect:
+    en: "{No effect!}"
+    ja: "何も起こらない{!}"
+
+other:
+  command:
+    en: "{Other} {command!}"
+    ja: "{O)}動詞入力コマンド{!}"
+  question:
+    en: "{Whom?}"
+    ja: "誰がする{?}"
+  word:
+    en: "{Command?}\n－"
+    ja: "命令は{?}\n－"
+  word1:
+    en: "{1)INSERT}"
+    ja: "{1)INSERT}"
+  word2:
+    en: "{2)DIG}"
+    ja: "{2)DIG}"
+  word3:
+    en: "{3)SEARCH}"
+    ja: "{3)SEARCH}"
+  word4:
+    en: "{4)BRIBE}"
+    ja: "{4)BRIBE}"
+  word5:
+    en: "{5)PRAY}"
+    ja: "{5)PRAY}"
+  word6:
+    en: "{6)SCORE}"
+    ja: "{6)SCORE}"
+  trust_yourself:
+    en: "{Trust yourself!}"
+    ja: "自らの力を信じるべし{!}"
+  no_effect:
+    en: "{No effect!}"
+    ja: "何も起こらない{!}"
+  nothing_found:
+    en: "{Nothing found!}"
+    ja: "何も埋まっていない{!}"
+  you_found_a_exotics:
+    en: "{You} {found} {a}\n{Exotics!}"
+    ja: "「エキゾチックス」を見つけた{!}"
+  a_voice_was_heard:
+    en: "{A} {voice} {was} {heard}"
+    ja: "どこからか声が響いた{.}"
+  yell_evocare:
+    en: "－{Yell}’{EVOCARE}’"
+    ja: "－「{EVOCARE}」と唱えよ"
+  god_loves_you:
+    en: "{God loves you.}"
+    ja: "神のお導きのあらんことを{.}"
+  bribe_to:
+    en: "{Bribe to?}"
+    ja: "誰にワイロを渡すか{?}"
+  not_enough:
+    en: "{Not enough!}"
+    ja: "金が足りない{!}"
+  more_gold:
+    en: "{More gold!}"
+    ja: "これでは,少ない{!}"
+  bribe_accepted:
+    en: "{100G!I}’{ll go!}"
+    ja: "{100G!}ありがとよ{!}"
+  found_card:
+    en: "{A} {card} {with ...}\n{strange} {marks!}"
+    ja: "見たこともない神秘的な{,1}枚の\nカ－ドが目の前に現れた{!}"
+  statue1:
+    en: "{The} {Devil} {statue}"
+    ja: "悪魔の姿をした像がある{.}"
+  statue2:
+    en: "{is} {Humming,and}\n{it} {reveals}"
+    ja: "かすかに機械がうなる音が聞こ\nえる..."
+  statue3:
+    en: "{a} {Bio}－{Computer}."
+    ja: "その像の正体はコンピュ－タ－\nであった{!}"
+  card_question:
+    en: "{D}／{S}／{L}／{M}："
+    ja: "{D}／{S}／{L}／{M}："
+  card_love:
+    en: "’{Love}’　"
+    ja: "　「 愛 」"
+  card_sol:
+    en: "’{Sol}’　　"
+    ja: "　「太陽」"
+  card_moons:
+    en: "’{Moons}’"
+    ja: "　「 月 」"
+  card_death:
+    en: "’{Death}’"
+    ja: "　「 死 」"
+  no_card:
+    en: "{You} {don}’{t} {have}\n{a} {card!}"
+    ja: "カ－ドを持っていない{!}"
+
+credits:
+  found_plate:
+    en: "{You} {found} {an} {old}\n{metal} {plate!}"
+    ja: "古びた金属の板が埋まっていた{!}"
+  ancient_scripts:
+    en: "{Strange} {ancient}\n{scripts} {are}\n{there.}"
+    ja: "その板に刻まれた文字は古代文字\nであった{.}"
+  conversion_staff:
+    en: "{Conversion} {stuff}"
+    ja: "{Conversion} {stuff}"
+  staff1:
+    en: "{PROGRAM}："
+    ja: "{PROGRAM}："
+  staff2:
+    en: "　{T.} {Kitagawa}"
+    ja: "　{T.} {Kitagawa}"
+  staff3:
+    en: "　{Toshi} {Kanchi}"
+    ja: "　{Toshi} {Kanchi}"
+  staff4:
+    en: "　{Hotchi}"
+    ja: "　{Hotchi}"
+  staff5:
+    en: "{GRAPHICS}："
+    ja: "{GRAPHICS}："
+  staff6:
+    en: "　{Mari} {Miyazawa}"
+    ja: "　{Mari} {Miyazawa}"
+  staff7:
+    en: "　{Ichiro} {Unuma}"
+    ja: "　{Ichiro} {Unuma}"
+  staff8:
+    en: "{SOUND&MUSIC}："
+    ja: "{SOUND&MUSIC}："
+  staff9:
+    en: "　{Kyoko} {Tominaga}"
+    ja: "　{Kyoko} {Tominaga}"
+  staff10:
+    en: "　{Hotti}"
+    ja: "　{Hotti}"
+  staff11:
+    en: "　　　　　　　{(FLAIR)}"
+    ja: "　　　　　　　{(FLAIR)}"
+  staff12:
+    en: "{Thanks}："
+    ja: "{Thanks}："
+  staff13:
+    en: "　{SUPERSTATION}"
+    ja: "　{SUPERSTATION}"
+  staff14:
+    en: "　{Miss Freeway}"
+    ja: "　{Miss Freeway}"
+  staff15:
+    en: "　－{1990 FLAIR}－"
+    ja: "　－{1990 FLAIR}－"
+
+hand:
+  f_food:
+    en: "{F)Food}"
+    ja: "{F)}食料"
+  g_gold:
+    en: "{G)Gold}"
+    ja: "{G)}ゴ－ルド"
+  e_equipment:
+    en: "{E)Equipment}"
+    ja: "{E)}装備品"
+  w_weapon:
+    en: "{W)Weapon}"
+    ja: "{W)}武器"
+  a_armour:
+    en: "{A)Armour}"
+    ja: "{A)}防具"
+  select:
+    en: "{Select}："
+    ja: "何を渡すか{?}　"
+  food:
+    en: "{Food}"
+    ja: "{F)}食料"
+  gold:
+    en: "{Gold}"
+    ja: "{G)}ゴ－ルド"
+  equipment:
+    en: "{Equipment}"
+    ja: "{E)}装備品"
+  weapon:
+    en: "{Weapon}"
+    ja: "{W)}武器"
+  armour:
+    en: "{Armour}"
+    ja: "{A)}防具"
+  how_much:
+    en: "{How much?}\n－"
+    ja: "いくら渡すか{?}\n－"
+  not_enough_gold:
+    en: "{Not enough!}"
+    ja: "お金が足りない{!}"
+  too_much_gold:
+    en: "{Too much!}"
+    ja: "そんなに持てない{!}"
+  header:
+    en: "{HAND} {EQUIPMENT}"
+    ja: "－装備を渡す－"
+  g_gems:
+    en: "{G)Gems}"
+    ja: "{G)}水晶球"
+  k_keys:
+    en: "{K)Keys}"
+    ja: "{K)}鍵"
+  p_powder:
+    en: "{P)Powder}"
+    ja: "{P)}時の砂"
+  t_torches:
+    en: "{T)Torches}"
+    ja: "{T)}松明"
+  gems:
+    en: "{Gems}"
+    ja: "{G)}水晶球"
+  keys:
+    en: "{Keys}"
+    ja: "{K)}鍵"
+  powder:
+    en: "{Powder}"
+    ja: "{P)}時の砂"
+  torches:
+    en: "{Torches}"
+    ja: "{T)}松明"
+  how_many:
+    en: "{How many?}\n－"
+    ja: "いくつ渡すか{?}\n－"
+  not_enough:
+    en: "{Not enough!}"
+    ja: "そんなに持っていない{!}"
+  weapon_question:
+    en: "{Weapon}：\n{(B}～{)}－"
+    ja: "どの武器を渡すか{?}\n{(B}～{)}－"
+  armour_question:
+    en: "{Armours}：\n{(B}～{)}－"
+    ja: "どの防具を渡すか{?}\n{(B}～{)}－"
+  how_many_max:
+    en: "{How many?(}－"
+    ja: "いくつ渡すか{?(}－"
+  how_many_end:
+    en: "{)}\n－"
+    ja: "{)}\n－"
+  not_enough_2:
+    en: "{Not enough!}"
+    ja: "そんなに持ってはいない{!}"
+  too_many:
+    en: "{Too many!}"
+    ja: "そんなに持てない{!}"
+  command:
+    en: "{Hand} {equipment}\n{from} {whom?}\n－"
+    ja: "{H)}持ち物を渡す\n誰が渡すか{?}\n－"
+  to_whom:
+    en: "{to} {whom?}\n－"
+    ja: "誰に渡すか{?}\n－"
+
+ready:
+  command:
+    en: "{Ready} {a} {weapon}"
+    ja: "{R)}武器を装備する"
+  question:
+    en: "{Which weapon?}\n－"
+    ja: "どの武器を装備するか{?}\n－"
+  not_allowed:
+    en: "{Not allowed!}"
+    ja: "それは装備できない{!}"
+  none_owned:
+    en: "{None owned!}"
+    ja: "{1}つも持っていない{!}"
+  readied:
+    en: "{Readied!}"
+    ja: "装備した{!}"
+
+wear:
+  command:
+    en: "{Wear an armour}"
+    ja: "{W)}防具を身につける"
+  question:
+    en: "{Which armour?}\n－"
+    ja: "どの防具を身につけるか{?}\n－"
+  not_allowed:
+    en: "{Not allowed!}"
+    ja: "それは使用できない{!}"
+  none_owned:
+    en: "{None owned!}"
+    ja: "{1}つも持っていない{!}"
+  readied:
+    en: "{Readied!}"
+    ja: "身につけた{!}"
+
+transact:
+  question:
+    en: "{Who} {will}\n{transact?}"
+    ja: "誰が話をするか{?}"
+  not_here:
+    en: "{Not here!}"
+    ja: "誰もいない{!}"
+  king_welcome:
+    en: "{Welcome} {my} {child}"
+    ja: "我が勇者よ{.}会いたかったぞ"
+  king_more_experience:
+    en: "{Experience} {more!}"
+    ja: "経験が足りぬぞ{!}"
+  king_no_more:
+    en: "{No} {more!}"
+    ja: "経験は充分足りておるな{!}"
+  king_seek_mark:
+    en: "{Seek ye,the}\n{Mark of Kings!}"
+    ja: "「王」の印を探索せよ{!}"
+  king_greater:
+    en: "{Thou} {are} {greater}"
+    ja: "更なる力を与えようぞ{!}"
+  no_king:
+    en: "{Eat} {death} {Scum!}"
+    ja: "くたばれ{!}ひとでなし{!}"
+  good_day:
+    en: "{Good day!}"
+    ja: "こんにちは{!}"
+  not_there:
+    en: "{Not there!}"
+    ja: "そこには誰もいない{!}"
+
+chest:
+  gold:
+    en: "{Gold}＋　"
+    ja: "ゴ－ルド"
+  gold_end:
+    en: "{!}"
+    ja: "を得た{!}"
+  item:
+    en: "{and} {a} "
+    ja: " "
+  item_end:
+    en: "{!}"
+    ja: "も得た{!}"
+  command:
+    en: "{Get chest!}"
+    ja: "{G)}宝箱を取る{!}"
+  not_in_towne:
+    en: "{What?Not} {here!}"
+    ja: "えっ{?}ここではできない{!}"
+  question:
+    en: "{Who get it?}"
+    ja: "誰が取るのか{?}"
+  not_here:
+    en: "{Not here!}"
+    ja: "ここでは出来ぬ{!}"
+  trap_acid:
+    en: "{Trap!}\n{Acid} {spouted!}"
+    ja: "酸が吹き出した{!}"
+  trap_poison:
+    en: "{Trap!}\n{Poison} {darts}\n{shot} {at} {you!}"
+    ja: "毒矢が仕掛けてある{!}"
+  trap_gas:
+    en: "{Trap!}\n{Gas} {spouted!}"
+    ja: "毒ガスが仕掛けてある{!}"
+  trap_bomb:
+    en: "{Trap!}\n{Bomb} {blew} {up!}"
+    ja: "爆弾が仕掛けてある{!}"
+  trap_evaded:
+    en: "{Trap evaded!}"
+    ja: "罠をはずした{!}"
+
+volume:
+  command:
+    en: "{Volume}"
+    ja: "{V)}ボリュ－ム コントロ－ル"
+  music_on:
+    en: "  {BGM}：{ON}"
+    ja: "  {BGM}：{ON}"
+  sound_on:
+    en: "  {SE}　：{ON}"
+    ja: "  {SE}　：{ON}"
+  music_off:
+    en: "  {BGM}：{OFF}"
+    ja: "  {BGM}：{OFF}"
+  sound_off:
+    en: "  {SE}　：{OFF}"
+    ja: "  {SE}　：{OFF}"
+
+board:
+  board:
+    en: "{Board}"
+    ja: "{B)}乗る"
+  exit_first:
+    en: "{Exit} {first!}"
+    ja: "乗り物に乗っている"
+  mount_horse:
+    en: "{B)Mount} {a} {horse}"
+    ja: "{B)}馬に乗る"
+  what:
+    en: "{What?}"
+    ja: "えっ{!?}"
+  board_frigate:
+    en: "{Board} {a} {frigate}"
+    ja: "{B)}船に乗る"
+  exit:
+    en: "{X}－{it}"
+    ja: "{X)}降りる"
+  nothing_boarded:
+    en: "{What?}"
+    ja: "何も乗っていない{!}"
+  not_here:
+    en: "{Not} {here!}"
+    ja: "ここでは出来ない{!}"
+
+cast:
+  which_kind:
+    en: "{Spell} {type} {W}／{C?}"
+    ja: "{W})魔術系呪文　{C})祈祷系呪文{?}"
+  wizard_spell:
+    en: "{Wizard spell}－"
+    ja: "魔術系の呪文－"
+  cleric_spell:
+    en: "{Cleric spell}－"
+    ja: "祈祷系の呪文－"
+  wizard_spell_wide:
+    en: "{Wizard spell}－"
+    ja: "魔術系の呪文　－"
+  not_a_mage:
+    en: "{Not a mage!}"
+    ja: "魔法は使えぬ{!}"
+  range:
+    en: "{Range(A}－{P)}"
+    ja: "{A}から{P}より選べ"
+  no_magic:
+    en: "{M.P.} {too} {low!}"
+    ja: "{M.P.}が足りない{!}"
+  fal_divi:
+    en: "{Cleric spell}"
+    ja: "祈祷系の呪文"
+  command:
+    en: "{Cast} {by} {whom?}\n－"
+    ja: "{C)}魔法をかける\n誰がかける{?}\n－"
+
+spell_effect:
+  heal_whom:
+    en: "{Heal whom?}"
+    ja: "誰を治療するか{?}"
+  not_here:
+    en: "{Not here!}"
+    ja: "ここでは使えぬ{!}"
+  miss:
+    en: "{Miss!}"
+    ja: "はずした{!}"
+  where:
+    en: "{\"Where..?\"}"
+    ja: "「ここは{..?}」"
+  only_once:
+    en: "{Only once!}"
+    ja: "{1}度しか使えぬ{!}"
+  dispel_no_effect:
+    en: "{Dispel?}"
+    ja: "解呪はきかぬ{!}"
+  dispel_failed:
+    en: "{Dispel failed!}"
+    ja: "解呪に失敗した{!}"
+  down_failed:
+    en: "{Failed!}"
+    ja: "失敗した{!}"
+  unlock_failed:
+    en: "{Failed!}"
+    ja: "解錠呪文に失敗した{!}"
+  no_chest:
+    en: "{No chest!}"
+    ja: "宝箱が見当たらない{!}"
+  cure_whom:
+    en: "{Cure whom?}"
+    ja: "誰を解毒するか{?}"
+  cure_failed:
+    en: "{Ouch!Miss!}"
+    ja: "失敗した{!}"
+  not_in_combat:
+    en: "{Now in combat!}"
+    ja: "戦闘中は使えぬ{!}"
+  peer_dungeon:
+    en: "{Peer dungeon}"
+    ja: "ダンジョンを俯瞰する"
+  peer_outdoor:
+    en: "{Peer outdoor}"
+    ja: "地上を俯瞰する"
+  resurrect_whom:
+    en: "{Resuract whom?}"
+    ja: "誰を復活させるか{?}"
+  resurrect_failed:
+    en: "{Failed!}"
+    ja: "復活はできない{!}"
+  turned_to_ashes:
+    en: "{Turned} {to} {ashes!}"
+    ja: "灰になってしまった{!}"
+  recall_whom:
+    en: "{Recall whom?}"
+    ja: "誰の灰を再生させるか{?}"
+  recall_failed:
+    en: "{Failed!}"
+    ja: "再生はできない{!}"
+
+shrine:
+  question:
+    en: "{shrine!}\n{Who enters?}"
+    ja: "神殿がある{!}\n誰が入ってみるか{?}"
+  entering1:
+    en: "　{Entering} {the}"
+    ja: "　一人だけで神殿の中に入ってみ"
+  entering2:
+    en: "{shrine},{you} {found}"
+    ja: "ると、そこには{4}つの石像に囲ま"
+  entering3:
+    en: "{an} {alter} {sur}－"
+    ja: "れた祭壇があった。"
+  entering4:
+    en: "{rounded by 4}"
+    ja: "　祭壇に刻まれた神秘文字を読ん"
+  entering5:
+    en: "{stone} {statues.}"
+    ja: "でみると{...}"
+  welcome:
+    en: "　{Welcome} {to} {the}\n　　 {Shrine} {of}"
+    ja: "   ようこそ{!}こここそは"
+  of_strength:
+    en: "　　　{Strength}"
+    ja: "　　「戦闘力」の神殿なり{!}"
+  of_dexterity:
+    en: "　　 {Dexterity}"
+    ja: "    　「素早さ」の神殿なり{!}"
+  of_intelligence:
+    en: "　{Intelligence}"
+    ja: "     「知性」の神殿なり{!}"
+  of_wisdom:
+    en: "　　　　{Wisdom}"
+    ja: "　　「賢明さ」の神殿なり{!}"
+  voice1:
+    en: "{A} {deep} {voice} {was}"
+    ja: "  どこからか深く静かな声が聞こ"
+  voice2:
+    en: "{heard...}"
+    ja: "えてきた。｢祭壇に膝まづき祈れ{!}"
+  voice3:
+    en: "{Pray} {to} {the} {alter}"
+    ja: "　そして、献金するがよい。さら"
+  voice4:
+    en: "{and} {offer} {gold.}"
+    ja: "ば、願いを聞きとどけよう｡｣"
+  how_much:
+    en: "{How much?}\n－"
+    ja: "いくら献金するか{?}\n－"
+  no_gold:
+    en: "{Then} {be} {off!}"
+    ja: "ならば{,}去るべし"
+  cheated:
+    en: "{You} {can}'{t} {cheat}\n{the Gods!}"
+    ja: "神をあざむくことは出来ぬぞ{!}"
+  accepted:
+    en: "{Shazam!}"
+    ja: "シャザム{!}"
+
+enter:
+  command:
+    en: "{Enter}"
+    ja: "{E)}入る"
+  towne:
+    en: "{Towne!}"
+    ja: ""
+  britian:
+    en: "{City} {of} {Britian}"
+    ja: "～城下町ブリティアン～"
+  moon:
+    en: "{City} {of} {Moon}"
+    ja: "～聖なる町ム－ン～"
+  yew:
+    en: "{City} {of} {Yew}"
+    ja: "～僧侶の町ユ－～"
+  montor_west:
+    en: "{City} {of}\n{Montor} {West}"
+    ja: "～モンタ－　ウェスト～"
+  montor_east:
+    en: "{City} {of}\n{Montor} {East}"
+    ja: "～モンタ－　イ－スト～"
+  grey:
+    en: "{City} {of} {Grey}"
+    ja: "～グレイ～"
+  dawn:
+    en: "{City} {of} {Dawn}"
+    ja: "～幻の町ド－ン～"
+  devil_guard:
+    en: "{City} {of}\n{Devil} {Guard}"
+    ja: "～デビル ガ－ド～"
+  death_gulch:
+    en: "{City} {of}\n{Death} {Gulch}"
+    ja: "～デス ガルシュ～"
+  fawn:
+    en: "{City} {of} {Fawn}"
+    ja: "～フォ－ン～"
+  castle:
+    en: "{Castle!}"
+    ja: "ブリティシュ城{!}"
+  exodus_castle:
+    en: "{Exodus} {Castle!}"
+    ja: "エクソダス城{!}"
+
+look:
+  command:
+    en: "{Look}"
+    ja: "{L)}見る"
+  arrow:
+    en: "－＞"
+    ja: "－＞"
+
+modify:
+  command:
+    en: "{Modify} {order!}\n{Player(1}～{4)}\n－"
+    ja: "{M)}隊列を入れ換える\nプレイヤ－{(1}～{4)}\n－"
+  with_whom:
+    en: "{Player(1}～{4)?}\n－"
+    ja: "誰と入れ替えるか{?}\n－"
+  already_selected:
+    en: "{Already} {seleted!}"
+    ja: "既に選択している{!}"
+  exchanged:
+    en: "{Exchanged!}"
+    ja: "入れ換えた{!}"
+
+peer:
+  push_space:
+    en: "{Push}　［{SPACE}］"
+    ja: "何かキ－を押してください"
+  command:
+    en: "{Peer} {at} {Gem!}\n{Whose} {gem?}\n－"
+    ja: "{P)}水晶球を覗く{!}\n誰の水晶球を使うか{?}\n－"
+  no_gems:
+    en: "{No} {more} {left!}"
+    ja: "うっ{!}水晶球がない{!}"
+  view:
+    en: "{View}"
+    ja: "水晶球に写る眺め"
+
+quit:
+  command:
+    en: "{Quit&Save} {Game}"
+    ja: "{Q)}ゲ－ムをセ－ブする"
+  only_outdoors:
+    en: "{Only} {on} {suface!}"
+    ja: "ソ－サリアの地表でしかセ－ブで\nきません{!}"
+  please_wait:
+    en: "{Please} {wait}..."
+    ja: "セ－ブ中です"
+  save_end:
+    en: "{Save} {end}"
+    ja: "セ－ブを終了しました"
+  exit_question:
+    en: "{Exit} {to} {menu?}"
+    ja: "メニュ－へ戻りますか{?}"
+
+steal:
+  command:
+    en: "{Steal} {chest}"
+    ja: "{S)}宝箱を盗む"
+  not_here:
+    en: "{Not} {here!}"
+    ja: "ここではできない{!}"
+  question:
+    en: "{Steal} {chest!Who} {steal?}\n－"
+    ja: "{S)}宝箱を盗む{!}\n誰が盗むか{?}\n－"
+  alarm:
+    en: "{Alarm!!}\n{Watched} {out!}"
+    ja: "警報が鳴ってしまった{!!}\n見つかる{!}"
+  failed:
+    en: "{Steal} {Failed!}"
+    ja: "失敗した{!}"
+
+unlock:
+  command:
+    en: "{Unlock}\n{Whose} {key?}\n－"
+    ja: "{U)}鍵を開ける\n誰が開ける{?}\n－"
+  no_keys:
+    en: "{No} {more} {left!}"
+    ja: "うっ{!}鍵がない{!}"
+  no_door:
+    en: "{What?Not} {here!}"
+    ja: "えっ{?}扉がない{!}"
+
+attack:
+  command:
+    en: "{Attack}"
+    ja: "{A)}攻撃する"
+  no_one_there:
+    en: "{No} {one} {there!}"
+    ja: "その方向には誰もいない"
+
+combat:
+  experience:
+    en: "{Get}："
+    ja: "経験値："
+  experience_end:
+    en: "{exp!}"
+    ja: "を獲得{!}"
+  damage_end:
+    en: "{H.P.hit!}"
+    ja: "のダメ－ジを与えた{!}"
+  critical_hit:
+    en: "{Critical} {hit!}"
+    ja: "必殺の一撃{!}"
+  conflict:
+    en: "{Conflict!}"
+    ja: "戦闘だっ{!!}"
+  name_mark:
+    en: "－－"
+    ja: "－－"
+  escaped:
+    en: "{Escaped!}"
+    ja: "退却した{!}"
+  illegal_move:
+    en: "{Illegal} {move!}"
+    ja: "そちらへは動けない{!}"
+  enemy_blocks:
+    en: "{Enemy} {blocks!}"
+    ja: "敵にぶつかった{!}"
+  go_north:
+    en: "{Go north}"
+    ja: "北へ進む"
+  go_south:
+    en: "{Go South}"
+    ja: "南へ進む"
+  go_west:
+    en: "{Go west}"
+    ja: "西へ進む"
+  go_east:
+    en: "{Go east}"
+    ja: "東へ進む"
+  ready_a_weapon:
+    en: "{Ready} {a} {weapon}"
+    ja: "{R)}武器を装備する"
+  wear_an_armour:
+    en: "{Wear an armour}"
+    ja: "{W)}防具を身につける"
+  ztats:
+    en: "{Ztats}"
+    ja: "{Z)}状態を見る"
+  status:
+    en: "　　{STATUS}　　"
+    ja: "　プレイヤ－の状態　"
+  cast_spell:
+    en: "{Cast} {spell!}"
+    ja: "{C)}魔法をかける"
+  negate_time:
+    en: "{Negate} {time!}"
+    ja: "{N)}「時の砂」を使う"
+  no_powders:
+    en: "{Oops!}\n{Too few powders!}"
+    ja: "うっ{!}「時の砂」がない{!}"
+  not_usable:
+    en: "{Not} {usable!}"
+    ja: "戦闘中は使えない{!}"
+  attack_with:
+    en: "{Attack}\n{with}  "
+    ja: "{A)}"
+  attack_end:
+    en: "{!}"
+    ja: "による攻撃"
+  sword_glows:
+    en: "{The} {sword} {glows!}"
+    ja: "破魔の剣が赤く輝いた{!}"
+  miss_dagger:
+    en: "{Miss!}"
+    ja: "うまく当たらない{!}"
+  miss_no_one:
+    en: "{Miss!}"
+    ja: "誰もいない{!}"
+  miss_shot:
+    en: "{Miss!}"
+    ja: "はずした{!}"
+  no_effect:
+    en: "{No} {effect!?}"
+    ja: "武器が効かない{!?}"
+  hit:
+    en: "{Hit!!}"
+    ja: "やった{!!}"
+  victory:
+    en: "＞＞{VICTORY}＜＜"
+    ja: "＞＞勝利した＜＜"
+  feel_magic:
+    en: "{Thou} {feel} {magic}\n{power!}"
+    ja: "魔法の力を感じた{!}"
+  colon:
+    en: "："
+    ja: "："
+  you_parried:
+    en: "{You} {parried!}"
+    ja: "攻撃をかわした{!}"
+  hit_2:
+    en: "{Ghooh!}"
+    ja: "うっ{!}"
+  killed:
+    en: "{Killed!!!}"
+    ja: "死んでしまった{!!!}"
+  poisoned:
+    en: "{Poisoned!}"
+    ja: "毒に犯された{!}"
+  pilfered:
+    en: "{Pilfered!}"
+    ja: "何か盗まれた{!}"
+
+fighter:
+  fighter:
+    en: "{Fighter}"
+    ja: "戦士"
+  pirates:
+    en: "{Pirates}"
+    ja: "海賊"
+  thief:
+    en: "{Thief}"
+    ja: "盗賊"
+  cutpurse:
+    en: "{Cutpurse}"
+    ja: "スリ"
+  brigand:
+    en: "{Brigand}"
+    ja: "山賊"
+  wizard:
+    en: "{Wizard}"
+    ja: "魔術師"
+  cleric:
+    en: "{Cleric}"
+    ja: "僧侶"
+  ranger:
+    en: "{Ranger}"
+    ja: "遊騎兵"
+  guard:
+    en: "{Guard}"
+    ja: "衛兵"
+  merchant:
+    en: "{Merchant}"
+    ja: "商人"
+  jester:
+    en: "{Jester}"
+    ja: "道化師"
+  orc:
+    en: "{Orc}"
+    ja: "オ－ク"
+  goblin:
+    en: "{Goblin}"
+    ja: "ゴブリン"
+  troll:
+    en: "{Troll}"
+    ja: "トロ－ル"
+  skeleton:
+    en: "{Skeleton}"
+    ja: "スケルトン"
+  ghoul:
+    en: "{Ghoul}"
+    ja: "グ－ル"
+  zombie:
+    en: "{Zombie}"
+    ja: "ゾンビ"
+  giant:
+    en: "{Giant}"
+    ja: "ジャイアント"
+  golem:
+    en: "{Golem}"
+    ja: "ゴ－レム"
+  titan:
+    en: "{Titan}"
+    ja: "タイタン"
+  pincher:
+    en: "{Pincher}"
+    ja: "ピンチャ－"
+  bradle:
+    en: "{Bradle}"
+    ja: "バ－ドル"
+  snatch:
+    en: "{Snatch}"
+    ja: "スナッチ"
+  mane:
+    en: "{Mane}"
+    ja: "メ－ン"
+  gargyle:
+    en: "{Gargyle}"
+    ja: "ガ－ゴイル"
+  daemon:
+    en: "{Daemon}"
+    ja: "デ－モン"
+  dragon:
+    en: "{Dragon}"
+    ja: "ドラゴン"
+  griffin:
+    en: "{Griffin}"
+    ja: "グリフィン"
+  wyvern:
+    en: "{Wyvern}"
+    ja: "ワィバ－ン"
+  balron:
+    en: "{Balron}"
+    ja: "バ－ロン"
+  devil:
+    en: "{Devil}"
+    ja: "デビル"
+  orcus:
+    en: "{Orcus}"
+    ja: "オ－カス"
+  mon_o_war:
+    en: "{Mon}－{o}－{war}"
+    ja: "マンオウォ－"
+  sea_serpent:
+    en: "{Sea} {serpent}"
+    ja: "シ－サ－ペント"
+  british:
+    en: "{British}"
+    ja: "ロ－ド・ブリティシュ"
+  grass:
+    en: "{Grass}"
+    ja: "草化け"
+  floor:
+    en: "{Floor}"
+    ja: "床化け"
+  chest:
+    en: "{Chest}"
+    ja: "ミミック"
+
+dungeon:
+  forward:
+    en: "{Forward}"
+    ja: "前進"
+  right_turn:
+    en: "{Right turn}"
+    ja: "右を向く"
+  back_turn:
+    en: "{Back turn}"
+    ja: "後を向く"
+  left_turn:
+    en: "{Left turn}"
+    ja: "左を向く"
+  code_error:
+    en: "{Dungeon} {code} {error}"
+    ja: "ダンジョンコ－ドが間違っている"
+  entered:
+    en: "{You} {entered} {the} {Dungeon!}"
+    ja: "ダンジョンに入った{!}"
+  surface:
+    en: "{You} {are} {on} {the} {sur}－\n{face} {of} {Sosaria!}"
+    ja: "ソ－サリアの地表に出た{!}"
+  heading:
+    en: "{HEAD}：  "
+    ja: "進行方向：  "
+  heading_north:
+    en: "{North}"
+    ja: "  ＜北＞  "
+  heading_east:
+    en: " {East} "
+    ja: "  ＜東＞  "
+  heading_south:
+    en: "{South}"
+    ja: "  ＜南＞  "
+  heading_west:
+    en: " {West} "
+    ja: "  ＜西＞  "
+  level:
+    en: "  {L}"
+    ja: "  {L}"
+  dark:
+    en: "{It}’{s dark!}"
+    ja: "真っ暗だ{!}"
+  wall_blocks:
+    en: "{Wall} {blocks} {your}\n{way!}"
+    ja: "壁があって進めない{!}"
+  secret_door:
+    en: "{You} {found} {a} {co}－\n{rridor} {in} {a} {wall!}"
+    ja: "壁の中に通路を見つけた{!}"
+  door:
+    en: "{Opened} {the} {door!}"
+    ja: "扉が開いた{!}"
+  not_here:
+    en: "{Not} {dungeon} {Cmd!}"
+    ja: "ダンジョンでは使えない{!}"
+  fountain:
+    en: "{Clear} {water} {is}\n{weeling} {out.}"
+    ja: "透き通った泉が湧き出ている。"
+  fountain_question:
+    en: "{Do} {you} {drink?}"
+    ja: "この水を飲むか{?}"
+  fountain_who:
+    en: "{Who} {will} {drink?}"
+    ja: "誰が飲むか{?}"
+  fountain_good:
+    en: "{\"It}’{s} {good!\"}"
+    ja: "「うん{,}これは美味い{!}」"
+  fountain_ok:
+    en: "{\"Well,it}’{s} {OK.\"}"
+    ja: "「ふむ{?}まあまあだな。」"
+  fountain_poison:
+    en: "{\"Argh!yuk!\"}"
+    ja: "「あうっ{!}げほっ{!}」"
+  fountain_bad:
+    en: "{\"Yuk!Horrible!\"}"
+    ja: "「うげっ{!}気持ちが悪くなった{!}」"
+  wind1:
+    en: "{Strange} {wind}"
+    ja: "どこからとなく風が吹いてきて"
+  wind2:
+    en: "{blew} {out} {the}\n{torch.}"
+    ja: "たいまつの炎を吹き消した{!}"
+  gremlins1:
+    en: "{Attacked} {by}\n{Gremlins,They}"
+    ja: "グレムリンに襲われて"
+  gremlins2:
+    en: "{stole} {food!}"
+    ja: "食料を奪われた{!}"
+  pit:
+    en: "{Pit!}"
+    ja: "罠だ{!}"
+  rod1:
+    en: "{A} {red} {hot}\n{metal} {rod}\n{stands} {out}"
+    ja: "岩の隙間から{,}"
+  rod2:
+    en: "{from} {the} {crack}\n{of} {rock.}"
+    ja: "真っ赤に焼けた鉄の棒がでている。"
+  rod_question:
+    en: "{Do} {you} {want} {to}\n{touch} {it?}"
+    ja: "この鉄の棒に触れてみるか{?}"
+  rod_who:
+    en: "{Who} {will} {touch}\n{it?}"
+    ja: "誰が触れるか{?}"
+  rod_mark1:
+    en: "{A} {severe} {pain}\n{struck} {you,and}"
+    ja: "全身に激痛が走り{,}"
+  rod_mark2:
+    en: "{it} {left} {a} {mark} {on}\n{your} {arm!}"
+    ja: "腕に「印」が残った。"
+  time_lord1:
+    en: "{A} {light} {appeard.}"
+    ja: "どこからか{,}光が漏れてきた・・・"
+  time_lord_more:
+    en: "{Press} ［{SPACE}］ {to} {read} {more.}"
+    ja: "何かキ－を押して続けよ{!}"
+  time_lord2:
+    en: "{It} {became} {to} {be} {a}\n{shape} {of} {a} {man,}"
+    ja: "やがて{,}光は人の形をとり{,}"
+  time_lord3:
+    en: "{and} {it} {spoke}\n {gentlly.}"
+    ja: "静かに語りかけた。"
+  time_lord4:
+    en: "{\"Greetings!}"
+    ja: "「よくぞ{,}ここまで参られた{!}"
+  time_lord5:
+    en: "{I} {am} {Time} {Lord.}"
+    ja: "我はタイムロ－ドなり{!}"
+  time_lord6:
+    en: "{To} {seal} {EXODUS,}"
+    ja: "　よく心に止めておかれよ。"
+  time_lord7:
+    en: "{Remember} {this} {the}\n{only} {one} {way.}"
+    ja: "エクソダスを封印する唯一の方法は・・・"
+  time_lord8:
+    en: "{Love,Sol...,}\n{Moon,Death.\"}"
+    ja: "愛{,}太陽{,}月{,}死の順番に{!}"
+  time_lord9:
+    en: "{said} {Time} {Lord,and}\n{vanished.}"
+    ja: "　そういうと彼は消えさった。"
+  klimb:
+    en: "{Klimb}"
+    ja: "{K)}梯子を上る"
+  no_ladder:
+    en: "{Not here!}"
+    ja: "梯子が見当たらない{!}"
+  descend:
+    en: "{Descend}"
+    ja: "{D)}梯子を下りる"
+  pit_evaded:
+    en: "{Evaded!}"
+    ja: "罠を外した{!}"
+  wind:
+    en: "{Strange} {wind}"
+    ja: "どこからとなく風が吹いてきて"
+  writing_floor:
+    en: "{Mystic} {writing}\n{on} {the} {floor.}"
+    ja: "床に何か文字が書いてある。"
+  writing_parchment:
+    en: "{A} {piece} {of} {parch}－\n{ment} {on} {the}\n{floor.}"
+    ja: "床に羊皮紙が落ちている。"
+  writing_voice:
+    en: "{A} {voice} {was} {heard}."
+    ja: "何処からか声が響いた。"
+
+pub:
+  header:
+    en: "    ＄＄　{PUB}　＄＄"
+    ja: "    ＄＄　酒 場　＄＄"
+  welcome:
+    en: "{Welcome!}\n{7gp} {a} {shot.}\n{Not} {bad,} {hah?}\n{Have} {a} {drink?}"
+    ja: "いらっしゃい{!}\n酒は{1}杯{7}ゴ－ルドだよ{.}\nどうだい飲んでくかい{?}"
+  how_much:
+    en: "{How} {much} {you} {pay?}\n－"
+    ja: "いくら払う{?}\n－"
+  come_again:
+    en: "{Thank} {you.}\n{Come} {again!}"
+    ja: "また来てくださいよ{!}"
+  cant_pay:
+    en: "{What!} {Can}’{t} {pay!}"
+    ja: "へっへ{.}お持ちじゃないようで{!}"
+  too_little:
+    en: "{Get} {out} {of} {my}\n{shop,} {now!}\n{I} {don}’{t} {serve}\n{cheap} {stuff!}"
+    ja: "店から出ていきな{!}\nうちは安物は置いてないんだ{!}"
+  thanks:
+    en: "{Thanks!}\n {Here} {you} {are!}"
+    ja: "毎度ありぃ{!}さあ飲ってくれ{!}"
+  by_the_way_woman:
+    en: "{By} {the} {way,}"
+    ja: "ところで{,}"
+  by_the_way:
+    en: "{By} {the} {way,}"
+    ja: "ところで{,}だんな{,}"
+  another:
+    en: "{Another} {shot?}"
+    ja: "もう{1}杯どうです{?}"
+
+oracle:
+  header:
+    en: "  ＄＄{RADRION}＄＄\n－{Prophet} {of} {life}"
+    ja: "  ＄＄{RADRION}＄＄\n－－お悩み事お答えします－－"
+  welcome:
+    en: "{100gp} {is} {one} {unit}\n{of} {offer.How} {muchwill} {you} {offer?}"
+    ja: "予言をしてほしいのかい{?}\n{100}ゴ－ルド単位で献金しても\nらうが{,}いくら払うかね{?}"
+  how_much:
+    en: "{How} {much} {you} {pay?}\n－"
+    ja: "いくら払う{?}\n－"
+  come_again:
+    en: "{Then,have} {a} {nice}\n{journey!}"
+    ja: "ならば{,}気をつけて旅をなされよ{!}"
+  cant_pay:
+    en: "{What!Can}’{t} {pay!?}"
+    ja: "なに{!}払えない{!?}"
+  come_back_again:
+    en: "{Come} {back} {again.}"
+    ja: "残念じゃ{!}また来るがよいぞ{!}"
+  too_little:
+    en: "{Can}’{t} {prophet!}"
+    ja: "なに{!}それだけか{?}"
+  accept:
+    en: "{But} {I}’{ll} {accept!}"
+    ja: "じゃが{,}\n何かうらなってしんぜよう{.}"
+  sage_said:
+    en: "{And} {so} {the} {sage}\n{said} {unto} {thee.}\n{\"If} {thou} {can}\n{solve} {my} {rhyme.\"}"
+    ja: "賢者はあなたに言った{.}\n私の韻詩を聞いてみなされ{.}"
+  more:
+    en: "{More?}"
+    ja: "まだ聞くか{?}"
+
+stable:
+  header:
+    en: "${Equine} {Emporium}$\n＄＄{THE} {STABLE}＄＄"
+    ja: "{Equine} {Emporium}\n  －元気な馬売ります－"
+  price:
+    en: "{Horse cost}：\n{800gp(4HORSES)}"
+    ja: "馬　代：\n{800}ゴ－ルド{(4}頭{)}"
+  question_new:
+    en: "{You} {like} {to} {buy}\n{new} {one?}"
+    ja: "新しい馬にお買い換えですか{?}"
+  question:
+    en: "{You} {like} {to} {buy}\n{one?}"
+    ja: "馬をお買い求めですか{?}\n－"
+  no_horse:
+    en: "{Ah,too} {bad!}\n{No} {horse} {is} {there}\n{now!}"
+    ja: "おお{,}残念ですな{!}ちょうど馬は\n売り切れてしまいました{.!}"
+  come_again:
+    en: "{Thank you!}\n{Come again.}"
+    ja: "またのお越しを{!}"
+  refused:
+    en: "{Ah,too} {bad!}\n{These} {are} {the}\n{best} {in} {town}"
+    ja: "おお{,}残念ですな{!}ここの馬より\nいいのは他では手に入りませんよ{!}"
+  cant_pay:
+    en: "{I}’{m} {sorry,but} {youhave} {not} {the}\n{funds.}"
+    ja: "おお{!}お持ちあわせがないようで\nすな{.}"
+  sold:
+    en: "{May} {you} {ride} {fast}\n{and} {best} {friend!}"
+    ja: "さあ{,}お乗り下さい{!}\n足は速いし{,}最高の友達になりますよ{!}"
+
+grocer:
+  header:
+    en: "  ＄＄ {GROCER} ＄＄"
+    ja: "  ＄＄　食 料 品　＄＄"
+  price:
+    en: "{Ration}：{1gp} {each}"
+    ja: "食料：{1}個　{1}ゴ－ルド"
+  welcome:
+    en: "{This} {is} {a} {food}\n{shop.How} {about}\n{some} {best} {food?}\n{How} {many?}\n－"
+    ja: "安い食料品だよ{!}\nどこよりも美味いよ{!}\nいくつ持ってくかい{?}\n－"
+  too_many:
+    en: "{Too} {many!}"
+    ja: "もうこれ以上持てない{!}"
+  how_many:
+    en: "{How} {many?}\n－"
+    ja: "いくつ持っていく{?}\n－"
+  cant_pay:
+    en: "{What!Can}’{t} {pay!?}"
+    ja: "なに{!}お金持ってない{!?}"
+  more:
+    en: "{Thankyou!}\n{More?}\n－"
+    ja: "まいど{!}\nもっとどうだい{?}\n－"
+  come_again:
+    en: "{Please} {come} {back}\n{again!}"
+    ja: "また{,}来てくれよ{!}"
+
+healer:
+  header:
+    en: "  ＄＄{Sacraments}＄＄\n {Clerical} {Healing}"
+    ja: "  ＄＄{Sacraments}＄＄\n    －　クレリック診療所　－"
+  welcome:
+    en: "{How} {do} {you} {feel?}"
+    ja: "御加減はいかがですかな{?}"
+  menu_cure:
+    en: "  {A}－{Curing}"
+    ja: "  {A}－解毒する"
+  menu_heal:
+    en: "  {B}－{Healing}"
+    ja: "  {B}－傷をなおす"
+  menu_resurrect:
+    en: "  {C}－{Resurrection}"
+    ja: "  {C}－生き返らせる"
+  menu_recall:
+    en: "  {D}－{Recallings}"
+    ja: "  {D}－灰を復活する"
+  cure:
+    en: "{Curing}"
+    ja: "解毒する"
+  cure_price:
+    en: "{Curing} {costs}\n{100gp!}\n{Wilt} {thou} {pay?}\n－"
+    ja: "解毒には{100}ゴ－ルドかかるが{,}誰が払うかね{?}\n－"
+  refused:
+    en: "{Without} {proper}\n{offerings} {I}\n{cannot} {help.}"
+    ja: "妥当な献金をいただけないので\nは{,}お助けすることはかないま\nせん{.}"
+  cant_pay:
+    en: "{I}’{m} {sorry,but}\n{thou} {hast} {not}\n{gold} {enough.}"
+    ja: "残念ですが{,}あなたがたは十分な\nお金をお持ちではないようですな."
+  cure_whom:
+    en: "{Cure} {whom?}\n－"
+    ja: "誰を解毒するかね{?}\n－"
+  accepted:
+    en: "{Accepted} {your}\n{offer!}"
+    ja: "献金は頂いておきます{.}"
+  not_poisoned:
+    en: "{Not} {poisond!}"
+    ja: "毒に侵されてはいないようですが."
+  heal:
+    en: "{Healing}"
+    ja: "治療する"
+  heal_price:
+    en: "{Healing} {costs}\n  {200gp.Thou} {pay?}\n－"
+    ja: "治療には{200}ゴ－ルドかかる\nが{,}誰が払うかね{?}\n－"
+  heal_whom:
+    en: "{heal} {whom?}\n－"
+    ja: "誰を治療するかね{?}\n－"
+  not_injured:
+    en: "{Not injured!}"
+    ja: "お怪我はないようですが{.}"
+  resurrect:
+    en: "{Resurrection}"
+    ja: "復活させる"
+  resurrect_price:
+    en: "{Resurrection}\n{costs} {500gp.}\n{Thou pay?}\n－"
+    ja: "復活には{500}ゴ－ルドかかるが,\n誰が払うかね{?}\n－"
+  resurrect_whom:
+    en: "{Resurrect} {whom?}\n－"
+    ja: "誰を復活させるかね{?}\n－"
+  not_dead:
+    en: "{Not} {dead!}"
+    ja: "生き返らせる必要はないようです."
+  recall:
+    en: "{Recall}"
+    ja: "灰からの復活"
+  recall_price:
+    en: "{Recall} {from} {ashes}\n{costs} {900gp.}\n{Wilt} {thou} {pay?}\n－"
+    ja: "灰からの復活は{900}ゴ－ルドか\nかるが{,}誰が払うかね{?}\n－"
+  recall_whom:
+    en: "{Recall} {whom?}\n－"
+    ja: "誰の灰を復活させるか{?}\n－"
+  not_ashes:
+    en: "{Not} {ashes!}"
+    ja: "灰になってはおられぬようですが."
+  take_care:
+    en: "{Take} {care} {of}\n{yourself.}"
+    ja: "お大事に{!}"
+  come_again:
+    en: "{Fare} {thee} {well} {my}\n{children!}"
+    ja: "我が子羊たちへ幸いあれ{!}"
+
+weapon_shop:
+  header:
+    en: "＄＄{WEAPON} {SHOP}＄＄"
+    ja: "＄＄ 武 器 屋 ＄＄"
+  welcome:
+    en: "{Welcome} {to} {the}\n{Weapon} {Shop!}"
+    ja: "安く売ります{!}高く買います{!}\nいらっしゃい{!}御用を承ります{.}"
+  menu_buy:
+    en: "  {A}－{Buy}"
+    ja: "  {A}－買いに来た"
+  menu_sell:
+    en: "  {B}－{Sell}"
+    ja: "  {B}－売りに来た"
+  more:
+    en: "{Thank} {you!}\n{Anything} {else?}"
+    ja: "毎度有り難うございます{!}\n他に御用はございますか{?}"
+  come_again:
+    en: "{Come} {again!}"
+    ja: "有り難うございました{.}"
+  buy:
+    en: "{Buy}"
+    ja: "買いに来た"
+  list_header:
+    en: "＄＄　{WEAPON SHOP}　＄＄"
+    ja: "      ＄＄　武　器　屋　＄＄"
+  price_list:
+    en: "[[[[ {PRICE} {LIST} ]]]]"
+    ja: "[[[[　　商　品　一　覧　　]]]]"
+  list_exit:
+    en: "{Q}：{Exit}"
+    ja: "{Q}：やめる"
+  buy_question:
+    en: "{Your} {interest?}"
+    ja: "何がごいりようで{?}"
+  no_room:
+    en: "{No} {more} {room!}"
+    ja: "これ以上持てない{!}"
+  take_question:
+    en: "{gp!}\n{Take} {this?}"
+    ja: "ゴ－ルドです{.}\nお買い求めになりますか{?}"
+  cant_pay:
+    en: "{I}'{m} {sorry.but} {you}\n{don}'{t} {have} {enough}\n{money.}"
+    ja: "残念ですが{,}ご資金の方がござい\nませんようで{.}"
+  sold:
+    en: "{Thank} {you!}\n{Here} {it} {is!}\n{What} {else?}"
+    ja: "有り難うございます{.}\nさあ{,}どうぞ{!}\n他にはなにか{?}"
+  sell:
+    en: "{Sell}"
+    ja: "売りに来た"
+  list_header_sell:
+    en: "＄＄　{WEAPON SHOP}　＄＄"
+    ja: "      ＄＄　武　器　屋　＄＄"
+  buying_list:
+    en: "[[[[   {B} {U} {Y} {I} {N} {G}   ]]]]"
+    ja: "[[[[　　購 入 金 額 一 覧　　]]]]"
+  sell_question:
+    en: "{For} {sale?}"
+    ja: "何をお売りになりますか{?}"
+  none_owned:
+    en: "{You} {don}’{t} {own} {one} {of} {those!}"
+    ja: "お持ちではないようですが{?}"
+  is_readied:
+    en: "{It}’{s} {readyed!}"
+    ja: "装備している武器は売れません{!}"
+  sell_price:
+    en: "{gp.} \n{Do} {you} {sell?}"
+    ja: "ゴ－ルドで買いますが{,}\nお売りになりますか{?}"
+  too_much_gold:
+    en: "{You} {can}’{t} {carry}\n{any} {more} {Gold.}"
+    ja: "それ以上{,}お金をお持ちにはなれ\nません{.}"
+  bought:
+    en: "{Well..Well..}\n{What} {else?}"
+    ja: "毎度ありがとうございます{.}\n他には何か{?}"
+  buy1:
+    en: "{B}:{Dagger}・・・  　　{5gp}"
+    ja: "{B}:短剣  　    ・・・  　　{5gp}"
+  buy2:
+    en: "{C}:{Mace}    ・・・　  {30gp}"
+    ja: "{C}:槌矛        ・・・　  {30gp}"
+  buy3:
+    en: "{D}:{Sling}  ・・・　  {60gp}"
+    ja: "{D}:投石器      ・・・　  {60gp}"
+  buy4:
+    en: "{E}:{Axe}    　・・・  {125gp}"
+    ja: "{E}:戦斧      　・・・  {125gp}"
+  buy5:
+    en: "{F}:{Bow}      ・・・  {350gp}"
+    ja: "{F}:弓矢        ・・・  {350gp}"
+  buy6:
+    en: "{G}:{Sword}  ・・・  {200gp}"
+    ja: "{G}:長剣        ・・・  {200gp}"
+  buy7:
+    en: "{H}:{2HSwd}  ・・・  {250gp}"
+    ja: "{H}:両手の剣    ・・・  {250gp}"
+  buy8:
+    en: "{I}:＋{2Axe}  ・・・  {400gp}"
+    ja: "{I}:＋{2}戦斧    ・・・  {400gp}"
+  buy9:
+    en: "{J}:＋{2Bow}  ・・・{1050gp}"
+    ja: "{J}:＋{2}弓矢    ・・・{1050gp}"
+  buy10:
+    en: "{K}:＋{2Swd}  ・・・  {800gp}"
+    ja: "{K}:＋{2}剣      ・・・  {800gp}"
+  buy11:
+    en: "{L}:{Glove}  ・・・{1200gp}"
+    ja: "{L}:手甲        ・・・{1200gp}"
+  buy12:
+    en: "{M}:＋{4Axe}  ・・・{2700gp}"
+    ja: "{M}:＋{4}戦斧    ・・・{2700gp}"
+  buy13:
+    en: "{N}:＋{4Bow}  ・・・{6550gp}"
+    ja: "{N}:＋{4}弓矢    ・・・{6550gp}"
+  buy14:
+    en: "{O}:＋{4Swd}  ・・・{4550gp}"
+    ja: "{O}:＋{4}長剣    ・・・{4550gp}"
+  sell1:
+    en: "{B}:{Dagger}・・・  　　{1gp}"
+    ja: "{B}:短剣  　    ・・・  　　{1gp}"
+  sell2:
+    en: "{C}:{Mace}    ・・・　  　{7gp}"
+    ja: "{C}:槌矛        ・・・　  　{7gp}"
+  sell3:
+    en: "{D}:{Sling}  ・・・　  {15gp}"
+    ja: "{D}:投石器      ・・・　  {15gp}"
+  sell4:
+    en: "{E}:{Axe}    　・・・  　{31gp}"
+    ja: "{E}:戦斧      　・・・  　{31gp}"
+  sell5:
+    en: "{F}:{Bow}      ・・・  　{85gp}"
+    ja: "{F}:弓矢        ・・・  　{85gp}"
+  sell6:
+    en: "{G}:{Sword}  ・・・  　{50gp}"
+    ja: "{G}:長剣        ・・・  　{50gp}"
+  sell7:
+    en: "{H}:{2HSwd}  ・・・  　{60gp}"
+    ja: "{H}:両手の剣    ・・・  　{60gp}"
+  sell8:
+    en: "{I}:＋{2Axe}  ・・・  {100gp}"
+    ja: "{I}:＋{2}戦斧    ・・・  {100gp}"
+  sell9:
+    en: "{J}:＋{2Bow}  ・・・　{260gp}"
+    ja: "{J}:＋{2}弓矢    ・・・　{260gp}"
+  sell10:
+    en: "{K}:＋{2Swd}  ・・・  {200gp}"
+    ja: "{K}:＋{2}剣      ・・・  {200gp}"
+  sell11:
+    en: "{L}:{Glove}  ・・・　{300gp}"
+    ja: "{L}:手甲        ・・・　{300gp}"
+  sell12:
+    en: "{M}:＋{4Axe}  ・・・　{675gp}"
+    ja: "{M}:＋{4}戦斧    ・・・　{675gp}"
+  sell13:
+    en: "{N}:＋{4Bow}  ・・・{1630gp}"
+    ja: "{N}:＋{4}弓矢    ・・・{1630gp}"
+  sell14:
+    en: "{O}:＋{4Swd}  ・・・{1135gp}"
+    ja: "{O}:＋{4}長剣    ・・・{1135gp}"
+
+armour_shop:
+  header:
+    en: "＄＄{ARMOUR} {SHOP}＄＄"
+    ja: "＄＄ 防 具 屋 ＄＄"
+  welcome:
+    en: "{Welcome} {to} {the}\n{Armour} {Shop!}"
+    ja: "安く売ります{!}高く買います{!}\nいらっしゃい{!}御用を承ります{.}"
+  menu_buy:
+    en: "  {A}－{Buy}"
+    ja: "  {A}－買いに来た"
+  menu_sell:
+    en: "  {B}－{Sell}"
+    ja: "  {B}－売りに来た"
+  more:
+    en: "{Thank} {you!}\n{Anything} {else?}"
+    ja: "毎度有り難うございます{!}\n他に御用はございますか{?}"
+  come_again:
+    en: "{Come} {again!}"
+    ja: "有り難うございました{.}"
+  buy:
+    en: "{Buy}"
+    ja: "買いに来た"
+  list_header:
+    en: "＄＄　{ARMOUR SHOP}　＄＄"
+    ja: "      ＄＄　防  具　屋　＄＄"
+  price_list:
+    en: "[[[[ {PRICE} {LIST} ]]]]"
+    ja: "[[[[　　商　品　一　覧　　]]]]"
+  list_exit:
+    en: "{Q}：{Exit}"
+    ja: "{Q}：やめる"
+  buy_question:
+    en: "{Your} {interest?}"
+    ja: "何がごいりようで{?}"
+  no_room:
+    en: "{No} {more} {room!}"
+    ja: "これ以上持てない{!}"
+  take_question:
+    en: "{gp!}\n{Take} {this?}"
+    ja: "ゴ－ルドです{.}\nお買い求めになりますか{?}"
+  cant_pay:
+    en: "{I}'{m} {sorry.but} {you}\n{don}'{t} {have} {enough}\n{money.}"
+    ja: "残念ですが{,}ご資金の方がござい\nませんようで{.}"
+  sold:
+    en: "{Thank} {you!}\n{Here} {it} {is!}\n{What} {else?}"
+    ja: "有り難うございます{.}\nさあ{,}どうぞ{!}\n他にはなにか{?}"
+  sell:
+    en: "{Sell}"
+    ja: "売りに来た"
+  list_header_sell:
+    en: "＄＄　{ARMOUR SHOP}　＄＄"
+    ja: "      ＄＄　防　具　屋　＄＄"
+  buying_list:
+    en: "[[[[   {B} {U} {Y} {I} {N} {G}   ]]]]"
+    ja: "[[[[　　購 入 金 額 一 覧　　]]]]"
+  sell_question:
+    en: "{For} {sale?}"
+    ja: "何をお売りになりますか{?}"
+  none_owned:
+    en: "{You} {don}’{t} {own} {one} {of} {those!}"
+    ja: "お持ちではないようですが{?}"
+  is_readied:
+    en: "{It}’{s} {readyed!}"
+    ja: "装備している防具は売れません{!}"
+  sell_price:
+    en: "{gp.} \n{Do} {you} {sell?}"
+    ja: "ゴ－ルドで買いますが,\nお売りになりますか{?}"
+  too_much_gold:
+    en: "{You} {can}’{t} {carry}\n{any} {more} {Gold.}"
+    ja: "それ以上{,}お金をお持ちにはなれ\nません{.}"
+  bought:
+    en: "{Well..Well..}\n{What} {else?}"
+    ja: "毎度ありがとうございます{.}\n他には何か{?}"
+  buy1:
+    en: "{B}:{Cloth}  ・・・    {75gp}"
+    ja: "{B}:布の服      ・・・    {75gp}"
+  buy2:
+    en: "{C}:{Leather}・・  {195gp}"
+    ja: "{C}:革の鎧      ・・・  {195gp}"
+  buy3:
+    en: "{D}:{Chain}  ・・・  {575gp}"
+    ja: "{D}:鎖かたびら  ・・・  {575gp}"
+  buy4:
+    en: "{E}:{Plate}  ・・・{2500gp}"
+    ja: "{E}:鉄の鎧      ・・・{2500gp}"
+  buy5:
+    en: "{F}:＋{2Chain}・・{6130gp}"
+    ja: "{F}:＋{2}鎖かたびら・・{6130gp}"
+  buy6:
+    en: "{G}:＋{2Plate}・・{8250gp}"
+    ja: "{G}:＋{2}鉄の鎧  ・・・{8250gp}"
+  sell1:
+    en: "{B}:{Cloth}  ・・・    {15gp}"
+    ja: "{B}:布の服      ・・・    {15gp}"
+  sell2:
+    en: "{C}:{Leather}・・  　{39gp}"
+    ja: "{C}:革の鎧      ・・・  　{39gp}"
+  sell3:
+    en: "{D}:{Chain}  ・・・  {115gp}"
+    ja: "{D}:鎖かたびら  ・・・  {115gp}"
+  sell4:
+    en: "{E}:{Plate}  ・・・　{500gp}"
+    ja: "{E}:鉄の鎧      ・・・　{500gp}"
+  sell5:
+    en: "{F}:＋{2Chain}・・{1225gp}"
+    ja: "{F}:＋{2}鎖かたびら・・{1225gp}"
+  sell6:
+    en: "{G}:＋{2Plate}・・{1650gp}"
+    ja: "{G}:＋{2}鉄の鎧  ・・・{1650gp}"
+
+guild:
+  header:
+    en: "＄＄ {GUILD} {SHOP} ＄＄"
+    ja: "＄＄  ギルドの店  ＄＄"
+  welcome:
+    en: "{Your} {interest?}"
+    ja: "何に致しますかな{?}"
+  menu_key:
+    en: "{A}－{Key}            {50gp}"
+    ja: "  {A}－鍵　        {50gp}"
+  menu_gem:
+    en: "{B}－{Magic} {gem} {75gp}"
+    ja: "  {B}－魔法水晶球　{75gp}"
+  menu_powder:
+    en: "{C}－{Time} {sand} {90gp}"
+    ja: "  {C}－時の砂　    {90gp}"
+  menu_torch:
+    en: "{D}－{Torch}          {6gp}"
+    ja: "  {D}－松明　      {6gp}"
+  menu_exit:
+    en: "{Q}－{Exit}"
+    ja: "  {Q}－やめる"
+  how_many:
+    en: "{How many?}\n－"
+    ja: "いくつ御入り用ですかな{?}\n－"
+  keys:
+    en: "{Keys!}"
+    ja: "魔法の鍵ですな{.}"
+  too_many:
+    en: "{Too} {much} {to}\n{carry!}"
+    ja: "そんなに持てない{!}"
+  cant_pay:
+    en: "{I}’{m} {sorry,but}\n{you} {have} {not} {the}\n{funds!}"
+    ja: "心苦しいのですが{,}ご資金の方が\n足らないようです{.}"
+  here_it_is:
+    en: "{Here} {it} {is!}"
+    ja: "さあ{,}どうぞ{!}"
+  gems:
+    en: "{Gems!}"
+    ja: "水晶球ですな{.}"
+  powders:
+    en: "{Time} {sands!}"
+    ja: "時の砂ですな{.}"
+  torches:
+    en: "{Torches!}"
+    ja: "松明ですな{.}"
+  more:
+    en: "{Any} {thing} {else?}"
+    ja: "まだ何か御用はありますか{?}"
+  come_again:
+    en: "{Thank} {you!}\n{Come} {again!}"
+    ja: "毎度有り難うございます{.}\nまたのお越しを{!}"
+
+cheat:
+  music_test:
+    en: "{Music test}"
+    ja: "{FM}音楽演奏テスト"
+  select_1_12:
+    en: "{Select(1}－{12)}"
+    ja: "楽曲選択{(1}－{12)}"
+  se_test:
+    en: "{SE test}"
+    ja: "{PCMSE}テスト"
+  select_1_14:
+    en: "{Select(1}－{14)}"
+    ja: "{SE}選択{(1}－{14)}"
+  tune0:
+    en: "Theme of Sosaria"
+    ja: "Theme of Sosaria"
+  tune1:
+    en: "What's a fantastic fountain!"
+    ja: "What's a fantastic fountain!"
+  tune2:
+    en: "In a deep dungeon"
+    ja: "In a deep dungeon"
+  tune3:
+    en: "Fight!Fight!Fight!"
+    ja: "Fight!Fight!Fight!"
+  tune4:
+    en: "Severe conflict"
+    ja: "Severe conflict"
+  tune5:
+    en: "Dark field"
+    ja: "Dark field"
+  tune6:
+    en: "Lord British"
+    ja: "Lord British"
+  tune7:
+    en: "Amem"
+    ja: "Amem"
+  tune8:
+    en: "YASURAGI"
+    ja: "YASURAGI"
+  tune9:
+    en: "Voyger"
+    ja: "Voyger"
+  effect0:
+    en: "{BUMP}"
+    ja: "{BUMP}"
+  effect1:
+    en: "{WHAT?}"
+    ja: "{WHAT?}"
+  effect2:
+    en: "{SWELL}"
+    ja: "{SWELL}"
+  effect3:
+    en: "{FUZZ!}"
+    ja: "{FUZZ!}"
+  effect4:
+    en: "{FIRE!}"
+    ja: "{FIRE!}"
+  effect5:
+    en: "{CAST!}"
+    ja: "{CAST!}"
+  effect6:
+    en: "{SWORD}"
+    ja: "{SWORD}"
+  effect7:
+    en: "{MONSTER}"
+    ja: "{MONSTER}"
+  effect8:
+    en: "{HIT!!}"
+    ja: "{HIT!!}"
+  effect9:
+    en: "{DOOR}"
+    ja: "{DOOR}"
+  effect10:
+    en: "{SPELL}"
+    ja: "{SPELL}"
+  effect11:
+    en: "{WHIRL}"
+    ja: "{WHIRL}"
+  effect12:
+    en: "{WIND}"
+    ja: "{WIND}"
+  effect13:
+    en: "{PUNCH}"
+    ja: "{PUNCH}"
+
+ending:
+  # Every page of the epilogue is waited for. The game never shows card1 and card2.
+  header:
+    en: "    ～～{Epilogue}～～"
+    ja: "　　～～　　終　　章　　～～"
+  wall:
+    en: "{Wall} {broke} {down.}"
+    ja: "壁の一部が崩れ落ちた{!}"
+  epilogue1_1:
+    en: "  {The} {Fire} {Castle}\n{crumbled} {away,}\n{the} {aera} {of} {fear}\n{is} {over.}"
+    ja: "炎とともに城は崩れさった{.}\nそして{,}それとともに恐怖の時代も\n終わりを告げた{.}"
+  epilogue1_2:
+    en: "  {Many} {of} {the}\n{tongue} {of} {flame}\n{burned} {the} {sky,}"
+    ja: "燃えさかる炎が空を舐め{,}"
+  epilogue1_3:
+    en: "{the} {Earth} {trem}－\n{bled} {with} {the} {cry}\n{of} {death} {agonies}\n{of} {Exodus.}"
+    ja: "大地はエクソダスの臨終の叫びに震\nえた{.}"
+  epilogue1_4:
+    en: "  {The} {dark} {clouds}\n{have} {covered} {the}\n{world} {are} {blown}\n{away} {with} {the}\n{fresh} {clean} {air.}"
+    ja: "世界中に暗く垂れ込めていた雲は{,}\n新鮮な風によって吹き払われるよう\nに消え去った{.}"
+  epilogue2_1:
+    en: "  {Peace} {came} {back}\n{to} {the} {realm} {of}\n{Sosaria} {again.}"
+    ja: "「ソ－サリア」の王国に再び平和が\n戻ってきた{.}"
+  epilogue2_2:
+    en: "  {Now} {the} {world} {is}\n{calm.No} {evil}\n{creature}’{s} {roar,}\n{no} {pain,} {and} {no}\n{tragedy} {anymore.}\n  {All} {is} {the} {past.}"
+    ja: "世界は平静を取り戻し{,}怪物の襲撃\nも苦痛も悲劇も再び繰り返されるこ\nとはない{.}"
+  epilogue3_1:
+    en: "  {You,4} {heros,}\n{came} {back} {to} {the}\n{Castle} {British,}\n{the} {goal} {of} {your}\n{journey.}"
+    ja: "あなたがた{4}人の英雄たちは{,}苦し\nかった旅の最終地点である － \nロ－ド・ブリティシュ城へ戻ってき\nた{.}"
+  epilogue3_2:
+    en: "  {Returning} {in}\n{triumph,you} {re}－\n{called} {these} {long}\n{and} {difficult}\n{battling} {days.}"
+    ja: "誇り高き凱旋を遂げたあなたは{,}長\nく困難な戦いに明け暮れた日々を思\nい返していた{.}"
+  epilogue4_1:
+    en: "  {Young} {and} {wise}\n{king},{Lord} {British}\n{welcomed} {you} {and}\n{said,}"
+    ja: "若くして賢明なる王ロ－ド・ブリテ\nィシュはあなたがたを歓待し{,}言葉\nを賜った{.}"
+  epilogue5_1:
+    en: "{\"Welcome} {back} {Oh}\n{true} {heros!}\n  {Can} {you} {hear} {the}\n{praise} {of} {people?}"
+    ja: "よくぞ戻られた{!}真の勇者達よ{!}\n人民の汝らへの称賛の声が聞こえる\nだろうか{?}"
+  epilogue5_2:
+    en: "  {We} {have} {won} {the}\n{true} {peace} {and}\n{glory.}"
+    ja: "我々は真の平和と栄光を勝ちとった\nのだ{.}"
+  epilogue5_3:
+    en: "  {Come,there} {is}\n{something} {to} {show}\n{you.}"
+    ja: "こちらへ来られよ{.}汝らに見せたい\nものがある{.}"
+  epilogue6_1:
+    en: "  {King} {lead} {you} {to}\n{the} {balcony} {from}\n{which} {you} {could}\n{overlook}  {the}\n{whole} {town.}"
+    ja: "ブリティシュ王はあなたがたを城下\n町を眺め渡すことができるバルコニ\n－へ案内した{.}"
+  epilogue6_2:
+    en: "  {A} {large} {crowd} {of}\n{people} {had} {come}\n{to} {applause} {you.}"
+    ja: "そこには{,}あなたがたを讃えようと\n大勢の民衆が集まっていた{.}"
+  epilogue6_3:
+    en: "  {And} {on} {the} {nor}－\n{thern} {horison,}\n{there} {was} {a} {great}\n{rough} {mountain}\n{range} {that} {you}\n{haven}’{t} {seen}\n{before.}"
+    ja: "そして{,}北の地平線には{,}以前には\nなかった険しく巨大な山脈がそびえ\nていた{.}"
+  epilogue7_1:
+    en: "{\"When} {you} {sealed}\n{Exodus,there}\n{occurred} {a} {big}\n{earthquake,and}\n{it} {upheaved} {that}\n{mountain} {range.}"
+    ja: "汝らがエクソダスを封印した時{,}大\nきな地震が起きて{,}そのために山脈\nが隆起したのだ{.}"
+  epilogue7_2:
+    en: "  {Doesn}’{t} {it} {look}\n{like} {a} {spine} {of} {a}\n{snake,does} {it?}\n{So,we} {like} {to}\n{name} {it} {Serpent}’{s}\n{Spine.}"
+    ja: "あれは{,}大蛇の背中のように見える\nだろう{?}そこで{,}あの山脈をサ－ペ\nンツ・スペイン{(}蛇背山脈{)}と名付\nけようと思うのだが・・・"
+  epilogue7_3:
+    en: "{The} {story} {of} {your}\n{great} {work} {will}\n{be} {handed} {down} {by}\n{word} {with} {the}\n{birth} {of}\n{Serpent}’{s} {Spine.}"
+    ja: "そうすれば{,}汝らの偉大なる業績は\nサ－ペンツ・スペイン山脈の名の由\n来とともに語り継がれることになる\nだろう{.}\n "
+  epilogue8_1:
+    en: "  {The} {Hell}－{born}\n{incarnate} {of} {evil}\n{that} {uneased}\n{people} {exorcised}\n{completely.}"
+    ja: "かくして{,}人民の安寧を脅かした地\n獄より来る悪の権化は封印された{.}"
+  epilogue8_2:
+    en: "  {The} {story} {of}\n{these} {heros} {hand}－\n{ed} {down} {by} {Ioro}\n{the} {bard.}\n \n "
+    ja: "この勇者達の物語は{,}吟遊詩人イオ\nロによって語られ{,}後の世まで語り\n継がれた{....}\n \n "
+  epilogue8_3:
+    en: "  {People} {enjoyed}\n{prosperity} {and}\n{peace.}"
+    ja: "人々は平和と繁栄を享受した{.}"
+  epilogue9_1:
+    en: "　{But,who} {knows}\n{when} {the} {evil}\n{would} {come} {back}\n{with} {the} {terror}\n{and} {demolition.}"
+    ja: "しかし{,}またいつ{,}悪が復活し{,}恐\n怖と破壊をもたらすのか{,}誰にもわ\nからない{.}"
+  epilogue9_2:
+    en: "{In} {case} {of} {such}\n{situation,}\n{another} {quest} {of}\n{the} {Avatar} {would}\n{need} {you} {again.}"
+    ja: "もし{,}そのような状況が訪れた時に\nは{,}新たな伝説への道があなたの力\nを必要とするであろう{..}"
+  epilogue10_1:
+    en: " \n \n  {To} {be} {continued} "
+    ja: " \n \n \n    勇者の冒険は更に続く{..}"
+  destruction1:
+    en: "{Before} {your} {eyes,a} {mysteriously}\n{trembling} {ball}\n{of} {light} {is}\n{floating.}"
+    ja: "あなたの目の前に{,}不気味に震え\nる光の球が浮かんでいる{.}"
+  destruction2:
+    en: "{Is} {this} {the} {one}\n{conjured} {up} {by}\n{evil} {wizards} {thatexpect} {the} {re}－\n{vival} {of} {Exodus?}"
+    ja: "エクソダスの復活を願った悪の魔\n道師が呼び起こした魔法球なのか{?}"
+  destruction3:
+    en: "{But} {soon,by} {the}\n{seal} {of} {the}\n{cards,the} {ball}\n{gradually} {lost}\n{its} {light.}"
+    ja: "だが{,}まもなく{,}カ－ドの力に封\nじられ{,}次第に輝きを失った{.}"
+  destruction4:
+    en: "{And} {at} {the} {same}\n{time,the} {earth}\n{began} {to} {snake}\n{strongly.}"
+    ja: "魔法球が輝きを失うのに時をあわ\nせて{,}大地が激しく揺れ始めた{.}"
+  destruction5:
+    en: "{The} {floor} {under}\n{your} {feet}\n{crumbled} {down!}"
+    ja: "すると突然{,}あなたの足下の床が崩れ始めた{.}"
+  destruction6:
+    en: "{A} {voice} {sounds} {familiar} {said,}"
+    ja: "聞き覚えのある声が響いてきた"
+  destruction7:
+    en: "{\"Exodus} {has} {been}\n{seald.Evacuate}\n{now!\"}"
+    ja: "「エクソダスは封印された{.}\nさあ{,}脱出するのだ{!}」"
+  destruction8:
+    en: "{It}’{s} {Time} {Lord!}\n{You} {ran} {away} {from}\n{the} {crushing}\n{castle.}"
+    ja: "タイムロ－ドの声だ{!}\nあなたは声に従って{,}崩壊する城\nから逃げ出した{.}"
+  card1:
+    en: "{\"Thou} {art} {a} {wan}－\n{derful} {traveler!}\n{I} {give} {this} {to}\n{thee.\"}"
+    ja: "勇敢なる冒険者よ{!}\n汝らにこれを授けよう{!}"
+  card2:
+    en: "{A} {card} {appeard}\n{in} {front} {of} {you.}\n{You} {gained} {a}\n{card.}"
+    ja: "あなたの前に{1}枚のカ－ドが現れ\nた{.}あなたはそのカ－ドを手にい\nれた{.}"
+
+weapon:
+  hand:
+    en: "{Hand}"
+    ja: "素手"
+  dagger:
+    en: "{Dagger}"
+    ja: "短剣"
+  mace:
+    en: "{Mace}"
+    ja: "槌矛"
+  sling:
+    en: "{Sling}"
+    ja: "投石器"
+  axe:
+    en: "{Axe}"
+    ja: "戦斧"
+  bow:
+    en: "{Bow}"
+    ja: "弓矢"
+  sword:
+    en: "{Sword}"
+    ja: "長剣"
+  two_handed_sword:
+    en: "{2}－{H}－{Swd}"
+    ja: "両手の剣"
+  axe_2:
+    en: "＋{2 Axe}"
+    ja: "＋{2}　戦斧"
+  bow_2:
+    en: "＋{2 Bow}"
+    ja: "＋{2}　弓矢"
+  sword_2:
+    en: "＋{2 Swd}"
+    ja: "＋{2}　長剣"
+  gloves:
+    en: "{Gloves}"
+    ja: "手甲"
+  axe_4:
+    en: "＋{4 Axe}"
+    ja: "＋{4}　戦斧"
+  bow_4:
+    en: "＋{4 Bow}"
+    ja: "＋{4}　弓矢"
+  sword_4:
+    en: "＋{4 Swd}"
+    ja: "＋{4}　長剣"
+  exotic:
+    en: "{Exotic}"
+    ja: "エキゾティク"
+  hama:
+    en: "{HAMA}"
+    ja: "妖刀 破魔"
+  ninjya:
+    en: "{NINJYA}"
+    ja: "手裏剣"
+
+armour:
+  skin:
+    en: "{Skin}"
+    ja: "素肌"
+  cloth:
+    en: "{Cloth}"
+    ja: "布の服"
+  leather:
+    en: "{Leather}"
+    ja: "革の鎧"
+  chain:
+    en: "{Chain}"
+    ja: "鎖かたびら"
+  plate:
+    en: "{Plate}"
+    ja: "鎧"
+  chain_2:
+    en: "＋{2 Chain}"
+    ja: "＋２鎖かたびら"
+  plate_2:
+    en: "＋{2 Plate}"
+    ja: "＋{2}　鎧"
+  exotic:
+    en: "{Exotic}"
+    ja: "エキゾティク"
+
+sex:
+  male:
+    en: "{Male}　　"
+    ja: "{M)}男性　　"
+  female:
+    en: "{Female}"
+    ja: "{F)}女性　　"
+  other:
+    en: "{Other}　"
+    ja: "{O)}不明　　"
+
+race:
+  human:
+    en: "{Human}　　"
+    ja: "{H)}人間　　　"
+  elf:
+    en: "{Elf}　　　　"
+    ja: "{E)}エルフ　　"
+  dwarf:
+    en: "{Dwarf}　　"
+    ja: "{D)}ドワ－フ　"
+  bobbit:
+    en: "{Bobbit}　"
+    ja: "{B)}ボビット　"
+  fuzzy:
+    en: "{Fuzzy}　　"
+    ja: "{F)}ファジィ－"
+
+type:
+  fighter:
+    en: "{Fighter}　　　　"
+    ja: "{F)}戦士　　　　　　　"
+  cleric:
+    en: "{Cleric}　　　　　"
+    ja: "{C)}僧侶　　　　　　　"
+  wizard:
+    en: "{Wizard}　　　　　"
+    ja: "{W)}魔法使い　　　　　"
+  thief:
+    en: "{Thief}　　　　　　"
+    ja: "{T)}盗賊　　　　　　　"
+  paladin:
+    en: "{Paladin}　　　　"
+    ja: "{P)}聖騎士  　　　　　"
+  lark:
+    en: "{Lark}　　　　　　　"
+    ja: "{L)}吟遊詩人　　　　　"
+  barbarian:
+    en: "{Barbarian}　　"
+    ja: "{B)}野蛮人　　　　　　"
+  druid:
+    en: "{Druid}　　　　　　"
+    ja: "{D)}ドルイド僧　　　　"
+  illusionist:
+    en: "{Illusionist}"
+    ja: "{I)}幻術師　　　　　　"
+  alchemist:
+    en: "{Alchemist}　　"
+    ja: "{A)}錬金術師　　　　　"
+  ranger:
+    en: "{Ranger}　　　　　"
+    ja: "{R)}遊撃兵　　　　　　"
+
+wizard_spell:
+  repond:
+    en: "{Repond}"
+    ja: "{Repond}"
+  mittar:
+    en: "{Mittar}"
+    ja: "{Mittar}"
+  lorum:
+    en: "{Lorum}"
+    ja: "{Lorum}"
+  dor_acron:
+    en: "{Dor Acron}"
+    ja: "{Dor Acron}"
+  sur_acron:
+    en: "{Sur Acron}"
+    ja: "{Sur Acron}"
+  fulgar:
+    en: "{Fulgar}"
+    ja: "{Fulgar}"
+  dag_acron:
+    en: "{Dag Acron}"
+    ja: "{Dag Acron}"
+  mentar:
+    en: "{Mentar}"
+    ja: "{Mentar}"
+  dag_lorum:
+    en: "{Dag Lorum}"
+    ja: "{Dag Lorum}"
+  fal_divi:
+    en: "{Fal Divi}"
+    ja: "{Fal Divi}"
+  noxum:
+    en: "{Noxum}"
+    ja: "{Noxum}"
+  decorp:
+    en: "{Decorp}"
+    ja: "{Decorp}"
+  altair:
+    en: "{Altair}"
+    ja: "{Altair}"
+  dag_mentar:
+    en: "{Dag Mentar}"
+    ja: "{Dag Mentar}"
+  necorp:
+    en: "{Necorp}"
+    ja: "{Necorp}"
+  none:
+    en: "  "
+    ja: "  "
+
+cleric_spell:
+  pontori:
+    en: "{Pontori}"
+    ja: "{Pontori}"
+  appar_unem:
+    en: "{Appar Unem}"
+    ja: "{Appar Unem}"
+  sanctu:
+    en: "{Sanctu}"
+    ja: "{Sanctu}"
+  luminae:
+    en: "{Luminae}"
+    ja: "{Luminae}"
+  rec_su:
+    en: "{Rec Su}"
+    ja: "{Rec Su}"
+  rec_du:
+    en: "{Rec Du}"
+    ja: "{Rec Du}"
+  lib_rec:
+    en: "{Lib Rec}"
+    ja: "{Lib Rec}"
+  alcort:
+    en: "{Alcort}"
+    ja: "{Alcort}"
+  sequitu:
+    en: "{Sequitu}"
+    ja: "{Sequitu}"
+  sominae:
+    en: "{Sominae}"
+    ja: "{Sominae}"
+  sanctu_mani:
+    en: "{Sanctu Mani}"
+    ja: "{Sanctu Mani}"
+  vieda:
+    en: "{Vieda}"
+    ja: "{Vieda}"
+  excuun:
+    en: "{Excuun}"
+    ja: "{Excuun}"
+  surmandum:
+    en: "{Surmandum}"
+    ja: "{Surmandum}"
+  zxkuqyb:
+    en: "{Zxkuqyb}"
+    ja: "{Zxkuqyb}"
+  anju_sermani:
+    en: "{Anju Sermani}"
+    ja: "{Anju Sermani}"
+
+tile:
+  shrine:
+    en: "{Shrine}"
+    ja: "神殿"
+  water:
+    en: "{Water}"
+    ja: "水"
+  grass:
+    en: "{Grass}"
+    ja: "草原"
+  bush:
+    en: "{Bush}"
+    ja: "茂み"
+  forest:
+    en: "{Forest}"
+    ja: "森"
+  mountain:
+    en: "{Mountain}"
+    ja: "山"
+  dungeon:
+    en: "{Dungeon}"
+    ja: "ダンジョン"
+  city:
+    en: "{City}"
+    ja: "町"
+  castle:
+    en: "{Castle}"
+    ja: "城"
+  tile:
+    en: "{Tile}"
+    ja: "タイル"
+  sea:
+    en: "{Sea}"
+    ja: "{Sea}"
+  moon_gate:
+    en: "{Moon gate}"
+    ja: "ム－ン・ゲ－ト"
+  door:
+    en: "{Door}"
+    ja: "扉"
+  carpet:
+    en: "{Carpet}"
+    ja: "絨毯"
+  floor:
+    en: "{Floor}"
+    ja: "床"
+  sea_shore:
+    en: "{Sea shore}"
+    ja: "海岸"
+  force_field:
+    en: "{Force field}"
+    ja: "フォ－ス・フィ－ルド"
+  lava:
+    en: "{Lava}"
+    ja: "溶岩"
+  marble_floor:
+    en: "{Marble Floor}"
+    ja: "大理石の床"
+  wall:
+    en: "{Wall}"
+    ja: "壁"
+  space:
+    en: "{Space}"
+    ja: ""
+  a:
+    en: "［{A}］"
+    ja: "［{A}］"
+  i:
+    en: "［{I}］"
+    ja: "［{I}］"
+  z:
+    en: "［{Z}］"
+    ja: "［{Z}］"
+  chest:
+    en: "{Chest}"
+    ja: "宝箱"
+  horse:
+    en: "{Horse}"
+    ja: "馬"
+  ship:
+    en: "{Ship}"
+    ja: "船"
+  whirlpool:
+    en: "{Whirlpool}"
+    ja: "大渦巻"
+  serpent:
+    en: "{Serpent}"
+    ja: "サ－ペント"
+  mon_war:
+    en: "{Mon war}"
+    ja: "モン・ウォ－"
+  pirate:
+    en: "{Pirate}"
+    ja: "海賊"
+  merchant:
+    en: "{Merchant}"
+    ja: "商人"
+  jester:
+    en: "{Jester}"
+    ja: "道化師"
+  guard:
+    en: "{Guard}"
+    ja: "衛兵"
+  british:
+    en: "{British}"
+    ja: "ブリティシュ"
+  fighter:
+    en: "{Fighter}"
+    ja: "戦士"
+  cleric:
+    en: "{Cleric}"
+    ja: "僧侶"
+  wizard:
+    en: "{Wizard}"
+    ja: "魔法使い"
+  thief:
+    en: "{Thief}"
+    ja: "盗賊"
+  ranger:
+    en: "{Ranger}"
+    ja: "遊騎兵"
+  orc:
+    en: "{Orc}"
+    ja: "オ－ク"
+  skelton:
+    en: "{Skelton}"
+    ja: "スケルトン"
+  giant:
+    en: "{Giant}"
+    ja: "ジャイアント"
+  mane:
+    en: "{Mane}"
+    ja: "メ－ン"
+  pincher:
+    en: "{Pincher}"
+    ja: "ピンチャ－"
+  dragon:
+    en: "{Dragon}"
+    ja: "ドラゴン"
+  balron:
+    en: "{Balron}"
+    ja: "バ－ロン"
+  exodus:
+    en: "{Exodus}"
+    ja: "エクソダス"
+  gate:
+    en: "{Gate}"
+    ja: "扉"
+  great_snake:
+    en: "{Great Snake}"
+    ja: "グレ－ト・スネ－ク"
+  magic:
+    en: "{Magic}"
+    ja: "魔法"
+  attack:
+    en: "{Attack}"
+    ja: "攻撃"
+  man:
+    en: "{Man}"
+    ja: "人間"
+  monster_grass:
+    en: "{Monster grass}"
+    ja: "草化け"
+  monster_floor:
+    en: "{Monster floor}"
+    ja: "床化け"
+  sunk_ship:
+    en: "{Sunk} {ship}"
+    ja: "沈没船"
+  counter:
+    en: "{Counter}"
+    ja: "カウンタ－"
+  unknown:
+    en: "{???}"
+    ja: "{???}"
+
+condition:
+  good:
+    en: "{Good}"
+    ja: "［良好］"
+  poisoned:
+    en: "{Poisoned}"
+    ja: "［被毒］"
+  dead:
+    en: "{Dead}"
+    ja: "［死亡］"
+  ashes:
+    en: "{Ashes}"
+    ja: "［灰塵］　"
+
+register_menu:
+  examine_item:
+    en: "{Examine the Register}  "
+    ja: "{E)}登録したキャラクタを調べる            "
+  create_item:
+    en: "{Create a Character}      "
+    ja: "{C)}キャラクタを作る                      "
+  form_item:
+    en: "{Form the Party}              "
+    ja: "{F)}パ－ティを編制する                    "
+  disperse_item:
+    en: "{Disperse the Party}      "
+    ja: "{D)}パ－ティを解散する                    "
+  terminate_item:
+    en: "{Terminate a Character}"
+    ja: "{T)}キャラクタを削除する                  "
+  main_item:
+    en: "{Main Menu}                        "
+    ja: "{M)}メインメニュ－にもどる                "
+  look_item:
+    en: "{Look at a Character}    "
+    ja: "{L)}キャラクタを見る                      "
+  examine:
+    en: "{Examine}"
+    ja: "登録簿を見る"
+  create:
+    en: "{Create}"
+    ja: "キャラクタを作る"
+  form:
+    en: "{Form}"
+    ja: "編制する"
+  disperse:
+    en: "{Disperse}"
+    ja: "解散する"
+  terminate:
+    en: "{Terminate}"
+    ja: "削除する"
+  main:
+    en: "{Main}"
+    ja: "メインに戻る"
+  look:
+    en: "{Look}"
+    ja: "キャラクタを見る"
+
+writing:
+  m_1:
+    en: "{CLUES} {TO} {FOLLOW}"
+    ja: "探索の手掛かり{!}"
+  m_2:
+    en: "{INSERT} {CARDS}\n{INTO} {EXODUS!}"
+    ja: "カ－ドを{EXODUS}に\n挿入せよ{!INSERT!}"
+  m_3:
+    en: "{SEARCH} {THE}\n{SHRINES!}"
+    ja: "カ－ドは神殿にあり{!}\n探せ{!SEARCH}せよ{!}"
+  m_4:
+    en: "{Might&Magic!}"
+    ja: "ようこそ{,}剣と魔法の世界へ{!}"
+  m_5:
+    en: "{DON}’{T} {DRINK!}"
+    ja: "飲むべからず{!}"
+  m_6:
+    en: "{DON}’{T} {DRINK!}"
+    ja: "飲むな{!}"
+  m_7:
+    en: "{GREMLINS!}"
+    ja: "グレムリンが潜んでいる{!}"
+  m_8:
+    en: "{WINDY} {GOLD!}"
+    ja: "蛇の印が近くに{!}"
+  fire_1:
+    en: "{BEWARE},{THE} {FIRES}\n{OF} {HELL!}"
+    ja: "燃えさかる地獄の炎{!}"
+  fire_2:
+    en: "{TRAPPED} {DOOR!}"
+    ja: "扉に罠がある{!}"
+  fire_3:
+    en: "{TWISTY} {MAZE!}"
+    ja: "ねじまがった迷路{!}"
+  fire_4:
+    en: "{WINDY} {WALK!}"
+    ja: "恐怖の通路{!}"
+  fire_5:
+    en: "{GREMLIN} {CITY}"
+    ja: "ここはグレムリンの巣窟{!}"
+  fire_6:
+    en: "{DEVILS} {DEN!}"
+    ja: "ここは悪魔の住み家なり{!}"
+  fire_7:
+    en: "{GO} {BACK!PITS!}"
+    ja: "戻れ{!}罠だ{!}"
+  fire_8:
+    en: "{CHAMBER} {OF} {FIRE!}"
+    ja: "炎の部屋が待ち受ける"
+  time_1:
+    en: "{TIME} {AWAITS!}"
+    ja: "時間が待ち受ける{!}"
+  time_2:
+    en: "{GREMLIN} {GOLD!}"
+    ja: "グレムリンの宝物庫{!}"
+  time_3:
+    en: "{GOLDEN} {CENTER!}"
+    ja: "中心には黄金の山{!}"
+  time_4:
+    en: "{STAIR} {TO} {HEAVEN!}"
+    ja: "天国への階段{!}"
+  time_5:
+    en: "{TIME} {RUNS} {SHORT!}"
+    ja: "時間はないぞ{!}"
+  time_6:
+    en: "{LONG} {MARCH!}"
+    ja: "果てしなき行軍{!}"
+  time_7:
+    en: "{TRAP!}"
+    ja: "罠だ{!}"
+  time_8:
+    en: "{VERY} {NEAR} {NOW}"
+    ja: "すぐそこだ{!}"
+  p_1:
+    en: "{Welcome} {fools,}\n{to} {your} {doom!}"
+    ja: "墓場までようこそ{,}\n愚か者たち{!}"
+  p_2:
+    en: "{SECRET} {CORNERS!}"
+    ja: "隅だ{!}何か隠されている{!}"
+  p_3:
+    en: "{TRAPS&TREASURE}"
+    ja: "罠と黄金{!}"
+  p_4:
+    en: "{BEWARE} {THE} {WINDS}"
+    ja: "風に気をつけろ{!}"
+  p_5:
+    en: "{DANGER!}"
+    ja: "戻れ{!}ここは危険だ{!}"
+  p_6:
+    en: "{MAP} {WELL!}"
+    ja: "地図が役立つぞ{!}"
+  p_7:
+    en: "{REACH} {UP!}"
+    ja: "さあ{,}登るがよい{!}"
+  p_8:
+    en: "{WINDY} {SECRET}"
+    ja: "恐ろしき秘密{!}"
+  perinian_1:
+    en: "{PERINIAN} {DEPTH}"
+    ja: "黄金は深き所に・・・"
+  perinian_2:
+    en: "{GO} {BACK!}"
+    ja: "立ち去れ{!}"
+  perinian_3:
+    en: "{NOT} {HERE!}"
+    ja: "ここではない{!}"
+  perinian_4:
+    en: "{QUARTER} {EACH!}"
+    ja: "{4}つに分割{!}"
+  perinian_5:
+    en: "{DEATH} {AWAITS!}"
+    ja: "死が待ち受ける{!}"
+  perinian_6:
+    en: "{MAP} {WELL!}"
+    ja: "闇の中の通路{!}"
+  perinian_7:
+    en: "{GREMLINS!}"
+    ja: "グレムリンが潜んでいる{!}"
+  perinian_8:
+    en: "{GO} {BACK!}"
+    ja: "戻れ{!}戻るんだ{!}"
+  mine_1:
+    en: "{MINES} {OF} {MORINIA}"
+    ja: "狂った迷宮{!}"
+  mine_2:
+    en: "{TERROR} {TUNNELS!}"
+    ja: "恐怖の通路{!}"
+  mine_3:
+    en: "{LONG} {MARCH!}"
+    ja: "果てしなく続く・・"
+  mine_4:
+    en: "{MISTY} {MINES!}"
+    ja: "隠された金鉱{!}"
+  mine_5:
+    en: "{MINES} {OF} {MADNESS}"
+    ja: "狂気の宝物庫"
+  mine_6:
+    en: "{G},{T&G!}"
+    ja: "黄金{,}罠そしてグレムリン{!}"
+  mine_7:
+    en: "{DARK} {PREVAILS}"
+    ja: "闇が支配している"
+  mine_8:
+    en: "{DRY} {HOLE}"
+    ja: "ここには何もない{!}"
+  dardin_1:
+    en: "{DARDIN}’{S} {PIT}"
+    ja: "ようこそ{,}死の迷宮へ。"
+  dardin_2:
+    en: "{SECRET} {SLIDES!}"
+    ja: "秘密の通路あり{!}"
+  dardin_3:
+    en: "{BEWARE} {TRAPS!}"
+    ja: "罠に気をつけろ{!}"
+  dardin_4:
+    en: "{EVER} {ADVENTURE}"
+    ja: "永遠にさまようべし{!}"
+  dardin_5:
+    en: "{GREMLINS!}"
+    ja: "グレムリンがいる{!}"
+  dardin_6:
+    en: "{CIRCLE} {DEATH}"
+    ja: "死の環だ{!}"
+  dardin_7:
+    en: "{COLLASAL} {CAVERN!}"
+    ja: "巨大な空洞{!}"
+  dardin_8:
+    en: "{TRAPS} {TO} {GOLD!}"
+    ja: "罠が黄金へ導く{!}"
+
+hint:
+  hint0:
+    en: "{Have} {you} {ever}\n{heard} {of}\n{Ambrosia?}"
+    ja: "アンブロシアの話を聞いたことが\nありますかい{?}"
+  hint1:
+    en: "{Dawn} {is} {a} {city} {of}\n{myths} {and} {magic.}"
+    ja: "ド－ンの町は神秘と魔法に包まれた町ですぜ{!}"
+  hint2:
+    en: "{The} {conjunction}\n{of} {the} {moons}\n{finds} {link!}"
+    ja: "{2}つの月の関係には何か秘密があ\nるそうですぜ{!}"
+  hint3:
+    en: "{Go} {to} {Fawn,and}\n{find} {something}\n{invokes} {the}\n{Snake.}"
+    ja: "フォ－ンへ行くと{,}蛇を封じる方\n法がわかるらしいですぜ{!}"
+  hint4:
+    en: "{None} {came} {back}\n{from} {the} {other}\n{side} {of} {the}\n{Whirlpool.}"
+    ja: "大渦巻の向こうから帰ってきたも\nのはいないですよ{.}"
+  hint5:
+    en: "{They} {say} {there}\n{is} {a} {lost} {world,}\n{and} {shrines} {are}\n{there.}"
+    ja: "うわさですがね{,}失われた大陸に\n神殿があるらしいですぜ{.}"
+  hint6:
+    en: "{Fountains} {fair,}\n{fontains} {foul.}\n{All} {are} {found} {in}\n{Dungeons} {bowel..}"
+    ja: "ダンジョンには{,}役に立つ泉もあ\nれば{,}ひどい目にあう泉もありま\nすよ{.}"
+  hint7:
+    en: "{The} {way} {of} {the}\n{Avatar} {is} {wait}－\n{ing} {for} {you} {at}\n{the} {end} {of} {this}\n{journey.}"
+    ja: "この旅の終わりには「聖者への道」が待っているぞ{!}"
+  hint8:
+    en: "{Seek} {ye} {out} {the}\n{Lord} {of} {Time,and}\n{the} {one} {way} {is} {a}\n{sure} {find!}"
+    ja: "時の支配者を探しなさい{!}\nそして{,}正しい手順を聞くのです{!}"
+  hint9:
+    en: "{It}’{s} {been} {a}\n{pleasure!}"
+    ja: "こりゃありがてぇ{!}"
+
+oracle_text:
+  text0:
+    en: "{Check} {red} {phrase.}"
+    ja: "赤い文字に注意せよ{!}"
+  text1:
+    en: "{You} {must} {learn} {of}\n{marks} {and} {playingcards,and} {hidden}\n{holy} {shrines.}"
+    ja: "マ－クとカ－ド{,}失われたる聖なる神殿を知らねばならぬ{.}"
+  text2:
+    en: "{Of} {marks} {there}\n{are} {but} {4} {of}\n{Fire},{Force},{Snake},\n{and} {king.All} {is}\n{found} {in} {Dungeon.}"
+    ja: "{4}つのマ－クは「火」に「力」に\n「蛇」と「王」{.}\nすべてはダンジョンにあり{.}"
+  text3:
+    en: "{Learn} {their} {use}\n{in} {Devil} {Guard.}\n{Otherwise,death}\n{you} {will} {surely}\n{bring.}"
+    ja: "扱い方をデビル・ガ－ドにて学ぶ\nべし{!}さもなくば{,}死が訪れるで\nあろう{.}"
+  text4:
+    en: "{Shrines} {there}\n{are} {but} {4} {to} {whichyou} {go} {and} {pray.}\n{A} {change} {appears}\n{on} {yourself.}"
+    ja: "汝{4}つの神殿へ行き{,}祈るべし{!}\n変化は汝の身にあらわれん{!}"
+  text5:
+    en: "{The} {marks} {and} {the}\n{cards} {are} {esse}－\n{ntial.}\n{They} {will} {guide}\n{you.}"
+    ja: "マ－クとカ－ドを手にするべし{!}\n汝を導かん{!}"
+  text6:
+    en: "{The} {cards} {their}\n{suits} {do} {number}\n{4},{calls} {Sol},{Moon},\n{Death},{and} {Love}."
+    ja: "{4}つのカ－ドは{,}「太陽」「月」\n「死」「愛」{.}"
+  text7:
+    en: "{2} {cities} {of}\n{Monter.Learn} {the}\n{use} {of} {the} {cards.}"
+    ja: "{2}つのモンタ－の町{.}そこでカ－\nドの使い方を学ぶべし{!}"
+  text8:
+    en: "{Exotics} {are} {in}\n{the} {sea.On} {the}\n{small} {islands.}"
+    ja: "はるかな海の小島{,}エキゾティク\nスは{,}汝を待つ{.}"
+  text9:
+    en: "{Look} {for} {another}\n{king},{Lord} {of} {Time}.{In} {the} {depth} {of}\n{dungeon.}"
+    ja: "ダンジョンの奥深く{,}もう一人の\n王「タイム・ロ－ド」が汝を待つ{!}"
+  text10:
+    en: "{God} {bless} {you!}"
+    ja: "神の祝福のあらんことを{!}"
+
+dialog:
+  # What the people say. The number belongs to the person.
+  dialog0:
+    en: "{Ultima} {is} {a} {nice}\n{game,isn}’{t} {it?}"
+    ja: "ウルティマは楽しいゲ－ムだろ{?}"
+  dialog1:
+    en: "{How} {about} {some}\n{food?}"
+    ja: "食料はいかが{?}"
+  dialog2:
+    en: "{Ioro} {sings.}\n{Sing} {with} {me.}\n{\"Ho}-{eyo}-{he}-{hum!\"}"
+    ja: "イオロが歌っている{.}\n{\"}いっしょに歌おう{!}\n{Ho}-{eyo}-{he}-{hum!\"}"
+  dialog3:
+    en: "{Gwino} {sings.}\n{\"Muh}-{eh}-{oye}-{oh!\"}\n{I} {feel} {good!}"
+    ja: "グイノが歌う\n{\"Muh}-{eh}-{oye}-{oh!\"}\n気分がいいね{!}"
+  dialog4:
+    en: "{Phantom} {Fighter.}\n{\"The} {food}’{s}\n{awful!\"}"
+    ja: "戦士の幽霊が言った{.}\n「食い物が腐っているぜ{!}」"
+  dialog5:
+    en: "{The} {Wise} {Cleric.}\n{\"4} {cards,}\n   {4} {slots!\"}"
+    ja: "賢者が言った{.}\n「{4}つのカ－ドと\n　{4}つのスロット{!}」"
+  dialog6:
+    en: "{Enter...!If} {you} {dare!}"
+    ja: "勇気があるならば入るがよい{!}"
+  dialog7:
+    en: "{West} {8,} {South} {35}\n{And} {await} {Dawn.}"
+    ja: "西へ{8,}南へ{35.}\nそこで幻の町ド－ンを待て{!}"
+  dialog8:
+    en: "{We} {are} {honored!}"
+    ja: "我々は誇り高き民なり{!}"
+  dialog9:
+    en: "{Seek} {ye} {the} {Shri}－\n{nes} {of} {Truth!}"
+    ja: "汝{,}真実の神殿を探せ{!}"
+  dialog10:
+    en: "{Bribe} {guards!}\n {And} {they} {will}\n {leave!}"
+    ja: "衛兵に賄賂{(BRIBE)}を渡せ\nば立ち去るぞ{!}"
+  dialog11:
+    en: "{To} {Arms,} {and} {To}\n{Battle!}"
+    ja: "武器と戦いに乾杯{!}"
+  dialog12:
+    en: "{Peace} {be} {with} {you.}"
+    ja: "御無事を祈っております{!}"
+  dialog13:
+    en: "{I}’{ve} {been} {beyond}\n{the} {whirlpool!}\n{Everything} {was} {in}\n {red...}\n{So} {I} {boarded} {on} {my}\n{ship} {again,}\n{then} {I} {could} {get}\n{back} {to} {this}\n{place!}"
+    ja: "大渦巻の向こうへ行ったことがあ\nる{.}\nそこは{,}すべてが赤く染まり...\nやっと自分の船を見つけてこの場所まで逃げ戻ったのだ{!}"
+  dialog14:
+    en: "{Depart..or} {die!!}"
+    ja: "立ち去るか{,}死ぬか{!!}"
+  dialog15:
+    en: "{Welcome} {to} {Dawn,}\n{a} {city} {of} {illusion}"
+    ja: "ようこそ、幻の町\n「ド－ン」へ{!}"
+  dialog16:
+    en: "{A} {myth} {of} {this}\n{town} {tells,}\n{Exotics} {lests}\n {under} {ground.}"
+    ja: "この町に残る伝説では{,}伝説のエ\nキゾティクスは地面の下に眠って\nいるそうだ{.}"
+  dialog17:
+    en: "{Search} {for}\n －{Exotics!}"
+    ja: "エキゾティックスを探し{,}掘り出\nせ{!(DIG)}"
+  dialog18:
+    en: "{Dawn} {lasts} {but} {a}\n{brief} {moment!}"
+    ja: "ド－ンの町はほんの短い間しか\n出現しない{!}"
+  dialog19:
+    en: "{Quest} {ye} {unto}\n{Lost} {Ambrosia!}"
+    ja: "失われた大陸「アンブロシア」を\n探索せよ{!}"
+  dialog20:
+    en: "{Fined} {the} {future}\n{of} {thy} {own!}"
+    ja: "自分自身の未来を見出せ{!}"
+  dialog21:
+    en: "{Exotics} {rest} {in}\n{Small} {Island!}\n{Seek} {ye} {them!}"
+    ja: "エキゾティクスは海に浮かぶ小\n島に眠っている{!}\nそのエキゾティクスを探し出せ{!}"
+  dialog22:
+    en: "{Yoohoo!}  {Good}\n{after} {noon!}"
+    ja: "ヤッホ－{!}こんちは{!}"
+  dialog23:
+    en: "{Yew} {is} {a} {city} {in}\n{the} {woods.}\n{Search} {and} {ye}\n{shall} {find!}"
+    ja: "「ユ－」は森に囲まれた町だ{!}\n探せば見つかろう{!}"
+  dialog24:
+    en: "{Welcome} {to} {the}\n{Circle} {of} {Light.}\n{A} {sacred} {place.}"
+    ja: "ここは光の広場{!}\n神聖なる場所{.}"
+  dialog25:
+    en: "{Oh,} {my} {dear,}\n{Churi} {the} {god} {of}\n{Bonim.}\n{Guide} {me} {into} {the}\n{right} {path,} {Amen!}"
+    ja: "おお{,}我が愛するボ－ニム神チュ－リ{!}\n我を正しき道に導かれよ{!}\nア－メン{!}"
+  dialog26:
+    en: "{know} {ye} {well}\n{Traitors!}"
+    ja: "騙されないぞ{!}裏切り者め{!}"
+  dialog27:
+    en: "{Controle} {the}\n{statue} {by} {the}\n{card!}"
+    ja: "{4}つのカ－ドで{,}彫像を操れ{!}"
+  dialog28:
+    en: "{4} {cards,}\n  {4} {statue..}"
+    ja: "{4}つのカ－ドに\n　{4}つの彫像"
+  dialog29:
+    en: "{A} {cheerful} {jestersings.\"Ho} {Ho} {Ho!\"}"
+    ja: "陽気な道化師が歌っている\nホ－ ホ－ ホ－{!}"
+  dialog30:
+    en: "{I} {can}’{t} {afford}\n{a} {weapon.}\n{Can} {you} {spare}\n{some} {money} {for}\n {me?}"
+    ja: "金がなくて武器が買えぬ{.}\n私に少しお金を貸しては下さらぬか{?}"
+  dialog31:
+    en: "{Do} {you} {have} {a}\n{card?}\n{If} {so,} {keep} {it}\n{with} {care!}"
+    ja: "カ－ドを持ってるか{?}\n持っているなら大切にしろよ{!}"
+  dialog32:
+    en: "{Once} {Marked,} \n{you} {will} {be} {guided.}"
+    ja: "一度マ－クを受けたならば{,}お前\nは正しき道へ導かれることであろう{!}"
+  dialog33:
+    en: "{If} {there} {wasn}’{t}\n{Exotics,Thou} {art}\n{ever} {adventurer.}"
+    ja: "エキゾティクスがなければ\n汝らは旅を終えることはできまい"
+  dialog34:
+    en: "{Dupre} {smiles.}\n{\"Hey,} {Brother,}\n{you} {wanna} {drink}\n{with} {me?}\n{It}’{s} {on} {me.}"
+    ja: "デュプレは笑いながらいった{.}\n「よお{,}兄弟{!}\nいっしょに飲まないか{?}\nおごるぜ」"
+  dialog35:
+    en: "{Your} {food} {looks}\n{fine.} {Let} {me} {have}\n{some.}"
+    ja: "お前の食料はうまそうだな{.}\n俺に少しよこせよ{.}"
+  dialog36:
+    en: "{My} {best} {friend} {is}\n{put} {to} {the} {torture}\n{in} {the} {Castle} {of}\n{Fire.Please} {save}\n{him.}  {He} {might}\n{give} {you} {some}\n{important} {infor}－\n{mation.}"
+    ja: "俺の親友が城の中で火責めを受\nけている。もし{,}助けてくれたら\n奴からいい情報が得られるぞ{!}"
+  dialog37:
+    en: "{Centri} {says}\n{\"This} {pub} {is}\n{excellent!\"}"
+    ja: "セントリが言った{.}\n「この酒屋は最高だよ{!}」"
+  dialog38:
+    en: "{Shamino} {says}\n{\"The} {food} {of} {this}\n{shop} {is} {the} {best}\n{taste.\"}"
+    ja: "シャミノが言った\n「この店の食料は最高にうまい{!}」"
+  dialog39:
+    en: "{Go} {to} {the} {Shrine}\n{to} {get} {the} {card.}"
+    ja: "神殿へ行ってカ－ドを手に入れろ{!}"
+  dialog40:
+    en: "{Seek} {ye} {4} {cards,}\n{otherwise} {thy}\n{journey} {will} {be}\n{tough.}"
+    ja: "{4}つのカ－ドをてにいれよ{.}\nさもなければ{,}お前たちの旅はと\nても困難なものになるだろう"
+  dialog41:
+    en: "{000000000000000}"
+    ja: "{000000000000000}"
+  dialog42:
+    en: "{Am} {I} {looked} {beau}－{tiful?}"
+    ja: "私ってきれい{?}"
+  dialog43:
+    en: "{I} {used} {to} {be} {a}\n{pirate.But} {a}\n{Great} {Silver}\n{Snake} {destroyed}\n{our} {ship!}"
+    ja: "俺は昔{,}海賊だった{.}\nだが{,}巨大な銀色の蛇が俺たちの\n乗っていた船を沈めてしまった{.}"
+  dialog44:
+    en: "{Haha,} {only} {with}\n{Exotic} {arms} {can}\n{you} {win.}"
+    ja: "はっはっ{,}エキゾティクの武具\nがなければお前たちは勝てない{.}"
+  dialog45:
+    en: "{Exodus} {lies}\n{beyond} {the}\n{Silver} {Snake.}\n{But} {It}’{s} {Hell!}"
+    ja: "エクソダスは銀色の大蛇の向こ\nうにあり{!}\nしかし{,}そこは地獄だ{!}"
+  dialog46:
+    en: "{Dawn} {comes} {each}\n{new} {pair!}"
+    ja: "{2}つの「新月」がそろうとき幻\nの町「ド－ン」は現れる{!}"
+  dialog47:
+    en: "{Yo!} {Ho!} {Hoh!}\n{Hic,} {hey} {give} {a}\n{bottle} {of} {Rum!}"
+    ja: "よお{!}ほお{!}ほっ{!}\nヒック{!}ウィ－{!}\nラム酒を{1}本くれい{!}"
+  dialog48:
+    en: "{Let}’{s} {watch} {out}\n{carefully,}\n{brother.}"
+    ja: "兄貴ぃ{!}\nしっかり気をつけようぜ{!}"
+  dialog49:
+    en: "{Ever} {seen} {Exoticsarms?}"
+    ja: "エキゾティクスの武具を見たこ\nとがあるか{?}"
+  dialog50:
+    en: "{Exotic} {clues}\n{found} {at} {Dawn!}"
+    ja: "エキゾティクスを見つける手掛\nかりはド－ンにある{!}"
+  dialog51:
+    en: "{Only} {Exotics}\n{will} {protect}\n{from} {Great} {Evil.}"
+    ja: "エキゾティクスのみが強大な悪を\n跳ね返すことができよう"
+  dialog52:
+    en: "{What?} {Do} {you} {want}\n{to} {be} {a} {jester?}"
+    ja: "へぇ{!}道化師になりてぇのかい{?}"
+  dialog53:
+    en: "{Pray!} {For} {our}\n{dear} {Lord.}"
+    ja: "祈れ{!}我等が親愛なる\nブリティッシュ卿のために{!}"
+  dialog54:
+    en: "{Thou} {stray} {sheep,}\n{Yell} {out} {in} {the}\n{Circle} {of} {Light.}\n{\"EVOCARE\"...}"
+    ja: "迷える小羊たちよ{,}光の広場にて唱えよ{!!}\n「{EVOCARE}」{..}"
+  dialog55:
+    en: "{I} {have} {read} {a}\n{book} {written}\n{about} {the} {Great}\n{Silver} {Snake.}\n{It} {said} {it}’{s} {im}－\n{possible} {to} \n{defeat} {it.But}\n{you} {can} {pass}\n{through} {it.}"
+    ja: "巨大な銀色の蛇のことを本で読ん\nだことがある{.}それには{,}大蛇は\n殺すことができないが{,}通り抜け\nることはできると書いてあった{.}"
+  dialog56:
+    en: "{4} {marks} {are} {need}－\n{ed} {to} {comprete}\n{this} {journey.}"
+    ja: "お前たちの旅を終えるには{4}つの\nマ－クが必要だ"
+  dialog57:
+    en: "{Fawn} {is} {nice}\n{place.}"
+    ja: "フォ－ンは素敵な町だよ{!}"
+  dialog58:
+    en: "{Welcome} {to} {Fawn!}\n{City} {of} {the} {sea.}"
+    ja: "海に浮かぶ町「フォ－ン」へ\nようこそ{!}"
+  dialog59:
+    en: "{All} {may} {enter,}\n{None} {shall} {leave!Hahaha!}"
+    ja: "誰であろうといれてやるが\n誰も出ていかせぬぞ{!!}\nはっはっはっ{!}"
+  dialog60:
+    en: "{Choose} {well} {your}\n{way!}"
+    ja: "よく考えて道を選べ{!}"
+  dialog61:
+    en: "{Save} {me} {please!!}"
+    ja: "助けてくれ{!!!}"
+  dialog62:
+    en: "{Welcome} {to} {hell.}\n{Death} {is} {here!}\n {Hahaha!}"
+    ja: "地獄へようこそ{!}\n地獄とはここのことだぜ{!}\nはっはっは{!}"
+  dialog63:
+    en: "{Leave} {quickly!}"
+    ja: "{This..is..HELL..}"
+  dialog64:
+    en: "{Marks} {gained} {in}\n{the} {depth} {of} {the}\n{Dungeons.}"
+    ja: "マ－クはダンジョンの奥底で手に\n入れることが出来る{!}"
+  dialog65:
+    en: "{Red} {hot} {metal}\n{leaves} {a} {Mark.}"
+    ja: "赤く灼けた鉄の棒がマ－クを焼き\nつける"
+  dialog66:
+    en: "{The} {king} {favors}\n{a} {Mark.}"
+    ja: "わが国の王はマ－クをお好みだ"
+  dialog67:
+    en: "{Mark} {helps} {invoke}\n{the} {Snake.}"
+    ja: "マ－クは大蛇を封じるのに役立つ\nらしいぞ"
+  dialog68:
+    en: "{4} {Marks,4} {uses.}"
+    ja: "{4}つのマ－クに{4}つの使い方"
+  dialog69:
+    en: "{Seek} {ye} {the}\n{Dungeon} {of} {south,}\n{and} {find} {some}－\n{thing} {invokes}\n{the} {Snake.}"
+    ja: "南にあるダンジョンを探せ{!}\n大蛇を封じる何かを探すのだ{!}"
+  dialog70:
+    en: "{Marks} {are} {useful.}"
+    ja: "マ－クは役立つぞ{!}"
+  dialog71:
+    en: "{Hello!}"
+    ja: "こんにちわ{!}"
+  dialog72:
+    en: "{Cheereful}\n  {Chuckles}\n{\"Welcome} {all!\"}"
+    ja: "陽気なチャクルスが言った\n「ようこそ{!}皆さん」"
+  dialog73:
+    en: "{Go} {to} {the} {Lost}\n{Ambrosia.}"
+    ja: "冥界「アンブロシア」へ行け{!}"
+  dialog74:
+    en: "{A} {jester} {sings}\n{\"Ho!} {Ho!\"}"
+    ja: "道化師が歌っている\n「ホ－{!}ホ－{!}」"
+  dialog75:
+    en: "{I} {have} {been} {to}\n{the} {world} {beyond}\n{the} {whirlpool.}"
+    ja: "大渦巻の向こうの世界に行った\nことがある"
+  dialog76:
+    en: "{Dawn} {rises} {in} {the}\n{Dark} {Forest.}"
+    ja: "ド－ンの町は暗い森の中に現れる"
+  dialog77:
+    en: "{Begone} {fool!}"
+    ja: "立ち去れ{!}馬鹿者{!}"
+  dialog78:
+    en: "{000000000000000}"
+    ja: "{000000000000000}"
+  dialog79:
+    en: "{In} {the} {bottom} {of}\n{some} {dungeon,an}\n{order} {is} {given} {to}\n{you.}"
+    ja: "どこかのダンジョンの奥でおまえ\nに使命が与えられるであろう"
+  dialog80:
+    en: "{I}’{m} {at} {work.}"
+    ja: "私は仕事中だ{!}"
+  dialog81:
+    en: "{Hyeeen}"
+    ja: "ヒィ～ン"
+  dialog82:
+    en: "{Are} {you} {talking}\n{to} {only} {a} {ship?}"
+    ja: "船と会話する趣味があるの{?}"

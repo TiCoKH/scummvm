@@ -241,6 +241,10 @@ MODULE_OBJS += \
 	ultima3/data/map.o \
 	ultima3/data/roster.o \
 	ultima3/data/savegame.o \
+	ultima3/data/towns_combat.o \
+	ultima3/data/towns_items.o \
+	ultima3/data/towns_people.o \
+	ultima3/data/towns_world.o \
 	ultima3/gfx/charset.o \
 	ultima3/gfx/composite.o \
 	ultima3/gfx/dungeon_view.o \
