@@ -28,6 +28,8 @@ namespace Ultima3 {
 /** Tunes of the game */
 enum TownsTune {
 	kTuneWorld = 0,
+	kTuneFountain = 1,
+	kTuneDungeon = 2,
 	kTuneCombat = 3,
 	kTuneExodus = 3,
 	kTuneCastle = 6,

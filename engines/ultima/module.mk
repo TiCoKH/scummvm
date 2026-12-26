@@ -244,6 +244,7 @@ MODULE_OBJS += \
 	ultima3/data/towns_battle.o \
 	ultima3/data/towns_character.o \
 	ultima3/data/towns_combat.o \
+	ultima3/data/towns_dungeon.o \
 	ultima3/data/towns_items.o \
 	ultima3/data/towns_map.o \
 	ultima3/data/towns_moons.o \
@@ -309,6 +310,7 @@ MODULE_OBJS += \
 	ultima3/views/fmt/towns_spells.o \
 	ultima3/views/fmt/towns_status.o \
 	ultima3/views/fmt/towns_title.o \
+	ultima3/views/fmt/towns_underworld.o \
 	ultima3/views/journey_onward.o \
 	ultima3/views/location_map.o \
 	ultima3/views/logo_screen.o \

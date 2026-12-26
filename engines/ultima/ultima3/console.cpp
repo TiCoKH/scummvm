@@ -43,11 +43,13 @@ Console::Console() : GUI::Debugger() {
 	// The other commands are for the data of the DOS version
 	if (g_engine->isFMTowns()) {
 		registerCmd("map", WRAP_METHOD(Console, cmdTownsMap));
+		registerCmd("level", WRAP_METHOD(Console, cmdTownsLevel));
 		registerCmd("moons", WRAP_METHOD(Console, cmdTownsMoons));
 		registerCmd("vehicle", WRAP_METHOD(Console, cmdTownsVehicle));
 		registerCmd("fight", WRAP_METHOD(Console, cmdTownsFight));
 		registerCmd("magic", WRAP_METHOD(Console, cmdTownsMagic));
 		registerCmd("gold", WRAP_METHOD(Console, cmdTownsGold));
+		registerCmd("torches", WRAP_METHOD(Console, cmdTownsTorches));
 		registerCmd("experience", WRAP_METHOD(Console, cmdTownsExperience));
 		return;
 	}
@@ -818,7 +820,7 @@ bool Console::cmdTownsMap(int argc, const char **argv) {
 	if (!view || (argc != 2 && argc != 4)) {
 		debugPrintf("map <place> [<x> <y>], only in the game\n");
 		debugPrintf("  -1: Sosaria\n");
-		for (int i = 0; i <= Data::TPLACE_FAWN; ++i)
+		for (int i = 0; i <= Data::TPLACE_DUNGEON_DARDIN; ++i)
 			debugPrintf("  %2d: %s\n", i, Data::TownsWorld::getPlace(i)._file);
 		return true;
 	}
@@ -838,6 +840,15 @@ bool Console::cmdTownsMap(int argc, const char **argv) {
 
 	debugPrintf("No such place\n");
 	return true;
+}
+
+bool Console::cmdTownsLevel(int argc, const char **argv) {
+	auto *view = dynamic_cast<Views::TownsOverworld *>(g_engine->focusedView());
+	if (!view || argc != 2 || !view->goToLevel(atoi(argv[1]))) {
+		debugPrintf("level <1 to %d>, only in a dungeon\n", Data::TOWNS_DUNGEON_LEVELS);
+		return true;
+	}
+	return false;
 }
 
 bool Console::cmdTownsMoons(int argc, const char **argv) {
@@ -909,6 +920,19 @@ bool Console::cmdTownsGold(int argc, const char **argv) {
 	for (int i = 0; i < Data::TOWNS_PARTY_SIZE; ++i)
 		party.member(i)._gold = Data::TOWNS_MAX_GOLD;
 	debugPrintf("Gold set to %d\n", Data::TOWNS_MAX_GOLD);
+	return true;
+}
+
+bool Console::cmdTownsTorches(int argc, const char **argv) {
+	Data::TownsParty &party = *g_engine->_townsParty;
+	if (!party.isFormed()) {
+		debugPrintf("There is no party\n");
+		return true;
+	}
+
+	for (int i = 0; i < Data::TOWNS_PARTY_SIZE; ++i)
+		party.member(i)._torches = Data::TownsItems::kMaxOwned;
+	debugPrintf("Torches set to %d\n", Data::TownsItems::kMaxOwned);
 	return true;
 }
 

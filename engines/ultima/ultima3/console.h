@@ -69,11 +69,13 @@ private:
 	bool cmdMoon(int argc, const char **argv);
 	bool cmdMusic(int argc, const char **argv);
 	bool cmdTownsMap(int argc, const char **argv);
+	bool cmdTownsLevel(int argc, const char **argv);
 	bool cmdTownsMoons(int argc, const char **argv);
 	bool cmdTownsVehicle(int argc, const char **argv);
 	bool cmdTownsFight(int argc, const char **argv);
 	bool cmdTownsMagic(int argc, const char **argv);
 	bool cmdTownsGold(int argc, const char **argv);
+	bool cmdTownsTorches(int argc, const char **argv);
 	bool cmdTownsExperience(int argc, const char **argv);
 
 public:

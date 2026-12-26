@@ -132,11 +132,11 @@ void TownsOverworld::enterShop(int shop) {
 	}
 }
 
-void TownsOverworld::printClue(const Common::String &key) {
-	const uint16 color = _messageBox->state().fontColor;
-	_messageBox->setFontColor(CLUE_COLOR);
-	message(key.c_str());
+void TownsOverworld::printClue(const Common::String &key, uint16 color) {
+	const uint16 oldColor = _messageBox->state().fontColor;
 	_messageBox->setFontColor(color);
+	message(key.c_str());
+	_messageBox->setFontColor(oldColor);
 }
 
 void TownsOverworld::offerDrink(int) {
@@ -166,7 +166,7 @@ void TownsOverworld::buyDrink(int amount) {
 	message(party().member(_actor)._sex == Data::TSEX_FEMALE ? "pub.by_the_way_woman" :
 		"pub.by_the_way");
 	printClue(Common::String::format("hint.hint%d",
-		MIN(amount / DRINK_PRICE, HINT_COUNT) - 1));
+		MIN(amount / DRINK_PRICE, HINT_COUNT) - 1), CLUE_COLOR);
 	waitForKey(&TownsOverworld::offerDrink);
 }
 
@@ -204,7 +204,7 @@ void TownsOverworld::askSage(int) {
 }
 
 void TownsOverworld::hearSage(int) {
-	printClue(Common::String::format("oracle_text.text%d", _item));
+	printClue(Common::String::format("oracle_text.text%d", _item), CLUE_COLOR);
 	waitForKey(&TownsOverworld::askForOffer);
 }
 

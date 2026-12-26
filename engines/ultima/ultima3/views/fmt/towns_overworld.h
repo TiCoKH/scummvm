@@ -23,7 +23,9 @@
 #define ULTIMA_ULTIMA3_VIEWS_FMT_TOWNS_OVERWORLD_H
 
 #include "common/array.h"
+#include "ultima/shared/fmt/towns_dungeon_view.h"
 #include "ultima/ultima3/data/towns_battle.h"
+#include "ultima/ultima3/data/towns_dungeon.h"
 #include "ultima/ultima3/data/towns_map.h"
 #include "ultima/ultima3/data/towns_party.h"
 #include "ultima/ultima3/data/towns_world_state.h"
@@ -34,7 +36,7 @@ namespace Ultima {
 namespace Ultima3 {
 namespace Views {
 
-/** Sosaria and its towns and castles in the FM Towns version */
+/** Sosaria with its towns, castles and dungeons in the FM Towns version */
 class TownsOverworld : public TownsGameView {
 private:
 	static const int kViewTiles = Data::TownsMap::kViewTiles;
@@ -108,6 +110,7 @@ private:
 	static const int kViewCenter = kViewTiles / 2;
 	static const int kEatTurns = 4;		// Not in Sosaria
 	static const int kHealTurns = 10;
+	static const int kEncounterStart = 80;
 
 	Data::TownsMap _map;
 	Gfx::TownsTiles _tiles;
@@ -144,10 +147,18 @@ private:
 	int _flashFrame = 0;
 	int _playerFlashes[Data::TOWNS_PARTY_SIZE] = {};	// Frames
 
+	Data::TownsDungeon _dungeon;	// The position in Sosaria stays meanwhile
+	Shared::TownsDungeonView _dungeonView;
+	Common::Array<byte> _picture;	// Shown instead of the dungeon, or empty
+	int _light = 0;				// Turns
+	int _encounterCounter = kEncounterStart;	// The lower, the sooner a monster comes
+	bool _hasEntered = false;	// The dungeon, and had no turn there yet
+	bool _isInEvent = false;	// Something in the dungeon waited for an answer
+
 	Data::TownsBattle _battle;
 	Common::Array<BattleStep> _steps;
 	int _fighter = 0;			// Whose turn it is
-	int _enemy = 0;				// Slot of the monster in the world
+	int _enemy = 0;				// Slot of the monster in the world, not for dungeons
 	bool _isAttacked = false;	// The monster started it
 	int _killCount = 0;
 	int _markFrame = 0;
@@ -164,7 +175,7 @@ private:
 
 	Data::TownsParty &party() const;
 	Data::TownsWorldState &world() const;
-	bool isInWorld() const { return _map.place() == Data::TPLACE_NONE; }
+	bool isInWorld() const { return _map.place() == Data::TPLACE_NONE && !_dungeon.isActive(); }
 	/** Not in Exodus */
 	bool isInTown() const;
 	bool isWaiting() const { return _state == kStateCommand && !_battle.isActive(); }
@@ -194,6 +205,7 @@ private:
 	void drawMoons();
 	void drawMoon(int column, int phase);
 	void updateWind();
+	void showWind();
 	void playPlaceTune();
 	void animate();
 	void startFlash(Flash flash);
@@ -260,6 +272,7 @@ private:
 	void attack(int direction);
 	/** Start a combat with somebody in the world. Returns false if that can't be fought. */
 	bool fight(Data::TownsMonster &monster, bool isAttacked);
+	void startBattle(int type, Data::TownsArena arena, bool isFull);
 	void drawArena();
 	void drawFighter(int x, int y, int sprite);
 	void handleBattleKey(const KeypressMessage &msg);
@@ -304,6 +317,9 @@ private:
 	void openChestWithSpell();
 	void stopTime(int index);
 	void openOverview(const char *key);
+	/** The level of the dungeon (DNG_viewWhole) */
+	void openDungeonMap(const char *key);
+	void drawDungeonMapCell(int column, int row);
 	void drawOverviewParty();
 	void closeOverview(const KeypressMessage &msg);
 
@@ -333,8 +349,12 @@ private:
 	void transactBy(int index);
 	void transact(int direction);
 	void talkToKing();
+	/** Remove a chest where the party is. Returns false if there is none. */
+	bool takeChest();
 	void getChest(int index);
 	void springTrap(int index);
+	/** Whether a member is quick enough (PTY_checkDexterity) */
+	bool checkSkill(int index);
 	bool evadeTrap(int index);
 	void stealChest(int index);
 	void unlockBy(int index);
@@ -345,7 +365,7 @@ private:
 	void enterShop(int shop);
 	bool pay(int amount) { return party().member(_actor).pay(amount); }
 	/** Print a clue in another color */
-	void printClue(const Common::String &key);
+	void printClue(const Common::String &key, uint16 color);
 	void offerDrink(int);
 	void buyDrink(int amount);
 	void askForOffer(int);
@@ -374,6 +394,37 @@ private:
 	void askForMoreTools(int);
 	void chooseTool(int tool);
 	void buyTools(int amount);
+
+	// Dungeons, in towns_underworld.cpp
+	bool enterDungeon(int place);
+	/** Go back to Sosaria */
+	void leaveDungeon();
+	void closeDungeon();
+	void drawDungeon();
+	/** Direction and level, instead of the wind and the moons */
+	void drawDungeonStatus();
+	/** Returns false for commands that work as outdoors */
+	bool handleDungeonKey(const KeypressMessage &msg);
+	void turnInDungeon(int quarters, const char *key);
+	void stepInDungeon();
+	void climb(bool isUp);
+	/** Go to a random place of another level, or of this one */
+	void jumpToLevel(int level);
+	void igniteTorch(int index);
+	void endDungeonTurn();
+	void tryEncounter();
+	/** Do what is on the cell that the party came to */
+	void doCellEvent();
+	void showPicture(const char *fileName);
+	void blowWind();
+	void meetGremlins();
+	void fallIntoPit();
+	void answerFountain(int isWanted);
+	void drink(int index);
+	void readWriting();
+	void hearTimeLord(int);
+	void answerRod(int isWanted);
+	void touchRod(int index);
 
 	// Other commands of the party, in towns_commands.cpp
 	void handFrom(int index);
@@ -407,10 +458,12 @@ public:
 	~TownsOverworld() override;
 
 	/**
-	 * Go to a town or castle, or to Sosaria with TPLACE_NONE.
+	 * Go to a town, castle or dungeon, or to Sosaria with TPLACE_NONE.
 	 * Returns false if there is no such place.
 	 */
 	bool goTo(int place, int x, int y);
+	/** Go to another level of the dungeon. Returns false if there is none. */
+	bool goToLevel(int level);
 	void setMoons(int phase1, int phase2);
 
 	/** Get a horse or ship, or walk with TMONSTER_PARTY */

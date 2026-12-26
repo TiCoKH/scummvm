@@ -38,10 +38,14 @@ static const int MAGIC_BLAST = 75;
 static const int CURE_MAGIC = 35;			// Given back if nobody is chosen
 static const int WISE = 51;
 static const int RECALL_WISDOM = 5;
+static const int SHORT_LIGHT = 48;
+static const int LONG_LIGHT = 240;
 
 static const int OVERVIEW_X = 26;
 static const int OVERVIEW_Y = 63;
 static const int OVERVIEW_CELL = 5;
+static const int DUNGEON_MAP_X = 50;
+static const int DUNGEON_MAP_Y = 87;
 static const uint32 BLINK_MILLIS = 300;		// Estimate
 
 /** Most of them are in both lists */
@@ -56,7 +60,12 @@ enum SpellEffect {
 	kSpellKillMany,
 	kSpellKillAll,
 	kSpellWeaken,
-	kSpellInDungeon,
+	kSpellLight,
+	kSpellLongLight,
+	kSpellUp,
+	kSpellDown,
+	kSpellJump,
+	kSpellLeave,
 	kSpellTeleport,
 	kSpellClericSpell,
 	kSpellStopTime,
@@ -70,16 +79,16 @@ enum SpellEffect {
 };
 
 static const SpellEffect WIZARD_SPELLS[Data::TOWNS_SPELL_COUNT] = {
-	kSpellDispelOrcs, kSpellMissile, kSpellInDungeon, kSpellInDungeon,
-	kSpellInDungeon, kSpellFireBall, kSpellTeleport, kSpellDrainLife,
-	kSpellInDungeon, kSpellClericSpell, kSpellFlames, kSpellKill,
+	kSpellDispelOrcs, kSpellMissile, kSpellLight, kSpellDown,
+	kSpellUp, kSpellFireBall, kSpellTeleport, kSpellDrainLife,
+	kSpellLongLight, kSpellClericSpell, kSpellFlames, kSpellKill,
 	kSpellStopTime, kSpellKillMany, kSpellWeaken, kSpellKillAll
 };
 
 static const SpellEffect CLERIC_SPELLS[Data::TOWNS_SPELL_COUNT] = {
-	kSpellDispelSkeletons, kSpellOpenChest, kSpellHeal, kSpellInDungeon,
-	kSpellInDungeon, kSpellInDungeon, kSpellInDungeon, kSpellCure,
-	kSpellInDungeon, kSpellInDungeon, kSpellHealMuch, kSpellView,
+	kSpellDispelSkeletons, kSpellOpenChest, kSpellHeal, kSpellLight,
+	kSpellUp, kSpellDown, kSpellJump, kSpellCure,
+	kSpellLeave, kSpellLongLight, kSpellHealMuch, kSpellView,
 	kSpellKill, kSpellResurrect, kSpellKillAll, kSpellRecall
 };
 
@@ -191,6 +200,13 @@ void TownsOverworld::doSpell(int effect) {
 		failSpell("spell_effect.not_in_combat");
 		return;
 	}
+	if (effect >= kSpellLight && effect <= kSpellLeave) {
+		if (!_dungeon.isActive() || _battle.isActive()) {
+			failSpell("spell_effect.not_here");
+			return;
+		}
+		sound().playEffect(Shared::kEffectCast);
+	}
 
 	switch (effect) {
 	case kSpellDispelOrcs:
@@ -230,6 +246,30 @@ void TownsOverworld::doSpell(int effect) {
 			_battle.weakenMonsters();
 		}
 		break;
+	case kSpellLight:
+		_light = SHORT_LIGHT;
+		break;
+	case kSpellLongLight:
+		_light = LONG_LIGHT;
+		break;
+	case kSpellUp:
+		if (_dungeon.level() > 1)
+			jumpToLevel(_dungeon.level() - 1);
+		else
+			leaveDungeon();
+		break;
+	case kSpellDown:
+		if (_dungeon.level() < Data::TOWNS_DUNGEON_LEVELS)
+			jumpToLevel(_dungeon.level() + 1);
+		else
+			failSpell("spell_effect.down_failed");
+		break;
+	case kSpellJump:
+		jumpToLevel(_dungeon.level());
+		break;
+	case kSpellLeave:
+		leaveDungeon();
+		break;
 	case kSpellTeleport:
 		teleport();
 		break;
@@ -260,7 +300,8 @@ void TownsOverworld::doSpell(int effect) {
 		break;
 	case kSpellView:
 		sound().playEffect(Shared::kEffectCast);
-		openOverview("spell_effect.peer_outdoor");
+		openOverview(_dungeon.isActive() ? "spell_effect.peer_dungeon" :
+			"spell_effect.peer_outdoor");
 		break;
 	case kSpellResurrect:
 		sound().playEffect(Shared::kEffectCast);
@@ -435,13 +476,10 @@ void TownsOverworld::openChestWithSpell() {
 		return;
 	}
 
-	Data::TownsMonster *chest = world().findMonster(_x, _y);
-	if (chest && chest->_type == Data::TMONSTER_CHEST) {
-		chest->_type = Data::TMONSTER_NONE;
+	if (takeChest())
 		openChest(_actor);
-	} else {
+	else
 		failSpell("spell_effect.no_chest");
-	}
 }
 
 void TownsOverworld::stopTime(int index) {
@@ -463,6 +501,11 @@ void TownsOverworld::stopTime(int index) {
 }
 
 void TownsOverworld::openOverview(const char *key) {
+	if (_dungeon.isActive()) {
+		openDungeonMap(key);
+		return;
+	}
+
 	const int SIZE = Data::TOWNS_MAP_SIZE * OVERVIEW_CELL;
 	Common::Array<byte> pixels(SIZE * SIZE);
 
@@ -486,10 +529,47 @@ void TownsOverworld::openOverview(const char *key) {
 	_state = kStateOverview;
 }
 
+void TownsOverworld::openDungeonMap(const char *key) {
+	message(key);
+	clearField();
+	// The first row and column come again at the end
+	for (int row = 0; row <= Data::TownsDungeon::kSize; ++row) {
+		for (int column = 0; column <= Data::TownsDungeon::kSize; ++column)
+			drawDungeonMapCell(column, row);
+	}
+	showInfo("peer.push_space");
+	_state = kStateOverview;
+}
+
+void TownsOverworld::drawDungeonMapCell(int column, int row) {
+	const int SIZE = Data::TownsDungeon::kPictureSize;
+	const byte *src = Data::TownsDungeon::getMapPicture(_dungeon.getCell(column, row));
+	byte pixels[SIZE * SIZE];
+
+	for (int i = 0; i < SIZE * SIZE; i += 2, ++src) {
+		pixels[i] = *src & 15;
+		pixels[i + 1] = *src >> 4;
+	}
+	screen().putPixelBlock(pixels, sizeof(pixels), DUNGEON_MAP_X + column * SIZE,
+		DUNGEON_MAP_Y + row * SIZE, SIZE, SIZE, 8);
+}
+
 void TownsOverworld::drawOverviewParty() {
+	const bool isBlink = g_system->getMillis() / BLINK_MILLIS % 2 == 0;
+	if (_dungeon.isActive()) {
+		const int SIZE = Data::TownsDungeon::kPictureSize;
+		const int left = DUNGEON_MAP_X + _dungeon.x() * SIZE;
+		const int top = DUNGEON_MAP_Y + _dungeon.y() * SIZE;
+		if (isBlink)
+			screen().drawColoredRectangle(left, top, left + SIZE - 1, top + SIZE - 1, 0);
+		else
+			drawDungeonMapCell(_dungeon.x(), _dungeon.y());
+		return;
+	}
+
 	const int x = OVERVIEW_X + _x * OVERVIEW_CELL;
 	const int y = OVERVIEW_Y + _y * OVERVIEW_CELL;
-	const uint16 color = g_system->getMillis() / BLINK_MILLIS % 2 == 0 ? 7 : 2;
+	const uint16 color = isBlink ? 7 : 2;
 	screen().drawColoredRectangle(x, y, x + OVERVIEW_CELL - 1, y + OVERVIEW_CELL - 1, color);
 }
 

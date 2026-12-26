@@ -354,7 +354,9 @@ void TownsOverworld::handleZtatsKey(const KeypressMessage &msg) {
 
 void TownsOverworld::openChest(int index) {
 	Data::TownsCharacter &c = party().member(index);
-	const int gold = getRandomNumber(60) + 30;
+	int gold = getRandomNumber(60) + 30;
+	if (_dungeon.isActive())
+		gold += _dungeon.level() * 10 + getRandomNumber(30);
 
 	sound().playEffect(Shared::kEffectSwell);
 	c.addGold(gold);

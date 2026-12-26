@@ -42,6 +42,7 @@ static const int GLOW_DAMAGE = 40;
 static const int THROW_DEXTERITY = 50;
 
 // More damage by monsters
+static const int DUNGEON_DAMAGE = 4;
 static const int TOWN_DAMAGE = 8;
 static const int EXODUS_DAMAGE = 12;
 
@@ -81,24 +82,27 @@ bool TownsOverworld::fight(Data::TownsMonster &monster, bool isAttacked) {
 	world().callGuards(true);
 	monster._mode = mode;
 
+	startBattle(monster._type, Data::TownsCombat::getArena(monster._type, _map.getTile(_x, _y),
+		party()._vehicle == Data::TMONSTER_SHIP, false),
+		_map.place() == Data::TPLACE_CASTLE_OF_EXODUS || monster._type == Data::TMONSTER_GUARD);
+	return true;
+}
+
+void TownsOverworld::startBattle(int type, Data::TownsArena arena, bool isFull) {
 	_killCount = 0;
 	_steps.clear();
-	_battle.start(monster._type, Data::TownsCombat::getArena(monster._type, _map.getTile(_x, _y),
-		party()._vehicle == Data::TMONSTER_SHIP, false),
-		_map.place() == Data::TPLACE_CASTLE_OF_EXODUS || monster._type == Data::TMONSTER_GUARD,
-		party());
+	_battle.start(type, arena, isFull, party());
 
 	sound().playEffect(Shared::kEffectMonster);
 	sound().playTune(kTuneCombat);
 	message("combat.conflict");
 	printText("combat.name_mark");
-	print(*_messageBox, Data::TownsWorld::getTileKey(monster._type));
+	print(*_messageBox, Data::TownsWorld::getTileKey(type));
 	message("combat.name_mark");
 
 	// It begins with a new round
 	_fighter = Data::TownsBattle::kFighters - 1;
 	_state = kStateBattle;
-	return true;
 }
 
 void TownsOverworld::drawArena() {
@@ -535,6 +539,8 @@ void TownsOverworld::hurtMember(int index) {
 	int damage = _battle.getMonsterDamage(c);
 	if (_map.place() == Data::TPLACE_CASTLE_OF_EXODUS)
 		damage += EXODUS_DAMAGE;
+	else if (_dungeon.isActive())
+		damage += DUNGEON_DAMAGE;
 	else if (!isInWorld())
 		damage += TOWN_DAMAGE;
 
@@ -556,8 +562,6 @@ void TownsOverworld::printMemberName(int index) {
 }
 
 void TownsOverworld::leaveBattle(bool isWon) {
-	Data::TownsMonster &enemy = world()._monsters[_enemy];
-
 	_battle.clear();
 	_steps.clear();
 	if (!party().leader().isAlive()) {
@@ -569,9 +573,16 @@ void TownsOverworld::leaveBattle(bool isWon) {
 		message("combat.victory");
 		for (int i = 0; i < 3; ++i)
 			sound().playEffect(Shared::kEffectHit);
-		world().leaveRemains(_map, enemy, party()._vehicle == Data::TMONSTER_SHIP);
-	} else if (enemy._type != Data::TMONSTER_BRITISH) {
-		enemy._type = Data::TMONSTER_NONE;
+	}
+	if (_dungeon.isActive()) {
+		if (isWon)
+			_dungeon.setCell(Data::TCELL_CHEST);
+	} else {
+		Data::TownsMonster &enemy = world()._monsters[_enemy];
+		if (isWon)
+			world().leaveRemains(_map, enemy, party()._vehicle == Data::TMONSTER_SHIP);
+		else if (enemy._type != Data::TMONSTER_BRITISH)
+			enemy._type = Data::TMONSTER_NONE;
 	}
 
 	playPlaceTune();

@@ -201,7 +201,7 @@ void TownsOverworld::bombParty() {
 
 		sound().playEffect(Shared::kEffectHit);
 		c.damage(getRandomNumber(255) & BOMB_DAMAGE_MASK);
-		c.damage(BOMB_DAMAGE);
+		c.damage(BOMB_DAMAGE * (_dungeon.isActive() ? _dungeon.level() + 1 : 1));
 		drawPlayer(i);
 		flashPlayer(i);
 	}

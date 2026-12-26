@@ -123,7 +123,8 @@ Data::TownsWorldState &TownsOverworld::world() const {
 }
 
 bool TownsOverworld::isInTown() const {
-	return !isInWorld() && Data::TownsWorld::getPlace(_map.place())._kind == Data::TMAP_TOWN;
+	return _map.place() != Data::TPLACE_NONE &&
+		Data::TownsWorld::getPlace(_map.place())._kind == Data::TMAP_TOWN;
 }
 
 int TownsOverworld::getObject(int x, int y) const {
@@ -226,6 +227,10 @@ void TownsOverworld::drawMap() {
 		drawArena();
 		return;
 	}
+	if (_dungeon.isActive()) {
+		drawDungeon();
+		return;
+	}
 
 	const int TILE_SIZE = Gfx::TownsTiles::kTileSize;
 	const bool isWorld = isInWorld();
@@ -321,7 +326,7 @@ void TownsOverworld::drawMoon(int column, int phase) {
 }
 
 void TownsOverworld::updateWind() {
-	if (--_windFrames >= 0)
+	if (--_windFrames >= 0 || _dungeon.isActive())
 		return;
 
 	_windFrames = WIND_FRAMES;
@@ -334,14 +339,17 @@ void TownsOverworld::updateWind() {
 			break;
 		}
 	}
+	showWind();
+}
 
+void TownsOverworld::showWind() {
 	_windBox->applyFont();
 	_windBox->fillArea(0, 0, 19, 0);
 	printAt(*_windBox, 0, 0, WIND_KEYS[_wind]);
 }
 
 void TownsOverworld::playPlaceTune() {
-	sound().playTune(getTune(_map.place()));
+	sound().playTune(_dungeon.isActive() ? (int)kTuneDungeon : getTune(_map.place()));
 }
 
 void TownsOverworld::animate() {
@@ -374,7 +382,7 @@ void TownsOverworld::animate() {
 	if (_battle.isActive()) {
 		_battle.animate();
 		++_markFrame;
-	} else {
+	} else if (!_dungeon.isActive()) {
 		int column;
 		int row;
 		for (const Data::TownsMonster &monster : world()._monsters) {
@@ -789,7 +797,7 @@ void TownsOverworld::answer(int answer) {
 
 void TownsOverworld::saveGame() {
 	message("quit.command");
-	if (_map.place() != Data::TPLACE_NONE) {
+	if (!isInWorld()) {
 		sound().playEffect(Shared::kEffectFuzz);
 		message("quit.only_outdoors");
 		return;
@@ -851,6 +859,11 @@ void TownsOverworld::finishTurn() {
 }
 
 void TownsOverworld::endTurn() {
+	if (_dungeon.isActive()) {
+		endDungeonTurn();
+		return;
+	}
+
 	++party()._moves;
 	if (!isInWorld() && (_x == 0 || _x == Data::TOWNS_MAP_SIZE - 1 ||
 			_y == 0 || _y == Data::TOWNS_MAP_SIZE - 1))
@@ -982,6 +995,7 @@ void TownsOverworld::revive() {
 }
 
 bool TownsOverworld::changePlace(int place, int x, int y) {
+	closeDungeon();
 	const bool wasInWorld = isInWorld();
 
 	if (place == Data::TPLACE_NONE) {
@@ -1010,7 +1024,7 @@ bool TownsOverworld::changePlace(int place, int x, int y) {
 void TownsOverworld::start() {
 	// The party was loaded by the title. A world can be made again.
 	const bool hasWorld = world().load() == Data::TLOAD_OK || world().create();
-	if (!hasWorld || !_tiles.load() || !_battle.load()) {
+	if (!hasWorld || !_tiles.load() || !_battle.load() || !_dungeonView.load()) {
 		showDialog(_("Could not load the FM Towns map."));
 		g_engine->quitGame();
 		return;
@@ -1022,6 +1036,10 @@ void TownsOverworld::start() {
 	_isMove = false;
 	_isHalfTurn = true;
 	_timeStopped = 0;
+	_dungeon.leave();
+	_light = 0;
+	_isInEvent = false;
+	_picture.clear();
 	Common::fill(_playerFlashes, _playerFlashes + ARRAYSIZE(_playerFlashes), 0);
 	updateSprite();
 
@@ -1072,8 +1090,18 @@ bool TownsOverworld::goTo(int place, int x, int y) {
 	if (place != Data::TPLACE_NONE) {
 		if (place < 0 || place >= Data::TPLACE_COUNT)
 			return false;
-		// Dungeons and Ambrosia are shown in another way
 		const Data::TownsMapKind kind = Data::TownsWorld::getPlace(place)._kind;
+		if (kind == Data::TMAP_DUNGEON) {
+			// The party stands at the entrance meanwhile
+			const Data::TownsPlace &info = Data::TownsWorld::getPlace(place);
+			if (x >= Data::TownsDungeon::kSize || y >= Data::TownsDungeon::kSize ||
+					!changePlace(Data::TPLACE_NONE, info._x, info._y) || !enterDungeon(place))
+				return false;
+			_dungeon.setPosition(x, y);
+			finishTurn();
+			return true;
+		}
+		// Ambrosia is shown in another way
 		if (kind != Data::TMAP_TOWN && kind != Data::TMAP_EXODUS)
 			return false;
 	}
@@ -1085,8 +1113,19 @@ bool TownsOverworld::goTo(int place, int x, int y) {
 	return true;
 }
 
+bool TownsOverworld::goToLevel(int level) {
+	if (!isWaiting() || !_dungeon.isActive() || level < 1 || level > Data::TOWNS_DUNGEON_LEVELS)
+		return false;
+
+	_dungeon.changeLevel(level);
+	drawDungeonStatus();
+	drawMap();
+	present();
+	return true;
+}
+
 void TownsOverworld::setMoons(int phase1, int phase2) {
-	if (!isWaiting())
+	if (!isWaiting() || _dungeon.isActive())
 		return;
 
 	world()._moons.set(phase1, phase2);
@@ -1187,6 +1226,8 @@ bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 		handleBattleKey(msg);
 		return true;
 	}
+	if (_dungeon.isActive() && handleDungeonKey(msg))
+		return true;
 
 	switch (msg.keycode) {
 	case Common::KEYCODE_LEFT:
@@ -1241,6 +1282,15 @@ bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 	case Common::KEYCODE_h:
 		printText("hand.command");
 		askPlayer(&TownsOverworld::handFrom, false);
+		break;
+	case Common::KEYCODE_i:
+		message("ignite.command");
+		if (!_dungeon.isActive()) {
+			message("ignite.not_here");
+			break;
+		}
+		message("ignite.question");
+		askPlayer(&TownsOverworld::igniteTorch, false);
 		break;
 	case Common::KEYCODE_j:
 		message("join.command");

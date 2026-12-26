@@ -49,9 +49,8 @@ void TownsOverworld::enter() {
 		(int)Data::TPLACE_NONE;
 
 	message("enter.command");
-	// Dungeons and the castle of Exodus can't be entered yet
-	if (place == Data::TPLACE_NONE ||
-			Data::TownsWorld::getPlace(place)._kind != Data::TMAP_TOWN ||
+	// The castle of Exodus can't be entered yet
+	if (place == Data::TPLACE_NONE || place == Data::TPLACE_CASTLE_OF_EXODUS ||
 			(place == Data::TPLACE_DAWN && !world()._moons.isDawnVisible())) {
 		sound().playEffect(Shared::kEffectWhat);
 		message("common.what");
@@ -59,6 +58,11 @@ void TownsOverworld::enter() {
 	}
 
 	const Data::TownsPlace &info = Data::TownsWorld::getPlace(place);
+	if (info._kind == Data::TMAP_DUNGEON) {
+		if (!enterDungeon(place))
+			sound().playEffect(Shared::kEffectFuzz);
+		return;
+	}
 	if (!changePlace(place, info._startX, info._startY)) {
 		sound().playEffect(Shared::kEffectFuzz);
 		return;
@@ -144,20 +148,33 @@ void TownsOverworld::talkToKing() {
 	}
 }
 
+bool TownsOverworld::takeChest() {
+	if (_dungeon.isActive()) {
+		if (_dungeon.getCell() != Data::TCELL_CHEST)
+			return false;
+		_dungeon.setCell(Data::TCELL_FLOOR);
+		return true;
+	}
+
+	Data::TownsMonster *chest = world().findMonster(_x, _y);
+	if (!chest || chest->_type != Data::TMONSTER_CHEST)
+		return false;
+	chest->_type = Data::TMONSTER_NONE;
+	return true;
+}
+
 void TownsOverworld::getChest(int index) {
 	if (index == kNoAnswer) {
 		message("common.pass");
 		return;
 	}
 
-	Data::TownsMonster *chest = world().findMonster(_x, _y);
-	if (!chest || chest->_type != Data::TMONSTER_CHEST) {
+	if (!takeChest()) {
 		sound().playEffect(Shared::kEffectFuzz);
 		message("chest.not_here");
 		return;
 	}
 
-	chest->_type = Data::TMONSTER_NONE;
 	if (getRandomNumber(9) >= 5)
 		springTrap(index);
 	openChest(index);
@@ -204,8 +221,12 @@ void TownsOverworld::springTrap(int index) {
 	}
 }
 
+bool TownsOverworld::checkSkill(int index) {
+	return party().member(index).getSkill() >= getRandomNumber(SKILL_DICE);
+}
+
 bool TownsOverworld::evadeTrap(int index) {
-	if (party().member(index).getSkill() < getRandomNumber(SKILL_DICE))
+	if (!checkSkill(index))
 		return false;
 	message("chest.trap_evaded");
 	return true;
@@ -221,7 +242,7 @@ void TownsOverworld::stealChest(int index) {
 	if (!chest || chest->_type != Data::TMONSTER_CHEST) {
 		sound().playEffect(Shared::kEffectWhat);
 		message("common.what");
-	} else if (party().member(index).getSkill() >= getRandomNumber(SKILL_DICE)) {
+	} else if (checkSkill(index)) {
 		chest->_type = Data::TMONSTER_NONE;
 		openChest(index);
 	} else if (getRandomNumber(15) < 3) {
