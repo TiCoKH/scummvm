@@ -54,6 +54,15 @@ enum TownsCard {
 	TCARD_COUNT = 4
 };
 
+/** In the order of the shrines */
+enum TownsAttribute {
+	TATTRIBUTE_STRENGTH = 0,
+	TATTRIBUTE_DEXTERITY = 1,
+	TATTRIBUTE_INTELLIGENCE = 2,
+	TATTRIBUTE_WISDOM = 3,
+	TATTRIBUTE_COUNT = 4
+};
+
 /** What Lord British says */
 enum TownsKingAnswer {
 	TKING_MORE_EXPERIENCE,
@@ -120,6 +129,8 @@ struct TownsCharacter {
 	void addGold(int amount);
 	/** Returns false if there isn't enough gold */
 	bool pay(int amount);
+	/** Up to the maximum of the race */
+	void raiseAttribute(TownsAttribute attribute, int points);
 	/** Get more highest hits from the king, if there is enough experience */
 	TownsKingAnswer askKing();
 	/** For evading traps and stealing, against a random number up to 128 */

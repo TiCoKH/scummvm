@@ -23,10 +23,20 @@
 
 #include "common/file.h"
 #include "common/textconsole.h"
+#include "common/util.h"
 
 namespace Ultima {
 namespace Ultima3 {
 namespace Data {
+
+// The way to the light in the castle of Exodus
+static const int LIGHT_X = 32;
+static const int EXODUS_WALL_Y = 11;
+static const int LAVA_CENTER_Y = 6;
+
+// In this row of Ambrosia there is a shore behind the doors
+static const int AMBROSIA_SHORE_Y = 61;
+static const byte AMBROSIA_SHORE_TILE = 0x14;
 
 bool TownsMap::enterWorld() {
 	if (!load("SOSARIA.MP3"))
@@ -45,6 +55,13 @@ bool TownsMap::enterPlace(int place) {
 		return false;
 
 	_place = place;
+	if (info._kind == TMAP_AMBROSIA) {
+		// The file has castles instead of the shrines
+		for (byte &tile : _tiles) {
+			if (tile == TTILE_CASTLE)
+				tile = TTILE_SHRINE;
+		}
+	}
 	return true;
 }
 
@@ -104,8 +121,32 @@ TownsMoveResult TownsMap::checkMove(int x, int y) const {
 }
 
 void TownsMap::openDoor(int x, int y) {
-	if (getTile(x, y) == TTILE_DOOR)
-		_tiles[wrap(y) * TOWNS_MAP_SIZE + wrap(x)] = TTILE_TILE;
+	if (getTile(x, y) != TTILE_DOOR)
+		return;
+
+	const bool isShore = _place == TPLACE_AMBROSIA && y == AMBROSIA_SHORE_Y;
+	setTile(x, y, isShore ? (byte)AMBROSIA_SHORE_TILE : (byte)TTILE_TILE);
+}
+
+void TownsMap::breakWall() {
+	setTile(LIGHT_X, EXODUS_WALL_Y, TTILE_TILE);
+}
+
+void TownsMap::spreadLava(int step) {
+	// It starts next to the party, then there are two crosses and four squares
+	if (step == 0) {
+		setTile(LIGHT_X, LAVA_CENTER_Y + 1, TTILE_LAVA);
+		return;
+	}
+
+	const bool isCross = step <= 2;
+	const int size = isCross ? step : step - 2;
+	for (int y = -size; y <= size; ++y) {
+		for (int x = -size; x <= size; ++x) {
+			if (!isCross || (x * y == 0 && ABS(x + y) == size))
+				setTile(LIGHT_X + x, LAVA_CENTER_Y + y, TTILE_LAVA);
+		}
+	}
 }
 
 void TownsMap::setDawnVisible(bool isVisible) {
@@ -125,9 +166,13 @@ bool TownsMap::load(const char *fileName) {
 	return true;
 }
 
+void TownsMap::setTile(int x, int y, byte tile) {
+	_tiles[wrap(y) * TOWNS_MAP_SIZE + wrap(x)] = tile;
+}
+
 void TownsMap::setWorldTile(int place, byte tile) {
 	const TownsPlace &info = TownsWorld::getPlace(place);
-	_tiles[info._y * TOWNS_MAP_SIZE + info._x] = tile;
+	setTile(info._x, info._y, tile);
 }
 
 bool TownsMap::isHidden(const byte *view, int x, int y) {

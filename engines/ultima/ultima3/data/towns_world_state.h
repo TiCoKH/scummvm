@@ -79,7 +79,11 @@ public:
 	/** Returns nullptr if there is none */
 	TownsMonster *findMonster(int x, int y);
 	const TownsMonster *findMonster(int x, int y) const;
-	bool isWhirlpool(int x, int y) const { return x == _whirlpoolX && y == _whirlpoolY; }
+	/** There is one in Sosaria and one in Ambrosia */
+	bool hasWhirlpool() const { return !_isInPlace || _isInAmbrosia; }
+	bool isWhirlpool(int x, int y) const {
+		return hasWhirlpool() && x == _whirlpoolX && y == _whirlpoolY;
+	}
 	bool isGate(int x, int y) const;
 	/** Type of the monster there, or the terrain (MAP_getTileOrObject) */
 	int getObject(const TownsMap &map, int x, int y) const;
@@ -100,12 +104,22 @@ public:
 	/** Let all guards come at the party, and also the king */
 	void callGuards(bool withKing);
 
+	/** Now and then move the whirlpool. Returns true if it destroys a ship. */
+	bool moveWhirlpool(const TownsMap &map, int partyX, int partyY);
+	/** Break one of the four statues of Exodus */
+	void breakStatue(int number);
+	/** The ball of light behind them goes out */
+	void dimLight();
+
 private:
 	static const int kRandomMonsters = 25;
 	static const int kNewMonsters = 16;	// Slots for the ones that come up later
 
 	TownsMonster _storedMonsters[TOWNS_MONSTER_SLOTS];	// Of Sosaria, meanwhile
 	bool _isInPlace = false;
+	bool _isInAmbrosia = false;
+	int _storedWhirlpoolX = 0;
+	int _storedWhirlpoolY = 0;
 
 	/** Returns how many there are */
 	int addPeople(const TownsPerson *people);

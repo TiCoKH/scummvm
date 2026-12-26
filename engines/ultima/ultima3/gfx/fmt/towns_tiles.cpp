@@ -36,6 +36,8 @@ static const int SHRINE_IMAGE = 5;
 static const int GATE_IMAGE = 8;
 static const int STATUE_IMAGE = 40;
 
+static const byte RED = 2;
+
 // Images for the sprites from 0x6c on, -1 for none. They are in EXTRA.TIF,
 // and in PLAYER.TIF after that.
 static const int PLAYER_IMAGE = 64;
@@ -67,6 +69,12 @@ bool TownsTiles::load() {
 		set._pixels.resize(kTilesPerSet * kTilePixels);
 		if (!Shared::TIFFLoader::loadTiles(set._file, &set._pixels[0], set._pixels.size()))
 			return false;
+	}
+
+	_redTiles = _mapTiles;
+	for (byte &pixel : _redTiles) {
+		if (pixel == 1 || pixel == 4 || pixel == 5)
+			pixel = RED;
 	}
 	return true;
 }
@@ -105,8 +113,9 @@ void TownsTiles::drawTile(byte *dest, int pitch, int tile, bool isWorld) const {
 		tile == Data::TTILE_FORCE_FIELD || tile == Data::TTILE_LAVA ||
 		tile == Data::TTILE_MARBLE_FLOOR;
 	const bool shore = tile >= Data::TTILE_FIRST_SHORE && tile <= Data::TTILE_LAST_SHORE;
-	const byte *src = &_mapTiles[tile * kTilePixels];
-	const byte *sea = &_mapTiles[Data::TTILE_SEA * kTilePixels];
+	const Common::Array<byte> &tiles = _isRed ? _redTiles : _mapTiles;
+	const byte *src = &tiles[tile * kTilePixels];
+	const byte *sea = &tiles[Data::TTILE_SEA * kTilePixels];
 
 	for (int y = 0; y < kTileSize; ++y, dest += pitch) {
 		// The water moves down by two lines per frame

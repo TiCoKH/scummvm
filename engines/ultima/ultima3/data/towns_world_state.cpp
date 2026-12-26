@@ -39,12 +39,25 @@ static const int HORSE_TILE = 0x71;
 static const int SHIP_TILE = 0x75;
 static const int PIRATE_SHIP_TILE = 0x77;
 static const int SUNK_SHIP_TILE = 0x7b;
+static const int DIM_LIGHT_TILE = 0x94;
+static const int BROKEN_STATUE_TILE = 0x98;
 
 // Turns until something vanishes
 static const int REMAINS_TIME = 128;
 static const int OLD_VEHICLE_TIME = 8;
 
 static const int HORSE_DIALOG = 81;
+
+static const int AMBROSIA_WHIRLPOOL_X = 32;
+static const int AMBROSIA_WHIRLPOOL_Y = 58;
+// Where the one in Sosaria is after that
+static const int NEXT_WHIRLPOOL_X = 3;
+static const int NEXT_WHIRLPOOL_MIN_Y = 7;
+static const int NEXT_WHIRLPOOL_MAX_Y = 61;
+
+static const int WHIRLPOOL_TURNS = 4;	// Until it moves, on average
+static const int WHIRLPOOL_STEPS_X[] = { 0, 1, 1, 1, 0, -1, -1, -1 };
+static const int WHIRLPOOL_STEPS_Y[] = { 1, 1, 0, -1, -1, -1, 0, 1 };
 
 bool TownsMonster::isMoving() const {
 	return (_mode == TMODE_WANDERS || _mode == TMODE_COMES) &&
@@ -54,7 +67,8 @@ bool TownsMonster::isMoving() const {
 
 bool TownsMonster::isAnimated() const {
 	return _type != TMONSTER_NONE && _type != TMONSTER_CHEST && _type != TMONSTER_SHIP &&
-		_type != TMONSTER_PIRATE && _type != TMONSTER_SUNK_SHIP;
+		_type != TMONSTER_PIRATE && _type != TMONSTER_SUNK_SHIP &&
+		_tile != BROKEN_STATUE_TILE;
 }
 
 bool TownsWorldState::create() {
@@ -111,6 +125,14 @@ void TownsWorldState::enterPlace(int place) {
 	if (!_isInPlace)
 		Common::copy(_monsters, _monsters + TOWNS_MONSTER_SLOTS, _storedMonsters);
 	_isInPlace = true;
+	_isInAmbrosia = info._kind == TMAP_AMBROSIA;
+	if (_isInAmbrosia) {
+		_storedWhirlpoolX = NEXT_WHIRLPOOL_X;
+		_storedWhirlpoolY = g_engine->getRandomNumber(NEXT_WHIRLPOOL_MAX_Y -
+			NEXT_WHIRLPOOL_MIN_Y) + NEXT_WHIRLPOOL_MIN_Y;
+		_whirlpoolX = AMBROSIA_WHIRLPOOL_X;
+		_whirlpoolY = AMBROSIA_WHIRLPOOL_Y;
+	}
 
 	int count = addPeople(info._people);
 	for (const TownsPosition *chest = info._chests; chest && chest->_x >= 0; ++chest) {
@@ -126,7 +148,12 @@ void TownsWorldState::enterPlace(int place) {
 void TownsWorldState::leavePlace() {
 	if (_isInPlace)
 		Common::copy(_storedMonsters, _storedMonsters + TOWNS_MONSTER_SLOTS, _monsters);
+	if (_isInAmbrosia) {
+		_whirlpoolX = _storedWhirlpoolX;
+		_whirlpoolY = _storedWhirlpoolY;
+	}
 	_isInPlace = false;
+	_isInAmbrosia = false;
 }
 
 TownsMonster *TownsWorldState::findMonster(int x, int y) {
@@ -151,7 +178,7 @@ bool TownsWorldState::isGate(int x, int y) const {
 }
 
 int TownsWorldState::getObject(const TownsMap &map, int x, int y) const {
-	if (!_isInPlace && isWhirlpool(x, y))
+	if (isWhirlpool(x, y))
 		return TMONSTER_WHIRLPOOL;
 
 	const TownsMonster *monster = findMonster(x, y);
@@ -226,6 +253,9 @@ void TownsWorldState::leaveRemains(const TownsMap &map, TownsMonster &monster,
 	if (isPirate) {
 		monster._type = isPartyOnShip ? TMONSTER_SUNK_SHIP : TMONSTER_SHIP;
 		monster._tile = isPartyOnShip ? SUNK_SHIP_TILE : PIRATE_SHIP_TILE;
+		// The party needs one to leave Ambrosia
+		if (_isInAmbrosia)
+			monster._time = -1;
 	} else if (getObject(map, monster._x, monster._y) != TTILE_WATER) {
 		monster._type = TMONSTER_CHEST;
 		monster._tile = CHEST_TILE;
@@ -260,6 +290,51 @@ void TownsWorldState::callGuards(bool withKing) {
 	for (TownsMonster &monster : _monsters) {
 		if (monster._type == TMONSTER_GUARD || (withKing && monster._type == TMONSTER_BRITISH))
 			monster._mode = TMODE_COMES;
+	}
+}
+
+bool TownsWorldState::moveWhirlpool(const TownsMap &map, int partyX, int partyY) {
+	const int TRIES = 100;
+
+	if (g_engine->getRandomNumber(WHIRLPOOL_TURNS - 1) != 0)
+		return false;
+
+	bool isNewStep = g_engine->getRandomNumber(7) <= 1;
+	for (int i = 0; i < TRIES; ++i) {
+		if (isNewStep) {
+			const int step = g_engine->getRandomNumber(ARRAYSIZE(WHIRLPOOL_STEPS_X) - 1);
+			_whirlpoolStepX = WHIRLPOOL_STEPS_X[step];
+			_whirlpoolStepY = WHIRLPOOL_STEPS_Y[step];
+		}
+		isNewStep = true;
+
+		const int x = TownsMap::wrap(_whirlpoolX + _whirlpoolStepX);
+		const int y = TownsMap::wrap(_whirlpoolY + _whirlpoolStepY);
+		const int object = getObject(map, x, y);
+		if ((x == partyX && y == partyY) ||
+				(object != TTILE_WATER && object != TMONSTER_SHIP))
+			continue;
+
+		_whirlpoolX = x;
+		_whirlpoolY = y;
+		if (object == TMONSTER_SHIP)
+			findMonster(x, y)->_type = TMONSTER_NONE;
+		return object == TMONSTER_SHIP;
+	}
+	return false;
+}
+
+void TownsWorldState::breakStatue(int number) {
+	for (TownsMonster &monster : _monsters) {
+		if (monster._type == TMONSTER_EXODUS && number-- == 0)
+			monster._tile = BROKEN_STATUE_TILE;
+	}
+}
+
+void TownsWorldState::dimLight() {
+	for (TownsMonster &monster : _monsters) {
+		if (monster._type == TMONSTER_MAGIC)
+			monster._tile = DIM_LIGHT_TILE;
 	}
 }
 
@@ -307,7 +382,7 @@ void TownsWorldState::addRandomMonster(const TownsMap &map, TownsMonster &monste
 
 bool TownsWorldState::canStay(const TownsMap &map, const TownsMonster &monster, int x, int y,
 		int partyX, int partyY) const {
-	if ((x == partyX && y == partyY) || (!_isInPlace && isWhirlpool(x, y)))
+	if ((x == partyX && y == partyY) || isWhirlpool(x, y))
 		return false;
 
 	const TownsMonster *other = findMonster(x, y);

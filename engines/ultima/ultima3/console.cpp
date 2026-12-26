@@ -51,6 +51,7 @@ Console::Console() : GUI::Debugger() {
 		registerCmd("gold", WRAP_METHOD(Console, cmdTownsGold));
 		registerCmd("torches", WRAP_METHOD(Console, cmdTownsTorches));
 		registerCmd("experience", WRAP_METHOD(Console, cmdTownsExperience));
+		registerCmd("quest", WRAP_METHOD(Console, cmdTownsQuest));
 		return;
 	}
 
@@ -820,7 +821,7 @@ bool Console::cmdTownsMap(int argc, const char **argv) {
 	if (!view || (argc != 2 && argc != 4)) {
 		debugPrintf("map <place> [<x> <y>], only in the game\n");
 		debugPrintf("  -1: Sosaria\n");
-		for (int i = 0; i <= Data::TPLACE_DUNGEON_DARDIN; ++i)
+		for (int i = 0; i < Data::TPLACE_COUNT; ++i)
 			debugPrintf("  %2d: %s\n", i, Data::TownsWorld::getPlace(i)._file);
 		return true;
 	}
@@ -947,6 +948,28 @@ bool Console::cmdTownsExperience(int argc, const char **argv) {
 	for (int i = 0; i < Data::TOWNS_PARTY_SIZE; ++i)
 		party.member(i)._experience = experience;
 	debugPrintf("Experience set to %d\n", experience);
+	return true;
+}
+
+bool Console::cmdTownsQuest(int argc, const char **argv) {
+	Data::TownsParty &party = *g_engine->_townsParty;
+	if (!party.isFormed()) {
+		debugPrintf("There is no party\n");
+		return true;
+	}
+
+	for (int i = 0; i < Data::TOWNS_PARTY_SIZE; ++i) {
+		Data::TownsCharacter &c = party.member(i);
+		for (int &mark : c._marks)
+			mark = 1;
+		for (int &card : c._cards)
+			card = 1;
+		c._weapons[Data::TWEAPON_EXOTIC] = 1;
+		c._armours[Data::TARMOUR_EXOTIC] = 1;
+	}
+	party._canUseExoticArms = 1;
+	party._canUseExoticArmour = 1;
+	debugPrintf("All marks, cards and exotic arms given\n");
 	return true;
 }
 

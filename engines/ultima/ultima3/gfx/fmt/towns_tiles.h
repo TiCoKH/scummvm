@@ -40,6 +40,8 @@ public:
 
 	/** Advance the water and the flags of the towns and castles */
 	void animate();
+	/** Ambrosia has red water, grass and so on */
+	void setRed(bool isRed) { _isRed = isRed; }
 	/** Switch between an image of the sprites and the one after it */
 	void swapSprite(int sprite);
 
@@ -60,9 +62,11 @@ private:
 	static const int kFirstExtraSprite = 0x6c;
 
 	Common::Array<byte> _mapTiles;
+	Common::Array<byte> _redTiles;
 	Common::Array<byte> _playerSprites;
 	Common::Array<byte> _enemySprites;
 	Common::Array<byte> _extraTiles;
+	bool _isRed = false;
 	bool _swapped[kSpriteCount] = {};
 	int _waterFrame = 0;
 	int _townFrame = 0;

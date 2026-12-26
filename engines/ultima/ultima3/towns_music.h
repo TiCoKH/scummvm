@@ -31,13 +31,15 @@ enum TownsTune {
 	kTuneFountain = 1,
 	kTuneDungeon = 2,
 	kTuneCombat = 3,
-	kTuneExodus = 3,
+	kTuneExodus = 3,		// And Ambrosia
 	kTuneCastle = 6,
+	kTuneShrine = 7,
 	kTuneTown = 8
 };
 
 /** Audio tracks of the CD */
 enum TownsCdTrack {
+	kCdTrackEpilogue = 3,	// After its last text
 	kCdTrackTitle = 6,
 	kCdTrackRoster = 7,
 	kCdTrackEnding = 8

@@ -70,6 +70,7 @@ static const int FORCE_FIELD_DAMAGE = 1000;
 
 static const int HIT_FLASH_FRAMES = 4;
 static const int GATE_FLASH_FRAMES = 7;
+static const int FADE_FLASH_FRAMES = 8;
 static const int PLAYER_FLASH_FRAMES = 2;
 
 struct FlashColor {
@@ -108,6 +109,7 @@ static int getTune(int place) {
 	case Data::TPLACE_CASTLE_OF_BRITISH:
 		return kTuneCastle;
 	case Data::TPLACE_CASTLE_OF_EXODUS:
+	case Data::TPLACE_AMBROSIA:
 		return kTuneExodus;
 	default:
 		return kTuneTown;
@@ -227,7 +229,12 @@ void TownsOverworld::drawMap() {
 		drawArena();
 		return;
 	}
-	if (_dungeon.isActive()) {
+	if (_isDark && _flash == kFlashNone) {
+		Common::fill(_viewPixels.begin(), _viewPixels.end(), 0);
+		showView();
+		return;
+	}
+	if (_dungeon.isActive() || !_picture.empty()) {
 		drawDungeon();
 		return;
 	}
@@ -254,10 +261,10 @@ void TownsOverworld::drawMap() {
 				view[row * kViewTiles + column] != Data::TownsMap::kHiddenTile)
 			_tiles.drawGate(&_viewPixels[(row * kViewSize + column) * TILE_SIZE], kViewSize,
 				world()._moons.getGateSize());
-
-		if (getViewPosition(world()._whirlpoolX, world()._whirlpoolY, column, row))
-			drawSprite(view, column, row, WHIRLPOOL_SPRITE);
 	}
+	if (world().hasWhirlpool() &&
+			getViewPosition(world()._whirlpoolX, world()._whirlpoolY, column, row))
+		drawSprite(view, column, row, WHIRLPOOL_SPRITE);
 	for (const Data::TownsMonster &monster : world()._monsters) {
 		if (monster._type != Data::TMONSTER_NONE &&
 				getViewPosition(monster._x, monster._y, column, row))
@@ -374,6 +381,11 @@ void TownsOverworld::animate() {
 			present();
 			return;
 		}
+	} else if (_state == kStateScene) {
+		continueScene();
+		// It may have gone on to the ending
+		if (_state == kStateNone)
+			return;
 	}
 
 	_tiles.animate();
@@ -397,7 +409,7 @@ void TownsOverworld::animate() {
 	else if (_state == kStateOverview)
 		drawOverviewParty();
 	updateWind();
-	if (_state != kStateBattle && !isFieldCovered())
+	if (_state != kStateBattle && _state != kStateScene && !isFieldCovered())
 		drawCursor(*_messageBox);
 	present();
 }
@@ -414,8 +426,19 @@ void TownsOverworld::showFlashFrame() {
 		Shared::FMTOWNS_DEFAULT_PALETTE + ARRAYSIZE(palette), palette);
 
 	const int frame = _flashFrame++;
-	const int frames = _flash == kFlashGate ? GATE_FLASH_FRAMES : HIT_FLASH_FRAMES;
-	if (_flash == kFlashGate) {
+	int frames = HIT_FLASH_FRAMES;
+	if (_flash == kFlashGate)
+		frames = GATE_FLASH_FRAMES;
+	else if (_flash == kFlashFade)
+		frames = FADE_FLASH_FRAMES;
+
+	if (_flash == kFlashFade) {
+		// The map is gone when the colors come back
+		if (frame < frames - 1) {
+			for (byte &value : palette)
+				value = (byte)(value * (frames - 2 - frame) / (frames - 1));
+		}
+	} else if (_flash == kFlashGate) {
 		// The colors become white one after the other
 		if (frame < frames - 1)
 			Common::fill(palette + 3, palette + 3 * (frame + 2), 255);
@@ -780,7 +803,7 @@ void TownsOverworld::waitForKey(AnswerAction action) {
 }
 
 void TownsOverworld::handleMore(const KeypressMessage &msg) {
-	if (msg.ascii == 0)
+	if (msg.ascii == 0 || _flash == kFlashFade)
 		return;
 	clearInfo();
 	answer(0);
@@ -864,18 +887,33 @@ void TownsOverworld::endTurn() {
 		return;
 	}
 
-	++party()._moves;
-	if (!isInWorld() && (_x == 0 || _x == Data::TOWNS_MAP_SIZE - 1 ||
-			_y == 0 || _y == Data::TOWNS_MAP_SIZE - 1))
-		leavePlace();
-	passTime();
+	if (!_isInEvent) {
+		++party()._moves;
+		if (!isInWorld() && _map.place() != Data::TPLACE_AMBROSIA &&
+				(_x == 0 || _x == Data::TOWNS_MAP_SIZE - 1 ||
+				_y == 0 || _y == Data::TOWNS_MAP_SIZE - 1))
+			leavePlace();
+		passTime();
 
-	if (isInWorld()) {
-		enterMoonGate();
-		world()._moons.passTurn();
-		_map.setDawnVisible(world()._moons.isDawnVisible());
-		drawMoons();
-		enterMoonGate();
+		if (isInWorld()) {
+			enterMoonGate();
+			world()._moons.passTurn();
+			_map.setDawnVisible(world()._moons.isDawnVisible());
+			drawMoons();
+			enterMoonGate();
+		}
+		if (world().isWhirlpool(_x, _y)) {
+			// The rest of the turn comes after that
+			_isInEvent = true;
+			enterWhirlpool();
+			return;
+		}
+	}
+	_isInEvent = false;
+
+	if (_map.place() == Data::TPLACE_CASTLE_OF_EXODUS) {
+		_timeStopped = 0;
+		shootFromFloor();
 	}
 	world().passTurn();
 
@@ -894,8 +932,12 @@ void TownsOverworld::endTurn() {
 		if (isInWorld() && !_battle.isActive())
 			world().spawnMonsters(_map, _x, _y);
 	}
-	if (!party().leader().isAlive())
+	if (!party().leader().isAlive()) {
 		die();
+	} else if (isInWorld() && !_battle.isActive() && world().moveWhirlpool(_map, _x, _y)) {
+		sound().playEffect(Shared::kEffectWhirl);
+		message("whirlpool.ship_destroyed");
+	}
 }
 
 void TownsOverworld::passTime() {
@@ -1016,6 +1058,8 @@ bool TownsOverworld::changePlace(int place, int x, int y) {
 
 	_x = x;
 	_y = y;
+	_cardCount = 0;
+	_tiles.setRed(place == Data::TPLACE_AMBROSIA);
 	_effects.clear();
 	playPlaceTune();
 	return true;
@@ -1039,6 +1083,7 @@ void TownsOverworld::start() {
 	_dungeon.leave();
 	_light = 0;
 	_isInEvent = false;
+	_isDark = false;
 	_picture.clear();
 	Common::fill(_playerFlashes, _playerFlashes + ARRAYSIZE(_playerFlashes), 0);
 	updateSprite();
@@ -1101,9 +1146,6 @@ bool TownsOverworld::goTo(int place, int x, int y) {
 			finishTurn();
 			return true;
 		}
-		// Ambrosia is shown in another way
-		if (kind != Data::TMAP_TOWN && kind != Data::TMAP_EXODUS)
-			return false;
 	}
 	if (!changePlace(place, x, y))
 		return false;
@@ -1353,6 +1395,10 @@ bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 		break;
 	case Common::KEYCODE_x:
 		leaveVehicle();
+		break;
+	case Common::KEYCODE_y:
+		message("yell.command");
+		askPlayer(&TownsOverworld::yellBy, false);
 		break;
 	case Common::KEYCODE_z:
 		printText("ztats.question");

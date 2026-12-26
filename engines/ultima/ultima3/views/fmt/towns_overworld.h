@@ -62,6 +62,7 @@ private:
 		kStateMore,				// Waits for a key before the next text
 		kStateZtats,
 		kStateOverview,			// Shows the whole map
+		kStateScene,			// The end of Exodus goes on by itself
 		kStateBattle,			// Something happens, or it's the turn of the monsters
 		kStateDead				// Waits for a key
 	};
@@ -79,7 +80,15 @@ private:
 	enum Flash {
 		kFlashNone,
 		kFlashHit,
-		kFlashGate
+		kFlashGate,
+		kFlashFade				// To black
+	};
+
+	/** Parts of the destruction of the castle of Exodus */
+	enum Scene {
+		kSceneWalk,
+		kSceneLava,
+		kSceneEnd
 	};
 
 	/** Frame of a shot or an explosion. The position is the one in the view. */
@@ -145,15 +154,16 @@ private:
 	Common::Array<Effect> _effects;	// Still to be shown on the map
 	Flash _flash = kFlashNone;
 	int _flashFrame = 0;
+	bool _isDark = false;		// Nothing is shown instead of the map
 	int _playerFlashes[Data::TOWNS_PARTY_SIZE] = {};	// Frames
 
 	Data::TownsDungeon _dungeon;	// The position in Sosaria stays meanwhile
 	Shared::TownsDungeonView _dungeonView;
-	Common::Array<byte> _picture;	// Shown instead of the dungeon, or empty
+	Common::Array<byte> _picture;	// Shown instead of the map, or empty
 	int _light = 0;				// Turns
 	int _encounterCounter = kEncounterStart;	// The lower, the sooner a monster comes
 	bool _hasEntered = false;	// The dungeon, and had no turn there yet
-	bool _isInEvent = false;	// Something in the dungeon waited for an answer
+	bool _isInEvent = false;	// Something that came up in a turn waited for an answer
 
 	Data::TownsBattle _battle;
 	Common::Array<BattleStep> _steps;
@@ -162,6 +172,12 @@ private:
 	bool _isAttacked = false;	// The monster started it
 	int _killCount = 0;
 	int _markFrame = 0;
+
+	int _cardCount = 0;			// Cards that are in the statues of Exodus
+	Scene _scene = kSceneWalk;
+	int _sceneFrame = 0;
+	int _lavaStep = 0;
+	int _storyText = 0;			// Last text about the destruction
 
 	int _ztatsPage = 0;
 	int _nextItem = 0;			// First one of the next page, or 0
@@ -425,6 +441,29 @@ private:
 	void hearTimeLord(int);
 	void answerRod(int isWanted);
 	void touchRod(int index);
+
+	// Whirlpool, shrines, magic word and castle of Exodus, in towns_quest.cpp
+	void enterWhirlpool();
+	/** Come to Ambrosia, or back from there */
+	void leaveWhirlpool(int);
+	void startInAmbrosia(int);
+	void visitShrine(int index);
+	void welcomeToShrine(int);
+	void askForOffering(int);
+	void offerGold(int amount);
+	void yellBy(int index);
+	void yell(int length);
+	/** Go to the other side of the Great Snake. Returns false if it isn't there. */
+	bool passSnake();
+	/** Find the card of a shrine */
+	void searchCard();
+	void insertCard(int direction);
+	void chooseCard(int number);
+	void shootFromFloor();
+	void startDestruction();
+	void walkToLight(int);
+	void tellDestruction(int);
+	void continueScene();
 
 	// Other commands of the party, in towns_commands.cpp
 	void handFrom(int index);

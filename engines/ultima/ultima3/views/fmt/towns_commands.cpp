@@ -302,6 +302,10 @@ void TownsOverworld::doOtherCommand(int length) {
 	} else if (_entry == "BRIBE") {
 		printText("other.bribe_to");
 		askDirection(&TownsOverworld::bribe);
+	} else if (_entry == "SEARCH") {
+		searchCard();
+	} else if (_entry == "INSERT") {
+		askDirection(&TownsOverworld::insertCard);
 	} else if (_entry == "SCORE") {
 		_messageBox->applyFont();
 		printNumber(*_messageBox, party()._moves, 7);

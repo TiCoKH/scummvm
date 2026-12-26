@@ -41,9 +41,10 @@ class TownsMap {
 public:
 	static const int kViewTiles = 11;
 	static const byte kHiddenTile = 0xff;
+	static const int kLavaSteps = 7;
 
 	bool enterWorld();
-	/** Read the map of a town or castle */
+	/** Read the map of a town or castle, or of Ambrosia */
 	bool enterPlace(int place);
 
 	/** Returns TPLACE_NONE in Sosaria */
@@ -66,6 +67,10 @@ public:
 
 	/** Replace a door with the floor, until the map is loaded again */
 	void openDoor(int x, int y);
+	/** Open the wall behind the statues of Exodus */
+	void breakWall();
+	/** Let the lava grow around the light behind that wall, in kLavaSteps */
+	void spreadLava(int step);
 	/** Dawn is only there while both moons are new */
 	void setDawnVisible(bool isVisible);
 
@@ -74,6 +79,7 @@ private:
 	int _place = TPLACE_NONE;
 
 	bool load(const char *fileName);
+	void setTile(int x, int y, byte tile);
 	void setWorldTile(int place, byte tile);
 	static bool isHidden(const byte *view, int x, int y);
 };

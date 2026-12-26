@@ -49,8 +49,13 @@ void TownsOverworld::enter() {
 		(int)Data::TPLACE_NONE;
 
 	message("enter.command");
-	// The castle of Exodus can't be entered yet
-	if (place == Data::TPLACE_NONE || place == Data::TPLACE_CASTLE_OF_EXODUS ||
+	if (_map.place() == Data::TPLACE_AMBROSIA &&
+			_map.getTerrain(_x, _y) == Data::TTILE_SHRINE) {
+		message("shrine.question");
+		askPlayer(&TownsOverworld::visitShrine, false);
+		return;
+	}
+	if (place == Data::TPLACE_NONE ||
 			(place == Data::TPLACE_DAWN && !world()._moons.isDawnVisible())) {
 		sound().playEffect(Shared::kEffectWhat);
 		message("common.what");
@@ -67,7 +72,7 @@ void TownsOverworld::enter() {
 		sound().playEffect(Shared::kEffectFuzz);
 		return;
 	}
-	if (place != Data::TPLACE_CASTLE_OF_BRITISH)
+	if (info._kind == Data::TMAP_TOWN && place != Data::TPLACE_CASTLE_OF_BRITISH)
 		message("enter.towne");
 	message(info._textKey);
 }

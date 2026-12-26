@@ -90,6 +90,29 @@ bool TownsCharacter::pay(int amount) {
 	return true;
 }
 
+void TownsCharacter::raiseAttribute(TownsAttribute attribute, int points) {
+	const TownsRaceInfo *race = TownsItems::getRace((char)_race);
+	if (!race)
+		return;
+
+	switch (attribute) {
+	case TATTRIBUTE_STRENGTH:
+		_strength = MIN(_strength + points, (int)race->_maxStrength);
+		break;
+	case TATTRIBUTE_DEXTERITY:
+		_dexterity = MIN(_dexterity + points, (int)race->_maxDexterity);
+		break;
+	case TATTRIBUTE_INTELLIGENCE:
+		_intelligence = MIN(_intelligence + points, (int)race->_maxIntelligence);
+		break;
+	case TATTRIBUTE_WISDOM:
+		_wisdom = MIN(_wisdom + points, (int)race->_maxWisdom);
+		break;
+	default:
+		break;
+	}
+}
+
 TownsKingAnswer TownsCharacter::askKing() {
 	const bool hasMark = _marks[TMARK_KINGS] != 0;
 

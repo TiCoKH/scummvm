@@ -77,6 +77,7 @@ private:
 	bool cmdTownsGold(int argc, const char **argv);
 	bool cmdTownsTorches(int argc, const char **argv);
 	bool cmdTownsExperience(int argc, const char **argv);
+	bool cmdTownsQuest(int argc, const char **argv);
 
 public:
 	Console();

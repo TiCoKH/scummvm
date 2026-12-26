@@ -45,6 +45,7 @@ static const int THROW_DEXTERITY = 50;
 static const int DUNGEON_DAMAGE = 4;
 static const int TOWN_DAMAGE = 8;
 static const int EXODUS_DAMAGE = 12;
+static const int AMBROSIA_DAMAGE = 128;
 
 // Directions go clockwise from the north
 static const char *const GO_KEYS[] = {
@@ -539,6 +540,8 @@ void TownsOverworld::hurtMember(int index) {
 	int damage = _battle.getMonsterDamage(c);
 	if (_map.place() == Data::TPLACE_CASTLE_OF_EXODUS)
 		damage += EXODUS_DAMAGE;
+	else if (_map.place() == Data::TPLACE_AMBROSIA)
+		damage += AMBROSIA_DAMAGE;
 	else if (_dungeon.isActive())
 		damage += DUNGEON_DAMAGE;
 	else if (!isInWorld())

@@ -130,6 +130,7 @@ bool TownsOverworld::handleDungeonKey(const KeypressMessage &msg) {
 	case Common::KEYCODE_r:
 	case Common::KEYCODE_v:
 	case Common::KEYCODE_w:
+	case Common::KEYCODE_y:
 	case Common::KEYCODE_z:
 		return false;
 	case Common::KEYCODE_UP:
