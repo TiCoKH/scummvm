@@ -183,6 +183,7 @@ MODULE_OBJS += \
 	ultima2/views/create_character.o \
 	ultima2/views/dungeon_map.o \
 	ultima2/views/ending.o \
+	ultima2/views/fmt/towns_combat.o \
 	ultima2/views/fmt/towns_game_view.o \
 	ultima2/views/fmt/towns_overworld.o \
 	ultima2/views/fmt/towns_roster_view.o \

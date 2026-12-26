@@ -101,6 +101,28 @@ bool TownsWorldState::save(int slot) const {
 	return !f->err();
 }
 
+TownsMonster *TownsWorldState::findMonster(int world, int x, int y) {
+	for (TownsMonster &monster : _monsters[world]) {
+		if (monster._type != TMONSTER_NONE && monster._x == x && monster._y == y)
+			return &monster;
+	}
+	return nullptr;
+}
+
+byte TownsWorldState::getObject(int world, int x, int y) const {
+	return _objects[getObjectIndex(world, x, y)];
+}
+
+void TownsWorldState::setObject(int world, int x, int y, int object) {
+	_objects[getObjectIndex(world, x, y)] = object & 0xff;
+}
+
+int TownsWorldState::getObjectIndex(int world, int x, int y) {
+	assert(world >= 0 && world < TOWNS_WORLD_COUNT);
+	return (world * TOWNS_MAP_SIZE + (y & (TOWNS_MAP_SIZE - 1))) * TOWNS_MAP_SIZE +
+		(x & (TOWNS_MAP_SIZE - 1));
+}
+
 bool TownsWorldState::load(Common::SeekableReadStream &stream) {
 	if (stream.size() != kFileSize)
 		return false;
@@ -117,8 +139,19 @@ bool TownsWorldState::load(Common::SeekableReadStream &stream) {
 		stream.skip(TOWNS_MAX_PEOPLE * 4);
 		for (TownsMonster &monster : world)
 			monster._state = stream.readSint32LE();
+
+		for (TownsMonster &monster : world) {
+			if (!isValid(monster))
+				monster = TownsMonster();
+		}
 	}
 	return stream.read(&_objects[0], _objects.size()) == _objects.size() && !stream.err();
+}
+
+bool TownsWorldState::isValid(const TownsMonster &monster) {
+	return TownsMonsters::getInfo(monster._type) &&
+		monster._x >= 0 && monster._x < TOWNS_MAP_SIZE &&
+		monster._y >= 0 && monster._y < TOWNS_MAP_SIZE;
 }
 
 Common::String TownsWorldState::getFileName(int slot) {

@@ -37,6 +37,14 @@ constexpr int TOWNS_NAME_LENGTH = 8;
 constexpr int TOWNS_FOOD_UNIT = 100;	// Food is kept in hundredths
 constexpr int TOWNS_ON_FOOT = 0xec;		// Shape without a vehicle
 
+/** Shapes of a character in a vehicle */
+enum TownsVehicle {
+	TVEHICLE_FRIGATE = 1,
+	TVEHICLE_HORSE = 2,
+	TVEHICLE_PLANE = 3,
+	TVEHICLE_ROCKET = 4
+};
+
 enum TownsCheatMode {
 	TCHEAT_NONE = 0,
 	TCHEAT_ZOMBIE = 1,
@@ -121,6 +129,8 @@ struct TownsCharacter {
 	 * with the bonuses and the starting equipment
 	 */
 	void setStartingValues();
+	/** Give the character everything it needs, for a cheat mode */
+	void refill();
 
 	/** Image of the character on foot */
 	int getSprite() const;

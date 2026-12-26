@@ -37,14 +37,27 @@ static const char *const MAP_TILE_FILES[] = {
 static const int TOWNE_IMAGE = 1;
 static const int CASTLE_IMAGE = 3;
 
+// Images in EXTRA.TIF for the sprites from 0x6c on, -1 for none
+static const int8 EXTRA_IMAGES[] = {
+	1, 3, 7, 20, 21, 22, 23, 16, 17, 18, 19, 61,	// Places, horse, frigate, door
+	49, 50, 31, 55,									// Pirates, and in the dungeons
+	34, 35, 36, 37, 38, 39,							// Cannon ball that explodes
+	42, 43, 44, 45, 46, 47,							// Magic
+	-1, -1, -1, -1,
+	16, 17, 18, 19, 20, 21, 22, 23,					// The player's frigate and horse
+	57, 57, 58, 58, 62, 63, 59, 60					// Plane, rocket, weapon and armour
+};
+
 static const int SHORE_TILES = Data::TTILE_LAST_SHORE - Data::TTILE_FIRST_SHORE + 1;
 
 bool TownsTiles::load() {
-	_sprites.resize(kTilesPerSet * kTilePixels);
+	_playerSprites.resize(kTilesPerSet * kTilePixels);
+	_enemySprites.resize(kTilesPerSet * kTilePixels);
 	_extraTiles.resize(kTilesPerSet * kTilePixels);
 
 	if (!loadMapTiles(0) ||
-			!Shared::TIFFLoader::loadTiles("PLAYER.TIF", &_sprites[0], _sprites.size()) ||
+			!Shared::TIFFLoader::loadTiles("PLAYER.TIF", &_playerSprites[0], _playerSprites.size()) ||
+			!Shared::TIFFLoader::loadTiles("ENEMY2.TIF", &_enemySprites[0], _enemySprites.size()) ||
 			!Shared::TIFFLoader::loadTiles("EXTRA.TIF", &_extraTiles[0], _extraTiles.size()))
 		return false;
 
@@ -70,8 +83,8 @@ void TownsTiles::animate() {
 }
 
 void TownsTiles::swapSprite(int sprite) {
-	if (sprite >= 0 && sprite < kPlayerSprites)
-		_swapped[sprite / 2] = !_swapped[sprite / 2];
+	if (sprite >= 0 && sprite < kSpriteCount)
+		_swapped[sprite] = !_swapped[sprite];
 }
 
 void TownsTiles::drawTile(byte *dest, int pitch, int tile) const {
@@ -104,11 +117,23 @@ void TownsTiles::drawTile(byte *dest, int pitch, int tile) const {
 }
 
 void TownsTiles::drawSprite(byte *dest, int pitch, int sprite) const {
-	if (sprite < 0 || sprite >= kPlayerSprites)
+	if (sprite < 0 || sprite >= kSpriteCount)
 		return;
 
-	const int image = sprite ^ (_swapped[sprite / 2] ? 1 : 0);
-	drawMasked(dest, pitch, &_sprites[image * kTilePixels]);
+	const byte *image = getSpriteImage(sprite + (_swapped[sprite] ? 1 : 0));
+	if (image)
+		drawMasked(dest, pitch, image);
+}
+
+const byte *TownsTiles::getSpriteImage(int sprite) const {
+	if (sprite < 0 || sprite >= kSpriteCount)
+		return nullptr;
+	if (sprite < kFirstEnemySprite)
+		return &_playerSprites[sprite * kTilePixels];
+	if (sprite < kFirstExtraSprite)
+		return &_enemySprites[(sprite - kFirstEnemySprite) * kTilePixels];
+	const int image = EXTRA_IMAGES[sprite - kFirstExtraSprite];
+	return image < 0 ? nullptr : &_extraTiles[image * kTilePixels];
 }
 
 bool TownsTiles::advanceFlag(int &counter, int restart) {

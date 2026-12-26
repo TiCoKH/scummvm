@@ -21,14 +21,16 @@
 
 #include "ultima/ultima2/views/fmt/towns_overworld.h"
 
+#include "common/algorithm.h"
 #include "common/system.h"
 #include "common/translation.h"
 #include "common/util.h"
+#include "graphics/surface.h"
 #include "ultima/shared/fmt/fmtowns_resources.h"
+#include "ultima/shared/fmt/tiff_loader.h"
 #include "ultima/shared/fmt/towns_layout.h"
 #include "ultima/shared/fmt/towns_screen.h"
 #include "ultima/shared/fmt/towns_sjis_rasterizer.h"
-#include "ultima/ultima2/data/towns_world_state.h"
 #include "ultima/ultima2/ultima2.h"
 
 namespace Ultima {
@@ -38,6 +40,7 @@ namespace Views {
 // The original runs as fast as it can draw, so this is an estimate
 static const uint32 FRAME_MILLIS = 100;
 static const uint PLAYER_FRAMES = 3;
+static const uint32 SLEEP_MILLIS = 800;
 
 // Position of the map on page 1
 static const int VIEW_X = 64;
@@ -45,6 +48,63 @@ static const int VIEW_Y = 96;
 
 static const int PROMPT_COLUMN = 2;
 static const int LIST_LINES = 9;
+
+static const int FOOD_PER_TURN = 15;
+static const int HUNGER_DAMAGE = 10;
+static const int FIELD_DAMAGE = 1000;
+static const int MARSH_DAMAGE = 1;
+static const int STOPPED_TURNS = 10;
+
+// Sprites of the player in a vehicle. Frigate and horse have two more for east.
+static const int FRIGATE_SPRITE = 0x8c;
+static const int HORSE_SPRITE = 0x90;
+static const int PLANE_SPRITE = 0x94;
+static const int ROCKET_SPRITE = 0x96;
+
+struct Vehicle {
+	int _object;
+	int _shape;
+	int _item;					// Needed and used up, -1 for none
+	const char *_boardKey;
+	const char *_refusedKey;
+};
+
+static const Vehicle VEHICLES[] = {
+	{ Data::TOBJECT_HORSE_1, Data::TVEHICLE_HORSE, -1,
+		"command.b_mount_a_horse", nullptr },
+	{ Data::TOBJECT_HORSE_2, Data::TVEHICLE_HORSE, -1,
+		"command.b_mount_a_horse", nullptr },
+	{ Data::TOBJECT_FRIGATE_1, Data::TVEHICLE_FRIGATE, Data::TITEM_BLUE_TASSLE,
+		"command.board_a_frigate", "command.the_crew_of_this_ship" },
+	{ Data::TOBJECT_FRIGATE_2, Data::TVEHICLE_FRIGATE, Data::TITEM_BLUE_TASSLE,
+		"command.board_a_frigate", "command.the_crew_of_this_ship" },
+	{ Data::TOBJECT_PIRATES, Data::TVEHICLE_FRIGATE, Data::TITEM_BLUE_TASSLE,
+		"command.board_a_frigate", "command.the_crew_of_this_ship" },
+	{ Data::TOBJECT_PLANE & 0xff, Data::TVEHICLE_PLANE, Data::TITEM_SKULL_KEY,
+		"command.board_a_plane", "command.strange_you_cant_get_in" },
+	{ Data::TOBJECT_ROCKET & 0xff, Data::TVEHICLE_ROCKET, Data::TITEM_ANKH,
+		"command.board_a_shuttle", "command.a_metalic_voice_commands_you" }
+};
+
+// Vehicles that wait in 1423 B.C. for a dungeon master
+static const Data::TownsObject CHEAT_VEHICLES[] = {
+	{ Data::TOBJECT_PLANE, 34, 20 },
+	{ Data::TOBJECT_ROCKET, 35, 21 },
+	{ Data::TOBJECT_FRIGATE_2, 33, 22 },
+	{ Data::TOBJECT_HORSE_2, 36, 21 }
+};
+
+struct FlashColor {
+	byte _index;
+	byte _rgb[3];
+};
+
+static const FlashColor SPELL_COLORS[] = {
+	{ 1, { 200, 150, 0 } }, { 2, { 0, 255, 0 } }, { 4, { 0, 200, 5 } },
+	{ 5, { 0, 100, 0 } }, { 6, { 0, 255, 150 } }, { 7, { 255, 255, 255 } }
+};
+static const int SPELL_FLASH_FRAMES = 4;
+static const int GATE_FLASH_FRAMES = 7;
 
 static const char *const ATTRIBUTE_KEYS[] = {
 	"status_page.strength", "status_page.agility", "status_page.intelli",
@@ -64,8 +124,43 @@ static const char *const MAGIC_KEYS[LIST_LINES] = {
 	"status_page.h_magic_missile", "status_page.i_blink", "status_page.j_kill"
 };
 
-Data::TownsCharacter &TownsOverworld::player() const {
+static const char *getObjectKey(int object) {
+	switch (object) {
+	case Data::TOBJECT_HORSE_1:
+	case Data::TOBJECT_HORSE_2:
+		return "tile.horse";
+	case Data::TOBJECT_FRIGATE_1:
+	case Data::TOBJECT_FRIGATE_2:
+		return "tile.ship";
+	case Data::TTILE_TIME_GATE:
+		return "tile.time_door";
+	default:
+		return nullptr;
+	}
+}
+
+Data::TownsCharacter &TownsOverworld::player() {
 	return g_engine->_townsRoster->current();
+}
+
+Data::TownsWorldState &TownsOverworld::worlds() {
+	return *g_engine->_townsWorlds;
+}
+
+int TownsOverworld::playerSprite() const {
+	const int facing = _facingEast ? 2 : 0;
+	switch (player()._shape) {
+	case Data::TVEHICLE_FRIGATE:
+		return FRIGATE_SPRITE + facing;
+	case Data::TVEHICLE_HORSE:
+		return HORSE_SPRITE + facing;
+	case Data::TVEHICLE_PLANE:
+		return PLANE_SPRITE;
+	case Data::TVEHICLE_ROCKET:
+		return ROCKET_SPRITE;
+	default:
+		return player()._sprite;
+	}
 }
 
 void TownsOverworld::drawLabels() {
@@ -103,9 +198,16 @@ void TownsOverworld::drawStatus() {
 
 void TownsOverworld::drawPlayerImage() {
 	const int TILE_SIZE = Gfx::TownsTiles::kTileSize;
+	const Data::TownsCharacter &c = player();
 	byte image[Gfx::TownsTiles::kTilePixels] = {};
 
-	_tiles.drawSprite(image, TILE_SIZE, player()._sprite);
+	_tiles.drawSprite(image, TILE_SIZE, c._sprite);
+	// The part that the player can't move has other colors
+	for (int i = 0; i < ARRAYSIZE(image); ++i) {
+		const int paralyzed = i < ARRAYSIZE(image) / 2 ? c._armsParalyzed : c._legsParalyzed;
+		if (paralyzed > 0 || c._sleeping > 0)
+			image[i] &= 0xe;
+	}
 	screen().putPixelBlock(image, sizeof(image), 594, 63, TILE_SIZE, TILE_SIZE, 8);
 }
 
@@ -161,17 +263,26 @@ void TownsOverworld::drawPosition() {
 
 void TownsOverworld::drawMap() {
 	const int TILE_SIZE = Gfx::TownsTiles::kTileSize;
-	const int CENTER = kViewTiles / 2;
 	const Data::TownsCharacter &c = player();
 
 	for (int y = 0; y < kViewTiles; ++y) {
 		for (int x = 0; x < kViewTiles; ++x) {
-			_tiles.drawTile(&_viewPixels[(y * kViewSize + x) * TILE_SIZE], kViewSize,
-				_map.getTile(c._x - CENTER + x, c._y - CENTER + y));
+			const int mapX = Data::TownsMap::wrap(c._x - kViewCenter + x);
+			const int mapY = Data::TownsMap::wrap(c._y - kViewCenter + y);
+			byte *dest = &_viewPixels[(y * kViewSize + x) * TILE_SIZE];
+
+			_tiles.drawTile(dest, kViewSize, isTimeGate(mapX, mapY) ?
+				(int)Data::TTILE_TIME_GATE : _map.getTile(mapX, mapY));
+			const int object = worlds().getObject(_map.world(), mapX, mapY);
+			if (object != Data::TOBJECT_NONE)
+				_tiles.drawSprite(dest, kViewSize, object);
 		}
 	}
-	_tiles.drawSprite(&_viewPixels[(CENTER * kViewSize + CENTER) * TILE_SIZE],
-		kViewSize, c._sprite);
+	if (!_effects.empty())
+		_tiles.drawSprite(&_viewPixels[(_effects[0]._y * kViewSize + _effects[0]._x) *
+			TILE_SIZE], kViewSize, _effects[0]._sprite);
+	_tiles.drawSprite(&_viewPixels[(kViewCenter * kViewSize + kViewCenter) * TILE_SIZE],
+		kViewSize, playerSprite());
 
 	screen().setWritePage(1);
 	screen().putPixelBlock(&_viewPixels[0], _viewPixels.size(), VIEW_X, VIEW_Y,
@@ -179,19 +290,81 @@ void TownsOverworld::drawMap() {
 	screen().setWritePage(0);
 }
 
-void TownsOverworld::animate() {
-	_tiles.animate();
-	if (++_frame % PLAYER_FRAMES == 0)
-		_tiles.swapSprite(player()._sprite);
-
-	drawMap();
-	drawCursor(*_messageBox);
+void TownsOverworld::redrawAll() {
+	drawStatus();
+	if (_state != kStateDead)
+		drawMap();
 	present();
 }
 
-void TownsOverworld::message(const char *key) {
+void TownsOverworld::animate() {
+	if (_flash != kFlashNone)
+		showFlashFrame();
+	if (_state == kStateDead) {
+		present();
+		return;
+	}
+
+	if (!_effects.empty())
+		_effects.remove_at(0);
+	_tiles.animate();
+	if (++_frame % PLAYER_FRAMES == 0)
+		_tiles.swapSprite(playerSprite());
+
+	const Data::TownsCharacter &c = player();
+	for (int y = -kViewCenter; y <= kViewCenter; ++y) {
+		for (int x = -kViewCenter; x <= kViewCenter; ++x) {
+			const int object = worlds().getObject(_map.world(), c._x + x, c._y + y);
+			if (object != Data::TOBJECT_NONE && getRandomNumber(6) == 0)
+				_tiles.swapSprite(object);
+		}
+	}
+
+	drawMap();
+	if (_state != kStateAsleep)
+		drawCursor(*_messageBox);
+	present();
+}
+
+void TownsOverworld::startFlash(Flash flash) {
+	_flash = flash;
+	_flashFrame = 0;
+	showFlashFrame();
+}
+
+void TownsOverworld::showFlashFrame() {
+	byte palette[sizeof(Shared::FMTOWNS_DEFAULT_PALETTE)];
+	Common::copy(Shared::FMTOWNS_DEFAULT_PALETTE,
+		Shared::FMTOWNS_DEFAULT_PALETTE + ARRAYSIZE(palette), palette);
+
+	const int frame = _flashFrame++;
+	int frames;
+	if (_flash == kFlashGate) {
+		// The colors become white one after the other
+		frames = GATE_FLASH_FRAMES;
+		if (frame < frames - 1)
+			Common::fill(palette + 3, palette + 3 * (frame + 2), 255);
+	} else {
+		frames = SPELL_FLASH_FRAMES;
+		if (frame % 2 == 0) {
+			for (const FlashColor &color : SPELL_COLORS)
+				Common::copy(color._rgb, color._rgb + 3, palette + color._index * 3);
+		}
+	}
+
+	screen().setPaletteForPage(1, palette, 0, 16);
+	if (_flashFrame >= frames)
+		_flash = kFlashNone;
+}
+
+void TownsOverworld::printText(const char *key) {
 	_messageBox->applyFont();
-	print(*_messageBox, key);
+	if (key)
+		print(*_messageBox, key);
+}
+
+void TownsOverworld::message(const char *key) {
+	printText(key);
 	_messageBox->advanceLine();
 }
 
@@ -199,183 +372,9 @@ void TownsOverworld::prompt() {
 	_messageBox->setCursor(PROMPT_COLUMN, _messageBox->state().cursorRow);
 }
 
-void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
-	Data::TownsCharacter &c = player();
-	const int x = Data::TownsMap::wrap(c._x + deltaX);
-	const int y = Data::TownsMap::wrap(c._y + deltaY);
-
-	message(directionKey);
-	switch (_map.checkMove(x, y)) {
-	case Data::TMOVE_OK:
-		c._x = x;
-		c._y = y;
-		break;
-	case Data::TMOVE_BLOCKED:
-		sound().playEffect(Shared::kEffectBump);
-		message(Data::TownsWorld::getTileKey(_map.getTerrain(x, y)));
-		message("move.blocks_thing_spaced");
-		break;
-	case Data::TMOVE_NO_WAY:
-		sound().playEffect(Shared::kEffectFuzz);
-		message("move.you_cant_go_that_way");
-		break;
-	default:
-		break;
-	}
-	_messageBox->advanceLine();
-}
-
-void TownsOverworld::saveAndQuit() {
-	message("command.quit_and_save_game");
-
-	if (player()._mapKind != Data::TMAP_WORLD || _map.world() >= Data::TownsWorld::kEras) {
-		sound().playEffect(Shared::kEffectFuzz);
-		message("command.only_on_suface");
-		return;
-	}
-
-	Data::TownsRoster &roster = *g_engine->_townsRoster;
-	message("command.please_wait");
-	player()._japanese = Shared::FMTownsResources::isJapanese();
-	if (g_engine->_townsWorlds->save(roster.currentSlot()) && roster.save())
-		message("command.save_end");
-	else
-		message("disk.save_error");
-
-	_messageBox->applyFont();
-	print(*_messageBox, "command.exit_to_menu");
-	showInfo("ask.yes_or_no");
-	_askExit = true;
-}
-
-void TownsOverworld::handleExitKey(const Graphics::Views::KeypressMessage &msg) {
-	const char *answerKey;
-	switch (msg.keycode) {
-	case Common::KEYCODE_y:
-		answerKey = "ask.yes";
-		break;
-	case Common::KEYCODE_n:
-		answerKey = "ask.no";
-		break;
-	case Common::KEYCODE_ESCAPE:
-		answerKey = "ask.pass";
-		break;
-	default:
-		return;
-	}
-
-	eraseCursor(*_messageBox);
-	message(answerKey);
-	clearInfo();
-	_askExit = false;
-	if (msg.keycode == Common::KEYCODE_y) {
-		replaceView("TownsTitle");
-		return;
-	}
-	prompt();
-	present();
-}
-
-void TownsOverworld::start() {
-	if (!_map.load() || !_tiles.load()) {
-		showDialog(_("Could not load the FM Towns map."));
-		g_engine->quitGame();
-		return;
-	}
-
-	_viewPixels.resize(kViewSize * kViewSize);
-	_frame = 0;
-	_askExit = false;
-
-	Data::TownsCharacter &c = player();
-	c._sprite = c.getSprite();
-	if (c._shape < 1 || c._shape > 4)
-		c._shape = Data::TOWNS_ON_FOOT;
-	// The game is only saved in the worlds, but the original could be changed
-	if (c._mapKind != Data::TMAP_WORLD) {
-		c._mapKind = Data::TMAP_WORLD;
-		c._x = Data::TownsMap::wrap(c._worldX);
-		c._y = Data::TownsMap::wrap(c._worldY);
-	}
-
-	openScreen();
-	screen().drawMainScreenFrame(0, 24, 640, 400, 13);
-	_statusBox = new Shared::TextBox(screen(), *_rasterizer);
-	_valueBox = new Shared::TextBox(screen(), *_rasterizer);
-	_messageBox = new Shared::TextBox(screen(), *_rasterizer);
-	Shared::setupStatusColumn(*_statusBox, *_valueBox, *_messageBox, screen());
-	drawLabels();
-	openValuePage(kPageAttributes);
-	prompt();
-
-	_isActive = true;
-	if (!goTo(position())) {
-		_isActive = false;
-		showDialog(_("Could not load the FM Towns map."));
-		g_engine->quitGame();
-	}
-}
-
-void TownsOverworld::freeResources() {
-	delete _statusBox;
-	delete _valueBox;
-	delete _messageBox;
-	_statusBox = nullptr;
-	_valueBox = nullptr;
-	_messageBox = nullptr;
-
-	if (_isActive) {
-		sound().clearPendingEffects();
-		sound().stopTune();
-	}
-	_isActive = false;
-	TownsGameView::freeResources();
-}
-
-TownsOverworld::TownsOverworld() : TownsGameView("TownsOverworld") {
-}
-
-TownsOverworld::~TownsOverworld() {
-	TownsOverworld::freeResources();
-}
-
-bool TownsOverworld::goTo(const Data::TownsPosition &position) {
-	if (!_isActive || position._world < 0 || position._world >= Data::TOWNS_WORLD_COUNT ||
-			position._x != Data::TownsMap::wrap(position._x) ||
-			position._y != Data::TownsMap::wrap(position._y))
-		return false;
-
-	if (_map.world() != position._world) {
-		if (!_tiles.loadMapTiles(Data::TownsWorld::getTileSet(position._world)))
-			return false;
-		_map.enterWorld(position._world);
-		sound().playTune(position._world < Data::TownsWorld::kEras ? kTuneEras : kTunePlanets);
-	}
-
-	Data::TownsCharacter &c = player();
-	c._world = position._world;
-	c._x = position._x;
-	c._y = position._y;
-	drawStatus();
-	drawMap();
-	present();
-	return true;
-}
-
-Data::TownsPosition TownsOverworld::position() const {
-	const Data::TownsCharacter &c = player();
-	const Data::TownsPosition position = { c._world, c._x, c._y };
-	return position;
-}
-
-bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
-	if (!_isActive)
-		return true;
-
-	if (_askExit) {
-		handleExitKey(msg);
-		return true;
-	}
+void TownsOverworld::handleCommand(const KeypressMessage &msg) {
+	_effects.clear();
+	bool isMove = true;
 
 	switch (msg.keycode) {
 	case Common::KEYCODE_LEFT:
@@ -400,32 +399,689 @@ bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 	case Common::KEYCODE_ESCAPE:
 		message("move.pass");
 		break;
-	case Common::KEYCODE_q:
-		saveAndQuit();
+	case Common::KEYCODE_a:
+		attack();
 		break;
-	case Common::KEYCODE_SLASH:
-	case Common::KEYCODE_KP_DIVIDE:
-		openValuePage((_valuePage + 1) % kPageCount);
+	case Common::KEYCODE_f:
+		fire();
 		break;
 	default:
-		if (msg.ascii == 0)
-			return true;
-		sound().playEffect(Shared::kEffectWhat);
-		message("turn.what");
+		isMove = false;
 		break;
 	}
 
-	if (!_askExit)
+	if (!isMove) {
+		switch (msg.keycode) {
+		case Common::KEYCODE_b:
+			board();
+			break;
+		case Common::KEYCODE_n:
+			negateTime();
+			break;
+		case Common::KEYCODE_q:
+			saveAndQuit();
+			break;
+		case Common::KEYCODE_r:
+			openReadyList(kStateReadyWeapon);
+			break;
+		case Common::KEYCODE_w:
+			openReadyList(kStateReadyArmour);
+			break;
+		case Common::KEYCODE_x:
+			leaveVehicle();
+			break;
+		case Common::KEYCODE_SLASH:
+		case Common::KEYCODE_KP_DIVIDE:
+			// Takes no time
+			openValuePage((_valuePage + 1) % kPageCount);
+			return;
+		default:
+			if (msg.ascii == 0)
+				return;
+			sound().playEffect(Shared::kEffectWhat);
+			message("turn.what");
+			break;
+		}
+	}
+
+	_isMove = isMove;
+	if (_state == kStateCommand)
+		endTurn();
+}
+
+void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
+	Data::TownsCharacter &c = player();
+
+	message(directionKey);
+	if (c._shape == Data::TVEHICLE_ROCKET) {
+		message("move.exit_first");
+	} else if (c._legsParalyzed > 0) {
+		message("move.cant_move");
+	} else {
+		const int x = Data::TownsMap::wrap(c._x + deltaX);
+		const int y = Data::TownsMap::wrap(c._y + deltaY);
+		if (deltaX != 0)
+			_facingEast = deltaX > 0;
+		if (tryToEnter(x, y) || c.getCheatMode() == Data::TCHEAT_DUNGEON_MASTER) {
+			c._x = x;
+			c._y = y;
+		}
+	}
+	_messageBox->advanceLine();
+}
+
+bool TownsOverworld::tryToEnter(int x, int y) {
+	const Data::TownsCharacter &c = player();
+	const Data::TownsMonster *monster = worlds().findMonster(_map.world(), x, y);
+	const int object = getObject(x, y);
+	const int tile = object != Data::TOBJECT_NONE ? object : _map.getTerrain(x, y);
+	bool isBlocked = false;
+
+	if (c._shape == Data::TVEHICLE_FRIGATE) {
+		isBlocked = monster || tile != Data::TTILE_WATER;
+	} else if (monster) {
+		// The ship of the pirates can be boarded
+		isBlocked = monster->_type != Data::TMONSTER_PIRATES;
+	} else {
+		switch (tile) {
+		case Data::TTILE_WATER:
+		case Data::TTILE_MOUNTAIN:
+		case Data::TTILE_DOOR:
+		case Data::TTILE_WALL:
+			isBlocked = true;
+			break;
+		case Data::TTILE_BUSH:
+		case Data::TTILE_WOODS:
+			isBlocked = c._shape == Data::TVEHICLE_PLANE;
+			break;
+		case Data::TTILE_FORCE_FIELD:
+			sound().playEffect(Shared::kEffectHit);
+			startFlash(kFlashSpell);
+			if (c._items[Data::TITEM_RING] > 0) {
+				message("move.ring_protects_from_field");
+			} else {
+				damagePlayer(FIELD_DAMAGE);
+				message("move.field_causes_1000_damage");
+			}
+			break;
+		case Data::TTILE_MARSH:
+			damagePlayer(MARSH_DAMAGE);
+			break;
+		default:
+			if (tile >= Data::TTILE_COUNTER && tile <= Data::TTILE_LETTER_Z) {
+				sound().playEffect(Shared::kEffectFuzz);
+				message("move.you_cant_go_that_way");
+				return false;
+			}
+			break;
+		}
+	}
+	if (!isBlocked)
+		return true;
+
+	sound().playEffect(Shared::kEffectBump);
+	if (monster) {
+		message(Data::TownsMonsters::getInfo(monster->_type)->_typeKey);
+		message("move.blocks_person_spaced");
+	} else {
+		message(object != Data::TOBJECT_NONE ? getObjectKey(object) :
+			Data::TownsWorld::getTileKey(tile));
+		message("move.blocks_thing_spaced");
+	}
+	return false;
+}
+
+void TownsOverworld::askDirection(DirectionUse use) {
+	_messageBox->advanceLine();
+	printText("ask.direction");
+	showInfo("ask.direction_help");
+	_directionUse = use;
+	_state = kStateDirection;
+}
+
+void TownsOverworld::handleDirection(const KeypressMessage &msg) {
+	const char *directionKey = nullptr;
+	int deltaX = 0;
+	int deltaY = 0;
+
+	switch (msg.keycode) {
+	case Common::KEYCODE_LEFT:
+	case Common::KEYCODE_KP4:
+	case Common::KEYCODE_w:
+		directionKey = "ask.west";
+		deltaX = -1;
+		break;
+	case Common::KEYCODE_RIGHT:
+	case Common::KEYCODE_KP6:
+	case Common::KEYCODE_e:
+		directionKey = "ask.east";
+		deltaX = 1;
+		break;
+	case Common::KEYCODE_UP:
+	case Common::KEYCODE_KP8:
+	case Common::KEYCODE_n:
+		directionKey = "ask.north";
+		deltaY = -1;
+		break;
+	case Common::KEYCODE_DOWN:
+	case Common::KEYCODE_KP2:
+	case Common::KEYCODE_s:
+		directionKey = "ask.south";
+		deltaY = 1;
+		break;
+	case Common::KEYCODE_ESCAPE:
+		break;
+	default:
+		if (msg.ascii != 0)
+			sound().playEffect(Shared::kEffectWhat);
+		return;
+	}
+
+	// The answer replaces the question
+	const int row = _messageBox->state().cursorRow;
+	clearInfo();
+	_messageBox->applyFont();
+	_messageBox->fillArea(0, row, _messageBox->state().maxColumns, row);
+	_messageBox->setCursor(0, row);
+	_state = kStateCommand;
+
+	if (!directionKey) {
+		message("move.pass");
+	} else {
+		message(directionKey);
+		if (_directionUse == kUseAttack)
+			strike(deltaX, deltaY);
+		else
+			fireCannon(deltaX, deltaY);
+	}
+	endTurn();
+}
+
+void TownsOverworld::board() {
+	Data::TownsCharacter &c = player();
+	if (c._shape != Data::TOWNS_ON_FOOT) {
+		message("command.board");
+		sound().playEffect(Shared::kEffectWhat);
+		message("command.exit_first");
+		return;
+	}
+
+	const int object = getObject(c._x, c._y);
+	const Vehicle *vehicle = nullptr;
+	for (const Vehicle &v : VEHICLES) {
+		if (v._object == object)
+			vehicle = &v;
+	}
+	if (!vehicle) {
+		message("command.board");
+		sound().playEffect(Shared::kEffectWhat);
+		message("command.think_again");
+		return;
+	}
+
+	message(vehicle->_boardKey);
+	if (vehicle->_item >= 0 && c.getCheatMode() != Data::TCHEAT_DUNGEON_MASTER) {
+		if (c._items[vehicle->_item] <= 0) {
+			sound().playEffect(Shared::kEffectFuzz);
+			message(vehicle->_refusedKey);
+			return;
+		}
+		--c._items[vehicle->_item];
+	}
+
+	c._shape = vehicle->_shape;
+	_facingEast = false;
+	// The pirates stay on their ship
+	if (object != Data::TOBJECT_PIRATES)
+		worlds().setObject(_map.world(), c._x, c._y, Data::TOBJECT_NONE);
+}
+
+void TownsOverworld::leaveVehicle() {
+	Data::TownsCharacter &c = player();
+	const int terrain = getObject(c._x, c._y) != Data::TOBJECT_NONE ?
+		(int)Data::TTILE_BLANK : _map.getTerrain(c._x, c._y);
+	const bool isLand = terrain == Data::TTILE_GRASS || terrain == Data::TTILE_FLOOR;
+	int object = Data::TOBJECT_NONE;
+
+	message("command.x_it");
+	switch (c._shape) {
+	case Data::TVEHICLE_FRIGATE:
+		if (terrain == Data::TTILE_WATER)
+			object = _facingEast ? Data::TOBJECT_FRIGATE_2 : Data::TOBJECT_FRIGATE_1;
+		break;
+	case Data::TVEHICLE_HORSE:
+		if (isLand)
+			object = _facingEast ? Data::TOBJECT_HORSE_2 : Data::TOBJECT_HORSE_1;
+		break;
+	case Data::TVEHICLE_PLANE:
+		if (isLand)
+			object = Data::TOBJECT_PLANE;
+		break;
+	case Data::TVEHICLE_ROCKET:
+		if (isLand)
+			object = Data::TOBJECT_ROCKET;
+		break;
+	default:
+		sound().playEffect(Shared::kEffectWhat);
+		message("command.xit_nothing");
+		return;
+	}
+
+	if (object == Data::TOBJECT_NONE) {
+		sound().playEffect(Shared::kEffectFuzz);
+		message("command.cant_xit");
+		return;
+	}
+	worlds().setObject(_map.world(), c._x, c._y, object);
+	c._shape = Data::TOWNS_ON_FOOT;
+}
+
+void TownsOverworld::negateTime() {
+	int &coins = player()._items[Data::TITEM_STRANGE_COIN];
+
+	message("command.negate_time");
+	if (coins < 1) {
+		sound().playEffect(Shared::kEffectWhat);
+		message("command.how_you_are_not_einstein");
+		return;
+	}
+	message("command.you_rub_a_coin");
+	sound().playEffect(Shared::kEffectCast);
+	--coins;
+	_timeStopped = STOPPED_TURNS;
+}
+
+void TownsOverworld::saveAndQuit() {
+	message("command.quit_and_save_game");
+
+	if (player()._mapKind != Data::TMAP_WORLD || _map.world() >= Data::TownsWorld::kEras) {
+		sound().playEffect(Shared::kEffectFuzz);
+		message("command.only_on_suface");
+		return;
+	}
+
+	Data::TownsRoster &roster = *g_engine->_townsRoster;
+	message("command.please_wait");
+	player()._japanese = Shared::FMTownsResources::isJapanese();
+	if (worlds().save(roster.currentSlot()) && roster.save())
+		message("command.save_end");
+	else
+		message("disk.save_error");
+
+	printText("command.exit_to_menu");
+	showInfo("ask.yes_or_no");
+	_state = kStateAskExit;
+}
+
+void TownsOverworld::handleExitKey(const KeypressMessage &msg) {
+	const char *answerKey;
+	switch (msg.keycode) {
+	case Common::KEYCODE_y:
+		answerKey = "ask.yes";
+		break;
+	case Common::KEYCODE_n:
+		answerKey = "ask.no";
+		break;
+	case Common::KEYCODE_ESCAPE:
+		answerKey = "ask.pass";
+		break;
+	default:
+		return;
+	}
+
+	eraseCursor(*_messageBox);
+	message(answerKey);
+	clearInfo();
+	_state = kStateCommand;
+	if (msg.keycode == Common::KEYCODE_y)
+		replaceView("TownsTitle");
+	else
+		endTurn();
+}
+
+void TownsOverworld::beginTurn() {
+	if (player()._hits <= 0) {
+		die();
+		return;
+	}
+
+	passTurn();
+	if (player()._sleeping > 0) {
+		_state = kStateAsleep;
+		_wakeTime = g_system->getMillis() + SLEEP_MILLIS;
+	} else {
+		_state = kStateCommand;
 		prompt();
-	drawStatus();
-	drawMap();
-	present();
+	}
+}
+
+void TownsOverworld::passTurn() {
+	Data::TownsCharacter &c = player();
+	c._food = MAX(c._food - FOOD_PER_TURN, 0);
+	if (c._food == 0) {
+		damagePlayer(HUNGER_DAMAGE);
+		message("turn.starving");
+	}
+
+	if (c._sleeping > 0 && --c._sleeping > 0) {
+		_messageBox->setFontColor(14);
+		_messageBox->applyFont();
+		_messageBox->printMappedAscii("ZZZZZZZZ");
+		_messageBox->setFontColor(15);
+		_messageBox->advanceLine();
+	}
+	if (c._armsParalyzed > 0)
+		--c._armsParalyzed;
+	if (c._legsParalyzed > 0)
+		--c._legsParalyzed;
+}
+
+void TownsOverworld::endTurn() {
+	++player()._moves;
+	updateTimeGate();
+
+	// The player gets two moves in a vehicle for one of the monsters
+	if (player()._shape == Data::TOWNS_ON_FOOT)
+		_isHalfTurn = false;
+	else if (_isMove)
+		_isHalfTurn = !_isHalfTurn;
+
+	if (_timeStopped > 0) {
+		--_timeStopped;
+	} else if (!_isHalfTurn) {
+		moveMonsters();
+		spawnMonster();
+	}
+	beginTurn();
+}
+
+void TownsOverworld::updateTimeGate() {
+	Data::TownsCharacter &c = player();
+	if (_map.world() >= Data::TownsWorld::kEras)
+		return;
+
+	if (isTimeGate(c._x, c._y)) {
+		enterTimeGate();
+	} else if (--c._gateTime < 1) {
+		c._gateTime = Data::TownsWorld::kGateMoves;
+		c._gatePhase = (c._gatePhase + 1) % Data::TownsWorld::kGatePhases;
+		openTimeGate();
+	}
+}
+
+void TownsOverworld::damagePlayer(int damage) {
+	Data::TownsCharacter &c = player();
+	sound().playEffect(Shared::kEffectHit);
+	c._hits -= damage;
+	if (c._hits < 0) {
+		c._hits = 0;
+		if (c.getCheatMode() == Data::TCHEAT_ZOMBIE)
+			c.refill();
+	}
+}
+
+void TownsOverworld::die() {
+	const int PICTURE_POS = 64;
+	Shared::TownsScreen &scr = screen();
+
+	sound().stopTune();
+	_effects.clear();
+	startFlash(kFlashSpell);
+	scr.setWritePage(1);
+	scr.drawColoredRectangle(0, 0, scr.getLayerWidth(1) - 1, scr.getLayerHeight(1) - 1, 0);
+
+	Graphics::Surface image;
+	if (Shared::TIFFLoader::loadTIFFImage("GAI.TIF", &image) && image.format.isCLUT8())
+		scr.putPixelBlock((const byte *)image.getPixels(), image.pitch * image.h,
+			PICTURE_POS, PICTURE_POS, image.w, image.h, 8);
+	image.free();
+	scr.setWritePage(0);
+
+	delete _deathBox;
+	_deathBox = createBox(42, 335, 288, 32, 31, 4, 11, 14, 0);
+	printAt(*_deathBox, 4, 2, "turn.thou_art_dead");
+	showInfo("ask.more");
+	_state = kStateDead;
+}
+
+void TownsOverworld::revive() {
+	const int MIN_VALUE = 400;
+	const int MIN_GOLD = 100;
+	Data::TownsRoster &roster = *g_engine->_townsRoster;
+	Shared::TownsScreen &scr = screen();
+
+	clearInfo();
+	delete _deathBox;
+	_deathBox = nullptr;
+	scr.setWritePage(1);
+	scr.drawColoredRectangle(0, 0, scr.getLayerWidth(1) - 1, scr.getLayerHeight(1) - 1, 0);
+	scr.setWritePage(0);
+	scr.drawColoredRectangle(11, 48, 360, 397, 0);
+
+	if (roster.load() != Data::TLOAD_OK || player().isEmpty() ||
+			worlds().load(roster.currentSlot()) == Data::TLOAD_DAMAGED) {
+		showDialog(_("Could not load the saved FM Towns game."));
+		replaceView("TownsTitle");
+		return;
+	}
+
+	Data::TownsCharacter &c = player();
+	c._hits = MAX(c._hits, MIN_VALUE);
+	if (c._food < MIN_VALUE)
+		c._food = MIN_VALUE * Data::TOWNS_FOOD_UNIT;
+	c._gold = MAX(c._gold / 2, MIN_GOLD);
+	preparePlayer();
+	if (!enterWorld(c._world)) {
+		showDialog(_("Could not load the FM Towns map."));
+		g_engine->quitGame();
+		return;
+	}
+	drawLabels();
+	message("turn.you_returned_to_sosaria");
+	beginTurn();
+}
+
+void TownsOverworld::preparePlayer() {
+	Data::TownsCharacter &c = player();
+	c._sprite = c.getSprite();
+	if (c._shape < Data::TVEHICLE_FRIGATE || c._shape > Data::TVEHICLE_ROCKET)
+		c._shape = Data::TOWNS_ON_FOOT;
+	// The game is only saved in the worlds, but the original could be changed
+	if (c._mapKind != Data::TMAP_WORLD) {
+		c._mapKind = Data::TMAP_WORLD;
+		c._x = Data::TownsMap::wrap(c._worldX);
+		c._y = Data::TownsMap::wrap(c._worldY);
+	}
+
+	_facingEast = false;
+	_isMove = false;
+	_isHalfTurn = false;
+	_timeStopped = 0;
+	_effects.clear();
+}
+
+bool TownsOverworld::enterWorld(int world) {
+	const int OTHER_TILE_CHANCE = 6;
+	if (!_tiles.loadMapTiles(Data::TownsWorld::getTileSet(world)))
+		return false;
+	_map.enterWorld(world);
+
+	// The monsters recover while the player is away
+	Data::TownsMonster *monsters = worlds().monsters(world);
+	for (int i = 0; i < Data::TOWNS_MAX_PEOPLE; ++i) {
+		Data::TownsMonster &monster = monsters[i];
+		const Data::TownsMonsterInfo *info = Data::TownsMonsters::getInfo(monster._type);
+		if (!info)
+			continue;
+		monster._hits = info->_hits;
+		monster._tile = getRandomNumber(OTHER_TILE_CHANCE - 1) == 0 ?
+			info->_tile2 : info->_tile;
+		worlds().setObject(world, monster._x, monster._y, monster._tile);
+	}
+
+	if (world == Data::TWORLD_1423_BC &&
+			player().getCheatMode() == Data::TCHEAT_DUNGEON_MASTER) {
+		for (const Data::TownsObject &object : CHEAT_VEHICLES)
+			worlds().setObject(world, object._x, object._y, object._type);
+	}
+
+	sound().playTune(world < Data::TownsWorld::kEras ? kTuneEras : kTunePlanets);
+	return true;
+}
+
+void TownsOverworld::openTimeGate() {
+	Data::TownsCharacter &c = player();
+	if (c._world >= Data::TownsWorld::kEras)
+		return;
+	const Data::TownsPosition gate = Data::TownsWorld::getTimeGate(c._world, c._gatePhase);
+	c._gateX = gate._x;
+	c._gateY = gate._y;
+}
+
+bool TownsOverworld::isTimeGate(int x, int y) const {
+	const Data::TownsCharacter &c = player();
+	return x == c._gateX && y == c._gateY &&
+		_map.getTile(x, y) == Data::TTILE_CLOSED_GATE;
+}
+
+void TownsOverworld::enterTimeGate() {
+	Data::TownsCharacter &c = player();
+	message("time_gate.you_entered_timedoor");
+	sound().playEffect(Shared::kEffectCast);
+
+	const Data::TownsPosition goal = Data::TownsWorld::getGateGoal(c._world, c._gatePhase);
+	c._gatePhase = (c._gatePhase + 1) % Data::TownsWorld::kGatePhases;
+	c._gateTime = Data::TownsWorld::kGateMoves;
+	goTo(goal);
+	startFlash(kFlashGate);
+	message("time_gate.when_am_i");
+}
+
+int TownsOverworld::getObject(int x, int y) const {
+	return isTimeGate(x, y) ? (int)Data::TTILE_TIME_GATE :
+		worlds().getObject(_map.world(), x, y);
+}
+
+void TownsOverworld::start() {
+	if (!_map.load() || !_tiles.load()) {
+		showDialog(_("Could not load the FM Towns map."));
+		g_engine->quitGame();
+		return;
+	}
+
+	_viewPixels.resize(kViewSize * kViewSize);
+	_frame = 0;
+	_flash = kFlashNone;
+	preparePlayer();
+
+	openScreen();
+	screen().drawMainScreenFrame(0, 24, 640, 400, 13);
+	_statusBox = new Shared::TextBox(screen(), *_rasterizer);
+	_valueBox = new Shared::TextBox(screen(), *_rasterizer);
+	_messageBox = new Shared::TextBox(screen(), *_rasterizer);
+	Shared::setupStatusColumn(*_statusBox, *_valueBox, *_messageBox, screen());
+	drawLabels();
+	openValuePage(kPageAttributes);
+
+	if (!enterWorld(player()._world)) {
+		showDialog(_("Could not load the FM Towns map."));
+		g_engine->quitGame();
+		return;
+	}
+	beginTurn();
+	redrawAll();
+}
+
+void TownsOverworld::freeResources() {
+	delete _statusBox;
+	delete _valueBox;
+	delete _messageBox;
+	delete _deathBox;
+	_statusBox = nullptr;
+	_valueBox = nullptr;
+	_messageBox = nullptr;
+	_deathBox = nullptr;
+
+	if (_state != kStateNone) {
+		sound().clearPendingEffects();
+		sound().stopTune();
+	}
+	_state = kStateNone;
+	TownsGameView::freeResources();
+}
+
+TownsOverworld::TownsOverworld() : TownsGameView("TownsOverworld") {
+}
+
+TownsOverworld::~TownsOverworld() {
+	TownsOverworld::freeResources();
+}
+
+bool TownsOverworld::goTo(const Data::TownsPosition &position) {
+	if (_state == kStateNone || _state == kStateDead ||
+			position._world < 0 || position._world >= Data::TOWNS_WORLD_COUNT ||
+			position._x != Data::TownsMap::wrap(position._x) ||
+			position._y != Data::TownsMap::wrap(position._y))
+		return false;
+
+	Data::TownsCharacter &c = player();
+	if (_map.world() != position._world) {
+		if (!enterWorld(position._world))
+			return false;
+		c._world = position._world;
+		openTimeGate();
+	}
+
+	c._x = position._x;
+	c._y = position._y;
+	_effects.clear();
+	redrawAll();
+	return true;
+}
+
+Data::TownsPosition TownsOverworld::position() const {
+	const Data::TownsCharacter &c = player();
+	const Data::TownsPosition position = { c._world, c._x, c._y };
+	return position;
+}
+
+bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
+	switch (_state) {
+	case kStateCommand:
+		handleCommand(msg);
+		break;
+	case kStateAskExit:
+		handleExitKey(msg);
+		break;
+	case kStateDirection:
+		handleDirection(msg);
+		break;
+	case kStateReadyWeapon:
+	case kStateReadyArmour:
+		handleReadyKey(msg);
+		break;
+	case kStateDead:
+		if (msg.ascii != 0)
+			revive();
+		break;
+	default:
+		return true;
+	}
+
+	// The view may have been closed
+	if (_state != kStateNone)
+		redrawAll();
 	return true;
 }
 
 bool TownsOverworld::tick() {
 	const uint32 now = g_system->getMillis();
-	if (_isActive && now >= _nextFrameTime) {
+	if (_state == kStateAsleep && now >= _wakeTime) {
+		_effects.clear();
+		endTurn();
+		redrawAll();
+	}
+	if (_state != kStateNone && now >= _nextFrameTime) {
 		_nextFrameTime = now + FRAME_MILLIS;
 		animate();
 	}

@@ -74,6 +74,7 @@ struct TownsMonsterInfo {
 	byte _hits;
 	byte _tile;
 	byte _tile2;			// The other picture, in 1 of 6 cases. Often the same.
+	const char *_typeKey;	// Name that is the same for both, or nullptr
 };
 
 /** Kind of monster that comes up in the worlds */

@@ -86,20 +86,6 @@ byte TownsMap::getTerrain(int x, int y) const {
 	return tile;
 }
 
-TownsMoveResult TownsMap::checkMove(int x, int y) const {
-	const byte tile = getTerrain(x, y);
-
-	switch (tile) {
-	case TTILE_WATER:
-	case TTILE_MOUNTAIN:
-	case TTILE_DOOR:
-	case TTILE_WALL:
-		return TMOVE_BLOCKED;
-	default:
-		return tile >= TTILE_COUNTER && tile <= TTILE_LETTER_Z ? TMOVE_NO_WAY : TMOVE_OK;
-	}
-}
-
 void TownsMap::convert() {
 	// Values without a tile become the tile before them, also across maps
 	byte tile = TTILE_BLANK;

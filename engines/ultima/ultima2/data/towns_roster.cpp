@@ -230,6 +230,15 @@ void TownsCharacter::setStartingValues() {
 	_seed = _wisdom + _class;
 }
 
+void TownsCharacter::refill() {
+	_food = 9999 * TOWNS_FOOD_UNIT;
+	_torches = _keys = _tools = 99;
+	_gold = _fuel = _hits = 9999;
+	_experience = 2500;
+	_strength = _agility = _stamina = 99;
+	_charisma = _wisdom = _intelligence = 99;
+}
+
 int TownsCharacter::getSprite() const {
 	int sprite;
 	switch (_class) {

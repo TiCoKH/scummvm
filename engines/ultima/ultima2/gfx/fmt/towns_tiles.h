@@ -34,7 +34,7 @@ public:
 	static const int kTileSize = 32;
 	static const int kTilePixels = kTileSize * kTileSize;
 	static const int kTilesPerSet = 64;
-	static const int kPlayerSprites = 44;
+	static const int kSpriteCount = 0x9c;
 
 	bool load();
 	/** Read a set of map tiles (0 to 2), see TownsWorld::getTileSet() */
@@ -42,28 +42,34 @@ public:
 
 	/** Advance the water and the flags of the townes and castles */
 	void animate();
-	/** Switch between the two images of a sprite */
+	/** Switch between an image of the sprites and the one after it */
 	void swapSprite(int sprite);
 
 	/** Draw to an 8-bit buffer. The pitch is in pixels. */
 	void drawTile(byte *dest, int pitch, int tile) const;
-	/** Draw the image of a player or a person (0 to 43) */
+	/** Draw a character, person, monster, vehicle or shot */
 	void drawSprite(byte *dest, int pitch, int sprite) const;
 
 private:
 	static const int kWaterFrames = 16;
+	// The first sprites are in PLAYER.TIF, then come ENEMY2.TIF and EXTRA.TIF
+	static const int kFirstEnemySprite = 0x2c;
+	static const int kFirstExtraSprite = 0x6c;
 
 	Common::Array<byte> _mapTiles;
 	Common::Array<byte> _shoreTiles;	// The same for all worlds
-	Common::Array<byte> _sprites;
+	Common::Array<byte> _playerSprites;
+	Common::Array<byte> _enemySprites;
 	Common::Array<byte> _extraTiles;
-	bool _swapped[kPlayerSprites / 2] = {};
+	bool _swapped[kSpriteCount] = {};
 	int _waterFrame = 0;
 	int _towneFrame = 0;
 	int _towneCounter = 3;
 	int _castleFrame = 0;
 	int _castleCounter = 4;
 
+	/** Pixels of an image, or nullptr if there is none */
+	const byte *getSpriteImage(int sprite) const;
 	static bool advanceFlag(int &counter, int restart);
 	static void drawMasked(byte *dest, int pitch, const byte *src);
 };

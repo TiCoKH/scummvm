@@ -608,22 +608,22 @@ const TownsPerson TOWNS_LEGENDS[TOWNS_LEGENDS_MONSTERS] = {
 };
 
 static const TownsMonsterInfo MONSTERS[] = {
-	{ TMONSTER_SEA_SERPENT, 60, 0x66, 0x68 },
-	{ TMONSTER_ORC, 10, 0x3c, 0x3e },
-	{ TMONSTER_DEVIL, 80, 0x56, 0x56 },
-	{ TMONSTER_DAEMON, 180, 0x62, 0x64 },
-	{ TMONSTER_BALRON, 230, 0x54, 0x54 },
-	{ TMONSTER_MINAX, 255, 0x58, 0x58 },
-	{ TMONSTER_PIRATES, 140, 0x78, 0x78 },
-	{ TMONSTER_GUARD, 40, 0x36, 0x36 },
-	{ TMONSTER_JESTER, 2, 0x3a, 0x3a },
-	{ TMONSTER_MERCHANT, 1, 0x38, 0x38 },
-	{ TMONSTER_KING, 0, 0x6a, 0x6a },
-	{ TMONSTER_DRAGON, 255, 0x5a, 0x5e },
-	{ TMONSTER_FIGHTER, 90, 0x2c, 0x34 },
-	{ TMONSTER_CLERIC, 6, 0x32, 0x20 },
-	{ TMONSTER_WIZARD, 210, 0x30, 0x30 },
-	{ TMONSTER_THIEF, 20, 0x2e, 0x2e }
+	{ TMONSTER_SEA_SERPENT, 60, 0x66, 0x68, "tile.serpent" },
+	{ TMONSTER_ORC, 10, 0x3c, 0x3e, "tile.orc" },
+	{ TMONSTER_DEVIL, 80, 0x56, 0x56, "tile.devil" },
+	{ TMONSTER_DAEMON, 180, 0x62, 0x64, "tile.daemon" },
+	{ TMONSTER_BALRON, 230, 0x54, 0x54, "tile.balron" },
+	{ TMONSTER_MINAX, 255, 0x58, 0x58, nullptr },
+	{ TMONSTER_PIRATES, 140, 0x78, 0x78, "tile.pirate" },
+	{ TMONSTER_GUARD, 40, 0x36, 0x36, "tile.guard" },
+	{ TMONSTER_JESTER, 2, 0x3a, 0x3a, "tile.jester" },
+	{ TMONSTER_MERCHANT, 1, 0x38, 0x38, "tile.merchant" },
+	{ TMONSTER_KING, 0, 0x6a, 0x6a, "tile.british" },
+	{ TMONSTER_DRAGON, 255, 0x5a, 0x5e, "tile.dragon" },
+	{ TMONSTER_FIGHTER, 90, 0x2c, 0x34, "tile.fighter" },
+	{ TMONSTER_CLERIC, 6, 0x32, 0x20, "tile.cleric" },
+	{ TMONSTER_WIZARD, 210, 0x30, 0x30, "tile.wizard" },
+	{ TMONSTER_THIEF, 20, 0x2e, 0x2e, "tile.thief" }
 };
 
 static const TownsSpawn SPAWNS[] = {

@@ -29,12 +29,6 @@ namespace Ultima {
 namespace Ultima2 {
 namespace Data {
 
-enum TownsMoveResult {
-	TMOVE_OK,
-	TMOVE_BLOCKED,		// By the tile, which the game names
-	TMOVE_NO_WAY		// Counter or letter
-};
-
 /** The maps of MAP.MP2 and the world that the player is in */
 class TownsMap {
 public:
@@ -53,8 +47,6 @@ public:
 	byte getTile(int x, int y) const;
 	/** The same, with the sea and all shores as water */
 	byte getTerrain(int x, int y) const;
-	/** Check if the player can walk there */
-	TownsMoveResult checkMove(int x, int y) const;
 
 private:
 	static const int kMapBytes = TOWNS_MAP_SIZE * TOWNS_MAP_SIZE;
