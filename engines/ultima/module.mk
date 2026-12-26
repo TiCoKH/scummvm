@@ -190,6 +190,7 @@ MODULE_OBJS += \
 	ultima2/views/fmt/towns_ending.o \
 	ultima2/views/fmt/towns_flight.o \
 	ultima2/views/fmt/towns_game_view.o \
+	ultima2/views/fmt/towns_intro.o \
 	ultima2/views/fmt/towns_overworld.o \
 	ultima2/views/fmt/towns_places.o \
 	ultima2/views/fmt/towns_roster_view.o \

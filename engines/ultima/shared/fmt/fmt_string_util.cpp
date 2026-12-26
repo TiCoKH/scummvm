@@ -59,5 +59,23 @@ Common::String fmtUtf8ToSjis(const char *utf8) {
 	return out;
 }
 
+Common::String wrapWords(const Common::String &text, int columns, int &column) {
+	Common::String result;
+	for (uint i = 0; i < text.size(); ++i) {
+		uint wordEnd = i + 1;
+		while (wordEnd < text.size() && text[wordEnd] != ' ')
+			++wordEnd;
+
+		if (text[i] == ' ' && column + (int)(wordEnd - i) > columns) {
+			result += '\n';
+			column = 0;
+		} else {
+			result += text[i];
+			++column;
+		}
+	}
+	return result;
+}
+
 } // End of namespace Shared
 } // End of namespace Ultima

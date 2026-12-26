@@ -24,6 +24,7 @@
 #include "common/events.h"
 #include "common/system.h"
 #include "common/textconsole.h"
+#include "ultima/shared/fmt/fmt_string_util.h"
 #include "ultima/shared/fmt/tiff_loader.h"
 #include "ultima/shared/fmt/towns_screen.h"
 #include "ultima/shared/fmt/towns_sjis_rasterizer.h"
@@ -65,25 +66,6 @@ Shared::TextBoxConfig box0Config() {
 	c.backgroundColor = 10;
 	c.textBackgroundMode = -1;
 	return c;
-}
-
-// The original breaks lines after any character, which only suits Japanese
-Common::String wrapWords(const Common::String &text, int &column) {
-	Common::String result;
-	for (uint i = 0; i < text.size(); ++i) {
-		uint wordEnd = i + 1;
-		while (wordEnd < text.size() && text[wordEnd] != ' ')
-			++wordEnd;
-
-		if (text[i] == ' ' && column + (int)(wordEnd - i) > kTextColumns) {
-			result += '\n';
-			column = 0;
-		} else {
-			result += text[i];
-			++column;
-		}
-	}
-	return result;
 }
 
 // Texts that the script prints right after the one before, in the same line
@@ -176,7 +158,8 @@ void TownsIntro::setIntroStrings() {
 
 		if (!isContinuation(i))
 			column = 0;
-		_introText[i] = wrapWords(_fmtRes->text(kTextKeys[i], false), column);
+		_introText[i] = Shared::wrapWords(_fmtRes->text(kTextKeys[i], false),
+			kTextColumns, column);
 	}
 
 	// The script skips the first byte of these three strings

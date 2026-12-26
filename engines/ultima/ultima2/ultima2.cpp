@@ -176,7 +176,7 @@ Common::Error Ultima2Engine::runFMTowns() {
 	setDebugger(new Console());
 
 	Views::TownsViews views;
-	addView("TownsTitle");
+	addView("TownsIntro");
 	runGame();
 	(void)views;
 

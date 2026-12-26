@@ -1,4 +1,5 @@
-# Texts of Ultima II for FM Towns (ENCHANT.EXP) in English (en) and Japanese (ja).
+# Texts of Ultima II for FM Towns (ENCHANT.EXP) and its intro (UT2DEMO.EXP)
+# in English (en) and Japanese (ja).
 # Encoding: UTF-8. An empty text stays blank, as in the original.
 #
 #   {Attack}   characters of the game's own font (UTFONT.FNT), 16 pixels wide.
@@ -11,6 +12,71 @@
 #   \uE0xx     character 0xEBxx of the game's own font, for the symbols
 #
 # The number sign can't be used in a text, it starts a comment.
+
+intro:
+  header:
+    en: "Episode II : Revenge of Enchantress"
+    ja: "Episode II : Revenge of Enchantress"
+  slide1_1:
+    en: "  Our next tale begins decades after the hero of the first tale vanquished the wizard Mondain..."
+    ja: "　次なる物語は、「初めの物語」の勇者が魔法使いモンデインを倒してから、数十年の後のこと・・・"
+  slide1_2:
+    en: "  ...when there blossomed a time of languid peace so idyllic the preceding Age of Darkness seemed but a dream."
+    ja: "  あの暗黒の時代が信じられぬ程、ゆっくりと平和な時が過ぎていった。"
+  slide1_3:
+    en: "The people forgot the terror and hardship of the past, and the kingdom continued to flourish."
+    ja: "人々は恐怖と苦痛を忘れ、王国は更なる発展を続けていた。"
+  slide1_4:
+    en: "During those decades of peace, a means of traveling through time was discovered and made great contributions to the kingdom's cultural and technological development."
+    ja: "その数十年の平和の時代の間に、時間を旅する術が発見され、それが王国の文化や科学技術の発展に大きく寄与していた。"
+  slide1_5:
+    en: "  On occasion, there were rumors of the dark magician Mondain's resurrection, or of an apprentice of his who held fearsome power..."
+    ja: "　時には、悪魔の魔法使いモンデインの復活や恐ろしい魔力を持ったモンデインの弟子の存在が噂されたこともあったが・・・"
+  slide1_6:
+    en: " but each time some brave soul would venture to the ruins of Mondain's keep and report that not a trace had been found."
+    ja: "その度に勇気あるものがモンデインの居城跡を調査し、何の痕跡も発見されなかった事を報告した。"
+  slide2_1:
+    en: "  But the demonic apprentice rose to power before the people knew it, and once again let monsters loose upon the land."
+    ja: " しかし、悪魔の弟子は、人々の気がつかぬ間に力をつけ、再び化物達をこの世界に降りたたせていた。"
+  slide2_2:
+    en: "By the time the people opened their eyes, it was already too late; the land resounded with the cries of monsters - their nightmare was reborn anew!"
+    ja: "人々が、それに気付いた時には既に遅く、地上は怪物たちの叫び声に溢れ、あの悪夢が蘇ったのだ！"
+  slide2_3:
+    en: "  In the depths of their despair, a figure appeared before the people... the image of a witch bedecked with jewels."
+    ja: "　絶望の淵に立たされた人々が見たものは・・・様々な宝石を身にまとった魔女の姿であった。"
+  slide2_4:
+    en: "SHE was the heir to Mondain's dark power, and her sinister might surpassed even that of her master. Her name was Minax."
+    ja: "彼女こそが、あのモンデインの魔力を受け継ぎ、師をも凌ぐ凄まじい力を持った「ミナクス」であった。"
+  slide3_1:
+    en: "  The witch's dark power rent time and space itself apart."
+    ja: "　彼女の凄まじいまでの魔力は時空までも切り裂いた。"
+  slide3_2:
+    en: "The people were beset by terror the likes of which they'd never known, and the spectre of evil crept over the hearts of even the pure and righteous."
+    ja: "人々はかつて経験したこともない恐怖に襲われ、善良な人々の心にまでも、悪の影が忍びよった。"
+  slide3_3:
+    en: "Without the witch even having to raise her hand, the people fell to fighting amongst themselves - eventually taking arms against each other."
+    ja: "彼女が直接、手を下すまでもなく、人々は互いにいがみあい、傷つけあうようになった。"
+  slide3_4:
+    en: "Humanity marched ceaselessly down the path to its own destruction, until finally, in the year 2111, a great catastrophe laid waste to the Earth itself - now reborn as a planet held in the thrall of evil."
+    ja: "そして、人類は滅亡へと続く道を歩み続け、ついには２１１１年の大惨事により地球は崩壊し、悪の支配する惑星へと変わっていった・・・"
+  slide3_5:
+    en: "  The witch's victory was absolute, and the people's only hope rested in time travel..."
+    ja: "　彼女の勝利が決定的となったとき、人々は唯一の望みを、時間旅行に見出していた・・・"
+  slide3_6:
+    en: "If one could traverse time and space, go back, and put an end to Minax, the source of all this evil, the history leading to our destruction could be erased!"
+    ja: "時空を超え、時を遡り、悪の根源であるミナクスの存在を葬り去ることができれば、破滅への歴史を消滅させることができると！"
+  slide4_1:
+    en: "  And so, to undertake this perilous journey through time and space and bring down Minax, a hero was once again called forth."
+    ja: "　かくして、危険な時間旅行を行い、ミナクス討伐を果たすために、再び勇者が召還された。"
+  slide4_2:
+    en: "  Standing before the Time Door, the gateway between the ages, the hero was overwhelmed by the waves of gratitude that flowed forth from Lord British and the survivors."
+    ja: "  時間を結ぶ扉「タイムドア」を前に旅立つ勇者には、ロ－ド・ブリティッシュから、そして生ける者すべてから感謝の念が注がれた。"
+  slide4_3:
+    en: "Lord British addressed the hero:"
+    ja: "ロ－ド・ブリティッシュは勇者に言った。"
+  slide4_4:
+    en: "\"Never forget that the hopes of all within this world - as well as those of people in countless other times! - go with thee!\""
+    ja: "「忘れるでないぞ！いま、この世界と無数の時間に生きる人々の希望が、常に汝とともにあることを！」"
 
 disk:
   write_protected:

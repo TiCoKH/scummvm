@@ -41,6 +41,13 @@ namespace Shared {
  */
 Common::String fmtUtf8ToSjis(const char *utf8);
 
+/**
+ * Put new lines between the words of an English text. The original breaks
+ * lines after any character, which only suits Japanese.
+ * @param column	Where the text starts. Returns where it ends.
+ */
+Common::String wrapWords(const Common::String &text, int columns, int &column);
+
 } // End of namespace Shared
 } // End of namespace Ultima
 
