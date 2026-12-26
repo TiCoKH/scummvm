@@ -149,7 +149,7 @@ void TownsOverworld::moveMonsters() {
 		int row;
 		const bool isInView = getViewPosition(monster._x, monster._y, column, row);
 		if (!world().moveMonster(_map, monster, _x, _y)) {
-			fight(monster);
+			fight(monster, true);
 			return;
 		}
 		if (monster.isPirateOrDragon() && isInView)
@@ -157,12 +157,6 @@ void TownsOverworld::moveMonsters() {
 		if (!party().leader().isAlive())
 			return;
 	}
-}
-
-void TownsOverworld::fight(Data::TownsMonster &monster) {
-	// There is no combat yet, the party always wins
-	message("combat.conflict");
-	world().leaveRemains(_map, monster, party()._vehicle == Data::TMONSTER_SHIP);
 }
 
 void TownsOverworld::monsterShoot(int column, int row) {

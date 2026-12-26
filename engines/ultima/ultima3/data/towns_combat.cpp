@@ -21,6 +21,7 @@
 
 #include "ultima/ultima3/data/towns_combat.h"
 
+#include "ultima/ultima3/data/towns_party.h"
 #include "ultima/ultima3/data/towns_world.h"
 
 namespace Ultima {

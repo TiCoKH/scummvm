@@ -241,6 +241,7 @@ MODULE_OBJS += \
 	ultima3/data/map.o \
 	ultima3/data/roster.o \
 	ultima3/data/savegame.o \
+	ultima3/data/towns_battle.o \
 	ultima3/data/towns_character.o \
 	ultima3/data/towns_combat.o \
 	ultima3/data/towns_items.o \
@@ -296,11 +297,14 @@ MODULE_OBJS += \
 	ultima3/views/interactions/unlock_door.o \
 	ultima3/views/interactions/yell.o \
 	ultima3/views/interactions/ztats.o \
+	ultima3/views/fmt/towns_fight.o \
 	ultima3/views/fmt/towns_game_view.o \
 	ultima3/views/fmt/towns_intro.o \
 	ultima3/views/fmt/towns_monsters.o \
 	ultima3/views/fmt/towns_overworld.o \
 	ultima3/views/fmt/towns_register.o \
+	ultima3/views/fmt/towns_spells.o \
+	ultima3/views/fmt/towns_status.o \
 	ultima3/views/fmt/towns_title.o \
 	ultima3/views/journey_onward.o \
 	ultima3/views/location_map.o \

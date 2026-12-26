@@ -45,6 +45,8 @@ Console::Console() : GUI::Debugger() {
 		registerCmd("map", WRAP_METHOD(Console, cmdTownsMap));
 		registerCmd("moons", WRAP_METHOD(Console, cmdTownsMoons));
 		registerCmd("vehicle", WRAP_METHOD(Console, cmdTownsVehicle));
+		registerCmd("fight", WRAP_METHOD(Console, cmdTownsFight));
+		registerCmd("magic", WRAP_METHOD(Console, cmdTownsMagic));
 		return;
 	}
 
@@ -869,6 +871,29 @@ bool Console::cmdTownsVehicle(int argc, const char **argv) {
 	}
 
 	view->setVehicle(type);
+	return false;
+}
+
+bool Console::cmdTownsFight(int argc, const char **argv) {
+	auto *view = dynamic_cast<Views::TownsOverworld *>(g_engine->focusedView());
+	const int spawn = argc == 2 ? atoi(argv[1]) : -1;
+	if (view && spawn >= 0 && spawn < Data::TOWNS_SPAWN_COUNT && view->startFight(spawn))
+		return false;
+
+	debugPrintf("fight <number>, only in Sosaria\n");
+	debugPrintf("  0: orc, 1: thief, 2: skeleton, 3: fighter, 4: giant, 5: mane, 6: serpent,\n");
+	debugPrintf("  7: pincher, 8: wizard, 9: mon war, 10: pirates, 11: dragon, 12: balron\n");
+	return true;
+}
+
+bool Console::cmdTownsMagic(int argc, const char **argv) {
+	auto *view = dynamic_cast<Views::TownsOverworld *>(g_engine->focusedView());
+	if (!view) {
+		debugPrintf("Only in the game\n");
+		return true;
+	}
+
+	view->fillMagic();
 	return false;
 }
 

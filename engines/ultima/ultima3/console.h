@@ -71,6 +71,8 @@ private:
 	bool cmdTownsMap(int argc, const char **argv);
 	bool cmdTownsMoons(int argc, const char **argv);
 	bool cmdTownsVehicle(int argc, const char **argv);
+	bool cmdTownsFight(int argc, const char **argv);
+	bool cmdTownsMagic(int argc, const char **argv);
 
 public:
 	Console();

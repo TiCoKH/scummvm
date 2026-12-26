@@ -32,6 +32,8 @@ namespace Data {
 class TownsTextFile;
 
 constexpr int TOWNS_NAME_LENGTH = 8;
+constexpr int TOWNS_MAX_GOLD = 9999;
+constexpr int TOWNS_MAX_EXPERIENCE = 2500;
 constexpr int TOWNS_FOOD_UNIT = 100;	// Food is kept in hundredths
 
 /** In the order of the files */
@@ -103,6 +105,10 @@ struct TownsCharacter {
 
 	/** Take hits. Below 0 the character dies. */
 	void damage(int amount);
+	void addHits(int amount);
+	void addExperience(int amount);
+	/** Gets nothing if it would be too much */
+	void addGold(int amount);
 	/** Get back the magic of a turn */
 	void recoverMagic();
 

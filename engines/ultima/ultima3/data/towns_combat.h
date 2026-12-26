@@ -29,7 +29,6 @@ namespace Ultima3 {
 namespace Data {
 
 constexpr int TOWNS_ARENA_SIZE = 11;
-constexpr int TOWNS_PARTY_SIZE = 4;
 constexpr int TOWNS_COMBAT_MONSTERS = 8;
 
 /** In the order of CNFLCT.MP3, which has five in each row */

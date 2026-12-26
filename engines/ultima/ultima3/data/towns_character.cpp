@@ -66,6 +66,19 @@ void TownsCharacter::damage(int amount) {
 	}
 }
 
+void TownsCharacter::addHits(int amount) {
+	_hits = MIN(_hits + amount, _maxHits);
+}
+
+void TownsCharacter::addExperience(int amount) {
+	_experience = MIN(_experience + amount, TOWNS_MAX_EXPERIENCE);
+}
+
+void TownsCharacter::addGold(int amount) {
+	if (_gold + amount <= TOWNS_MAX_GOLD)
+		_gold += amount;
+}
+
 void TownsCharacter::recoverMagic() {
 	// Like in the original, this can go one above the starting value
 	switch (_profession) {

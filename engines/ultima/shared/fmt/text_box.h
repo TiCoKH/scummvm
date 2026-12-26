@@ -86,6 +86,8 @@ public:
 	const TextBoxState &state() const { return _state; }
 
 	void drawFrame();
+	/** GFX_highlightBox: only the lines around the box */
+	void drawBorder(uint16 color);
 	void prepare();
 	void applyFont();
 	void printSjis(const char *text);
