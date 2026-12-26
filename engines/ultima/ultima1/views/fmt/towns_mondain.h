@@ -86,7 +86,7 @@ private:
 	void move(int deltaX, int deltaY, const char *directionKey);
 	void attack();
 	void askDirection(bool isCasting);
-	void handleDirection(const KeypressMessage &msg);
+	void handleDirection(const Graphics::Views::KeypressMessage &msg);
 	void strike(int deltaX, int deltaY, int range, int damage, int chance);
 	void cast();
 	void castAhead(int deltaX, int deltaY);
@@ -98,8 +98,8 @@ private:
 	void showInventory();
 	void openInventoryBox();
 	void closeInventoryPage();
-	void handleYellKey(const KeypressMessage &msg);
-	void handleCommand(const KeypressMessage &msg);
+	void handleYellKey(const Graphics::Views::KeypressMessage &msg);
+	void handleCommand(const Graphics::Views::KeypressMessage &msg);
 
 	void lose();
 	void win();
@@ -114,7 +114,7 @@ public:
 	TownsMondain();
 	~TownsMondain() override;
 
-	bool msgKeypress(const KeypressMessage &msg) override;
+	bool msgKeypress(const Graphics::Views::KeypressMessage &msg) override;
 	bool tick() override;
 };
 

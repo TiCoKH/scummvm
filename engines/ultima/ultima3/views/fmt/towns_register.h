@@ -23,14 +23,14 @@
 #define ULTIMA_ULTIMA3_VIEWS_FMT_TOWNS_REGISTER_H
 
 #include "ultima/ultima3/data/towns_party.h"
-#include "ultima/ultima3/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_view.h"
 
 namespace Ultima {
 namespace Ultima3 {
 namespace Views {
 
 /** Register of the characters and the party in the FM Towns version (CHAR_menu) */
-class TownsRegister : public TownsGameView {
+class TownsRegister : public Shared::TownsView {
 private:
 	enum State {
 		kStateNone,

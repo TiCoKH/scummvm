@@ -25,6 +25,7 @@
 
 #include "common/util.h"
 #include "ultima/shared/fmt/fmtowns_resources.h"
+#include "ultima/ultima1/towns_music.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -226,7 +227,7 @@ void TownsOverworld::drop() {
 	present();
 }
 
-void TownsOverworld::handleDropKind(const KeypressMessage &msg) {
+void TownsOverworld::handleDropKind(const Graphics::Views::KeypressMessage &msg) {
 	if (msg.ascii == 0)
 		return;
 
@@ -272,7 +273,7 @@ void TownsOverworld::handleDropKind(const KeypressMessage &msg) {
 	present();
 }
 
-void TownsOverworld::handleDropItem(const KeypressMessage &msg) {
+void TownsOverworld::handleDropItem(const Graphics::Views::KeypressMessage &msg) {
 	if (msg.ascii == 0)
 		return;
 
@@ -430,7 +431,7 @@ void TownsOverworld::yell() {
 	present();
 }
 
-void TownsOverworld::handleYellKey(const KeypressMessage &msg) {
+void TownsOverworld::handleYellKey(const Graphics::Views::KeypressMessage &msg) {
 	if (!typeWord(msg))
 		return;
 
@@ -580,7 +581,7 @@ void TownsOverworld::askSoundNumber(bool isMusic) {
 	present();
 }
 
-void TownsOverworld::handleSoundTest(const KeypressMessage &msg) {
+void TownsOverworld::handleSoundTest(const Graphics::Views::KeypressMessage &msg) {
 	const uint MAX_DIGITS = 2;
 
 	if (msg.ascii == 0)

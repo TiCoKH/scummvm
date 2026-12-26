@@ -31,14 +31,14 @@
 #include "ultima/ultima2/data/towns_world_state.h"
 #include "ultima/ultima2/gfx/fmt/towns_overview.h"
 #include "ultima/ultima2/gfx/fmt/towns_tiles.h"
-#include "ultima/ultima2/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_view.h"
 
 namespace Ultima {
 namespace Ultima2 {
 namespace Views {
 
 /** The worlds of the FM Towns version, with all that is in and between them */
-class TownsOverworld : public TownsGameView {
+class TownsOverworld : public Shared::TownsView {
 private:
 	typedef Graphics::Views::KeypressMessage KeypressMessage;
 	typedef void (TownsOverworld::*Action)();

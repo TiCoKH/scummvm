@@ -27,8 +27,8 @@
 #include "ultima/shared/fmt/fmtowns_resources.h"
 #include "ultima/shared/fmt/tiff_loader.h"
 #include "ultima/shared/fmt/towns_layout.h"
-#include "ultima/shared/fmt/towns_screen.h"
 #include "ultima/shared/fmt/towns_sjis_rasterizer.h"
+#include "ultima/shared/fmt/towns_system.h"
 
 namespace Ultima {
 namespace Shared {
@@ -44,6 +44,14 @@ void TownsView::freeResources() {
 	_infoBox = nullptr;
 	_rasterizer = nullptr;
 	_resources = nullptr;
+}
+
+TownsScreen &TownsView::screen() {
+	return g_townsSystem->screen();
+}
+
+TownsSound &TownsView::sound() {
+	return g_townsSystem->sound();
 }
 
 void TownsView::openScreen() {

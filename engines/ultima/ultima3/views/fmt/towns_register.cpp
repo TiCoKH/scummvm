@@ -25,6 +25,7 @@
 #include "common/translation.h"
 #include "common/util.h"
 #include "ultima/ultima3/data/towns_world_state.h"
+#include "ultima/ultima3/towns_music.h"
 #include "ultima/ultima3/ultima3.h"
 
 namespace Ultima {
@@ -745,10 +746,10 @@ void TownsRegister::freeResources() {
 	_box = nullptr;
 
 	_state = kStateNone;
-	TownsGameView::freeResources();
+	TownsView::freeResources();
 }
 
-TownsRegister::TownsRegister() : TownsGameView("TownsRegister") {
+TownsRegister::TownsRegister() : Shared::TownsView("TownsRegister") {
 }
 
 TownsRegister::~TownsRegister() {
@@ -856,7 +857,7 @@ bool TownsRegister::tick() {
 		drawCursor(*_box);
 		present();
 	}
-	return TownsGameView::tick();
+	return TownsView::tick();
 }
 
 } // namespace Views

@@ -26,6 +26,7 @@
 #include "ultima/shared/fmt/towns_screen.h"
 #include "ultima/ultima2/data/towns_roster.h"
 #include "ultima/ultima2/data/towns_world_state.h"
+#include "ultima/ultima2/towns_music.h"
 #include "ultima/ultima2/ultima2.h"
 
 namespace Ultima {
@@ -276,10 +277,10 @@ void TownsTitle::freeResources() {
 		image.free();
 
 	_state = kStateNone;
-	TownsGameView::freeResources();
+	TownsView::freeResources();
 }
 
-TownsTitle::TownsTitle() : TownsGameView("TownsTitle") {
+TownsTitle::TownsTitle() : Shared::TownsView("TownsTitle") {
 }
 
 TownsTitle::~TownsTitle() {
@@ -288,7 +289,7 @@ TownsTitle::~TownsTitle() {
 
 bool TownsTitle::msgFocus(const Graphics::Views::FocusMessage &msg) {
 	_startWithMenu = msg._priorView && msg._priorView->getName() == "TownsRoster";
-	return TownsGameView::msgFocus(msg);
+	return TownsView::msgFocus(msg);
 }
 
 bool TownsTitle::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
@@ -371,7 +372,7 @@ bool TownsTitle::tick() {
 				runMenuItem();
 		}
 	}
-	return TownsGameView::tick();
+	return TownsView::tick();
 }
 
 } // namespace Views

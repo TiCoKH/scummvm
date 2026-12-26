@@ -52,8 +52,8 @@ protected:
 	virtual void start() = 0;
 	virtual void freeResources();
 
-	virtual TownsScreen &screen() const = 0;
-	virtual TownsSound &sound() const = 0;
+	static TownsScreen &screen();
+	static TownsSound &sound();
 	/** Set up both pages, with the frame, the header and the info line */
 	void openScreen();
 	void present();

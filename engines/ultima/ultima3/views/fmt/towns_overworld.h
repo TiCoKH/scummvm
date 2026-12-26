@@ -30,14 +30,14 @@
 #include "ultima/ultima3/data/towns_party.h"
 #include "ultima/ultima3/data/towns_world_state.h"
 #include "ultima/ultima3/gfx/fmt/towns_tiles.h"
-#include "ultima/ultima3/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_view.h"
 
 namespace Ultima {
 namespace Ultima3 {
 namespace Views {
 
 /** Sosaria with its towns, castles and dungeons in the FM Towns version */
-class TownsOverworld : public TownsGameView {
+class TownsOverworld : public Shared::TownsView {
 private:
 	static const int kViewTiles = Data::TownsMap::kViewTiles;
 	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;

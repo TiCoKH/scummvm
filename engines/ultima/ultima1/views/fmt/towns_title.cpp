@@ -23,6 +23,7 @@
 
 #include "common/system.h"
 #include "common/textconsole.h"
+#include "ultima/ultima1/towns_music.h"
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/shared/fmt/tiff_loader.h"
 #include "ultima/shared/fmt/towns_screen.h"
@@ -235,22 +236,22 @@ void TownsTitle::freeResources() {
 		image.free();
 
 	_state = kStateNone;
-	TownsGameView::freeResources();
+	TownsView::freeResources();
 }
 
-TownsTitle::TownsTitle() : TownsGameView("TownsTitle") {
+TownsTitle::TownsTitle() : Shared::TownsView("TownsTitle") {
 }
 
 TownsTitle::~TownsTitle() {
 	TownsTitle::freeResources();
 }
 
-bool TownsTitle::msgFocus(const FocusMessage &msg) {
+bool TownsTitle::msgFocus(const Graphics::Views::FocusMessage &msg) {
 	_startWithMenu = msg._priorView && msg._priorView->getName() == "TownsRoster";
-	return TownsGameView::msgFocus(msg);
+	return TownsView::msgFocus(msg);
 }
 
-bool TownsTitle::msgKeypress(const KeypressMessage &msg) {
+bool TownsTitle::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 	int item;
 
 	switch (_state) {
@@ -322,7 +323,7 @@ bool TownsTitle::tick() {
 				runMenuItem();
 		}
 	}
-	return TownsGameView::tick();
+	return TownsView::tick();
 }
 
 } // namespace Views

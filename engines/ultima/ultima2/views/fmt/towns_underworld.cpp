@@ -23,6 +23,7 @@
 
 #include "common/algorithm.h"
 #include "common/util.h"
+#include "ultima/ultima2/towns_music.h"
 
 namespace Ultima {
 namespace Ultima2 {

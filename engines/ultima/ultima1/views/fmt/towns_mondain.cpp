@@ -22,6 +22,7 @@
 #include "ultima/ultima1/views/fmt/towns_mondain.h"
 
 #include "common/translation.h"
+#include "ultima/ultima1/towns_music.h"
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/data/data.h"
 #include "ultima/shared/fmt/towns_screen.h"
@@ -363,7 +364,7 @@ void TownsMondain::askDirection(bool isCasting) {
 	_state = kStateDirection;
 }
 
-void TownsMondain::handleDirection(const KeypressMessage &msg) {
+void TownsMondain::handleDirection(const Graphics::Views::KeypressMessage &msg) {
 	const Data::TownsCharacter &c = player();
 	const char *directionKey = nullptr;
 	int deltaX = 0;
@@ -599,7 +600,7 @@ void TownsMondain::closeInventoryPage() {
 	printInventory(1, LAST_ROW);
 }
 
-void TownsMondain::handleYellKey(const KeypressMessage &msg) {
+void TownsMondain::handleYellKey(const Graphics::Views::KeypressMessage &msg) {
 	if (!typeWord(msg))
 		return;
 
@@ -612,7 +613,7 @@ void TownsMondain::handleYellKey(const KeypressMessage &msg) {
 	endTurn();
 }
 
-void TownsMondain::handleCommand(const KeypressMessage &msg) {
+void TownsMondain::handleCommand(const Graphics::Views::KeypressMessage &msg) {
 	// Commands that are only useful elsewhere
 	static const struct {
 		Common::KeyCode _key;
@@ -822,7 +823,7 @@ TownsMondain::~TownsMondain() {
 	TownsMondain::freeResources();
 }
 
-bool TownsMondain::msgKeypress(const KeypressMessage &msg) {
+bool TownsMondain::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 	switch (_state) {
 	case kStateStory:
 		showStoryPage();

@@ -75,7 +75,7 @@ void TownsOverworld::askDirection(DirectionUse use) {
 	present();
 }
 
-void TownsOverworld::handleDirection(const KeypressMessage &msg) {
+void TownsOverworld::handleDirection(const Graphics::Views::KeypressMessage &msg) {
 	Data::TownsCharacter &c = player();
 	const char *directionKey = nullptr;
 	int deltaX = 0;

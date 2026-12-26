@@ -23,7 +23,7 @@
 #define ULTIMA_ULTIMA2_VIEWS_FMT_TOWNS_TITLE_H
 
 #include "graphics/surface.h"
-#include "ultima/ultima2/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_view.h"
 
 namespace Ultima {
 namespace Ultima2 {
@@ -32,7 +32,7 @@ namespace Views {
 /**
  * Title of the FM Towns game, its main menu and the player selection
  */
-class TownsTitle : public TownsGameView {
+class TownsTitle : public Shared::TownsView {
 private:
 	enum State {
 		kStateNone,

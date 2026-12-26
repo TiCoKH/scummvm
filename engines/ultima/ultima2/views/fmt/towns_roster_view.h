@@ -24,7 +24,7 @@
 
 #include "ultima/ultima2/data/towns_roster.h"
 #include "ultima/ultima2/data/towns_world_state.h"
-#include "ultima/ultima2/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_view.h"
 
 namespace Ultima {
 namespace Ultima2 {
@@ -34,7 +34,7 @@ namespace Views {
  * Character generation of the FM Towns game, with the other functions for
  * the roster
  */
-class TownsRosterView : public TownsGameView {
+class TownsRosterView : public Shared::TownsView {
 private:
 	enum State {
 		kStateNone,

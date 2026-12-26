@@ -172,10 +172,10 @@ void TownsEnding::freeResources() {
 	if (_state != kStateNone)
 		sound().stopTune();
 	_state = kStateNone;
-	TownsGameView::freeResources();
+	TownsView::freeResources();
 }
 
-TownsEnding::TownsEnding() : TownsGameView("TownsEnding") {
+TownsEnding::TownsEnding() : Shared::TownsView("TownsEnding") {
 }
 
 TownsEnding::~TownsEnding() {
@@ -217,7 +217,7 @@ bool TownsEnding::tick() {
 			showPage();
 		present();
 	}
-	return TownsGameView::tick();
+	return TownsView::tick();
 }
 
 } // namespace Views

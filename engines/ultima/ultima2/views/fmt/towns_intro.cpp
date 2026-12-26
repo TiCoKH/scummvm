@@ -23,7 +23,6 @@
 
 #include "common/util.h"
 #include "ultima/ultima2/towns_music.h"
-#include "ultima/ultima2/ultima2.h"
 
 namespace Ultima {
 namespace Ultima2 {
@@ -78,14 +77,6 @@ static const Shared::IntroScript SCRIPT = {
 	{ "UT2_1.TIF", "UT2_2.TIF", "UT2_3.TIF", "UT2_4.TIF" },
 	TEXT_KEYS, STEPS, ARRAYSIZE(STEPS), kCdTrackTitle
 };
-
-Shared::TownsScreen &TownsIntro::screen() const {
-	return *g_engine->_townsScreen;
-}
-
-Shared::TownsSound &TownsIntro::sound() const {
-	return *g_engine->_townsSound;
-}
 
 TownsIntro::TownsIntro() : Shared::TownsIntroView(SCRIPT) {
 }

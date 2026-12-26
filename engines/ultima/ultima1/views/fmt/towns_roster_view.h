@@ -23,7 +23,7 @@
 #define ULTIMA_ULTIMA1_VIEWS_FMT_TOWNS_ROSTER_VIEW_H
 
 #include "ultima/ultima1/data/towns_roster.h"
-#include "ultima/ultima1/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_view.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -33,7 +33,7 @@ namespace Views {
  * Character generation of the FM Towns game, with the other functions for
  * the roster
  */
-class TownsRosterView : public TownsGameView {
+class TownsRosterView : public Shared::TownsView {
 private:
 	enum State {
 		kStateNone,
@@ -93,7 +93,7 @@ private:
 	void showValue(int row, const char *key, int value);
 
 	void startEntry(int column, int row);
-	void handleSlotKey(const KeypressMessage &msg);
+	void handleSlotKey(const Graphics::Views::KeypressMessage &msg);
 	void enterSlot();
 
 	void startCreate();
@@ -101,12 +101,12 @@ private:
 	void openStep(int step);
 	int &attribute(int index);
 	void drawAttribute(bool active);
-	void handleAttributeKey(const KeypressMessage &msg);
+	void handleAttributeKey(const Graphics::Views::KeypressMessage &msg);
 	int &choice();
 	void openChoice();
 	void closeChoice();
-	void handleChoiceKey(const KeypressMessage &msg);
-	void handleNameKey(const KeypressMessage &msg);
+	void handleChoiceKey(const Graphics::Views::KeypressMessage &msg);
+	void handleNameKey(const Graphics::Views::KeypressMessage &msg);
 	void finishCreate();
 
 	void startTerminate();
@@ -124,7 +124,7 @@ public:
 	TownsRosterView();
 	~TownsRosterView() override;
 
-	bool msgKeypress(const KeypressMessage &msg) override;
+	bool msgKeypress(const Graphics::Views::KeypressMessage &msg) override;
 	bool tick() override;
 };
 

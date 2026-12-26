@@ -24,6 +24,7 @@
 #include "common/system.h"
 #include "common/translation.h"
 #include "common/util.h"
+#include "ultima/ultima2/towns_music.h"
 
 namespace Ultima {
 namespace Ultima2 {
@@ -592,10 +593,10 @@ void TownsRosterView::freeResources() {
 	_box = nullptr;
 
 	_state = kStateNone;
-	TownsGameView::freeResources();
+	TownsView::freeResources();
 }
 
-TownsRosterView::TownsRosterView() : TownsGameView("TownsRoster") {
+TownsRosterView::TownsRosterView() : Shared::TownsView("TownsRoster") {
 }
 
 TownsRosterView::~TownsRosterView() {
@@ -683,7 +684,7 @@ bool TownsRosterView::tick() {
 		drawCursor(*_box);
 		present();
 	}
-	return TownsGameView::tick();
+	return TownsView::tick();
 }
 
 } // namespace Views

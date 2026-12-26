@@ -30,10 +30,6 @@ namespace Views {
 
 /** Intro of the FM Towns version (UT1DEMO) */
 class TownsIntro : public Shared::TownsIntroView {
-protected:
-	Shared::TownsScreen &screen() const override;
-	Shared::TownsSound &sound() const override;
-
 public:
 	TownsIntro();
 };

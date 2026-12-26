@@ -22,6 +22,7 @@
 #include "ultima/ultima1/views/fmt/towns_space.h"
 
 #include "common/translation.h"
+#include "ultima/ultima1/towns_music.h"
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/shared/fmt/towns_screen.h"
 #include "ultima/shared/fmt/towns_sjis_rasterizer.h"
@@ -993,7 +994,7 @@ TownsSpace::~TownsSpace() {
 	TownsSpace::freeResources();
 }
 
-bool TownsSpace::msgKeypress(const KeypressMessage &msg) {
+bool TownsSpace::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 	// Commands that are only useful on the ground
 	static const struct {
 		Common::KeyCode _key;

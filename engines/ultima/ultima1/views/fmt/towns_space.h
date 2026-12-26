@@ -169,7 +169,7 @@ public:
 	TownsSpace();
 	~TownsSpace() override;
 
-	bool msgKeypress(const KeypressMessage &msg) override;
+	bool msgKeypress(const Graphics::Views::KeypressMessage &msg) override;
 	bool tick() override;
 };
 

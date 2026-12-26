@@ -71,7 +71,7 @@ void TownsOverworld::trade() {
 	present();
 }
 
-void TownsOverworld::handleTradeKind(const KeypressMessage &msg) {
+void TownsOverworld::handleTradeKind(const Graphics::Views::KeypressMessage &msg) {
 	if (msg.ascii == 0)
 		return;
 
@@ -125,7 +125,7 @@ void TownsOverworld::handleTradeKind(const KeypressMessage &msg) {
 	present();
 }
 
-void TownsOverworld::handleTradeItem(const KeypressMessage &msg) {
+void TownsOverworld::handleTradeItem(const Graphics::Views::KeypressMessage &msg) {
 	if (msg.ascii == 0)
 		return;
 
@@ -151,7 +151,7 @@ void TownsOverworld::handleTradeItem(const KeypressMessage &msg) {
 	cancelTrade();
 }
 
-void TownsOverworld::handleTradeAmount(const KeypressMessage &msg) {
+void TownsOverworld::handleTradeAmount(const Graphics::Views::KeypressMessage &msg) {
 	if (msg.keycode == Common::KEYCODE_ESCAPE) {
 		skipMessageLine();
 		_amount.clear();
@@ -431,7 +431,7 @@ void TownsOverworld::talkToKing() {
 	}
 }
 
-void TownsOverworld::handleKingOffer(const KeypressMessage &msg) {
+void TownsOverworld::handleKingOffer(const Graphics::Views::KeypressMessage &msg) {
 	if (msg.ascii == 0)
 		return;
 

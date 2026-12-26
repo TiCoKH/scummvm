@@ -1118,10 +1118,10 @@ void TownsOverworld::freeResources() {
 		sound().stopTune();
 	}
 	_state = kStateNone;
-	TownsGameView::freeResources();
+	TownsView::freeResources();
 }
 
-TownsOverworld::TownsOverworld() : TownsGameView("TownsOverworld") {
+TownsOverworld::TownsOverworld() : Shared::TownsView("TownsOverworld") {
 }
 
 TownsOverworld::~TownsOverworld() {
@@ -1426,7 +1426,7 @@ bool TownsOverworld::tick() {
 		_nextFrameTime = now + FRAME_MILLIS;
 		animate();
 	}
-	return TownsGameView::tick();
+	return TownsView::tick();
 }
 
 } // namespace Views

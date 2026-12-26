@@ -161,8 +161,6 @@ TownsIntroView::TownsIntroView(const IntroScript &script) : TownsView("TownsIntr
 }
 
 TownsIntroView::~TownsIntroView() {
-	// sound() belongs to the subclass, which is already gone
-	_isRunning = false;
 	TownsIntroView::freeResources();
 }
 

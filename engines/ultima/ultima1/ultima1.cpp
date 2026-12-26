@@ -23,7 +23,6 @@
 #include "common/debug-channels.h"
 #include "common/engine_data.h"
 #include "common/events.h"
-#include "common/fs.h"
 #include "common/savefile.h"
 #include "common/system.h"
 #include "engines/util.h"
@@ -32,11 +31,10 @@
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/console.h"
 #include "ultima/ultima1/sound_effects.h"
-#include "ultima/shared/fmt/towns_sound.h"
+#include "ultima/shared/fmt/towns_system.h"
 #include "ultima/ultima1/gfx/dungeon_pictures.h"
 #include "ultima/shared/engine/graphics_options.h"
 #include "ultima/ultima1/gfx/font.h"
-#include "ultima/shared/fmt/towns_screen.h"
 #include "ultima/ultima1/views/views.h"
 #include "ultima/ultima1/views/map.h"
 #include "ultima/ultima1/metaengine.h"
@@ -55,8 +53,6 @@ Ultima1Engine::Ultima1Engine(OSystem *syst, const Ultima::UltimaGameDescription 
 
 
 Ultima1Engine::~Ultima1Engine() {
-	delete _townsScreen;
-	delete _townsSound;
 	Gfx::DungeonPictures::unload();
 	_mixer->stopHandle(_effectHandle);
 }
@@ -111,25 +107,11 @@ Common::Error Ultima1Engine::run() {
 }
 
 Common::Error Ultima1Engine::runFMTowns() {
-#ifdef USE_RGB_COLOR
-	// The 32K-color slide page needs an RGB screen
-	const Graphics::PixelFormat format(2, 5, 6, 5, 0, 11, 5, 0, 0);
-	initGraphics(640, 480, &format);
-	if (g_system->getScreenFormat() != format)
-		return Common::kUnsupportedColorMode;
+	Shared::TownsSystem townsSystem;
+	const Common::Error error = townsSystem.initialize("ultima1", _mixer);
+	if (error.getCode() != Common::kNoError)
+		return error;
 
-	// The game folder is the one of the trilogy, with the font. The detector
-	// has already added the folder with the maps.
-	const Common::FSNode gameDir(ConfMan.getPath("path"));
-	for (const char *folder : { "graph", "sound" })
-		SearchMan.addSubDirectoryMatching(gameDir, folder, 1);
-
-	Common::U32String errMsg;
-	if (!Common::load_engine_data("ultima.dat", "ultima1", 1, 0, errMsg))
-		warning("No FM Towns strings: %s", errMsg.encode().c_str());
-
-	_townsScreen = new Shared::TownsScreen(640, 480);
-	_townsSound = new Shared::TownsSound(_mixer);
 	setDebugger(new Console());
 
 	Views::TownsViews views;
@@ -138,9 +120,6 @@ Common::Error Ultima1Engine::runFMTowns() {
 	(void)views;
 
 	return Common::kNoError;
-#else
-	return Common::kUnsupportedColorMode;
-#endif
 }
 
 void Ultima1Engine::returnToMainMenu() {
@@ -276,8 +255,7 @@ void Ultima1Engine::applyGameSettings() {
 
 void Ultima1Engine::syncSoundSettings() {
 	Engine::syncSoundSettings();
-	if (_townsSound)
-		_townsSound->updateVolume();
+	Shared::TownsSystem::updateVolume();
 }
 
 void Ultima1Engine::setRenderMode(Data::RenderMode mode) {

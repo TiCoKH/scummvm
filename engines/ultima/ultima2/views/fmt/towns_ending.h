@@ -23,14 +23,14 @@
 #define ULTIMA_ULTIMA2_VIEWS_FMT_TOWNS_ENDING_H
 
 #include "graphics/surface.h"
-#include "ultima/ultima2/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_view.h"
 
 namespace Ultima {
 namespace Ultima2 {
 namespace Views {
 
 /** Ending of the FM Towns game, with pictures next to the story */
-class TownsEnding : public TownsGameView {
+class TownsEnding : public Shared::TownsView {
 private:
 	enum State {
 		kStateNone,

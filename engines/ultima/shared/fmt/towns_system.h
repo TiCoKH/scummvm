@@ -19,28 +19,44 @@
  *
  */
 
-#ifndef ULTIMA_ULTIMA2_VIEWS_FMT_TOWNS_GAME_VIEW_H
-#define ULTIMA_ULTIMA2_VIEWS_FMT_TOWNS_GAME_VIEW_H
+#ifndef ULTIMA_SHARED_FMT_TOWNS_SYSTEM_H
+#define ULTIMA_SHARED_FMT_TOWNS_SYSTEM_H
 
-#include "ultima/shared/fmt/towns_view.h"
-#include "ultima/ultima2/towns_music.h"
+#include "common/error.h"
+#include "common/ptr.h"
+#include "ultima/shared/fmt/towns_screen.h"
+#include "ultima/shared/fmt/towns_sound.h"
 
 namespace Ultima {
-namespace Ultima2 {
-namespace Views {
+namespace Shared {
 
-/** Base class for the views of the FM Towns game (ENCHANT) */
-class TownsGameView : public Shared::TownsView {
-protected:
-	Shared::TownsScreen &screen() const override;
-	Shared::TownsSound &sound() const override;
+/**
+ * Screen and sound of the FM Towns versions. A game makes one when it starts,
+ * before its views, and keeps it until it ends.
+ */
+class TownsSystem {
+private:
+	Common::ScopedPtr<TownsScreen> _screen;
+	Common::ScopedPtr<TownsSound> _sound;
 
 public:
-	TownsGameView(const Common::String &name);
+	TownsSystem();
+	~TownsSystem();
+
+	/** Set the graphics mode, and find the files and the texts of a game */
+	Common::Error initialize(const char *gameId, Audio::Mixer *mixer);
+
+	// Only after initialize()
+	TownsScreen &screen() const { return *_screen; }
+	TownsSound &sound() const { return *_sound; }
+
+	/** Use the volume settings of ScummVM, if a game is running */
+	static void updateVolume();
 };
 
-} // namespace Views
-} // namespace Ultima2
+extern TownsSystem *g_townsSystem;
+
+} // namespace Shared
 } // namespace Ultima
 
 #endif

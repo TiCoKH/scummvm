@@ -158,7 +158,7 @@ void TownsPlayView::printResources(Shared::TextBox &box) {
 	box.setFontColor(15);
 }
 
-bool TownsPlayView::chooseReadyKind(const KeypressMessage &msg) {
+bool TownsPlayView::chooseReadyKind(const Graphics::Views::KeypressMessage &msg) {
 	Data::TownsCharacter &c = player();
 	switch (msg.keycode) {
 	case Common::KEYCODE_a:
@@ -204,7 +204,7 @@ void TownsPlayView::listReadyItems(int y, int height) {
 	}
 }
 
-void TownsPlayView::readyItem(const KeypressMessage &msg) {
+void TownsPlayView::readyItem(const Graphics::Views::KeypressMessage &msg) {
 	// With any other key it stays the same
 	const int item = msg.keycode - Common::KEYCODE_a;
 	if (item >= 0 && item < _readyList._count && _readyList._amounts[item] != 0)
@@ -231,7 +231,7 @@ void TownsPlayView::askWord() {
 	_word.clear();
 }
 
-bool TownsPlayView::typeWord(const KeypressMessage &msg) {
+bool TownsPlayView::typeWord(const Graphics::Views::KeypressMessage &msg) {
 	const uint MAX_LENGTH = 9;
 
 	if (msg.keycode == Common::KEYCODE_BACKSPACE) {
@@ -303,10 +303,10 @@ void TownsPlayView::freeResources() {
 	delete _noticeBox;
 	_messageBox = nullptr;
 	_noticeBox = nullptr;
-	TownsGameView::freeResources();
+	TownsView::freeResources();
 }
 
-TownsPlayView::TownsPlayView(const Common::String &name) : TownsGameView(name) {
+TownsPlayView::TownsPlayView(const Common::String &name) : Shared::TownsView(name) {
 }
 
 TownsPlayView::~TownsPlayView() {

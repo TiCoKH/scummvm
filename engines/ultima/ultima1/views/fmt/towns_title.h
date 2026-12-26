@@ -24,7 +24,7 @@
 
 #include "graphics/surface.h"
 #include "ultima/ultima1/data/towns_roster.h"
-#include "ultima/ultima1/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_view.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -33,7 +33,7 @@ namespace Views {
 /**
  * Title of the FM Towns game, its main menu and the player selection
  */
-class TownsTitle : public TownsGameView {
+class TownsTitle : public Shared::TownsView {
 private:
 	enum State {
 		kStateNone,
@@ -88,8 +88,8 @@ public:
 	TownsTitle();
 	~TownsTitle() override;
 
-	bool msgFocus(const FocusMessage &msg) override;
-	bool msgKeypress(const KeypressMessage &msg) override;
+	bool msgFocus(const Graphics::Views::FocusMessage &msg) override;
+	bool msgKeypress(const Graphics::Views::KeypressMessage &msg) override;
 	bool tick() override;
 };
 

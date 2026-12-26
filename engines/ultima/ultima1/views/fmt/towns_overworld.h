@@ -167,13 +167,13 @@ private:
 	void die();
 	void findStartingPlace();
 	void ready();
-	void handleReadyKind(const KeypressMessage &msg);
-	void handleReadyItem(const KeypressMessage &msg);
+	void handleReadyKind(const Graphics::Views::KeypressMessage &msg);
+	void handleReadyItem(const Graphics::Views::KeypressMessage &msg);
 	void closeReadyList();
 	void trade();
-	void handleTradeKind(const KeypressMessage &msg);
-	void handleTradeItem(const KeypressMessage &msg);
-	void handleTradeAmount(const KeypressMessage &msg);
+	void handleTradeKind(const Graphics::Views::KeypressMessage &msg);
+	void handleTradeItem(const Graphics::Views::KeypressMessage &msg);
+	void handleTradeAmount(const Graphics::Views::KeypressMessage &msg);
 	/** Use the number that the player typed */
 	void acceptAmount();
 	void openTradeBox();
@@ -193,7 +193,7 @@ private:
 	void showRumour(int number);
 	void showNextPage();
 	void talkToKing();
-	void handleKingOffer(const KeypressMessage &msg);
+	void handleKingOffer(const Graphics::Views::KeypressMessage &msg);
 	void payKing();
 	void giveQuest();
 	void rewardQuest();
@@ -238,8 +238,8 @@ private:
 	void findFood();
 	void findWeapon();
 	void drop();
-	void handleDropKind(const KeypressMessage &msg);
-	void handleDropItem(const KeypressMessage &msg);
+	void handleDropKind(const Graphics::Views::KeypressMessage &msg);
+	void handleDropItem(const Graphics::Views::KeypressMessage &msg);
 	/** Use the number that the player typed */
 	void dropPence();
 	void offerInCastle(int pence);
@@ -248,7 +248,7 @@ private:
 	void listInventory(int row);
 	void closeInventoryPage();
 	void yell();
-	void handleYellKey(const KeypressMessage &msg);
+	void handleYellKey(const Graphics::Views::KeypressMessage &msg);
 	void useWord(const Common::String &word);
 	/** Repeat what a king asked for */
 	void recallQuest();
@@ -259,12 +259,12 @@ private:
 	void makeNoise();
 	/** The original can play any tune or effect as a test */
 	void askSoundNumber(bool isMusic);
-	void handleSoundTest(const KeypressMessage &msg);
+	void handleSoundTest(const Graphics::Views::KeypressMessage &msg);
 	/** Use the number that the player typed */
 	void playTestedSound();
 	void attack();
 	void askDirection(DirectionUse use);
-	void handleDirection(const KeypressMessage &msg);
+	void handleDirection(const Graphics::Views::KeypressMessage &msg);
 	void fire();
 	/** Shoot or strike at the nearest target in a straight line */
 	void strike(int deltaX, int deltaY, int range, int damage, int chance);
@@ -280,7 +280,7 @@ private:
 	bool isNextToPlayer(const Data::TownsPerson &person) const;
 	void guardAttack();
 	void askSave();
-	void handleSaveKey(const KeypressMessage &msg);
+	void handleSaveKey(const Graphics::Views::KeypressMessage &msg);
 	/** Save the character to the roster, or else show an error */
 	bool saveCharacter();
 
@@ -292,8 +292,8 @@ public:
 	TownsOverworld();
 	~TownsOverworld() override;
 
-	bool msgFocus(const FocusMessage &msg) override;
-	bool msgKeypress(const KeypressMessage &msg) override;
+	bool msgFocus(const Graphics::Views::FocusMessage &msg) override;
+	bool msgKeypress(const Graphics::Views::KeypressMessage &msg) override;
 	bool tick() override;
 };
 

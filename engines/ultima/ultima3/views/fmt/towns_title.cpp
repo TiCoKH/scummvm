@@ -337,10 +337,10 @@ void TownsTitle::freeResources() {
 	_name.clear();
 
 	_state = kStateNone;
-	TownsGameView::freeResources();
+	TownsView::freeResources();
 }
 
-TownsTitle::TownsTitle() : TownsGameView("TownsTitle") {
+TownsTitle::TownsTitle() : Shared::TownsView("TownsTitle") {
 }
 
 TownsTitle::~TownsTitle() {
@@ -412,7 +412,7 @@ bool TownsTitle::tick() {
 	default:
 		break;
 	}
-	return TownsGameView::tick();
+	return TownsView::tick();
 }
 
 } // namespace Views

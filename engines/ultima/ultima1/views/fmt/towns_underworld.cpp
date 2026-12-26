@@ -25,6 +25,7 @@
 #include "common/util.h"
 #include "ultima/ultima1/data/data.h"
 #include "ultima/shared/fmt/fmtowns_resources.h"
+#include "ultima/ultima1/towns_music.h"
 
 namespace Ultima {
 namespace Ultima1 {

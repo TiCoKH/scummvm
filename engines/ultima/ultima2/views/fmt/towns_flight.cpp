@@ -25,6 +25,7 @@
 #include "common/system.h"
 #include "common/translation.h"
 #include "common/util.h"
+#include "ultima/ultima2/towns_music.h"
 #include "ultima/ultima2/ultima2.h"
 
 namespace Ultima {

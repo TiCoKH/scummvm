@@ -31,6 +31,7 @@
 #include "ultima/shared/fmt/towns_layout.h"
 #include "ultima/shared/fmt/towns_screen.h"
 #include "ultima/shared/fmt/towns_sjis_rasterizer.h"
+#include "ultima/ultima2/towns_music.h"
 #include "ultima/ultima2/ultima2.h"
 
 namespace Ultima {
@@ -1279,10 +1280,10 @@ void TownsOverworld::freeResources() {
 		sound().stopTune();
 	}
 	_state = kStateNone;
-	TownsGameView::freeResources();
+	TownsView::freeResources();
 }
 
-TownsOverworld::TownsOverworld() : TownsGameView("TownsOverworld") {
+TownsOverworld::TownsOverworld() : Shared::TownsView("TownsOverworld") {
 }
 
 TownsOverworld::~TownsOverworld() {
@@ -1404,7 +1405,7 @@ bool TownsOverworld::tick() {
 		_nextFrameTime = now + FRAME_MILLIS;
 		animate();
 	}
-	return TownsGameView::tick();
+	return TownsView::tick();
 }
 
 } // namespace Views

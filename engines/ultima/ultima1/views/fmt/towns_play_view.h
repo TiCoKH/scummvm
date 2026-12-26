@@ -24,7 +24,7 @@
 
 #include "common/array.h"
 #include "ultima/ultima1/data/towns_roster.h"
-#include "ultima/ultima1/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_view.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -34,7 +34,7 @@ namespace Views {
  * Base class for the views where the player gives commands, with the box for
  * the messages and the inventory
  */
-class TownsPlayView : public TownsGameView {
+class TownsPlayView : public Shared::TownsView {
 protected:
 	Shared::TextBox *_messageBox = nullptr;
 	Shared::TextBox *_noticeBox = nullptr;
@@ -79,16 +79,16 @@ protected:
 	void printResources(Shared::TextBox &box);
 
 	/** Returns false if the key isn't for one of the kinds */
-	bool chooseReadyKind(const KeypressMessage &msg);
+	bool chooseReadyKind(const Graphics::Views::KeypressMessage &msg);
 	/** Show the items of the kind in the notice box */
 	void listReadyItems(int y = 81, int height = 284);
-	void readyItem(const KeypressMessage &msg);
+	void readyItem(const Graphics::Views::KeypressMessage &msg);
 
 	/** Erase the last character that the player typed from the messages */
 	void eraseTypedCharacter();
 	void askWord();
 	/** Returns true when the word is finished. It's empty if there is none. */
-	bool typeWord(const KeypressMessage &msg);
+	bool typeWord(const Graphics::Views::KeypressMessage &msg);
 	/** Returns false if the word needs another reply */
 	bool replyToWord(const Common::String &word);
 	/** Turn the music and the sound effects on or off */

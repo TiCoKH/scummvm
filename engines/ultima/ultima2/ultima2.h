@@ -42,11 +42,6 @@ class PCSpeaker;
 
 namespace Ultima {
 
-namespace Shared {
-class TownsScreen;
-class TownsSound;
-}
-
 namespace Ultima2 {
 
 namespace Data {
@@ -106,8 +101,6 @@ public:
 	Data::Map _map;
 	Data::MapDungeon _dungeon;
 	Common::SharedPtr<Logic::Logic> _logic;
-	Shared::TownsScreen *_townsScreen = nullptr;
-	Shared::TownsSound *_townsSound = nullptr;
 	Data::TownsRoster *_townsRoster = nullptr;
 	Data::TownsWorldState *_townsWorlds = nullptr;	// Of the current character
 

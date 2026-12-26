@@ -23,6 +23,7 @@
 
 #include "common/system.h"
 #include "common/translation.h"
+#include "ultima/ultima1/towns_music.h"
 #include "ultima/ultima1/ultima1.h"
 #include "ultima/ultima1/data/map.h"
 #include "ultima/shared/fmt/fmtowns_resources.h"
@@ -730,7 +731,7 @@ void TownsOverworld::ready() {
 	present();
 }
 
-void TownsOverworld::handleReadyKind(const KeypressMessage &msg) {
+void TownsOverworld::handleReadyKind(const Graphics::Views::KeypressMessage &msg) {
 	if (msg.ascii == 0)
 		return;
 	if (!chooseReadyKind(msg)) {
@@ -745,7 +746,7 @@ void TownsOverworld::handleReadyKind(const KeypressMessage &msg) {
 	present();
 }
 
-void TownsOverworld::handleReadyItem(const KeypressMessage &msg) {
+void TownsOverworld::handleReadyItem(const Graphics::Views::KeypressMessage &msg) {
 	if (msg.ascii == 0)
 		return;
 
@@ -779,7 +780,7 @@ void TownsOverworld::askSave() {
 	present();
 }
 
-void TownsOverworld::handleSaveKey(const KeypressMessage &msg) {
+void TownsOverworld::handleSaveKey(const Graphics::Views::KeypressMessage &msg) {
 	const bool leave = msg.keycode == Common::KEYCODE_r;
 
 	if (leave || msg.keycode == Common::KEYCODE_y) {
@@ -886,7 +887,7 @@ TownsOverworld::~TownsOverworld() {
 	TownsOverworld::freeResources();
 }
 
-bool TownsOverworld::msgFocus(const FocusMessage &msg) {
+bool TownsOverworld::msgFocus(const Graphics::Views::FocusMessage &msg) {
 	// Any other view starts a new game, which needs its own world
 	const Common::String priorName = msg._priorView ?
 		msg._priorView->getName() : Common::String();
@@ -894,7 +895,7 @@ bool TownsOverworld::msgFocus(const FocusMessage &msg) {
 	return TownsPlayView::msgFocus(msg);
 }
 
-bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
+bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 	switch (_state) {
 	case kStateNone:
 		return true;

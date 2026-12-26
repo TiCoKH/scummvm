@@ -51,11 +51,6 @@ class PCSpeaker;
 
 namespace Ultima {
 
-namespace Shared {
-class TownsScreen;
-class TownsSound;
-}
-
 namespace Ultima3 {
 
 namespace Data {
@@ -175,8 +170,6 @@ public:
 	// movement through normally impassable terrain
 	bool _intangible = false;
 
-	Shared::TownsScreen *_townsScreen = nullptr;
-	Shared::TownsSound *_townsSound = nullptr;
 	Data::TownsParty *_townsParty = nullptr;
 	Data::TownsWorldState *_townsWorld = nullptr;
 

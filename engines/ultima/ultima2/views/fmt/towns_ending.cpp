@@ -25,6 +25,7 @@
 #include "common/util.h"
 #include "ultima/shared/fmt/tiff_loader.h"
 #include "ultima/shared/fmt/towns_screen.h"
+#include "ultima/ultima2/towns_music.h"
 #include "ultima/ultima2/ultima2.h"
 
 namespace Ultima {
@@ -146,10 +147,10 @@ void TownsEnding::freeResources() {
 	if (_state != kStateNone)
 		sound().stopTune();
 	_state = kStateNone;
-	TownsGameView::freeResources();
+	TownsView::freeResources();
 }
 
-TownsEnding::TownsEnding() : TownsGameView("TownsEnding") {
+TownsEnding::TownsEnding() : Shared::TownsView("TownsEnding") {
 }
 
 TownsEnding::~TownsEnding() {
@@ -175,7 +176,7 @@ bool TownsEnding::tick() {
 			movePicture();
 		present();
 	}
-	return TownsGameView::tick();
+	return TownsView::tick();
 }
 
 } // namespace Views

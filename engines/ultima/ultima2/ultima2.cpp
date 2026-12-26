@@ -22,13 +22,11 @@
 #include "common/system.h"
 #include "common/config-manager.h"
 #include "common/engine_data.h"
-#include "common/fs.h"
 #include "common/savefile.h"
 #include "engines/util.h"
 #include "audio/softsynth/pcspk.h"
 #include "ultima/shared/engine/graphics_options.h"
-#include "ultima/shared/fmt/towns_screen.h"
-#include "ultima/shared/fmt/towns_sound.h"
+#include "ultima/shared/fmt/towns_system.h"
 #include "ultima/ultima2/ultima2.h"
 #include "ultima/ultima2/console.h"
 #include "ultima/ultima2/metaengine.h"
@@ -58,8 +56,6 @@ Ultima2Engine::Ultima2Engine(OSystem *syst, const Ultima::UltimaGameDescription 
 }
 
 Ultima2Engine::~Ultima2Engine() {
-	delete _townsScreen;
-	delete _townsSound;
 	delete _townsRoster;
 	delete _townsWorlds;
 	Gfx::DungeonPictures::unload();
@@ -153,24 +149,11 @@ Common::Error Ultima2Engine::run() {
 }
 
 Common::Error Ultima2Engine::runFMTowns() {
-#ifdef USE_RGB_COLOR
-	const Graphics::PixelFormat format(2, 5, 6, 5, 0, 11, 5, 0, 0);
-	initGraphics(640, 480, &format);
-	if (g_system->getScreenFormat() != format)
-		return Common::kUnsupportedColorMode;
+	Shared::TownsSystem townsSystem;
+	const Common::Error error = townsSystem.initialize("ultima2", _mixer);
+	if (error.getCode() != Common::kNoError)
+		return error;
 
-	// The game folder is the one of the trilogy, with the font. The detector
-	// has already added the folder with the maps.
-	const Common::FSNode gameDir(ConfMan.getPath("path"));
-	for (const char *folder : { "graph", "sound" })
-		SearchMan.addSubDirectoryMatching(gameDir, folder, 1);
-
-	Common::U32String errMsg;
-	if (!Common::load_engine_data("ultima.dat", "ultima2", 1, 0, errMsg))
-		warning("No FM Towns strings: %s", errMsg.encode().c_str());
-
-	_townsScreen = new Shared::TownsScreen(640, 480);
-	_townsSound = new Shared::TownsSound(_mixer);
 	_townsRoster = new Data::TownsRoster();
 	_townsWorlds = new Data::TownsWorldState();
 	setDebugger(new Console());
@@ -181,9 +164,6 @@ Common::Error Ultima2Engine::runFMTowns() {
 	(void)views;
 
 	return Common::kNoError;
-#else
-	return Common::kUnsupportedColorMode;
-#endif
 }
 
 byte Ultima2Engine::randByte() {
@@ -356,8 +336,7 @@ void Ultima2Engine::applyGameSettings() {
 
 void Ultima2Engine::syncSoundSettings() {
 	Engine::syncSoundSettings();
-	if (_townsSound)
-		_townsSound->updateVolume();
+	Shared::TownsSystem::updateVolume();
 }
 
 void Ultima2Engine::setRenderMode(Data::RenderMode mode) {

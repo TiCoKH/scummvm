@@ -24,6 +24,7 @@
 #include "common/system.h"
 #include "common/util.h"
 #include "ultima/shared/fmt/towns_screen.h"
+#include "ultima/ultima2/towns_music.h"
 
 namespace Ultima {
 namespace Ultima2 {

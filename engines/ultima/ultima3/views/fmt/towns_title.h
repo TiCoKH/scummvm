@@ -23,14 +23,14 @@
 #define ULTIMA_ULTIMA3_VIEWS_FMT_TOWNS_TITLE_H
 
 #include "common/array.h"
-#include "ultima/ultima3/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_view.h"
 
 namespace Ultima {
 namespace Ultima3 {
 namespace Views {
 
 /** Title of the FM Towns version (SCR_showTitle) with its menu */
-class TownsTitle : public TownsGameView {
+class TownsTitle : public Shared::TownsView {
 private:
 	enum State {
 		kStateNone,

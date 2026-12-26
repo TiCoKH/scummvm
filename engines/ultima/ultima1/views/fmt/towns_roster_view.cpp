@@ -24,6 +24,7 @@
 #include "common/system.h"
 #include "common/translation.h"
 #include "common/util.h"
+#include "ultima/ultima1/towns_music.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -239,7 +240,7 @@ void TownsRosterView::startEntry(int column, int row) {
 	present();
 }
 
-void TownsRosterView::handleSlotKey(const KeypressMessage &msg) {
+void TownsRosterView::handleSlotKey(const Graphics::Views::KeypressMessage &msg) {
 	switch (msg.keycode) {
 	case Common::KEYCODE_ESCAPE:
 		_entry.clear();
@@ -357,7 +358,7 @@ void TownsRosterView::drawAttribute(bool active) {
 	present();
 }
 
-void TownsRosterView::handleAttributeKey(const KeypressMessage &msg) {
+void TownsRosterView::handleAttributeKey(const Graphics::Views::KeypressMessage &msg) {
 	int &value = attribute(_step);
 
 	switch (msg.keycode) {
@@ -427,7 +428,7 @@ void TownsRosterView::closeChoice() {
 	}
 }
 
-void TownsRosterView::handleChoiceKey(const KeypressMessage &msg) {
+void TownsRosterView::handleChoiceKey(const Graphics::Views::KeypressMessage &msg) {
 	switch (msg.keycode) {
 	case Common::KEYCODE_ESCAPE:
 		closeChoice();
@@ -456,7 +457,7 @@ void TownsRosterView::handleChoiceKey(const KeypressMessage &msg) {
 	}
 }
 
-void TownsRosterView::handleNameKey(const KeypressMessage &msg) {
+void TownsRosterView::handleNameKey(const Graphics::Views::KeypressMessage &msg) {
 	switch (msg.keycode) {
 	case Common::KEYCODE_ESCAPE:
 		startCreate();
@@ -589,17 +590,17 @@ void TownsRosterView::freeResources() {
 	_box = nullptr;
 
 	_state = kStateNone;
-	TownsGameView::freeResources();
+	TownsView::freeResources();
 }
 
-TownsRosterView::TownsRosterView() : TownsGameView("TownsRoster") {
+TownsRosterView::TownsRosterView() : Shared::TownsView("TownsRoster") {
 }
 
 TownsRosterView::~TownsRosterView() {
 	TownsRosterView::freeResources();
 }
 
-bool TownsRosterView::msgKeypress(const KeypressMessage &msg) {
+bool TownsRosterView::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 	int item;
 
 	switch (_state) {
@@ -680,7 +681,7 @@ bool TownsRosterView::tick() {
 		drawCursor(*_box);
 		present();
 	}
-	return TownsGameView::tick();
+	return TownsView::tick();
 }
 
 } // namespace Views

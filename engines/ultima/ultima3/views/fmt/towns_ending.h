@@ -24,14 +24,14 @@
 
 #include "common/array.h"
 #include "graphics/surface.h"
-#include "ultima/ultima3/views/fmt/towns_game_view.h"
+#include "ultima/shared/fmt/towns_view.h"
 
 namespace Ultima {
 namespace Ultima3 {
 namespace Views {
 
 /** Epilogue of the FM Towns game, with pictures next to the text */
-class TownsEnding : public TownsGameView {
+class TownsEnding : public Shared::TownsView {
 private:
 	enum State {
 		kStateNone,
