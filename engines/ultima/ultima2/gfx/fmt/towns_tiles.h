@@ -23,35 +23,29 @@
 #define ULTIMA_ULTIMA2_GFX_FMT_TOWNS_TILES_H
 
 #include "common/array.h"
+#include "ultima/shared/fmt/towns_map_tiles.h"
 
 namespace Ultima {
 namespace Ultima2 {
 namespace Gfx {
 
 /** Map tiles and sprites of the FM Towns version */
-class TownsTiles {
+class TownsTiles : public Shared::TownsMapTiles {
 public:
-	static const int kTileSize = 32;
-	static const int kTilePixels = kTileSize * kTileSize;
-	static const int kTilesPerSet = 64;
 	static const int kSpriteCount = 0x9c;
+
+	TownsTiles() : TownsMapTiles(kSpriteCount, false) {}
 
 	bool load();
 	/** Read a set of map tiles (0 to 2), see TownsWorld::getTileSet() */
 	bool loadMapTiles(int set);
 
-	/** Advance the water and the flags of the townes and castles */
-	void animate();
-	/** Switch between an image of the sprites and the one after it */
-	void swapSprite(int sprite);
-
-	/** Draw to an 8-bit buffer. The pitch is in pixels. */
 	void drawTile(byte *dest, int pitch, int tile) const;
-	/** Draw a character, person, monster, vehicle or shot */
-	void drawSprite(byte *dest, int pitch, int sprite, bool isAnimated = true) const;
+
+protected:
+	const byte *getSpriteImage(int sprite) const override;
 
 private:
-	static const int kWaterFrames = 16;
 	// The first sprites are in PLAYER.TIF, then come ENEMY2.TIF and EXTRA.TIF
 	static const int kFirstEnemySprite = 0x2c;
 	static const int kFirstExtraSprite = 0x6c;
@@ -61,17 +55,6 @@ private:
 	Common::Array<byte> _playerSprites;
 	Common::Array<byte> _enemySprites;
 	Common::Array<byte> _extraTiles;
-	bool _swapped[kSpriteCount] = {};
-	int _waterFrame = 0;
-	int _towneFrame = 0;
-	int _towneCounter = 3;
-	int _castleFrame = 0;
-	int _castleCounter = 4;
-
-	/** Pixels of an image, or nullptr if there is none */
-	const byte *getSpriteImage(int sprite) const;
-	static bool advanceFlag(int &counter, int restart);
-	static void drawMasked(byte *dest, int pitch, const byte *src);
 };
 
 } // namespace Gfx

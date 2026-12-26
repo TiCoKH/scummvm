@@ -23,49 +23,27 @@
 #define ULTIMA_ULTIMA1_GFX_FMT_TOWNS_TILES_H
 
 #include "common/array.h"
+#include "ultima/shared/fmt/towns_map_tiles.h"
 
 namespace Ultima {
 namespace Ultima1 {
 namespace Gfx {
 
-/**
- * Map tiles and sprites of the FM Towns version, with their animation
- */
-class TownsTiles {
+/** Map tiles and sprites of the FM Towns version */
+class TownsTiles : public Shared::TownsMapTiles {
 public:
-	static const int kTileSize = 32;
-	static const int kTilePixels = kTileSize * kTileSize;
-	static const int kTilesPerSet = 64;
+	TownsTiles() : TownsMapTiles(2 * kTilesPerSet, true) {}
 
 	bool load();
 
-	/** Advance the water and the flags of the cities and castles */
-	void animate();
-	/** Switch between the two images of a sprite */
-	void swapSprite(int sprite);
-
-	/** Draw to an 8-bit buffer. The pitch is in pixels. */
 	void drawTile(byte *dest, int pitch, int tile) const;
-	void drawSprite(byte *dest, int pitch, int sprite) const;
 
-	/** Read an image with a set of tiles or sprites, one byte per pixel */
-	static bool loadSet(const char *fileName, byte *dest,
-		int pixels = kTilesPerSet * kTilePixels);
+protected:
+	const byte *getSpriteImage(int sprite) const override;
 
 private:
-	static const int kWaterFrames = 16;
-
 	Common::Array<byte> _mapTiles;
 	Common::Array<byte> _sprites;		// Both sprite sets
-	bool _swapped[kTilesPerSet] = {};
-	int _waterFrame = 0;
-	int _cityFrame = 0;
-	int _cityCounter = 3;
-	int _castleFrame = 0;
-	int _castleCounter = 4;
-
-	static bool advanceFlag(int &counter, int restart);
-	void drawMasked(byte *dest, int pitch, int image) const;
 };
 
 } // namespace Gfx

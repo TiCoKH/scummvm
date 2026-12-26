@@ -25,6 +25,7 @@ MODULE_OBJS += \
 	shared/fmt/towns_dungeon_view.o \
 	shared/fmt/towns_intro_view.o \
 	shared/fmt/towns_layout.o \
+	shared/fmt/towns_map_tiles.o \
 	shared/fmt/towns_screen.o \
 	shared/fmt/towns_sjis_rasterizer.o \
 	shared/fmt/towns_sound.o \

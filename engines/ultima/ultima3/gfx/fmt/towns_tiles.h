@@ -23,40 +23,33 @@
 #define ULTIMA_ULTIMA3_GFX_FMT_TOWNS_TILES_H
 
 #include "common/array.h"
+#include "ultima/shared/fmt/towns_map_tiles.h"
 
 namespace Ultima {
 namespace Ultima3 {
 namespace Gfx {
 
 /** Map tiles and sprites of the FM Towns version */
-class TownsTiles {
+class TownsTiles : public Shared::TownsMapTiles {
 public:
-	static const int kTileSize = 32;
-	static const int kTilePixels = kTileSize * kTileSize;
-	static const int kTilesPerSet = 64;
 	static const int kSpriteCount = 0xa2;
+
+	TownsTiles() : TownsMapTiles(kSpriteCount, false) {}
 
 	bool load();
 
-	/** Advance the water and the flags of the towns and castles */
-	void animate();
 	/** Ambrosia has red water, grass and so on */
 	void setRed(bool isRed) { _isRed = isRed; }
-	/** Switch between an image of the sprites and the one after it */
-	void swapSprite(int sprite);
 
-	/**
-	 * Draw to an 8-bit buffer. The pitch is in pixels. In Sosaria the towns
-	 * and castles are animated.
-	 */
+	/** In Sosaria the towns and castles are animated */
 	void drawTile(byte *dest, int pitch, int tile, bool isWorld) const;
-	/** Draw a character, person, monster, vehicle or shot */
-	void drawSprite(byte *dest, int pitch, int sprite, bool isAnimated = true) const;
 	/** Draw the moon gate, with a size from 0 to 3 */
 	void drawGate(byte *dest, int pitch, int size) const;
 
+protected:
+	const byte *getSpriteImage(int sprite) const override;
+
 private:
-	static const int kWaterFrames = 16;
 	// The first sprites are in PLAYER.TIF, then come ENEMY.TIF and EXTRA.TIF
 	static const int kFirstEnemySprite = 0x2c;
 	static const int kFirstExtraSprite = 0x6c;
@@ -67,17 +60,6 @@ private:
 	Common::Array<byte> _enemySprites;
 	Common::Array<byte> _extraTiles;
 	bool _isRed = false;
-	bool _swapped[kSpriteCount] = {};
-	int _waterFrame = 0;
-	int _townFrame = 0;
-	int _townCounter = 3;
-	int _castleFrame = 0;
-	int _castleCounter = 4;
-
-	/** Pixels of an image, or nullptr if there is none */
-	const byte *getSpriteImage(int sprite) const;
-	static bool advanceFlag(int &counter, int restart);
-	static void drawMasked(byte *dest, int pitch, const byte *src);
 };
 
 } // namespace Gfx

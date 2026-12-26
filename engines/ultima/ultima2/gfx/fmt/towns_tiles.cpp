@@ -22,7 +22,6 @@
 #include "ultima/ultima2/gfx/fmt/towns_tiles.h"
 
 #include "common/util.h"
-#include "ultima/shared/fmt/tiff_loader.h"
 #include "ultima/ultima2/data/towns_world.h"
 
 namespace Ultima {
@@ -56,9 +55,9 @@ bool TownsTiles::load() {
 	_extraTiles.resize(kTilesPerSet * kTilePixels);
 
 	if (!loadMapTiles(0) ||
-			!Shared::TIFFLoader::loadTiles("PLAYER.TIF", &_playerSprites[0], _playerSprites.size()) ||
-			!Shared::TIFFLoader::loadTiles("ENEMY2.TIF", &_enemySprites[0], _enemySprites.size()) ||
-			!Shared::TIFFLoader::loadTiles("EXTRA.TIF", &_extraTiles[0], _extraTiles.size()))
+			!loadSet("PLAYER.TIF", &_playerSprites[0]) ||
+			!loadSet("ENEMY2.TIF", &_enemySprites[0]) ||
+			!loadSet("EXTRA.TIF", &_extraTiles[0]))
 		return false;
 
 	// The planets use the shores of the eras too
@@ -71,26 +70,13 @@ bool TownsTiles::load() {
 bool TownsTiles::loadMapTiles(int set) {
 	assert(set >= 0 && set < ARRAYSIZE(MAP_TILE_FILES));
 	_mapTiles.resize(kTilesPerSet * kTilePixels);
-	return Shared::TIFFLoader::loadTiles(MAP_TILE_FILES[set], &_mapTiles[0], _mapTiles.size());
-}
-
-void TownsTiles::animate() {
-	_waterFrame = (_waterFrame + 1) % kWaterFrames;
-	if (advanceFlag(_castleCounter, 4))
-		_castleFrame ^= 1;
-	if (advanceFlag(_towneCounter, 3))
-		_towneFrame ^= 1;
-}
-
-void TownsTiles::swapSprite(int sprite) {
-	if (sprite >= 0 && sprite < kSpriteCount)
-		_swapped[sprite] = !_swapped[sprite];
+	return loadSet(MAP_TILE_FILES[set], &_mapTiles[0]);
 }
 
 void TownsTiles::drawTile(byte *dest, int pitch, int tile) const {
 	if (tile == Data::TTILE_TOWNE || tile == Data::TTILE_CASTLE) {
 		const int image = tile == Data::TTILE_TOWNE ?
-			TOWNE_IMAGE + _towneFrame : CASTLE_IMAGE + _castleFrame;
+			TOWNE_IMAGE + _townFrame : CASTLE_IMAGE + _castleFrame;
 		drawTile(dest, pitch, Data::TTILE_GRASS);
 		drawMasked(dest, pitch, &_extraTiles[image * kTilePixels]);
 		return;
@@ -105,51 +91,17 @@ void TownsTiles::drawTile(byte *dest, int pitch, int tile) const {
 	const byte *src = shore ?
 		&_shoreTiles[(tile - Data::TTILE_FIRST_SHORE) * kTilePixels] :
 		&_mapTiles[tile * kTilePixels];
-	const byte *sea = &_mapTiles[Data::TTILE_SEA * kTilePixels];
-
-	for (int y = 0; y < kTileSize; ++y, dest += pitch) {
-		// The water moves down by two lines per frame
-		const int waterRow = (y + kTileSize - _waterFrame * 2) % kTileSize;
-		const byte *row = src + (scrolls ? waterRow : y) * kTileSize;
-		for (int x = 0; x < kTileSize; ++x)
-			dest[x] = shore ? (row[x] | sea[waterRow * kTileSize + x]) : row[x];
-	}
-}
-
-void TownsTiles::drawSprite(byte *dest, int pitch, int sprite,
-		bool isAnimated) const {
-	if (sprite < 0 || sprite >= kSpriteCount)
-		return;
-
-	const byte *image = getSpriteImage(sprite + (isAnimated && _swapped[sprite] ? 1 : 0));
-	if (image)
-		drawMasked(dest, pitch, image);
+	drawGround(dest, pitch, src, scrolls,
+		shore ? &_mapTiles[Data::TTILE_SEA * kTilePixels] : nullptr);
 }
 
 const byte *TownsTiles::getSpriteImage(int sprite) const {
-	if (sprite < 0 || sprite >= kSpriteCount)
-		return nullptr;
 	if (sprite < kFirstEnemySprite)
 		return &_playerSprites[sprite * kTilePixels];
 	if (sprite < kFirstExtraSprite)
 		return &_enemySprites[(sprite - kFirstEnemySprite) * kTilePixels];
 	const int image = EXTRA_IMAGES[sprite - kFirstExtraSprite];
 	return image < 0 ? nullptr : &_extraTiles[image * kTilePixels];
-}
-
-bool TownsTiles::advanceFlag(int &counter, int restart) {
-	const bool change = counter == 0;
-	counter = change ? restart : counter - 1;
-	return change;
-}
-
-void TownsTiles::drawMasked(byte *dest, int pitch, const byte *src) {
-	for (int y = 0; y < kTileSize; ++y, dest += pitch) {
-		for (int x = 0; x < kTileSize; ++x, ++src) {
-			if (*src)
-				dest[x] = *src;
-		}
-	}
 }
 
 } // namespace Gfx

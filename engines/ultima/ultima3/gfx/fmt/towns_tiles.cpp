@@ -22,7 +22,6 @@
 #include "ultima/ultima3/gfx/fmt/towns_tiles.h"
 
 #include "common/util.h"
-#include "ultima/shared/fmt/tiff_loader.h"
 #include "ultima/ultima3/data/towns_world.h"
 
 namespace Ultima {
@@ -67,7 +66,7 @@ bool TownsTiles::load() {
 
 	for (const auto &set : SETS) {
 		set._pixels.resize(kTilesPerSet * kTilePixels);
-		if (!Shared::TIFFLoader::loadTiles(set._file, &set._pixels[0], set._pixels.size()))
+		if (!loadSet(set._file, &set._pixels[0]))
 			return false;
 	}
 
@@ -77,19 +76,6 @@ bool TownsTiles::load() {
 			pixel = RED;
 	}
 	return true;
-}
-
-void TownsTiles::animate() {
-	_waterFrame = (_waterFrame + 1) % kWaterFrames;
-	if (advanceFlag(_castleCounter, 4))
-		_castleFrame ^= 1;
-	if (advanceFlag(_townCounter, 3))
-		_townFrame ^= 1;
-}
-
-void TownsTiles::swapSprite(int sprite) {
-	if (sprite >= 0 && sprite < kSpriteCount)
-		_swapped[sprite] = !_swapped[sprite];
 }
 
 void TownsTiles::drawTile(byte *dest, int pitch, int tile, bool isWorld) const {
@@ -114,26 +100,8 @@ void TownsTiles::drawTile(byte *dest, int pitch, int tile, bool isWorld) const {
 		tile == Data::TTILE_MARBLE_FLOOR;
 	const bool shore = tile >= Data::TTILE_FIRST_SHORE && tile <= Data::TTILE_LAST_SHORE;
 	const Common::Array<byte> &tiles = _isRed ? _redTiles : _mapTiles;
-	const byte *src = &tiles[tile * kTilePixels];
-	const byte *sea = &tiles[Data::TTILE_SEA * kTilePixels];
-
-	for (int y = 0; y < kTileSize; ++y, dest += pitch) {
-		// The water moves down by two lines per frame
-		const int waterRow = (y + kTileSize - _waterFrame * 2) % kTileSize;
-		const byte *row = src + (scrolls ? waterRow : y) * kTileSize;
-		for (int x = 0; x < kTileSize; ++x)
-			dest[x] = shore ? (row[x] | sea[waterRow * kTileSize + x]) : row[x];
-	}
-}
-
-void TownsTiles::drawSprite(byte *dest, int pitch, int sprite,
-		bool isAnimated) const {
-	if (sprite < 0 || sprite >= kSpriteCount)
-		return;
-
-	const byte *image = getSpriteImage(sprite + (isAnimated && _swapped[sprite] ? 1 : 0));
-	if (image)
-		drawMasked(dest, pitch, image);
+	drawGround(dest, pitch, &tiles[tile * kTilePixels], scrolls,
+		shore ? &tiles[Data::TTILE_SEA * kTilePixels] : nullptr);
 }
 
 void TownsTiles::drawGate(byte *dest, int pitch, int size) const {
@@ -142,8 +110,6 @@ void TownsTiles::drawGate(byte *dest, int pitch, int size) const {
 }
 
 const byte *TownsTiles::getSpriteImage(int sprite) const {
-	if (sprite < 0 || sprite >= kSpriteCount)
-		return nullptr;
 	if (sprite < kFirstEnemySprite)
 		return &_playerSprites[sprite * kTilePixels];
 	if (sprite < kFirstExtraSprite)
@@ -153,21 +119,6 @@ const byte *TownsTiles::getSpriteImage(int sprite) const {
 	if (image >= PLAYER_IMAGE)
 		return &_playerSprites[(image - PLAYER_IMAGE) * kTilePixels];
 	return image < 0 ? nullptr : &_extraTiles[image * kTilePixels];
-}
-
-bool TownsTiles::advanceFlag(int &counter, int restart) {
-	const bool change = counter == 0;
-	counter = change ? restart : counter - 1;
-	return change;
-}
-
-void TownsTiles::drawMasked(byte *dest, int pitch, const byte *src) {
-	for (int y = 0; y < kTileSize; ++y, dest += pitch) {
-		for (int x = 0; x < kTileSize; ++x, ++src) {
-			if (*src)
-				dest[x] = *src;
-		}
-	}
 }
 
 } // namespace Gfx
