@@ -85,6 +85,11 @@ void TownsMap::enterPlace(const TownsPlace &place) {
 	Common::copy(map, map + kMapBytes, &_tiles[0]);
 }
 
+const byte *TownsMap::getDungeonMap(const TownsPlace &place) const {
+	assert(place._map >= kFirstDungeonMap && place._map <= kLastDungeonMap);
+	return &_maps[(place._map - 1) * kMapBytes];
+}
+
 bool TownsMap::isOutside(int x, int y) const {
 	return _place && (x != wrap(x) || y != wrap(y));
 }

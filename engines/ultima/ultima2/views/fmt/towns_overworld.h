@@ -23,6 +23,8 @@
 #define ULTIMA_ULTIMA2_VIEWS_FMT_TOWNS_OVERWORLD_H
 
 #include "common/array.h"
+#include "ultima/shared/fmt/towns_dungeon_view.h"
+#include "ultima/ultima2/data/towns_dungeon.h"
 #include "ultima/ultima2/data/towns_map.h"
 #include "ultima/ultima2/data/towns_roster.h"
 #include "ultima/ultima2/data/towns_world_state.h"
@@ -33,7 +35,7 @@ namespace Ultima {
 namespace Ultima2 {
 namespace Views {
 
-/** The worlds of the FM Towns version, with their villages, townes and castles */
+/** The worlds of the FM Towns version, with their places, towers and dungeons */
 class TownsOverworld : public TownsGameView {
 private:
 	typedef Graphics::Views::KeypressMessage KeypressMessage;
@@ -49,6 +51,7 @@ private:
 		kStateArticle,		// Choosing something in a shop
 		kStateReadyWeapon,
 		kStateReadyArmour,
+		kStateReadySpell,
 		kStateAsleep,		// The turns pass without commands
 		kStateDead			// Waits for a key
 	};
@@ -87,10 +90,13 @@ private:
 	static const int kViewTiles = 11;
 	static const int kViewCenter = kViewTiles / 2;
 	static const int kHealTurns = 16;
+	static const int kMaxItems = 99;
 	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
 
 	Data::TownsMap _map;
+	Data::TownsDungeon _dungeon;
 	Gfx::TownsTiles _tiles;
+	Shared::TownsDungeonView _dungeonView;
 	Common::Array<byte> _viewPixels;
 	State _state = kStateNone;
 	int _valuePage = kPageAttributes;
@@ -102,6 +108,8 @@ private:
 	bool _isMove = false;		// The command counts as a move of a vehicle
 	bool _isHalfTurn = false;	// The monsters wait for a vehicle's next move
 	int _timeStopped = 0;		// Turns without the monsters
+	int _light = 0;				// Of a torch or spell in a dungeon
+	int _lastVehicle = 0;		// The one that the player got off
 	uint32 _wakeTime = 0;		// When the next turn of a sleeping player begins
 	Common::Array<Effect> _effects;	// Still to be shown on the map
 	Flash _flash = kFlashNone;
@@ -124,6 +132,8 @@ private:
 	Shared::TextBox *_valueBox = nullptr;
 	Shared::TextBox *_messageBox = nullptr;
 	Shared::TextBox *_deathBox = nullptr;
+	Shared::TextBox *_headingBox = nullptr;	// These two only in a dungeon
+	Shared::TextBox *_levelBox = nullptr;
 
 	static Data::TownsCharacter &player();
 	static Data::TownsWorldState &worlds();
@@ -139,6 +149,7 @@ private:
 	void drawValues();
 	void drawPosition();
 	void drawMap();
+	void drawTiles();
 	/** Draw everything that a turn can change */
 	void redrawAll();
 	void animate();
@@ -184,6 +195,8 @@ private:
 	/** Get the character ready for the world */
 	void preparePlayer();
 	bool enterWorld(int world);
+	/** Go back from a place or dungeon. Returns false if that fails. */
+	bool returnToWorld();
 	/** Give the monsters of the current map their pictures and hits */
 	void prepareMonsters();
 	/** Open the gate that belongs to the world and the phase */
@@ -202,6 +215,8 @@ private:
 	void giveReward(int type);
 	void removeMonster(Data::TownsMonster &monster, int object = Data::TOBJECT_NONE);
 	void addGold(int amount);
+	static void addItems(int &count, int amount, int limit = kMaxItems);
+	void addExperience(int amount);
 	void fire();
 	void fireCannon(int deltaX, int deltaY);
 	void addEffect(int x, int y, int sprite);
@@ -226,6 +241,8 @@ private:
 	void readSign(const Data::TownsSign &sign);
 	void showCredits();
 	void get();
+	/** Weapon or armour that was found, or nothing */
+	void takeEquipment(bool isWeapon);
 	void unlock(int deltaX, int deltaY);
 	void transact(int deltaX, int deltaY);
 	void talk(const Data::TownsMonster &monster);
@@ -259,6 +276,37 @@ private:
 	void openHorseShop();
 	void buyHorse();
 	void declineSale();
+
+	// Towers and dungeons, in towns_underworld.cpp
+	void enterDungeon(const Data::TownsPlace &place);
+	void leaveDungeon();
+	void closeDungeon();
+	void drawDungeon();
+	void drawDungeonStatus();
+	void handleDungeonCommand(const KeypressMessage &msg);
+	void turnInDungeon(int quarters, const char *key);
+	void stepInDungeon();
+	void useTrap();
+	void climb(bool isUp);
+	void igniteTorch();
+	void getChest();
+	void openSpellList();
+	void handleSpellKey(const KeypressMessage &msg);
+
+	void cast();
+	void useSpell(int spell);
+	void changeLevelBySpell(int delta);
+	void passWall();
+	/** Hit the monster in front of the player */
+	void castAtMonster(int spell);
+
+	void attackInDungeon();
+	/** A negative damage always kills */
+	void hitDungeonMonster(Shared::TownsEffect effect, int chance, int damage, int distance);
+	void defeatDungeonMonster(Data::TownsDungeonSquare &square);
+	void moveDungeonMonsters();
+	void dungeonMonsterAttack(const Data::TownsDungeonSquare &square);
+	void printDungeonMonster(int type);
 
 protected:
 	void start() override;

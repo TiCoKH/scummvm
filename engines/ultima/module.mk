@@ -22,6 +22,7 @@ MODULE_OBJS += \
 	shared/fmt/text_box.o \
 	shared/fmt/tiff.o \
 	shared/fmt/tiff_loader.o \
+	shared/fmt/towns_dungeon_view.o \
 	shared/fmt/towns_layout.o \
 	shared/fmt/towns_screen.o \
 	shared/fmt/towns_sjis_rasterizer.o \
@@ -161,6 +162,7 @@ MODULE_OBJS += \
 	ultima2/data/savegame.o \
 	ultima2/data/secret_archive.o \
 	ultima2/data/tiles.o \
+	ultima2/data/towns_dungeon.o \
 	ultima2/data/towns_items.o \
 	ultima2/data/towns_map.o \
 	ultima2/data/towns_people.o \
@@ -190,6 +192,7 @@ MODULE_OBJS += \
 	ultima2/views/fmt/towns_roster_view.o \
 	ultima2/views/fmt/towns_title.o \
 	ultima2/views/fmt/towns_trade.o \
+	ultima2/views/fmt/towns_underworld.o \
 	ultima2/views/game.o \
 	ultima2/views/helm_map.o \
 	ultima2/views/location_map.o \

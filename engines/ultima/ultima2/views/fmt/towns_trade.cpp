@@ -27,7 +27,6 @@ namespace Ultima {
 namespace Ultima2 {
 namespace Views {
 
-static const int MAX_ITEMS = 99;
 static const int MAX_FOOD = 9999 * Data::TOWNS_FOOD_UNIT;
 static const int FOOD_PER_SALE = 100 * Data::TOWNS_FOOD_UNIT;
 
@@ -259,8 +258,8 @@ void TownsOverworld::buyArticle() {
 	}
 
 	*count += amount;
-	if (*count > MAX_ITEMS) {
-		*count = MAX_ITEMS;
+	if (*count > kMaxItems) {
+		*count = kMaxItems;
 		sound().playEffect(Shared::kEffectBump);
 		message(shop._tooManyKey);
 	} else {

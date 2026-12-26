@@ -34,6 +34,7 @@ namespace Ultima2 {
 Console::Console() : GUI::Debugger() {
 	if (g_engine->isFMTowns()) {
 		registerCmd("world", WRAP_METHOD(Console, cmdWorld));
+		registerCmd("torches", WRAP_METHOD(Console, cmdTorches));
 		return;
 	}
 
@@ -613,6 +614,22 @@ bool Console::cmdWorld(int argc, const char **argv) {
 		return false;
 
 	debugPrintf("No such place\n");
+	return true;
+}
+
+bool Console::cmdTorches(int argc, const char **argv) {
+	const int MAX_TORCHES = 999;
+	if (!dynamic_cast<Views::TownsOverworld *>(g_engine->focusedView())) {
+		debugPrintf("Only works in the game\n");
+		return true;
+	}
+
+	int &torches = g_engine->_townsRoster->current()._torches;
+	if (argc == 2)
+		torches = CLIP(atoi(argv[1]), 0, MAX_TORCHES);
+	else
+		debugPrintf("torches [<0 to %d>]\n", MAX_TORCHES);
+	debugPrintf("Torches: %d\n", torches);
 	return true;
 }
 

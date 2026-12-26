@@ -50,6 +50,7 @@ static const int PROMPT_COLUMN = 2;
 static const int LIST_LINES = 9;
 
 static const int FOOD_PER_TURN = 15;
+static const int FOOD_PER_DUNGEON_TURN = 10;
 static const int HUNGER_DAMAGE = 10;
 static const int FIELD_DAMAGE = 1000;
 static const int MARSH_DAMAGE = 1;
@@ -266,6 +267,18 @@ void TownsOverworld::drawPosition() {
 }
 
 void TownsOverworld::drawMap() {
+	if (_dungeon.isActive())
+		drawDungeon();
+	else
+		drawTiles();
+
+	screen().setWritePage(1);
+	screen().putPixelBlock(&_viewPixels[0], _viewPixels.size(), VIEW_X, VIEW_Y,
+		kViewSize, kViewSize, 8);
+	screen().setWritePage(0);
+}
+
+void TownsOverworld::drawTiles() {
 	const int TILE_SIZE = Gfx::TownsTiles::kTileSize;
 	const Data::TownsCharacter &c = player();
 
@@ -292,15 +305,12 @@ void TownsOverworld::drawMap() {
 			TILE_SIZE], kViewSize, _effects[0]._sprite);
 	_tiles.drawSprite(&_viewPixels[(kViewCenter * kViewSize + kViewCenter) * TILE_SIZE],
 		kViewSize, playerSprite());
-
-	screen().setWritePage(1);
-	screen().putPixelBlock(&_viewPixels[0], _viewPixels.size(), VIEW_X, VIEW_Y,
-		kViewSize, kViewSize, 8);
-	screen().setWritePage(0);
 }
 
 void TownsOverworld::redrawAll() {
 	drawStatus();
+	if (_dungeon.isActive())
+		drawDungeonStatus();
 	if (_state != kStateDead)
 		drawMap();
 	present();
@@ -391,6 +401,11 @@ void TownsOverworld::prompt() {
 }
 
 void TownsOverworld::handleCommand(const KeypressMessage &msg) {
+	if (_dungeon.isActive()) {
+		handleDungeonCommand(msg);
+		return;
+	}
+
 	_effects.clear();
 	bool isMove = true;
 
@@ -433,11 +448,30 @@ void TownsOverworld::handleCommand(const KeypressMessage &msg) {
 		case Common::KEYCODE_b:
 			board();
 			break;
+		case Common::KEYCODE_c:
+			cast();
+			break;
 		case Common::KEYCODE_e:
 			enter();
+			if (_dungeon.isActive()) {
+				// Its first turn begins at once
+				beginTurn();
+				return;
+			}
 			break;
 		case Common::KEYCODE_g:
 			get();
+			break;
+		case Common::KEYCODE_i:
+			igniteTorch();
+			break;
+		case Common::KEYCODE_k:
+			sound().playEffect(Shared::kEffectWhat);
+			sound().playEffect(Shared::kEffectFuzz);
+			message("command.climb_nothere");
+			break;
+		case Common::KEYCODE_m:
+			openSpellList();
 			break;
 		case Common::KEYCODE_n:
 			negateTime();
@@ -734,6 +768,7 @@ void TownsOverworld::leaveVehicle() {
 		return;
 	}
 	worlds().setObject(mapNumber(), c._x, c._y, object);
+	_lastVehicle = c._shape;
 	c._shape = Data::TOWNS_ON_FOOT;
 }
 
@@ -882,11 +917,18 @@ void TownsOverworld::beginTurn() {
 
 void TownsOverworld::passTurn() {
 	Data::TownsCharacter &c = player();
-	c._food = MAX(c._food - FOOD_PER_TURN, 0);
+	// As in the original, the light only burns down while the time stands still
+	if (_timeStopped > 0 && _light > 0)
+		--_light;
+
+	c._food = MAX(c._food - (_dungeon.isActive() ? FOOD_PER_DUNGEON_TURN : FOOD_PER_TURN), 0);
 	if (c._food == 0) {
 		damagePlayer(HUNGER_DAMAGE);
 		message("turn.starving");
 	}
+
+	if (_dungeon.isActive())
+		return;
 
 	// The player only recovers inside
 	if (--_healCounter < 0)
@@ -908,6 +950,17 @@ void TownsOverworld::passTurn() {
 }
 
 void TownsOverworld::endTurn() {
+	if (_dungeon.isActive()) {
+		if (_timeStopped > 0)
+			--_timeStopped;
+		else
+			moveDungeonMonsters();
+		if (_light == 0 && player()._hits > 0)
+			message("dungeon.its_dark");
+		beginTurn();
+		return;
+	}
+
 	++player()._moves;
 	if (_map.isEdge(player()._x, player()._y))
 		leavePlace();
@@ -987,6 +1040,7 @@ void TownsOverworld::revive() {
 	clearInfo();
 	delete _deathBox;
 	_deathBox = nullptr;
+	closeDungeon();
 	scr.setWritePage(1);
 	scr.drawColoredRectangle(0, 0, scr.getLayerWidth(1) - 1, scr.getLayerHeight(1) - 1, 0);
 	scr.setWritePage(0);
@@ -1031,6 +1085,7 @@ void TownsOverworld::preparePlayer() {
 	_isMove = false;
 	_isHalfTurn = false;
 	_timeStopped = 0;
+	_light = 0;
 	_effects.clear();
 }
 
@@ -1049,6 +1104,20 @@ bool TownsOverworld::enterWorld(int world) {
 
 	sound().playTune(world < Data::TownsWorld::kEras ? kTuneEras : kTunePlanets);
 	return true;
+}
+
+bool TownsOverworld::returnToWorld() {
+	Data::TownsCharacter &c = player();
+	c._mapKind = Data::TMAP_WORLD;
+	c._x = c._worldX;
+	c._y = c._worldY;
+	_effects.clear();
+	if (enterWorld(c._world))
+		return true;
+
+	showDialog(_("Could not load the FM Towns map."));
+	g_engine->quitGame();
+	return false;
 }
 
 void TownsOverworld::prepareMonsters() {
@@ -1101,7 +1170,7 @@ int TownsOverworld::getObject(int x, int y) const {
 }
 
 void TownsOverworld::start() {
-	if (!_map.load() || !_tiles.load()) {
+	if (!_map.load() || !_tiles.load() || !_dungeonView.load()) {
 		showDialog(_("Could not load the FM Towns map."));
 		g_engine->quitGame();
 		return;
@@ -1135,10 +1204,15 @@ void TownsOverworld::freeResources() {
 	delete _valueBox;
 	delete _messageBox;
 	delete _deathBox;
+	delete _headingBox;
+	delete _levelBox;
 	_statusBox = nullptr;
 	_valueBox = nullptr;
 	_messageBox = nullptr;
 	_deathBox = nullptr;
+	_headingBox = nullptr;
+	_levelBox = nullptr;
+	_dungeon.leave();
 
 	if (_state != kStateNone) {
 		sound().clearPendingEffects();
@@ -1163,7 +1237,8 @@ bool TownsOverworld::goTo(const Data::TownsPosition &position) {
 		return false;
 
 	Data::TownsCharacter &c = player();
-	if (_map.world() != position._world || _map.place()) {
+	if (_map.world() != position._world || _map.place() || _dungeon.isActive()) {
+		closeDungeon();
 		if (!enterWorld(position._world))
 			return false;
 		c._mapKind = Data::TMAP_WORLD;
@@ -1210,6 +1285,9 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case kStateReadyWeapon:
 	case kStateReadyArmour:
 		handleReadyKey(msg);
+		break;
+	case kStateReadySpell:
+		handleSpellKey(msg);
 		break;
 	case kStateDead:
 		if (msg.ascii != 0)

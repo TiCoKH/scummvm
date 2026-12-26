@@ -21,16 +21,13 @@
 
 #include "ultima/ultima2/views/fmt/towns_overworld.h"
 
-#include "common/translation.h"
 #include "common/util.h"
 #include "ultima/ultima2/towns_music.h"
-#include "ultima/ultima2/ultima2.h"
 
 namespace Ultima {
 namespace Ultima2 {
 namespace Views {
 
-static const int MAX_ITEMS = 99;
 static const int MAX_ATTRIBUTE = 99;
 static const int MAX_HITS = 9999;
 
@@ -83,10 +80,6 @@ static const char *const CREDITS[] = {
 };
 static const int CREDITS_PAGES[] = { 0, 6, 13, ARRAYSIZE(CREDITS) };
 
-static void addItems(int &count, int amount) {
-	count = MIN(count + amount, MAX_ITEMS);
-}
-
 void TownsOverworld::enter() {
 	Data::TownsCharacter &c = player();
 	if (_map.place()) {
@@ -106,6 +99,8 @@ void TownsOverworld::enter() {
 	const Data::TownsSign *sign = Data::TownsWorld::findSign(_map.world(), c._x, c._y);
 	if (place && place->_people) {
 		enterPlace(*place);
+	} else if (place) {
+		enterDungeon(*place);
 	} else if (sign) {
 		message("command.enter_sign");
 		readSign(*sign);
@@ -146,16 +141,7 @@ void TownsOverworld::enterPlace(const Data::TownsPlace &place) {
 
 void TownsOverworld::leavePlace() {
 	Data::TownsCharacter &c = player();
-	c._mapKind = Data::TMAP_WORLD;
-	c._x = c._worldX;
-	c._y = c._worldY;
-	_effects.clear();
-	if (!enterWorld(c._world)) {
-		showDialog(_("Could not load the FM Towns map."));
-		g_engine->quitGame();
-		return;
-	}
-	if (c._shape != Data::TVEHICLE_FRIGATE)
+	if (!returnToWorld() || c._shape != Data::TVEHICLE_FRIGATE)
 		return;
 
 	for (const auto &step : SHIP_STEPS) {
@@ -205,6 +191,11 @@ void TownsOverworld::get() {
 
 	message(isWeapon ? "get.weapon" : "get.armour");
 	worlds().setObject(mapNumber(), c._x, c._y, Data::TOBJECT_NONE);
+	takeEquipment(isWeapon);
+}
+
+void TownsOverworld::takeEquipment(bool isWeapon) {
+	Data::TownsCharacter &c = player();
 	const int item = getRandomNumber(isWeapon ? LAST_WEAPON : LAST_ARMOUR);
 	if (item == 0) {
 		sound().playEffect(Shared::kEffectFuzz);
@@ -381,7 +372,7 @@ void TownsOverworld::giveOffer() {
 		message("offer.flop_said");
 		if (_number >= SMALL_OFFER) {
 			int &count = c._weapons[getRandomNumber(Data::TWEAPON_PHASER - 1) + 1];
-			if (count < MAX_ITEMS) {
+			if (count < kMaxItems) {
 				sound().playEffect(Shared::kEffectCast);
 				++count;
 				message("offer.here_take_this");

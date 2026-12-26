@@ -40,6 +40,8 @@ public:
 	void enterWorld(int world);
 	/** Copy the map of a village, towne or castle in the current world */
 	void enterPlace(const TownsPlace &place);
+	/** Map of a tower or dungeon, with all levels as TownsDungeonTile */
+	const byte *getDungeonMap(const TownsPlace &place) const;
 
 	int world() const { return _world; }
 	/** Returns nullptr in the open */

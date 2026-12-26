@@ -22,18 +22,14 @@
 #ifndef ULTIMA_ULTIMA1_GFX_FMT_TOWNS_DUNGEON_VIEW_H
 #define ULTIMA_ULTIMA1_GFX_FMT_TOWNS_DUNGEON_VIEW_H
 
-#include "common/array.h"
+#include "ultima/shared/fmt/towns_dungeon_view.h"
 #include "ultima/ultima1/data/towns_dungeon.h"
 
 namespace Ultima {
 namespace Ultima1 {
 namespace Gfx {
 
-/**
- * First person view of the FM Towns dungeons. It is put together from tiles,
- * with the walls in one layer and the objects in several layers over it.
- * The nearest monster is drawn between these layers.
- */
+/** First person view of a dungeon, with the monster that can be seen in it */
 class TownsDungeonView {
 public:
 	bool load();
@@ -42,29 +38,12 @@ public:
 	void draw(byte *dest, int pitch, const Data::TownsDungeon &dungeon) const;
 
 private:
-	static const int kWindowTiles = 11;
-	static const int kWindowSize = kWindowTiles * kWindowTiles;
-	static const int kRows = 4;			// From far to near
-	static const int kColumns = 5;
-	static const int kObjectLayers = 4;
-	static const int kMonsterTypes = 25;
 	static const int kMonsterDistances = 3;
 
-	struct Window {
-		byte _walls[kWindowSize];
-		byte _objects[kObjectLayers][kWindowSize];
-	};
+	Shared::TownsDungeonView _view;
 
-	Common::Array<byte> _wallTiles;
-	Common::Array<byte> _objectTiles;
-	Common::Array<byte> _monsters[kMonsterDistances];	// From near to far
-
-	void drawMonster(byte *dest, int pitch, int type, int distance) const;
 	/** Distance of the nearest monster that can be seen, or 0 */
 	static int findMonster(const Data::TownsDungeon &dungeon);
-	static byte getFarTile(byte left, byte right);
-	static void addObject(Window &window, byte tile, int place);
-	static void addWall(Window &window, byte tile, int row, int column);
 };
 
 } // namespace Gfx

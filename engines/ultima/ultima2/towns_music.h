@@ -28,6 +28,7 @@ namespace Ultima2 {
 /** Tunes of the game */
 enum TownsTune {
 	kTuneEras = 0,
+	kTuneDungeon = 2,
 	kTuneCastle = 6,
 	kTunePlanets = 7,
 	kTuneTowne = 8,

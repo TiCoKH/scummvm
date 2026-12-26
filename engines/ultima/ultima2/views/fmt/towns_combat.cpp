@@ -39,7 +39,6 @@ static const int SHOT_RANGE = 3;
 static const int CANNON_MISS_PIRATES = 50;
 static const int CANNON_MISS_OTHERS = 75;
 
-static const int MAX_ITEMS = 99;
 static const int MAX_TORCHES = 999;
 static const int MAX_GOLD = 9999;
 static const int MAX_EXPERIENCE = 9999;
@@ -62,10 +61,6 @@ static const char *const WEAPON_LIST_KEYS[] = {
 static const char *const ARMOUR_LIST_KEYS[] = {
 	"ready.armours1", "ready.armours2", "ready.armours3", "ready.armours4"
 };
-
-static void addItems(int &count, int amount, int limit = MAX_ITEMS) {
-	count = MIN(count + amount, limit);
-}
 
 static int getStep(int from, int to) {
 	return from == to ? 0 : (from < to ? 1 : -1);
@@ -155,7 +150,7 @@ void TownsOverworld::defeatMonster(Data::TownsMonster &monster) {
 	printText("attack.exp");
 	printNumber(*_messageBox, experience, 3);
 	message("attack.got");
-	addItems(c._experience, experience, MAX_EXPERIENCE);
+	addExperience(experience);
 
 	removeMonster(monster, type == Data::TMONSTER_PIRATES ?
 		Data::TOBJECT_FRIGATE_1 : Data::TOBJECT_NONE);
@@ -233,6 +228,14 @@ void TownsOverworld::addGold(int amount) {
 		sound().playEffect(Shared::kEffectFuzz);
 		message("turn.too_much_gold");
 	}
+}
+
+void TownsOverworld::addItems(int &count, int amount, int limit) {
+	count = MIN(count + amount, limit);
+}
+
+void TownsOverworld::addExperience(int amount) {
+	addItems(player()._experience, amount, MAX_EXPERIENCE);
 }
 
 void TownsOverworld::fire() {
