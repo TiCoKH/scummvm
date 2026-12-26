@@ -119,9 +119,6 @@ MODULE_OBJS += \
 	ultima1/views/create_character.o \
 	ultima1/views/dialog.o \
 	ultima1/views/dungeon_map.o \
-	ultima1/views/fmt/intro_towns_graphics.o \
-	ultima1/views/fmt/intro_towns_port.o \
-	ultima1/views/fmt/intro_view.o \
 	ultima1/views/fmt/towns_combat.o \
 	ultima1/views/fmt/towns_game_view.o \
 	ultima1/views/fmt/towns_intro.o \

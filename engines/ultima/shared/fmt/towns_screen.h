@@ -72,8 +72,6 @@ public:
 	 */
 	void setDisplayOrigin(int page, int16 x, int16 y);
 	void setPaletteForPage(int page, const byte *rgb, uint16 start, uint16 count);
-	/** Update entries 1..15, preserving entry 0. Input is 16 RGB triplets. */
-	void applyDefaultPalette4bit(const byte *rgb);
 	void setForegroundColor(uint16 colorID);
 	uint16 getForegroundColor() const { return _writePage->foreColor; }
 	void setBackgroundColor(uint16 colorID);

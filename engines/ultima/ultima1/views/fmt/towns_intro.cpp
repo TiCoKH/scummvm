@@ -20,15 +20,8 @@
  */
 
 #include "ultima/ultima1/views/fmt/towns_intro.h"
-#include "common/array.h"
-#include "common/events.h"
-#include "common/system.h"
-#include "common/textconsole.h"
-#include "ultima/shared/fmt/fmt_string_util.h"
-#include "ultima/shared/fmt/tiff_loader.h"
-#include "ultima/shared/fmt/towns_screen.h"
-#include "ultima/shared/fmt/towns_sjis_rasterizer.h"
-#include "ultima/shared/fmt/towns_sound.h"
+
+#include "common/util.h"
 #include "ultima/ultima1/towns_music.h"
 #include "ultima/ultima1/ultima1.h"
 
@@ -36,221 +29,70 @@ namespace Ultima {
 namespace Ultima1 {
 namespace Views {
 
-namespace {
+using Shared::INTRO_PICTURE;
+using Shared::INTRO_TEXT;
+using Shared::INTRO_CLEAR;
+using Shared::INTRO_LINE;
+using Shared::INTRO_EMPTY_LINE;
+using Shared::INTRO_WAIT;
 
-const uint32 kMillisPerDelayUnit = 100;
-const int kTextColumns = 71;
-
-// In the order the intro script prints them
-const char *const kTextKeys[IntroAssets::kTextCount] = {
-	"intro.slide1_1", "intro.slide1_2", "intro.slide1_3",
-	"intro.slide1_4", "intro.slide1_5", "intro.slide1_6",
-	"intro.slide2_1", "intro.slide2_2", "intro.slide2_3",
-	"intro.slide2_4", "intro.slide2_5", "intro.slide2_6",
-	"intro.slide2_7", "intro.slide2_8", "intro.slide3_1",
-	"intro.slide3_2", "intro.slide3_3", "intro.slide3_4",
-	"intro.slide3_5", "intro.slide4_1", "intro.slide4_2"
+static const char *const TEXT_KEYS[] = {
+	"intro.slide1_1", "intro.slide1_2", "intro.slide1_3", "intro.slide1_4",
+	"intro.slide1_5", "intro.slide1_6",
+	"intro.slide2_1", "intro.slide2_2", "intro.slide2_3", "intro.slide2_4",
+	"intro.slide2_5", "intro.slide2_6", "intro.slide2_7", "intro.slide2_8",
+	"intro.slide3_1", "intro.slide3_2", "intro.slide3_3", "intro.slide3_4",
+	"intro.slide3_5",
+	"intro.slide4_1", "intro.slide4_2"
 };
 
-// UT1DEMO box 0: GFX_initTextBox(0, 29, 362, 592, 52, 71, 2, 15, 15, 10)
-Shared::TextBoxConfig box0Config() {
-	Shared::TextBoxConfig c;
-	c.x = 29;
-	c.y = 362;
-	c.width = 592;
-	c.height = 52;
-	c.requestedColumns = kTextColumns;
-	c.requestedRows = 2;
-	c.fontColor = 15;
-	c.borderColor = 15;
-	c.backgroundColor = 10;
-	c.textBackgroundMode = -1;
-	return c;
-}
+static const Shared::IntroStep STEPS[] = {
+	{ INTRO_PICTURE, 0 },
+	{ INTRO_TEXT, 0 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 20 },
+	{ INTRO_TEXT, 1 }, { INTRO_LINE, 1 },
+	{ INTRO_TEXT, 2 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 50 },
+	{ INTRO_TEXT, 3 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 70 },
+	{ INTRO_TEXT, 4 }, { INTRO_WAIT, 15 },
+	{ INTRO_TEXT, 5 }, { INTRO_WAIT, 40 },
 
-// Texts that the script prints right after the one before, in the same line
-bool isContinuation(uint index) {
-	return index == 5 || index == 9 || index == 12 || index == 20;
-}
+	{ INTRO_PICTURE, 1 },
+	{ INTRO_TEXT, 6 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 30 },
+	{ INTRO_TEXT, 7 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 30 },
+	{ INTRO_TEXT, 8 }, { INTRO_WAIT, 30 },
+	{ INTRO_TEXT, 9 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 30 },
+	{ INTRO_TEXT, 10 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 40 },
+	{ INTRO_CLEAR, 0 },
+	{ INTRO_TEXT, 11 }, { INTRO_WAIT, 8 },
+	{ INTRO_TEXT, 12 }, { INTRO_LINE, 1 }, { INTRO_EMPTY_LINE, 0 }, { INTRO_WAIT, 30 },
+	{ INTRO_TEXT, 13 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 25 },
 
-} // End of anonymous namespace
+	{ INTRO_PICTURE, 2 },
+	{ INTRO_TEXT, 14 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 40 },
+	{ INTRO_TEXT, 15 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 40 },
+	{ INTRO_TEXT, 16 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 40 },
+	{ INTRO_TEXT, 17 }, { INTRO_LINE, 1 },
+	{ INTRO_TEXT, 18 }, { INTRO_WAIT, 40 },
 
-TownsIntro::TownsIntro() : Shared::View("TownsIntro") {
-}
+	{ INTRO_PICTURE, 3 },
+	{ INTRO_TEXT, 19 },
+	{ INTRO_TEXT, 20 }, { INTRO_LINE, 1 }, { INTRO_WAIT, 200 }
+};
 
-TownsIntro::~TownsIntro() {
-	freeResources();
-}
-
-bool TownsIntro::loadResources() {
-	Shared::TownsScreen &screen = *g_engine->_townsScreen;
-	_fmtRes = new Shared::FMTownsResources();
-
-	_rasterizer = new Shared::TownsSjisRasterizer();
-	_rasterizer->loadFonts();
-
-	screen.setupDemoLayout(Shared::FMTOWNS_DEFAULT_PALETTE);
-	_box0 = new Shared::TextBox(screen, *_rasterizer);
-	if (!_box0->initialize(box0Config())) {
-		warning("TownsIntro: Failed to initialize text box 0");
-		return false;
-	}
-
-	_graphics = new IntroTownsGraphics(screen, Shared::FMTOWNS_DEFAULT_PALETTE);
-	_introPort = new IntroTownsPort(*_graphics, *_box0, *this);
-
-	if (!Shared::TIFFLoader::loadTIFFImage("HEADTTL.TIF", &_header) ||
-			_header.w != 640 || _header.h != 24 || !_header.format.isCLUT8()) {
-		warning("Could not load FM Towns intro header");
-		return false;
-	}
-
+static const Shared::IntroScript SCRIPT = {
 	// In the order of the story, which isn't the one of the names
-	const char *const names[] = {
-		"UT1_1.TIF", "UT1_3.TIF", "UT1_2.TIF", "UT1_4.TIF"
-	};
-	for (uint i = 0; i < ARRAYSIZE(names); ++i) {
-		if (!Shared::TIFFLoader::loadTIFFImage(names[i], &_slides[i]) ||
-				_slides[i].format.bytesPerPixel != 2) {
-			warning("Could not load FM Towns intro slide '%s'", names[i]);
-			return false;
-		}
-		IntroSlideRaster raster;
-		raster.pixels = static_cast<const byte *>(_slides[i].getPixels());
-		raster.dataBytes = _slides[i].pitch * _slides[i].h;
-		raster.width = _slides[i].w;
-		raster.height = _slides[i].h;
-		raster.bitsPerPixel = 16;
-		_graphics->setSlideRaster(i, raster);
-	}
+	{ "UT1_1.TIF", "UT1_3.TIF", "UT1_2.TIF", "UT1_4.TIF" },
+	TEXT_KEYS, STEPS, ARRAYSIZE(STEPS), kCdTrackTitle
+};
 
-	return true;
+Shared::TownsScreen &TownsIntro::screen() const {
+	return *g_engine->_townsScreen;
 }
 
-void TownsIntro::freeResources() {
-	delete _intro;
-	delete _fmtRes;
-	delete _introPort;
-	delete _graphics;
-	delete _box0;
-	delete _rasterizer;
-	_intro = nullptr;
-	_fmtRes = nullptr;
-	_introPort = nullptr;
-	_graphics = nullptr;
-	_box0 = nullptr;
-	_rasterizer = nullptr;
-
-	_header.free();
-	for (Graphics::Surface &slide : _slides)
-		slide.free();
+Shared::TownsSound &TownsIntro::sound() const {
+	return *g_engine->_townsSound;
 }
 
-void TownsIntro::setIntroStrings() {
-	const bool isJapanese = Shared::FMTownsResources::isJapanese();
-	_introPort->setKeepLastLine(!isJapanese);
-
-	int column = 0;
-	for (uint i = 0; i < IntroAssets::kTextCount; ++i) {
-		_introText[i] = _fmtRes->text(kTextKeys[i]);
-		if (isJapanese && !_introText[i].empty())
-			continue;
-
-		if (!isContinuation(i))
-			column = 0;
-		_introText[i] = Shared::wrapWords(_fmtRes->text(kTextKeys[i], false),
-			kTextColumns, column);
-	}
-
-	// The script skips the first byte of these three strings
-	for (uint i = 17; i <= 19; ++i)
-		_introText[i] = " " + _introText[i];
-
-	for (uint i = 0; i < IntroAssets::kTextCount; ++i)
-		_introAssets.text[i] = _introText[i].c_str();
-}
-
-void TownsIntro::startIntro() {
-	Shared::TownsScreen &screen = *g_engine->_townsScreen;
-
-	setIntroStrings();
-	delete _intro;
-	_intro = new IntroView(*_introPort, _introAssets, kMillisPerDelayUnit);
-	_headerTitle = _fmtRes->text("intro.header");
-	if (_headerTitle.empty())
-		_headerTitle = _fmtRes->text("intro.header", false);
-
-	screen.setWritePage(0);
-	screen.drawMainScreenFrame(0, 24, 640, 400, 0);
-	screen.drawHeader(_header, _headerTitle, *_rasterizer);
-	g_engine->_townsSound->playCdTrack(kCdTrackTitle);
-	_intro->start(g_system->getMillis());
-	finishIntro();
-}
-
-void TownsIntro::finishIntro() {
-	const IntroView::State state = _intro->state();
-	if (state == IntroView::kFailed)
-		error("FM Towns intro could not draw an image or text");
-	if (state == IntroView::kCompleted || state == IntroView::kInterrupted) {
-		g_engine->_townsSound->stopTune();
-		replaceView("TownsTitle");
-	}
-}
-
-void TownsIntro::clearPendingKeyPresses() {
-	Common::Array<Common::Event> pending;
-	Common::Event event;
-	Common::EventManager *eventManager = g_system->getEventManager();
-	while (eventManager->pollEvent(event)) {
-		if (event.type != Common::EVENT_KEYDOWN &&
-				event.type != Common::EVENT_KEYUP)
-			pending.push_back(event);
-	}
-	for (uint i = 0; i < pending.size(); ++i)
-		eventManager->pushEvent(pending[i]);
-}
-
-bool TownsIntro::msgFocus(const FocusMessage &msg) {
-	if (!loadResources())
-		error("Could not load the FM Towns intro resources");
-
-	// The screen may not exist yet, so the intro starts on the next frame
-	_startPending = true;
-	return View::msgFocus(msg);
-}
-
-bool TownsIntro::msgUnfocus(const UnfocusMessage &msg) {
-	freeResources();
-	return View::msgUnfocus(msg);
-}
-
-bool TownsIntro::msgKeypress(const KeypressMessage &msg) {
-	if (_intro && _intro->state() == IntroView::kRunning) {
-		Common::Event event;
-		event.type = Common::EVENT_KEYDOWN;
-		event.kbd = msg;
-		if (_intro->handleEvent(event))
-			finishIntro();
-	}
-	return true;
-}
-
-bool TownsIntro::tick() {
-	if (_startPending) {
-		_startPending = false;
-		startIntro();
-	} else if (_intro && _intro->state() == IntroView::kRunning) {
-		_intro->update(g_system->getMillis());
-		finishIntro();
-	}
-
-	return Shared::View::tick();
-}
-
-void TownsIntro::draw() {
-	if (_intro)
-		g_engine->_townsScreen->update(*g_engine->getScreen());
+TownsIntro::TownsIntro() : Shared::TownsIntroView(SCRIPT) {
 }
 
 } // namespace Views

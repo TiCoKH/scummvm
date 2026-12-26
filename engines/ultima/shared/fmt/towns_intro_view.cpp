@@ -59,19 +59,21 @@ void TownsIntroView::showPicture(int number) {
 		scr.putPixelBlock((const byte *)picture.getPixels(), picture.pitch * picture.h,
 			PICTURE_X, PICTURE_Y, picture.w, picture.h, 16);
 	scr.setWritePage(0);
+	clearText();
+}
 
+void TownsIntroView::clearText() {
 	_storyBox->prepare();
 	_storyBox->setCursor(0, 0);
-	_isLineDue = false;
+	_linesDue = 0;
 }
 
 void TownsIntroView::showText(int number) {
 	_storyBox->applyFont();
 	Common::String text = _resources->text(_script._textKeys[number]);
 	if (!FMTownsResources::isJapanese()) {
-		if (_isLineDue)
+		for (; _linesDue > 0; --_linesDue)
 			_storyBox->advanceLine();
-		_isLineDue = false;
 		int column = _storyBox->state().cursorColumn;
 		text = wrapWords(text, TEXT_COLUMNS, column);
 	}
@@ -90,10 +92,18 @@ void TownsIntroView::showNextSteps() {
 		case INTRO_TEXT:
 			showText(step._value);
 			break;
+		case INTRO_CLEAR:
+			clearText();
+			break;
 		case INTRO_LINE:
 			// An English text can fill the box, so its lines must not move up early
-			_isLineDue = true;
+			_linesDue = 1;
 			for (int i = 0; isJapanese && i < step._value; ++i)
+				_storyBox->advanceLine();
+			break;
+		case INTRO_EMPTY_LINE:
+			++_linesDue;
+			if (isJapanese)
 				_storyBox->advanceLine();
 			break;
 		case INTRO_WAIT_ENGLISH:

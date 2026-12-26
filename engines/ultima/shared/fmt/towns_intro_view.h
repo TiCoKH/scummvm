@@ -31,7 +31,9 @@ namespace Shared {
 enum IntroOp {
 	INTRO_PICTURE,
 	INTRO_TEXT,
-	INTRO_LINE,			// Start a new line
+	INTRO_CLEAR,		// Clear the text, as each picture does
+	INTRO_LINE,			// Start new lines, but only one in English
+	INTRO_EMPTY_LINE,	// One more line, also in English
 	INTRO_WAIT,
 	INTRO_WAIT_ENGLISH	// Not in the original. The English text is longer.
 };
@@ -50,14 +52,14 @@ struct IntroScript {
 	int _cdTrack;
 };
 
-/** Plays an intro (UT2DEMO, UT3DEMO), then goes on to the view "TownsTitle" */
+/** Plays an intro (UT1DEMO, UT2DEMO, UT3DEMO), then goes on to the view "TownsTitle" */
 class TownsIntroView : public TownsView {
 private:
 	static const int kPictures = 4;
 
 	const IntroScript &_script;
 	bool _isRunning = false;
-	bool _isLineDue = false;	// The next English text starts a new line
+	int _linesDue = 0;			// Before the next English text
 	int _step = 0;
 	uint32 _nextTime = 0;
 	Graphics::Surface _pictures[kPictures];
@@ -65,6 +67,7 @@ private:
 
 	void loadPictures();
 	void showPicture(int number);
+	void clearText();
 	void showText(int number);
 	/** Go on until the next pause */
 	void showNextSteps();

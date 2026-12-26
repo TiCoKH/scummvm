@@ -162,15 +162,6 @@ void TownsScreen::setPaletteForPage(int page, const byte *rgb, uint16 start, uin
 	markFullDirty();
 }
 
-void TownsScreen::applyDefaultPalette4bit(const byte *rgb) {
-	if (!rgb || !_writePage->ready || !_writePage->layer.format.isCLUT8() ||
-			_writePage->numCol < 16) {
-		warning("TownsScreen::applyDefaultPalette4bit(): Requires an indexed page and palette");
-		return;
-	}
-	setPaletteForPage(getWritePage(), rgb + 3, 1, 15);
-}
-
 void TownsScreen::setForegroundColor(uint16 colorID) {
 	if (colorID >= _writePage->numCol) {
 		warning("TownsScreen::setForegroundColor(): Invalid color %u", colorID);

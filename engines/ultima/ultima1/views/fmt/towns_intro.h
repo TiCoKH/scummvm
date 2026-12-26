@@ -22,57 +22,20 @@
 #ifndef ULTIMA_ULTIMA1_VIEWS_FMT_TOWNS_INTRO_H
 #define ULTIMA_ULTIMA1_VIEWS_FMT_TOWNS_INTRO_H
 
-#include "graphics/surface.h"
-#include "ultima/shared/engine/view.h"
-#include "ultima/shared/fmt/fmtowns_resources.h"
-#include "ultima/ultima1/views/fmt/intro_towns_port.h"
+#include "ultima/shared/fmt/towns_intro_view.h"
 
 namespace Ultima {
-
-namespace Shared {
-class TownsSjisRasterizer;
-}
-
 namespace Ultima1 {
 namespace Views {
 
-using namespace Graphics::Views;
-
-/**
- * FM Towns intro (UT1DEMO), which goes on to the title of the game
- */
-class TownsIntro : public Shared::View, public IntroKeyboardBuffer {
-private:
-	Graphics::Surface _header;
-	Graphics::Surface _slides[4];
-	Common::String _introText[IntroAssets::kTextCount];
-	IntroAssets _introAssets;
-	Shared::FMTownsResources *_fmtRes = nullptr;
-	Shared::TownsSjisRasterizer *_rasterizer = nullptr;
-	Shared::TextBox *_box0 = nullptr;
-	IntroTownsGraphics *_graphics = nullptr;
-	IntroTownsPort *_introPort = nullptr;
-	IntroView *_intro = nullptr;
-	bool _startPending = false;
-	Common::String _headerTitle;
-
-	bool loadResources();
-	void freeResources();
-	void setIntroStrings();
-	void startIntro();
-	void finishIntro();
-
-	void clearPendingKeyPresses() override;
+/** Intro of the FM Towns version (UT1DEMO) */
+class TownsIntro : public Shared::TownsIntroView {
+protected:
+	Shared::TownsScreen &screen() const override;
+	Shared::TownsSound &sound() const override;
 
 public:
 	TownsIntro();
-	~TownsIntro() override;
-
-	bool msgFocus(const FocusMessage &msg) override;
-	bool msgUnfocus(const UnfocusMessage &msg) override;
-	bool msgKeypress(const KeypressMessage &msg) override;
-	bool tick() override;
-	void draw() override;
 };
 
 } // namespace Views
