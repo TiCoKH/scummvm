@@ -35,6 +35,7 @@ Console::Console() : GUI::Debugger() {
 	if (g_engine->isFMTowns()) {
 		registerCmd("world", WRAP_METHOD(Console, cmdWorld));
 		registerCmd("torches", WRAP_METHOD(Console, cmdTorches));
+		registerCmd("items", WRAP_METHOD(Console, cmdItems));
 		return;
 	}
 
@@ -630,6 +631,30 @@ bool Console::cmdTorches(int argc, const char **argv) {
 	else
 		debugPrintf("torches [<0 to %d>]\n", MAX_TORCHES);
 	debugPrintf("Torches: %d\n", torches);
+	return true;
+}
+
+bool Console::cmdItems(int argc, const char **argv) {
+	const int MAX_ITEMS = 99;
+	// In the order of TownsItem
+	static const char *const NAMES[Data::TOWNS_ITEM_COUNT] = {
+		"ring", "wand", "staff", "boots", "cloak", "helm", "gem", "ankh",
+		"red gem", "skull key", "green gem", "brass button", "blue tassle",
+		"strange coin", "green idol", "tri-lithium"
+	};
+	if (!dynamic_cast<Views::TownsOverworld *>(g_engine->focusedView())) {
+		debugPrintf("Only works in the game\n");
+		return true;
+	}
+
+	int *items = g_engine->_townsRoster->current()._items;
+	const int number = argc == 3 ? atoi(argv[1]) : -1;
+	if (number >= 0 && number < Data::TOWNS_ITEM_COUNT)
+		items[number] = CLIP(atoi(argv[2]), 0, MAX_ITEMS);
+	else
+		debugPrintf("items <number> <count>\n");
+	for (int i = 0; i < Data::TOWNS_ITEM_COUNT; ++i)
+		debugPrintf("%2d %s: %d\n", i, NAMES[i], items[i]);
 	return true;
 }
 

@@ -49,6 +49,7 @@ private:
 	bool cmdSave(int argc, const char **argv);
 	bool cmdWorld(int argc, const char **argv);
 	bool cmdTorches(int argc, const char **argv);
+	bool cmdItems(int argc, const char **argv);
 
 public:
 	Console();

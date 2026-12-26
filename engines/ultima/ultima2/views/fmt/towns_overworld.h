@@ -23,6 +23,7 @@
 #define ULTIMA_ULTIMA2_VIEWS_FMT_TOWNS_OVERWORLD_H
 
 #include "common/array.h"
+#include "common/rect.h"
 #include "ultima/shared/fmt/towns_dungeon_view.h"
 #include "ultima/ultima2/data/towns_dungeon.h"
 #include "ultima/ultima2/data/towns_map.h"
@@ -35,7 +36,7 @@ namespace Ultima {
 namespace Ultima2 {
 namespace Views {
 
-/** The worlds of the FM Towns version, with their places, towers and dungeons */
+/** The worlds of the FM Towns version, with all that is in and between them */
 class TownsOverworld : public TownsGameView {
 private:
 	typedef Graphics::Views::KeypressMessage KeypressMessage;
@@ -52,8 +53,19 @@ private:
 		kStateReadyWeapon,
 		kStateReadyArmour,
 		kStateReadySpell,
+		kStateCountdown,	// Before the rocket launches
+		kStateFlying,		// A key can be pressed, but nothing waits for it
+		kStateCoordinate,	// Typing the goal of the hyperdrive
+		kStateHyperdrive,
 		kStateAsleep,		// The turns pass without commands
 		kStateDead			// Waits for a key
+	};
+
+	enum Flight {
+		kFlightNone,
+		kFlightPlane,
+		kFlightSpace,
+		kFlightOrbit		// Over the map of a planet, before landing
 	};
 
 	/** What a direction is asked for */
@@ -91,6 +103,8 @@ private:
 	static const int kViewCenter = kViewTiles / 2;
 	static const int kHealTurns = 16;
 	static const int kMaxItems = 99;
+	static const int kStars = 32;
+	static const int kCoordinates = 3;
 	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
 
 	Data::TownsMap _map;
@@ -114,6 +128,17 @@ private:
 	Common::Array<Effect> _effects;	// Still to be shown on the map
 	Flash _flash = kFlashNone;
 	int _flashFrame = 0;
+
+	Flight _flight = kFlightNone;
+	uint32 _nextStepTime = 0;	// Of a flight or its countdown
+	int _countdown = 0;
+	Common::Point _planeStep;	// Direction of the plane
+	int _orbitSteps = 0;
+	bool _isAtPlanet = false;	// The rocket can land
+	int _coordinates[kCoordinates] = {};
+	int _coordinate = 0;		// The one that is typed
+	int _hyperdriveStep = 0;
+	Common::Point _stars[kStars];	// In the view
 
 	Action _nextAction = nullptr;	// After a key, a number or Yes
 	Action _noAction = nullptr;
@@ -143,6 +168,7 @@ private:
 
 	void drawLabels();
 	void drawStatus();
+	void drawStatusValues();
 	void drawPlayerImage();
 	/** Show the attributes or a list of the commands or spells */
 	void openValuePage(int page);
@@ -195,6 +221,9 @@ private:
 	/** Get the character ready for the world */
 	void preparePlayer();
 	bool enterWorld(int world);
+	/** Enter a world without its tune */
+	bool loadWorld(int world);
+	void playWorldTune(int world);
 	/** Go back from a place or dungeon. Returns false if that fails. */
 	bool returnToWorld();
 	/** Give the monsters of the current map their pictures and hits */
@@ -307,6 +336,31 @@ private:
 	void moveDungeonMonsters();
 	void dungeonMonsterAttack(const Data::TownsDungeonSquare &square);
 	void printDungeonMonster(int type);
+
+	// Plane, rocket and space, in towns_flight.cpp
+	void launch();
+	void countDown();
+	void takeOff();
+	/** Wait for the next command while the flight goes on */
+	void continueFlight();
+	void updateFlight(uint32 now);
+	void handleFlightCommand(const KeypressMessage &msg);
+	void turnPlane(int deltaX, int deltaY, const char *directionKey);
+	void moveInFlight();
+	void land();
+	void jump();
+
+	void drawSpaceStatus();
+	void setupStars();
+	void moveStars(bool leavesTrails);
+	void handleSpaceCommand(const KeypressMessage &msg);
+	void finishSpaceCommand();
+	void askCoordinate();
+	void handleCoordinateKey(const KeypressMessage &msg);
+	void updateHyperdrive();
+	void finishHyperdrive();
+	void hitSun();
+	void enterOrbit();
 
 protected:
 	void start() override;

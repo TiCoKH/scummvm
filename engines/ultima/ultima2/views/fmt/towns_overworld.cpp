@@ -169,12 +169,29 @@ int TownsOverworld::mapNumber() const {
 }
 
 void TownsOverworld::drawLabels() {
+	_statusBox->applyFont();
+	_statusBox->fillArea(0, 0, _statusBox->state().maxColumns, 2);
 	printName(*_statusBox, 0, 0, player()._name);
-	printAt(*_statusBox, 2, 1, "status.h_e");
-	printAt(*_statusBox, 2, 2, "status.f_g");
+	if (_flight == kFlightSpace) {
+		printAt(*_statusBox, 0, 1, "status.h_fuel");
+		printAt(*_statusBox, 0, 2, "status.x_y_z");
+	} else {
+		printAt(*_statusBox, 2, 1, "status.h_e");
+		printAt(*_statusBox, 2, 2, "status.f_g");
+	}
 }
 
 void TownsOverworld::drawStatus() {
+	if (_flight == kFlightSpace)
+		drawSpaceStatus();
+	else
+		drawStatusValues();
+	drawPlayerImage();
+	drawValues();
+	drawPosition();
+}
+
+void TownsOverworld::drawStatusValues() {
 	const int LOW_HITS = 50;
 	const Data::TownsCharacter &c = player();
 	const struct {
@@ -195,10 +212,6 @@ void TownsOverworld::drawStatus() {
 		printNumber(*_statusBox, value._value, 4);
 	}
 	_statusBox->setFontColor(15);
-
-	drawPlayerImage();
-	drawValues();
-	drawPosition();
 }
 
 void TownsOverworld::drawPlayerImage() {
@@ -267,9 +280,10 @@ void TownsOverworld::drawPosition() {
 }
 
 void TownsOverworld::drawMap() {
+	// The stars in space are already in the view
 	if (_dungeon.isActive())
 		drawDungeon();
-	else
+	else if (_flight != kFlightSpace)
 		drawTiles();
 
 	screen().setWritePage(1);
@@ -343,7 +357,8 @@ void TownsOverworld::animate() {
 	}
 
 	drawMap();
-	if (_state != kStateAsleep && _state != kStateMore)
+	if (_state != kStateAsleep && _state != kStateMore &&
+			_state != kStateCountdown && _state != kStateHyperdrive)
 		drawCursor(*_messageBox);
 	present();
 }
@@ -465,10 +480,20 @@ void TownsOverworld::handleCommand(const KeypressMessage &msg) {
 		case Common::KEYCODE_i:
 			igniteTorch();
 			break;
+		case Common::KEYCODE_h:
+			sound().playEffect(Shared::kEffectWhat);
+			message("command.hyper_space");
+			break;
+		case Common::KEYCODE_j:
+			jump();
+			break;
 		case Common::KEYCODE_k:
 			sound().playEffect(Shared::kEffectWhat);
 			sound().playEffect(Shared::kEffectFuzz);
 			message("command.climb_nothere");
+			break;
+		case Common::KEYCODE_l:
+			launch();
 			break;
 		case Common::KEYCODE_m:
 			openSpellList();
@@ -950,6 +975,12 @@ void TownsOverworld::passTurn() {
 }
 
 void TownsOverworld::endTurn() {
+	if (_flight != kFlightNone) {
+		// Nothing else happens during a flight
+		continueFlight();
+		return;
+	}
+
 	if (_dungeon.isActive()) {
 		if (_timeStopped > 0)
 			--_timeStopped;
@@ -1086,10 +1117,18 @@ void TownsOverworld::preparePlayer() {
 	_isHalfTurn = false;
 	_timeStopped = 0;
 	_light = 0;
+	_flight = kFlightNone;
 	_effects.clear();
 }
 
 bool TownsOverworld::enterWorld(int world) {
+	if (!loadWorld(world))
+		return false;
+	playWorldTune(world);
+	return true;
+}
+
+bool TownsOverworld::loadWorld(int world) {
 	if (!_tiles.loadMapTiles(Data::TownsWorld::getTileSet(world)))
 		return false;
 	_map.enterWorld(world);
@@ -1101,9 +1140,11 @@ bool TownsOverworld::enterWorld(int world) {
 		for (const Data::TownsObject &object : CHEAT_VEHICLES)
 			worlds().setObject(world, object._x, object._y, object._type);
 	}
-
-	sound().playTune(world < Data::TownsWorld::kEras ? kTuneEras : kTunePlanets);
 	return true;
+}
+
+void TownsOverworld::playWorldTune(int world) {
+	sound().playTune(world < Data::TownsWorld::kEras ? kTuneEras : kTunePlanets);
 }
 
 bool TownsOverworld::returnToWorld() {
@@ -1213,6 +1254,7 @@ void TownsOverworld::freeResources() {
 	_headingBox = nullptr;
 	_levelBox = nullptr;
 	_dungeon.leave();
+	_flight = kFlightNone;
 
 	if (_state != kStateNone) {
 		sound().clearPendingEffects();
@@ -1231,6 +1273,7 @@ TownsOverworld::~TownsOverworld() {
 
 bool TownsOverworld::goTo(const Data::TownsPosition &position) {
 	if (_state == kStateNone || _state == kStateDead ||
+			_state == kStateCountdown || _flight != kFlightNone ||
 			position._world < 0 || position._world >= Data::TOWNS_WORLD_COUNT ||
 			position._x != Data::TownsMap::wrap(position._x) ||
 			position._y != Data::TownsMap::wrap(position._y))
@@ -1289,6 +1332,15 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case kStateReadySpell:
 		handleSpellKey(msg);
 		break;
+	case kStateFlying:
+		if (_flight == kFlightSpace)
+			handleSpaceCommand(msg);
+		else
+			handleFlightCommand(msg);
+		break;
+	case kStateCoordinate:
+		handleCoordinateKey(msg);
+		break;
 	case kStateDead:
 		if (msg.ascii != 0)
 			revive();
@@ -1310,6 +1362,8 @@ bool TownsOverworld::tick() {
 		endTurn();
 		redrawAll();
 	}
+	if (_state == kStateCountdown || _state == kStateFlying || _state == kStateHyperdrive)
+		updateFlight(now);
 	if (_state != kStateNone && now >= _nextFrameTime) {
 		_nextFrameTime = now + FRAME_MILLIS;
 		animate();
