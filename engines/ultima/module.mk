@@ -186,8 +186,10 @@ MODULE_OBJS += \
 	ultima2/views/fmt/towns_combat.o \
 	ultima2/views/fmt/towns_game_view.o \
 	ultima2/views/fmt/towns_overworld.o \
+	ultima2/views/fmt/towns_places.o \
 	ultima2/views/fmt/towns_roster_view.o \
 	ultima2/views/fmt/towns_title.o \
+	ultima2/views/fmt/towns_trade.o \
 	ultima2/views/game.o \
 	ultima2/views/helm_map.o \
 	ultima2/views/location_map.o \

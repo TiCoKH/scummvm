@@ -28,7 +28,10 @@ namespace Ultima2 {
 /** Tunes of the game */
 enum TownsTune {
 	kTuneEras = 0,
-	kTunePlanets = 7
+	kTuneCastle = 6,
+	kTunePlanets = 7,
+	kTuneTowne = 8,
+	kTuneVillage = 9
 };
 
 /** Audio tracks of the CD */

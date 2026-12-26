@@ -345,6 +345,7 @@ TownsShopType TownsWorld::getShop(TownsMapKind kind, int x, int y) {
 
 	switch (kind) {
 	case TMAP_VILLAGE:
+	case TMAP_CASTLE:
 		return VILLAGE_SHOPS[quarter];
 	case TMAP_TOWNE:
 		return TOWNE_SHOPS[quarter];

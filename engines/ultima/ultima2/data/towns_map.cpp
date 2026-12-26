@@ -21,6 +21,7 @@
 
 #include "ultima/ultima2/data/towns_map.h"
 
+#include "common/algorithm.h"
 #include "common/file.h"
 #include "common/textconsole.h"
 
@@ -35,6 +36,7 @@ static const byte PLACE_TILES[] = {
 
 bool TownsMap::load() {
 	_world = TWORLD_NONE;
+	_place = nullptr;
 	_maps.resize(kMapCount * kMapBytes);
 
 	Common::File f;
@@ -52,6 +54,7 @@ void TownsMap::enterWorld(int world) {
 	assert(world >= 0 && world < TOWNS_WORLD_COUNT && !_maps.empty());
 
 	_world = world;
+	_place = nullptr;
 	const byte *map = &_maps[(TownsWorld::getMap(world) - 1) * kMapBytes];
 	_tiles.resize(kMapBytes);
 
@@ -75,6 +78,22 @@ void TownsMap::enterWorld(int world) {
 	}
 }
 
+void TownsMap::enterPlace(const TownsPlace &place) {
+	assert(place._world == _world);
+	_place = &place;
+	const byte *map = &_maps[(place._map - 1) * kMapBytes];
+	Common::copy(map, map + kMapBytes, &_tiles[0]);
+}
+
+bool TownsMap::isOutside(int x, int y) const {
+	return _place && (x != wrap(x) || y != wrap(y));
+}
+
+bool TownsMap::isEdge(int x, int y) const {
+	const int LAST = TOWNS_MAP_SIZE - 1;
+	return _place && (x <= 0 || x >= LAST || y <= 0 || y >= LAST);
+}
+
 byte TownsMap::getTile(int x, int y) const {
 	return _tiles[wrap(y) * TOWNS_MAP_SIZE + wrap(x)];
 }
@@ -84,6 +103,10 @@ byte TownsMap::getTerrain(int x, int y) const {
 	if (tile == TTILE_SEA || (tile >= TTILE_FIRST_SHORE && tile <= TTILE_LAST_SHORE))
 		return TTILE_WATER;
 	return tile;
+}
+
+void TownsMap::openDoor(int x, int y) {
+	_tiles[wrap(y) * TOWNS_MAP_SIZE + wrap(x)] = TTILE_FLOOR;
 }
 
 void TownsMap::convert() {

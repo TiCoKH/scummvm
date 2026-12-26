@@ -48,7 +48,7 @@ public:
 	/** Draw to an 8-bit buffer. The pitch is in pixels. */
 	void drawTile(byte *dest, int pitch, int tile) const;
 	/** Draw a character, person, monster, vehicle or shot */
-	void drawSprite(byte *dest, int pitch, int sprite) const;
+	void drawSprite(byte *dest, int pitch, int sprite, bool isAnimated = true) const;
 
 private:
 	static const int kWaterFrames = 16;

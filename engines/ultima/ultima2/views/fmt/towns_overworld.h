@@ -33,16 +33,20 @@ namespace Ultima {
 namespace Ultima2 {
 namespace Views {
 
-/** The worlds of the FM Towns version */
+/** The worlds of the FM Towns version, with their villages, townes and castles */
 class TownsOverworld : public TownsGameView {
 private:
 	typedef Graphics::Views::KeypressMessage KeypressMessage;
+	typedef void (TownsOverworld::*Action)();
 
 	enum State {
 		kStateNone,
 		kStateCommand,
-		kStateAskExit,		// If the game should end
+		kStateYesNo,
+		kStateMore,			// Waits for a key to go on with a text
+		kStateNumber,
 		kStateDirection,
+		kStateArticle,		// Choosing something in a shop
 		kStateReadyWeapon,
 		kStateReadyArmour,
 		kStateAsleep,		// The turns pass without commands
@@ -52,7 +56,11 @@ private:
 	/** What a direction is asked for */
 	enum DirectionUse {
 		kUseAttack,
-		kUseFire
+		kUseFire,
+		kUseTransact,
+		kUseOffer,
+		kUseSteal,
+		kUseUnlock
 	};
 
 	/** How the colors of the map change for a moment */
@@ -78,6 +86,7 @@ private:
 
 	static const int kViewTiles = 11;
 	static const int kViewCenter = kViewTiles / 2;
+	static const int kHealTurns = 16;
 	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
 
 	Data::TownsMap _map;
@@ -98,6 +107,19 @@ private:
 	Flash _flash = kFlashNone;
 	int _flashFrame = 0;
 
+	Action _nextAction = nullptr;	// After a key, a number or Yes
+	Action _noAction = nullptr;
+	int _maxDigits = 0;
+	int _number = 0;			// Was typed, 0 if canceled
+	int _creditsPage = 0;
+	int _healCounter = kHealTurns;
+	bool _isAlarmed = false;	// The player was seen stealing
+	int _offerDialog = 0;		// Person who gets the gold
+
+	Data::TownsShopType _shop = Data::TSHOP_NONE;
+	int _article = 0;			// From 1. For the oracle, the text to show.
+	int _price = 0;
+
 	Shared::TextBox *_statusBox = nullptr;
 	Shared::TextBox *_valueBox = nullptr;
 	Shared::TextBox *_messageBox = nullptr;
@@ -106,6 +128,8 @@ private:
 	static Data::TownsCharacter &player();
 	static Data::TownsWorldState &worlds();
 	int playerSprite() const;
+	/** Number of the current world or place for TownsWorldState */
+	int mapNumber() const;
 
 	void drawLabels();
 	void drawStatus();
@@ -124,6 +148,8 @@ private:
 	/** Print without starting a new line. The key can be nullptr. */
 	void printText(const char *key);
 	void message(const char *key);
+	/** Message in the color of what people say */
+	void say(const char *key);
 	/** Put the cursor where the next command is shown */
 	void prompt();
 	void handleCommand(const KeypressMessage &msg);
@@ -136,7 +162,15 @@ private:
 	void leaveVehicle();
 	void negateTime();
 	void saveAndQuit();
-	void handleExitKey(const KeypressMessage &msg);
+	void exitToTitle();
+
+	// Questions. The turn ends after the action, unless that asks again.
+	void askYesNo(Action yesAction, Action noAction);
+	void handleYesNoKey(const KeypressMessage &msg);
+	void waitForKey(Action nextAction);
+	void askNumber(int maxDigits, Action nextAction);
+	void handleNumberKey(const KeypressMessage &msg);
+	void runAction(Action action);
 
 	void beginTurn();
 	void passTurn();
@@ -150,6 +184,8 @@ private:
 	/** Get the character ready for the world */
 	void preparePlayer();
 	bool enterWorld(int world);
+	/** Give the monsters of the current map their pictures and hits */
+	void prepareMonsters();
 	/** Open the gate that belongs to the world and the phase */
 	void openTimeGate();
 	bool isTimeGate(int x, int y) const;
@@ -162,6 +198,7 @@ private:
 	void strike(int deltaX, int deltaY);
 	void damageMonster(Data::TownsMonster &monster);
 	void defeatMonster(Data::TownsMonster &monster);
+	void alarmMonsters();
 	void giveReward(int type);
 	void removeMonster(Data::TownsMonster &monster, int object = Data::TOBJECT_NONE);
 	void addGold(int amount);
@@ -181,6 +218,47 @@ private:
 	void hitByShot(int type);
 	/** Returns true if an item protected the player from the spell */
 	bool resistSpell(const char *spellKey, int item, const char *savedKey);
+
+	// Villages, townes and castles, in towns_places.cpp
+	void enter();
+	void enterPlace(const Data::TownsPlace &place);
+	void leavePlace();
+	void readSign(const Data::TownsSign &sign);
+	void showCredits();
+	void get();
+	void unlock(int deltaX, int deltaY);
+	void transact(int deltaX, int deltaY);
+	void talk(const Data::TownsMonster &monster);
+	void talkToKing();
+	void offer(int deltaX, int deltaY);
+	void giveOffer();
+	void offerForAttribute();
+	void askSteal();
+	void steal(int deltaX, int deltaY);
+	void failStealing();
+
+	// Shops, in towns_trade.cpp
+	static bool isCounter(int tile);
+	bool payGold(int amount);
+	int getPrice(int article);
+	void openShop();
+	void openArticles();
+	void handleArticleKey(const KeypressMessage &msg);
+	void offerArticle();
+	void declineArticle();
+	void buyArticle();
+	void openPub();
+	void buyDrink();
+	void giveTip();
+	void tellHint(int hint);
+	void openOracle();
+	void payOracle();
+	void showOracleText();
+	void openFoodShop();
+	void buyFood();
+	void openHorseShop();
+	void buyHorse();
+	void declineSale();
 
 protected:
 	void start() override;

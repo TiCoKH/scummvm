@@ -116,11 +116,12 @@ void TownsTiles::drawTile(byte *dest, int pitch, int tile) const {
 	}
 }
 
-void TownsTiles::drawSprite(byte *dest, int pitch, int sprite) const {
+void TownsTiles::drawSprite(byte *dest, int pitch, int sprite,
+		bool isAnimated) const {
 	if (sprite < 0 || sprite >= kSpriteCount)
 		return;
 
-	const byte *image = getSpriteImage(sprite + (_swapped[sprite] ? 1 : 0));
+	const byte *image = getSpriteImage(sprite + (isAnimated && _swapped[sprite] ? 1 : 0));
 	if (image)
 		drawMasked(dest, pitch, image);
 }

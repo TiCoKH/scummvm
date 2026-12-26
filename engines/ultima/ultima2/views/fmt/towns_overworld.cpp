@@ -163,6 +163,10 @@ int TownsOverworld::playerSprite() const {
 	}
 }
 
+int TownsOverworld::mapNumber() const {
+	return _map.place() ? (int)Data::TownsWorldState::kPlace : _map.world();
+}
+
 void TownsOverworld::drawLabels() {
 	printName(*_statusBox, 0, 0, player()._name);
 	printAt(*_statusBox, 2, 1, "status.h_e");
@@ -270,12 +274,17 @@ void TownsOverworld::drawMap() {
 			const int mapX = Data::TownsMap::wrap(c._x - kViewCenter + x);
 			const int mapY = Data::TownsMap::wrap(c._y - kViewCenter + y);
 			byte *dest = &_viewPixels[(y * kViewSize + x) * TILE_SIZE];
+			if (_map.isOutside(c._x - kViewCenter + x, c._y - kViewCenter + y)) {
+				_tiles.drawTile(dest, kViewSize, Data::TTILE_GRASS);
+				continue;
+			}
 
 			_tiles.drawTile(dest, kViewSize, isTimeGate(mapX, mapY) ?
 				(int)Data::TTILE_TIME_GATE : _map.getTile(mapX, mapY));
-			const int object = worlds().getObject(_map.world(), mapX, mapY);
+			const int object = worlds().getObject(mapNumber(), mapX, mapY);
 			if (object != Data::TOBJECT_NONE)
-				_tiles.drawSprite(dest, kViewSize, object);
+				_tiles.drawSprite(dest, kViewSize, object,
+					worlds().isAnimated(mapNumber(), mapX, mapY));
 		}
 	}
 	if (!_effects.empty())
@@ -314,14 +323,17 @@ void TownsOverworld::animate() {
 	const Data::TownsCharacter &c = player();
 	for (int y = -kViewCenter; y <= kViewCenter; ++y) {
 		for (int x = -kViewCenter; x <= kViewCenter; ++x) {
-			const int object = worlds().getObject(_map.world(), c._x + x, c._y + y);
+			if (_map.isOutside(c._x + x, c._y + y) ||
+					!worlds().isAnimated(mapNumber(), c._x + x, c._y + y))
+				continue;
+			const int object = worlds().getObject(mapNumber(), c._x + x, c._y + y);
 			if (object != Data::TOBJECT_NONE && getRandomNumber(6) == 0)
 				_tiles.swapSprite(object);
 		}
 	}
 
 	drawMap();
-	if (_state != kStateAsleep)
+	if (_state != kStateAsleep && _state != kStateMore)
 		drawCursor(*_messageBox);
 	present();
 }
@@ -366,6 +378,12 @@ void TownsOverworld::printText(const char *key) {
 void TownsOverworld::message(const char *key) {
 	printText(key);
 	_messageBox->advanceLine();
+}
+
+void TownsOverworld::say(const char *key) {
+	_messageBox->setFontColor(11);
+	message(key);
+	_messageBox->setFontColor(15);
 }
 
 void TownsOverworld::prompt() {
@@ -415,14 +433,40 @@ void TownsOverworld::handleCommand(const KeypressMessage &msg) {
 		case Common::KEYCODE_b:
 			board();
 			break;
+		case Common::KEYCODE_e:
+			enter();
+			break;
+		case Common::KEYCODE_g:
+			get();
+			break;
 		case Common::KEYCODE_n:
 			negateTime();
+			break;
+		case Common::KEYCODE_o:
+			printText("offer.offer_gold_whom_to");
+			askDirection(kUseOffer);
 			break;
 		case Common::KEYCODE_q:
 			saveAndQuit();
 			break;
 		case Common::KEYCODE_r:
 			openReadyList(kStateReadyWeapon);
+			break;
+		case Common::KEYCODE_s:
+			askSteal();
+			break;
+		case Common::KEYCODE_t:
+			printText("transact.transact");
+			askDirection(kUseTransact);
+			break;
+		case Common::KEYCODE_u:
+			message("command.unlock");
+			if (player()._keys > 0) {
+				askDirection(kUseUnlock);
+			} else {
+				sound().playEffect(Shared::kEffectBump);
+				message("command.no_key");
+			}
 			break;
 		case Common::KEYCODE_w:
 			openReadyList(kStateReadyArmour);
@@ -472,7 +516,7 @@ void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
 
 bool TownsOverworld::tryToEnter(int x, int y) {
 	const Data::TownsCharacter &c = player();
-	const Data::TownsMonster *monster = worlds().findMonster(_map.world(), x, y);
+	const Data::TownsMonster *monster = worlds().findMonster(mapNumber(), x, y);
 	const int object = getObject(x, y);
 	const int tile = object != Data::TOBJECT_NONE ? object : _map.getTerrain(x, y);
 	bool isBlocked = false;
@@ -589,12 +633,29 @@ void TownsOverworld::handleDirection(const KeypressMessage &msg) {
 		message("move.pass");
 	} else {
 		message(directionKey);
-		if (_directionUse == kUseAttack)
+		switch (_directionUse) {
+		case kUseAttack:
 			strike(deltaX, deltaY);
-		else
+			break;
+		case kUseFire:
 			fireCannon(deltaX, deltaY);
+			break;
+		case kUseTransact:
+			transact(deltaX, deltaY);
+			break;
+		case kUseOffer:
+			offer(deltaX, deltaY);
+			break;
+		case kUseSteal:
+			steal(deltaX, deltaY);
+			break;
+		case kUseUnlock:
+			unlock(deltaX, deltaY);
+			break;
+		}
 	}
-	endTurn();
+	if (_state == kStateCommand)
+		endTurn();
 }
 
 void TownsOverworld::board() {
@@ -633,7 +694,7 @@ void TownsOverworld::board() {
 	_facingEast = false;
 	// The pirates stay on their ship
 	if (object != Data::TOBJECT_PIRATES)
-		worlds().setObject(_map.world(), c._x, c._y, Data::TOBJECT_NONE);
+		worlds().setObject(mapNumber(), c._x, c._y, Data::TOBJECT_NONE);
 }
 
 void TownsOverworld::leaveVehicle() {
@@ -672,7 +733,7 @@ void TownsOverworld::leaveVehicle() {
 		message("command.cant_xit");
 		return;
 	}
-	worlds().setObject(_map.world(), c._x, c._y, object);
+	worlds().setObject(mapNumber(), c._x, c._y, object);
 	c._shape = Data::TOWNS_ON_FOOT;
 }
 
@@ -709,11 +770,21 @@ void TownsOverworld::saveAndQuit() {
 		message("disk.save_error");
 
 	printText("command.exit_to_menu");
-	showInfo("ask.yes_or_no");
-	_state = kStateAskExit;
+	askYesNo(&TownsOverworld::exitToTitle, nullptr);
 }
 
-void TownsOverworld::handleExitKey(const KeypressMessage &msg) {
+void TownsOverworld::exitToTitle() {
+	replaceView("TownsTitle");
+}
+
+void TownsOverworld::askYesNo(Action yesAction, Action noAction) {
+	showInfo("ask.yes_or_no");
+	_nextAction = yesAction;
+	_noAction = noAction;
+	_state = kStateYesNo;
+}
+
+void TownsOverworld::handleYesNoKey(const KeypressMessage &msg) {
 	const char *answerKey;
 	switch (msg.keycode) {
 	case Common::KEYCODE_y:
@@ -732,10 +803,64 @@ void TownsOverworld::handleExitKey(const KeypressMessage &msg) {
 	eraseCursor(*_messageBox);
 	message(answerKey);
 	clearInfo();
+	runAction(msg.keycode == Common::KEYCODE_y ? _nextAction : _noAction);
+}
+
+void TownsOverworld::waitForKey(Action nextAction) {
+	showInfo("ask.more");
+	_nextAction = nextAction;
+	_state = kStateMore;
+}
+
+void TownsOverworld::askNumber(int maxDigits, Action nextAction) {
+	_entry.clear();
+	_maxDigits = maxDigits;
+	_nextAction = nextAction;
+	_state = kStateNumber;
+}
+
+void TownsOverworld::handleNumberKey(const KeypressMessage &msg) {
+	bool isDone = false;
+
+	switch (msg.keycode) {
+	case Common::KEYCODE_ESCAPE:
+		while (!_entry.empty())
+			eraseCharacter(*_messageBox);
+		isDone = true;
+		break;
+	case Common::KEYCODE_RETURN:
+	case Common::KEYCODE_KP_ENTER:
+		isDone = true;
+		break;
+	case Common::KEYCODE_BACKSPACE:
+	case Common::KEYCODE_LEFT:
+		if (_entry.empty())
+			sound().playEffect(Shared::kEffectWhat);
+		eraseCharacter(*_messageBox);
+		break;
+	default:
+		if (!Common::isDigit(msg.ascii) || (_entry.empty() && msg.ascii == '0')) {
+			if (msg.ascii != 0)
+				sound().playEffect(Shared::kEffectWhat);
+		} else if ((int)_entry.size() < _maxDigits) {
+			typeCharacter(*_messageBox, (char)msg.ascii);
+		}
+		break;
+	}
+	if (!isDone)
+		return;
+
+	eraseCursor(*_messageBox);
+	_number = atoi(_entry.c_str());
+	_messageBox->advanceLine();
+	runAction(_nextAction);
+}
+
+void TownsOverworld::runAction(Action action) {
 	_state = kStateCommand;
-	if (msg.keycode == Common::KEYCODE_y)
-		replaceView("TownsTitle");
-	else
+	if (action)
+		(this->*action)();
+	if (_state == kStateCommand)
 		endTurn();
 }
 
@@ -763,6 +888,12 @@ void TownsOverworld::passTurn() {
 		message("turn.starving");
 	}
 
+	// The player only recovers inside
+	if (--_healCounter < 0)
+		_healCounter = kHealTurns;
+	if (_healCounter == 0 && c._mapKind != Data::TMAP_WORLD && c._hits < c._maxHits)
+		++c._hits;
+
 	if (c._sleeping > 0 && --c._sleeping > 0) {
 		_messageBox->setFontColor(14);
 		_messageBox->applyFont();
@@ -778,6 +909,8 @@ void TownsOverworld::passTurn() {
 
 void TownsOverworld::endTurn() {
 	++player()._moves;
+	if (_map.isEdge(player()._x, player()._y))
+		leavePlace();
 	updateTimeGate();
 
 	// The player gets two moves in a vehicle for one of the monsters
@@ -790,14 +923,15 @@ void TownsOverworld::endTurn() {
 		--_timeStopped;
 	} else if (!_isHalfTurn) {
 		moveMonsters();
-		spawnMonster();
+		if (!_map.place())
+			spawnMonster();
 	}
 	beginTurn();
 }
 
 void TownsOverworld::updateTimeGate() {
 	Data::TownsCharacter &c = player();
-	if (_map.world() >= Data::TownsWorld::kEras)
+	if (_map.place() || _map.world() >= Data::TownsWorld::kEras)
 		return;
 
 	if (isTimeGate(c._x, c._y)) {
@@ -901,23 +1035,11 @@ void TownsOverworld::preparePlayer() {
 }
 
 bool TownsOverworld::enterWorld(int world) {
-	const int OTHER_TILE_CHANCE = 6;
 	if (!_tiles.loadMapTiles(Data::TownsWorld::getTileSet(world)))
 		return false;
 	_map.enterWorld(world);
-
 	// The monsters recover while the player is away
-	Data::TownsMonster *monsters = worlds().monsters(world);
-	for (int i = 0; i < Data::TOWNS_MAX_PEOPLE; ++i) {
-		Data::TownsMonster &monster = monsters[i];
-		const Data::TownsMonsterInfo *info = Data::TownsMonsters::getInfo(monster._type);
-		if (!info)
-			continue;
-		monster._hits = info->_hits;
-		monster._tile = getRandomNumber(OTHER_TILE_CHANCE - 1) == 0 ?
-			info->_tile2 : info->_tile;
-		worlds().setObject(world, monster._x, monster._y, monster._tile);
-	}
+	prepareMonsters();
 
 	if (world == Data::TWORLD_1423_BC &&
 			player().getCheatMode() == Data::TCHEAT_DUNGEON_MASTER) {
@@ -927,6 +1049,22 @@ bool TownsOverworld::enterWorld(int world) {
 
 	sound().playTune(world < Data::TownsWorld::kEras ? kTuneEras : kTunePlanets);
 	return true;
+}
+
+void TownsOverworld::prepareMonsters() {
+	const int OTHER_TILE_CHANCE = 6;
+	Data::TownsMonster *monsters = worlds().monsters(mapNumber());
+
+	for (int i = 0; i < Data::TOWNS_MAX_PEOPLE; ++i) {
+		Data::TownsMonster &monster = monsters[i];
+		const Data::TownsMonsterInfo *info = Data::TownsMonsters::getInfo(monster._type);
+		if (!info)
+			continue;
+		monster._hits = info->_hits;
+		monster._tile = getRandomNumber(OTHER_TILE_CHANCE - 1) == 0 ?
+			info->_tile2 : info->_tile;
+		worlds().setObject(mapNumber(), monster._x, monster._y, monster._tile);
+	}
 }
 
 void TownsOverworld::openTimeGate() {
@@ -959,7 +1097,7 @@ void TownsOverworld::enterTimeGate() {
 
 int TownsOverworld::getObject(int x, int y) const {
 	return isTimeGate(x, y) ? (int)Data::TTILE_TIME_GATE :
-		worlds().getObject(_map.world(), x, y);
+		worlds().getObject(mapNumber(), x, y);
 }
 
 void TownsOverworld::start() {
@@ -1025,9 +1163,10 @@ bool TownsOverworld::goTo(const Data::TownsPosition &position) {
 		return false;
 
 	Data::TownsCharacter &c = player();
-	if (_map.world() != position._world) {
+	if (_map.world() != position._world || _map.place()) {
 		if (!enterWorld(position._world))
 			return false;
+		c._mapKind = Data::TMAP_WORLD;
 		c._world = position._world;
 		openTimeGate();
 	}
@@ -1050,11 +1189,23 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case kStateCommand:
 		handleCommand(msg);
 		break;
-	case kStateAskExit:
-		handleExitKey(msg);
+	case kStateYesNo:
+		handleYesNoKey(msg);
+		break;
+	case kStateMore:
+		if (msg.ascii != 0) {
+			clearInfo();
+			runAction(_nextAction);
+		}
+		break;
+	case kStateNumber:
+		handleNumberKey(msg);
 		break;
 	case kStateDirection:
 		handleDirection(msg);
+		break;
+	case kStateArticle:
+		handleArticleKey(msg);
 		break;
 	case kStateReadyWeapon:
 	case kStateReadyArmour:

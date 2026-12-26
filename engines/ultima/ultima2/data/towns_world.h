@@ -172,7 +172,7 @@ public:
 	/** String key of a tile's name, or nullptr */
 	static const char *getTileKey(int tile);
 
-	/** Shop in the quarter of a village or towne where the position is */
+	/** Shop in the quarter of the place where the position is. Castles are like villages. */
 	static TownsShopType getShop(TownsMapKind kind, int x, int y);
 
 	/** Where the time gate of an era stands */

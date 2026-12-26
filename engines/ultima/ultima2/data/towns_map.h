@@ -29,7 +29,7 @@ namespace Ultima {
 namespace Ultima2 {
 namespace Data {
 
-/** The maps of MAP.MP2 and the world that the player is in */
+/** The maps of MAP.MP2 and the world or place that the player is in */
 class TownsMap {
 public:
 	static const int kMapCount = 41;
@@ -38,8 +38,16 @@ public:
 	bool load();
 	/** Copy a world from its map, with its places and signs */
 	void enterWorld(int world);
+	/** Copy the map of a village, towne or castle in the current world */
+	void enterPlace(const TownsPlace &place);
 
 	int world() const { return _world; }
+	/** Returns nullptr in the open */
+	const TownsPlace *place() const { return _place; }
+	/** Places have borders, the worlds go around */
+	bool isOutside(int x, int y) const;
+	/** True for the last cells of a place, where the player leaves it */
+	bool isEdge(int x, int y) const;
 
 	/** Coordinates wrap around */
 	static int wrap(int pos) { return pos & (TOWNS_MAP_SIZE - 1); }
@@ -47,6 +55,7 @@ public:
 	byte getTile(int x, int y) const;
 	/** The same, with the sea and all shores as water */
 	byte getTerrain(int x, int y) const;
+	void openDoor(int x, int y);
 
 private:
 	static const int kMapBytes = TOWNS_MAP_SIZE * TOWNS_MAP_SIZE;
@@ -55,8 +64,9 @@ private:
 	static const int kLastDungeonMap = 27;
 
 	Common::Array<byte> _maps;		// All maps of the file
-	Common::Array<byte> _tiles;		// Of the current world
+	Common::Array<byte> _tiles;		// Of the current world or place
 	int _world = TWORLD_NONE;
+	const TownsPlace *_place = nullptr;
 
 	void convert();
 	/** Return the tile for a value of the file, or the previous tile if it has none */

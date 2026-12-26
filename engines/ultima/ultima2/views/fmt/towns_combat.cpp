@@ -94,7 +94,7 @@ void TownsOverworld::attack() {
 
 void TownsOverworld::strike(int deltaX, int deltaY) {
 	const Data::TownsCharacter &c = player();
-	Data::TownsMonster *monster = worlds().findMonster(_map.world(),
+	Data::TownsMonster *monster = worlds().findMonster(mapNumber(),
 		Data::TownsMap::wrap(c._x + deltaX), Data::TownsMap::wrap(c._y + deltaY));
 	if (!monster) {
 		sound().playEffect(Shared::kEffectFuzz);
@@ -160,8 +160,13 @@ void TownsOverworld::defeatMonster(Data::TownsMonster &monster) {
 	removeMonster(monster, type == Data::TMONSTER_PIRATES ?
 		Data::TOBJECT_FRIGATE_1 : Data::TOBJECT_NONE);
 
+	alarmMonsters();
+}
+
+void TownsOverworld::alarmMonsters() {
+	// In most places these are the guards
 	const int ALARMED = 8;
-	Data::TownsMonster *monsters = worlds().monsters(_map.world());
+	Data::TownsMonster *monsters = worlds().monsters(mapNumber());
 	for (int i = 0; i < ALARMED; ++i) {
 		if (monsters[i]._type != Data::TMONSTER_NONE)
 			monsters[i]._state = Data::TSTATE_ATTACKS;
@@ -216,7 +221,7 @@ void TownsOverworld::giveReward(int type) {
 }
 
 void TownsOverworld::removeMonster(Data::TownsMonster &monster, int object) {
-	worlds().setObject(_map.world(), monster._x, monster._y, object);
+	worlds().setObject(mapNumber(), monster._x, monster._y, object);
 	monster = Data::TownsMonster();
 }
 
@@ -255,7 +260,7 @@ void TownsOverworld::fireCannon(int deltaX, int deltaY) {
 		addEffect(kViewCenter + deltaX * distance, kViewCenter + deltaY * distance, CANNON_BALL);
 		if (_map.getTerrain(x, y) == Data::TTILE_MOUNTAIN)
 			break;
-		monster = worlds().findMonster(_map.world(), x, y);
+		monster = worlds().findMonster(mapNumber(), x, y);
 	}
 
 	const int missChance = monster && monster->_type == Data::TMONSTER_PIRATES ?
@@ -325,19 +330,34 @@ void TownsOverworld::handleReadyKey(const KeypressMessage &msg) {
 
 void TownsOverworld::moveMonsters() {
 	const Data::TownsCharacter &c = player();
-	Data::TownsMonster *monsters = worlds().monsters(_map.world());
+	const bool isPlace = _map.place() != nullptr;
+	Data::TownsMonster *monsters = worlds().monsters(mapNumber());
 
 	for (int i = 0; i < Data::TOWNS_MAX_PEOPLE; ++i) {
 		Data::TownsMonster &monster = monsters[i];
 		if (monster._type == Data::TMONSTER_NONE)
 			continue;
 
-		const int x = monster._x + getStep(monster._x, c._x);
-		const int y = monster._y + getStep(monster._y, c._y);
-		if (x == c._x && y == c._y) {
-			// The others wait for their turn
-			monsterAttack(monster);
-			return;
+		const bool attacks = monster._state == Data::TSTATE_ATTACKS;
+		int x, y;
+		if (isPlace && monster._state == Data::TSTATE_STANDS)
+			continue;
+		if (isPlace && monster._state == Data::TSTATE_WANDERS) {
+			if (getRandomNumber(9) <= 4)
+				continue;
+			x = monster._x + getRandomNumber(98) % 3 - 1;
+			y = monster._y + getRandomNumber(98) % 3 - 1;
+			if (_map.isEdge(x, y))
+				continue;
+		} else {
+			x = monster._x + getStep(monster._x, c._x);
+			y = monster._y + getStep(monster._y, c._y);
+			if (x == c._x && y == c._y) {
+				// The others wait for their turn
+				if (attacks || !isPlace)
+					monsterAttack(monster);
+				return;
+			}
 		}
 
 		const int steps[][2] = { { x, y }, { x, monster._y }, { monster._x, y } };
@@ -348,16 +368,15 @@ void TownsOverworld::moveMonsters() {
 		}
 
 		// It always tries to shoot when it can't move
-		const bool attacks = monster._state == Data::TSTATE_ATTACKS;
 		if (attacks && (!step || getRandomNumber(9) <= 2) && monsterShoot(monster))
 			continue;
 		if (!step || c.getCheatMode() == Data::TCHEAT_DUNGEON_MASTER)
 			continue;
 
-		worlds().setObject(_map.world(), monster._x, monster._y, Data::TOBJECT_NONE);
+		worlds().setObject(mapNumber(), monster._x, monster._y, Data::TOBJECT_NONE);
 		monster._x = step[0];
 		monster._y = step[1];
-		worlds().setObject(_map.world(), monster._x, monster._y, monster._tile);
+		worlds().setObject(mapNumber(), monster._x, monster._y, monster._tile);
 	}
 }
 
@@ -376,7 +395,7 @@ bool TownsOverworld::canMonsterMove(const Data::TownsMonster &monster, int x, in
 void TownsOverworld::spawnMonster() {
 	const Data::TownsCharacter &c = player();
 	const int count = _map.world() < Data::TownsWorld::kEras ? ERA_SPAWNS : PLANET_SPAWNS;
-	Data::TownsMonster *monsters = worlds().monsters(_map.world());
+	Data::TownsMonster *monsters = worlds().monsters(mapNumber());
 
 	if (getRandomNumber(0x87) >= 0x80)
 		return;
@@ -405,7 +424,7 @@ void TownsOverworld::spawnMonster() {
 		monster._hits = Data::TownsMonsters::getInfo(spawn._type)->_hits;
 		monster._state = Data::TSTATE_ATTACKS;
 		monster._tile = spawn._tile;
-		worlds().setObject(_map.world(), x, y, monster._tile);
+		worlds().setObject(mapNumber(), x, y, monster._tile);
 		return;
 	}
 }
@@ -424,7 +443,10 @@ void TownsOverworld::monsterAttack(const Data::TownsMonster &monster) {
 	}
 
 	addEffect(kViewCenter, kViewCenter, HIT_SPRITE);
-	const int damage = getRandomNumber(4) + monster._hits / 6 + 1;
+	int damage = getRandomNumber(4) + monster._hits / 6 + 1;
+	// The monsters are stronger in the castle of Minax
+	if (_map.place() && _map.world() == Data::TWORLD_LEGENDS)
+		damage *= 2;
 	damagePlayer(damage);
 	printNumber(*_messageBox, damage, 4);
 	message("enemy.points_damaged");

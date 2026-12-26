@@ -21,6 +21,7 @@
 
 #include "ultima/ultima2/data/towns_world_state.h"
 
+#include "common/algorithm.h"
 #include "common/config-manager.h"
 #include "common/file.h"
 #include "common/ptr.h"
@@ -38,7 +39,7 @@ void TownsWorldState::reset() {
 			monster = TownsMonster();
 	}
 	_objects.clear();
-	_objects.resize(kObjectBytes);
+	_objects.resize(kWorldObjects + TOWNS_MAP_SIZE * TOWNS_MAP_SIZE);
 
 	// The original also keeps the monsters of the last game that was played
 	for (int i = 0; i < TOWNS_LEGENDS_MONSTERS; ++i) {
@@ -82,7 +83,8 @@ bool TownsWorldState::save(int slot) const {
 	if (!f)
 		return false;
 
-	for (const auto &world : _monsters) {
+	for (int i = 0; i < TOWNS_WORLD_COUNT; ++i) {
+		const auto &world = _monsters[i];
 		for (const TownsMonster &monster : world)
 			f->writeSint32LE(monster._x);
 		for (const TownsMonster &monster : world)
@@ -91,14 +93,39 @@ bool TownsWorldState::save(int slot) const {
 			f->writeSint32LE(monster._hits);
 		for (const TownsMonster &monster : world)
 			f->writeSint32LE(monster._type);
-		for (int i = 0; i < TOWNS_MAX_PEOPLE; ++i)
+		for (int unused = 0; unused < TOWNS_MAX_PEOPLE; ++unused)
 			f->writeSint32LE(0);
 		for (const TownsMonster &monster : world)
 			f->writeSint32LE(monster._state);
 	}
-	f->write(&_objects[0], _objects.size());
+	for (int i = 0; i < kWorldObjects; ++i)
+		f->writeByte(_objects[i] & 0xff);
 	f->finalize();
 	return !f->err();
+}
+
+void TownsWorldState::enterPlace(const TownsPlace &place) {
+	Common::fill(_objects.begin() + kWorldObjects, _objects.end(), 0);
+
+	for (int i = 0; i < TOWNS_MAX_PEOPLE; ++i) {
+		TownsMonster &monster = _monsters[kPlace][i];
+		const TownsPerson &person = place._people[i];
+		monster = TownsMonster();
+		monster._type = person._type;
+		monster._x = person._x;
+		monster._y = person._y;
+		if (person._state >= TSTATE_DIALOG)
+			monster._dialog = person._state - TSTATE_DIALOG;
+		else
+			monster._state = person._state;
+		// One merchant stands below the map
+		if (!isValid(monster))
+			monster = TownsMonster();
+	}
+
+	for (const TownsObject *object = place._objects;
+			object && object->_type != TOBJECT_NONE; ++object)
+		setObject(kPlace, object->_x, object->_y, object->_type);
 }
 
 TownsMonster *TownsWorldState::findMonster(int world, int x, int y) {
@@ -110,15 +137,19 @@ TownsMonster *TownsWorldState::findMonster(int world, int x, int y) {
 }
 
 byte TownsWorldState::getObject(int world, int x, int y) const {
-	return _objects[getObjectIndex(world, x, y)];
+	return _objects[getObjectIndex(world, x, y)] & 0xff;
+}
+
+bool TownsWorldState::isAnimated(int world, int x, int y) const {
+	return !(_objects[getObjectIndex(world, x, y)] & TOBJECT_NOT_ANIMATED);
 }
 
 void TownsWorldState::setObject(int world, int x, int y, int object) {
-	_objects[getObjectIndex(world, x, y)] = object & 0xff;
+	_objects[getObjectIndex(world, x, y)] = object;
 }
 
 int TownsWorldState::getObjectIndex(int world, int x, int y) {
-	assert(world >= 0 && world < TOWNS_WORLD_COUNT);
+	assert(world >= 0 && world <= kPlace);
 	return (world * TOWNS_MAP_SIZE + (y & (TOWNS_MAP_SIZE - 1))) * TOWNS_MAP_SIZE +
 		(x & (TOWNS_MAP_SIZE - 1));
 }
@@ -127,7 +158,8 @@ bool TownsWorldState::load(Common::SeekableReadStream &stream) {
 	if (stream.size() != kFileSize)
 		return false;
 
-	for (auto &world : _monsters) {
+	for (int i = 0; i < TOWNS_WORLD_COUNT; ++i) {
+		auto &world = _monsters[i];
 		for (TownsMonster &monster : world)
 			monster._x = stream.readSint32LE();
 		for (TownsMonster &monster : world)
@@ -145,7 +177,9 @@ bool TownsWorldState::load(Common::SeekableReadStream &stream) {
 				monster = TownsMonster();
 		}
 	}
-	return stream.read(&_objects[0], _objects.size()) == _objects.size() && !stream.err();
+	for (int i = 0; i < kWorldObjects; ++i)
+		_objects[i] = stream.readByte();
+	return !stream.eos() && !stream.err();
 }
 
 bool TownsWorldState::isValid(const TownsMonster &monster) {

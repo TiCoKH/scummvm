@@ -38,6 +38,7 @@ struct TownsMonster {
 	int _y = 0;
 	int _hits = 0;
 	int _state = 0;
+	int _dialog = 0;			// Number of its text in a place, isn't saved
 	int _tile = 0;				// Picture, isn't saved
 };
 
@@ -47,10 +48,16 @@ struct TownsMonster {
  */
 class TownsWorldState {
 public:
+	/** Number for the place that the player visits, which isn't saved */
+	static const int kPlace = TOWNS_WORLD_COUNT;
+
 	/** Set up the worlds for a new character */
 	void reset();
 	TownsLoadResult load(int slot);
 	bool save(int slot) const;
+
+	/** Put the people and objects of a village, towne or castle into kPlace */
+	void enterPlace(const TownsPlace &place);
 
 	/** The TOWNS_MAX_PEOPLE monsters of a world. Unused ones have no type. */
 	TownsMonster *monsters(int world) { return _monsters[world]; }
@@ -62,16 +69,17 @@ public:
 	 * the flag TOBJECT_NOT_ANIMATED. Coordinates wrap around.
 	 */
 	byte getObject(int world, int x, int y) const;
+	bool isAnimated(int world, int x, int y) const;
 	void setObject(int world, int x, int y, int object);
 
 private:
-	static const int kObjectBytes = TOWNS_WORLD_COUNT * TOWNS_MAP_SIZE * TOWNS_MAP_SIZE;
+	static const int kWorldObjects = TOWNS_WORLD_COUNT * TOWNS_MAP_SIZE * TOWNS_MAP_SIZE;
 	static const int kMonsterValues = 6;
 	static const int kFileSize = TOWNS_WORLD_COUNT * TOWNS_MAX_PEOPLE * kMonsterValues * 4 +
-		kObjectBytes;
+		kWorldObjects;
 
-	TownsMonster _monsters[TOWNS_WORLD_COUNT][TOWNS_MAX_PEOPLE];
-	Common::Array<byte> _objects;
+	TownsMonster _monsters[TOWNS_WORLD_COUNT + 1][TOWNS_MAX_PEOPLE];
+	Common::Array<uint16> _objects;
 
 	static int getObjectIndex(int world, int x, int y);
 	bool load(Common::SeekableReadStream &stream);
