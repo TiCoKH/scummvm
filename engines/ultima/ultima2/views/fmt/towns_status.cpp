@@ -176,25 +176,11 @@ void TownsOverworld::openYell() {
 }
 
 void TownsOverworld::handleYellKey(const KeypressMessage &msg) {
-	switch (msg.keycode) {
-	case Common::KEYCODE_ESCAPE:
+	const EntryResult result = handleEntryKey(*_messageBox, msg, WORD_LENGTH, kEntryBeeps);
+	if (result == kEntryOpen)
+		return;
+	if (result == kEntryCanceled)
 		_entry.clear();
-		break;
-	case Common::KEYCODE_RETURN:
-	case Common::KEYCODE_KP_ENTER:
-		break;
-	case Common::KEYCODE_BACKSPACE:
-		eraseCharacter(*_messageBox);
-		return;
-	default:
-		if (msg.ascii == ' ' || (msg.ascii < 0x80 && Common::isAlnum(msg.ascii))) {
-			if (_entry.size() < WORD_LENGTH)
-				typeCharacter(*_messageBox, (char)toupper(msg.ascii));
-		} else if (msg.ascii != 0) {
-			sound().playEffect(Shared::kEffectWhat);
-		}
-		return;
-	}
 
 	eraseCursor(*_messageBox);
 	runAction(&TownsOverworld::yellWord);
@@ -207,13 +193,7 @@ void TownsOverworld::yellWord() {
 	}
 	_messageBox->advanceLine();
 
-	// Only the first word counts
-	Common::String word = _entry;
-	word.trim();
-	const size_t end = word.findFirstOf(' ');
-	if (end != Common::String::npos)
-		word = word.substr(0, end);
-
+	const Common::String word = getFirstWord();
 	for (const Reply &reply : REPLIES) {
 		if (word == reply._word) {
 			if (&reply == REPLIES)

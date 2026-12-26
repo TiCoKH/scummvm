@@ -195,13 +195,16 @@ void TownsOverworld::pass() {
 	endTurn();
 }
 
-void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
+void TownsOverworld::move(int direction) {
+	const int deltaX = getDeltaX(direction);
+	const int deltaY = getDeltaY(direction);
+
 	if (_dungeon.isActive()) {
 		moveInDungeon(deltaX, deltaY);
 		return;
 	}
 	if (_location.isActive()) {
-		moveInLocation(deltaX, deltaY, directionKey);
+		moveInLocation(direction);
 		return;
 	}
 
@@ -218,7 +221,7 @@ void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
 		if (Data::TownsWorld::getContinent(c._mapX, c._mapY) != continent)
 			_world.removeMonsters(continent);
 		_messageBox->applyFont();
-		print(*_messageBox, directionKey);
+		print(*_messageBox, getDirectionKey(direction));
 		message("movement.moved");
 	} else {
 		sound().playEffect(Shared::kEffectBump);
@@ -230,7 +233,9 @@ void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
 	endTurn();
 }
 
-void TownsOverworld::moveInLocation(int deltaX, int deltaY, const char *directionKey) {
+void TownsOverworld::moveInLocation(int direction) {
+	const int deltaX = getDeltaX(direction);
+	const int deltaY = getDeltaY(direction);
 	Data::TownsCharacter &c = player();
 	const int x = c._mapX + deltaX;
 	const int y = c._mapY + deltaY;
@@ -251,7 +256,7 @@ void TownsOverworld::moveInLocation(int deltaX, int deltaY, const char *directio
 		c._mapX = x;
 		c._mapY = y;
 		_messageBox->applyFont();
-		print(*_messageBox, directionKey);
+		print(*_messageBox, getDirectionKey(direction));
 		message("movement.moved");
 		if (_location.isOutside(x, y))
 			returnToWorld();
@@ -783,7 +788,7 @@ void TownsOverworld::askSave() {
 void TownsOverworld::handleSaveKey(const Graphics::Views::KeypressMessage &msg) {
 	const bool leave = msg.keycode == Common::KEYCODE_r;
 
-	if (leave || msg.keycode == Common::KEYCODE_y) {
+	if (leave || isYes(msg)) {
 		message("ui.now_saving");
 		present();
 		if (saveCharacter()) {
@@ -795,7 +800,7 @@ void TownsOverworld::handleSaveKey(const Graphics::Views::KeypressMessage &msg) 
 		} else {
 			message("ui.aborted");
 		}
-	} else if (msg.keycode == Common::KEYCODE_n || msg.keycode == Common::KEYCODE_ESCAPE) {
+	} else if (isNo(msg)) {
 		message("ui.aborted");
 	} else {
 		return;
@@ -974,23 +979,9 @@ bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 
 	_effects.clear();
 	sound().clearPendingEffects();
+
+	const int direction = getDirection(msg);
 	switch (msg.keycode) {
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-		move(-1, 0, "movement.west");
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-		move(1, 0, "movement.east");
-		break;
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-		move(0, -1, "movement.north");
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-		move(0, 1, "movement.south");
-		break;
 	case Common::KEYCODE_SPACE:
 	case Common::KEYCODE_RETURN:
 	case Common::KEYCODE_KP_ENTER:
@@ -1072,7 +1063,9 @@ bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 		askSave();
 		break;
 	default:
-		if (msg.ascii > 0 && msg.ascii < 128) {
+		if (direction != kNoDirection) {
+			move(direction);
+		} else if (msg.ascii > 0 && msg.ascii < 128) {
 			message("ui.huh");
 			sound().playEffect(Shared::kEffectWhat);
 			endTurn();

@@ -249,8 +249,8 @@ void TownsOverworld::searchCard() {
 }
 
 void TownsOverworld::insertCard(int direction) {
-	const int x = Data::TownsMap::wrap(_x + (direction == kEast) - (direction == kWest));
-	const int y = Data::TownsMap::wrap(_y + (direction == kSouth) - (direction == kNorth));
+	const int x = Data::TownsMap::wrap(_x + getDeltaX(direction));
+	const int y = Data::TownsMap::wrap(_y + getDeltaY(direction));
 
 	if (_dungeon.isActive() || getObject(x, y) != Data::TMONSTER_EXODUS) {
 		message("other.no_effect");

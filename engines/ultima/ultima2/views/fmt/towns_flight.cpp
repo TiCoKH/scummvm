@@ -181,24 +181,9 @@ void TownsOverworld::updateFlight(uint32 now) {
 
 void TownsOverworld::handleFlightCommand(const KeypressMessage &msg) {
 	const bool isPlane = _flight == kFlightPlane;
+	const int direction = getDirection(msg);
 
 	switch (msg.keycode) {
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-		turnPlane(-1, 0, "flight.west");
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-		turnPlane(1, 0, "flight.east");
-		break;
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-		turnPlane(0, -1, "flight.north");
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-		turnPlane(0, 1, "flight.south");
-		break;
 	case Common::KEYCODE_p:
 	case Common::KEYCODE_RETURN:
 	case Common::KEYCODE_KP_ENTER:
@@ -235,6 +220,10 @@ void TownsOverworld::handleFlightCommand(const KeypressMessage &msg) {
 		openValuePage((_valuePage + 1) % kPageCount);
 		return;
 	default:
+		if (direction != kNoDirection) {
+			turnPlane(direction);
+			break;
+		}
 		if (msg.ascii == 0)
 			return;
 		message(isPlane ? "flight.no_effect" : "flight.no_effect_auto");
@@ -247,13 +236,17 @@ void TownsOverworld::handleFlightCommand(const KeypressMessage &msg) {
 		endTurn();
 }
 
-void TownsOverworld::turnPlane(int deltaX, int deltaY, const char *directionKey) {
+void TownsOverworld::turnPlane(int direction) {
+	static const char *const KEYS[] = {
+		"flight.north", "flight.east", "flight.south", "flight.west"
+	};
+
 	if (_flight != kFlightPlane) {
 		message("flight.no_effect_auto");
 		return;
 	}
-	message(directionKey);
-	_planeStep = Common::Point(deltaX, deltaY);
+	message(KEYS[direction]);
+	_planeStep = Common::Point(getDeltaX(direction), getDeltaY(direction));
 }
 
 void TownsOverworld::moveInFlight() {
@@ -411,9 +404,7 @@ void TownsOverworld::handleSpaceCommand(const KeypressMessage &msg) {
 		openValuePage((_valuePage + 1) % kPageCount);
 		return;
 	default:
-		if (msg.keycode != Common::KEYCODE_LEFT && msg.keycode != Common::KEYCODE_RIGHT &&
-				msg.keycode != Common::KEYCODE_UP && msg.keycode != Common::KEYCODE_DOWN &&
-				msg.ascii == 0)
+		if (getDirection(msg) == kNoDirection && msg.ascii == 0)
 			return;
 		message("space.computer_system_no_effect");
 		break;
@@ -438,38 +429,14 @@ void TownsOverworld::askCoordinate() {
 }
 
 void TownsOverworld::handleCoordinateKey(const KeypressMessage &msg) {
-	const uint MAX_DIGITS = 2;
-	bool isCanceled = false;
-
-	switch (msg.keycode) {
-	case Common::KEYCODE_ESCAPE:
-		isCanceled = true;
-		break;
-	case Common::KEYCODE_RETURN:
-	case Common::KEYCODE_KP_ENTER:
-		isCanceled = _entry.empty();
-		break;
-	case Common::KEYCODE_BACKSPACE:
-	case Common::KEYCODE_LEFT:
-		if (_entry.empty())
-			sound().playEffect(Shared::kEffectWhat);
-		eraseCharacter(*_messageBox);
+	const EntryResult result = handleEntryKey(*_messageBox, msg, 2,
+		kEntryNumber | kEntryEndsWhenFull | kEntryLeftErases | kEntryBeeps | kEntryBeepsWhenEmpty);
+	if (result == kEntryOpen)
 		return;
-	default:
-		if (!Common::isDigit(msg.ascii)) {
-			if (msg.ascii != 0)
-				sound().playEffect(Shared::kEffectWhat);
-			return;
-		}
-		typeCharacter(*_messageBox, (char)msg.ascii);
-		if (_entry.size() < MAX_DIGITS)
-			return;
-		break;
-	}
 
 	eraseCursor(*_messageBox);
 	_messageBox->advanceLine();
-	if (isCanceled) {
+	if (result == kEntryCanceled || _entry.empty()) {
 		message("space.canceled");
 		finishSpaceCommand();
 		return;

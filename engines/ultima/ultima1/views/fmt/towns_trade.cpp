@@ -152,26 +152,15 @@ void TownsOverworld::handleTradeItem(const Graphics::Views::KeypressMessage &msg
 }
 
 void TownsOverworld::handleTradeAmount(const Graphics::Views::KeypressMessage &msg) {
-	if (msg.keycode == Common::KEYCODE_ESCAPE) {
+	const EntryResult result = handleEntryKey(*_messageBox, msg, MAX_AMOUNT_DIGITS,
+		kEntryNumber | kEntryNoZeroFirst | kEntryEndsWhenFull);
+	if (result == kEntryOpen)
+		return;
+	if (result == kEntryCanceled) {
 		skipMessageLine();
-		_amount.clear();
-		acceptAmount();
-	} else if (msg.keycode == Common::KEYCODE_BACKSPACE) {
-		if (_amount.empty())
-			return;
-		_amount.deleteLastChar();
-		eraseTypedCharacter();
-	} else if (msg.keycode == Common::KEYCODE_RETURN || msg.keycode == Common::KEYCODE_KP_ENTER) {
-		acceptAmount();
-	} else if (msg.ascii >= '0' && msg.ascii <= '9' && (msg.ascii != '0' || !_amount.empty())) {
-		const char digit[] = { (char)msg.ascii, '\0' };
-		_amount += digit[0];
-		_messageBox->applyFont();
-		_messageBox->printMappedAscii(digit);
-		present();
-		if (_amount.size() == MAX_AMOUNT_DIGITS)
-			acceptAmount();
+		_entry.clear();
 	}
+	acceptAmount();
 }
 
 void TownsOverworld::acceptAmount() {
@@ -307,13 +296,13 @@ void TownsOverworld::askFoodAmount() {
 	print(*_noticeBox, "trade.pence_each");
 	message("trade.how_many");
 	message("trade.how_many2");
-	_amount.clear();
+	_entry.clear();
 	_state = kStateTradeAmount;
 }
 
 void TownsOverworld::buyFood() {
 	Data::TownsCharacter &c = player();
-	const int packs = atoi(_amount.c_str());
+	const int packs = atoi(_entry.c_str());
 	if (packs == 0) {
 		cancelTrade();
 		return;
@@ -438,7 +427,7 @@ void TownsOverworld::handleKingOffer(const Graphics::Views::KeypressMessage &msg
 	if (msg.keycode == Common::KEYCODE_p) {
 		message("king.pence");
 		message("king.how_much");
-		_amount.clear();
+		_entry.clear();
 		_state = kStateTradeAmount;
 		present();
 	} else if (msg.keycode == Common::KEYCODE_s) {
@@ -452,7 +441,7 @@ void TownsOverworld::handleKingOffer(const Graphics::Views::KeypressMessage &msg
 
 void TownsOverworld::payKing() {
 	Data::TownsCharacter &c = player();
-	const int pence = atoi(_amount.c_str());
+	const int pence = atoi(_entry.c_str());
 	skipMessageLine();
 
 	if (pence == 0) {

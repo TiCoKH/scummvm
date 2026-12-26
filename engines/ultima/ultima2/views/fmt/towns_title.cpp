@@ -333,13 +333,13 @@ bool TownsTitle::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 		break;
 
 	case kStateConfirm:
-		if (msg.keycode == Common::KEYCODE_y) {
+		if (isYes(msg)) {
 			_selectBox->fillArea(22, NAME_ROW, 48, NAME_ROW + 4);
 			showPrompt("create.selected");
 			showInfo("create.press_space");
 			_state = kStateSelected;
 			present();
-		} else if (msg.keycode == Common::KEYCODE_n || msg.keycode == Common::KEYCODE_ESCAPE) {
+		} else if (isNo(msg)) {
 			clearInfo();
 			selectWithArrows();
 		}

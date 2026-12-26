@@ -36,14 +36,6 @@ enum Trap {
 	kTrapBomb = 3
 };
 
-static int getDeltaX(int direction) {
-	return (direction == 1) - (direction == 3);
-}
-
-static int getDeltaY(int direction) {
-	return (direction == 2) - (direction == 0);
-}
-
 void TownsOverworld::enter() {
 	const int place = isInWorld() ? Data::TownsWorld::findPlace(_x, _y) :
 		(int)Data::TPLACE_NONE;

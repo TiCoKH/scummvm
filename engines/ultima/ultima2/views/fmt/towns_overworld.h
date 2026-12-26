@@ -215,7 +215,7 @@ private:
 	/** Put the cursor where the next command is shown */
 	void prompt();
 	void handleCommand(const KeypressMessage &msg);
-	void move(int deltaX, int deltaY, const char *directionKey);
+	void move(int direction);
 	/** Tells what is in the way. Some of the tiles hurt. */
 	bool tryToEnter(int x, int y);
 	void askDirection(DirectionUse use);
@@ -342,7 +342,7 @@ private:
 	void drawDungeon();
 	void drawDungeonStatus();
 	void handleDungeonCommand(const KeypressMessage &msg);
-	void turnInDungeon(int quarters, const char *key);
+	void turnInDungeon(int direction);
 	void stepInDungeon();
 	void useTrap();
 	void climb(bool isUp);
@@ -374,7 +374,7 @@ private:
 	void continueFlight();
 	void updateFlight(uint32 now);
 	void handleFlightCommand(const KeypressMessage &msg);
-	void turnPlane(int deltaX, int deltaY, const char *directionKey);
+	void turnPlane(int direction);
 	void moveInFlight();
 	void land();
 	void jump();

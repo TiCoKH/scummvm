@@ -227,27 +227,13 @@ void TownsRosterView::startEntry(int column, int row) {
 }
 
 void TownsRosterView::handleSlotKey(const Graphics::Views::KeypressMessage &msg) {
-	switch (msg.keycode) {
-	case Common::KEYCODE_ESCAPE:
+	const EntryResult result = handleEntryKey(*_box, msg, 2,
+		kEntryNumber | kEntryEndsWhenFull | kEntryLeftErases);
+	if (result == kEntryOpen)
+		return;
+	if (result == kEntryCanceled)
 		_entry.clear();
-		enterSlot();
-		break;
-	case Common::KEYCODE_RETURN:
-	case Common::KEYCODE_KP_ENTER:
-		enterSlot();
-		break;
-	case Common::KEYCODE_BACKSPACE:
-	case Common::KEYCODE_LEFT:
-		eraseCharacter(*_box);
-		break;
-	default:
-		if (Common::isDigit(msg.ascii)) {
-			typeCharacter(*_box, (char)msg.ascii);
-			if (_entry.size() == 2)
-				enterSlot();
-		}
-		break;
-	}
+	enterSlot();
 }
 
 void TownsRosterView::enterSlot() {
@@ -454,34 +440,26 @@ void TownsRosterView::handleChoiceKey(const Graphics::Views::KeypressMessage &ms
 }
 
 void TownsRosterView::handleNameKey(const Graphics::Views::KeypressMessage &msg) {
-	switch (msg.keycode) {
-	case Common::KEYCODE_ESCAPE:
+	const EntryResult result = handleEntryKey(*_box, msg, Data::TOWNS_NAME_LENGTH,
+		kEntryLeftErases);
+	if (result == kEntryOpen)
+		return;
+	if (result == kEntryCanceled) {
 		startCreate();
-		break;
-	case Common::KEYCODE_RETURN:
-	case Common::KEYCODE_KP_ENTER:
-		eraseCursor(*_box);
-		if (_entry.empty()) {
-			startCreate();
-		} else {
-			_entry.trim();
-			_character._name = _entry;
-			_box->fillArea(VALUE_COLUMN, NAME_ROW, VALUE_END, NAME_ROW);
-			printName(*_box, VALUE_COLUMN, NAME_ROW, _character._name);
-			openStep(kStepConfirm);
-		}
-		break;
-	case Common::KEYCODE_BACKSPACE:
-	case Common::KEYCODE_LEFT:
-		eraseCharacter(*_box);
-		break;
-	default:
-		// The font has only capital letters for names
-		if (_entry.size() < (uint)Data::TOWNS_NAME_LENGTH &&
-				(Common::isAlnum(msg.ascii) || msg.ascii == ' '))
-			typeCharacter(*_box, (char)toupper(msg.ascii));
-		break;
+		return;
 	}
+
+	eraseCursor(*_box);
+	if (_entry.empty()) {
+		startCreate();
+		return;
+	}
+
+	_entry.trim();
+	_character._name = _entry;
+	_box->fillArea(VALUE_COLUMN, NAME_ROW, VALUE_END, NAME_ROW);
+	printName(*_box, VALUE_COLUMN, NAME_ROW, _character._name);
+	openStep(kStepConfirm);
 }
 
 void TownsRosterView::finishCreate() {
@@ -640,9 +618,9 @@ bool TownsRosterView::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 		break;
 
 	case kStateConfirmCreate:
-		if (msg.keycode == Common::KEYCODE_y) {
+		if (isYes(msg)) {
 			finishCreate();
-		} else if (msg.keycode == Common::KEYCODE_n || msg.keycode == Common::KEYCODE_ESCAPE) {
+		} else if (isNo(msg)) {
 			clearInfo();
 			openStep(kStepRace);
 		}
@@ -660,9 +638,9 @@ bool TownsRosterView::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 		break;
 
 	case kStateConfirmTerminate:
-		if (msg.keycode == Common::KEYCODE_y) {
+		if (isYes(msg)) {
 			terminateCharacter();
-		} else if (msg.keycode == Common::KEYCODE_n || msg.keycode == Common::KEYCODE_ESCAPE) {
+		} else if (isNo(msg)) {
 			clearInfo();
 			selectTermination();
 		}

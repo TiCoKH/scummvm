@@ -77,40 +77,13 @@ void TownsOverworld::askDirection(DirectionUse use) {
 
 void TownsOverworld::handleDirection(const Graphics::Views::KeypressMessage &msg) {
 	Data::TownsCharacter &c = player();
-	const char *directionKey = nullptr;
-	int deltaX = 0;
-	int deltaY = 0;
-
-	switch (msg.keycode) {
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-		directionKey = "movement.west";
-		deltaX = -1;
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-		directionKey = "movement.east";
-		deltaX = 1;
-		break;
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-		directionKey = "movement.north";
-		deltaY = -1;
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-		directionKey = "movement.south";
-		deltaY = 1;
-		break;
-	default:
-		if (msg.ascii == 0)
-			return;
-		break;
-	}
+	const int direction = getDirection(msg);
+	if (direction == kNoDirection && msg.ascii == 0)
+		return;
 
 	_state = kStateWalk;
 	_effects.clear();
-	if (!directionKey) {
+	if (direction == kNoDirection) {
 		message(_directionUse == kUseCast ? "spells.nothing" : "combat.no_direction");
 		if (_directionUse == kUseCast)
 			++c._spells[c._readySpell];
@@ -118,7 +91,9 @@ void TownsOverworld::handleDirection(const Graphics::Views::KeypressMessage &msg
 		return;
 	}
 
-	message(directionKey);
+	const int deltaX = getDeltaX(direction);
+	const int deltaY = getDeltaY(direction);
+	message(getDirectionKey(direction));
 	switch (_directionUse) {
 	case kUseAttack:
 		strike(deltaX, deltaY, c.getWeaponRange(),

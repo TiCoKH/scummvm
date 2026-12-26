@@ -325,8 +325,8 @@ void TownsOverworld::failSpell(const char *key) {
 }
 
 void TownsOverworld::shootSpell(int direction) {
-	const int deltaX = (direction == kEast) - (direction == kWest);
-	const int deltaY = (direction == kSouth) - (direction == kNorth);
+	const int deltaX = getDeltaX(direction);
+	const int deltaY = getDeltaY(direction);
 	int x = _battle.fighter(_fighter)._x;
 	int y = _battle.fighter(_fighter)._y;
 

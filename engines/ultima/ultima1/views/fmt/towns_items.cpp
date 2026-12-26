@@ -246,7 +246,7 @@ void TownsOverworld::handleDropKind(const Graphics::Views::KeypressMessage &msg)
 	case Common::KEYCODE_p:
 		_messageBox->applyFont();
 		print(*_messageBox, "items.drop_pence");
-		_amount.clear();
+		_entry.clear();
 		_droppingPence = true;
 		_state = kStateTradeAmount;
 		present();
@@ -292,7 +292,7 @@ void TownsOverworld::handleDropItem(const Graphics::Views::KeypressMessage &msg)
 
 void TownsOverworld::dropPence() {
 	Data::TownsCharacter &c = player();
-	const int pence = atoi(_amount.c_str());
+	const int pence = atoi(_entry.c_str());
 	_droppingPence = false;
 	skipMessageLine();
 
@@ -436,10 +436,10 @@ void TownsOverworld::handleYellKey(const Graphics::Views::KeypressMessage &msg) 
 		return;
 
 	_state = kStateWalk;
-	if (_word.empty())
+	if (_entry.empty())
 		message("npc.yell_pass");
 	else
-		useWord(_word);
+		useWord(_entry);
 	// The sound tests still need a number
 	if (_state == kStateWalk)
 		endTurn();
@@ -574,7 +574,7 @@ void TownsOverworld::makeNoise() {
 
 void TownsOverworld::askSoundNumber(bool isMusic) {
 	_testingMusic = isMusic;
-	_amount.clear();
+	_entry.clear();
 	message(isMusic ? "ui.music_test" : "ui.se_test");
 	message(isMusic ? "ui.music_select" : "ui.se_select");
 	_state = kStateSoundTest;
@@ -582,40 +582,21 @@ void TownsOverworld::askSoundNumber(bool isMusic) {
 }
 
 void TownsOverworld::handleSoundTest(const Graphics::Views::KeypressMessage &msg) {
-	const uint MAX_DIGITS = 2;
-
-	if (msg.ascii == 0)
+	const EntryResult result = handleEntryKey(*_messageBox, msg, 2,
+		kEntryNumber | kEntryEndsWhenFull | kEntryBeeps);
+	if (result == kEntryOpen)
 		return;
-
-	if (msg.keycode == Common::KEYCODE_BACKSPACE) {
-		if (!_amount.empty()) {
-			_amount.deleteLastChar();
-			eraseTypedCharacter();
-		}
-	} else if (msg.keycode == Common::KEYCODE_ESCAPE) {
-		_amount.clear();
-		playTestedSound();
-	} else if (msg.keycode == Common::KEYCODE_RETURN || msg.keycode == Common::KEYCODE_KP_ENTER) {
-		playTestedSound();
-	} else if (msg.ascii >= '0' && msg.ascii <= '9') {
-		const char digit[] = { (char)msg.ascii, '\0' };
-		_amount += digit[0];
-		_messageBox->applyFont();
-		_messageBox->printMappedAscii(digit);
-		present();
-		if (_amount.size() == MAX_DIGITS)
-			playTestedSound();
-	} else {
-		sound().playEffect(Shared::kEffectWhat);
-	}
+	if (result == kEntryCanceled)
+		_entry.clear();
+	playTestedSound();
 }
 
 void TownsOverworld::playTestedSound() {
-	const int number = atoi(_amount.c_str());
-	const bool isCanceled = _amount.empty();
+	const int number = atoi(_entry.c_str());
+	const bool isCanceled = _entry.empty();
 	const int count = _testingMusic ? (int)Shared::TownsSound::kTuneCount : (int)Shared::kEffectCount;
 	skipMessageLine();
-	_amount.clear();
+	_entry.clear();
 
 	if (!isCanceled && (number < 1 || number > count)) {
 		sound().playEffect(Shared::kEffectWhat);

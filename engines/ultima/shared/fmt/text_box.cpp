@@ -81,10 +81,7 @@ void TextBox::drawBorder(uint16 color) {
 	const int right = _state.x + _state.width - 1;
 	const int bottom = _state.y + _state.height - 1;
 	_screen.setForegroundColor(color);
-	const uint16 savedPaintMode = _screen.getPaintMode();
-	_screen.setPaintMode(TownsScreen::kPaintBorderSolid);
-	_screen.drawFilledRectangle(_state.x + 1, _state.y + 1, right - 1, bottom - 1);
-	_screen.setPaintMode(savedPaintMode);
+	_screen.drawOutlineRectangle(_state.x + 1, _state.y + 1, right - 1, bottom - 1);
 	// Four straight edge lines for the rounded-corner frame
 	_screen.drawLine(_state.x + 2, _state.y, right - 2, _state.y);
 	_screen.drawLine(right, _state.y + 2, right, bottom - 2);

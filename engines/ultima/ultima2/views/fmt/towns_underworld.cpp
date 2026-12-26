@@ -125,23 +125,9 @@ void TownsOverworld::drawDungeonStatus() {
 }
 
 void TownsOverworld::handleDungeonCommand(const KeypressMessage &msg) {
+	const int direction = getDirection(msg);
+
 	switch (msg.keycode) {
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-		stepInDungeon();
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-		turnInDungeon(1, "dungeon.right_turn");
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-		turnInDungeon(2, "dungeon.back_turn");
-		break;
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-		turnInDungeon(3, "dungeon.left_turn");
-		break;
 	case Common::KEYCODE_p:
 	case Common::KEYCODE_RETURN:
 	case Common::KEYCODE_KP_ENTER:
@@ -193,6 +179,14 @@ void TownsOverworld::handleDungeonCommand(const KeypressMessage &msg) {
 		openValuePage((_valuePage + 1) % kPageCount);
 		return;
 	default:
+		if (direction == kNorth) {
+			stepInDungeon();
+			break;
+		}
+		if (direction != kNoDirection) {
+			turnInDungeon(direction);
+			break;
+		}
 		if (msg.ascii == 0)
 			return;
 		sound().playEffect(Shared::kEffectFuzz);
@@ -205,9 +199,12 @@ void TownsOverworld::handleDungeonCommand(const KeypressMessage &msg) {
 		endTurn();
 }
 
-void TownsOverworld::turnInDungeon(int quarters, const char *key) {
-	_dungeon.turn(quarters);
-	message(key);
+void TownsOverworld::turnInDungeon(int direction) {
+	static const char *const KEYS[] = {
+		nullptr, "dungeon.right_turn", "dungeon.back_turn", "dungeon.left_turn"
+	};
+	_dungeon.turn(direction);
+	message(KEYS[direction]);
 }
 
 void TownsOverworld::stepInDungeon() {

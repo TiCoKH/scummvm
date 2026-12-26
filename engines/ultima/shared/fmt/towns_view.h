@@ -43,6 +43,31 @@ protected:
 	static const int kListNone = -1;
 	static const int kListCanceled = -2;
 
+	/** Clockwise, also in the order of the winds */
+	enum Direction {
+		kNoDirection = -1,
+		kNorth = 0,
+		kEast = 1,
+		kSouth = 2,
+		kWest = 3
+	};
+
+	/** What can be typed with handleEntryKey(), and how. Without any it's a name or word. */
+	enum EntryFlag {
+		kEntryNumber = 1,
+		kEntryNoZeroFirst = 2,
+		kEntryEndsWhenFull = 4,
+		kEntryLeftErases = 8,		// Like Backspace
+		kEntryBeeps = 16,			// With a wrong key
+		kEntryBeepsWhenEmpty = 32	// With nothing left to erase
+	};
+
+	enum EntryResult {
+		kEntryOpen,
+		kEntryDone,
+		kEntryCanceled
+	};
+
 	FMTownsResources *_resources = nullptr;
 	TownsSjisRasterizer *_rasterizer = nullptr;
 	TextBox *_infoBox = nullptr;
@@ -73,6 +98,20 @@ protected:
 	/** Remove the last character of the typed text */
 	void eraseCharacter(TextBox &box);
 	void eraseCursor(TextBox &box);
+	/** Type text, which stays in _entry when it's canceled */
+	EntryResult handleEntryKey(TextBox &box, const Graphics::Views::KeypressMessage &msg,
+		uint maxLength, int flags);
+	/** The first word of the typed text */
+	Common::String getFirstWord() const;
+
+	/** Direction of an arrow key or the number pad. The letters are N, E, S and W. */
+	static int getDirection(const Graphics::Views::KeypressMessage &msg, bool withLetters = false);
+	static int getDeltaX(int direction);
+	static int getDeltaY(int direction);
+
+	static bool isYes(const Graphics::Views::KeypressMessage &msg);
+	/** N or Esc */
+	static bool isNo(const Graphics::Views::KeypressMessage &msg);
 
 	/** Highlight the first item of a list, with one letter per item to choose it */
 	void openList(TextBox &box, int column, int row, int width, const char *letters);

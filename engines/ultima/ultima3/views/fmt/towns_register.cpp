@@ -112,14 +112,6 @@ static const ChoiceList CHOICES[] = {
 	}
 };
 
-static bool isYes(const Graphics::Views::KeypressMessage &msg) {
-	return msg.keycode == Common::KEYCODE_y;
-}
-
-static bool isNo(const Graphics::Views::KeypressMessage &msg) {
-	return msg.keycode == Common::KEYCODE_n || msg.keycode == Common::KEYCODE_ESCAPE;
-}
-
 Data::TownsParty &TownsRegister::party() const {
 	return *g_engine->_townsParty;
 }
@@ -267,29 +259,13 @@ void TownsRegister::startEntry(int column, int row) {
 }
 
 void TownsRegister::handleSlotKey(const Graphics::Views::KeypressMessage &msg) {
-	switch (msg.keycode) {
-	case Common::KEYCODE_ESCAPE:
+	const EntryResult result = handleEntryKey(*_box, msg, 2,
+		kEntryNumber | kEntryEndsWhenFull | kEntryLeftErases | kEntryBeeps);
+	if (result == kEntryOpen)
+		return;
+	if (result == kEntryCanceled)
 		_entry.clear();
-		enterSlot();
-		break;
-	case Common::KEYCODE_RETURN:
-	case Common::KEYCODE_KP_ENTER:
-		enterSlot();
-		break;
-	case Common::KEYCODE_BACKSPACE:
-	case Common::KEYCODE_LEFT:
-		eraseCharacter(*_box);
-		break;
-	default:
-		if (Common::isDigit(msg.ascii)) {
-			typeCharacter(*_box, (char)msg.ascii);
-			if (_entry.size() == 2)
-				enterSlot();
-		} else if (msg.ascii != 0) {
-			sound().playEffect(Shared::kEffectWhat);
-		}
-		break;
-	}
+	enterSlot();
 }
 
 void TownsRegister::enterSlot() {
@@ -380,36 +356,27 @@ int TownsRegister::findMissingStep() const {
 }
 
 void TownsRegister::handleNameKey(const Graphics::Views::KeypressMessage &msg) {
-	const int row = FIRST_ROW + kStepName;
-
-	switch (msg.keycode) {
-	case Common::KEYCODE_ESCAPE:
+	const EntryResult result = handleEntryKey(*_box, msg, Data::TOWNS_NAME_LENGTH,
+		kEntryLeftErases);
+	if (result == kEntryOpen)
+		return;
+	if (result == kEntryCanceled) {
 		startCreate();
-		break;
-	case Common::KEYCODE_RETURN:
-	case Common::KEYCODE_KP_ENTER:
-		eraseCursor(*_box);
-		_entry.trim();
-		if (_entry.empty()) {
-			startCreate();
-		} else {
-			_character._name = _entry;
-			_box->fillArea(VALUE_COLUMN, row, VALUE_END, row);
-			printName(*_box, VALUE_COLUMN, row, _character._name);
-			openStep(kStepSex);
-		}
-		break;
-	case Common::KEYCODE_BACKSPACE:
-	case Common::KEYCODE_LEFT:
-		eraseCharacter(*_box);
-		break;
-	default:
-		// The font has only capital letters for names
-		if (_entry.size() < (uint)Data::TOWNS_NAME_LENGTH &&
-				(Common::isAlnum(msg.ascii) || msg.ascii == ' '))
-			typeCharacter(*_box, (char)toupper(msg.ascii));
-		break;
+		return;
 	}
+
+	eraseCursor(*_box);
+	_entry.trim();
+	if (_entry.empty()) {
+		startCreate();
+		return;
+	}
+
+	const int row = FIRST_ROW + kStepName;
+	_character._name = _entry;
+	_box->fillArea(VALUE_COLUMN, row, VALUE_END, row);
+	printName(*_box, VALUE_COLUMN, row, _character._name);
+	openStep(kStepSex);
 }
 
 int &TownsRegister::choice() {

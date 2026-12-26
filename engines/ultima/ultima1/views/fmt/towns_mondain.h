@@ -83,7 +83,7 @@ private:
 	void drainAttributes();
 	void hurtPlayer(int damage);
 
-	void move(int deltaX, int deltaY, const char *directionKey);
+	void move(int direction);
 	void attack();
 	void askDirection(bool isCasting);
 	void handleDirection(const Graphics::Views::KeypressMessage &msg);

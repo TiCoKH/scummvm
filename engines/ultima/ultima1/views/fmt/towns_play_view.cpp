@@ -216,56 +216,32 @@ void TownsPlayView::readyItem(const Graphics::Views::KeypressMessage &msg) {
 	message("weapons.ready_done");
 }
 
-void TownsPlayView::eraseTypedCharacter() {
-	const int column = _messageBox->state().cursorColumn - 2;
-	const int row = _messageBox->state().cursorRow;
-	_messageBox->fillArea(column, row, column + 3, row);
-	_messageBox->setCursor(column, row);
-	present();
+const char *TownsPlayView::getDirectionKey(int direction) {
+	static const char *const KEYS[] = {
+		"movement.north", "movement.east", "movement.south", "movement.west"
+	};
+	return KEYS[direction];
 }
 
 void TownsPlayView::askWord() {
 	message("npc.yell");
 	_messageBox->applyFont();
 	print(*_messageBox, "npc.word");
-	_word.clear();
+	_entry.clear();
 }
 
 bool TownsPlayView::typeWord(const Graphics::Views::KeypressMessage &msg) {
 	const uint MAX_LENGTH = 9;
 
-	if (msg.keycode == Common::KEYCODE_BACKSPACE) {
-		if (!_word.empty()) {
-			_word.deleteLastChar();
-			eraseTypedCharacter();
-		}
+	const EntryResult result = handleEntryKey(*_messageBox, msg, MAX_LENGTH, 0);
+	if (result == kEntryOpen)
 		return false;
-	}
 
-	if (msg.keycode == Common::KEYCODE_ESCAPE || msg.keycode == Common::KEYCODE_RETURN ||
-			msg.keycode == Common::KEYCODE_KP_ENTER) {
-		skipMessageLine();
-		if (msg.keycode == Common::KEYCODE_ESCAPE)
-			_word.clear();
-		if (_word.empty())
-			return true;
-
-		// Only the first word counts
-		_word.trim();
-		const size_t end = _word.findFirstOf(' ');
-		if (end != Common::String::npos)
-			_word = _word.substr(0, end);
-		return true;
-	}
-
-	if (_word.size() < MAX_LENGTH && (Common::isAlnum(msg.ascii) || msg.ascii == ' ')) {
-		const char letter[] = { (char)toupper(msg.ascii), '\0' };
-		_word += letter[0];
-		_messageBox->applyFont();
-		_messageBox->printMappedAscii(letter);
-		present();
-	}
-	return false;
+	skipMessageLine();
+	if (result == kEntryCanceled)
+		_entry.clear();
+	_entry = getFirstWord();
+	return true;
 }
 
 bool TownsPlayView::replyToWord(const Common::String &word) {

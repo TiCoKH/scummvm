@@ -376,8 +376,8 @@ void TownsOverworld::pray() {
 }
 
 void TownsOverworld::bribe(int direction) {
-	const int x = Data::TownsMap::wrap(_x + (direction == kEast) - (direction == kWest));
-	const int y = Data::TownsMap::wrap(_y + (direction == kSouth) - (direction == kNorth));
+	const int x = Data::TownsMap::wrap(_x + getDeltaX(direction));
+	const int y = Data::TownsMap::wrap(_y + getDeltaY(direction));
 	Data::TownsMonster *guard = _dungeon.isActive() ? nullptr : world().findMonster(x, y);
 
 	if (!guard || guard->_type != Data::TMONSTER_GUARD) {

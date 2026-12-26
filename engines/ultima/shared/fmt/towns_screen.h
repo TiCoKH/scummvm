@@ -100,6 +100,8 @@ public:
 	void drawLine(int x1, int y1, int x2, int y2);
 	/** Inclusive endpoints; temporarily enables solid fill. */
 	void drawFilledRectangle(int x1, int y1, int x2, int y2);
+	/** Draw only the edges, whatever the paint mode is */
+	void drawOutlineRectangle(int x1, int y1, int x2, int y2);
 	/** Sets foreground/fill colors and temporarily uses write mode zero. */
 	void drawColoredRectangle(int x1, int y1, int x2, int y2, uint16 color);
 	/**

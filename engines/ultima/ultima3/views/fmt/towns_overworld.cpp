@@ -83,18 +83,12 @@ static const FlashColor HIT_COLORS[] = {
 	{ 5, { 0, 100, 0 } }, { 6, { 0, 255, 150 } }, { 7, { 255, 255, 255 } }
 };
 
-struct DirectionInfo {
-	int _deltaX;
-	int _deltaY;
-	const char *_moveKey;
-	const char *_answerKey;
+static const char *const MOVE_KEYS[] = {
+	"move.north", "move.east", "move.south", "move.west"
 };
 
-static const DirectionInfo DIRECTIONS[] = {
-	{ 0, -1, "move.north", "ask.north" },
-	{ 1, 0, "move.east", "ask.east" },
-	{ 0, 1, "move.south", "ask.south" },
-	{ -1, 0, "move.west", "ask.west" }
+static const char *const ANSWER_KEYS[] = {
+	"ask.north", "ask.east", "ask.south", "ask.west"
 };
 
 static const char *const WIND_KEYS[] = {
@@ -467,12 +461,11 @@ void TownsOverworld::prompt() {
 }
 
 void TownsOverworld::move(int direction) {
-	const DirectionInfo &info = DIRECTIONS[direction];
-	const int x = _x + info._deltaX;
-	const int y = _y + info._deltaY;
+	const int x = _x + getDeltaX(direction);
+	const int y = _y + getDeltaY(direction);
 
 	_isMove = true;
-	message(info._moveKey);
+	message(MOVE_KEYS[direction]);
 	if (_map.isOutside(x, y)) {
 		sound().playEffect(Shared::kEffectBump);
 		return;
@@ -582,33 +575,8 @@ void TownsOverworld::askDirection(AnswerAction action) {
 }
 
 void TownsOverworld::handleDirection(const KeypressMessage &msg) {
-	int direction;
-
-	switch (msg.keycode) {
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-	case Common::KEYCODE_n:
-		direction = kNorth;
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-	case Common::KEYCODE_e:
-		direction = kEast;
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-	case Common::KEYCODE_s:
-		direction = kSouth;
-		break;
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-	case Common::KEYCODE_w:
-		direction = kWest;
-		break;
-	case Common::KEYCODE_ESCAPE:
-		direction = kDirectionCount;
-		break;
-	default:
+	const int direction = getDirection(msg, true);
+	if (direction == kNoDirection && msg.keycode != Common::KEYCODE_ESCAPE) {
 		if (msg.ascii != 0)
 			sound().playEffect(Shared::kEffectWhat);
 		return;
@@ -622,11 +590,11 @@ void TownsOverworld::handleDirection(const KeypressMessage &msg) {
 	_messageBox->setCursor(0, row);
 	_state = kStateCommand;
 
-	if (direction == kDirectionCount) {
+	if (direction == kNoDirection) {
 		message("common.pass");
 		finishTurn();
 	} else {
-		message(DIRECTIONS[direction]._answerKey);
+		message(ANSWER_KEYS[direction]);
 		answer(direction);
 	}
 }
@@ -699,34 +667,16 @@ void TownsOverworld::askNumber(AnswerAction action, int digits) {
 void TownsOverworld::handleNumber(const KeypressMessage &msg) {
 	const bool isLong = _maxDigits > 2;
 
-	switch (msg.keycode) {
-	case Common::KEYCODE_ESCAPE:
+	const EntryResult result = handleEntryKey(*_messageBox, msg, _maxDigits,
+		kEntryNumber | kEntryLeftErases | kEntryBeeps | kEntryBeepsWhenEmpty |
+		(isLong ? kEntryNoZeroFirst : kEntryEndsWhenFull));
+	if (result == kEntryOpen)
+		return;
+	if (result == kEntryCanceled) {
 		while (!_entry.empty())
 			eraseCharacter(*_messageBox);
 		if (isLong)
 			printText("ask.pass_number");
-		break;
-	case Common::KEYCODE_RETURN:
-	case Common::KEYCODE_KP_ENTER:
-		break;
-	case Common::KEYCODE_BACKSPACE:
-	case Common::KEYCODE_LEFT:
-		if (_entry.empty())
-			sound().playEffect(Shared::kEffectWhat);
-		eraseCharacter(*_messageBox);
-		return;
-	default:
-		if (!Common::isDigit(msg.ascii) || (isLong && _entry.empty() && msg.ascii == '0')) {
-			if (msg.ascii != 0)
-				sound().playEffect(Shared::kEffectWhat);
-			return;
-		}
-		if ((int)_entry.size() < _maxDigits)
-			typeCharacter(*_messageBox, (char)msg.ascii);
-		// The second digit of a short number ends it
-		if (isLong || (int)_entry.size() < _maxDigits)
-			return;
-		break;
 	}
 
 	eraseCursor(*_messageBox);
@@ -741,25 +691,11 @@ void TownsOverworld::askWord(AnswerAction action) {
 }
 
 void TownsOverworld::handleWord(const KeypressMessage &msg) {
-	switch (msg.keycode) {
-	case Common::KEYCODE_ESCAPE:
+	const EntryResult result = handleEntryKey(*_messageBox, msg, MAX_WORD_LENGTH, kEntryBeeps);
+	if (result == kEntryOpen)
+		return;
+	if (result == kEntryCanceled)
 		_entry.clear();
-		break;
-	case Common::KEYCODE_RETURN:
-	case Common::KEYCODE_KP_ENTER:
-		break;
-	case Common::KEYCODE_BACKSPACE:
-		eraseCharacter(*_messageBox);
-		return;
-	default:
-		if (msg.ascii == ' ' || (msg.ascii < 0x80 && Common::isAlnum(msg.ascii))) {
-			if (_entry.size() < MAX_WORD_LENGTH)
-				typeCharacter(*_messageBox, (char)toupper(msg.ascii));
-		} else if (msg.ascii != 0) {
-			sound().playEffect(Shared::kEffectWhat);
-		}
-		return;
-	}
 
 	eraseCursor(*_messageBox);
 	_messageBox->advanceLine();
@@ -775,20 +711,16 @@ void TownsOverworld::askYesNo(AnswerAction action) {
 
 void TownsOverworld::handleYesNo(const KeypressMessage &msg) {
 	int result;
-	switch (msg.keycode) {
-	case Common::KEYCODE_y:
+	if (isYes(msg)) {
 		message("ask.yes");
 		result = 1;
-		break;
-	case Common::KEYCODE_n:
-		message("ask.no");
-		result = 0;
-		break;
-	case Common::KEYCODE_ESCAPE:
+	} else if (msg.keycode == Common::KEYCODE_ESCAPE) {
 		message("ask.pass");
 		result = kNoAnswer;
-		break;
-	default:
+	} else if (isNo(msg)) {
+		message("ask.no");
+		result = 0;
+	} else {
 		return;
 	}
 
@@ -842,23 +774,15 @@ void TownsOverworld::saveGame() {
 }
 
 void TownsOverworld::answerExit(const KeypressMessage &msg) {
-	const char *key;
-	switch (msg.keycode) {
-	case Common::KEYCODE_y:
+	if (isYes(msg)) {
 		replaceView("TownsTitle");
 		return;
-	case Common::KEYCODE_n:
-		key = "ask.no";
-		break;
-	case Common::KEYCODE_ESCAPE:
-		key = "ask.pass";
-		break;
-	default:
-		return;
 	}
+	if (!isNo(msg))
+		return;
 
 	clearInfo();
-	message(key);
+	message(msg.keycode == Common::KEYCODE_ESCAPE ? "ask.pass" : "ask.no");
 	_state = kStateCommand;
 	finishTurn();
 }
@@ -1271,23 +1195,8 @@ bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 	if (_dungeon.isActive() && handleDungeonKey(msg))
 		return true;
 
+	const int direction = getDirection(msg);
 	switch (msg.keycode) {
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-		move(kWest);
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-		move(kEast);
-		break;
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-		move(kNorth);
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-		move(kSouth);
-		break;
 	case Common::KEYCODE_RETURN:
 	case Common::KEYCODE_KP_ENTER:
 	case Common::KEYCODE_ESCAPE:
@@ -1405,6 +1314,10 @@ bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 		askPlayer(&TownsOverworld::openZtats, true);
 		break;
 	default:
+		if (direction != kNoDirection) {
+			move(direction);
+			break;
+		}
 		if (msg.ascii == 0)
 			return true;
 		sound().playEffect(Shared::kEffectWhat);

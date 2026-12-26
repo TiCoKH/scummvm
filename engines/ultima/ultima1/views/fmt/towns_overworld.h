@@ -109,7 +109,6 @@ private:
 	bool _buying = false;
 	bool _refused = false;		// The merchant does not want to trade
 	Common::Array<int> _tradeItems;
-	Common::String _amount;
 	bool _droppingPence = false;	// What the amount is for
 	bool _testingMusic = false;	// Same, in the sound test
 	uint32 _shopNameTime = 0;	// When the rest of the name is shown
@@ -138,8 +137,8 @@ private:
 
 	void animate();
 	void pass();
-	void move(int deltaX, int deltaY, const char *directionKey);
-	void moveInLocation(int deltaX, int deltaY, const char *directionKey);
+	void move(int direction);
+	void moveInLocation(int direction);
 	void board();
 	/** Continue in the view for space or time travel */
 	void leaveSosaria(const char *view);

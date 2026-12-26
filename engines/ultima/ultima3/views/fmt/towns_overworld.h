@@ -67,15 +67,6 @@ private:
 		kStateDead				// Waits for a key
 	};
 
-	/** In the order of the winds */
-	enum Direction {
-		kNorth = 0,
-		kEast = 1,
-		kSouth = 2,
-		kWest = 3,
-		kDirectionCount = 4
-	};
-
 	/** How the colors of the map change for a moment */
 	enum Flash {
 		kFlashNone,
@@ -421,7 +412,7 @@ private:
 	void drawDungeonStatus();
 	/** Returns false for commands that work as outdoors */
 	bool handleDungeonKey(const KeypressMessage &msg);
-	void turnInDungeon(int quarters, const char *key);
+	void turnInDungeon(int direction);
 	void stepInDungeon();
 	void climb(bool isUp);
 	/** Go to a random place of another level, or of this one */

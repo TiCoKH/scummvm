@@ -318,10 +318,10 @@ void TownsMondain::hurtPlayer(int damage) {
 	sound().playEffect(Shared::kEffectHit);
 }
 
-void TownsMondain::move(int deltaX, int deltaY, const char *directionKey) {
-	switch (_arena.movePlayer(deltaX, deltaY)) {
+void TownsMondain::move(int direction) {
+	switch (_arena.movePlayer(getDeltaX(direction), getDeltaY(direction))) {
 	case Data::TSTEP_OK:
-		message(directionKey);
+		message(getDirectionKey(direction));
 		break;
 	case Data::TSTEP_BLOCKED:
 		message("mondain.blocked");
@@ -366,38 +366,11 @@ void TownsMondain::askDirection(bool isCasting) {
 
 void TownsMondain::handleDirection(const Graphics::Views::KeypressMessage &msg) {
 	const Data::TownsCharacter &c = player();
-	const char *directionKey = nullptr;
-	int deltaX = 0;
-	int deltaY = 0;
+	const int direction = getDirection(msg);
+	if (direction == kNoDirection && msg.ascii == 0)
+		return;
 
-	switch (msg.keycode) {
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-		directionKey = "movement.west";
-		deltaX = -1;
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-		directionKey = "movement.east";
-		deltaX = 1;
-		break;
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-		directionKey = "movement.north";
-		deltaY = -1;
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-		directionKey = "movement.south";
-		deltaY = 1;
-		break;
-	default:
-		if (msg.ascii == 0)
-			return;
-		break;
-	}
-
-	if (!directionKey) {
+	if (direction == kNoDirection) {
 		message("mondain.nothing");
 		if (_isCasting) {
 			sound().playEffect(Shared::kEffectCast);
@@ -405,7 +378,9 @@ void TownsMondain::handleDirection(const Graphics::Views::KeypressMessage &msg) 
 				showSpellResult(false);
 		}
 	} else {
-		message(directionKey);
+		const int deltaX = getDeltaX(direction);
+		const int deltaY = getDeltaY(direction);
+		message(getDirectionKey(direction));
 		if (_isCasting) {
 			castAhead(deltaX, deltaY);
 		} else {
@@ -604,11 +579,11 @@ void TownsMondain::handleYellKey(const Graphics::Views::KeypressMessage &msg) {
 	if (!typeWord(msg))
 		return;
 
-	if (_word.empty())
+	if (_entry.empty())
 		message("npc.yell_pass");
-	else if (_word == "ENDG" && player()._debugMode == 1)
+	else if (_entry == "ENDG" && player()._debugMode == 1)
 		_hasWon = true;
-	else if (!replyToWord(_word))
+	else if (!replyToWord(_entry))
 		_messageBox->advanceLine();
 	endTurn();
 }
@@ -636,23 +611,14 @@ void TownsMondain::handleCommand(const Graphics::Views::KeypressMessage &msg) {
 	};
 
 	sound().clearPendingEffects();
+
+	const int direction = getDirection(msg);
+	if (direction != kNoDirection) {
+		move(direction);
+		return;
+	}
+
 	switch (msg.keycode) {
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-		move(-1, 0, "movement.west");
-		return;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-		move(1, 0, "movement.east");
-		return;
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-		move(0, -1, "movement.north");
-		return;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-		move(0, 1, "movement.south");
-		return;
 	case Common::KEYCODE_SPACE:
 	case Common::KEYCODE_RETURN:
 	case Common::KEYCODE_KP_ENTER:

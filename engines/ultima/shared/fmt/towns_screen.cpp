@@ -254,6 +254,10 @@ void TownsScreen::drawFilledRectangle(int x1, int y1, int x2, int y2) {
 	drawRectangleWithMode(x1, y1, x2, y2, _paintMode | kPaintFillSolid);
 }
 
+void TownsScreen::drawOutlineRectangle(int x1, int y1, int x2, int y2) {
+	drawRectangleWithMode(x1, y1, x2, y2, kPaintBorderSolid);
+}
+
 void TownsScreen::drawColoredRectangle(int x1, int y1, int x2, int y2, uint16 color) {
 	if (!_writePage->ready || color >= _writePage->numCol) {
 		warning("TownsScreen::drawColoredRectangle(): Invalid page or color %u", color);

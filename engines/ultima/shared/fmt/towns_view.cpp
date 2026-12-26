@@ -23,6 +23,7 @@
 
 #include "common/system.h"
 #include "common/textconsole.h"
+#include "common/util.h"
 #include "gui/message.h"
 #include "ultima/shared/fmt/fmtowns_resources.h"
 #include "ultima/shared/fmt/tiff_loader.h"
@@ -144,9 +145,12 @@ void TownsView::eraseCharacter(TextBox &box) {
 	if (_entry.empty())
 		return;
 
-	eraseCursor(box);
+	// Together with the cursor behind it
+	const int column = box.state().cursorColumn - 2;
+	const int row = box.state().cursorRow;
 	_entry.deleteLastChar();
-	box.setCursor(box.state().cursorColumn - 2, box.state().cursorRow);
+	box.fillArea(column, row, MIN<int>(column + 3, box.state().maxColumns), row);
+	box.setCursor(column, row);
 	present();
 }
 
@@ -156,6 +160,97 @@ void TownsView::eraseCursor(TextBox &box) {
 	box.applyFont();
 	box.printMappedAscii(" ");
 	box.setCursor(column, row);
+}
+
+TownsView::EntryResult TownsView::handleEntryKey(TextBox &box,
+		const Graphics::Views::KeypressMessage &msg, uint maxLength, int flags) {
+	switch (msg.keycode) {
+	case Common::KEYCODE_ESCAPE:
+		return kEntryCanceled;
+	case Common::KEYCODE_RETURN:
+	case Common::KEYCODE_KP_ENTER:
+		return kEntryDone;
+	case Common::KEYCODE_LEFT:
+		if (!(flags & kEntryLeftErases))
+			return kEntryOpen;
+		// fall through
+	case Common::KEYCODE_BACKSPACE:
+		if (_entry.empty() && (flags & kEntryBeepsWhenEmpty))
+			sound().playEffect(kEffectWhat);
+		eraseCharacter(box);
+		return kEntryOpen;
+	default:
+		break;
+	}
+
+	bool isValid;
+	if (flags & kEntryNumber)
+		isValid = Common::isDigit(msg.ascii) &&
+			!(msg.ascii == '0' && _entry.empty() && (flags & kEntryNoZeroFirst));
+	else
+		isValid = Common::isAlnum(msg.ascii) || msg.ascii == ' ';
+
+	if (!isValid) {
+		if (msg.ascii != 0 && (flags & kEntryBeeps))
+			sound().playEffect(kEffectWhat);
+		return kEntryOpen;
+	}
+
+	// The font has only capital letters
+	if (_entry.size() < maxLength)
+		typeCharacter(box, (char)toupper(msg.ascii));
+	return (flags & kEntryEndsWhenFull) && _entry.size() >= maxLength ?
+		kEntryDone : kEntryOpen;
+}
+
+Common::String TownsView::getFirstWord() const {
+	Common::String word = _entry;
+	word.trim();
+	const size_t end = word.findFirstOf(' ');
+	return end == Common::String::npos ? word : word.substr(0, end);
+}
+
+int TownsView::getDirection(const Graphics::Views::KeypressMessage &msg, bool withLetters) {
+	switch (msg.keycode) {
+	case Common::KEYCODE_UP:
+	case Common::KEYCODE_KP8:
+		return kNorth;
+	case Common::KEYCODE_RIGHT:
+	case Common::KEYCODE_KP6:
+		return kEast;
+	case Common::KEYCODE_DOWN:
+	case Common::KEYCODE_KP2:
+		return kSouth;
+	case Common::KEYCODE_LEFT:
+	case Common::KEYCODE_KP4:
+		return kWest;
+	case Common::KEYCODE_n:
+		return withLetters ? kNorth : kNoDirection;
+	case Common::KEYCODE_e:
+		return withLetters ? kEast : kNoDirection;
+	case Common::KEYCODE_s:
+		return withLetters ? kSouth : kNoDirection;
+	case Common::KEYCODE_w:
+		return withLetters ? kWest : kNoDirection;
+	default:
+		return kNoDirection;
+	}
+}
+
+int TownsView::getDeltaX(int direction) {
+	return (direction == kEast) - (direction == kWest);
+}
+
+int TownsView::getDeltaY(int direction) {
+	return (direction == kSouth) - (direction == kNorth);
+}
+
+bool TownsView::isYes(const Graphics::Views::KeypressMessage &msg) {
+	return msg.keycode == Common::KEYCODE_y;
+}
+
+bool TownsView::isNo(const Graphics::Views::KeypressMessage &msg) {
+	return msg.keycode == Common::KEYCODE_n || msg.keycode == Common::KEYCODE_ESCAPE;
 }
 
 void TownsView::openList(TextBox &box, int column, int row, int width,

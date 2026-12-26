@@ -427,25 +427,10 @@ void TownsOverworld::handleCommand(const KeypressMessage &msg) {
 	}
 
 	_effects.clear();
+	const int direction = getDirection(msg);
 	bool isMove = true;
 
 	switch (msg.keycode) {
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-		move(-1, 0, "move.west");
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-		move(1, 0, "move.east");
-		break;
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-		move(0, -1, "move.north");
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-		move(0, 1, "move.south");
-		break;
 	case Common::KEYCODE_p:
 	case Common::KEYCODE_RETURN:
 	case Common::KEYCODE_KP_ENTER:
@@ -459,7 +444,10 @@ void TownsOverworld::handleCommand(const KeypressMessage &msg) {
 		fire();
 		break;
 	default:
-		isMove = false;
+		if (direction != kNoDirection)
+			move(direction);
+		else
+			isMove = false;
 		break;
 	}
 
@@ -566,10 +554,15 @@ void TownsOverworld::handleCommand(const KeypressMessage &msg) {
 		endTurn();
 }
 
-void TownsOverworld::move(int deltaX, int deltaY, const char *directionKey) {
+void TownsOverworld::move(int direction) {
+	static const char *const KEYS[] = {
+		"move.north", "move.east", "move.south", "move.west"
+	};
+	const int deltaX = getDeltaX(direction);
+	const int deltaY = getDeltaY(direction);
 	Data::TownsCharacter &c = player();
 
-	message(directionKey);
+	message(KEYS[direction]);
 	if (c._shape == Data::TVEHICLE_ROCKET) {
 		message("move.exit_first");
 	} else if (c._legsParalyzed > 0) {
@@ -657,38 +650,14 @@ void TownsOverworld::askDirection(DirectionUse use) {
 }
 
 void TownsOverworld::handleDirection(const KeypressMessage &msg) {
-	const char *directionKey = nullptr;
-	int deltaX = 0;
-	int deltaY = 0;
+	static const char *const KEYS[] = {
+		"ask.north", "ask.east", "ask.south", "ask.west"
+	};
+	const int direction = getDirection(msg, true);
+	const int deltaX = getDeltaX(direction);
+	const int deltaY = getDeltaY(direction);
 
-	switch (msg.keycode) {
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-	case Common::KEYCODE_w:
-		directionKey = "ask.west";
-		deltaX = -1;
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-	case Common::KEYCODE_e:
-		directionKey = "ask.east";
-		deltaX = 1;
-		break;
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-	case Common::KEYCODE_n:
-		directionKey = "ask.north";
-		deltaY = -1;
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-	case Common::KEYCODE_s:
-		directionKey = "ask.south";
-		deltaY = 1;
-		break;
-	case Common::KEYCODE_ESCAPE:
-		break;
-	default:
+	if (direction == kNoDirection && msg.keycode != Common::KEYCODE_ESCAPE) {
 		if (msg.ascii != 0)
 			sound().playEffect(Shared::kEffectWhat);
 		return;
@@ -702,10 +671,10 @@ void TownsOverworld::handleDirection(const KeypressMessage &msg) {
 	_messageBox->setCursor(0, row);
 	_state = kStateCommand;
 
-	if (!directionKey) {
+	if (direction == kNoDirection) {
 		message("move.pass");
 	} else {
-		message(directionKey);
+		message(KEYS[direction]);
 		switch (_directionUse) {
 		case kUseAttack:
 			strike(deltaX, deltaY);
@@ -860,24 +829,17 @@ void TownsOverworld::askYesNo(Action yesAction, Action noAction) {
 
 void TownsOverworld::handleYesNoKey(const KeypressMessage &msg) {
 	const char *answerKey;
-	switch (msg.keycode) {
-	case Common::KEYCODE_y:
+	if (isYes(msg))
 		answerKey = "ask.yes";
-		break;
-	case Common::KEYCODE_n:
-		answerKey = "ask.no";
-		break;
-	case Common::KEYCODE_ESCAPE:
-		answerKey = "ask.pass";
-		break;
-	default:
+	else if (isNo(msg))
+		answerKey = msg.keycode == Common::KEYCODE_ESCAPE ? "ask.pass" : "ask.no";
+	else
 		return;
-	}
 
 	eraseCursor(*_messageBox);
 	message(answerKey);
 	clearInfo();
-	runAction(msg.keycode == Common::KEYCODE_y ? _nextAction : _noAction);
+	runAction(isYes(msg) ? _nextAction : _noAction);
 }
 
 void TownsOverworld::waitForKey(Action nextAction) {
@@ -894,35 +856,12 @@ void TownsOverworld::askNumber(int maxDigits, Action nextAction) {
 }
 
 void TownsOverworld::handleNumberKey(const KeypressMessage &msg) {
-	bool isDone = false;
-
-	switch (msg.keycode) {
-	case Common::KEYCODE_ESCAPE:
-		while (!_entry.empty())
-			eraseCharacter(*_messageBox);
-		isDone = true;
-		break;
-	case Common::KEYCODE_RETURN:
-	case Common::KEYCODE_KP_ENTER:
-		isDone = true;
-		break;
-	case Common::KEYCODE_BACKSPACE:
-	case Common::KEYCODE_LEFT:
-		if (_entry.empty())
-			sound().playEffect(Shared::kEffectWhat);
-		eraseCharacter(*_messageBox);
-		break;
-	default:
-		if (!Common::isDigit(msg.ascii) || (_entry.empty() && msg.ascii == '0')) {
-			if (msg.ascii != 0)
-				sound().playEffect(Shared::kEffectWhat);
-		} else if ((int)_entry.size() < _maxDigits) {
-			typeCharacter(*_messageBox, (char)msg.ascii);
-		}
-		break;
-	}
-	if (!isDone)
+	const EntryResult result = handleEntryKey(*_messageBox, msg, _maxDigits,
+		kEntryNumber | kEntryNoZeroFirst | kEntryLeftErases | kEntryBeeps | kEntryBeepsWhenEmpty);
+	if (result == kEntryOpen)
 		return;
+	while (result == kEntryCanceled && !_entry.empty())
+		eraseCharacter(*_messageBox);
 
 	eraseCursor(*_messageBox);
 	_number = atoi(_entry.c_str());

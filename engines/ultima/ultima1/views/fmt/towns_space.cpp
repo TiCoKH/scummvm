@@ -1009,27 +1009,11 @@ bool TownsSpace::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 		{ Common::KEYCODE_u, "space.unlock" }, { Common::KEYCODE_x, "space.exit" }
 	};
 
-	Data::TownsDockSide direction = Data::TDOCK_NONE;
-	switch (msg.keycode) {
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-		direction = Data::TDOCK_LEFT;
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-		direction = Data::TDOCK_RIGHT;
-		break;
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-		direction = Data::TDOCK_TOP;
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-		direction = Data::TDOCK_BOTTOM;
-		break;
-	default:
-		break;
-	}
+	static const Data::TownsDockSide SIDES[] = {
+		Data::TDOCK_TOP, Data::TDOCK_RIGHT, Data::TDOCK_BOTTOM, Data::TDOCK_LEFT
+	};
+	const int arrow = getDirection(msg);
+	const Data::TownsDockSide direction = arrow == kNoDirection ? Data::TDOCK_NONE : SIDES[arrow];
 
 	switch (_state) {
 	case kStateFly:

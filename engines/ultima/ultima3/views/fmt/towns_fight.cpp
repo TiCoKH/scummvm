@@ -52,14 +52,6 @@ static const char *const GO_KEYS[] = {
 	"combat.go_north", "combat.go_east", "combat.go_south", "combat.go_west"
 };
 
-static int getDeltaX(int direction) {
-	return (direction == 1) - (direction == 3);
-}
-
-static int getDeltaY(int direction) {
-	return (direction == 2) - (direction == 0);
-}
-
 void TownsOverworld::attack(int direction) {
 	Data::TownsMonster *monster = world().findMonster(
 		Data::TownsMap::wrap(_x + getDeltaX(direction)),
@@ -134,23 +126,9 @@ void TownsOverworld::drawFighter(int x, int y, int sprite) {
 }
 
 void TownsOverworld::handleBattleKey(const KeypressMessage &msg) {
+	const int direction = getDirection(msg);
+
 	switch (msg.keycode) {
-	case Common::KEYCODE_LEFT:
-	case Common::KEYCODE_KP4:
-		moveInBattle(kWest);
-		break;
-	case Common::KEYCODE_RIGHT:
-	case Common::KEYCODE_KP6:
-		moveInBattle(kEast);
-		break;
-	case Common::KEYCODE_UP:
-	case Common::KEYCODE_KP8:
-		moveInBattle(kNorth);
-		break;
-	case Common::KEYCODE_DOWN:
-	case Common::KEYCODE_KP2:
-		moveInBattle(kSouth);
-		break;
 	case Common::KEYCODE_RETURN:
 	case Common::KEYCODE_KP_ENTER:
 	case Common::KEYCODE_ESCAPE:
@@ -181,6 +159,10 @@ void TownsOverworld::handleBattleKey(const KeypressMessage &msg) {
 		openZtats(_fighter);
 		break;
 	default:
+		if (direction != kNoDirection) {
+			moveInBattle(direction);
+			break;
+		}
 		// The same member goes on
 		if (msg.ascii != 0) {
 			sound().playEffect(Shared::kEffectFuzz);

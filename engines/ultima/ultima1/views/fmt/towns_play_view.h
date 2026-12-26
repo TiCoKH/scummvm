@@ -58,7 +58,6 @@ protected:
 	};
 
 	ReadyList _readyList = {};
-	Common::String _word;		// To yell
 
 	static Data::TownsCharacter &player();
 	/** Number that the player owns, with the one in use */
@@ -84,10 +83,10 @@ protected:
 	void listReadyItems(int y = 81, int height = 284);
 	void readyItem(const Graphics::Views::KeypressMessage &msg);
 
-	/** Erase the last character that the player typed from the messages */
-	void eraseTypedCharacter();
+	/** Text for the message of a step */
+	static const char *getDirectionKey(int direction);
 	void askWord();
-	/** Returns true when the word is finished. It's empty if there is none. */
+	/** Returns true when the word is finished. _entry is empty if there is none. */
 	bool typeWord(const Graphics::Views::KeypressMessage &msg);
 	/** Returns false if the word needs another reply */
 	bool replyToWord(const Common::String &word);

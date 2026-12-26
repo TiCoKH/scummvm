@@ -96,8 +96,8 @@ void TownsOverworld::fire() {
 }
 
 void TownsOverworld::fireCannon(int direction) {
-	const int deltaX = (direction == kEast) - (direction == kWest);
-	const int deltaY = (direction == kSouth) - (direction == kNorth);
+	const int deltaX = getDeltaX(direction);
+	const int deltaY = getDeltaY(direction);
 	Data::TownsMonster *monster = nullptr;
 	int distance = 0;
 
