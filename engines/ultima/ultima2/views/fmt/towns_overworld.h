@@ -29,6 +29,7 @@
 #include "ultima/ultima2/data/towns_map.h"
 #include "ultima/ultima2/data/towns_roster.h"
 #include "ultima/ultima2/data/towns_world_state.h"
+#include "ultima/ultima2/gfx/fmt/towns_overview.h"
 #include "ultima/ultima2/gfx/fmt/towns_tiles.h"
 #include "ultima/ultima2/views/fmt/towns_game_view.h"
 
@@ -53,6 +54,9 @@ private:
 		kStateReadyWeapon,
 		kStateReadyArmour,
 		kStateReadySpell,
+		kStateYell,
+		kStateOverview,		// Shows a small map
+		kStateZtats,
 		kStateCountdown,	// Before the rocket launches
 		kStateFlying,		// A key can be pressed, but nothing waits for it
 		kStateCoordinate,	// Typing the goal of the hyperdrive
@@ -92,6 +96,16 @@ private:
 		kPageCommands = 1,
 		kPageMagic = 2,
 		kPageCount = 3
+	};
+
+	enum ZtatsPage {
+		kZtatsAttributes = 0,
+		kZtatsInventory = 1,
+		kZtatsWeapons = 2,
+		kZtatsArmour = 3,
+		kZtatsSpells = 4,
+		kZtatsItems = 5,
+		kZtatsPageCount = 6
 	};
 
 	/** Frame of a shot or a hit. The position is the one in the view. */
@@ -151,6 +165,14 @@ private:
 	bool _isAlarmed = false;	// The player was seen stealing
 	int _offerDialog = 0;		// Person who gets the gold
 
+	Gfx::TownsOverview _overview;
+	Common::Point _overviewPos;		// On the screen
+	Common::Point _overviewPlayer;	// In cells of the map
+	int _overviewCell = 0;		// Size in pixels
+	int _ztatsPage = kZtatsAttributes;
+	int _ztatsItem = 0;			// The next one to show
+	int _cheatPage = 0;
+
 	Data::TownsShopType _shop = Data::TSHOP_NONE;
 	int _article = 0;			// From 1. For the oracle, the text to show.
 	int _price = 0;
@@ -159,6 +181,7 @@ private:
 	Shared::TextBox *_valueBox = nullptr;
 	Shared::TextBox *_messageBox = nullptr;
 	Shared::TextBox *_deathBox = nullptr;
+	Shared::TextBox *_ztatsBox = nullptr;
 	Shared::TextBox *_headingBox = nullptr;	// These two only in a dungeon
 	Shared::TextBox *_levelBox = nullptr;
 
@@ -367,6 +390,42 @@ private:
 	void finishHyperdrive();
 	void hitSun();
 	void enterOrbit();
+
+	// The commands V, Y and Z, in towns_status.cpp
+	void viewMap();
+	void showLevel(const byte *tiles, const Common::Point &pos, Action nextAction);
+	void openOverview(Action nextAction);
+	void drawOverview();
+	void handleOverviewKey(const KeypressMessage &msg);
+	/** Clear the part of the screen that has the map */
+	void clearField();
+	/** True if something else is shown instead of the map */
+	bool isFieldCovered() const;
+
+	void openYell();
+	void handleYellKey(const KeypressMessage &msg);
+	void yellWord();
+	/** These return false if the word has no effect */
+	bool yellCheat(const Common::String &word);
+	bool yellSoundWord(const Common::String &word);
+	void askTune();
+	void testTune();
+	void askEffect();
+	void testEffect();
+	void printValue(const char *label, int value);
+	void showPosition();
+	void showNextLevel();
+	void showNextDialog();
+
+	void openZtats();
+	void openZtatsPage(int page);
+	void showZtatsAttributes();
+	void showZtatsInventory();
+	/** How many the player has of everything on the page, or nullptr */
+	const int *getZtatsList(int &count) const;
+	void showZtatsList();
+	void handleZtatsKey(const KeypressMessage &msg);
+	void closeZtats();
 
 protected:
 	void start() override;

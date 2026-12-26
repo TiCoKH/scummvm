@@ -217,8 +217,17 @@ void TownsOverworld::handleFlightCommand(const KeypressMessage &msg) {
 	case Common::KEYCODE_r:
 		openReadyList(kStateReadyWeapon);
 		break;
+	case Common::KEYCODE_v:
+		viewMap();
+		break;
 	case Common::KEYCODE_w:
 		openReadyList(kStateReadyArmour);
+		break;
+	case Common::KEYCODE_y:
+		openYell();
+		break;
+	case Common::KEYCODE_z:
+		openZtats();
 		break;
 	case Common::KEYCODE_SLASH:
 	case Common::KEYCODE_KP_DIVIDE:

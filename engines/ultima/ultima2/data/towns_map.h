@@ -33,6 +33,9 @@ namespace Data {
 class TownsMap {
 public:
 	static const int kMapCount = 41;
+	// Maps of towers and dungeons, which have other values
+	static const int kFirstDungeonMap = 18;
+	static const int kLastDungeonMap = 27;
 
 	/** Read all maps and convert them to tiles */
 	bool load();
@@ -40,8 +43,8 @@ public:
 	void enterWorld(int world);
 	/** Copy the map of a village, towne or castle in the current world */
 	void enterPlace(const TownsPlace &place);
-	/** Map of a tower or dungeon, with all levels as TownsDungeonTile */
-	const byte *getDungeonMap(const TownsPlace &place) const;
+	/** Map of a tower or dungeon (18 to 27), with all levels as TownsDungeonTile */
+	const byte *getDungeonMap(int map) const;
 
 	int world() const { return _world; }
 	/** Returns nullptr in the open */
@@ -61,9 +64,6 @@ public:
 
 private:
 	static const int kMapBytes = TOWNS_MAP_SIZE * TOWNS_MAP_SIZE;
-	// Maps of towers and dungeons, which have other values
-	static const int kFirstDungeonMap = 18;
-	static const int kLastDungeonMap = 27;
 
 	Common::Array<byte> _maps;		// All maps of the file
 	Common::Array<byte> _tiles;		// Of the current world or place

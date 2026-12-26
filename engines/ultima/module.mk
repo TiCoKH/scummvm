@@ -172,6 +172,7 @@ MODULE_OBJS += \
 	ultima2/gfx/composite.o \
 	ultima2/gfx/dungeon_pictures.o \
 	ultima2/gfx/ega_picture.o \
+	ultima2/gfx/fmt/towns_overview.o \
 	ultima2/gfx/fmt/towns_tiles.o \
 	ultima2/gfx/pic_decoder.o \
 	ultima2/gfx/text.o \
@@ -192,6 +193,7 @@ MODULE_OBJS += \
 	ultima2/views/fmt/towns_overworld.o \
 	ultima2/views/fmt/towns_places.o \
 	ultima2/views/fmt/towns_roster_view.o \
+	ultima2/views/fmt/towns_status.o \
 	ultima2/views/fmt/towns_title.o \
 	ultima2/views/fmt/towns_trade.o \
 	ultima2/views/fmt/towns_underworld.o \

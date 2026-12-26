@@ -269,11 +269,11 @@ void TownsOverworld::drawValues() {
 
 void TownsOverworld::drawPosition() {
 	const int ROW = 10;
+	_valueBox->applyFont();
+	_valueBox->fillArea(0, ROW, 31, ROW);
 	if (player().getCheatMode() == Data::TCHEAT_NONE)
 		return;
 
-	_valueBox->applyFont();
-	_valueBox->fillArea(0, ROW, 31, ROW);
 	printAt(*_valueBox, 0, ROW, "status.x");
 	printNumber(*_valueBox, player()._x, 2);
 	print(*_valueBox, "status.y");
@@ -326,7 +326,7 @@ void TownsOverworld::redrawAll() {
 	drawStatus();
 	if (_dungeon.isActive())
 		drawDungeonStatus();
-	if (_state != kStateDead)
+	if (!isFieldCovered())
 		drawMap();
 	present();
 }
@@ -334,7 +334,9 @@ void TownsOverworld::redrawAll() {
 void TownsOverworld::animate() {
 	if (_flash != kFlashNone)
 		showFlashFrame();
-	if (_state == kStateDead) {
+	if (_state == kStateOverview)
+		drawOverview();
+	if (isFieldCovered()) {
 		present();
 		return;
 	}
@@ -529,11 +531,20 @@ void TownsOverworld::handleCommand(const KeypressMessage &msg) {
 				message("command.no_key");
 			}
 			break;
+		case Common::KEYCODE_v:
+			viewMap();
+			break;
 		case Common::KEYCODE_w:
 			openReadyList(kStateReadyArmour);
 			break;
 		case Common::KEYCODE_x:
 			leaveVehicle();
+			break;
+		case Common::KEYCODE_y:
+			openYell();
+			break;
+		case Common::KEYCODE_z:
+			openZtats();
 			break;
 		case Common::KEYCODE_SLASH:
 		case Common::KEYCODE_KP_DIVIDE:
@@ -1067,6 +1078,7 @@ void TownsOverworld::die() {
 void TownsOverworld::revive() {
 	const int MIN_VALUE = 400;
 	const int MIN_GOLD = 100;
+	const int cheatMode = player().getCheatMode();
 	Data::TownsRoster &roster = *g_engine->_townsRoster;
 	Shared::TownsScreen &scr = screen();
 
@@ -1087,6 +1099,7 @@ void TownsOverworld::revive() {
 	}
 
 	Data::TownsCharacter &c = player();
+	c._cheatMode = cheatMode;
 	c._hits = MAX(c._hits, MIN_VALUE);
 	if (c._food < MIN_VALUE)
 		c._food = MIN_VALUE * Data::TOWNS_FOOD_UNIT;
@@ -1222,6 +1235,7 @@ void TownsOverworld::start() {
 	_viewPixels.resize(kViewSize * kViewSize);
 	_frame = 0;
 	_flash = kFlashNone;
+	player().startCheatMode();
 	preparePlayer();
 
 	openScreen();
@@ -1247,12 +1261,14 @@ void TownsOverworld::freeResources() {
 	delete _valueBox;
 	delete _messageBox;
 	delete _deathBox;
+	delete _ztatsBox;
 	delete _headingBox;
 	delete _levelBox;
 	_statusBox = nullptr;
 	_valueBox = nullptr;
 	_messageBox = nullptr;
 	_deathBox = nullptr;
+	_ztatsBox = nullptr;
 	_headingBox = nullptr;
 	_levelBox = nullptr;
 	_dungeon.leave();
@@ -1275,7 +1291,8 @@ TownsOverworld::~TownsOverworld() {
 
 bool TownsOverworld::goTo(const Data::TownsPosition &position) {
 	if (_state == kStateNone || _state == kStateDead || _state == kStateVictory ||
-			_state == kStateCountdown || _flight != kFlightNone ||
+			_state == kStateCountdown || _state == kStateOverview ||
+			_state == kStateZtats || _flight != kFlightNone ||
 			position._world < 0 || position._world >= Data::TOWNS_WORLD_COUNT ||
 			position._x != Data::TownsMap::wrap(position._x) ||
 			position._y != Data::TownsMap::wrap(position._y))
@@ -1315,6 +1332,10 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 	case kStateMore:
 		if (msg.ascii != 0) {
 			clearInfo();
+			// Esc ends the long list of the dialogs
+			if (msg.keycode == Common::KEYCODE_ESCAPE &&
+					_nextAction == &TownsOverworld::showNextDialog)
+				_nextAction = nullptr;
 			runAction(_nextAction);
 		}
 		break;
@@ -1333,6 +1354,15 @@ bool TownsOverworld::msgKeypress(const KeypressMessage &msg) {
 		break;
 	case kStateReadySpell:
 		handleSpellKey(msg);
+		break;
+	case kStateYell:
+		handleYellKey(msg);
+		break;
+	case kStateOverview:
+		handleOverviewKey(msg);
+		break;
+	case kStateZtats:
+		handleZtatsKey(msg);
 		break;
 	case kStateFlying:
 		if (_flight == kFlightSpace)

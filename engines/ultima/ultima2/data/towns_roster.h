@@ -62,7 +62,8 @@ enum TownsLoadResult {
 /** Character record of the FM Towns version */
 struct TownsCharacter {
 	Common::String _name;		// Empty for an unused slot
-	int _mode = 0;				// TownsCheatMode
+	int _mode = 0;				// TownsCheatMode at the start of the game
+	int _cheatMode = 0;			// In use, not saved
 	int _japanese = 0;
 	int _shape = 0;
 	int _sprite = 0;
@@ -134,8 +135,9 @@ struct TownsCharacter {
 
 	/** Image of the character on foot */
 	int getSprite() const;
-	/** The cheat mode, which some names turn on as well */
-	int getCheatMode() const;
+	/** Set the cheat mode at the start of a game. Some names turn it on as well. */
+	void startCheatMode();
+	int getCheatMode() const { return _cheatMode; }
 };
 
 /**

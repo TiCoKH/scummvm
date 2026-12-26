@@ -233,7 +233,13 @@ void TownsCharacter::setStartingValues() {
 void TownsCharacter::refill() {
 	_food = 9999 * TOWNS_FOOD_UNIT;
 	_torches = _keys = _tools = 99;
-	_gold = _fuel = _hits = 9999;
+	_gold = 9999;
+	if (_cheatMode == TCHEAT_RICHMAN) {
+		_hits = _race == TRACE_DWARF ? 99 : 75;
+		return;
+	}
+
+	_fuel = _hits = 9999;
 	_experience = 2500;
 	_strength = _agility = _stamina = 99;
 	_charisma = _wisdom = _intelligence = 99;
@@ -258,10 +264,9 @@ int TownsCharacter::getSprite() const {
 	return _sex == TSEX_FEMALE ? sprite + 2 : sprite;
 }
 
-int TownsCharacter::getCheatMode() const {
-	if (_mode == TCHEAT_NONE && _name.hasPrefix("TOY"))
-		return TCHEAT_DUNGEON_MASTER;
-	return _mode;
+void TownsCharacter::startCheatMode() {
+	_cheatMode = _mode == TCHEAT_NONE && _name.hasPrefix("TOY") ?
+		(int)TCHEAT_DUNGEON_MASTER : _mode;
 }
 
 TownsLoadResult TownsRoster::load() {

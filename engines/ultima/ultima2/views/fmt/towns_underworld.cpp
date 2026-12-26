@@ -58,7 +58,7 @@ void TownsOverworld::enterDungeon(const Data::TownsPlace &place) {
 	_timeStopped = 0;
 	_effects.clear();
 
-	_dungeon.enter(place, _map.getDungeonMap(place));
+	_dungeon.enter(place, _map.getDungeonMap(place._map));
 	_headingBox = createBox(95, 401, 180, 20, 20, 0, 15, 15, 10);
 	_levelBox = createBox(152, 25, 68, 20, 7, 0, 11, 14, 9);
 	sound().playTune(kTuneDungeon);
@@ -174,8 +174,17 @@ void TownsOverworld::handleDungeonCommand(const KeypressMessage &msg) {
 	case Common::KEYCODE_r:
 		openReadyList(kStateReadyWeapon);
 		break;
+	case Common::KEYCODE_v:
+		viewMap();
+		break;
 	case Common::KEYCODE_w:
 		openReadyList(kStateReadyArmour);
+		break;
+	case Common::KEYCODE_y:
+		openYell();
+		break;
+	case Common::KEYCODE_z:
+		openZtats();
 		break;
 	case Common::KEYCODE_SLASH:
 	case Common::KEYCODE_KP_DIVIDE:
