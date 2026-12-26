@@ -101,6 +101,11 @@ struct TownsCharacter {
 	 */
 	void setStartingValues();
 
+	/** Take hits. Below 0 the character dies. */
+	void damage(int amount);
+	/** Get back the magic of a turn */
+	void recoverMagic();
+
 	/** Read or write the lines of a character, after the one with its name */
 	void synchronize(TownsTextFile &file);
 };

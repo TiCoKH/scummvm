@@ -58,6 +58,44 @@ void TownsCharacter::setStartingValues() {
 	_weapons[TWEAPON_DAGGER] = 1;
 }
 
+void TownsCharacter::damage(int amount) {
+	_hits -= amount;
+	if (_hits < 0) {
+		_hits = 0;
+		_status = TSTATUS_DEAD;
+	}
+}
+
+void TownsCharacter::recoverMagic() {
+	// Like in the original, this can go one above the starting value
+	switch (_profession) {
+	case TPROFESSION_CLERIC:
+		_magic += _magic <= _wisdom ? 1 : 0;
+		break;
+	case TPROFESSION_WIZARD:
+		_magic += _magic <= _intelligence ? 1 : 0;
+		break;
+	case TPROFESSION_LARK:
+	case TPROFESSION_ALCHEMIST:
+		_magic += _magic <= _intelligence / 2 ? 1 : 0;
+		break;
+	case TPROFESSION_PALADIN:
+	case TPROFESSION_ILLUSIONIST:
+		_magic += _magic <= _wisdom / 2 ? 1 : 0;
+		break;
+	case TPROFESSION_DRUID:
+		// Gets it for both attributes
+		_magic += _magic <= _intelligence / 2 ? 1 : 0;
+		_magic += _magic <= _wisdom / 2 ? 1 : 0;
+		break;
+	case TPROFESSION_RANGER:
+		_magic += _magic < MIN(_intelligence, _wisdom) / 2 ? 1 : 0;
+		break;
+	default:
+		break;
+	}
+}
+
 void TownsCharacter::synchronize(TownsTextFile &file) {
 	static const char *const MARK_NAMES[TMARK_COUNT] = {
 		"  KING", "  SNAKE", "  FIRE", "  FORCE"

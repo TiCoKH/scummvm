@@ -39,11 +39,43 @@ private:
 	static const int kViewTiles = Data::TownsMap::kViewTiles;
 	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
 
+	typedef Graphics::Views::KeypressMessage KeypressMessage;
+	typedef void (TownsOverworld::*DirectionAction)(int direction);
+
 	enum State {
 		kStateNone,
 		kStateCommand,
-		kStateConfirmExit
+		kStateConfirmExit,
+		kStateDirection,
+		kStateDead				// Waits for a key
 	};
+
+	/** In the order of the winds */
+	enum Direction {
+		kNorth = 0,
+		kEast = 1,
+		kSouth = 2,
+		kWest = 3,
+		kDirectionCount = 4
+	};
+
+	/** How the colors of the map change for a moment */
+	enum Flash {
+		kFlashNone,
+		kFlashHit,
+		kFlashGate
+	};
+
+	/** Frame of a shot or an explosion. The position is the one in the view. */
+	struct Effect {
+		int _x;
+		int _y;
+		int _sprite;
+	};
+
+	static const int kViewCenter = kViewTiles / 2;
+	static const int kEatTurns = 4;		// Not in Sosaria
+	static const int kHealTurns = 10;
 
 	Data::TownsMap _map;
 	Gfx::TownsTiles _tiles;
@@ -52,37 +84,89 @@ private:
 	int _x = 0;
 	int _y = 0;
 	int _sprite = 0;			// Picture of the party
+	int _facing = kNorth;		// Only for vehicles
+	bool _isMove = false;		// The command was a move, or passing
+	bool _isHalfTurn = false;	// The monsters wait for a vehicle's next move
+	int _eatCounter = kEatTurns;
+	int _healCounter = kHealTurns - 1;
+	DirectionAction _directionAction = nullptr;
 	int _wind = 0;				// 0 for none, or north, east, south, west
 	int _windFrames = 0;		// Until it may change
 	uint32 _nextFrameTime = 0;
 	uint _frame = 0;
+	Common::Array<Effect> _effects;	// Still to be shown on the map
+	Flash _flash = kFlashNone;
+	int _flashFrame = 0;
+	int _playerFlashes[Data::TOWNS_PARTY_SIZE] = {};	// Frames
 
 	Shared::TextBox *_playerBoxes[Data::TOWNS_PARTY_SIZE] = {};
 	Shared::TextBox *_messageBox = nullptr;
 	Shared::TextBox *_windBox = nullptr;
 	Shared::TextBox *_moonBox = nullptr;
+	Shared::TextBox *_deathBox = nullptr;
 
 	Data::TownsParty &party() const;
 	Data::TownsWorldState &world() const;
-	bool isActive() const { return _state != kStateNone; }
+	bool isInWorld() const { return _map.place() == Data::TPLACE_NONE; }
+	/** What is there, a tile or a monster type */
+	int getObject(int x, int y) const;
 
 	void openPlayerBoxes();
+	void closeBoxes();
 	/** Show the values and the picture of a member (SCR_drawPlayer) */
 	void drawPlayer(int index);
+	/** Invert the box of a member for a moment, after drawing it */
+	void flashPlayer(int index);
+	void stopPlayerFlash(int index);
+	/** Take the picture of the party for its vehicle or first member */
+	void updateSprite();
 	void drawMap();
+	/** Draw something on the map, if its cell can be seen */
+	void drawSprite(const byte *view, int column, int row, int sprite);
+	/** Position in the view. Returns false if that is outside of it. */
+	bool getViewPosition(int x, int y, int &column, int &row) const;
 	void drawMoons();
 	void drawMoon(int column, int phase);
 	void updateWind();
 	void animate();
+	void startFlash(Flash flash);
+	void showFlashFrame();
 
 	void message(const char *key);
 	/** Put the cursor where the next command is shown */
 	void prompt();
-	void move(int deltaX, int deltaY, const char *directionKey);
+	void move(int direction);
+	/** Tells what is in the way. Lava and force fields hurt. */
+	bool tryToEnter(int x, int y);
+	void tellObstacle(int object);
+	void burnParty(int tile);
+	void askDirection(DirectionAction action);
+	void handleDirection(const KeypressMessage &msg);
 	/** Quit and save */
 	void saveGame();
-	void answerExit(const Graphics::Views::KeypressMessage &msg);
+	void answerExit(const KeypressMessage &msg);
+
+	/** End the turn, and get ready for the next command */
+	void finishTurn();
 	void endTurn();
+	/** Food, magic, poison and healing (PTY_passTurn) */
+	void passTime();
+	void enterMoonGate();
+	void die();
+	/** Go on with the last saved game */
+	void revive();
+
+	// Vehicles and monsters, in towns_monsters.cpp
+	void board();
+	void leaveVehicle();
+	void fire();
+	void fireCannon(int direction);
+	void addEffect(int column, int row, int sprite);
+	void moveMonsters();
+	void fight(Data::TownsMonster &monster);
+	/** Shoot from a cell of the view (MON_shoot) */
+	void monsterShoot(int column, int row);
+	void hitByShot();
 
 protected:
 	void start() override;
@@ -98,6 +182,9 @@ public:
 	 */
 	bool goTo(int place, int x, int y);
 	void setMoons(int phase1, int phase2);
+
+	/** Get a horse or ship, or walk with TMONSTER_PARTY */
+	void setVehicle(int type);
 
 	bool msgKeypress(const Graphics::Views::KeypressMessage &msg) override;
 	bool tick() override;

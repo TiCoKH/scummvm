@@ -33,7 +33,29 @@ namespace Data {
 static const char *const WORLD_FILE = "WORLD.UT3";
 static const char *const WORLD_TITLE = "World data";
 
+static const int CHEST_TILE = 0x70;
+static const int HORSE_TILE = 0x71;
+static const int SHIP_TILE = 0x75;
+static const int PIRATE_SHIP_TILE = 0x77;
+static const int SUNK_SHIP_TILE = 0x7b;
+
+// Turns until something vanishes
+static const int REMAINS_TIME = 128;
+static const int OLD_VEHICLE_TIME = 8;
+
+bool TownsMonster::isMoving() const {
+	return _mode != TMODE_STANDS && _type != TMONSTER_NONE && _type != TMONSTER_CHEST &&
+		_type != TMONSTER_HORSE && _type != TMONSTER_SUNK_SHIP;
+}
+
+bool TownsMonster::isAnimated() const {
+	return _type != TMONSTER_NONE && _type != TMONSTER_CHEST && _type != TMONSTER_SHIP &&
+		_type != TMONSTER_PIRATE && _type != TMONSTER_SUNK_SHIP;
+}
+
 bool TownsWorldState::create() {
+	const int TRIES = 65;
+
 	// The original doesn't load the map. After its start the world stays
 	// without the random monsters, later it uses the last map.
 	TownsMap map;
@@ -53,7 +75,8 @@ bool TownsWorldState::create() {
 
 	assert(count + kRandomMonsters <= TOWNS_MONSTER_SLOTS);
 	for (int i = 0; i < kRandomMonsters; ++i)
-		addRandomMonster(map, _monsters[count + i]);
+		addRandomMonster(map, _monsters[count + i], TownsWorld::kStartX, TownsWorld::kStartY,
+			TRIES);
 	return true;
 }
 
@@ -85,6 +108,14 @@ bool TownsWorldState::save() {
 	return file.save(WORLD_FILE);
 }
 
+TownsMonster *TownsWorldState::findMonster(int x, int y) {
+	for (TownsMonster &monster : _monsters) {
+		if (monster._type != TMONSTER_NONE && monster._x == x && monster._y == y)
+			return &monster;
+	}
+	return nullptr;
+}
+
 const TownsMonster *TownsWorldState::findMonster(int x, int y) const {
 	for (const TownsMonster &monster : _monsters) {
 		if (monster._type != TMONSTER_NONE && monster._x == x && monster._y == y)
@@ -93,22 +124,118 @@ const TownsMonster *TownsWorldState::findMonster(int x, int y) const {
 	return nullptr;
 }
 
-void TownsWorldState::addRandomMonster(const TownsMap &map, TownsMonster &monster) const {
-	const int TRIES = 65;
+bool TownsWorldState::isGate(int x, int y) const {
+	const TownsPosition gate = _moons.getGate();
+	return x == gate._x && y == gate._y;
+}
+
+int TownsWorldState::getObject(const TownsMap &map, int x, int y) const {
+	if (isWhirlpool(x, y))
+		return TMONSTER_WHIRLPOOL;
+
+	const TownsMonster *monster = findMonster(x, y);
+	if (monster)
+		return monster->_type;
+	return isGate(x, y) ? (int)TTILE_MOON_GATE : map.getTerrain(x, y);
+}
+
+void TownsWorldState::passTurn() {
+	for (TownsMonster &monster : _monsters) {
+		const bool canVanish = monster._type == TMONSTER_CHEST || monster._type == TMONSTER_HORSE ||
+			monster._type == TMONSTER_SHIP || monster._type == TMONSTER_SUNK_SHIP;
+		if (canVanish && monster._time > 0 && --monster._time == 0)
+			monster._type = TMONSTER_NONE;
+	}
+}
+
+bool TownsWorldState::moveMonster(const TownsMap &map, TownsMonster &monster,
+		int partyX, int partyY) {
+	// It doesn't know that the world goes around
+	int x = monster._x + (partyX > monster._x) - (partyX < monster._x);
+	int y = monster._y + (partyY > monster._y) - (partyY < monster._y);
+	if (x == partyX && y == partyY)
+		return false;
+
+	if (!canStay(map, monster, x, y, partyX, partyY)) {
+		if (canStay(map, monster, monster._x, y, partyX, partyY))
+			x = monster._x;
+		else if (canStay(map, monster, x, monster._y, partyX, partyY))
+			y = monster._y;
+		else
+			return true;
+	}
+
+	if (g_engine->getRandomNumber(9) >= 3) {
+		monster._x = x;
+		monster._y = y;
+	}
+	return true;
+}
+
+void TownsWorldState::spawnMonsters(const TownsMap &map, int partyX, int partyY) {
+	if (g_engine->getRandomNumber(0x87) >= 0x80)
+		return;
+
+	for (int i = 0; i < kNewMonsters; ++i) {
+		if (_monsters[i]._type == TMONSTER_NONE)
+			addRandomMonster(map, _monsters[i], partyX, partyY);
+	}
+}
+
+void TownsWorldState::leaveRemains(const TownsMap &map, TownsMonster &monster,
+		bool isPartyOnShip) {
+	const bool isPirate = monster._type == TMONSTER_PIRATE;
+	monster._type = TMONSTER_NONE;
+	monster._mode = TMODE_STANDS;
+	monster._time = REMAINS_TIME;
+
+	if (isPirate) {
+		monster._type = isPartyOnShip ? TMONSTER_SUNK_SHIP : TMONSTER_SHIP;
+		monster._tile = isPartyOnShip ? SUNK_SHIP_TILE : PIRATE_SHIP_TILE;
+	} else if (getObject(map, monster._x, monster._y) != TTILE_WATER) {
+		monster._type = TMONSTER_CHEST;
+		monster._tile = CHEST_TILE;
+	}
+}
+
+void TownsWorldState::leaveVehicle(int type, int x, int y) {
+	TownsMonster *vehicle = nullptr;
+	for (TownsMonster &monster : _monsters) {
+		if (monster._type == TMONSTER_NONE) {
+			vehicle = &monster;
+			break;
+		}
+	}
+	// It is lost if there are too many monsters
+	if (!vehicle)
+		return;
+
+	for (TownsMonster &monster : _monsters) {
+		if (monster._type == type)
+			monster._time = OLD_VEHICLE_TIME;
+	}
+	*vehicle = TownsMonster();
+	vehicle->_type = type;
+	vehicle->_tile = type == TMONSTER_HORSE ? HORSE_TILE : SHIP_TILE;
+	vehicle->_x = x;
+	vehicle->_y = y;
+}
+
+void TownsWorldState::addRandomMonster(const TownsMap &map, TownsMonster &monster,
+		int partyX, int partyY, int tries) {
 	const int kind = MIN(g_engine->getRandomNumber(TOWNS_SPAWN_COUNT - 1),
 		g_engine->getRandomNumber(TOWNS_SPAWN_COUNT - 1));
 	const TownsSpawn &spawn = TownsMonsters::getSpawn(kind);
-	const TownsPosition gate = _moons.getGate();
 
-	for (int i = 0; i < TRIES; ++i) {
+	while (tries < 0 || tries-- > 0) {
 		const int x = g_engine->getRandomNumber(TOWNS_MAP_SIZE - 1);
 		const int y = g_engine->getRandomNumber(TOWNS_MAP_SIZE - 1);
-		if (map.getTerrain(x, y) != spawn._terrain || findMonster(x, y) ||
-				(x == gate._x && y == gate._y) || (x == _whirlpoolX && y == _whirlpoolY))
+		if (getObject(map, x, y) != spawn._terrain || (x == partyX && y == partyY))
 			continue;
 
 		// Nothing starts in line with the party
-		if (x != TownsWorld::kStartX && y != TownsWorld::kStartY) {
+		if (x != partyX && y != partyY) {
+			monster = TownsMonster();
 			monster._type = spawn._type;
 			monster._tile = spawn._tile;
 			monster._x = x;
@@ -116,6 +243,36 @@ void TownsWorldState::addRandomMonster(const TownsMap &map, TownsMonster &monste
 			monster._mode = TMODE_COMES;
 		}
 		return;
+	}
+}
+
+bool TownsWorldState::canStay(const TownsMap &map, const TownsMonster &monster, int x, int y,
+		int partyX, int partyY) const {
+	if ((x == partyX && y == partyY) || isWhirlpool(x, y))
+		return false;
+
+	const TownsMonster *other = findMonster(x, y);
+	if (other && other != &monster)
+		return false;
+
+	const int terrain = map.getTerrain(x, y);
+	if (monster._type == TMONSTER_GRASS)
+		return terrain == TTILE_GRASS;
+	if (monster._type >= TMONSTER_SERPENT && monster._type <= TMONSTER_PIRATE)
+		return terrain == TTILE_WATER;
+
+	switch (terrain) {
+	case TTILE_GRASS:
+	case TTILE_BUSH:
+	case TTILE_FOREST:
+	case TTILE_TILE:
+	case TTILE_CARPET:
+	case TTILE_CARPET_2:
+	case TTILE_FLOOR:
+	case TTILE_FLOOR_2:
+		return true;
+	default:
+		return false;
 	}
 }
 

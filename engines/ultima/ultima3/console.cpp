@@ -44,6 +44,7 @@ Console::Console() : GUI::Debugger() {
 	if (g_engine->isFMTowns()) {
 		registerCmd("map", WRAP_METHOD(Console, cmdTownsMap));
 		registerCmd("moons", WRAP_METHOD(Console, cmdTownsMoons));
+		registerCmd("vehicle", WRAP_METHOD(Console, cmdTownsVehicle));
 		return;
 	}
 
@@ -846,6 +847,28 @@ bool Console::cmdTownsMoons(int argc, const char **argv) {
 	}
 
 	view->setMoons(phase1, phase2);
+	return false;
+}
+
+bool Console::cmdTownsVehicle(int argc, const char **argv) {
+	auto *view = dynamic_cast<Views::TownsOverworld *>(g_engine->focusedView());
+	const Common::String name = argc == 2 ? argv[1] : "";
+	int type;
+	if (name == "foot") {
+		type = Data::TMONSTER_PARTY;
+	} else if (name == "horse") {
+		type = Data::TMONSTER_HORSE;
+	} else if (name == "ship") {
+		type = Data::TMONSTER_SHIP;
+	} else {
+		type = Data::TMONSTER_NONE;
+	}
+	if (!view || type == Data::TMONSTER_NONE) {
+		debugPrintf("vehicle <foot | horse | ship>, only in the game\n");
+		return true;
+	}
+
+	view->setVehicle(type);
 	return false;
 }
 

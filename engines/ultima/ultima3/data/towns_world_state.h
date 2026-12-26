@@ -40,6 +40,12 @@ struct TownsMonster {
 	int _y = 0;
 	int _mode = 0;				// TownsMonsterMode
 	int _time = -1;				// Turns until it vanishes, or -1
+
+	/** False for chests, vehicles and what always stands still */
+	bool isMoving() const;
+	/** Whether its picture changes */
+	bool isAnimated() const;
+	bool isPirateOrDragon() const { return _type == TMONSTER_PIRATE || _type == TMONSTER_DRAGON; }
 };
 
 /** Everything in Sosaria that changes, from WORLD.UT3 */
@@ -61,12 +67,37 @@ public:
 	bool save();
 
 	/** Returns nullptr if there is none */
+	TownsMonster *findMonster(int x, int y);
 	const TownsMonster *findMonster(int x, int y) const;
+	bool isWhirlpool(int x, int y) const { return x == _whirlpoolX && y == _whirlpoolY; }
+	bool isGate(int x, int y) const;
+	/** Type of the monster there, or the terrain (MAP_getTileOrObject) */
+	int getObject(const TownsMap &map, int x, int y) const;
+
+	/** Let chests and ships vanish after their time */
+	void passTurn();
+	/**
+	 * Move a monster towards the party. Returns false if it reaches it,
+	 * then it stays where it is.
+	 */
+	bool moveMonster(const TownsMap &map, TownsMonster &monster, int partyX, int partyY);
+	/** Fill the first slots with new monsters, most of the time (MON_trySpawn) */
+	void spawnMonsters(const TownsMap &map, int partyX, int partyY);
+	/** Replace a defeated monster with the chest or ship that it leaves */
+	void leaveRemains(const TownsMap &map, TownsMonster &monster, bool isPartyOnShip);
+	/** Put the horse or ship of the party on the map. Others vanish soon. */
+	void leaveVehicle(int type, int x, int y);
 
 private:
 	static const int kRandomMonsters = 25;
+	static const int kNewMonsters = 16;	// Slots for the ones that come up later
 
-	void addRandomMonster(const TownsMap &map, TownsMonster &monster) const;
+	/** Without a number of tries it goes on until there is a place */
+	void addRandomMonster(const TownsMap &map, TownsMonster &monster, int partyX, int partyY,
+		int tries = -1);
+	/** Whether the monster can be there (MON_checkPlace) */
+	bool canStay(const TownsMap &map, const TownsMonster &monster, int x, int y,
+		int partyX, int partyY) const;
 	void synchronize(TownsTextFile &file);
 	/** Remove what isn't possible. Returns false if there was something. */
 	bool cleanUp();

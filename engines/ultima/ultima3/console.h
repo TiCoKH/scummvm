@@ -70,6 +70,7 @@ private:
 	bool cmdMusic(int argc, const char **argv);
 	bool cmdTownsMap(int argc, const char **argv);
 	bool cmdTownsMoons(int argc, const char **argv);
+	bool cmdTownsVehicle(int argc, const char **argv);
 
 public:
 	Console();
