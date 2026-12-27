@@ -24,6 +24,7 @@
 #include "wizardry/console.h"
 #include "wizardry/views/werdna_start.h"
 #include "wizardry/views/maze/maze_view.h"
+#include "wizardry/views/maze/werdna_maze_view.h"
 #include "wizardry/views/town/town_view.h"
 #include "wizardry/views/views.h"
 #include "common/scummsys.h"
@@ -203,9 +204,10 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	// stock of the trading post and the maze levels as they are after what
 	// happened on them. Then the squares of each level the party has stood
 	// on, and Wizardry V's changed levels, flags and people. Version 2
-	// adds where the party is, for a save made in the maze.
+	// adds where the party is, for a save made in the maze, version 3 what
+	// Wizardry IV itself does not save of the maze.
 	enum {
-		kSaveVersion = 2,
+		kSaveVersion = 3,
 		kMaxLevels = 64
 	};
 	if (!s.syncVersion(kSaveVersion))
@@ -305,8 +307,11 @@ Common::Error WizardryEngine::syncWerdna(Common::Serializer &s) {
 	ExploredMap explored = _globals._explored;
 	uint32 keysHigh = (uint32)(_keyExperience >> 32), keysLow = (uint32)_keyExperience;
 
-	if (s.isSaving())
+	Werdna::Visit visit;
+	if (s.isSaving()) {
 		game = WerdnaStart::currentGame();
+		visit = InMaze::WerdnaMazeView::visit();
+	}
 
 	byte block[WerdnaSaveGame::kBlockSize];
 	memcpy(block, game.block(), sizeof(block));
@@ -328,6 +333,8 @@ Common::Error WizardryEngine::syncWerdna(Common::Serializer &s) {
 	explored.synchronize(s, levels);
 	s.syncAsUint32LE(keysHigh);
 	s.syncAsUint32LE(keysLow);
+	if (s.getVersion() >= 3 && !visit.synchronize(s, _globals._scenario.levelCount()))
+		return Common::kReadingFailed;
 
 	if (s.isSaving())
 		return Common::kNoError;
@@ -340,7 +347,9 @@ Common::Error WizardryEngine::syncWerdna(Common::Serializer &s) {
 		return Common::kReadingFailed;
 	_globals._explored = explored;
 	_keyExperience = ((int64)keysHigh << 32) | keysLow;
-	WerdnaStart::resume(game);
+	if (!ConfMan.getBool("restore_maze"))
+		visit = Werdna::Visit();
+	WerdnaStart::resume(game, visit);
 	return Common::kNoError;
 }
 

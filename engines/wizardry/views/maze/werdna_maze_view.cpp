@@ -2417,6 +2417,43 @@ void WerdnaMazeView::enterWerdna(const MazeState &place, bool windows, bool part
 	enter(&place);
 }
 
+void WerdnaMazeView::enterWerdna(const MazeState &place, bool windows, bool party,
+		const Werdna::Visit &visit) {
+	WerdnaMazeView *view = &views()._werdnaMaze;
+	view->_windows = windows;
+	view->_partyShown = party;
+	view->_squareFirst = false;
+	view->_grenadeOnFocus = false;
+
+	_G(mazeLevels) = visit.levels;
+	enter(&place);
+
+	// Over what levelEntered() has just set up
+	view->_ghost = visit.ghost;
+	view->_patrols = visit.patrols;
+	view->_fortuneX = visit.fortuneX;
+	view->_fortuneY = visit.fortuneY;
+	_G(adventurerFates) = visit.fates;
+	_G(mazeState).spellsFizzle = visit.spellsFizzle;
+	view->cancelDelay();
+	view->_state = kWalking;
+	view->redraw();
+}
+
+Werdna::Visit WerdnaMazeView::visit() {
+	const WerdnaMazeView &view = views()._werdnaMaze;
+	Werdna::Visit visit;
+	visit.known = true;
+	visit.ghost = view._ghost;
+	visit.patrols = view._patrols;
+	visit.fates = _G(adventurerFates);
+	visit.fortuneX = view._fortuneX;
+	visit.fortuneY = view._fortuneY;
+	visit.spellsFizzle = _G(mazeState).spellsFizzle;
+	visit.levels = _G(mazeLevels);
+	return visit;
+}
+
 Common::Array<byte> WerdnaMazeView::levelState() {
 	const int level = _G(mazeState).level;
 	if (level != WerdnaSaveGame::kLevelStateLevel)

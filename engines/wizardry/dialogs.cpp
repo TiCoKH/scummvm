@@ -89,6 +89,19 @@ const ADExtraGuiOptionsMap optionsList[] = {
 		}
 	},
 	{
+		GAMEOPTION_RESTORE_MAZE,
+		{
+			_s("Restore the maze exactly as saved"),
+			_s("Loading a ScummVM save also brings back the patrols, the ghost of "
+				"Trebor, the adventurers slain on the level and what changed on "
+				"the levels. The original sets all this up anew each time."),
+			"restore_maze",
+			false,
+			0,
+			0
+		}
+	},
+	{
 		GAMEOPTION_MAZE_SAVE,
 		{
 			_s("Save in the maze"),

@@ -171,7 +171,8 @@ public:
 	Common::Error syncGame(Common::Serializer &s);
 	/**
 	 * Wizardry IV: the save game SHOPS 7 writes, with the level-5 state,
-	 * then the squares stood on and the experience the keys took
+	 * then the squares stood on, the experience the keys took and the
+	 * level as it is. The "restore_maze" option brings that back on loading.
 	 */
 	Common::Error syncWerdna(Common::Serializer &s);
 

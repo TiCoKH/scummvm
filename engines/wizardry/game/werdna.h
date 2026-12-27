@@ -23,6 +23,7 @@
 #define WIZARDRY_GAME_WERDNA_H
 
 #include "common/array.h"
+#include "common/serializer.h"
 #include "wizardry/game/character.h"
 #include "wizardry/game/items.h"
 #include "wizardry/game/maze.h"
@@ -85,6 +86,8 @@ public:
 		int16 y = 0;           ///< global 2055
 		int16 reach = 16;      ///< 2057: halves each time he comes closer
 		uint16 message = 0;    ///< 2058: what he calls out
+
+		void synchronize(Common::Serializer &s);
 	};
 
 	enum GhostMove {
@@ -109,6 +112,7 @@ public:
 
 		Patrols() { clear(); }
 		void clear();
+		void synchronize(Common::Serializer &s);
 	};
 
 	/**
@@ -166,9 +170,28 @@ public:
 		/** RUNNER 72: the guards' leader may be met again, his status kept */
 		void revive(int record);
 
+		void synchronize(Common::Serializer &s);
+
 	private:
 		int8 _status[kRecordCount];
 		bool _slain[kRecordCount];
+	};
+
+	/**
+	 * What the original forgets when a game is saved: the level as it is
+	 * on this visit, and the changes on all levels. For ScummVM saves.
+	 */
+	struct Visit {
+		bool known = false;   ///< false: the level is set up anew
+		Ghost ghost;
+		Patrols patrols;
+		Fates fates;
+		int16 fortuneX = 0, fortuneY = 0;
+		bool spellsFizzle = false;
+		Common::Array<MazeLevel> levels;
+
+		/** False if the save does not hold @p levelCount levels */
+		bool synchronize(Common::Serializer &s, uint levelCount);
 	};
 
 	/** Global 31: the kind of party met */

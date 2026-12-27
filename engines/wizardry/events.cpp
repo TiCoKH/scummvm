@@ -48,7 +48,9 @@ void Events::runGame() {
 	if (saveSlot != -1)
 		g_engine->loadGameState(saveSlot);
 
-	addView("Title");
+	// A save made in the maze goes straight back there
+	if (_views.empty())
+		addView("Title");
 
 	Common::Event e;
 	while (!_views.empty() && !shouldQuit()) {

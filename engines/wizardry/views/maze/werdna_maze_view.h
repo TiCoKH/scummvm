@@ -279,6 +279,13 @@ public:
 	 */
 	static void enterWerdna(const MazeState &place, bool windows, bool party);
 
+	/** The same, with the level as it was left: Werdna just waits for a command */
+	static void enterWerdna(const MazeState &place, bool windows, bool party,
+		const Werdna::Visit &visit);
+
+	/** The level as it is, for a ScummVM save */
+	static Werdna::Visit visit();
+
 	/**
 	 * SHOPS 7: saving on level 5, that level's record as play left it
 	 * (CXP 1,4: 1024 bytes); elsewhere empty

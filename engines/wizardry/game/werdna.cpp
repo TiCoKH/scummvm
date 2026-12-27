@@ -284,6 +284,13 @@ void Werdna::placeGhost(Ghost &ghost) {
 	ghost.reach = 16;
 }
 
+void Werdna::Ghost::synchronize(Common::Serializer &s) {
+	s.syncAsSint16LE(x);
+	s.syncAsSint16LE(y);
+	s.syncAsSint16LE(reach);
+	s.syncAsUint16LE(message);
+}
+
 Werdna::GhostMove Werdna::moveGhost(Ghost &ghost, const MazeState &werdna) {
 	// Level with Werdna, he still steps on
 	if (roll(2) == 0)
@@ -306,6 +313,13 @@ Werdna::GhostMove Werdna::moveGhost(Ghost &ghost, const MazeState &werdna) {
 
 void Werdna::Patrols::clear() {
 	memset(armed, 0, sizeof(armed));
+}
+
+void Werdna::Patrols::synchronize(Common::Serializer &s) {
+	for (int x = 0; x < MazeLevel::kSize; ++x) {
+		for (int y = 0; y < MazeLevel::kSize; ++y)
+			s.syncAsByte(armed[x][y]);
+	}
 }
 
 namespace {
@@ -483,6 +497,32 @@ void Werdna::Fates::record(int record, int status, bool forget) {
 void Werdna::Fates::revive(int record) {
 	if (record >= 0 && record < kRecordCount)
 		_slain[record] = false;
+}
+
+void Werdna::Fates::synchronize(Common::Serializer &s) {
+	for (int i = 0; i < kRecordCount; ++i) {
+		s.syncAsSByte(_status[i]);
+		s.syncAsByte(_slain[i]);
+	}
+}
+
+bool Werdna::Visit::synchronize(Common::Serializer &s, uint levelCount) {
+	ghost.synchronize(s);
+	patrols.synchronize(s);
+	fates.synchronize(s);
+	s.syncAsSint16LE(fortuneX);
+	s.syncAsSint16LE(fortuneY);
+	s.syncAsByte(spellsFizzle);
+
+	uint16 count = levels.size();
+	s.syncAsUint16LE(count);
+	if (count != levelCount)
+		return false;
+	levels.resize(count);
+	for (uint i = 0; i < count; ++i)
+		levels[i].synchronize(s);
+	known = !s.err();
+	return known;
 }
 
 Werdna::Encounter Werdna::meetAdventurers(Patrols &patrols, const MazeLevel &level,

@@ -22,6 +22,7 @@
 #ifndef WIZARDRY_VIEWS_WERDNA_START_H
 #define WIZARDRY_VIEWS_WERDNA_START_H
 
+#include "wizardry/game/werdna.h"
 #include "wizardry/game/werdna_save.h"
 #include "wizardry/resources/tile_image.h"
 #include "wizardry/ui/menu.h"
@@ -64,6 +65,7 @@ private:
 	Menu _menu;
 	Common::Array<TileImage> _pictures;
 	WerdnaSaveGame _game;     ///< the save game to play
+	Werdna::Visit _visit;     ///< the level as it was left, from a ScummVM save
 	int _moveFrom = 0;
 	bool _keepExplored = false;   ///< the squares stood on came with the game
 
@@ -104,8 +106,9 @@ public:
 	/**
 	 * A ScummVM save game loaded: ENTERING, then Werdna in the maze as
 	 * saved. Before any view shows, it waits for the title.
+	 * @param visit  The level as it was left, if known
 	 */
-	static void resume(const WerdnaSaveGame &game);
+	static void resume(const WerdnaSaveGame &game, const Werdna::Visit &visit);
 
 	bool msgFocus(const FocusMessage &msg) override;
 	bool msgKeypress(const KeypressMessage &msg) override;

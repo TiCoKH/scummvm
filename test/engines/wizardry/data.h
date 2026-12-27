@@ -1,5 +1,7 @@
 #include <cxxtest/TestSuite.h>
 #include "common/endian.h"
+#include "common/memstream.h"
+#include "common/serializer.h"
 #include "wizardry/data/format/dragon_format.h"
 #include "wizardry/data/format/message_format.h"
 #include "wizardry/data/format/pascal_format.h"
@@ -7,6 +9,7 @@
 #include "wizardry/game/block_maze.h"
 #include "wizardry/game/character.h"
 #include "wizardry/game/maze.h"
+#include "wizardry/game/werdna.h"
 #include "wizardry/game/werdna_save.h"
 
 /**
@@ -131,6 +134,46 @@ public:
 		const Common::Array<byte> none = Wizardry::WerdnaSaveGame::makeLevelState(nullptr, Common::Array<byte>());
 		TS_ASSERT_EQUALS(none.size(), (uint)Wizardry::WerdnaSaveGame::kLevelStateSize);
 		TS_ASSERT_EQUALS(none[0], 0);
+	}
+
+	void test_werdna_visit_round_trip() {
+		using Wizardry::Werdna;
+		Werdna::Visit visit;
+		visit.ghost.x = -7;
+		visit.ghost.message = 2503;
+		visit.patrols.armed[3][19] = true;
+		visit.fates.record(430, Wizardry::kStatusAshes, false);
+		visit.fortuneX = 2;
+		visit.fortuneY = 17;
+		visit.levels.resize(2);
+		visit.levels[1].setAux(0, 5, 3);
+
+		Common::MemoryWriteStreamDynamic out(DisposeAfterUse::YES);
+		Common::Serializer save(nullptr, &out);
+		TS_ASSERT(visit.synchronize(save, 2));
+
+		Werdna::Visit copy;
+		Common::MemoryReadStream in(out.getData(), out.size());
+		Common::Serializer load(&in, nullptr);
+		TS_ASSERT(copy.synchronize(load, 2));
+		TS_ASSERT(copy.known);
+		TS_ASSERT_EQUALS(in.pos(), in.size());
+		TS_ASSERT_EQUALS(copy.ghost.x, -7);
+		TS_ASSERT_EQUALS(copy.ghost.reach, 16);
+		TS_ASSERT_EQUALS(copy.ghost.message, 2503);
+		TS_ASSERT(copy.patrols.armed[3][19]);
+		TS_ASSERT(!copy.patrols.armed[19][3]);
+		TS_ASSERT(copy.fates.isSlain(430));
+		TS_ASSERT_EQUALS(copy.fates.status(430), Wizardry::kStatusAshes);
+		TS_ASSERT_EQUALS(copy.fortuneX, 2);
+		TS_ASSERT_EQUALS(copy.fortuneY, 17);
+		TS_ASSERT_EQUALS(copy.levels[1].aux(0, 5), 3);
+
+		// A save of another number of levels is refused
+		in.seek(0);
+		Werdna::Visit other;
+		TS_ASSERT(!other.synchronize(load, 3));
+		TS_ASSERT(!other.known);
 	}
 
 	void test_character_fields_are_where_the_original_has_them() {

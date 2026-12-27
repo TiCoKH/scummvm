@@ -84,9 +84,10 @@ WerdnaSaveGame WerdnaStart::currentGame() {
 	return game;
 }
 
-void WerdnaStart::resume(const WerdnaSaveGame &game) {
+void WerdnaStart::resume(const WerdnaSaveGame &game, const Werdna::Visit &visit) {
 	WerdnaStart *view = &views()._werdnaStart;
 	view->_game = game;
+	view->_visit = visit;
 	view->_keepExplored = true;
 	view->_arrival = kArriveResume;
 	if (g_events->focusedView())
@@ -213,7 +214,13 @@ void WerdnaStart::enterMaze() {
 	_G(werdnaGame) = _game;
 	// Global 30: the T)IME delay, 1 in a new game
 	_G(messageDelay) = _game.global(30);
-	InMaze::WerdnaMazeView::enterWerdna(_game.place(), _game.windowsShown(), _game.partyShown());
+
+	const Werdna::Visit visit = _visit;
+	_visit = Werdna::Visit();
+	if (visit.known)
+		InMaze::WerdnaMazeView::enterWerdna(_game.place(), _game.windowsShown(), _game.partyShown(), visit);
+	else
+		InMaze::WerdnaMazeView::enterWerdna(_game.place(), _game.windowsShown(), _game.partyShown());
 }
 
 void WerdnaStart::drawTiles(TextWindow &window) {
