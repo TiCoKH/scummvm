@@ -318,7 +318,7 @@ int64 Treasure::collect(Party &party, const Reward &reward, const ItemList &item
 	for (uint i = 0; i < party.size(); ++i) {
 		Character &c = party.member(i);
 		if (c.status == kStatusOk)
-			c.gold = MIN<int64>(c.gold + share, 999999999999LL);
+			c.gold = MIN<int64>(c.gold + share, kMaxAmount);
 	}
 
 	return share;

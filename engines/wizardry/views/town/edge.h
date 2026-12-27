@@ -47,8 +47,6 @@ protected:
 	void timeout() override;
 
 public:
-	Edge() : TownView("Town.Edge") {}
-
 	bool msgFocus(const FocusMessage &msg) override;
 };
 

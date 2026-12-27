@@ -36,8 +36,7 @@ namespace Wizardry {
 class Equip {
 public:
 	enum {
-		kKindCount = 6,
-		kPowerCount = 30
+		kKindCount = 6
 	};
 
 	/** The kinds of equipment, in the order they are asked for */

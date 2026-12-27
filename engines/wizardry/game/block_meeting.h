@@ -192,8 +192,6 @@ private:
 	int rollDice(int count, int sides, int bonus);
 	/** ROLLER 57: the member casts KATU at the person */
 	void katu();
-	/** '@p mark' in @p text stands for @p with */
-	static Common::String fillIn(const Common::String &text, char mark, const Common::String &with);
 	/** ROLLER 16: what is in place @p slot becomes @p item */
 	static void putItem(Character &c, uint slot, int item);
 

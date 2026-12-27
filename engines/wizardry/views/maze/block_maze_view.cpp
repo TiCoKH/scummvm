@@ -110,18 +110,6 @@ enum {
 	kGlyphAround = 0x7d
 };
 
-/** A message with @p text in place of its @p mark */
-static Common::String fillIn(const Common::String &message, char mark, const Common::String &text) {
-	Common::String result;
-	for (uint i = 0; i < message.size(); ++i) {
-		if (message[i] == mark)
-			result += text;
-		else
-			result += message[i];
-	}
-	return result;
-}
-
 /** REWARDS 6: a mage spell of the level given, known and with a slot left, is used up */
 static bool castMageSpell(Character &c, uint spell, uint level) {
 	if (c.status != kStatusOk || !c.knowsSpellWizardry5(spell) || c.mageSlots[level - 1] <= 0)

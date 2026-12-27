@@ -147,8 +147,6 @@ protected:
 	void choose(int result, uint16 ascii) override;
 
 public:
-	TrainingView() : TownView("Town.Training") {}
-
 	bool msgFocus(const FocusMessage &msg) override;
 	bool msgKeypress(const KeypressMessage &msg) override;
 

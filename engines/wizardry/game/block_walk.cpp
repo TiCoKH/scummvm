@@ -1017,17 +1017,6 @@ private:
 	bool _affectedSaid = false;   ///< L41
 	bool _affected = false;       ///< L40
 
-	static Common::String fill(const Common::String &text, char mark, const Common::String &with) {
-		Common::String result;
-		for (uint i = 0; i < text.size(); ++i) {
-			if (text[i] == mark)
-				result += with;
-			else
-				result += text[i];
-		}
-		return result;
-	}
-
 	/** SPECIAL 32: c's spell slots, from level 1 down to as many as its level reaches */
 	void slots(int16 *spellSlots, int by) {
 		for (int level = 1; level <= 7; ++level) {
@@ -1062,9 +1051,9 @@ public:
 		_party(party), _c(c), _messages(messages), _lines(lines) {}
 
 	void line(uint message, int number = -1) {
-		Common::String text = fill(_messages.get(message), '^', _c.name);
+		Common::String text = fillIn(_messages.get(message), '^', _c.name);
 		if (number >= 0)
-			text = fill(text, '$', Common::String::format("%d", number));
+			text = fillIn(text, '$', Common::String::format("%d", number));
 		_lines.push_back(text);
 	}
 
@@ -1072,12 +1061,12 @@ public:
 	void say(uint message, uint what = 0) {
 		if (_affected && !_affectedSaid) {
 			_affectedSaid = true;
-			_lines.push_back(fill(_messages.get(kMsgAffected), '^', _c.name));
+			_lines.push_back(fillIn(_messages.get(kMsgAffected), '^', _c.name));
 		}
 		nothing = false;
-		Common::String text = fill(_messages.get(message), '^', _c.name);
+		Common::String text = fillIn(_messages.get(message), '^', _c.name);
 		if (what > 0)
-			text = fill(text, '$', _messages.get(what));
+			text = fillIn(text, '$', _messages.get(what));
 		_lines.push_back(text);
 	}
 
@@ -1173,7 +1162,7 @@ public:
 			if (!BlockWalk::partyHas(_party, value) && _c.status == kStatusOk) {
 				nothing = false;
 				if (roll(3) == 2 && _c.addItem(value, true))
-					_lines.push_back(fill(_messages.get(kMsgGotItem), '^', _c.name));
+					_lines.push_back(fillIn(_messages.get(kMsgGotItem), '^', _c.name));
 				else
 					_lines.push_back(_messages.get(kMsgOnTheBottom));
 			}
@@ -1266,7 +1255,7 @@ public:
 
 	void done() {
 		if (nothing)
-			_lines.push_back(fill(_messages.get(kMsgNothing), '^', _c.name));
+			_lines.push_back(fillIn(_messages.get(kMsgNothing), '^', _c.name));
 	}
 
 	void descends(int depth) {

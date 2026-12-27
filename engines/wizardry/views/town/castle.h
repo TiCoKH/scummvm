@@ -34,9 +34,6 @@ class Castle : public TownView {
 protected:
 	void drawTown(Screens &screens) override;
 	void choose(int result, uint16 ascii) override;
-
-public:
-	Castle() : TownView("Town.Castle") {}
 };
 
 } // End of namespace Town

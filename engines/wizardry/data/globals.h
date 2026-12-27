@@ -22,7 +22,6 @@
 #ifndef WIZARDRY_DATA_GLOBALS_H
 #define WIZARDRY_DATA_GLOBALS_H
 
-#include "common/file.h"
 #include "wizardry/data/scenario_data.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/items.h"

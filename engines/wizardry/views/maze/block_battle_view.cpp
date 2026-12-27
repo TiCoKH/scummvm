@@ -22,6 +22,7 @@
 #include "wizardry/views/maze/block_battle_view.h"
 #include "common/config-manager.h"
 #include "wizardry/data/globals.h"
+#include "wizardry/game/battle_messages.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/maze.h"
 #include "wizardry/game/treasure.h"
@@ -35,37 +36,11 @@ namespace Wizardry {
 namespace InMaze {
 
 enum {
-	kMsgSlaughtered = 510,
-	kMsgLeaveCemetery = 511,
 	kMsgEachGetsExperience = 926,   // then the number and 927
 	kMsgExperience = 927,
 	kMsgEachGetsGold = 827,
 	kMsgGold = 828,
-	kMsgFriendly = 1000,
-	kMsgFightOrLeave = 1001,
-	kMsgFightKey = 1002,
-	kMsgLeaveKey = 1003,
-	kMsgExhausted = 1015,
-	kMsgUnknownSpell = 1016,
-	kMsgSpellOnPerson = 1017,  // '#' stands for the party's size
-	kMsgSpellOnGroup = 1018,
-	kMsgItemOnPerson = 1011,
-	kMsgItemOnGroup = 1012,
-	kMsgUseWhich = 1013,
-	kMsgUseLeave = 1014,
 	kItemSpecial = 5,
-	kMsgSpellName = 1019,
-	kMsgDispelWhich = 1028,
-	kMsgPartySurprises = 1020,
-	kMsgMonstersSurprise = 1021,
-	kMsgOptFight = 1022,       // "f)IGHT/"
-	kMsgOptDispel = 1023,
-	kMsgOptSpell = 1024,
-	kMsgOptRest = 1025,        // "U)SE ITEM/p)ARRY/R)UN/T)AKE BACK"
-	kMsgFightWhich = 1030,     // '$' stands for the last group
-	kMsgPressToFight = 1035,
-	kMsgTakeBackOrders = 1036,
-	kMsgTakeBackKey = 1037,
 	kMsgOptHide = 1038,
 	kMsgOptAmbush = 1040,
 	kMsgAmbushWhich = 1042,
@@ -85,17 +60,6 @@ enum {
 	kChestPicture = 2,
 	kTrapNameLength = 80
 };
-
-static Common::String fillIn(const Common::String &message, char mark, const Common::String &text) {
-	Common::String result;
-	for (uint i = 0; i < message.size(); ++i) {
-		if (message[i] == mark)
-			result += text;
-		else
-			result += message[i];
-	}
-	return result;
-}
 
 static bool isKey(uint16 ascii, uint message) {
 	const Common::String &key = _G(messages).get(message);
@@ -584,7 +548,7 @@ void BlockBattleView::drawTown(Screens &screens) {
 	case kWhichGroup: {
 		uint message = _ambush ? kMsgAmbushWhich : kMsgFightWhich;
 		if (_spellTarget)
-			message = _fromItem ? kMsgItemOnGroup : kMsgSpellOnGroup;
+			message = _fromItem ? kMsgItemOnGroup : kMsgCastOnGroup;
 		else if (_dispelTarget)
 			message = kMsgDispelWhich;
 		window.PRINTSTR(fillIn(messages.get(message), '$', Common::String::format("%d", _reachable)));
@@ -600,7 +564,7 @@ void BlockBattleView::drawTown(Screens &screens) {
 		break;
 
 	case kSpellPerson:
-		window.PRINTSTR(fillIn(messages.get(_fromItem ? kMsgItemOnPerson : kMsgSpellOnPerson), '#',
+		window.PRINTSTR(fillIn(messages.get(_fromItem ? kMsgItemOnPerson : kMsgCastOnPerson), '#',
 			Common::String::format("%d", _G(party).size())));
 		break;
 

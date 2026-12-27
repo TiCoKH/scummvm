@@ -27,6 +27,9 @@
 
 namespace Wizardry {
 
+/** The most gold or experience a character can have */
+const int64 kMaxAmount = 999999999999LL;
+
 enum CharacterClass {
 	kClassFighter, kClassMage, kClassPriest, kClassThief,
 	kClassBishop, kClassSamurai, kClassLord, kClassNinja

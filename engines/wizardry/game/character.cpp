@@ -144,7 +144,7 @@ static int64 readLong(const byte *src) {
 
 static void writeLong(byte *dst, int64 value) {
 	// The original stops at twelve digits
-	value = CLIP<int64>(value, 0, 999999999999LL);
+	value = CLIP<int64>(value, 0, kMaxAmount);
 	WRITE_LE_UINT16(dst, value % 10000);
 	WRITE_LE_UINT16(dst + 2, value / 10000 % 10000);
 	WRITE_LE_UINT16(dst + 4, value / 100000000);

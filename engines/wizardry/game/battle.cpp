@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/game/battle.h"
+#include "wizardry/game/battle_messages.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/game/random.h"
 #include "wizardry/game/specials.h"
@@ -27,63 +28,13 @@
 namespace Wizardry {
 
 enum {
-	kMsgOrderDispel = 1029,
-	kMsgOrderFight = 1031,
-	kMsgOrderParry = 1032,
-	kMsgDrainedOne = 1100,
-	kMsgDrainedMany = 1101,
-	kMsgIs = 1102,
-	kMsgPoisoned = 1103,
-	kMsgParalyzed = 1104,
-	kMsgStoned = 1105,
-	kMsgMisses = 1107,
-	kMsgHitsOnce = 1108,
-	kMsgHitsTimes = 1109,
-	kMsgIsKilled = 1110,
-	kMsgDecapitated = 1111,
-	kMsgNoHelpComes = 1112,
-	kMsgHelpAppears = 1113,
-	kMsgRunsAway = 1114,
-	kMsgDispelFails = 1115,
-	kMsgDispelsOne = 1116,
-	kMsgDispelsMany = 1117,
-	kMsgResists = 1118,
-	kMsgSpellKilled = 1119,
-	kMsgTakesDamage = 1120,
-	kMsgIsWord = 1121,         // "^ IS &"
-	kMsgIsNotWord = 1122,
-	kMsgRestored = 1123,
-	kMsgCompletelyHealed = 1124,
 	kMsgHeld = 1125,
 	kMsgSilenced = 1126,
-	kMsgDoesNotWork = 1127,
-	kMsgGodsDoNotHear = 1063,
 	kMsgSlain = 1128,
 	kMsgSlept = 1129,
 	kMsgNothingHappens = 1130,
-	kMsgCured = 1131,
-	kMsgNotCured = 1132,
-	kMsgCannotSpeak = 1133,
-	kMsgFizzles = 1134,
-	kMsgCasts = 1136,
 	kMsgNeutralized = 1137,
-	kMsgBreathes = 1135,
 	kMsgDivineSnicker = 1072,
-	kMsgMonsterVerbs = 1150,   // five of them
-	kMsgPartyVerbs = 1155,     // five of them
-	kMsgCountAndName = 1300,   // "# ^"
-
-	// "AN ^" with "A ^" after it, or "THE ^"
-	kMsgAttacker = 1330,
-	kMsgAttacked = 1370,
-	kMsgFallen = 1380,
-	kMsgCaller = 1390,
-	kMsgRunner = 1400,
-	kMsgResister = 1420,
-	kMsgAffected = 1430,
-	kMsgDamaged = 1460,
-	kMsgCaster = 1500,
-	kMsgBreather = 1510,
 
 	kClassUndead = 10,
 
@@ -872,15 +823,15 @@ bool Battle::inflict(int gi, int victim, int kind, int save, int resistBit) {
 	switch (kind) {
 	case kAfflictPoison:
 		c.poison = 1;
-		_lines->addNext(isWord(_messages.get(kMsgIs), c.name, _messages.get(kMsgPoisoned)));
+		_lines->addNext(isWord(_messages.get(kMsgBlowIs), c.name, _messages.get(kMsgPoisoned)));
 		break;
 	case kAfflictParalysis:
 		f.status = MAX<int>(f.status, kStatusParalysed);
-		_lines->addNext(isWord(_messages.get(kMsgIs), c.name, _messages.get(kMsgParalyzed)));
+		_lines->addNext(isWord(_messages.get(kMsgBlowIs), c.name, _messages.get(kMsgBlowParalyzed)));
 		break;
 	case kAfflictStoning:
 		f.status = MAX<int>(f.status, kStatusStoned);
-		_lines->addNext(isWord(_messages.get(kMsgIs), c.name, _messages.get(kMsgStoned)));
+		_lines->addNext(isWord(_messages.get(kMsgBlowIs), c.name, _messages.get(kMsgBlowStoned)));
 		break;
 	default:
 		killMember(victim, kMsgDecapitated);
@@ -1295,9 +1246,9 @@ void Battle::statusAttack(int group, int index, int resistChance, uint word, int
 	Fighter &f = _groups[group].members[index];
 	resistChance = MAX(resistChance, 5);
 
-	uint message = kMsgIsNotWord;
+	uint message = kMsgIsNot;
 	if ((int)roll(100) >= resistChance) {
-		message = kMsgIsWord;
+		message = kMsgIs;
 		switch (effect) {
 		case kEffectSleep:
 			f.status = kStatusAsleep;
@@ -1332,7 +1283,7 @@ void Battle::heal(int member, int count, int sides) {
 	const Character &c = _party.member(member);
 
 	f.hp = MIN<int>(f.hp + amount, c.hpMax);
-	_lines->addNext(format(f.hp == c.hpMax ? kMsgCompletelyHealed : kMsgRestored, c.name,
+	_lines->addNext(format(f.hp == c.hpMax ? kMsgHealed : kMsgRestored, c.name,
 		Common::String(), Common::String(), amount));
 }
 
@@ -1616,7 +1567,7 @@ int64 Battle::awardExperience() {
 	for (uint i = 0; i < _party.size(); ++i) {
 		Character &c = _party.member(i);
 		if (c.status == kStatusOk)
-			c.experience = MIN<int64>(c.experience + share, 999999999999LL);
+			c.experience = MIN<int64>(c.experience + share, kMaxAmount);
 	}
 
 	return share;

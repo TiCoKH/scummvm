@@ -108,8 +108,6 @@ protected:
 	void timeout() override;
 
 public:
-	WerdnaBattleView() : TownView("WerdnaBattle") {}
-
 	/**
 	 * Starts a fight against a party of adventurers over the current view
 	 * @param firstAdventurer  The character record of the first of them

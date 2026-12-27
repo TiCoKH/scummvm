@@ -24,21 +24,8 @@
 
 namespace Wizardry {
 
-TileView::TileView(const Common::String &name, bool framed) :
-		View(name), _framed(framed) {
-	setTileBounds(Common::Rect(TileScreen::kCols, TileScreen::kRows));
-}
-
-TileView::TileView(const Common::String &name, const Common::Rect &tiles, bool framed) :
-		View(name), _framed(framed) {
-	setTileBounds(tiles);
-}
-
-void TileView::setTileBounds(const Common::Rect &tiles) {
-	_tiles = tiles;
-
-	const int w = _G(renderer).tileWidth(), h = _G(renderer).tileHeight();
-	setBounds(Common::Rect(tiles.left * w, tiles.top * h, tiles.right * w, tiles.bottom * h));
+TileView::TileView(bool framed) :
+		_tiles(TileScreen::kCols, TileScreen::kRows), _framed(framed) {
 }
 
 void TileView::draw() {

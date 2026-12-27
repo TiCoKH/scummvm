@@ -54,8 +54,6 @@ protected:
 	void choose(int result, uint16 ascii) override;
 
 public:
-	BlockEndingView() : TownView("BlockEnding") {}
-
 	/** SHOPS 46: the party comes back to the castle */
 	static void backToTown();
 };

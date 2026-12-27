@@ -648,17 +648,6 @@ void BlockMeeting::katu() {
 	sayLine(line);
 }
 
-Common::String BlockMeeting::fillIn(const Common::String &text, char mark, const Common::String &with) {
-	Common::String result;
-	for (uint i = 0; i < text.size(); ++i) {
-		if (text[i] == mark)
-			result += with;
-		else
-			result += text[i];
-	}
-	return result;
-}
-
 void BlockMeeting::putItem(Character &c, uint slot, int item) {
 	ItemSlot &place = c.items[slot];
 	if (place.armor)

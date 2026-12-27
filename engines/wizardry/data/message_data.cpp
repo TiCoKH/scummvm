@@ -88,4 +88,15 @@ Common::String MessageData::withArticle(uint base, const Common::String &name) c
 	return text;
 }
 
+Common::String fillIn(const Common::String &text, char mark, const Common::String &with) {
+	Common::String result;
+	for (uint i = 0; i < text.size(); ++i) {
+		if (text[i] == mark)
+			result += with;
+		else
+			result += text[i];
+	}
+	return result;
+}
+
 } // End of namespace Wizardry

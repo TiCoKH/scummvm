@@ -85,7 +85,7 @@ protected:
 	void timeout() override;
 
 public:
-	Title() : TileView("Title", false) {}
+	Title() : TileView(false) {}
 
 	/**
 	 * Goes on to the game, or to the gallery for releases whose game

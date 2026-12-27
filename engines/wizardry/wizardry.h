@@ -187,7 +187,6 @@ public:
 };
 
 extern WizardryEngine *g_engine;
-#define SHOULD_QUIT ::Wizardry::g_engine->shouldQuit()
 
 } // End of namespace Wizardry
 

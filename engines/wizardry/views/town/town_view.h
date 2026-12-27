@@ -98,7 +98,7 @@ protected:
 	void timeout() override;
 
 public:
-	TownView(const Common::String &name) : TileView(name, false) {}
+	TownView() : TileView(false) {}
 
 	bool msgKeypress(const KeypressMessage &msg) override;
 

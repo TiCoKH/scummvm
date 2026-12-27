@@ -75,8 +75,6 @@ protected:
 	void timeout() override;
 
 public:
-	BlockMeetingView() : TownView("BlockMeeting") {}
-
 	/**
 	 * RUNNER 51: the person of record @p person is met
 	 * @returns false if there is no such person

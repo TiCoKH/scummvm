@@ -20,7 +20,6 @@
  */
 
 #include "wizardry/views/title.h"
-#include "wizardry/game/werdna.h"
 #include "wizardry/ui/title_screens.h"
 #include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"

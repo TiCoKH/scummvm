@@ -205,8 +205,6 @@ protected:
 	void timeout() override;
 
 public:
-	MazeView(const Common::String &name = "Maze") : TownView(name) {}
-
 	bool msgFocus(const FocusMessage &msg) override;
 	bool msgKeypress(const KeypressMessage &msg) override;
 	bool tick() override;

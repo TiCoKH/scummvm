@@ -255,8 +255,6 @@ protected:
 	void timeout() override;
 
 public:
-	BlockMazeView() : TownView("BlockMaze") {}
-
 	/** SHOPS 36: the party goes in, into camp at the stairs of level 1 */
 	static void enter();
 

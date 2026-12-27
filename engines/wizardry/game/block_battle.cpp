@@ -21,25 +21,17 @@
 
 #include "wizardry/game/block_battle.h"
 #include "common/algorithm.h"
+#include "wizardry/game/battle_messages.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/random.h"
 
 namespace Wizardry {
 
 enum {
-	kMsgOrderDispel = 1029,
-	kMsgOrderFight = 1031,
-	kMsgOrderParry = 1032,
 	kMsgOrderHide = 1039,
 	kMsgOrderAmbush = 1041,
 	kMsgHidden = 1043,       // while no order is given
-	kMsgMisses = 1107,       // "^ ? % AND MISSES"
-	kMsgHitsOnce = 1108,
-	kMsgHitsTimes = 1109,
-	kMsgKilled = 1110,       // "^ IS KILLED!"
-	kMsgBeheaded = 1111,
 	kMsgVerbs = 1150,
-	kMsgCountName = 1300,    // "# ^"
 	kMsgName = 1320,         // "^"
 	kMsgArticle = 1330,      // "AN ^", then "A ^"
 	kMsgVictimName = 1350,
@@ -49,23 +41,11 @@ enum {
 };
 
 enum {
-	kMsgResists = 1118,      // "^ RESISTS THE SPELL"
-	kMsgTakesDamage = 1120,
-	kMsgIs = 1121,           // "^ IS &"
-	kMsgIsNot = 1122,
-	kMsgRestored = 1123,     // "# HIT POINTS ARE RESTORED TO ^"
-	kMsgHealed = 1124,
 	kMsgSpellFails = 1130,
-	kMsgCured = 1131,
-	kMsgNotCured = 1132,
-	kMsgCannotSpeak = 1133,
-	kMsgFizzles = 1134,
 	kMsgAppears = 1125,       // "AND $ ^ APPEARS!", then the plural
 	kMsgGatekeeperReturns = 1140,
 	kMsgShieldVaporized = 1141,
 	kMsgAdvance = 1050,       // "^ ADVANCE!", then "^ ADVANCES!"
-	kMsgGodsDoNotHear = 1063,
-	kMsgCasts = 1136,        // "^ CASTS A ?"
 	kMsgIsDead = 1199,
 	kMsgSilenced = 1270,
 	kMsgSlept = 1271,
@@ -95,26 +75,12 @@ enum {
 };
 
 enum {
-	kMsgDrainedOne = 1100,
-	kMsgDrainedLevels = 1101,   // '#' levels
-	kMsgBlowIs = 1102,          // "^ IS &"
 	kMsgStealFailed = 1192,
 	kMsgStealsGold = 1193,
 	kMsgStealsItem = 1194,
 	kMsgDrained = 1195,         // "^ IS DRAINED $"
 	kMsgArmorDestroyed = 1196,
 	kMsgAttributes = 10020,
-	kMsgPoisoned = 1103,
-	kMsgBlowParalyzed = 1104,
-	kMsgBlowStoned = 1105,
-	kMsgBeheadedWord = 1106,
-	kMsgNoHelp = 1112,
-	kMsgHelpArrives = 1113,
-	kMsgRunsAway = 1114,
-	kMsgDispelFails = 1115,
-	kMsgDispelsOne = 1116,
-	kMsgDispelsMany = 1117,
-	kMsgBreathes = 1135,
 	kMsgHelperArticle = 1390,
 	kMsgRunnerArticle = 1400
 };
@@ -197,18 +163,6 @@ enum {
 	kBoonCount = 7,
 	kMalorLevel = 8       // MALOR there goes to the blocks from 9 on
 };
-
-/** @p text in place of @p mark */
-static Common::String fillIn(const Common::String &message, char mark, const Common::String &text) {
-	Common::String result;
-	for (uint i = 0; i < message.size(); ++i) {
-		if (message[i] == mark)
-			result += text;
-		else
-			result += message[i];
-	}
-	return result;
-}
 
 BlockBattle::BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells,
 		const MessageData &messages) :
@@ -325,7 +279,7 @@ Common::String BlockBattle::groupLine(uint g, int &able) const {
 		able += group.members[i].status < kStatusAsleep;
 
 	const Common::String name = monsterName(g, group.alive);
-	return fillIn(_messages.withArticle(kMsgCountName, name), '#', Common::String::format("%d", group.alive));
+	return fillIn(_messages.withArticle(kMsgCountAndName, name), '#', Common::String::format("%d", group.alive));
 }
 
 Common::String BlockBattle::alliesLine() const {
@@ -816,7 +770,7 @@ int64 BlockBattle::awardExperience() {
 	for (uint i = 0; i < _party.size(); ++i) {
 		Character &c = _party.member(i);
 		if (c.status < kStatusParalysed)
-			c.experience = MIN<int64>(c.experience + each, 999999999999LL);
+			c.experience = MIN<int64>(c.experience + each, kMaxAmount);
 	}
 	return each;
 }
@@ -1395,11 +1349,11 @@ void BlockBattle::partySwing(uint member, MessageLines &lines) {
 
 	victim.hp -= damage;
 	const Common::String fallen = _messages.withArticle(proper ? kMsgVictimName : kMsgThe, name);
-	uint killed = kMsgKilled;
+	uint killed = kMsgIsKilled;
 	if (c.criticalHits && damage > 0) {
 		const int chance = MIN(2 * c.level, 50);
 		if (rnd(100) < chance && rnd(35) > m.hitDice.count + 10) {
-			killed = kMsgBeheaded;
+			killed = kMsgDecapitated;
 			victim.hp = 0;
 		}
 	}
@@ -1459,7 +1413,7 @@ void BlockBattle::monsterSwing(uint g, uint m, MessageLines &lines) {
 	c.hp -= damage;
 	if (c.hp <= 0) {
 		slay(kParty, f.target);
-		lines.addNext(fillIn(_messages.get(kMsgKilled), '^',
+		lines.addNext(fillIn(_messages.get(kMsgIsKilled), '^',
 			fillIn(_messages.get(kMsgVictimName), '^', c.name)));
 	}
 }
@@ -1500,7 +1454,7 @@ void BlockBattle::swingAtGroup(uint g, uint m, uint target, MessageLines &lines)
 	defender.hp -= damage;
 	if (defender.hp <= 0) {
 		slay(target, i);
-		lines.addNext(fillIn(_messages.get(kMsgKilled), '^',
+		lines.addNext(fillIn(_messages.get(kMsgIsKilled), '^',
 			_messages.withArticle(victimProper ? kMsgVictimName : kMsgThe, name)));
 	}
 }
@@ -1564,7 +1518,7 @@ bool BlockBattle::blowEffects(uint g, uint m, uint target, MessageLines &lines) 
 	if (mon.levelDrain > 0)
 		drainLevel(g, target, lines);
 	if (mon.flags & kBlowBehead)
-		return blowStatus(g, m, target, kBlowKindBehead, 0, 0, kMsgBeheadedWord, lines);
+		return blowStatus(g, m, target, kBlowKindBehead, 0, 0, kMsgDecapitatedWord, lines);
 	return false;
 }
 
@@ -1646,7 +1600,7 @@ void BlockBattle::drainLevel(uint g, uint target, MessageLines &lines) {
 	_savedHpMax[target] = c.hpMax;
 	c.level -= drain;
 	_groups[kParty].members[target].level = c.level;
-	Common::String line = _messages.get(drain == 1 ? kMsgDrainedOne : kMsgDrainedLevels);
+	Common::String line = _messages.get(drain == 1 ? kMsgDrainedOne : kMsgDrainedMany);
 	line = fillIn(line, '#', Common::String::format("%d", drain));
 	lines.addNext(fillIn(line, '^', c.name));
 
@@ -1718,7 +1672,7 @@ void BlockBattle::callHelp(uint g, MessageLines &lines) {
 		_messages.withArticle(kMsgHelperArticle, name);
 
 	if (group.alive >= kMaxMembers || rnd(18) > mon.hitDice.count) {
-		lines.addLine(fillIn(_messages.get(kMsgNoHelp), '^', caller));
+		lines.addLine(fillIn(_messages.get(kMsgNoHelpComes), '^', caller));
 		return;
 	}
 
@@ -1735,7 +1689,7 @@ void BlockBattle::callHelp(uint g, MessageLines &lines) {
 	f.hp = rollDice(mon.hitDice);
 	++group.alive;
 	++group.start;
-	lines.addLine(fillIn(_messages.get(kMsgHelpArrives), '^', caller));
+	lines.addLine(fillIn(_messages.get(kMsgHelpAppears), '^', caller));
 }
 
 void BlockBattle::dispel(uint member, MessageLines &lines) {

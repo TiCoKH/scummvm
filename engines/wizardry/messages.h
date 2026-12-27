@@ -40,8 +40,6 @@ struct FocusMessage : public Message {
 };
 
 struct UnfocusMessage : public Message {};
-struct MouseEnterMessage : public Message {};
-struct MouseLeaveMessage : public Message {};
 
 struct KeypressMessage : public Message, public Common::KeyState {
 	KeypressMessage() : Message() {}
@@ -72,16 +70,6 @@ struct MouseUpMessage : public MouseMessage {
 		MouseMessage(btn, pos) {}
 	MouseUpMessage(Common::EventType type, const Common::Point &pos) :
 		MouseMessage(type, pos) {}
-};
-typedef MouseMessage MouseMoveMessage;
-
-struct ActionMessage : public Message {
-	int _action;
-	ActionMessage() : Message(), _action(0) {
-	}
-	ActionMessage(int action) : Message(),
-		_action(action) {
-	}
 };
 
 } // namespace Wizardry

@@ -154,7 +154,7 @@ void Shop::perform(Service service, Character &c, uint index) {
 	const int64 price = servicePrice(service, slot);
 
 	if (service == kSell)
-		c.gold = MIN<int64>(c.gold + price, 999999999999LL);
+		c.gold = MIN<int64>(c.gold + price, kMaxAmount);
 	else
 		c.gold -= price;
 

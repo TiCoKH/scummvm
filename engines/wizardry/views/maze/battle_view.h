@@ -110,8 +110,6 @@ protected:
 	void timeout() override;
 
 public:
-	BattleView() : TownView("Battle") {}
-
 	/**
 	 * Starts a fight over the current view
 	 * @param canRun  False for fights the party cannot run from

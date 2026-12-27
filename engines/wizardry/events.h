@@ -38,28 +38,6 @@ class Events;
 struct Views;
 
 /**
- * Implements a thunk layer around an element's bounds,
- * allowing access to it as if it were a simple Common::Rect,
- * but any changes to it will also be applied to a linked inner bounds
- */
-struct Bounds {
-private:
-	Common::Rect _bounds;
-	Common::Rect &_innerBounds;
-public:
-	const int16 &left;
-	const int16 &top;
-	const int16 &right;
-	const int16 &bottom;
-public:
-	Bounds(Common::Rect &innerBounds);
-	operator const Common::Rect &() const { return _bounds; }
-	Bounds &operator=(const Common::Rect &r);
-	int16 width() const { return _bounds.width(); }
-	int16 height() const { return _bounds.height(); }
-};
-
-/**
  * User interface element
  */
 class UIElement {
@@ -67,13 +45,11 @@ class UIElement {
 private:
 	int _timeoutCtr = 0;
 protected:
-	UIElement *_parent;
-	Common::Array<UIElement *> _children;
-	Common::Rect _innerBounds;
-	Bounds _bounds;
 	bool _needsRedraw = true;
-	Common::String _name;
-protected:
+
+	/** All views of the game, to switch to or to ask */
+	static Views &views();
+
 	/**
 	 * Set a delay countdown in seconds, after which timeout() is called
 	 */
@@ -98,18 +74,11 @@ protected:
 
 private:
 	/**
-	 * Outer method for doing drawing
-	 *
+	 * Draws the element if it needs to be redrawn
 	 */
 	void drawElements();
 
-	/**
-	 * Finds a view globally
-	 */
-	static UIElement *findViewGlobally(const Common::String &name);
 public:
-	UIElement(const Common::String &name, UIElement *uiParent);
-	UIElement(const Common::String &name);
 	virtual ~UIElement() {}
 
 	/**
@@ -132,40 +101,17 @@ public:
 	 * Sets the focus to a new view
 	 */
 	void replaceView(UIElement *ui, bool replaceAllViews = false);
-	void replaceView(const Common::String &name, bool replaceAllViews = false);
 
 	/**
 	 * Adds a focused view to the view stack without replacing current one
 	 */
 	void addView(UIElement *ui);
-	void addView(const Common::String &name);
 	void addView();
-	void open() { addView(); }
-
-	/**
-	 * Returns a random number
-	 */
-	int getRandomNumber(int minNumber, int maxNumber);
-	int getRandomNumber(int maxNumber);
-
-	/**
-	 * Sets the element's bounds
-	 */
-	virtual void setBounds(const Common::Rect &r) {
-		_bounds = r;
-	}
-
-	/**
-	 * Gets the element's bounds
-	 */
-	Common::Rect getBounds() const {
-		return _bounds;
-	}
 
 	/**
 	 * Draws the element
 	 */
-	virtual void draw();
+	virtual void draw() = 0;
 
 	/**
 	 * Called for game frame ticks
@@ -173,46 +119,23 @@ public:
 	virtual bool tick();
 
 	/**
-	 * Find a view by name
-	 */
-	virtual UIElement *findView(const Common::String &name);
-
-	/**
 	 * Handles events
 	 */
-	// Mouse move only has a minimal implementation for performance reasons
-protected:
-	virtual bool msgMouseMove(const MouseMoveMessage &msg) { return false; }
-public:
-	bool send(const MouseMoveMessage &msg) { return msgMouseMove(msg); }
-
 	#define MESSAGE(NAME) \
 	protected: \
-		virtual bool msg##NAME(const NAME##Message &e) { \
-			for (Common::Array<UIElement *>::iterator it = _children.begin(); \
-					it != _children.end(); ++it) { \
-				if ((*it)->msg##NAME(e)) return true; \
-			} \
+		virtual bool msg##NAME(const NAME##Message &) { \
 			return false; \
 		} \
 	public: \
-		bool send(const Common::String &viewName, const NAME##Message &msg) { \
-			UIElement *view = UIElement::findViewGlobally(viewName); \
-			assert(view); \
-			return view->msg##NAME(msg); \
-		} \
 		bool send(const NAME##Message &msg) { \
 			return msg##NAME(msg); \
 		} \
 
 	MESSAGE(Focus);
 	MESSAGE(Unfocus);
-	MESSAGE(MouseEnter);
-	MESSAGE(MouseLeave);
 	MESSAGE(Keypress);
 	MESSAGE(MouseDown);
 	MESSAGE(MouseUp);
-	MESSAGE(Action);
 	#undef MESSAGE
 };
 
@@ -246,15 +169,11 @@ protected:
 		bool msg##NAME(const NAME##Message &e) override { \
 			return !_views.empty() ? focusedView()->msg##NAME(e) : false; \
 		}
-	MESSAGE(Action);
 	MESSAGE(Focus);
 	MESSAGE(Unfocus);
-	MESSAGE(MouseEnter);
-	MESSAGE(MouseLeave);
 	MESSAGE(Keypress);
 	MESSAGE(MouseDown);
 	MESSAGE(MouseUp);
-	MESSAGE(MouseMove);
 	#undef MESSAGE
 public:
 	Events();
@@ -269,13 +188,11 @@ public:
 	 * Sets the focus to a new view
 	 */
 	void replaceView(UIElement *ui, bool replaceAllViews = false);
-	void replaceView(const Common::String &name, bool replaceAllViews = false);
 
 	/**
 	 * Adds a focused view to the view stack without replacing current one
 	 */
 	void addView(UIElement *ui);
-	void addView(const Common::String &name);
 
 	/**
 	 * Clears the view list
@@ -295,18 +212,8 @@ public:
 	}
 
 	/**
-	 * Returns the view prior to the current view, if any
+	 * Returns true if a view is present at all in the visible view stack
 	 */
-	UIElement *priorView() const {
-		return _views.size() < 2 ? nullptr :
-			_views[_views.size() - 2];
-	}
-
-	/**
-	 * Returns true if a view of a given name is present
-	 * at all in the visible view stack
-	 */
-	bool isPresent(const Common::String &name) const;
 	bool isPresent(const UIElement *ui) const;
 
 	/** All views of the game, while it runs */

@@ -83,8 +83,6 @@ private:
 	void nextMoveSaid();
 
 public:
-	Utilities() : TownView("Town.Utilities") {}
-
 	bool msgFocus(const FocusMessage &msg) override;
 };
 

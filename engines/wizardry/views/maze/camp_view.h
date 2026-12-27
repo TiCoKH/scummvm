@@ -57,8 +57,6 @@ protected:
 	void choose(int result, uint16 ascii) override;
 
 public:
-	CampView() : TownView("Camp") {}
-
 	bool msgFocus(const FocusMessage &msg) override;
 	bool tick() override;
 };

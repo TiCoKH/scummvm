@@ -20,6 +20,7 @@
  */
 
 #include "wizardry/views/maze/werdna_battle_view.h"
+#include "wizardry/game/battle_messages.h"
 #include "wizardry/ui/battle_screens.h"
 #include "wizardry/views/views.h"
 #include "wizardry/wizardry.h"
@@ -32,18 +33,8 @@ enum {
 	kMsgBeginAnew = 514,       // "PRESS ~ TO BEGIN ANEW"
 	kMsgWerdnaSurprises = 1020,
 	kMsgAdventurersSurprise = 1021,
-	kMsgOptFight = 1022,       // "f)IGHT/"
-	kMsgOptSpell = 1024,       // "S)PELL/"
-	kMsgOptRest = 1025,        // "U)SE ITEM/p)ARRY/R)UN"
-	kMsgUseWhich = 1013,
-	kMsgUseLeave = 1014,
-	kMsgFightWhich = 1030,
-	kMsgSpellName = 1019,
 	kMsgWhichSpell = 1080,
 	kMsgNotCast = 1081,
-	kMsgPressToFight = 1035,
-	kMsgTakeBackOrders = 1036,
-	kMsgTakeBackKey = 1037,
 	kMsgAboutToBattle = 1040,
 	kMsgHerald = 1007,         // two lines
 	kMsgInquisition = 1075,    // two lines

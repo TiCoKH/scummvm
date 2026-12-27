@@ -92,8 +92,6 @@ protected:
 	void timeout() override;
 
 public:
-	RewardsView() : TownView("Rewards") {}
-
 	/**
 	 * Shows what a victory brought, in place of the fight's view
 	 * @param experience  What each survivor got

@@ -68,8 +68,6 @@ protected:
 	void timeout() override;
 
 public:
-	EquipView() : TownView("Town.Equip") {}
-
 	/**
 	 * Equips a character of the roster, over the current view
 	 */

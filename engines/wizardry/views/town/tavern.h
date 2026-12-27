@@ -55,8 +55,6 @@ protected:
 	void noticeDone() override;
 
 public:
-	Tavern() : TownView("Town.Tavern") {}
-
 	bool msgFocus(const FocusMessage &msg) override;
 };
 

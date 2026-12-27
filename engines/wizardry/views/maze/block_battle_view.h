@@ -142,8 +142,6 @@ protected:
 	void timeout() override;
 
 public:
-	BlockBattleView() : TownView("BlockBattle") {}
-
 	/** RUNNER 51: a fight over the maze view */
 	static void start(int monsterId, int roomKind);
 };

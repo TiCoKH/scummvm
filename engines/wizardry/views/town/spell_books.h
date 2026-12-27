@@ -49,8 +49,6 @@ protected:
 	void choose(int result, uint16 ascii) override;
 
 public:
-	SpellBooks() : TownView("Town.SpellBooks") {}
-
 	/**
 	 * Opens the books of a character of the roster over the current view
 	 * @param inTraining  Whether this is the training grounds, where no

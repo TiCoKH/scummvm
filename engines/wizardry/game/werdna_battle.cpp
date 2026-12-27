@@ -22,6 +22,7 @@
 #include "common/endian.h"
 #include "wizardry/game/werdna_battle.h"
 #include "wizardry/data/scenario_data.h"
+#include "wizardry/game/battle_messages.h"
 #include "wizardry/game/random.h"
 
 namespace Wizardry {
@@ -29,49 +30,15 @@ namespace Wizardry {
 namespace {
 
 enum {
-	kMsgCountAndName = 1300,   // "# ^"
 	kMsgYou = 1042,
 	kMsgYouAreKilled = 1045,
 	kMsgYouAreDecapitated = 1046,
 	kMsgYouMiss = 1051,
 	kMsgYouHitOnce = 1052,
 	kMsgYouHitTimes = 1053,
-	kMsgMisses = 1107,
-	kMsgHitsOnce = 1108,
-	kMsgHitsTimes = 1109,
-	kMsgIsKilled = 1110,
-	kMsgDecapitated = 1111,
-	kMsgMonsterVerbs = 1150,   // five of them
-	kMsgPartyVerbs = 1155,     // five of them
 	kMsgAttack = 1160,
 
-	// "AN ^" with "A ^" after it, or "THE ^"
-	kMsgAttacker = 1330,
-	kMsgAttacked = 1370,
-	kMsgFallen = 1380,
-	kMsgCaller = 1390,
-	kMsgRunner = 1400,
-	kMsgResister = 1420,
-	kMsgAffected = 1430,
-	kMsgDamaged = 1460,
-	kMsgCaster = 1500,
-	kMsgBreather = 1510,
-
 	// The other actions
-	kMsgDrainedOne = 1100,
-	kMsgDrained = 1101,
-	kMsgIsWord = 1102,         // "^ IS &"
-	kMsgPoisoned = 1103,
-	kMsgParalysed = 1104,
-	kMsgStoned = 1105,
-	kMsgDecapitatedWord = 1106,
-	kMsgNoHelpComes = 1112,
-	kMsgHelpComes = 1113,
-	kMsgRunsAway = 1114,
-	kMsgDispelFails = 1115,
-	kMsgDispelsOne = 1116,
-	kMsgDispels = 1117,
-	kMsgBreathes = 1135,
 	kMsgSteals = 1138,
 	kMsgStealFails = 1139,
 
@@ -81,9 +48,6 @@ enum {
 	kMsgHawkwindFalls = 90,    // four lines
 	kMsgOrderHawkwind = 25079, // and his round: BIND, PLACE, ANOINT, SACRIF
 	kMsgOrderHawkwindWaits = 25100,
-	kMsgOrderDispel = 1029,
-	kMsgOrderFight = 1031,
-	kMsgOrderParry = 1032,
 	kMsgOrderSteal = 1038,
 
 	// Spells: where two are given, the second is for Werdna ("YOU ...")
@@ -96,27 +60,11 @@ enum {
 	kMsgYouAreHealed = 1055,
 	kMsgYouAreCured = 1056,
 	kMsgYouAreNotCured = 1057,
-	kMsgExhausted = 1015,
-	kMsgUnknownSpell = 1016,
 	kMsgTooWeak = 1060,
-	kMsgGodsDoNotHear = 1063,
-	kMsgResists = 1118,
-	kMsgSpellKilled = 1119,
-	kMsgTakesDamage = 1120,
-	kMsgIs = 1121,             // "^ IS &"
-	kMsgIsNot = 1122,
-	kMsgRestored = 1123,
-	kMsgHealed = 1124,
 	kMsgHeld = 1125,
 	kMsgSilenced = 1126,
-	kMsgDoesNotWork = 1127,
 	kMsgSlain = 1128,
 	kMsgSlept = 1129,
-	kMsgCured = 1131,
-	kMsgNotCured = 1132,
-	kMsgCannotSpeak = 1133,
-	kMsgFizzles = 1134,
-	kMsgCasts = 1136,
 	kMsgRestoredOne = 1140
 };
 
@@ -1359,9 +1307,9 @@ void WerdnaBattle::hitEffects(int gi, int target) {
 	if (m.flags & Monster::kPoisons)
 		touch(gi, target, kTouchPoison, 0, kResistPoison, kMsgPoisoned);
 	if (m.flags & Monster::kParalyses)
-		touch(gi, target, kTouchParalyse, 0, 0, kMsgParalysed);
+		touch(gi, target, kTouchParalyse, 0, 0, kMsgBlowParalyzed);
 	if (m.flags & Monster::kStones)
-		touch(gi, target, kTouchStone, 1, kResistStone, kMsgStoned);
+		touch(gi, target, kTouchStone, 1, kResistStone, kMsgBlowStoned);
 	if (m.levelDrain > 0)
 		drainLevels(gi, target);
 	if (m.flags & Monster::kKillsOutright)
@@ -1383,7 +1331,7 @@ void WerdnaBattle::touch(int gi, int target, int effect, int save, int resistBit
 	if (victim.status >= kStatusDead)
 		return;
 
-	_lines->addNext(aboutWord(kMsgIsWord, kMsgYouAre, 0, target, word));
+	_lines->addNext(aboutWord(kMsgBlowIs, kMsgYouAre, 0, target, word));
 	switch (effect) {
 	case kTouchStone:
 		victim.status = MAX<int16>(victim.status, kStatusStoned);
@@ -1409,7 +1357,7 @@ void WerdnaBattle::drainLevels(int gi, int target) {
 	victim.hp = 1 + victim.hp / 2;
 
 	const int levels = _groups[gi].enemy.levelDrain;
-	_lines->addNext(format(levels == 1 ? kMsgDrainedOne : kMsgDrained, c.name, Common::String(), Common::String(), levels));
+	_lines->addNext(format(levels == 1 ? kMsgDrainedOne : kMsgDrainedMany, c.name, Common::String(), Common::String(), levels));
 }
 
 void WerdnaBattle::breathe(int gi, int index) {
@@ -1462,7 +1410,7 @@ void WerdnaBattle::callForHelp(int gi, int index) {
 	f.silenced = g.members[index].silenced;
 	++g.aliveCount;
 	++g.startCount;
-	_lines->addLine(format(kMsgHelpComes, caller));
+	_lines->addLine(format(kMsgHelpAppears, caller));
 }
 
 void WerdnaBattle::runAway(int gi, int index) {
@@ -1496,7 +1444,7 @@ void WerdnaBattle::dispel(int index) {
 			spellKill(gi, i);
 		}
 	}
-	const uint message = !count ? kMsgDispelFails : (count == 1 ? kMsgDispelsOne : kMsgDispels);
+	const uint message = !count ? kMsgDispelFails : (count == 1 ? kMsgDispelsOne : kMsgDispelsMany);
 	_lines->addLine(format(message, c.name, Common::String(), Common::String(), count));
 }
 

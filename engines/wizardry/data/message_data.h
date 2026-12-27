@@ -69,6 +69,9 @@ public:
 	Common::String withArticle(uint base, const Common::String &name) const;
 };
 
+/** @p text with every @p mark replaced by @p with */
+Common::String fillIn(const Common::String &text, char mark, const Common::String &with);
+
 } // End of namespace Wizardry
 
 #endif

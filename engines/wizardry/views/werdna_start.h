@@ -86,7 +86,7 @@ protected:
 	void timeout() override;
 
 public:
-	WerdnaStart() : TileView("Werdna.Start", false) {}
+	WerdnaStart() : TileView(false) {}
 
 	/**
 	 * Y to QUIT THIS EXPEDITION: asks which save game to save to, then

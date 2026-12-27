@@ -21,6 +21,7 @@
 
 #include "wizardry/views/maze/battle_view.h"
 #include "common/config-manager.h"
+#include "wizardry/game/battle_messages.h"
 #include "wizardry/game/inn.h"
 #include "wizardry/ui/battle_screens.h"
 #include "wizardry/ui/maze_screens.h"
@@ -30,35 +31,6 @@
 
 namespace Wizardry {
 namespace InMaze {
-
-enum {
-	kMsgSlaughtered = 510,
-	kMsgLeaveCemetery = 511,
-	kMsgFriendly = 1000,
-	kMsgFightOrLeave = 1001,
-	kMsgFightKey = 1002,
-	kMsgLeaveKey = 1003,
-	kMsgPartySurprises = 1020,
-	kMsgMonstersSurprise = 1021,
-	kMsgOptFight = 1022,       // "f)IGHT/"
-	kMsgOptDispel = 1023,      // "D)ISPELL/"
-	kMsgOptSpell = 1024,       // "S)PELL/"
-	kMsgItemOnPerson = 1011,
-	kMsgItemOnGroup = 1012,
-	kMsgUseWhich = 1013,
-	kMsgUseLeave = 1014,
-	kMsgSpellPointsExhausted = 1015,
-	kMsgDontKnowSpell = 1016,
-	kMsgCastOnPerson = 1017,
-	kMsgCastOnGroup = 1018,
-	kMsgSpellName = 1019,
-	kMsgOptRest = 1025,        // "U)SE ITEM/p)ARRY/R)UN/T)AKE BACK"
-	kMsgDispelWhich = 1028,
-	kMsgFightWhich = 1030,
-	kMsgPressToFight = 1035,
-	kMsgTakeBackOrders = 1036,
-	kMsgTakeBackKey = 1037
-};
 
 void BattleView::start(int monsterId, bool canRun, int kind) {
 	BattleView *view = &views()._battle;
@@ -222,11 +194,11 @@ void BattleView::orderSpell(int spell) {
 
 	// A refusal is shown below the name, which can then be typed again
 	if (!c.knowsSpell(spell)) {
-		_refusal = messages.get(kMsgDontKnowSpell);
+		_refusal = messages.get(kMsgUnknownSpell);
 		return;
 	}
 	if (!Spells::canCast(c, spell)) {
-		_refusal = messages.get(kMsgSpellPointsExhausted);
+		_refusal = messages.get(kMsgExhausted);
 		return;
 	}
 
@@ -645,7 +617,7 @@ void BattleView::chooseSpellName(uint16 ascii) {
 			return;
 		}
 		if (found.empty()) {
-			_refusal = messages.get(kMsgDontKnowSpell);
+			_refusal = messages.get(kMsgUnknownSpell);
 		} else {
 			orderSpell(found[0]);
 			if (_state != kSpellName)

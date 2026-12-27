@@ -67,8 +67,6 @@ protected:
 	void timeout() override;
 
 public:
-	TempleView() : TownView("Town.Temple") {}
-
 	bool msgFocus(const FocusMessage &msg) override;
 };
 

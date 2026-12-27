@@ -22,8 +22,9 @@
 #ifndef WIZARDRY_VIEWS_TILE_VIEW_H
 #define WIZARDRY_VIEWS_TILE_VIEW_H
 
+#include "wizardry/events.h"
+#include "wizardry/data/globals.h"
 #include "wizardry/gfx/text_window.h"
-#include "wizardry/views/view.h"
 
 namespace Wizardry {
 
@@ -33,7 +34,7 @@ namespace Wizardry {
  * draws by printing into it; it never deals with pixels, so the same view
  * serves every display.
  */
-class TileView : public View {
+class TileView : public UIElement {
 private:
 	Common::Rect _tiles;
 	bool _framed;
@@ -48,14 +49,9 @@ public:
 	/**
 	 * Creates a view that covers the whole screen
 	 */
-	TileView(const Common::String &name, bool framed);
-	TileView(const Common::String &name, const Common::Rect &tiles, bool framed);
+	TileView(bool framed);
 
-	/**
-	 * Sets the place of the view in tiles. The pixel bounds used for the
-	 * mouse follow from it.
-	 */
-	void setTileBounds(const Common::Rect &tiles);
+	/** The place of the view in tiles */
 	const Common::Rect &getTileBounds() const { return _tiles; }
 
 	void draw() override;

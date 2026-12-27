@@ -128,8 +128,6 @@ protected:
 	void timeout() override;
 
 public:
-	SheetView() : TownView("Town.Sheet") {}
-
 	/**
 	 * Opens the sheet of a character of the roster over the current view
 	 */

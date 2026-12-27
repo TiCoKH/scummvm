@@ -38,7 +38,7 @@ protected:
 	void drawTiles(TextWindow &window) override;
 
 public:
-	MapView() : TileView("Maze.Map", false) {}
+	MapView() : TileView(false) {}
 
 	bool msgKeypress(const KeypressMessage &msg) override;
 	bool msgMouseDown(const MouseDownMessage &msg) override;

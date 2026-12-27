@@ -519,7 +519,7 @@ void Maze::surrenderOrb(Party &party) {
 
 void Maze::awardStar(Character &c) {
 	// SHOPS 42 adds 15 in the highest word of the experience
-	c.experience = MIN<int64>(c.experience + 1500000000LL, 999999999999LL);
+	c.experience = MIN<int64>(c.experience + 1500000000LL, kMaxAmount);
 	if (c.attributes[kPiety] < 18)
 		++c.attributes[kPiety];
 	c.honors |= 1 << kHonorStar;
@@ -590,21 +590,21 @@ bool Maze::returnToTown(Party &party, Goal goal) {
 		if (won) {
 			Character &c = party.member(0);
 			c.itemCount = 0;
-			c.experience = MIN<int64>(c.experience + 300000, 999999999999LL);
+			c.experience = MIN<int64>(c.experience + 300000, kMaxAmount);
 			c.honors |= 1 << kHonorGnilda;
 		}
 	} else if (won && goal == kGoalAmulet) {
 		for (uint i = 0; i < party.size(); ++i) {
 			Character &c = party.member(i);
-			c.experience = MIN<int64>(c.experience + 50000, 999999999999LL);
-			c.gold = MIN<int64>(c.gold + 50000, 999999999999LL);
+			c.experience = MIN<int64>(c.experience + 50000, kMaxAmount);
+			c.gold = MIN<int64>(c.gold + 50000, kMaxAmount);
 			c.honors |= 1 << kHonorChevron;
 		}
 	} else if (won && goal == kGoalSorn) {
 		// SHOPS 47, the dead too
 		for (uint i = 0; i < party.size(); ++i) {
 			Character &c = party.member(i);
-			c.experience = MIN<int64>(c.experience + 100000, 999999999999LL);
+			c.experience = MIN<int64>(c.experience + 100000, kMaxAmount);
 			c.honors |= 1 << kHonorGuardian;
 		}
 	}
@@ -706,17 +706,6 @@ bool Maze::pickUp(Party &party, uint rosterIndex) {
 	c.lostLevel = leader.lostLevel;
 	party.add(rosterIndex);
 	return true;
-}
-
-static Common::String fillIn(const Common::String &text, char mark, const Common::String &with) {
-	Common::String result;
-	for (uint i = 0; i < text.size(); ++i) {
-		if (text[i] == mark)
-			result += with;
-		else
-			result += text[i];
-	}
-	return result;
 }
 
 Common::Array<Common::String> Maze::locateBody(const MessageData &messages, const Party &party,

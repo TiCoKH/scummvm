@@ -261,7 +261,7 @@ Party::TradeAnswer Party::giveGold(Character &from, Character &to, const Common:
 	if (from.gold < value)
 		return kTradeTooMuch;
 
-	to.gold = MIN<int64>(to.gold + value, 999999999999LL);
+	to.gold = MIN<int64>(to.gold + value, kMaxAmount);
 	from.gold -= value;
 	return kTradeDone;
 }
@@ -296,7 +296,7 @@ void Party::poolGold(uint memberIndex) {
 		member(i).gold = 0;
 	}
 
-	member(memberIndex).gold = MIN<int64>(total, 999999999999LL);
+	member(memberIndex).gold = MIN<int64>(total, kMaxAmount);
 }
 
 } // End of namespace Wizardry

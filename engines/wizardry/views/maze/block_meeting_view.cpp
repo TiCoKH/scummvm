@@ -22,7 +22,6 @@
 #include "wizardry/views/maze/block_meeting_view.h"
 #include "wizardry/data/globals.h"
 #include "wizardry/game/block_battle.h"
-#include "wizardry/game/maze.h"
 #include "wizardry/ui/maze_screens.h"
 #include "wizardry/views/maze/block_battle_view.h"
 #include "wizardry/views/maze/block_ending_view.h"

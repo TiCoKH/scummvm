@@ -67,7 +67,7 @@ enum {
 	kRowServiceSaid = 11
 };
 
-ShopView::ShopView() : TownView("Town.Shop"), _shop(_G(items), _G(rules)) {
+ShopView::ShopView() : _shop(_G(items), _G(rules)) {
 }
 
 bool ShopView::msgFocus(const FocusMessage &msg) {

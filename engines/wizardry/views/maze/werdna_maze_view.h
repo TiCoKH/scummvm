@@ -267,8 +267,6 @@ protected:
 	void timeout() override;
 
 public:
-	WerdnaMazeView() : MazeView("Werdna.Maze") {}
-
 	bool msgFocus(const FocusMessage &msg) override;
 	bool tick() override;
 

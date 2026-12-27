@@ -406,10 +406,10 @@ Equip::PowerText Equip::applyPower(Party &party, uint member, int power) {
 		c.classType = kClassNinja;
 		break;
 	case 18:
-		c.gold = MIN<int64>(c.gold + 50000, 999999999999LL);
+		c.gold = MIN<int64>(c.gold + 50000, kMaxAmount);
 		break;
 	case 19:
-		c.experience = MIN<int64>(c.experience + 50000, 999999999999LL);
+		c.experience = MIN<int64>(c.experience + 50000, kMaxAmount);
 		break;
 	case 20:
 		c.status = kStatusLost;

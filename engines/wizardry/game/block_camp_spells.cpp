@@ -55,17 +55,6 @@ enum {
 	kMaxAttribute = 18
 };
 
-static Common::String fillIn(const Common::String &message, char mark, const Common::String &text) {
-	Common::String result;
-	for (uint i = 0; i < message.size(); ++i) {
-		if (message[i] == mark)
-			result += text;
-		else
-			result += message[i];
-	}
-	return result;
-}
-
 bool BlockCampSpells::isCampSpell(int spell) {
 	switch (spell) {
 	case BlockSpells::kLatumapic:

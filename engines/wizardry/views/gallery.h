@@ -98,7 +98,7 @@ protected:
 	void drawTiles(TextWindow &window) override;
 
 public:
-	Gallery() : TileView("Gallery", true) {}
+	Gallery() : TileView(true) {}
 
 	bool msgKeypress(const KeypressMessage &msg) override;
 };

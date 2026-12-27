@@ -58,7 +58,6 @@ MODULE_OBJS = \
 	gfx/wide_font.o \
 	gfx/tile_screen.o \
 	gfx/text_window.o \
-	views/view.o \
 	views/tile_view.o \
 	views/gallery.o \
 	views/title.o \
