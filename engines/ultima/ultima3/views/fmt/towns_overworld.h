@@ -30,18 +30,15 @@
 #include "ultima/ultima3/data/towns_party.h"
 #include "ultima/ultima3/data/towns_world_state.h"
 #include "ultima/ultima3/gfx/fmt/towns_tiles.h"
-#include "ultima/shared/fmt/towns_view.h"
+#include "ultima/shared/fmt/towns_map_view.h"
 
 namespace Ultima {
 namespace Ultima3 {
 namespace Views {
 
 /** Sosaria with its towns, castles and dungeons in the FM Towns version */
-class TownsOverworld : public Shared::TownsView {
+class TownsOverworld : public Shared::TownsMapView {
 private:
-	static const int kViewTiles = Data::TownsMap::kViewTiles;
-	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
-
 	typedef Graphics::Views::KeypressMessage KeypressMessage;
 	/**
 	 * Gets the direction, or else the member, the position among the letters,
@@ -67,26 +64,11 @@ private:
 		kStateDead				// Waits for a key
 	};
 
-	/** How the colors of the map change for a moment */
-	enum Flash {
-		kFlashNone,
-		kFlashHit,
-		kFlashGate,
-		kFlashFade				// To black
-	};
-
 	/** Parts of the destruction of the castle of Exodus */
 	enum Scene {
 		kSceneWalk,
 		kSceneLava,
 		kSceneEnd
-	};
-
-	/** Frame of a shot or an explosion. The position is the one in the view. */
-	struct Effect {
-		int _x;
-		int _y;
-		int _sprite;
 	};
 
 	enum BattleStepKind {
@@ -107,14 +89,12 @@ private:
 
 	static const int kNoAnswer = -1;	// To pass
 	static const int kStoppedTurns = 10;
-	static const int kViewCenter = kViewTiles / 2;
 	static const int kEatTurns = 4;		// Not in Sosaria
 	static const int kHealTurns = 10;
 	static const int kEncounterStart = 80;
 
 	Data::TownsMap _map;
 	Gfx::TownsTiles _tiles;
-	Common::Array<byte> _viewPixels;
 	State _state = kStateNone;
 	int _x = 0;
 	int _y = 0;
@@ -140,11 +120,6 @@ private:
 	int _spellPower = 0;
 	int _wind = 0;				// 0 for none, or north, east, south, west
 	int _windFrames = 0;		// Until it may change
-	uint32 _nextFrameTime = 0;
-	uint _frame = 0;
-	Common::Array<Effect> _effects;	// Still to be shown on the map
-	Flash _flash = kFlashNone;
-	int _flashFrame = 0;
 	bool _isDark = false;		// Nothing is shown instead of the map
 	int _playerFlashes[Data::TOWNS_PARTY_SIZE] = {};	// Frames
 
@@ -174,10 +149,8 @@ private:
 	int _nextItem = 0;			// First one of the next page, or 0
 
 	Shared::TextBox *_playerBoxes[Data::TOWNS_PARTY_SIZE] = {};
-	Shared::TextBox *_messageBox = nullptr;
 	Shared::TextBox *_windBox = nullptr;
 	Shared::TextBox *_moonBox = nullptr;
-	Shared::TextBox *_deathBox = nullptr;
 	Shared::TextBox *_statusBox = nullptr;
 
 	Data::TownsParty &party() const;
@@ -201,13 +174,10 @@ private:
 	void updateSprite();
 	/** Draw the map, or the arena in a combat */
 	void drawMap();
-	void showView();
 	/** Draw something on the map, if its cell can be seen */
 	void drawSprite(const byte *view, int column, int row, int sprite);
 	/** Position in the view. Returns false if that is outside of it. */
 	bool getViewPosition(int x, int y, int &column, int &row) const;
-	/** Clear the map on both pages */
-	void clearField();
 	bool isFieldCovered() const;
 	void drawMoons();
 	void drawMoon(int column, int phase);
@@ -215,14 +185,7 @@ private:
 	void showWind();
 	void playPlaceTune();
 	void animate();
-	void startFlash(Flash flash);
-	void showFlashFrame();
 
-	void printText(const char *key);
-	/** Print a text and go to the next line */
-	void message(const char *key);
-	/** Put the cursor where the next command is shown */
-	void prompt();
 	void move(int direction);
 	/** Tells what is in the way. Lava and force fields hurt. */
 	bool tryToEnter(int x, int y);
@@ -267,7 +230,6 @@ private:
 	void leaveVehicle();
 	void fire();
 	void fireCannon(int direction);
-	void addEffect(int column, int row, int sprite);
 	void moveMonsters();
 	/** Shoot from a cell of the view (MON_shoot) */
 	void monsterShoot(int column, int row);

@@ -255,7 +255,7 @@ void TownsOverworld::talk(const Data::TownsMonster &monster) {
 			// The father, who makes the old man give away the ring
 			player()._found = 1;
 			sound().playEffect(Shared::kEffectCast);
-			startFlash(kFlashSpell);
+			startFlash(kFlashHit);
 		}
 		say(Common::String::format("%s_%d", place->_dialogKey, monster._dialog).c_str());
 		return;
@@ -309,7 +309,7 @@ void TownsOverworld::talkToKing() {
 	c._maxHits = MAX(c._maxHits, c._hits);
 	say("transact.thou_are_greater");
 	sound().playEffect(Shared::kEffectSwell);
-	startFlash(kFlashSpell);
+	startFlash(kFlashHit);
 }
 
 void TownsOverworld::offer(int deltaX, int deltaY) {

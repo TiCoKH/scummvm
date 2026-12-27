@@ -26,10 +26,13 @@
 #include "ultima/ultima3/data/towns_items.h"
 
 namespace Ultima {
+
+namespace Shared {
+class TownsTextFile;
+}
+
 namespace Ultima3 {
 namespace Data {
-
-class TownsTextFile;
 
 constexpr int TOWNS_NAME_LENGTH = 8;
 constexpr int TOWNS_MAX_GOLD = 9999;
@@ -139,7 +142,7 @@ struct TownsCharacter {
 	void recoverMagic();
 
 	/** Read or write the lines of a character, after the one with its name */
-	void synchronize(TownsTextFile &file);
+	void synchronize(Shared::TownsTextFile &file);
 };
 
 } // namespace Data

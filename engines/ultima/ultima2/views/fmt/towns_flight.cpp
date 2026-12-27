@@ -122,7 +122,7 @@ void TownsOverworld::takeOff() {
 	Data::TownsCharacter &c = player();
 	worlds().setObject(mapNumber(), c._x, c._y, Data::TOBJECT_NONE);
 	message("flight.travel_throughout_the_galaxy");
-	startFlash(kFlashSpell);
+	startFlash(kFlashHit);
 	sound().playTune(kTuneSpace);
 
 	c._mapKind = Data::TMAP_WORLD;
@@ -528,7 +528,7 @@ void TownsOverworld::hitSun() {
 void TownsOverworld::enterOrbit() {
 	Data::TownsCharacter &c = player();
 	message("flight.enter_atmosphere");
-	startFlash(kFlashSpell);
+	startFlash(kFlashHit);
 	if (!loadWorld(c._world)) {
 		showDialog(_("Could not load the FM Towns map."));
 		g_engine->quitGame();

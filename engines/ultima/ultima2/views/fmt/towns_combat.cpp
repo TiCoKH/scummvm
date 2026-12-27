@@ -182,7 +182,7 @@ void TownsOverworld::alarmMonsters() {
 
 void TownsOverworld::moveMinax(Data::TownsMonster &minax) {
 	sound().playEffect(Shared::kEffectSwell);
-	startFlash(kFlashSpell);
+	startFlash(kFlashHit);
 	worlds().setObject(mapNumber(), minax._x, minax._y, Data::TOBJECT_NONE);
 	SWAP(minax._x, minax._y);
 	worlds().setObject(mapNumber(), minax._x, minax._y, minax._tile);
@@ -196,7 +196,7 @@ void TownsOverworld::minaxAttack(const Data::TownsMonster &minax) {
 		return;
 
 	sound().playEffect(Shared::kEffectCast);
-	startFlash(kFlashSpell);
+	startFlash(kFlashHit);
 	message("enemy.minax_cries_die_fool");
 	sound().playEffect(Shared::kEffectHit);
 	damagePlayer(MINAX_DAMAGE);
@@ -324,11 +324,6 @@ void TownsOverworld::fireCannon(int deltaX, int deltaY) {
 	} else {
 		message("command.miss");
 	}
-}
-
-void TownsOverworld::addEffect(int x, int y, int sprite) {
-	const Effect effect = { x, y, sprite };
-	_effects.push_back(effect);
 }
 
 void TownsOverworld::openReadyList(State state) {
@@ -594,7 +589,7 @@ void TownsOverworld::hitByShot(int type) {
 
 bool TownsOverworld::resistSpell(const char *spellKey, int item, const char *savedKey) {
 	int &count = player()._items[item];
-	startFlash(kFlashSpell);
+	startFlash(kFlashHit);
 	message(spellKey);
 	if (getRandomNumber(256) < 16 || count <= 0)
 		return false;

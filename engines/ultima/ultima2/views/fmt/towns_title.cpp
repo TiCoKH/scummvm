@@ -178,13 +178,13 @@ void TownsTitle::showMessage(const char *key) {
 
 void TownsTitle::startJourney() {
 	switch (g_engine->_townsRoster->load()) {
-	case Data::TLOAD_OK:
+	case Shared::TLOAD_OK:
 		if (g_engine->_townsRoster->isEmpty())
 			showMessage("title.no_character");
 		else
 			openSelection();
 		break;
-	case Data::TLOAD_MISSING:
+	case Shared::TLOAD_MISSING:
 		sound().playEffect(Shared::kEffectFuzz);
 		showMessage("title.no_roster");
 		break;
@@ -243,7 +243,7 @@ void TownsTitle::choosePlayer() {
 void TownsTitle::enterWorld() {
 	_selectBox->hide(0);
 	g_engine->_townsRoster->select(_selection);
-	if (g_engine->_townsWorlds->load(_selection) == Data::TLOAD_OK)
+	if (g_engine->_townsWorlds->load(_selection) == Shared::TLOAD_OK)
 		replaceView("TownsOverworld");
 	else
 		showMessage("title.cant_load_world");

@@ -21,13 +21,10 @@
 
 #include "ultima/ultima2/views/fmt/towns_overworld.h"
 
-#include "common/algorithm.h"
 #include "common/system.h"
 #include "common/translation.h"
 #include "common/util.h"
-#include "graphics/surface.h"
 #include "ultima/shared/fmt/fmtowns_resources.h"
-#include "ultima/shared/fmt/tiff_loader.h"
 #include "ultima/shared/fmt/towns_layout.h"
 #include "ultima/shared/fmt/towns_screen.h"
 #include "ultima/shared/fmt/towns_sjis_rasterizer.h"
@@ -38,16 +35,8 @@ namespace Ultima {
 namespace Ultima2 {
 namespace Views {
 
-// The original runs as fast as it can draw, so this is an estimate
-static const uint32 FRAME_MILLIS = 100;
-static const uint PLAYER_FRAMES = 3;
 static const uint32 SLEEP_MILLIS = 800;
 
-// Position of the map on page 1
-static const int VIEW_X = 64;
-static const int VIEW_Y = 96;
-
-static const int PROMPT_COLUMN = 2;
 static const int LIST_LINES = 9;
 
 static const int FOOD_PER_TURN = 15;
@@ -95,19 +84,6 @@ static const Data::TownsObject CHEAT_VEHICLES[] = {
 	{ Data::TOBJECT_FRIGATE_2, 33, 22 },
 	{ Data::TOBJECT_HORSE_2, 36, 21 }
 };
-
-struct FlashColor {
-	byte _index;
-	byte _rgb[3];
-};
-
-static const FlashColor SPELL_COLORS[] = {
-	{ 1, { 200, 150, 0 } }, { 2, { 0, 255, 0 } }, { 4, { 0, 200, 5 } },
-	{ 5, { 0, 100, 0 } }, { 6, { 0, 255, 150 } }, { 7, { 255, 255, 255 } }
-};
-static const int SPELL_FLASH_FRAMES = 4;
-static const int VICTORY_FLASH_FRAMES = 3 * SPELL_FLASH_FRAMES;
-static const int GATE_FLASH_FRAMES = 7;
 
 static const char *const ATTRIBUTE_KEYS[] = {
 	"status_page.strength", "status_page.agility", "status_page.intelli",
@@ -288,21 +264,17 @@ void TownsOverworld::drawMap() {
 	else if (_flight != kFlightSpace)
 		drawTiles();
 
-	screen().setWritePage(1);
-	screen().putPixelBlock(&_viewPixels[0], _viewPixels.size(), VIEW_X, VIEW_Y,
-		kViewSize, kViewSize, 8);
-	screen().setWritePage(0);
+	showView();
 }
 
 void TownsOverworld::drawTiles() {
-	const int TILE_SIZE = Gfx::TownsTiles::kTileSize;
 	const Data::TownsCharacter &c = player();
 
 	for (int y = 0; y < kViewTiles; ++y) {
 		for (int x = 0; x < kViewTiles; ++x) {
 			const int mapX = Data::TownsMap::wrap(c._x - kViewCenter + x);
 			const int mapY = Data::TownsMap::wrap(c._y - kViewCenter + y);
-			byte *dest = &_viewPixels[(y * kViewSize + x) * TILE_SIZE];
+			byte *dest = getViewCell(x, y);
 			if (_map.isOutside(c._x - kViewCenter + x, c._y - kViewCenter + y)) {
 				_tiles.drawTile(dest, kViewSize, Data::TTILE_GRASS);
 				continue;
@@ -317,10 +289,9 @@ void TownsOverworld::drawTiles() {
 		}
 	}
 	if (!_effects.empty())
-		_tiles.drawSprite(&_viewPixels[(_effects[0]._y * kViewSize + _effects[0]._x) *
-			TILE_SIZE], kViewSize, _effects[0]._sprite);
-	_tiles.drawSprite(&_viewPixels[(kViewCenter * kViewSize + kViewCenter) * TILE_SIZE],
-		kViewSize, playerSprite());
+		_tiles.drawSprite(getViewCell(_effects[0]._x, _effects[0]._y), kViewSize,
+			_effects[0]._sprite);
+	_tiles.drawSprite(getViewCell(kViewCenter, kViewCenter), kViewSize, playerSprite());
 }
 
 void TownsOverworld::redrawAll() {
@@ -342,11 +313,8 @@ void TownsOverworld::animate() {
 		return;
 	}
 
-	if (!_effects.empty())
-		_effects.remove_at(0);
-	_tiles.animate();
-	if (++_frame % PLAYER_FRAMES == 0)
-		_tiles.swapSprite(playerSprite());
+	removeEffect();
+	animateTiles(_tiles, playerSprite());
 
 	const Data::TownsCharacter &c = player();
 	for (int y = -kViewCenter; y <= kViewCenter; ++y) {
@@ -368,56 +336,10 @@ void TownsOverworld::animate() {
 	present();
 }
 
-void TownsOverworld::startFlash(Flash flash) {
-	_flash = flash;
-	_flashFrame = 0;
-	showFlashFrame();
-}
-
-void TownsOverworld::showFlashFrame() {
-	byte palette[sizeof(Shared::FMTOWNS_DEFAULT_PALETTE)];
-	Common::copy(Shared::FMTOWNS_DEFAULT_PALETTE,
-		Shared::FMTOWNS_DEFAULT_PALETTE + ARRAYSIZE(palette), palette);
-
-	const int frame = _flashFrame++;
-	int frames;
-	if (_flash == kFlashGate) {
-		// The colors become white one after the other
-		frames = GATE_FLASH_FRAMES;
-		if (frame < frames - 1)
-			Common::fill(palette + 3, palette + 3 * (frame + 2), 255);
-	} else {
-		frames = _flash == kFlashVictory ? VICTORY_FLASH_FRAMES : SPELL_FLASH_FRAMES;
-		if (frame % 2 == 0) {
-			for (const FlashColor &color : SPELL_COLORS)
-				Common::copy(color._rgb, color._rgb + 3, palette + color._index * 3);
-		}
-	}
-
-	screen().setPaletteForPage(1, palette, 0, 16);
-	if (_flashFrame >= frames)
-		_flash = kFlashNone;
-}
-
-void TownsOverworld::printText(const char *key) {
-	_messageBox->applyFont();
-	if (key)
-		print(*_messageBox, key);
-}
-
-void TownsOverworld::message(const char *key) {
-	printText(key);
-	_messageBox->advanceLine();
-}
-
 void TownsOverworld::say(const char *key) {
 	_messageBox->setFontColor(11);
 	message(key);
 	_messageBox->setFontColor(15);
-}
-
-void TownsOverworld::prompt() {
-	_messageBox->setCursor(PROMPT_COLUMN, _messageBox->state().cursorRow);
 }
 
 void TownsOverworld::handleCommand(const KeypressMessage &msg) {
@@ -606,7 +528,7 @@ bool TownsOverworld::tryToEnter(int x, int y) {
 			break;
 		case Data::TTILE_FORCE_FIELD:
 			sound().playEffect(Shared::kEffectHit);
-			startFlash(kFlashSpell);
+			startFlash(kFlashHit);
 			if (c._items[Data::TITEM_RING] > 0) {
 				message("move.ring_protects_from_field");
 			} else {
@@ -992,22 +914,7 @@ void TownsOverworld::damagePlayer(int damage) {
 }
 
 void TownsOverworld::die() {
-	const int PICTURE_POS = 64;
-	Shared::TownsScreen &scr = screen();
-
-	sound().stopTune();
-	_effects.clear();
-	startFlash(kFlashSpell);
-	scr.setWritePage(1);
-	scr.drawColoredRectangle(0, 0, scr.getLayerWidth(1) - 1, scr.getLayerHeight(1) - 1, 0);
-
-	Graphics::Surface image;
-	if (Shared::TIFFLoader::loadTIFFImage("GAI.TIF", &image) && image.format.isCLUT8())
-		scr.putPixelBlock((const byte *)image.getPixels(), image.pitch * image.h,
-			PICTURE_POS, PICTURE_POS, image.w, image.h, 8);
-	image.free();
-	scr.setWritePage(0);
-
+	showDeathPicture();
 	delete _deathBox;
 	_deathBox = createBox(42, 335, 288, 32, 31, 4, 11, 14, 0);
 	printAt(*_deathBox, 4, 2, "turn.thou_art_dead");
@@ -1020,19 +927,16 @@ void TownsOverworld::revive() {
 	const int MIN_GOLD = 100;
 	const int cheatMode = player().getCheatMode();
 	Data::TownsRoster &roster = *g_engine->_townsRoster;
-	Shared::TownsScreen &scr = screen();
 
 	clearInfo();
 	delete _deathBox;
 	_deathBox = nullptr;
 	closeDungeon();
-	scr.setWritePage(1);
-	scr.drawColoredRectangle(0, 0, scr.getLayerWidth(1) - 1, scr.getLayerHeight(1) - 1, 0);
-	scr.setWritePage(0);
-	scr.drawColoredRectangle(11, 48, 360, 397, 0);
+	clearMapPage();
+	clearField();
 
-	if (roster.load() != Data::TLOAD_OK || player().isEmpty() ||
-			worlds().load(roster.currentSlot()) == Data::TLOAD_DAMAGED) {
+	if (roster.load() != Shared::TLOAD_OK || player().isEmpty() ||
+			worlds().load(roster.currentSlot()) == Shared::TLOAD_DAMAGED) {
 		showDialog(_("Could not load the saved FM Towns game."));
 		replaceView("TownsTitle");
 		return;
@@ -1172,9 +1076,7 @@ void TownsOverworld::start() {
 		return;
 	}
 
-	_viewPixels.resize(kViewSize * kViewSize);
-	_frame = 0;
-	_flash = kFlashNone;
+	openMapView();
 	player().startCheatMode();
 	preparePlayer();
 
@@ -1199,15 +1101,11 @@ void TownsOverworld::start() {
 void TownsOverworld::freeResources() {
 	delete _statusBox;
 	delete _valueBox;
-	delete _messageBox;
-	delete _deathBox;
 	delete _ztatsBox;
 	delete _headingBox;
 	delete _levelBox;
 	_statusBox = nullptr;
 	_valueBox = nullptr;
-	_messageBox = nullptr;
-	_deathBox = nullptr;
 	_ztatsBox = nullptr;
 	_headingBox = nullptr;
 	_levelBox = nullptr;
@@ -1219,10 +1117,10 @@ void TownsOverworld::freeResources() {
 		sound().stopTune();
 	}
 	_state = kStateNone;
-	TownsView::freeResources();
+	TownsMapView::freeResources();
 }
 
-TownsOverworld::TownsOverworld() : Shared::TownsView("TownsOverworld") {
+TownsOverworld::TownsOverworld() : Shared::TownsMapView("TownsOverworld") {
 }
 
 TownsOverworld::~TownsOverworld() {
@@ -1340,11 +1238,10 @@ bool TownsOverworld::tick() {
 		replaceView("TownsEnding");
 		return true;
 	}
-	if (_state != kStateNone && now >= _nextFrameTime) {
-		_nextFrameTime = now + FRAME_MILLIS;
+	if (_state != kStateNone && isNextFrame(now)) {
 		animate();
 	}
-	return TownsView::tick();
+	return TownsMapView::tick();
 }
 
 } // namespace Views

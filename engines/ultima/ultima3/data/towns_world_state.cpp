@@ -32,7 +32,7 @@ namespace Ultima3 {
 namespace Data {
 
 static const char *const WORLD_FILE = "WORLD.UT3";
-static const char *const WORLD_TITLE = "World data";
+static const char *const WORLD_TITLE = "World data:ULTIMA III for FM-TOWNS";
 
 static const int CHEST_TILE = TownsWorld::kChestTile;
 static const int HORSE_TILE = 0x71;
@@ -90,30 +90,30 @@ bool TownsWorldState::create() {
 	return true;
 }
 
-TownsLoadResult TownsWorldState::load() {
+Shared::TownsLoadResult TownsWorldState::load() {
 	*this = TownsWorldState();
 
-	TownsTextFile file;
-	TownsLoadResult result = file.load(WORLD_FILE, WORLD_TITLE);
-	if (result == TLOAD_OK) {
+	Shared::TownsTextFile file;
+	Shared::TownsLoadResult result = file.load(WORLD_FILE, WORLD_TITLE);
+	if (result == Shared::TLOAD_OK) {
 		synchronize(file);
 		if (file.isDamaged())
-			result = TLOAD_DAMAGED;
+			result = Shared::TLOAD_DAMAGED;
 	}
 
-	if (result != TLOAD_OK)
+	if (result != Shared::TLOAD_OK)
 		*this = TownsWorldState();
-	const bool isComplete = result == TLOAD_OK && cleanUp();
-	if (!isComplete && result != TLOAD_MISSING) {
+	const bool isComplete = result == Shared::TLOAD_OK && cleanUp();
+	if (!isComplete && result != Shared::TLOAD_MISSING) {
 		warning("TownsWorldState: '%s' is damaged", WORLD_FILE);
-		TownsTextFile::backUp(WORLD_FILE);
+		Shared::TownsTextFile::backUp(WORLD_FILE);
 	}
 	return result;
 }
 
 bool TownsWorldState::save() {
 	assert(!_isInPlace);
-	TownsTextFile file;
+	Shared::TownsTextFile file;
 	file.create(WORLD_TITLE);
 	synchronize(file);
 	return file.save(WORLD_FILE);
@@ -410,7 +410,7 @@ bool TownsWorldState::canStay(const TownsMap &map, const TownsMonster &monster, 
 	}
 }
 
-void TownsWorldState::synchronize(TownsTextFile &file) {
+void TownsWorldState::synchronize(Shared::TownsTextFile &file) {
 	const struct {
 		const char *_name;
 		int TownsMonster::*_value;

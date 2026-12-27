@@ -24,7 +24,7 @@
 
 #include "common/array.h"
 #include "common/str.h"
-#include "common/stream.h"
+#include "ultima/shared/fmt/towns_text_file.h"
 
 namespace Ultima {
 namespace Ultima1 {
@@ -127,11 +127,9 @@ struct TownsCharacter {
 class TownsRoster {
 public:
 	/** Read the file. All slots are empty if it is missing or damaged. */
-	bool load();
-	bool load(Common::SeekableReadStream &stream);
+	Shared::TownsLoadResult load();
 	/** A damaged file is copied first. Without a copy it isn't replaced. */
 	bool save();
-	void save(Common::WriteStream &stream) const;
 
 	bool isEmpty() const;
 	const TownsCharacter &operator[](int slot) const { return _characters[slot]; }
@@ -139,17 +137,12 @@ public:
 
 private:
 	TownsCharacter _characters[TOWNS_ROSTER_SIZE];
-	bool _isDamaged = false;	// The savegame file has more than was loaded
+	bool _isDamaged = false;	// The file has more than was loaded
 
 	void clear();
-	static Common::String getSaveName();
 	/** First value of each field, in the order of the file */
 	static Common::Array<int *> getFields(TownsCharacter &c);
-	static Common::String readLine(Common::SeekableReadStream &stream);
-	static bool readValue(Common::SeekableReadStream &stream, Common::String &value);
-	static bool readNumbers(Common::SeekableReadStream &stream, int *dest, int count);
-	static bool readCharacter(Common::SeekableReadStream &stream, TownsCharacter &c);
-	static void writeCharacter(Common::WriteStream &stream, int slot, TownsCharacter c);
+	static void syncCharacter(Shared::TownsTextFile &file, int slot, TownsCharacter &c);
 };
 
 } // namespace Data

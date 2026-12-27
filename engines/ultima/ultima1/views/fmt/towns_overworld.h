@@ -73,16 +73,6 @@ private:
 		kUseCast
 	};
 
-	/** Frame of an attack */
-	struct Effect {
-		int _x;
-		int _y;
-		int _sprite;
-	};
-
-	static const int kViewTiles = 11;
-	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
-
 	Data::TownsWorld _world;
 	Data::TownsLocation _location;
 	Data::TownsDungeon _dungeon;
@@ -91,10 +81,7 @@ private:
 	int _worldY = 0;
 	Gfx::TownsTiles _tiles;
 	Gfx::TownsDungeonView _dungeonView;
-	Common::Array<byte> _viewPixels;
 	State _state = kStateNone;
-	uint32 _nextFrameTime = 0;
-	uint _frame = 0;
 	uint _idleFrames = 0;
 	int _foodCounter = 1;
 	bool _isReturning = false;	// From space or time travel
@@ -117,7 +104,6 @@ private:
 	Common::StringArray _pages;	// Rumours still to be shown
 	int _lastCastle = -1;		// That the player entered (0 to 7)
 	DirectionUse _directionUse = kUseAttack;
-	Common::Array<Effect> _effects;	// Still to be shown on the map
 
 	int countVehicles(int vehicle) const override;
 	int playerSprite() const;
@@ -272,7 +258,6 @@ private:
 	void printEntityName(int tile);
 	void moveWorldMonsters();
 	void attackedByWorldMonster(const Data::TownsEntity &monster);
-	void addEffect(int x, int y, int sprite);
 	/** Step next to the player. Returns false if the way is blocked. */
 	bool approach(Data::TownsPerson &person, bool vertical);
 	bool stepPerson(Data::TownsPerson &person, int deltaX, int deltaY);

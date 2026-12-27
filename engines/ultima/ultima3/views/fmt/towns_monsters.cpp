@@ -134,11 +134,6 @@ void TownsOverworld::fireCannon(int direction) {
 	}
 }
 
-void TownsOverworld::addEffect(int column, int row, int sprite) {
-	const Effect effect = { column, row, sprite };
-	_effects.push_back(effect);
-}
-
 void TownsOverworld::moveMonsters() {
 	for (Data::TownsMonster &monster : world()._monsters) {
 		if (!monster.isMoving())

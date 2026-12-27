@@ -19,7 +19,7 @@
  *
  */
 
-#include "ultima/ultima3/data/towns_text_file.h"
+#include "ultima/shared/fmt/towns_text_file.h"
 
 #include "common/config-manager.h"
 #include "common/file.h"
@@ -28,31 +28,56 @@
 #include "common/textconsole.h"
 
 namespace Ultima {
-namespace Ultima3 {
-namespace Data {
+namespace Shared {
 
-bool TownsTextFile::exists(const char *fileName) {
+bool TownsTextFile::exists(const Common::String &fileName) {
 	return g_system->getSavefileManager()->exists(getSaveName(fileName)) ||
-		Common::File::exists(fileName);
+		Common::File::exists(Common::Path(fileName));
+}
+
+TownsLoadResult TownsTextFile::open(const Common::String &fileName,
+		Common::ScopedPtr<Common::SeekableReadStream> &input) {
+	Common::SaveFileManager *saves = g_system->getSavefileManager();
+	const Common::String saveName = getSaveName(fileName);
+	if (saves->exists(saveName)) {
+		input.reset(saves->openForLoading(saveName));
+		return input ? TLOAD_OK : TLOAD_DAMAGED;
+	}
+
+	Common::File *f = new Common::File();
+	if (!f->open(Common::Path(fileName))) {
+		delete f;
+		return TLOAD_MISSING;
+	}
+	input.reset(f);
+	return TLOAD_OK;
+}
+
+Common::String TownsTextFile::getSaveName(const Common::String &fileName) {
+	Common::String name = fileName;
+	name.toLowercase();
+	return ConfMan.getActiveDomainName() + "-" + name;
+}
+
+bool TownsTextFile::backUp(const Common::String &fileName) {
+	const Common::String name = getSaveName(fileName);
+	Common::SaveFileManager *saves = g_system->getSavefileManager();
+	if (!saves->exists(name) || saves->copySavefile(name, name + ".bak", false))
+		return true;
+
+	warning("TownsTextFile: Could not copy '%s'", fileName.c_str());
+	return false;
 }
 
 TownsLoadResult TownsTextFile::load(const char *fileName, const char *title) {
-	Common::SaveFileManager *saves = g_system->getSavefileManager();
 	_isDamaged = false;
-
-	if (saves->exists(getSaveName(fileName))) {
-		_input.reset(saves->openForLoading(getSaveName(fileName)));
-	} else {
-		Common::File *f = new Common::File();
-		if (!f->open(fileName)) {
-			delete f;
-			return TLOAD_MISSING;
-		}
-		_input.reset(f);
-	}
+	const TownsLoadResult result = open(fileName, _input);
+	if (result == TLOAD_MISSING)
+		return result;
 
 	// The original compares the first two letters
-	if (!_input || _input->readByte() != (byte)title[0] || _input->readByte() != (byte)title[1]) {
+	if (result != TLOAD_OK || _input->readByte() != (byte)title[0] ||
+			_input->readByte() != (byte)title[1]) {
 		warning("TownsTextFile: '%s' is damaged", fileName);
 		_isDamaged = true;
 		return TLOAD_DAMAGED;
@@ -61,10 +86,11 @@ TownsLoadResult TownsTextFile::load(const char *fileName, const char *title) {
 	return TLOAD_OK;
 }
 
-void TownsTextFile::create(const char *title) {
+void TownsTextFile::create(const char *title, bool isNulForEmpty) {
 	_input.reset();
 	_isDamaged = false;
-	_output = Common::String::format("%s:ULTIMA III for FM-TOWNS\r\n", title);
+	_isNulForEmpty = isNulForEmpty;
+	_output = Common::String(title) + "\r\n";
 }
 
 bool TownsTextFile::save(const char *fileName) const {
@@ -79,18 +105,17 @@ bool TownsTextFile::save(const char *fileName) const {
 	return !f->err();
 }
 
-void TownsTextFile::backUp(const char *fileName) {
-	const Common::String name = getSaveName(fileName);
-	Common::SaveFileManager *saves = g_system->getSavefileManager();
-	if (saves->exists(name) && !saves->copySavefile(name, name + ".bak", false))
-		warning("TownsTextFile: Could not copy '%s'", fileName);
-}
-
 void TownsTextFile::syncText(const Common::String &name, Common::String &value) {
 	if (isSaving())
 		writeLine(name, value);
 	else
 		value = readValue();
+}
+
+void TownsTextFile::syncName(const Common::String &name, Common::String &value, uint maxLength) {
+	syncText(name, value);
+	if (value.size() > maxLength)
+		value = Common::String(value.c_str(), maxLength);
 }
 
 void TownsTextFile::syncNumber(const Common::String &name, int &value, int digits) {
@@ -123,7 +148,10 @@ void TownsTextFile::syncFlag(const Common::String &name, int &value) {
 }
 
 void TownsTextFile::writeLine(const Common::String &name, const Common::String &value) {
-	_output += name + "=" + value + "\r\n";
+	_output += name + "=";
+	if (value.empty() && _isNulForEmpty)
+		_output += Common::String("\0", 1);
+	_output += value + "\r\n";
 }
 
 Common::String TownsTextFile::readValue() {
@@ -147,12 +175,5 @@ Common::String TownsTextFile::readValue() {
 	return value;
 }
 
-Common::String TownsTextFile::getSaveName(const char *fileName) {
-	Common::String name = fileName;
-	name.toLowercase();
-	return ConfMan.getActiveDomainName() + "-" + name;
-}
-
-} // namespace Data
-} // namespace Ultima3
+} // namespace Shared
 } // namespace Ultima

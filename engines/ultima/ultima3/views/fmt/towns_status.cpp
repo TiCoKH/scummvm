@@ -59,22 +59,9 @@ static uint16 getStatusColor(int status) {
 }
 
 void TownsOverworld::openStatusBox() {
-	// Between the squares of the title
-	static const char SQUARES[] = "\x81\xa1\x81\xa1\x81\xa1";
-
 	delete _statusBox;
 	_statusBox = createBox(26, 63, 320, 320, STATUS_COLUMNS, STATUS_ROWS, 15, 15, 10);
-	_statusBox->setCursor(4, 0);
-	_statusBox->setFontColor(13);
-	_statusBox->applyFont();
-	_statusBox->printSjis(SQUARES);
-	_statusBox->setFontColor(11);
-	_statusBox->applyFont();
-	print(*_statusBox, "ztats.status");
-	_statusBox->setFontColor(13);
-	_statusBox->applyFont();
-	_statusBox->printSjis(SQUARES);
-	_statusBox->setFontColor(15);
+	printStatusTitle(*_statusBox);
 	printAt(*_statusBox, STATUS_COLUMN, 2, "ztats.name");
 }
 

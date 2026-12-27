@@ -25,10 +25,13 @@
 #include "ultima/ultima3/data/towns_world.h"
 
 namespace Ultima {
+
+namespace Shared {
+class TownsTextFile;
+}
+
 namespace Ultima3 {
 namespace Data {
-
-class TownsTextFile;
 
 /** The two moons of Sosaria and the moon gate */
 class TownsMoons {
@@ -52,7 +55,7 @@ public:
 	static const uint16 *getPicture(int phase);
 
 	/** Read or write the end of WORLD.UT3 */
-	void synchronize(TownsTextFile &file);
+	void synchronize(Shared::TownsTextFile &file);
 
 private:
 	// Turns for each phase

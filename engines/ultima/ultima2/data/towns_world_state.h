@@ -53,7 +53,7 @@ public:
 
 	/** Set up the worlds for a new character */
 	void reset();
-	TownsLoadResult load(int slot);
+	Shared::TownsLoadResult load(int slot);
 	bool save(int slot) const;
 
 	/** Put the people and objects of a village, towne or castle into kPlace */
@@ -85,7 +85,6 @@ private:
 	bool load(Common::SeekableReadStream &stream);
 	static bool isValid(const TownsMonster &monster);
 	static Common::String getFileName(int slot);
-	static Common::String getSaveName(int slot);
 };
 
 } // namespace Data

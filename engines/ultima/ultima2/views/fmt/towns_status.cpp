@@ -33,10 +33,6 @@ namespace Views {
 using Data::TownsDungeon;
 using Data::TownsItems;
 
-// The part of the screen that has the map, on both pages
-static const int FIELD[] = { 11, 48, 360, 397 };
-static const int FIELD_1[] = { 64, 96, 415, 447 };
-
 static const int MAP_X = 26;
 static const int MAP_Y = 63;
 static const int LEVEL_X = 50;
@@ -154,14 +150,6 @@ void TownsOverworld::handleOverviewKey(const KeypressMessage &msg) {
 	clearInfo();
 	clearField();
 	runAction(msg.keycode == Common::KEYCODE_ESCAPE ? nullptr : _nextAction);
-}
-
-void TownsOverworld::clearField() {
-	Shared::TownsScreen &scr = screen();
-	scr.drawColoredRectangle(FIELD[0], FIELD[1], FIELD[2], FIELD[3], 0);
-	scr.setWritePage(1);
-	scr.drawColoredRectangle(FIELD_1[0], FIELD_1[1], FIELD_1[2], FIELD_1[3], 0);
-	scr.setWritePage(0);
 }
 
 bool TownsOverworld::isFieldCovered() const {
@@ -401,28 +389,12 @@ void TownsOverworld::showNextDialog() {
 }
 
 void TownsOverworld::openZtats() {
-	// Between the squares of the title
-	static const char SQUARES[] = "\x81\xa1\x81\xa1\x81\xa1";
-
 	message("ztats.command");
 	message("ztats.title");
 	clearField();
 	delete _ztatsBox;
 	_ztatsBox = createBox(26, 63, 320, 320, ZTATS_COLUMNS, ZTATS_ROWS, 15, 15, 10);
-
-	_ztatsBox->setCursor(2, 0);
-	_ztatsBox->setFontColor(13);
-	_ztatsBox->applyFont();
-	_ztatsBox->printSjis("  ");
-	_ztatsBox->printSjis(SQUARES);
-	_ztatsBox->setFontColor(11);
-	_ztatsBox->applyFont();
-	print(*_ztatsBox, "ztats.status");
-	_ztatsBox->setFontColor(13);
-	_ztatsBox->applyFont();
-	_ztatsBox->printSjis(SQUARES);
-	_ztatsBox->setFontColor(15);
-
+	printStatusTitle(*_ztatsBox);
 	printAt(*_ztatsBox, 2, 2, "ztats.name");
 	_ztatsBox->printMappedAscii(player()._name.c_str());
 	_state = kStateZtats;

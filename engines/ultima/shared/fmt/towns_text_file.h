@@ -19,16 +19,15 @@
  *
  */
 
-#ifndef ULTIMA_ULTIMA3_DATA_TOWNS_TEXT_FILE_H
-#define ULTIMA_ULTIMA3_DATA_TOWNS_TEXT_FILE_H
+#ifndef ULTIMA_SHARED_FMT_TOWNS_TEXT_FILE_H
+#define ULTIMA_SHARED_FMT_TOWNS_TEXT_FILE_H
 
 #include "common/ptr.h"
 #include "common/str.h"
 #include "common/stream.h"
 
 namespace Ultima {
-namespace Ultima3 {
-namespace Data {
+namespace Shared {
 
 enum TownsLoadResult {
 	TLOAD_OK,
@@ -44,22 +43,34 @@ enum TownsLoadResult {
  */
 class TownsTextFile {
 public:
-	static bool exists(const char *fileName);
+	/** @name Also for the files that aren't text */
+	/** @{ */
+	static bool exists(const Common::String &fileName);
+	/** Open the savegame file, or else the one in the game folder */
+	static TownsLoadResult open(const Common::String &fileName,
+		Common::ScopedPtr<Common::SeekableReadStream> &input);
+	static Common::String getSaveName(const Common::String &fileName);
+	/**
+	 * Copy a savegame file that has more than could be loaded. Returns true
+	 * if there is none.
+	 */
+	static bool backUp(const Common::String &fileName);
+	/** @} */
 
 	/** Read a file. The first line has to begin like the title. */
 	TownsLoadResult load(const char *fileName, const char *title);
-	/** Start a new file */
-	void create(const char *title);
+	/** Start a new file. Ultima I and II have a NUL as an empty value. */
+	void create(const char *title, bool isNulForEmpty = false);
 	/** Write the new file */
 	bool save(const char *fileName) const;
-	/** Copy a savegame file that has more than could be loaded */
-	static void backUp(const char *fileName);
 
 	/** True if there were not enough lines */
 	bool isDamaged() const { return _isDamaged; }
 
 	/** These read or write the next line */
 	void syncText(const Common::String &name, Common::String &value);
+	/** A longer name is cut */
+	void syncName(const Common::String &name, Common::String &value, uint maxLength);
 	void syncNumber(const Common::String &name, int &value, int digits = 1);
 	void syncLetter(const Common::String &name, int &value);
 	/** Letter for a number, starting with A */
@@ -71,15 +82,14 @@ private:
 	Common::ScopedPtr<Common::SeekableReadStream> _input;
 	Common::String _output;
 	bool _isDamaged = false;
+	bool _isNulForEmpty = false;
 
 	bool isSaving() const { return !_input; }
 	void writeLine(const Common::String &name, const Common::String &value);
 	Common::String readValue();
-	static Common::String getSaveName(const char *fileName);
 };
 
-} // namespace Data
-} // namespace Ultima3
+} // namespace Shared
 } // namespace Ultima
 
 #endif

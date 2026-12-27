@@ -275,14 +275,12 @@ void TownsPlayView::cycleSoundMode() {
 }
 
 void TownsPlayView::freeResources() {
-	delete _messageBox;
 	delete _noticeBox;
-	_messageBox = nullptr;
 	_noticeBox = nullptr;
-	TownsView::freeResources();
+	TownsMapView::freeResources();
 }
 
-TownsPlayView::TownsPlayView(const Common::String &name) : Shared::TownsView(name) {
+TownsPlayView::TownsPlayView(const Common::String &name) : Shared::TownsMapView(name) {
 }
 
 TownsPlayView::~TownsPlayView() {

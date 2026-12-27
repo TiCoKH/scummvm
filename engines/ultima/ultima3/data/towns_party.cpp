@@ -33,26 +33,21 @@ static const char *const REGISTER_FILE = "ROSTER.UT3";
 static const char *const PLAYERS_FILE = "PLAYERS.UT3";
 static const char *const PARTY_FILE = "PARTY.UT3";
 
-static const char *const REGISTER_TITLE = "Roster data";
-static const char *const PLAYERS_TITLE = "Player data";
-static const char *const PARTY_TITLE = "Party data";
-
-static void syncName(TownsTextFile &file, const Common::String &label, TownsCharacter &c) {
-	file.syncText(label, c._name);
-	if (c._name.size() > (uint)TOWNS_NAME_LENGTH)
-		c._name = Common::String(c._name.c_str(), TOWNS_NAME_LENGTH);
-}
+static const char *const REGISTER_TITLE = "Roster data:ULTIMA III for FM-TOWNS";
+static const char *const PLAYERS_TITLE = "Player data:ULTIMA III for FM-TOWNS";
+static const char *const PARTY_TITLE = "Party data:ULTIMA III for FM-TOWNS";
 
 bool TownsParty::hasFiles() {
-	return TownsTextFile::exists(PLAYERS_FILE) && TownsTextFile::exists(REGISTER_FILE) &&
-		TownsTextFile::exists(PARTY_FILE);
+	return Shared::TownsTextFile::exists(PLAYERS_FILE) &&
+		Shared::TownsTextFile::exists(REGISTER_FILE) &&
+		Shared::TownsTextFile::exists(PARTY_FILE);
 }
 
-TownsLoadResult TownsParty::load() {
+Shared::TownsLoadResult TownsParty::load() {
 	*this = TownsParty();
 
-	const TownsLoadResult result = loadRegister();
-	if (result == TLOAD_OK)
+	const Shared::TownsLoadResult result = loadRegister();
+	if (result == Shared::TLOAD_OK)
 		loadMembers();
 
 	// Without their party the characters would stay locked
@@ -64,31 +59,31 @@ TownsLoadResult TownsParty::load() {
 	}
 	if (_isDamaged) {
 		for (const char *fileName : { REGISTER_FILE, PLAYERS_FILE, PARTY_FILE })
-			TownsTextFile::backUp(fileName);
+			Shared::TownsTextFile::backUp(fileName);
 	}
 	return result;
 }
 
 bool TownsParty::saveRegister() {
-	TownsTextFile file;
+	Shared::TownsTextFile file;
 	file.create(REGISTER_TITLE);
 	for (int i = 0; i < TOWNS_REGISTER_SIZE; ++i) {
-		syncName(file, Common::String::format("(%d)NAME", i), _register[i]);
+		file.syncName(Common::String::format("(%d)NAME", i), _register[i]._name, TOWNS_NAME_LENGTH);
 		_register[i].synchronize(file);
 	}
 	return file.save(REGISTER_FILE);
 }
 
 bool TownsParty::saveParty() {
-	TownsTextFile players;
+	Shared::TownsTextFile players;
 	players.create(PLAYERS_TITLE);
 	for (int i = 0; i < TOWNS_PARTY_SIZE; ++i) {
 		players.syncNumber(Common::String::format("(%d)ID", i), _slots[i]);
-		syncName(players, "  NAME", _members[i]);
+		players.syncName("  NAME", _members[i]._name, TOWNS_NAME_LENGTH);
 		_members[i].synchronize(players);
 	}
 
-	TownsTextFile party;
+	Shared::TownsTextFile party;
 	int size = _isFormed ? TOWNS_PARTY_SIZE : 0;
 	party.create(PARTY_TITLE);
 	synchronize(party, size);
@@ -150,22 +145,22 @@ void TownsParty::swapMembers(int index1, int index2) {
 	SWAP(_slots[index1], _slots[index2]);
 }
 
-TownsLoadResult TownsParty::loadRegister() {
-	TownsTextFile file;
-	const TownsLoadResult result = file.load(REGISTER_FILE, REGISTER_TITLE);
-	if (result != TLOAD_OK) {
-		_isDamaged = result == TLOAD_DAMAGED;
+Shared::TownsLoadResult TownsParty::loadRegister() {
+	Shared::TownsTextFile file;
+	const Shared::TownsLoadResult result = file.load(REGISTER_FILE, REGISTER_TITLE);
+	if (result != Shared::TLOAD_OK) {
+		_isDamaged = result == Shared::TLOAD_DAMAGED;
 		return result;
 	}
 
 	for (int i = 0; i < TOWNS_REGISTER_SIZE; ++i) {
 		TownsCharacter c;
-		syncName(file, "", c);
+		file.syncName("", c._name, TOWNS_NAME_LENGTH);
 		c.synchronize(file);
 		if (file.isDamaged()) {
 			warning("TownsParty: The register ends at character %d", i + 1);
 			_isDamaged = true;
-			return TLOAD_DAMAGED;
+			return Shared::TLOAD_DAMAGED;
 		}
 		if (c.isEmpty())
 			continue;
@@ -176,35 +171,35 @@ TownsLoadResult TownsParty::loadRegister() {
 			_isDamaged = true;
 		}
 	}
-	return TLOAD_OK;
+	return Shared::TLOAD_OK;
 }
 
 void TownsParty::loadMembers() {
-	TownsTextFile file;
-	const TownsLoadResult partyResult = file.load(PARTY_FILE, PARTY_TITLE);
+	Shared::TownsTextFile file;
+	const Shared::TownsLoadResult partyResult = file.load(PARTY_FILE, PARTY_TITLE);
 	int size = 0;
-	if (partyResult == TLOAD_OK)
+	if (partyResult == Shared::TLOAD_OK)
 		synchronize(file, size);
-	const bool isPartyRead = partyResult == TLOAD_OK && !file.isDamaged();
+	const bool isPartyRead = partyResult == Shared::TLOAD_OK && !file.isDamaged();
 
-	const TownsLoadResult playersResult = file.load(PLAYERS_FILE, PLAYERS_TITLE);
-	if (playersResult == TLOAD_OK) {
+	const Shared::TownsLoadResult playersResult = file.load(PLAYERS_FILE, PLAYERS_TITLE);
+	if (playersResult == Shared::TLOAD_OK) {
 		for (TownsCharacter &c : _members) {
 			int slot = 0;
 			file.syncNumber("", slot);	// PARTY.UT3 has it as well
-			syncName(file, "", c);
+			file.syncName("", c._name, TOWNS_NAME_LENGTH);
 			c.synchronize(file);
 		}
 	}
-	const bool isPlayersRead = playersResult == TLOAD_OK && !file.isDamaged();
+	const bool isPlayersRead = playersResult == Shared::TLOAD_OK && !file.isDamaged();
 
 	_isFormed = isPartyRead && isPlayersRead && size == TOWNS_PARTY_SIZE && isPartyValid();
 	if (_isFormed)
 		return;
 
 	// A dispersed party has files, but no members
-	if (partyResult == TLOAD_DAMAGED || playersResult == TLOAD_DAMAGED || size != 0 ||
-			(partyResult == TLOAD_OK && !isPartyRead)) {
+	if (partyResult == Shared::TLOAD_DAMAGED || playersResult == Shared::TLOAD_DAMAGED || size != 0 ||
+			(partyResult == Shared::TLOAD_OK && !isPartyRead)) {
 		warning("TownsParty: The party is damaged");
 		_isDamaged = true;
 	}
@@ -228,7 +223,7 @@ bool TownsParty::isPartyValid() const {
 	return _x >= 0 && _x < TOWNS_MAP_SIZE && _y >= 0 && _y < TOWNS_MAP_SIZE;
 }
 
-void TownsParty::synchronize(TownsTextFile &file, int &size) {
+void TownsParty::synchronize(Shared::TownsTextFile &file, int &size) {
 	// The language is a ScummVM setting here. The game is only saved in
 	// Sosaria, so these are always the same.
 	int language = Shared::FMTownsResources::isJapanese() ? 'J' : 'E';

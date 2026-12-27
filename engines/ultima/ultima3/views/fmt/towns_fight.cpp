@@ -102,8 +102,7 @@ void TownsOverworld::drawArena() {
 	Common::fill(_viewPixels.begin(), _viewPixels.end(), 0);
 	for (int y = 0; y < kViewTiles; ++y) {
 		for (int x = 0; x < kViewTiles; ++x)
-			_tiles.drawTile(&_viewPixels[(y * kViewSize + x) * Gfx::TownsTiles::kTileSize],
-				kViewSize, _battle.getTile(x, y), false);
+			_tiles.drawTile(getViewCell(x, y), kViewSize, _battle.getTile(x, y), false);
 	}
 
 	for (int i = 0; i < Data::TownsBattle::kFighters; ++i) {
@@ -121,8 +120,7 @@ void TownsOverworld::drawArena() {
 
 void TownsOverworld::drawFighter(int x, int y, int sprite) {
 	if (Data::TownsBattle::isInside(x, y))
-		_tiles.drawSprite(&_viewPixels[(y * kViewSize + x) * Gfx::TownsTiles::kTileSize],
-			kViewSize, sprite, false);
+		_tiles.drawSprite(getViewCell(x, y), kViewSize, sprite, false);
 }
 
 void TownsOverworld::handleBattleKey(const KeypressMessage &msg) {

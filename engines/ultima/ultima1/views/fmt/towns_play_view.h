@@ -24,19 +24,18 @@
 
 #include "common/array.h"
 #include "ultima/ultima1/data/towns_roster.h"
-#include "ultima/shared/fmt/towns_view.h"
+#include "ultima/shared/fmt/towns_map_view.h"
 
 namespace Ultima {
 namespace Ultima1 {
 namespace Views {
 
 /**
- * Base class for the views where the player gives commands, with the box for
- * the messages and the inventory
+ * Base class for the views where the player gives commands, with the
+ * inventory. Only the overworld uses the map.
  */
-class TownsPlayView : public Shared::TownsView {
+class TownsPlayView : public Shared::TownsMapView {
 protected:
-	Shared::TextBox *_messageBox = nullptr;
 	Shared::TextBox *_noticeBox = nullptr;
 
 	/** Line of the inventory */

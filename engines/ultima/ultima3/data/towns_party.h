@@ -22,9 +22,9 @@
 #ifndef ULTIMA_ULTIMA3_DATA_TOWNS_PARTY_H
 #define ULTIMA_ULTIMA3_DATA_TOWNS_PARTY_H
 
+#include "ultima/shared/fmt/towns_text_file.h"
 #include "ultima/ultima3/data/towns_character.h"
 #include "ultima/ultima3/data/towns_people.h"
-#include "ultima/ultima3/data/towns_text_file.h"
 #include "ultima/ultima3/data/towns_world.h"
 
 namespace Ultima {
@@ -53,7 +53,7 @@ public:
 	/** Whether there are all files that a game needs */
 	static bool hasFiles();
 	/** Read the files. What is missing or damaged is empty. */
-	TownsLoadResult load();
+	Shared::TownsLoadResult load();
 	bool saveRegister();
 	/** Save the members and the values of the party */
 	bool saveParty();
@@ -82,11 +82,11 @@ private:
 	bool _isFormed = false;
 	bool _isDamaged = false;	// The files have more than was loaded
 
-	TownsLoadResult loadRegister();
+	Shared::TownsLoadResult loadRegister();
 	void loadMembers();
 	bool isPartyValid() const;
 	/** Read or write PARTY.UT3 after its title */
-	void synchronize(TownsTextFile &file, int &size);
+	void synchronize(Shared::TownsTextFile &file, int &size);
 };
 
 } // namespace Data

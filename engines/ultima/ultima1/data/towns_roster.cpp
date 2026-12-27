@@ -21,14 +21,9 @@
 
 #include "ultima/ultima1/data/towns_roster.h"
 
-#include "common/config-manager.h"
-#include "common/file.h"
-#include "common/language.h"
-#include "common/ptr.h"
-#include "common/savefile.h"
-#include "common/system.h"
 #include "common/textconsole.h"
 #include "common/util.h"
+#include "ultima/shared/fmt/fmtowns_resources.h"
 #include "ultima/ultima1/data/map.h"
 
 namespace Ultima {
@@ -36,6 +31,7 @@ namespace Ultima1 {
 namespace Data {
 
 static const char *const ROSTER_FILE = "ROSTER.UT1";
+static const char *const ROSTER_TITLE = "Roster data:ULTIMA I for FM-TOWNS";
 
 // Lines of a character after its name
 struct RosterField {
@@ -181,50 +177,28 @@ bool TownsCharacter::completeQuest(int castle) {
 	return true;
 }
 
-bool TownsRoster::load() {
-	Common::SaveFileManager *saves = g_system->getSavefileManager();
-	if (saves->exists(getSaveName())) {
-		Common::ScopedPtr<Common::InSaveFile> saveFile(
-			saves->openForLoading(getSaveName()));
-		if (saveFile)
-			return load(*saveFile);
-
-		warning("TownsRoster: Could not open the savegame file");
-		clear();
-		_isDamaged = true;
-		return false;
-	}
-
-	Common::File f;
-	if (!f.open(ROSTER_FILE)) {
-		clear();
-		return false;
-	}
-
-	const bool isLoaded = load(f);
-	// This file is never overwritten
-	_isDamaged = false;
-	return isLoaded;
-}
-
-bool TownsRoster::load(Common::SeekableReadStream &stream) {
+Shared::TownsLoadResult TownsRoster::load() {
 	clear();
+
+	Shared::TownsTextFile file;
+	const Shared::TownsLoadResult result = file.load(ROSTER_FILE, ROSTER_TITLE);
+	if (result != Shared::TLOAD_OK) {
+		_isDamaged = result == Shared::TLOAD_DAMAGED;
+		return result;
+	}
 
 	// The second line has the language, which is a ScummVM setting here
 	Common::String language;
-	if (!readLine(stream).hasPrefix("Ro") || !readValue(stream, language)) {
-		warning("TownsRoster: '%s' is not a roster", ROSTER_FILE);
-		_isDamaged = true;
-		return false;
-	}
+	file.syncText("", language);
 
 	for (int i = 0; i < TOWNS_ROSTER_SIZE; ++i) {
 		TownsCharacter c;
-		if (!readCharacter(stream, c)) {
+		syncCharacter(file, i, c);
+		if (file.isDamaged()) {
 			warning("TownsRoster: '%s' is damaged at character %d", ROSTER_FILE, i);
 			clear();
 			_isDamaged = true;
-			return false;
+			return Shared::TLOAD_DAMAGED;
 		}
 		if (!c.isEmpty() && !c.isValid()) {
 			warning("TownsRoster: Skipped invalid character %d", i);
@@ -233,36 +207,23 @@ bool TownsRoster::load(Common::SeekableReadStream &stream) {
 		}
 		_characters[i] = c;
 	}
-
-	return true;
+	return Shared::TLOAD_OK;
 }
 
 bool TownsRoster::save() {
-	Common::SaveFileManager *saves = g_system->getSavefileManager();
-	if (_isDamaged && !saves->copySavefile(getSaveName(), getSaveName() + ".bak", false)) {
-		warning("TownsRoster: Could not copy the damaged roster");
+	if (_isDamaged && !Shared::TownsTextFile::backUp(ROSTER_FILE))
 		return false;
-	}
 	_isDamaged = false;
 
-	// Uncompressed, so that the original can use the file
-	Common::ScopedPtr<Common::OutSaveFile> f(
-		saves->openForSaving(getSaveName(), false));
-	if (!f)
-		return false;
-
-	save(*f);
-	f->finalize();
-	return !f->err();
-}
-
-void TownsRoster::save(Common::WriteStream &stream) const {
-	const bool japanese =
-		Common::parseLanguage(ConfMan.get("language")) == Common::JA_JPN;
-	stream.writeString("Roster data:ULTIMA I for FM-TOWNS\r\n");
-	stream.writeString(Common::String::format("LANGAGE=%c\r\n", japanese ? 'J' : 'E'));
-	for (int i = 0; i < TOWNS_ROSTER_SIZE; ++i)
-		writeCharacter(stream, i, _characters[i]);
+	Shared::TownsTextFile file;
+	file.create(ROSTER_TITLE, true);
+	int language = Shared::FMTownsResources::isJapanese() ? 'J' : 'E';
+	file.syncLetter("LANGAGE", language);
+	for (int i = 0; i < TOWNS_ROSTER_SIZE; ++i) {
+		TownsCharacter c = _characters[i];
+		syncCharacter(file, i, c);
+	}
+	return file.save(ROSTER_FILE);
 }
 
 bool TownsRoster::isEmpty() const {
@@ -277,10 +238,6 @@ void TownsRoster::clear() {
 	for (TownsCharacter &c : _characters)
 		c = TownsCharacter();
 	_isDamaged = false;
-}
-
-Common::String TownsRoster::getSaveName() {
-	return ConfMan.getActiveDomainName() + "-roster.ut1";
 }
 
 Common::Array<int *> TownsRoster::getFields(TownsCharacter &c) {
@@ -299,67 +256,10 @@ Common::Array<int *> TownsRoster::getFields(TownsCharacter &c) {
 	return Common::Array<int *>(fields, ARRAYSIZE(fields));
 }
 
-Common::String TownsRoster::readLine(Common::SeekableReadStream &stream) {
-	// Unused slots have a NUL as their name, which the stream's own readLine()
-	// can't handle
-	Common::String line;
-	bool ended = false;
-	for (;;) {
-		const char c = stream.readByte();
-		if (stream.eos() || stream.err() || c == '\n')
-			break;
-		if (c == '\0')
-			ended = true;
-		else if (c != '\r' && !ended)
-			line += c;
-	}
-	return line;
-}
-
-bool TownsRoster::readValue(Common::SeekableReadStream &stream, Common::String &value) {
-	const Common::String line = readLine(stream);
-	const char *separator = strchr(line.c_str(), '=');
-	if (!separator)
-		return false;
-
-	value = separator + 1;
-	return true;
-}
-
-bool TownsRoster::readNumbers(Common::SeekableReadStream &stream, int *dest, int count) {
-	Common::String value;
-	for (int i = 0; i < count; ++i) {
-		if (!readValue(stream, value))
-			return false;
-		dest[i] = atoi(value.c_str());
-	}
-	return true;
-}
-
-bool TownsRoster::readCharacter(Common::SeekableReadStream &stream, TownsCharacter &c) {
-	// Like the original, this goes by the order of the lines
-	if (!readValue(stream, c._name))
-		return false;
-	if (c._name.size() > TOWNS_NAME_LENGTH)
-		c._name = Common::String(c._name.c_str(), TOWNS_NAME_LENGTH);
-
-	const Common::Array<int *> fields = getFields(c);
-	for (uint i = 0; i < fields.size(); ++i) {
-		if (!readNumbers(stream, fields[i], ROSTER_FIELDS[i]._count))
-			return false;
-	}
-	return true;
-}
-
-void TownsRoster::writeCharacter(Common::WriteStream &stream, int slot, TownsCharacter c) {
-	if (c.isEmpty()) {
-		stream.writeString(Common::String::format("(%d)NAME      =", slot));
-		stream.writeByte(0);
-		stream.writeString("\r\n");
-	} else {
-		stream.writeString(Common::String::format("(%d)NAME       =%s\r\n",
-			slot, c._name.c_str()));
-	}
+void TownsRoster::syncCharacter(Shared::TownsTextFile &file, int slot, TownsCharacter &c) {
+	// Unused slots have one space less
+	file.syncName(Common::String::format(c.isEmpty() ? "(%d)NAME      " : "(%d)NAME       ", slot),
+		c._name, TOWNS_NAME_LENGTH);
 
 	const Common::Array<int *> fields = getFields(c);
 	for (uint i = 0; i < fields.size(); ++i) {
@@ -367,8 +267,7 @@ void TownsRoster::writeCharacter(Common::WriteStream &stream, int slot, TownsCha
 		for (int j = 0; j < field._count; ++j) {
 			const Common::String name =
 				Common::String::format(field._name, field._firstNumber + j);
-			stream.writeString(Common::String::format("  %-12s=%d\r\n",
-				name.c_str(), fields[i][j]));
+			file.syncNumber(Common::String::format("  %-12s", name.c_str()), fields[i][j]);
 		}
 	}
 }

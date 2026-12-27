@@ -22,9 +22,9 @@
 #ifndef ULTIMA_ULTIMA3_DATA_TOWNS_WORLD_STATE_H
 #define ULTIMA_ULTIMA3_DATA_TOWNS_WORLD_STATE_H
 
+#include "ultima/shared/fmt/towns_text_file.h"
 #include "ultima/ultima3/data/towns_moons.h"
 #include "ultima/ultima3/data/towns_people.h"
-#include "ultima/ultima3/data/towns_text_file.h"
 
 namespace Ultima {
 namespace Ultima3 {
@@ -67,7 +67,7 @@ public:
 	 * can't be loaded.
 	 */
 	bool create();
-	TownsLoadResult load();
+	Shared::TownsLoadResult load();
 	/** Only possible in Sosaria */
 	bool save();
 
@@ -129,7 +129,7 @@ private:
 	/** Whether the monster can be there (MON_checkPlace) */
 	bool canStay(const TownsMap &map, const TownsMonster &monster, int x, int y,
 		int partyX, int partyY) const;
-	void synchronize(TownsTextFile &file);
+	void synchronize(Shared::TownsTextFile &file);
 	/** Remove what isn't possible. Returns false if there was something. */
 	bool cleanUp();
 };

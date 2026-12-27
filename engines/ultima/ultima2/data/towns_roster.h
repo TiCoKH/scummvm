@@ -24,7 +24,7 @@
 
 #include "common/array.h"
 #include "common/str.h"
-#include "common/stream.h"
+#include "ultima/shared/fmt/towns_text_file.h"
 #include "ultima/ultima2/data/towns_items.h"
 #include "ultima/ultima2/data/towns_world.h"
 
@@ -51,12 +51,6 @@ enum TownsCheatMode {
 	TCHEAT_DUNGEON_MASTER = 2,
 	TCHEAT_ULTIMA_MASTER = 3,
 	TCHEAT_RICHMAN = 4
-};
-
-enum TownsLoadResult {
-	TLOAD_OK,
-	TLOAD_MISSING,
-	TLOAD_DAMAGED
 };
 
 /** Character record of the FM Towns version */
@@ -148,7 +142,7 @@ struct TownsCharacter {
 class TownsRoster {
 public:
 	/** Read the file. All slots are empty if it is missing or damaged. */
-	TownsLoadResult load();
+	Shared::TownsLoadResult load();
 	/** A damaged file is copied first. Without a copy it isn't replaced. */
 	bool save();
 
@@ -164,17 +158,12 @@ public:
 private:
 	TownsCharacter _characters[TOWNS_ROSTER_SIZE];
 	int _current = 0;
-	bool _isDamaged = false;	// The savegame file has more than was loaded
+	bool _isDamaged = false;	// The file has more than was loaded
 
 	void clear();
-	bool load(Common::SeekableReadStream &stream);
-	void save(Common::WriteStream &stream) const;
-	static Common::String getSaveName();
 	/** The values in the order of the file */
 	static Common::Array<int *> getFields(TownsCharacter &c);
-	static bool readValue(Common::SeekableReadStream &stream, Common::String &value);
-	static bool readCharacter(Common::SeekableReadStream &stream, TownsCharacter &c);
-	static void writeCharacter(Common::WriteStream &stream, int slot, TownsCharacter c);
+	static void syncCharacter(Shared::TownsTextFile &file, int slot, TownsCharacter &c);
 };
 
 } // namespace Data

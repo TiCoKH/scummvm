@@ -316,11 +316,6 @@ void TownsOverworld::attackedByWorldMonster(const Data::TownsEntity &monster) {
 	drawResources();
 }
 
-void TownsOverworld::addEffect(int x, int y, int sprite) {
-	const Effect effect = { x, y, sprite };
-	_effects.push_back(effect);
-}
-
 bool TownsOverworld::approach(Data::TownsPerson &person, bool vertical) {
 	const Data::TownsCharacter &c = player();
 	const int stepX = c._mapX > person._x ? 1 : (c._mapX < person._x ? -1 : 0);

@@ -22,8 +22,6 @@
 #include "ultima/ultima2/data/towns_world_state.h"
 
 #include "common/algorithm.h"
-#include "common/config-manager.h"
-#include "common/file.h"
 #include "common/ptr.h"
 #include "common/savefile.h"
 #include "common/system.h"
@@ -54,32 +52,23 @@ void TownsWorldState::reset() {
 	}
 }
 
-TownsLoadResult TownsWorldState::load(int slot) {
+Shared::TownsLoadResult TownsWorldState::load(int slot) {
 	reset();
 
-	bool isLoaded;
-	Common::SaveFileManager *saves = g_system->getSavefileManager();
-	if (saves->exists(getSaveName(slot))) {
-		Common::ScopedPtr<Common::InSaveFile> saveFile(
-			saves->openForLoading(getSaveName(slot)));
-		isLoaded = saveFile && load(*saveFile);
-	} else {
-		Common::File f;
-		if (!f.open(Common::Path(getFileName(slot))))
-			return TLOAD_MISSING;
-		isLoaded = load(f);
-	}
+	Common::ScopedPtr<Common::SeekableReadStream> f;
+	const Shared::TownsLoadResult result = Shared::TownsTextFile::open(getFileName(slot), f);
+	if (result == Shared::TLOAD_MISSING || (result == Shared::TLOAD_OK && load(*f)))
+		return result;
 
-	if (isLoaded)
-		return TLOAD_OK;
 	warning("TownsWorldState: '%s' is damaged", getFileName(slot).c_str());
 	reset();
-	return TLOAD_DAMAGED;
+	return Shared::TLOAD_DAMAGED;
 }
 
 bool TownsWorldState::save(int slot) const {
 	Common::ScopedPtr<Common::OutSaveFile> f(
-		g_system->getSavefileManager()->openForSaving(getSaveName(slot), false));
+		g_system->getSavefileManager()->openForSaving(
+			Shared::TownsTextFile::getSaveName(getFileName(slot)), false));
 	if (!f)
 		return false;
 
@@ -190,11 +179,6 @@ bool TownsWorldState::isValid(const TownsMonster &monster) {
 
 Common::String TownsWorldState::getFileName(int slot) {
 	return Common::String::format("WORLD%d.UT2", slot + 1);
-}
-
-Common::String TownsWorldState::getSaveName(int slot) {
-	return Common::String::format("%s-world%d.ut2",
-		ConfMan.getActiveDomainName().c_str(), slot + 1);
 }
 
 } // namespace Data

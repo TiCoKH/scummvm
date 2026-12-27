@@ -22,7 +22,7 @@
 #include "ultima/ultima3/data/towns_moons.h"
 
 #include "common/util.h"
-#include "ultima/ultima3/data/towns_text_file.h"
+#include "ultima/shared/fmt/towns_text_file.h"
 
 namespace Ultima {
 namespace Ultima3 {
@@ -86,7 +86,7 @@ const uint16 *TownsMoons::getPicture(int phase) {
 	return PICTURES[phase];
 }
 
-void TownsMoons::synchronize(TownsTextFile &file) {
+void TownsMoons::synchronize(Shared::TownsTextFile &file) {
 	// The place of the gate always belongs to the phase
 	int gateX = getGate()._x;
 	int gateY = getGate()._y;

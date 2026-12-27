@@ -31,14 +31,14 @@
 #include "ultima/ultima2/data/towns_world_state.h"
 #include "ultima/ultima2/gfx/fmt/towns_overview.h"
 #include "ultima/ultima2/gfx/fmt/towns_tiles.h"
-#include "ultima/shared/fmt/towns_view.h"
+#include "ultima/shared/fmt/towns_map_view.h"
 
 namespace Ultima {
 namespace Ultima2 {
 namespace Views {
 
 /** The worlds of the FM Towns version, with all that is in and between them */
-class TownsOverworld : public Shared::TownsView {
+class TownsOverworld : public Shared::TownsMapView {
 private:
 	typedef Graphics::Views::KeypressMessage KeypressMessage;
 	typedef void (TownsOverworld::*Action)();
@@ -83,14 +83,6 @@ private:
 		kUseUnlock
 	};
 
-	/** How the colors of the map change for a moment */
-	enum Flash {
-		kFlashNone,
-		kFlashSpell,
-		kFlashVictory,		// The one of a spell, three times
-		kFlashGate
-	};
-
 	enum ValuePage {
 		kPageAttributes = 0,
 		kPageCommands = 1,
@@ -108,30 +100,17 @@ private:
 		kZtatsPageCount = 6
 	};
 
-	/** Frame of a shot or a hit. The position is the one in the view. */
-	struct Effect {
-		int _x;
-		int _y;
-		int _sprite;
-	};
-
-	static const int kViewTiles = 11;
-	static const int kViewCenter = kViewTiles / 2;
 	static const int kHealTurns = 16;
 	static const int kMaxItems = 99;
 	static const int kStars = 32;
 	static const int kCoordinates = 3;
-	static const int kViewSize = kViewTiles * Gfx::TownsTiles::kTileSize;
 
 	Data::TownsMap _map;
 	Data::TownsDungeon _dungeon;
 	Gfx::TownsTiles _tiles;
 	Shared::TownsDungeonView _dungeonView;
-	Common::Array<byte> _viewPixels;
 	State _state = kStateNone;
 	int _valuePage = kPageAttributes;
-	uint32 _nextFrameTime = 0;
-	uint _frame = 0;
 
 	DirectionUse _directionUse = kUseAttack;
 	bool _facingEast = false;	// Only for vehicles
@@ -141,9 +120,6 @@ private:
 	int _light = 0;				// Of a torch or spell in a dungeon
 	int _lastVehicle = 0;		// The one that the player got off
 	uint32 _wakeTime = 0;		// When the next turn of a sleeping player begins
-	Common::Array<Effect> _effects;	// Still to be shown on the map
-	Flash _flash = kFlashNone;
-	int _flashFrame = 0;
 
 	Flight _flight = kFlightNone;
 	uint32 _nextStepTime = 0;	// Of a flight, its countdown or the victory
@@ -179,8 +155,6 @@ private:
 
 	Shared::TextBox *_statusBox = nullptr;
 	Shared::TextBox *_valueBox = nullptr;
-	Shared::TextBox *_messageBox = nullptr;
-	Shared::TextBox *_deathBox = nullptr;
 	Shared::TextBox *_ztatsBox = nullptr;
 	Shared::TextBox *_headingBox = nullptr;	// These two only in a dungeon
 	Shared::TextBox *_levelBox = nullptr;
@@ -204,16 +178,9 @@ private:
 	/** Draw everything that a turn can change */
 	void redrawAll();
 	void animate();
-	void startFlash(Flash flash);
-	void showFlashFrame();
 
-	/** Print without starting a new line. The key can be nullptr. */
-	void printText(const char *key);
-	void message(const char *key);
 	/** Message in the color of what people say */
 	void say(const char *key);
-	/** Put the cursor where the next command is shown */
-	void prompt();
 	void handleCommand(const KeypressMessage &msg);
 	void move(int direction);
 	/** Tells what is in the way. Some of the tiles hurt. */
@@ -277,7 +244,6 @@ private:
 	void addExperience(int amount);
 	void fire();
 	void fireCannon(int deltaX, int deltaY);
-	void addEffect(int x, int y, int sprite);
 	void openReadyList(State state);
 	void handleReadyKey(const KeypressMessage &msg);
 
@@ -397,8 +363,6 @@ private:
 	void openOverview(Action nextAction);
 	void drawOverview();
 	void handleOverviewKey(const KeypressMessage &msg);
-	/** Clear the part of the screen that has the map */
-	void clearField();
 	/** True if something else is shown instead of the map */
 	bool isFieldCovered() const;
 

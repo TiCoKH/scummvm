@@ -35,15 +35,8 @@ namespace Ultima {
 namespace Ultima1 {
 namespace Views {
 
-// The original runs as fast as it can draw, so this is an estimate
-static const uint32 FRAME_MILLIS = 100;
 // Passes by itself when no key is pressed for this long
 static const uint IDLE_FRAMES = 1500;
-static const uint PLAYER_FRAMES = 3;
-
-// Position of the map on page 1
-static const int VIEW_X = 64;
-static const int VIEW_Y = 96;
 
 // Turns until one food is used up, for each vehicle
 static const int FOOD_TURNS[] = { 2, 3, 3, 4, 5, 6, 11, 0 };
@@ -119,19 +112,16 @@ void TownsOverworld::drawMap() {
 	else
 		drawTiles();
 
-	screen().setWritePage(1);
-	screen().putPixelBlock(&_viewPixels[0], _viewPixels.size(), VIEW_X, VIEW_Y,
-		kViewSize, kViewSize, 8);
-	screen().setWritePage(0);
+	showView();
 }
 
 void TownsOverworld::drawTiles() {
-	const int left = player()._mapX - kViewTiles / 2;
-	const int top = player()._mapY - kViewTiles / 2;
+	const int left = player()._mapX - kViewCenter;
+	const int top = player()._mapY - kViewCenter;
 
 	for (int y = 0; y < kViewTiles; ++y) {
 		for (int x = 0; x < kViewTiles; ++x) {
-			byte *dest = &_viewPixels[(y * kViewSize + x) * Gfx::TownsTiles::kTileSize];
+			byte *dest = getViewCell(x, y);
 			_tiles.drawTile(dest, kViewSize, _location.isActive() ?
 				_location.getTile(left + x, top + y) :
 				_world.getTerrain(left + x, top + y));
@@ -151,16 +141,15 @@ void TownsOverworld::drawTiles() {
 }
 
 bool TownsOverworld::toView(int mapX, int mapY, int &x, int &y) {
-	x = Data::TownsWorld::wrapX(mapX - player()._mapX + kViewTiles / 2);
-	y = Data::TownsWorld::wrapY(mapY - player()._mapY + kViewTiles / 2);
+	x = Data::TownsWorld::wrapX(mapX - player()._mapX + kViewCenter);
+	y = Data::TownsWorld::wrapY(mapY - player()._mapY + kViewCenter);
 	return x < kViewTiles && y < kViewTiles;
 }
 
 void TownsOverworld::drawSpriteAt(int mapX, int mapY, int sprite) {
 	int x, y;
 	if (toView(mapX, mapY, x, y))
-		_tiles.drawSprite(&_viewPixels[(y * kViewSize + x) * Gfx::TownsTiles::kTileSize],
-			kViewSize, sprite);
+		_tiles.drawSprite(getViewCell(x, y), kViewSize, sprite);
 }
 
 void TownsOverworld::animateSpriteAt(int mapX, int mapY, int sprite) {
@@ -170,12 +159,8 @@ void TownsOverworld::animateSpriteAt(int mapX, int mapY, int sprite) {
 }
 
 void TownsOverworld::animate() {
-	++_frame;
-	if (!_effects.empty())
-		_effects.remove_at(0);
-	_tiles.animate();
-	if (_frame % PLAYER_FRAMES == 0)
-		_tiles.swapSprite(playerSprite());
+	removeEffect();
+	animateTiles(_tiles, playerSprite());
 
 	if (_location.isActive()) {
 		for (const Data::TownsPerson &person : _location.people())
@@ -843,8 +828,7 @@ void TownsOverworld::start() {
 	_effects.clear();
 	_droppingPence = false;
 	_inventory.clear();
-	_viewPixels.resize(kViewSize * kViewSize);
-	_frame = 0;
+	openMapView();
 	_idleFrames = 0;
 	_foodCounter = 1;
 
@@ -1077,8 +1061,7 @@ bool TownsOverworld::msgKeypress(const Graphics::Views::KeypressMessage &msg) {
 
 bool TownsOverworld::tick() {
 	const uint32 now = g_system->getMillis();
-	if (_state != kStateNone && now >= _nextFrameTime) {
-		_nextFrameTime = now + FRAME_MILLIS;
+	if (_state != kStateNone && isNextFrame(now)) {
 		if (_shopNameTime && now >= _shopNameTime)
 			showShopName2();
 		animate();

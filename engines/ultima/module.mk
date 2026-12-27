@@ -26,10 +26,12 @@ MODULE_OBJS += \
 	shared/fmt/towns_intro_view.o \
 	shared/fmt/towns_layout.o \
 	shared/fmt/towns_map_tiles.o \
+	shared/fmt/towns_map_view.o \
 	shared/fmt/towns_screen.o \
 	shared/fmt/towns_sjis_rasterizer.o \
 	shared/fmt/towns_sound.o \
 	shared/fmt/towns_system.o \
+	shared/fmt/towns_text_file.o \
 	shared/fmt/towns_view.o
 endif
 endif
@@ -247,7 +249,6 @@ MODULE_OBJS += \
 	ultima3/data/towns_moons.o \
 	ultima3/data/towns_party.o \
 	ultima3/data/towns_people.o \
-	ultima3/data/towns_text_file.o \
 	ultima3/data/towns_world.o \
 	ultima3/data/towns_world_state.o \
 	ultima3/gfx/charset.o \

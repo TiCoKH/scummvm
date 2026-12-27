@@ -22,7 +22,7 @@
 #include "ultima/ultima3/data/towns_character.h"
 
 #include "common/util.h"
-#include "ultima/ultima3/data/towns_text_file.h"
+#include "ultima/shared/fmt/towns_text_file.h"
 
 namespace Ultima {
 namespace Ultima3 {
@@ -173,7 +173,7 @@ void TownsCharacter::recoverMagic() {
 	}
 }
 
-void TownsCharacter::synchronize(TownsTextFile &file) {
+void TownsCharacter::synchronize(Shared::TownsTextFile &file) {
 	static const char *const MARK_NAMES[TMARK_COUNT] = {
 		"  KING", "  SNAKE", "  FIRE", "  FORCE"
 	};
