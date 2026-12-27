@@ -134,6 +134,13 @@ bool SagaTitle::msgFocus(const FocusMessage &msg) {
 	return UIElement::msgFocus(msg);
 }
 
+bool SagaTitle::msgUnfocus(const UnfocusMessage &msg) {
+	// Also when a save is loaded over the title
+	_pictures.clear();
+	g_engine->initTileScreen();
+	return UIElement::msgUnfocus(msg);
+}
+
 bool SagaTitle::available(Choice choice) const {
 	switch (choice) {
 	case kLoad:
@@ -322,9 +329,6 @@ void SagaTitle::draw() {
 }
 
 void SagaTitle::leave() {
-	_pictures.clear();
-	g_engine->initTileScreen();
-
 	if (!_failed && (_choice == kMonsterMuseumChoice || _choice == kItemMuseumChoice)) {
 		// The museum opens over the title, with the counts of the newest save
 		_resume = true;

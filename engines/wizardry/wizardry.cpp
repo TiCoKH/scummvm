@@ -172,7 +172,9 @@ bool WizardryEngine::msgKeypress(const KeypressMessage &msg) {
 
 void WizardryEngine::applyGameSettings() {
 	if (_profile) {
-		_globals.applyPalette();
+		// The title of the PlayStation has no palette; leaving it sets this one
+		if (!getScreen() || getScreen()->format.isCLUT8())
+			_globals.applyPalette();
 		_globals.loadMessages();
 		_globals._tiles.markAllDirty();
 	}
