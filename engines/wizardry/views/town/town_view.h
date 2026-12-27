@@ -87,6 +87,20 @@ protected:
 	 */
 	static void rejectKey();
 
+	/** What may be typed into a text */
+	enum TypedKeys {
+		kAnyCharacter,
+		kLetters,
+		kDigits
+	};
+
+	/**
+	 * Types a key into a text: takes its last character away for
+	 * Backspace, else adds the key. RETURN and Escape are the caller's.
+	 * @returns false if the key is not taken
+	 */
+	static bool typeKey(Common::String &text, uint16 ascii, uint maxLength, TypedKeys keys = kAnyCharacter);
+
 	enum {
 		/** The pause of the original after it has said something: 40 timer ticks of the PC */
 		kPauseFrames = kFrameRate * 40 / 18,

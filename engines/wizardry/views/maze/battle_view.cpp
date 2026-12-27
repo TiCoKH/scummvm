@@ -297,8 +297,6 @@ void BattleView::tellRound() {
 		roundTold();
 		return;
 	}
-	// What was told is shown before a spell carries the party away
-
 	_state = kTelling;
 	delayFrames(lineFrames());
 	redraw();
@@ -559,12 +557,7 @@ void BattleView::chooseSpellName(uint16 ascii) {
 	const MessageData &messages = _G(messages);
 	Party &party = _G(party);
 
-	if (ascii == kKeyBackspace) {
-		if (!_typed.empty())
-			_typed.deleteLastChar();
-		else
-			rejectKey();
-	} else if (ascii == kKeyEscape) {
+	if (ascii == kKeyEscape) {
 		_typed.clear();
 	} else if ((ascii == '?' || ascii == ' ') && ConfMan.getBool("spell_picker")) {
 		// Every spell the caster can cast now, to pick from
@@ -581,9 +574,7 @@ void BattleView::chooseSpellName(uint16 ascii) {
 		redraw();
 		return;
 	} else if (ascii != kKeyReturn) {
-		if (ascii >= 'A' && ascii <= 'Z' && _typed.size() < 12)
-			_typed += (char)ascii;
-		else
+		if (!typeKey(_typed, ascii, 12, kLetters))
 			rejectKey();
 	} else if (_typed.empty()) {
 		// No name: back to the choices

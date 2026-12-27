@@ -581,7 +581,8 @@ void BlockMeeting::steal() {
 
 		if (!reward.entries[e].isItem) {
 			// ROLLER 43, 19: dice x factor x dice, out of the person's gold
-			const int64 gold = (int64)rollDice(v[0], v[1], v[2]) * v[3] * rollDice(v[4], v[5], v[6]);
+			const Dice3 first = { v[0], v[1], v[2] }, second = { v[4], v[5], v[6] };
+			const int64 gold = (int64)first.roll() * v[3] * second.roll();
 			c.gold += gold;
 			setPersonGold(personGold() > gold ? personGold() - gold : 0);
 			const Common::String text = named(kMsgStoleGold, _member);
@@ -610,15 +611,6 @@ void BlockMeeting::steal() {
 	}
 
 	_stealChance -= roll(10) + 2 * level;
-}
-
-int BlockMeeting::rollDice(int count, int sides, int bonus) {
-	int result = bonus;
-	for (int i = 0; i < count; ++i) {
-		if (sides > 0)
-			result += roll(sides) + 1;
-	}
-	return result;
 }
 
 void BlockMeeting::katu() {

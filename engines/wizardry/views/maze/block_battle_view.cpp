@@ -736,12 +736,7 @@ void BlockBattleView::choose(int result, uint16 ascii) {
 		}
 		if (ascii == kKeyReturn) {
 			chestDeed(_chestMember);
-		} else if (ascii == kKeyBackspace) {
-			if (!_input.empty())
-				_input.deleteLastChar();
-			redraw();
-		} else if (ascii >= ' ' && ascii < 127 && _input.size() < kTrapNameLength) {
-			_input += (char)toupper(ascii);
+		} else if (typeKey(_input, ascii, kTrapNameLength)) {
 			redraw();
 		}
 		return;
@@ -853,19 +848,14 @@ void BlockBattleView::chooseWhichGroup(uint16 ascii) {
 }
 
 void BlockBattleView::chooseSpellName(uint16 ascii) {
-	if (ascii == kKeyBackspace) {
-		if (!_input.empty())
-			_input.deleteLastChar();
-		redraw();
-	} else if (ascii == kKeyReturn) {
+	if (ascii == kKeyReturn) {
 		if (_input.empty()) {
 			_state = kOptions;
 			redraw();
 		} else {
 			spellOrder();
 		}
-	} else if (ascii >= 'A' && ascii <= 'Z' && _input.size() < BlockSpells::kNameLength) {
-		_input += (char)ascii;
+	} else if (typeKey(_input, ascii, BlockSpells::kNameLength, kLetters)) {
 		redraw();
 	}
 }

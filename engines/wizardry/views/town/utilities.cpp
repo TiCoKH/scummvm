@@ -200,17 +200,10 @@ void Utilities::choose(int result, uint16 ascii) {
 	}
 
 	if (_state == kRenameTyping) {
-		if (ascii == kKeyBackspace) {
-			if (!_typed.empty())
-				_typed.deleteLastChar();
-			else
-				rejectKey();
-		} else if (ascii == kKeyEscape) {
+		if (ascii == kKeyEscape) {
 			_typed.clear();
 		} else if (ascii != kKeyReturn) {
-			if (ascii >= ' ' && ascii < 127 && _typed.size() < kMaxName)
-				_typed += (char)ascii;
-			else
+			if (!typeKey(_typed, ascii, kMaxName))
 				rejectKey();
 		} else if (_typed.empty()) {
 			// Nothing typed: the name stays

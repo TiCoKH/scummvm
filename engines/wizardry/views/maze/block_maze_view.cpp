@@ -778,12 +778,7 @@ void BlockMazeView::askKey(uint16 ascii) {
 		answer();
 		return;
 	}
-	if (ascii == kKeyBackspace) {
-		if (!_typed.empty())
-			_typed.deleteLastChar();
-	} else if (ascii >= ' ' && ascii < 127 && _typed.size() < kMaxAnswer) {
-		_typed += (char)toupper(ascii);
-	}
+	typeKey(_typed, ascii, kMaxAnswer);
 	redraw();
 }
 
@@ -1138,12 +1133,8 @@ void BlockMazeView::leave() {
 }
 
 void BlockMazeView::setDelay(uint16 ascii) {
-	if (ascii == kKeyBackspace) {
-		if (!_typed.empty())
-			_typed.deleteLastChar();
-	} else if (ascii != kKeyReturn) {
-		if (Common::isDigit(ascii) && _typed.size() < 2)
-			_typed += (char)ascii;
+	if (ascii != kKeyReturn) {
+		typeKey(_typed, ascii, 2, kDigits);
 	} else {
 		const int delay = _typed.empty() ? 0 : atoi(_typed.c_str());
 		if (delay > 0 && delay < 100)

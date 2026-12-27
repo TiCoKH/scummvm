@@ -59,6 +59,26 @@ void TownView::rejectKey() {
 	g_engine->speakerCue(WizardryEngine::kCueBeep);
 }
 
+bool TownView::typeKey(Common::String &text, uint16 ascii, uint maxLength, TypedKeys keys) {
+	if (ascii == kKeyBackspace) {
+		if (text.empty())
+			return false;
+		text.deleteLastChar();
+		return true;
+	}
+
+	bool taken = ascii >= ' ' && ascii < 127;
+	if (keys == kLetters)
+		taken = ascii >= 'A' && ascii <= 'Z';
+	else if (keys == kDigits)
+		taken = ascii >= '0' && ascii <= '9';
+	if (!taken || text.size() >= maxLength)
+		return false;
+
+	text += (char)ascii;
+	return true;
+}
+
 void TownView::timeout() {
 	_notice.clear();
 	noticeDone();

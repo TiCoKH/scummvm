@@ -197,12 +197,7 @@ void BlockMeetingView::choose(int result, uint16 ascii) {
 			else
 				_meeting->giveGold(_typed);
 			run();
-		} else if (ascii == kKeyBackspace) {
-			if (!_typed.empty())
-				_typed.deleteLastChar();
-			redraw();
-		} else if (ascii >= ' ' && ascii < 127 && _typed.size() < most) {
-			_typed += (char)toupper(ascii);
+		} else if (typeKey(_typed, ascii, most)) {
 			redraw();
 		}
 		break;

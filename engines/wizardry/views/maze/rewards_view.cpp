@@ -335,21 +335,10 @@ void RewardsView::choose(int result, uint16 ascii) {
 			}
 			return;
 		}
-		if (ascii == kKeyBackspace) {
-			if (!_typed.empty())
-				_typed.deleteLastChar();
-			else
+		if (ascii != kKeyReturn) {
+			if (!typeKey(_typed, ascii, 20))
 				rejectKey();
 			redraw();
-			return;
-		}
-		if (ascii != kKeyReturn) {
-			if (ascii >= ' ' && ascii < 127 && _typed.size() < 20) {
-				_typed += (char)ascii;
-				redraw();
-			} else {
-				rejectKey();
-			}
 			return;
 		}
 		if (_typed.empty()) {

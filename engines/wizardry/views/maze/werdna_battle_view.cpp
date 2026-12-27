@@ -297,17 +297,10 @@ void WerdnaBattleView::orderSpell(int spell) {
 }
 
 void WerdnaBattleView::typeSpell(uint16 ascii) {
-	if (ascii == kKeyBackspace) {
-		if (!_typed.empty())
-			_typed.deleteLastChar();
-		else
-			rejectKey();
-	} else if (ascii == kKeyEscape) {
+	if (ascii == kKeyEscape) {
 		_typed.clear();
 	} else if (ascii != kKeyReturn) {
-		if (ascii >= 'A' && ascii <= 'Z' && _typed.size() < 12)
-			_typed += (char)ascii;
-		else
+		if (!typeKey(_typed, ascii, 12, kLetters))
 			rejectKey();
 	} else {
 		// CUTIL 12: no spell known by the name, back to the choices; when

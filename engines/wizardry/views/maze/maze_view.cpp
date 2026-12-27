@@ -772,16 +772,8 @@ void MazeView::eventGive(int item) {
 bool MazeView::typeAnswer(uint16 ascii, uint maxLength) {
 	if (ascii == kKeyReturn)
 		return true;
-	if (ascii == kKeyBackspace) {
-		if (!_typed.empty())
-			_typed.deleteLastChar();
-		else
-			rejectKey();
-	} else if (ascii >= ' ' && ascii < 127 && _typed.size() < maxLength) {
-		_typed += (char)ascii;
-	} else {
+	if (!typeKey(_typed, ascii, maxLength))
 		rejectKey();
-	}
 	redraw();
 	return false;
 }
@@ -1337,15 +1329,8 @@ void MazeView::chooseEventSearch(uint16 ascii) {
 }
 
 void MazeView::chooseDelay(uint16 ascii) {
-	if (ascii == kKeyBackspace) {
-		if (!_typed.empty())
-			_typed.deleteLastChar();
-		else
-			rejectKey();
-	} else if (ascii != kKeyReturn) {
-		if (ascii >= ' ' && ascii < 127 && _typed.size() < 2)
-			_typed += (char)ascii;
-		else
+	if (ascii != kKeyReturn) {
+		if (!typeKey(_typed, ascii, 2))
 			rejectKey();
 	} else {
 		// Only digits count, from 1 to 99

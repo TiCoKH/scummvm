@@ -90,7 +90,7 @@ enum {
 	kMsgOblivionKeys = 2110,  // "YN"
 	kMsgOblivion = 2120,      // to 2125
 
-	kMaxAmount = 12
+	kGoldDigits = 12
 };
 
 // Results of "R)EAD/E)QUIP/T)RADE/D)ROP/P)OOL GOLD/I)DENTIFY/l)EAVE"; in camp, for
@@ -802,13 +802,6 @@ bool SheetView::chooseMenu(int result) {
 bool SheetView::chooseSpellName(uint16 ascii) {
 	Character &c = character();
 
-	if (ascii == kKeyBackspace) {
-		if (!_input.empty())
-			_input.deleteLastChar();
-		else
-			rejectKey();
-		return true;
-	}
 	if (ascii == kKeyEscape) {
 		_input.clear();
 		return true;
@@ -832,9 +825,7 @@ bool SheetView::chooseSpellName(uint16 ascii) {
 		return true;
 	}
 	if (ascii != kKeyReturn) {
-		if (ascii >= 'A' && ascii <= 'Z' && _input.size() < 15)
-			_input += (char)ascii;
-		else
+		if (!typeKey(_input, ascii, 15, kLetters))
 			rejectKey();
 		return true;
 	}
@@ -882,17 +873,8 @@ bool SheetView::chooseSpellName(uint16 ascii) {
 bool SheetView::chooseKandiName(uint16 ascii) {
 	Party &party = _G(party);
 
-	if (ascii == kKeyBackspace) {
-		if (!_input.empty())
-			_input.deleteLastChar();
-		else
-			rejectKey();
-		return true;
-	}
 	if (ascii != kKeyReturn) {
-		if (ascii >= ' ' && ascii < 127 && _input.size() < 15)
-			_input += (char)ascii;
-		else
+		if (!typeKey(_input, ascii, 15))
 			rejectKey();
 		return true;
 	}
@@ -1127,21 +1109,12 @@ bool SheetView::chooseTradeGold(uint16 ascii) {
 	Party &party = _G(party);
 	Character &c = character();
 
-	if (ascii == kKeyBackspace) {
-		if (!_input.empty())
-			_input.deleteLastChar();
-		else
-			rejectKey();
-		return true;
-	}
 	if (ascii == kKeyEscape) {
 		_input.clear();
 		return true;
 	}
 	if (ascii != kKeyReturn) {
-		if (ascii >= ' ' && ascii < 127 && _input.size() < kMaxAmount)
-			_input += (char)ascii;
-		else
+		if (!typeKey(_input, ascii, kGoldDigits))
 			rejectKey();
 		return true;
 	}

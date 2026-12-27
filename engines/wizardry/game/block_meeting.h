@@ -188,8 +188,6 @@ private:
 	void afterOption();
 	/** ROLLER 56: the member steals from the person's reward (word 11) */
 	void steal();
-	/** ROLLER 43 */
-	int rollDice(int count, int sides, int bonus);
 	/** ROLLER 57: the member casts KATU at the person */
 	void katu();
 	/** ROLLER 16: what is in place @p slot becomes @p item */

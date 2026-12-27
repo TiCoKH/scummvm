@@ -252,15 +252,6 @@ Chest::DisarmResult Chest::disarm(Party &party, uint member, const Common::Strin
 	return kSetOff;
 }
 
-static int rollDice(int count, int sides, int bonus) {
-	int result = bonus;
-	for (int i = 0; i < count; ++i) {
-		if (sides > 0)
-			result += roll(sides) + 1;
-	}
-	return result;
-}
-
 int64 Treasure::collect(Party &party, const Reward &reward, const ItemList &items, int goldFactor,
 		MazeState &maze, const MessageData &messages, Common::Array<Common::String> &lines) {
 	int64 gold = 0;
@@ -272,7 +263,8 @@ int64 Treasure::collect(Party &party, const Reward &reward, const ItemList &item
 
 		const int16 *v = entry.values;
 		if (!entry.isItem) {
-			gold += (int64)rollDice(v[0], v[1], v[2]) * v[3] * rollDice(v[4], v[5], v[6]) * goldFactor;
+			const Dice3 first = { v[0], v[1], v[2] }, second = { v[4], v[5], v[6] };
+			gold += (int64)first.roll() * v[3] * second.roll() * goldFactor;
 			continue;
 		}
 
