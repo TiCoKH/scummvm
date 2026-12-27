@@ -30,11 +30,7 @@ namespace Wizardry {
 
 struct ScenarioData;
 
-/**
- * What a fight may leave behind: record type 3 of the scenario file. Up
- * to nine entries (six in Wizardry V), each with a chance: either gold
- * (dice x a factor x dice) or an item from a range.
- */
+/** Record type 3 of the scenario file: up to nine entries (six in Wizardry V) */
 struct Reward {
 	enum {
 		kMaxEntries = 9
@@ -64,9 +60,6 @@ public:
 	const Reward &operator[](uint index) const { return _rewards[index]; }
 };
 
-/**
- * A chest and its trap
- */
 class Chest {
 public:
 	enum Trap {
@@ -97,68 +90,38 @@ private:
 public:
 	Chest();
 
-	/**
-	 * Chooses the trap: none where the reward allows none, and
-	 * sometimes none on the upper levels
-	 */
 	void pickTrap(const Reward &reward, int mazeLevel);
 
 	int trap() const { return _trap; }
 
-	/** Message with the name of a trap */
 	static uint trapNameMessage(int trap, int variant);
 	uint trapNameMessage() const { return trapNameMessage(_trap, _variant); }
 
 	/** After it was set off: true if the alarm rang, which brings a fight and no treasure */
 	bool alarmRang() const { return _alarm; }
 
-	/**
-	 * Opening it just so. With luck even a trapped chest does nothing.
-	 * @returns true if the trap went off
-	 */
+	/** Returns true if the trap went off */
 	bool open(Party &party, uint member, MazeState &maze, const MessageData &messages,
 		Common::Array<Common::String> &lines);
 
-	/**
-	 * Looking for the trap. Thieves and ninjas are good at it; a clumsy
-	 * look may set the trap off, and a wrong answer looks like a right one.
-	 * @param sprung  Set if the trap went off
-	 * @returns the message with the trap's name as it seems, or 0 if this
-	 *          member has looked already
-	 */
+	/** A clumsy look may set the trap off; 0 if this member has looked already */
 	uint inspect(Party &party, uint member, MazeState &maze, const MessageData &messages,
 		bool &sprung, Common::Array<Common::String> &lines);
 
-	/**
-	 * CALFO tells the trap, and is right 19 times in 20
-	 * @returns the message with the trap's name, or 0 if the member cannot cast it
-	 */
+	/** Right 19 times in 20; 0 if the member cannot cast it */
 	uint calfo(Character &c);
 
-	/**
-	 * Disarming needs the trap's name. The wrong name sets it off.
-	 */
+	/** The wrong name sets it off */
 	DisarmResult disarm(Party &party, uint member, const Common::String &name, MazeState &maze,
 		const MessageData &messages, Common::Array<Common::String> &lines);
 
-	/**
-	 * The trap goes off on the member who touched the chest
-	 */
 	void spring(Party &party, uint member, MazeState &maze, const MessageData &messages,
 		Common::Array<Common::String> &lines);
 };
 
 class Treasure {
 public:
-	/**
-	 * Hands out what a reward holds: items to whoever has room, starting
-	 * with a member at random, and the gold in equal shares to those
-	 * still standing.
-	 * @param goldFactor  2 for a fight in a room already cleared
-	 * @param maze        Notes the pieces of the Knight of Diamonds found
-	 * @param lines       Receives what is found
-	 * @returns the gold each survivor got
-	 */
+	/** @p goldFactor is 2 for a fight in a room already cleared */
 	static int64 collect(Party &party, const Reward &reward, const ItemList &items, int goldFactor,
 		MazeState &maze, const MessageData &messages, Common::Array<Common::String> &lines);
 };

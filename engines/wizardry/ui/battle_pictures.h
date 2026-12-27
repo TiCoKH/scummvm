@@ -26,11 +26,7 @@
 
 namespace Wizardry {
 
-/**
- * The pictures of a fight, up to four side by side. One whose owner is
- * gone sinks out of sight a row at a time before the others close up
- * (CUTIL 32 to 37; CINIT 19 to 24 in Wizardry IV).
- */
+/** The pictures of a fight, up to four side by side (CUTIL 32 to 37; IV CINIT 19 to 24) */
 class BattlePictures {
 private:
 	enum {
@@ -52,10 +48,7 @@ public:
 	/** Shows these pictures of the file, from the left; 0 leaves a gap */
 	void show(const Common::Array<int> &ids, const PictureFile &file);
 
-	/**
-	 * Sinks the first picture that is not among those left by a row
-	 * @returns false if all of them are out of sight
-	 */
+	/** Sinks the first picture not in @p left by a row; false once all are gone */
 	bool sink(const Common::Array<int> &left);
 
 	/** To be drawn before the windows, which hide what has sunk below them */

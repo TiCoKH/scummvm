@@ -27,10 +27,6 @@
 namespace Wizardry {
 namespace Town {
 
-/**
- * The spell books of a character: how many spells of each level can be
- * cast, and the names of the mage and priest spells known
- */
 class SpellBooks : public TownView {
 private:
 	enum State {
@@ -49,11 +45,6 @@ protected:
 	void choose(int result, uint16 ascii) override;
 
 public:
-	/**
-	 * Opens the books of a character of the roster over the current view
-	 * @param inTraining  Whether this is the training grounds, where no
-	 *                    castle heading shows
-	 */
 	static void open(uint rosterIndex, bool inTraining);
 };
 

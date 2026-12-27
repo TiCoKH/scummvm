@@ -26,12 +26,7 @@
 
 namespace Wizardry {
 
-/**
- * The records of Wizardry IV (SCENARIO.DATA) and V (DRAGON.DATA), which
- * the scenario file unpacks. IV changes only the monsters of I to III;
- * V changes every record, splits a level in two and keeps the
- * characters in PLAYER.DATA.
- */
+/** The records of Wizardry IV (SCENARIO.DATA) and V (DRAGON.DATA) */
 class DragonFormat : public ScenarioFormat {
 private:
 	bool _wizardry5;
@@ -53,12 +48,7 @@ public:
 	void load(const ScenarioFile &file, ScenarioData &data) const override;
 	bool loadPlayers(const byte *src, uint size, uint count, ScenarioData &data) const override;
 
-	/**
-	 * A maze level as the original's two records, one after the other
-	 * (BlockMaze::kDataSize bytes), as it writes them back (REWARDS 11,
-	 * 12) and saves store them. The bits the records do not use are
-	 * written as zero.
-	 */
+	/** The two level records, one after the other (REWARDS 11, 12); unused bits are zero */
 	static void readLevel(const byte *src, BlockMaze &level);
 	static void writeLevel(const BlockMaze &level, byte *dst);
 };

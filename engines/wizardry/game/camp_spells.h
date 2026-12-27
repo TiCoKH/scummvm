@@ -27,13 +27,7 @@
 
 namespace Wizardry {
 
-/**
- * The spells that can be cast in camp, by the rules of Wizardry I.
- *
- * The caster must know the spell and have a casting of its level left;
- * the target is asked for; the casting is used up; and only then, in a
- * field where spells fizzle, the spell fails all the same.
- */
+/** The spells that can be cast in camp, by the rules of Wizardry I */
 class CampSpells {
 public:
 	enum Result {
@@ -54,17 +48,11 @@ public:
 		kBestowFavour     ///< Wizardry V: IHALON, ask which favour
 	};
 
-	/** True if the spell does something in camp */
 	static bool isCampSpell(int spell);
 
-	/** True if it is cast on a member of the party */
 	static bool needsTarget(int spell);
 
-	/**
-	 * Casts a spell the caster is able to cast
-	 * @param target    Place in the party of whom it is for, if it needs one
-	 * @param fromItem  The spell of an item: no casting is used up
-	 */
+	/** The spell of an item uses up no casting */
 	static Result cast(Party &party, uint caster, int spell, uint target, MazeState &maze,
 		bool fromItem = false);
 };

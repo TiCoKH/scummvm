@@ -33,7 +33,6 @@ class TileRenderer;
 class WideFont;
 struct TileImage;
 
-/** What the text of a release needs besides its messages */
 struct TextSetup {
 	enum {
 		kTitleFirst = 2018,   ///< message of the title's first line, TitleScreens::kTitleFirst
@@ -46,11 +45,7 @@ struct TextSetup {
 	Common::String titleLines[kTitleLines];   ///< the title's lines, from the ASCII text
 };
 
-/**
- * Reads the files of one kind of release, and knows what its machine
- * does with them. There is a class for each kind; the rest of the engine
- * asks this one rather than which platform it runs on.
- */
+/** Reads the files of one kind of release */
 class ReleaseReader {
 protected:
 	const Profile &_profile;
@@ -61,13 +56,11 @@ public:
 
 	const Profile &profile() const { return _profile; }
 
-	/** @returns false if the set's glyphs cannot be read */
 	virtual bool openCharSet(const GfxSet &gfx, CharSet &charset) const;
 
 	/** Whether the game options choose the "400" set over the "200" one */
 	virtual bool prefersHighSet() const = 0;
 
-	/** Sets the colours the game options choose */
 	virtual void setColours(TileRenderer &renderer) const {}
 
 	/** Whether the machine beeps with its speaker, as the original does */
@@ -76,20 +69,14 @@ public:
 	/** Whether the title is built as the original program builds it */
 	virtual bool hasOriginalTitle() const { return true; }
 
-	/**
-	 * Opens the messages in the language the game options ask for. Calls
-	 * error() if they cannot be read.
-	 */
+	/** Calls error() if they cannot be read */
 	virtual void openText(MessageData &messages, TextSetup &setup);
 
-	/** @returns false if the scenario is missing or not of the kind expected */
 	virtual bool openScenario(ScenarioFile &scenario) const;
 
-	/** @returns false if the set has no title picture */
 	virtual bool openTitle(const GfxSet &gfx, TileImage &image) const = 0;
 };
 
-/** The IBM-PC releases */
 class IbmReader : public ReleaseReader {
 public:
 	explicit IbmReader(const Profile &profile) : ReleaseReader(profile) {}

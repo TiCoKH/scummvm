@@ -138,13 +138,11 @@ void Battle::loadEnemyGroup(int monsterId, int group) {
 	g.monsterId = monsterId;
 	g.enemy = _monsters[monsterId];
 
-	// A monster may bring another kind along, and that one another;
-	// the deeper the level, the more groups there can be
+	// A monster may bring another kind along, more often on deeper levels
 	const int deepEnough = _maze.rules.fewerPartnerGroups ? group : group - 1;
 	if (group < 4 && deepEnough < _maze.level && g.enemy.partnerId > 0) {
 		bool comes = (int)roll(100) < g.enemy.partnerChance;
-		// Wizardry III: the guardians of a room always come with theirs,
-		// and the last monster with nobody
+		// Wizardry III: room guardians always bring theirs, the last monster nobody
 		if (_maze.rules.scenario == 3) {
 			comes = (comes || (group == 1 && _kind == kEncounterGuardians)) &&
 				monsterId != (int)_monsters.size() - 1;
@@ -216,9 +214,7 @@ void Battle::begin(int monsterId, bool canRun, int kind) {
 	if (_maze.level == _maze.lastLevel || _groups[1].monsterId < 0)
 		return;
 
-	// Not for those whose resistances have bit 0 set, nor for monster 96
-	// (in Wizardry II the guardians of the pieces);
-	// and only for a party with someone good or evil in it
+	// Not for resistance bit 0 or monster 96, and only if someone is good or evil
 	enum {
 		kNeverFriendly = 96
 	};
@@ -362,9 +358,7 @@ void Battle::updateParty() {
 }
 
 void Battle::sortParty() {
-	// The healthiest go to the front, where the monsters reach them;
-	// those of the same health keep their order. (The original first
-	// puts everyone back in the order of the start of the fight.)
+	// The healthiest go to the front, keeping their order
 	const uint count = _party.size();
 	Common::Array<uint> order;
 	for (int status = kStatusOk; status <= kStatusLost; ++status) {
@@ -570,8 +564,7 @@ void Battle::orderUseItem(uint member, uint slot, const Item &item, int target) 
 bool Battle::tryRun() {
 	clearOrderTexts();
 
-	// Wizardry III: from the last monster the party always gets away, to
-	// a level of its outlook; a neutral one to the castle
+	// Wizardry III: the party always gets away from the last monster
 	if (isLastMonster(1)) {
 		_maze.level = 0;
 		_maze.x = _maze.y = 0;
@@ -878,8 +871,7 @@ void Battle::dispel(int member) {
 		chance -= 40;
 	chance = MAX(chance, 5);
 
-	// Only the undead can be dispelled. Those that are give no
-	// experience, which is paid by the count at the start.
+	// Dispelled undead give no experience
 	int count = 0;
 	for (int i = 0; i < g.aliveCount; ++i) {
 		Fighter &f = g.members[i];
@@ -947,8 +939,7 @@ void Battle::breathe(int gi, int index) {
 void Battle::runRound(MessageLines &lines) {
 	_lines = &lines;
 
-	// The spells ordered are paid for now, cast or not; an item that
-	// breaks turns into another
+	// The spells ordered are paid for now, cast or not
 	for (uint i = 0; i < _party.size(); ++i) {
 		if (_groups[0].members[i].action <= 0)
 			continue;
@@ -1045,8 +1036,7 @@ void Battle::castWish(int spell, int member) {
 	--c.level;
 	_drained[member] = true;
 
-	// Three boons; HAMAN draws from the first four, though one already
-	// drawn moves on to the next free one, past them if need be
+	// HAMAN draws from the first four; one already drawn moves on to the next free one
 	bool drawn[kBoonCount] = {};
 	for (int n = 0; n < 3; ++n) {
 		int b = roll(spell == MAHAMAN ? 7 : 4);
@@ -1128,8 +1118,7 @@ void Battle::pickSpell(int gi, int index) {
 		while (level > 1 && roll(100) > 70)
 			--level;
 
-		// Now and then the group loses its highest spell level
-		// (the place of this roll among the others is not certain)
+		// The place of this roll among the others is not certain
 		if (roll(g.aliveCount + 2) == 0)
 			--g.enemy.mageSpellLevel;
 
@@ -1171,8 +1160,7 @@ void Battle::cast(int gi, int index) {
 		return;
 	}
 
-	// The party aims at a group, and each member at the monster of it
-	// that stands opposite; a monster aims at one of the party
+	// Each member aims at the monster opposite, a monster at one of the party
 	int targetGroup = 0, targetMember = f.target;
 	if (gi == 0) {
 		targetGroup = f.target;

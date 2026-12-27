@@ -28,23 +28,8 @@
 namespace Wizardry {
 
 /**
- * Draws the view into the maze as the original does: with glyphs of the
- * character set, into the 36 x 20 tiles inside the main window. Up to four
- * squares ahead are shown with light, two without.
- *
- * The lists of runs of glyphs are those of the original program, one list
- * for each depth and for a wall, an opening or a door on each side.
- *
- * Japanese Wizardry I (PC-98 and the other Japanese machines) draws the
- * same runs but knows no shading of dark squares beside or ahead: walking
- * the view into a dark square whose third number is 0 fills what is left
- * of the view with glyph 96 and ends it. A hidden door there shows as a
- * door in a lit square with light, or one time in six without.
- *
- * Stairs, elevators and special squares show as marks on the floor or
- * the ceiling of the party's square, the square ahead, and the squares
- * beside them that no wall hides. The Japanese character sets have the
- * same glyphs for them.
+ * Draws the maze with glyphs, from the original's lists of runs, into 36 x 20 tiles.
+ * Japanese Wizardry I has no shading of dark squares: one ends the view
  */
 class MazeViewDrawer {
 public:
@@ -53,10 +38,7 @@ public:
 		kHeight = 20
 	};
 
-	/**
-	 * The glyphs and the shape of a mark, for a square on the left, on the
-	 * right or straight ahead
-	 */
+	/** The glyphs and the shape of a mark */
 	struct FeatureShape {
 		uint16 downLeft, downRight;   ///< edges of a hole in the floor
 		uint16 upLeft, upRight;       ///< edges of a hole in the ceiling
@@ -81,8 +63,7 @@ private:
 	bool _leftVisible, _rightVisible;
 	bool _leftAheadVisible, _rightAheadVisible;
 
-	// Columns still to be drawn into: what lies outside is hidden
-	// behind nearer walls
+	// What lies outside is hidden behind nearer walls
 	int _clipLeft, _clipRight;
 	bool _done;
 	int _markX = -1, _markY = -1;   ///< another square with a special's mark
@@ -112,10 +93,6 @@ private:
 	void depth3();
 
 public:
-	/**
-	 * @param japanese  Draw as Japanese Wizardry I does: a hidden door
-	 *                  may show by luck
-	 */
 	MazeViewDrawer(TextWindow &window, const MazeLevel &level, const MazeState &state, bool lit,
 		bool japanese = false);
 

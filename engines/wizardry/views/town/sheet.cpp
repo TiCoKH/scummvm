@@ -93,8 +93,7 @@ enum {
 	kGoldDigits = 12
 };
 
-// Results of "R)EAD/E)QUIP/T)RADE/D)ROP/P)OOL GOLD/I)DENTIFY/l)EAVE"; in camp, for
-// the healthy, "S)PELL/U)SE" come before "l)EAVE"
+// Results of "R)EAD/E)QUIP/T)RADE/D)ROP/P)OOL GOLD/I)DENTIFY/l)EAVE"
 enum {
 	kRead, kEquip, kTrade, kDrop, kPoolGold, kIdentify, kLeaveSheet,
 	kCastSpell = 100, kUseItem

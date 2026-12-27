@@ -27,10 +27,7 @@
 namespace Wizardry {
 namespace InMaze {
 
-/**
- * Wizardry V (SHOPS 46, 47): the way back to the castle, and the ending
- * when the Sorn's item 131 is brought along
- */
+/** Wizardry V (SHOPS 46, 47): the way back to the castle, and the ending */
 class BlockEndingView : public Town::TownView {
 private:
 	enum State {

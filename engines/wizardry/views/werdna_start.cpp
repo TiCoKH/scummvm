@@ -33,8 +33,7 @@ enum {
 	kChoiceLeave = 1,
 	kChoiceMove = 2,
 
-	// The story shows pictures 41 to 44 side by side; the ghost of
-	// Trebor 45 to 48
+	// The story shows pictures 41 to 44, the ghost of Trebor 45 to 48
 	kStoryPicture = 41,
 	kGhostPicture = 45,
 	kStoryPictures = 4,
@@ -200,8 +199,7 @@ void WerdnaStart::newGame() {
 }
 
 void WerdnaStart::enterMaze() {
-	// SHOPS 7: Werdna as saved, or waking in his tomb. The levels come
-	// fresh from the scenario.
+	// SHOPS 7: Werdna as saved, or waking in his tomb
 	Common::Array<Character> roster;
 	roster.push_back(_game.werdna());
 	_G(party).setRoster(roster);

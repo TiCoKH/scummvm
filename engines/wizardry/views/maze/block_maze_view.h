@@ -30,10 +30,7 @@
 namespace Wizardry {
 namespace InMaze {
 
-/**
- * Walking in the maze of Wizardry V (RUNNER 63): the view, moves, kicking
- * doors, the camp, and stairs and other ways between levels
- */
+/** Walking in the maze of Wizardry V (RUNNER 63) */
 class BlockMazeView : public Town::TownView {
 private:
 	enum State {
@@ -55,7 +52,6 @@ private:
 		kDelay          ///< T)IME: the delay typed
 	};
 
-	/** What comes once the messages are said */
 	enum After {
 		kAfterNone,
 		kAfterPassage,   ///< the passage _passage is taken
@@ -69,7 +65,6 @@ private:
 		kAfterPool       ///< a dive done: the next one, unless all are out
 	};
 
-	/** What the dots are for */
 	enum Search {
 		kSearchBodies,
 		kSearchDoor,
@@ -78,7 +73,6 @@ private:
 	};
 
 	/** What the one chosen does */
-	/** A special's question */
 	enum Ask {
 		kAskAnswer,   ///< SPECIAL 42: the answer typed
 		kAskPay,      ///< SPECIAL 40: pay the fee, yes or no
@@ -173,10 +167,7 @@ private:
 	void stepOn(uint first);
 	/** RUNNER 56 */
 	void upkeep();
-	/**
-	 * RUNNER 64, 68: a passage on the square
-	 * @returns true if it acts
-	 */
+	/** RUNNER 64, 68: true if a passage acts */
 	bool passage();
 	/** RUNNER 67: to the place of square @p index, perhaps on another level */
 	void takePassage(uint index);
@@ -187,18 +178,11 @@ private:
 	void encounter();
 	/** RUNNER 51: a fight with @p monster announced */
 	void fight(int monster);
-	/**
-	 * RUNNER 64 for the squares of kinds 7 and 8 where the party is
-	 * @returns true if one acts as a special, which ends the step
-	 */
+	/** RUNNER 64: true if one acts as a special, which ends the step */
 	bool squareSpecials(uint first = 0);
 	/** RUNNER 65 once its text is read; then the squares from the next one, or afresh */
 	void conveyorDone();
-	/**
-	 * SPECIAL 1 for the kinds done: 6 (SPECIAL 41), 7 (SPECIAL 39), 8, 9
-	 * (SPECIAL 43) and 15 b = 1 (SPECIAL 44)
-	 * @returns false if nothing is shown
-	 */
+	/** SPECIAL 1: false if nothing is shown */
 	bool runSpecial(uint index);
 	/** SPECIAL 24: the party wiped out, or on */
 	void pitDone();
@@ -240,7 +224,6 @@ private:
 	void searchDone();
 	/** The level kept as it now is (REWARDS 11, 12) */
 	void keepLevel();
-	/** Leaves the menus and lets the maze go on */
 	void leave();
 	/** RUNNER 89: T)IME, the delay of the lines of a fight */
 	void setDelay(uint16 ascii);
@@ -258,14 +241,9 @@ public:
 	/** SHOPS 36: the party goes in, into camp at the stairs of level 1 */
 	static void enter();
 
-	/**
-	 * Back into the maze where the party now is, not by way of the camp
-	 * @param scanAfter  CAMP 37: the squares after this one act (RUNNER 1
-	 *                   as after a special), or -1
-	 */
+	/** @p scanAfter: the squares after this one act (CAMP 37), or -1 */
 	static void resume(int scanAfter = -1);
 
-	/** The party waits for a command, with nothing else on screen */
 	bool waitsForCommand() const { return _state == kWalking; }
 
 	/** REWARDS 50: SIRENS; RUNNER 1 sees global 45 and a fight comes (RUNNER 58) */

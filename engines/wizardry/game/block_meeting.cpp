@@ -179,8 +179,7 @@ void BlockMeeting::sayLines(uint message, bool wait) {
 		return;
 	}
 
-	// ROLLER 10: a short text starts a line down; RETURN after each four
-	// lines and at the end
+	// ROLLER 10: RETURN after each four lines and at the end
 	uint count = 0;
 	for (uint id = message; _messages.contains(id); ++id)
 		++count;

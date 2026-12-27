@@ -50,10 +50,7 @@ enum Alignment {
 	kAlignEvil = 3
 };
 
-/**
- * Bits of the marks of honour; the sheet shows each as the letter at its
- * place in kHonorMarks
- */
+/** Marks of honour, shown as the letters of kHonorMarks */
 enum Honor {
 	kHonorChevron = 0,   ///< Wizardry I: the amulet brought back
 	kHonorStar = 5,      ///< Wizardry III: the Star of Llylgamyn
@@ -65,19 +62,12 @@ enum Honor {
 
 extern const char *const kHonorMarks;
 
-/**
- * Dice: so many of so many sides, and something added
- */
 struct Dice3 {
 	int16 count, sides, bonus;
 
-	/** Rolls them; dice with no sides add nothing */
 	int roll() const;
 };
 
-/**
- * One place in a character's pack
- */
 struct ItemSlot {
 	bool equipped;
 	bool cursed;
@@ -86,14 +76,7 @@ struct ItemSlot {
 	bool armor; ///< Wizardry V: the body armour worn
 };
 
-/**
- * A character, as kept in record type 5 of the scenario file of IBM-PC
- * Wizardry I (208 bytes). A free place in the roster is a record with the
- * status "lost".
- *
- * Only the fields the town needs so far are taken out. The whole record is
- * kept, and the fields are written back into it, so nothing is lost.
- */
+/** A character (record type 5). load() keeps the whole record, so unknown fields survive */
 struct Character {
 	enum {
 		kRecordSize = 208,
@@ -120,8 +103,7 @@ struct Character {
 	int16 hp = 0, hpMax = 0;
 	int16 armorClass = 0;
 
-	// Battle figures. They follow from level, class, race and what is
-	// equipped, and are worked out again by Equip::recalc().
+	// Worked out by Equip::recalc()
 	int16 savingThrows[5] = {};   ///< lower is better: a roll of 0 to 19 above it saves
 	int16 hitBonus = 0;
 	int16 healPoints = 0;         ///< hit points regained every round
@@ -147,10 +129,7 @@ struct Character {
 	byte record[kRecordSize] = {};
 	byte recordWizardry5[kRecordSizeWizardry5] = {};   ///< Wizardry V: the record as read, with what is not modelled
 
-	/**
-	 * @param itemBase  What the record adds to the id of each item carried:
-	 *                  1000 in the scenario file of Wizardry III
-	 */
+	/** @p itemBase is what the record adds to item ids: 1000 in Wizardry III */
 	void load(const byte *src, int16 itemBase = 0);
 	/** A record of Wizardry V's PLAYER.DATA; record stays empty */
 	void loadWizardry5(const byte *src);
@@ -164,9 +143,7 @@ struct Character {
 	bool carries(int16 id) const;
 	void removeItem(uint index);
 
-	/**
-	 * Spells are numbered 1 to 21 (mage) and 22 to 50 (priest)
-	 */
+	/** Spells are numbered 1 to 21 (mage) and 22 to 50 (priest) */
 	bool knowsSpell(uint spell) const;
 	void learnSpell(uint spell);
 	void forgetSpell(uint spell);
@@ -180,11 +157,7 @@ struct Character {
 	uint16 protectVs2Wizardry5() const;
 	/** Wizardry V: clears words 77 and 79, which equipping starts with */
 	void clearExtraProtectionWizardry5();
-	/**
-	 * Wizardry V: words 103 to 114, the maze as it was when the party
-	 * quit (UTILITIE 14): the level's flags, then globals 44, 46, 47, 43,
-	 * 42, 41 and 40 in one word, and 36
-	 */
+	/** Wizardry V: words 103 to 114, the maze as when the party quit (UTILITIE 14) */
 	uint16 mazeStateWizardry5(uint word) const;
 	void setMazeStateWizardry5(uint word, uint16 value);
 };

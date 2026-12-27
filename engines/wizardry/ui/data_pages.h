@@ -34,13 +34,7 @@
 
 namespace Wizardry {
 
-/**
- * Pages of the debug gallery that show the data of the scenario: one
- * item, one monster, one reward, one character (Wizardry IV and V), one
- * person (Wizardry V) and the list of spells. They
- * only draw; the first row of the window is the heading, and the last
- * row is left free for the gallery's line of keys.
- */
+/** The pages of the debug gallery that show the scenario's data */
 class DataPages {
 public:
 	static void drawItem(TextWindow &window, const MessageData &messages, const ItemList &items, uint id);
@@ -48,14 +42,9 @@ public:
 	/** A reward table: its chest and traps, then each entry, gold or a range of items */
 	static void drawReward(TextWindow &window, const MessageData &messages, const RewardList &rewards, uint id);
 
-	/** Wizardry IV: the number of adventurers */
 	static uint characterCount(const ScenarioData &scenario);
 
-	/**
-	 * Wizardry IV: an adventurer, with its picture and the next of its party
-	 * @param pictureRight  Column after the picture, which ends on the
-	 * row above the last
-	 */
+	/** @p pictureRight is the column after the picture */
 	static void drawCharacter(TextWindow &window, const MessageData &messages, const ItemList &items,
 		const ScenarioData &scenario, const PictureFile &pictures, uint id, int pictureRight);
 
@@ -63,31 +52,17 @@ public:
 	static void drawCharacterWizardry5(TextWindow &window, const MessageData &messages, const ItemList &items,
 		const byte *record, uint id, uint count);
 
-	/**
-	 * Wizardry V: a person (record type 6), named by message 11000 + id.
-	 * Word 3 is the monster met; the reactions and the sixteen-word
-	 * scripts after them are shown as numbers.
-	 * @param first  First line shown
-	 * @returns the number of lines
-	 */
+	/** Wizardry V: a person (record type 6, named by message 11000 + id) */
 	static uint drawPerson(TextWindow &window, const MessageData &messages, const ScenarioData &scenario, uint id,
 		uint first);
 
-	/**
-	 * Wizardry V: a record of any type as words, from byte @p first on,
-	 * with the name of an item or a monster. The layouts are still to be
-	 * read.
-	 */
+	/** Wizardry V: a record as words, as the layouts are still to be read */
 	static void drawRecord(TextWindow &window, const MessageData &messages, const ScenarioFile &scenario,
 		RecordType type, uint id, uint first);
 
 	/** How many bytes of a record drawRecord() shows at a time */
 	static uint recordBytesPerPage(const TextWindow &window);
 
-	/**
-	 * The spells by number, from the first one given, as many as fit in
-	 * two columns
-	 */
 	static void drawSpells(TextWindow &window, const MessageData &messages, int first);
 
 	/** How many spells drawSpells() shows at a time */

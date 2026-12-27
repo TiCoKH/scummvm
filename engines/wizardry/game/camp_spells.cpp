@@ -138,8 +138,7 @@ CampSpells::Result CampSpells::cast(Party &party, uint casterIndex, int spell, u
 	if ((int)roll(100) <= 4 * vitality) {
 		target.hp = (spell == DI) ? 1 : target.hpMax;
 
-		// It costs a point of vitality; one too frail does not come back.
-		// (The original leaves that one in a state past "lost".)
+		// The original leaves one too frail in a state past "lost"
 		if (vitality == 3) {
 			target.status = kStatusLost;
 			return kRaiseFailed;

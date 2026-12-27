@@ -28,30 +28,18 @@
 
 namespace Wizardry {
 
-/**
- * Base class for the views of the releases that draw through the tile
- * screen. A view owns a rectangle of tiles, with or without a frame, and
- * draws by printing into it; it never deals with pixels, so the same view
- * serves every display.
- */
+/** Base class of the views that draw through the tile screen */
 class TileView : public UIElement {
 private:
 	Common::Rect _tiles;
 	bool _framed;
 
 protected:
-	/**
-	 * Draws the view. The window covers the tiles of the view.
-	 */
 	virtual void drawTiles(TextWindow &window) = 0;
 
 public:
-	/**
-	 * Creates a view that covers the whole screen
-	 */
 	TileView(bool framed);
 
-	/** The place of the view in tiles */
 	const Common::Rect &getTileBounds() const { return _tiles; }
 
 	void draw() override;

@@ -649,8 +649,7 @@ void TownScreens::drawShopLineWizardry5(TextWindow &window, const Character &c, 
 		kKindMisc = 6
 	};
 
-	// SHOPS 19: the price ends at column 27, then whether it is of use,
-	// and the kind, and for a weapon its range
+	// SHOPS 19: the price ends at column 27
 	const Common::String price = Common::String::format("%lld", (long long)item.price);
 	window.MVCURSOR(kPriceEnd - price.size(), line);
 	window.PRINTSTR(price);
@@ -677,8 +676,7 @@ void TownScreens::drawShopPack(uint member, const Shop &shop, Shop::Service serv
 		window.MVCURSOR(0, i);
 		window.printInt(i + 1, 1);
 
-		// * equipped, - equipped and cursed, ? not identified, # of no use to
-		// this class. Japanese Wizardry I shows no marks here.
+		// Japanese Wizardry I shows no marks here
 		if (_rules.japaneseScreens) {
 			window.PRINTSTR(") ");
 		} else {

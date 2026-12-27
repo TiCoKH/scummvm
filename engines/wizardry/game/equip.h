@@ -27,12 +27,7 @@
 
 namespace Wizardry {
 
-/**
- * A character's battle figures and what equipment does to them, as in
- * Wizardry I. Nothing here is kept from one time to the next: saving
- * throws, hit bonus, damage, armour class and number of attacks are worked
- * out afresh from level, class, race and the items equipped.
- */
+/** A character's battle figures and what equipment does to them, as in Wizardry I */
 class Equip {
 public:
 	enum {
@@ -42,36 +37,18 @@ public:
 	/** The kinds of equipment, in the order they are asked for */
 	static const int16 kKinds[kKindCount];
 
-	/**
-	 * The figures of a character with nothing equipped, and what comes
-	 * from items merely carried (healing, protection, resistance).
-	 * @param unequip  Whether to take everything off, as before equipping
-	 */
+	/** The figures with nothing equipped, and what items merely carried give */
 	static void begin(Character &c, const ItemList &items, bool unequip);
 
-	/**
-	 * Adds what an equipped item gives. An item made for another
-	 * alignment turns on its owner and counts as cursed.
-	 */
+	/** An item of another alignment turns on its owner and counts as cursed */
 	static void applyItem(Character &c, uint slot, const ItemList &items);
 
-	/**
-	 * Ends the working out
-	 * @param anyApplied  Whether applyItem() was called at all: a ninja
-	 *                    with nothing on is harder to hit
-	 */
+	/** A ninja with nothing on is harder to hit */
 	static void end(Character &c, bool anyApplied);
 
-	/**
-	 * Works out the figures from what is equipped now
-	 */
 	static void recalc(Character &c, const ItemList &items);
 
-	/**
-	 * Wizardry V (UTILITIE 15, 23, 29): as begin(), with V's figures.
-	 * Only items not cursed and of the owner's alignment count when
-	 * merely carried.
-	 */
+	/** Wizardry V (UTILITIE 15, 23, 29) */
 	static void beginWizardry5(Character &c, const ItemList &items, bool unequip);
 
 	/** Wizardry V (UTILITIE 24) */
@@ -83,15 +60,8 @@ public:
 	/** Wizardry V (UTILITIE 30): recalc() with V's figures */
 	static void recalcWizardry5(Character &c, const ItemList &items);
 
-	/**
-	 * The places in the pack with items of a kind that the class can use
-	 */
 	static Common::Array<uint> candidates(const Character &c, int kind, const ItemList &items);
 
-	/**
-	 * True if the item in a place of the pack has a power the character
-	 * can invoke
-	 */
 	static bool hasPower(const Character &c, uint slot, const ItemList &items);
 
 	/** What invoking a power has to say afterwards */
@@ -103,26 +73,15 @@ public:
 		kPowerScrying     ///< 1840 on: the orb
 	};
 
-	/**
-	 * Invokes the special power of an item: it may break into another
-	 * item first, then the power takes effect.
-	 * @param member  Place of the character in the party
-	 */
+	/** The item may break first, then the power takes effect */
 	static PowerText invokePower(Party &party, uint member, uint slot, const ItemList &items);
 
-	/** What a power does, once the item is invoked */
 	static PowerText applyPower(Party &party, uint member, int power);
 
-	/**
-	 * Wizardry V (UTILITIE 18): the item may break first, then its power
-	 * takes effect. It has nothing to say.
-	 */
+	/** Wizardry V (UTILITIE 18) */
 	static void invokePowerWizardry5(Party &party, uint member, uint slot, const ItemList &items);
 
-	/**
-	 * Wizardry V's powers 1 to 36
-	 * @param spell  The item's spell, for powers 21 and 22
-	 */
+	/** @p spell is the item's, for powers 21 and 22 */
 	static void applyPowerWizardry5(Party &party, uint member, int power, int spell);
 
 	enum IdentifyResult {
@@ -132,20 +91,10 @@ public:
 		kTouched         ///< Wizardry V: said instead of either
 	};
 
-	/**
-	 * A bishop tries to identify an item of the pack. It works if a roll
-	 * of 0 to 99 is above 90 - 5 x level. Whether it works or not, below
-	 * 35 - 3 x level the bishop touches the item, and a cursed one takes
-	 * hold.
-	 * @param cursed  Set if a curse took hold: the item must be equipped
-	 */
+	/** Works above 90 - 5 x level; below 35 - 3 x level a cursed item takes hold */
 	static IdentifyResult identify(Character &c, uint slot, const ItemList &items, bool &cursed);
 
-	/**
-	 * Wizardry V (CAMP 53): it works below 20 x (level - the item's
-	 * identify level + 1), within 5 and 75. A bishop below twice the
-	 * identify level may touch it: that frightens an unharmed bishop.
-	 */
+	/** Wizardry V (CAMP 53) */
 	static IdentifyResult identifyWizardry5(Character &c, uint slot, const ItemList &items,
 		bool &cursed);
 };

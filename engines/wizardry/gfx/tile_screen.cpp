@@ -100,8 +100,7 @@ void TileScreen::addImage(const TileImage &image, int col, int row, bool skipBla
 	if (slot == _images.size())
 		_images.push_back(Image());
 
-	// The same picture again (each redraw adds it anew) is neither copied
-	// nor drawn again; setTile() still marks the squares that change
+	// The same picture again is neither copied nor drawn again
 	Image &entry = _images[slot];
 	const bool same = entry.image.cols == image.cols && entry.image.rows == image.rows &&
 		entry.image.tileW == image.tileW && entry.image.tileH == image.tileH &&

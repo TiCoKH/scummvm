@@ -129,9 +129,7 @@ void EquipView::nextKind() {
 void EquipView::afterChoice() {
 	const Character &c = character();
 
-	// The last cursed item of the kind, if any, puts itself on. This also
-	// happens to a cursed item that was just chosen, which the original
-	// then counts twice.
+	// The original counts a cursed item that was just chosen twice
 	for (uint i = 0; i < _slots.size(); ++i) {
 		if (c.items[_slots[i]].cursed) {
 			_state = kCursed;

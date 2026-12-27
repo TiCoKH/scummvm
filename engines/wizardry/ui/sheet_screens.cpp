@@ -48,8 +48,7 @@ enum {
 };
 
 void SheetScreens::drawSheetAttributesWizardry5(TextWindow &window, const Character &c) {
-	// CAMP 9: one run of text, as in Wizardry I, with SWIM in place of
-	// the level, MARKS and RIP after piety, and agility with the hit points
+	// CAMP 9: one run of text
 	enum {
 		kMsgSwim = 607,
 		kMsgMarks = 660,
@@ -126,9 +125,7 @@ void SheetScreens::drawSheet(const Character &c) {
 	if (_rules.isBlockMaze()) {
 		drawSheetAttributesWizardry5(window, c);
 	} else {
-		// Three columns: an attribute, then gold, experience, hit points and
-		// status, then level, age and armour class. The original prints this
-		// as one run of text that wraps at the edge of the window.
+		// The original prints this as one run of text that wraps at the window's edge
 		uint label = kMsgSheetStrength;
 
 		window.MVCURSOR(0, 2);
@@ -189,7 +186,6 @@ void SheetScreens::drawSheet(const Character &c) {
 			window.PRINTCHR('/');
 	}
 
-	// The pack in two columns.
 	// * equipped, - equipped and cursed, ? not identified, # of no use to this class
 	const int secondColumn = _rules.japaneseScreens ? 18 : 19;
 	for (int i = 0; i < c.itemCount; ++i) {

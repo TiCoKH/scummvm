@@ -27,8 +27,7 @@
 namespace Wizardry {
 
 bool ScenarioFile::open(const char *name, const char *huffmanTable, bool wizardry5) {
-	// The title is a Pascal string of up to 40 characters. Then come four
-	// arrays with one word for each record type.
+	// A Pascal string of 40, then four arrays with one word for each record type
 	const uint kArrays = 0x2A;
 	const uint types = wizardry5 ? kRecordTypeCount : kRecordMazeExtra;
 
@@ -55,8 +54,7 @@ bool ScenarioFile::open(const char *name, const char *huffmanTable, bool wizardr
 			return false;
 
 		if (wizardry5) {
-			// The size is given; the characters lie outside the file
-			// (their first block is negative), in PLAYER.DATA
+			// The characters lie outside the file, in PLAYER.DATA
 			if (!t.third || (uint)t.third * t.perPair > 2 * kFileBlockSize)
 				return false;
 			t.recordSize = t.third;
@@ -65,11 +63,7 @@ bool ScenarioFile::open(const char *name, const char *huffmanTable, bool wizardr
 		if (t.firstBlock * kFileBlockSize > _data.size())
 			return false;
 
-		// The IBM-PC releases, and II and III everywhere, store the record
-		// size in the third word. In Wizardry I on the Japanese machines it
-		// is a number of blocks, and the records are those of the Apple II
-		// original, where items and monsters carry their names in front;
-		// their sizes are known.
+		// Japanese Wizardry I stores a number of blocks here and has Apple II records
 		static const uint16 kAppleSizes[kRecordTypeCount] = { 0, 894, 158, 168, 78, 208, 0, 0 };
 		t.recordSize = 2 * kFileBlockSize / t.perPair;
 		if (t.third && t.third <= t.recordSize && (uint)t.third * t.perPair > 2 * kFileBlockSize - t.third)

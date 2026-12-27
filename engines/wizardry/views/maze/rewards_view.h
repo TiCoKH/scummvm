@@ -32,10 +32,7 @@ class BattleScreens;
 
 namespace InMaze {
 
-/**
- * After a fight is won: the experience, the chest if there is one, and
- * the treasure.
- */
+/** After a won fight: the experience, the chest and the treasure */
 class RewardsView : public Town::TownView {
 private:
 	enum State {
@@ -92,11 +89,7 @@ protected:
 	void timeout() override;
 
 public:
-	/**
-	 * Shows what a victory brought, in place of the fight's view
-	 * @param experience  What each survivor got
-	 * @param kind        The kind of fight it was, an EncounterKind
-	 */
+	/** @p experience is what each survivor got */
 	static void start(int64 experience, int monsterId, int kind,
 		const Common::Array<Common::String> &drained = Common::Array<Common::String>());
 };

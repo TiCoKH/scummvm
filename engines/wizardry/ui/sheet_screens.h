@@ -26,9 +26,7 @@
 
 namespace Wizardry {
 
-/**
- * The character sheet, the spell books and equipping
- */
+/** The character sheet, the spell books and equipping */
 class SheetScreens : public Screens {
 private:
 	void drawSheetAttributesWizardry5(TextWindow &window, const Character &c);
@@ -40,55 +38,28 @@ public:
 	void drawSheet(const Character &c);
 	void drawSheetMenu(uint message, Menu &menu);
 
-	/**
-	 * The small window over the sheet that asks for something
-	 * @param lines  Centred lines from the top
-	 * @param input  Printed after them, at the left; nullptr for none
-	 */
+	/** @p input is printed after the lines; nullptr for none */
 	void drawSheetPopup(const Common::Array<Common::String> &lines, const Common::String *input);
 
-	/**
-	 * What the sheet says in that window, between asterisks
-	 */
 	void drawSheetNotice(const Common::String &text);
 
-	/**
-	 * Wizardry IV, CAMP 61: Werdna's eight item places at the left, the
-	 * nineteen of the black box at the right, and how to use it
-	 */
+	/** Wizardry IV, CAMP 61 */
 	void drawBlackBox(const Character &werdna, const WerdnaSaveGame &game);
 
-	/**
-	 * Wizardry IV, CAMP 60 and 25: the lines of a text from its first to
-	 * the first missing message, in a window across the screen
-	 */
+	/** Wizardry IV, CAMP 60 and 25: up to the first missing message */
 	void drawTextPages(uint firstMessage, int y = 3, int height = 20);
 
 	/** MALOR in camp: the steps chosen so far, and the menu of steps */
 	void drawMalor(int east, int north, int up, Menu &menu);
 
-	/**
-	 * Lines centred in a window in the middle, with the prompt to go on
-	 * below them; for what KANDI and DUMAPIC tell
-	 */
+	/** For what KANDI and DUMAPIC tell */
 	void drawReport(const Common::Array<Common::String> &lines);
 
-	/**
-	 * KANDI asking for a name
-	 */
 	void drawKandiName(const Common::String &typed);
 
-	/**
-	 * The items of one kind to choose from
-	 * @param kindIndex  Which of the six kinds, in the order asked
-	 * @param slots      Their places in the pack
-	 * @param prompt     Whether to ask which one
-	 */
+	/** @p slots are the places in the pack */
 	void drawEquipChoices(const Character &c, int kindIndex, const Common::Array<uint> &slots, bool prompt);
 
-	/**
-	 * The notice that a cursed item has put itself on
-	 */
 	void drawEquipCursed();
 	void drawInvokePower(const Character &c, uint slot);
 
@@ -97,9 +68,6 @@ public:
 
 	void drawSpellBooks(const Character &c, Menu &menu);
 
-	/**
-	 * The spells the character knows, one column for each spell level
-	 */
 	void drawSpellList(const Character &c, bool mage);
 };
 

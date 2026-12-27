@@ -30,29 +30,24 @@ enum {
 	kMsgStart = 2021,    // "S)TART GAME": its first letter is the key
 	kMsgMakeDisk = 2022,
 
-	// The creatures shown are the pictures from 4 to 29: the first three
-	// are the treasure, the chest and the grave
+	// The first three pictures are the treasure, the chest and the grave
 	kFirstCreature = 4,
 	kCreatureCount = 26,
 	// Wizardry IV shows adventurers: pictures 1 to 24
 	kFirstAdventurer = 1,
 	kAdventurerCount = 24,
 
-	// The original waits 30 times for 4 ticks of the PC's timer, which
-	// runs at 18.2 a second: about 6.6 seconds
+	// 30 times 4 ticks of the PC's timer, which runs at 18.2 a second
 	kShowFrames = kFrameRate * 30 * 4 * 10 / 182,
 
-	// Each row of the slide is one repaint, as fast as the PC could draw
-	// it. One frame is a guess at that.
+	// One frame is a guess at the PC's speed
 	kSlideFrames = 1,
 
 	// Rows of the screen with the two choices; a row higher in IV
 	kStartRow = 22,
 	kMakeDiskRow = 23,
 
-	// Wizardry V: pictures 82 and 83; the page changes after 25 waits,
-	// each a timed pause of 1 (about two ticks of the PC's timer), and
-	// each wait has one chance in seven of the flash
+	// Wizardry V: 25 waits of about two ticks, each with one chance in seven of the flash
 	kHeart = 82,
 	kHeartFlash = 83,
 	kBlockTickFrames = kFrameRate * 2 * 10 / 182,
@@ -62,8 +57,7 @@ enum {
 };
 
 uint16 Title::titleKey(uint id) const {
-	// The first letter of a choice, from the title's own lines: those of
-	// the ASCII text, whatever text the game shows
+	// From the title's own lines, which are always the ASCII text's
 	const Common::String &line = _G(titleLines)[id - TitleScreens::kTitleFirst];
 	return line.empty() ? 0 : (byte)line[0];
 }
@@ -103,8 +97,7 @@ void Title::newPictures() {
 	_pictures.clear();
 	for (int i = 0; i < count; ++i) {
 		TileImage image;
-		// Without a picture file there is nothing to show, but the cycle
-		// runs all the same
+		// The cycle runs even without a picture file
 		if (isWerdnaTitle())
 			_G(pictures).load(kFirstAdventurer + g_engine->getRandomNumber(kAdventurerCount - 1), image);
 		else
@@ -159,11 +152,7 @@ void Title::keyAfterSlide(uint16 key) {
 		return;
 	}
 
-	// M)AKE SCENARIO DISK made a copy of the scenario disk to play on.
-	// There is nothing to make here, so the key opens the gallery of the
-	// game's pictures, character set and messages instead: a feature for
-	// debugging, not mentioned on screen. Escape there comes back here.
-	// Wizardry IV: G, as before the title was read, does the same
+	// The original made a scenario disk here; the key opens the debug gallery instead
 	if (key && (key == titleKey(kMsgMakeDisk) || (isWerdnaTitle() && key == 'G'))) {
 		addView(&views()._gallery);
 		return;
@@ -222,8 +211,7 @@ void Title::drawTiles(TextWindow &window) {
 	if (!isOriginal()) {
 		_G(tiles).clear();
 
-		// The Japanese titles are 40 columns wide. Their row is assumed;
-		// it has not been read from those drivers.
+		// The row is assumed; it has not been read from those drivers
 		if (!_logo.empty())
 			window.showImage(_logo, (window.width() - _logo.cols) / 2, 2);
 		return;
@@ -272,8 +260,7 @@ bool Title::msgKeypress(const KeypressMessage &msg) {
 		return true;
 	}
 
-	// The original reads the key once the creatures are gone: a key cuts
-	// the wait short, and one pressed during the slide waits for its end
+	// The original reads the key once the creatures are gone
 	if (!_key)
 		_key = key;
 	if (_state == kShowing) {

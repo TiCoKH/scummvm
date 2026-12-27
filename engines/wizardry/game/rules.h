@@ -26,7 +26,6 @@
 
 namespace Wizardry {
 
-/** What wins a game when it is brought back to town */
 enum Goal {
 	kGoalNone,
 	kGoalAmulet,   ///< Wizardry I: Werdna's amulet, item 94
@@ -35,13 +34,8 @@ enum Goal {
 	kGoalSorn      ///< Wizardry V: item 131, the Sorn slain
 };
 
-/**
- * Where the program of one release works differently from the others,
- * worked out once from its profile. The game and the views read these
- * rather than asking which platform they run on.
- */
+/** Where a release's program differs from the others, worked out from its profile */
 struct Rules {
-	/** Which of the original programs the release runs */
 	enum Program {
 		kProgramMaze,     ///< Wizardry I to III: the town and the maze of 20 x 20 squares
 		kProgramWerdna,   ///< Wizardry IV: Werdna in the maze, no town
@@ -55,7 +49,6 @@ struct Rules {
 	bool isWerdna() const { return program == kProgramWerdna; }
 	bool isBlockMaze() const { return program == kProgramBlock; }
 
-	/** What wins the game; none in Wizardry IV, which ends in the maze */
 	Goal goal = kGoalNone;
 
 	/** The castle can be entered: Wizardry I to III and V */
@@ -68,16 +61,10 @@ struct Rules {
 	bool knightPieces = false;
 	/** The gallery can show the scenario's items and monsters: Wizardry I to IV */
 	bool galleryRecords = true;
-	/**
-	 * Wizardry IV with LINES.24 on the disk (global 2063): the party, the
-	 * sheet and its windows sit a row higher
-	 */
+	/** Wizardry IV with LINES.24 on the disk (global 2063): windows sit a row higher */
 	bool linesOf24 = false;
 
-	/**
-	 * Japanese Wizardry I, the 1985 program: its own screens, menus and
-	 * texts. Where its game rules differ they have their own fields.
-	 */
+	/** Japanese Wizardry I: its own screens, menus and texts */
 	bool japaneseScreens = false;
 
 	/** Japanese Wizardry I and Wizardry II: one partner group fewer comes along */
@@ -95,19 +82,13 @@ struct Rules {
 	/** Door edge at depth 2 on the right: Wizardry I's stray 0x80, 0 in DOS II and III */
 	uint16 doorEdgeGlyph = 0x80;
 
-	/**
-	 * Japanese Wizardry I: a typed spell name is the first spell it fits,
-	 * not one of those the character knows
-	 */
+	/** Japanese Wizardry I: a typed name takes the first spell it fits, known or not */
 	bool spellByFirstFit = false;
 
 	/** Japanese Wizardry I: any item with a spell is used in a fight, equipped or not */
 	bool anyItemWithSpellInFight = false;
 
-	/**
-	 * Japanese Wizardry I: poison and healing items work on everyone
-	 * after every step, elsewhere on each one time in eight
-	 */
+	/** Japanese Wizardry I: elsewhere one step in eight for each member */
 	bool poisonEveryStep = false;
 
 	/** A week at the inn makes a character older; not in Japanese Wizardry I */
@@ -120,7 +101,6 @@ struct Rules {
 	bool sellEquippedAsks = true;
 };
 
-/** The rules of a release */
 Rules makeRules(const Profile &profile);
 
 } // End of namespace Wizardry

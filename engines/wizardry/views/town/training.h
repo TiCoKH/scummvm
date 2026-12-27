@@ -30,9 +30,6 @@ class TownScreens;
 
 namespace Town {
 
-/**
- * The training grounds: making characters and listing the roster
- */
 class TrainingView : public TownView {
 private:
 	enum State {
@@ -91,7 +88,6 @@ private:
 	Common::String _japaneseName;     ///< the name typed for a new character
 	bool _pressShown = true;          ///< the roster's PRESS popup, which blinks
 
-	/** Back to where the grounds start: the menu, or the name prompt */
 	void goHome();
 
 	/** ROLLER 14: the roster, its PRESS popup shown and hidden in turn */
@@ -103,7 +99,6 @@ private:
 	/** A text of the menu and of the making of a character */
 	Common::String text(uint id) const;
 
-	/** Attributes back at the race's starting values and a new bonus */
 	void startPoints(int bonus);
 
 	void startCreate();
@@ -113,14 +108,12 @@ private:
 
 	/** Looking after a character, and legacies */
 	void drawEditing(TownScreens &townScreens);
-	/** The making of a character */
 	void drawMaking(Screens &screens, TownScreens &townScreens);
 
 	void typeInto(uint16 ascii, bool hidden);
 	void adjust(int by);
 	bool anyClassOpen() const;
 
-	/** The keys of one state; true to redraw */
 	bool chooseMenu(int result);
 	bool chooseJapaneseName(uint16 ascii);
 	bool chooseJapaneseCreate(uint16 ascii);

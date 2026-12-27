@@ -28,12 +28,7 @@
 
 namespace Wizardry {
 
-/**
- * The screen as the game sees it: 40 x 25 tiles on every machine. Text,
- * window frames, the maze view and pictures are all made of tiles, as in
- * the original display driver. Nothing here knows how large a tile is in
- * pixels; that is the business of TileRenderer.
- */
+/** The screen as the game sees it: 40 x 25 tiles on every machine */
 class TileScreen {
 public:
 	enum {
@@ -79,46 +74,26 @@ public:
 
 	const Tile &tile(int col, int row) const { return _tiles[row][col]; }
 
-	/**
-	 * Whether text holds two-byte (Shift-JIS) characters, as in Japanese
-	 * Wizardry I. A byte 0x81 to 0x9F starts one, which takes one tile.
-	 */
+	/** A byte 0x81 to 0x9F starts a two-byte character, which takes one tile */
 	void setTwoByteText(bool twoByte) { _twoByte = twoByte; }
 	bool twoByteText() const { return _twoByte; }
 
 	/** Tiles a string takes: a two-byte character counts once */
 	int textWidth(const Common::String &str) const;
 
-	/**
-	 * The glyph of a two-byte character, as the PC-98 driver finds it
-	 * (offset 0x10AA): hiragana from 0x81, katakana from 0xD4
-	 * @returns 0 for any other: kanji and symbols, which the PC-98 takes from
-	 *          its kanji ROM (kWide tiles)
-	 */
+	/** The PC-98 driver's table (offset 0x10AA); 0 for kanji and symbols */
 	static uint16 twoByteGlyph(byte lead, byte trail);
 
-	/**
-	 * Changes a tile. Positions outside the screen are ignored.
-	 */
 	void setTile(int col, int row, TileType type, uint16 value = 0, uint8 slot = 0);
 
 	void setBlank(int col, int row) { setTile(col, row, kBlank); }
 
-	/**
-	 * Puts a glyph. Glyphs 0 and 32 are blank whatever the character set
-	 * holds, as in the original driver.
-	 */
+	/** Glyphs 0 and 32 are always blank, as in the original driver */
 	void setGlyph(int col, int row, uint16 glyph);
 
 	void clear();
 
-	/**
-	 * Shows an image with its top left tile at the given position. The
-	 * screen keeps a copy. Tiles outside the screen are left out.
-	 * @param skipBlank  Leave the tiles below the image's empty ones as they
-	 *                   are: an image in a bit plane of its own, as the
-	 *                   PC-98 title, lets them show through
-	 */
+	/** Copies the image; @p skipBlank lets the tiles below its empty ones show through */
 	void addImage(const TileImage &image, int col, int row, bool skipBlank = false);
 
 	const TileImage &image(uint slot) const { return _images[slot].image; }

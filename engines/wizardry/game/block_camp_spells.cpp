@@ -333,8 +333,7 @@ Maze::MalorResult BlockCampSpells::malor(const MessageData &messages, Party &par
 		return Maze::kMalorMoat;
 	}
 
-	// Some blocks turn MALOR back, and so does the way out of the
-	// blocks of level 8 beyond the eighth
+	// Some blocks turn MALOR back, as does the way out of level 8's blocks past the eighth
 	uint fromBlock = 0;
 	bool fromHidden = false;
 	if (state.level == kMalorLevel && levelTo != kMalorLevel) {

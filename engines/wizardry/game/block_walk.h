@@ -32,9 +32,7 @@ class MessageData;
 class Party;
 struct Character;
 
-/**
- * Wizardry V: where the party is, and what lasts while it is in the maze
- */
+/** Where the party is in Wizardry V's maze, and what lasts while it is there */
 struct BlockMazeState {
 	int16 x = 0, y = 0;        ///< globals 11 and 10
 	int16 level = 1;           ///< global 9; 0 is the castle
@@ -53,21 +51,14 @@ struct BlockMazeState {
 	uint8 locks[4] = {};
 	bool flagsKept = false;    ///< REWARDS 82: a restart brought the level's flags along
 
-	/** The flags of the level the party is on */
 	uint16 *levelFlags();
 	const uint16 *levelFlags() const;
-	/** Sets or clears a flag of the level the party is on */
 	void setFlag(uint flag, bool on);
 
-	/** Everything above, for a save made in the maze */
 	void synchronize(Common::Serializer &s);
 };
 
-/**
- * Wizardry V: what the original writes back into its scenario file, the
- * levels as changed (REWARDS 11, 12), the flags kept for good (global
- * 1816), the people met (ROLLER 4) and the people killed (global 1848)
- */
+/** Wizardry V: what the original writes back into its scenario file */
 class BlockLevels {
 public:
 	enum {
@@ -87,10 +78,6 @@ private:
 public:
 	BlockLevels();
 
-	/**
-	 * A new game: no level changed, the flags as the scenario's header
-	 * (global 1759, the file's first bytes) has them
-	 */
 	void reset(const ScenarioData &scenario);
 
 	/** A level as loaded, with what changed on it */
@@ -101,17 +88,10 @@ public:
 	void enterLevel(BlockMazeState &state) const;
 	/** Sets a flag of the level the party is on; for good as well if @p kept */
 	void setFlag(BlockMazeState &state, uint flag, bool kept);
-	/**
-	 * RUNNER 75: a flag of a level (from 0) cleared, set or toggled
-	 * (@p how 0 to 2); copied to the flags kept for good if @p kept
-	 */
+	/** RUNNER 75: clears, sets or toggles a flag (@p how 0 to 2) */
 	void changeFlag(BlockMazeState &state, uint level, uint flag, uint how, bool kept);
 
-	/**
-	 * A person's record (type 6) as last written back, else as in the
-	 * scenario
-	 * @returns false if there is no such person
-	 */
+	/** A person's record (type 6) as last written back, else as in the scenario */
 	bool person(const ScenarioData &scenario, uint number, byte *record) const;
 	/** A person's level, or 0 if there is no such person */
 	int personLevel(const ScenarioData &scenario, uint number) const;
@@ -129,10 +109,7 @@ public:
 	bool synchronize(Common::Serializer &s);
 };
 
-/**
- * REWARDS 83: areas of a level, each spread through open walls from
- * squares of the level's data, within one block
- */
+/** REWARDS 83: areas of a level, spread through open walls within one block */
 class BlockAreas {
 public:
 	enum Area {
@@ -157,10 +134,7 @@ public:
 	void set(uint area, const BlockMaze &level, int x, int y, bool on);
 };
 
-/**
- * Wizardry V (globals 35 and 74): monsters of a fight square that come
- * after the party, three at most
- */
+/** Wizardry V (globals 35 and 74): monsters that come after the party, three at most */
 struct BlockStalker {
 	int16 monster = 0;
 	int16 message = 0;     ///< said now and then as it comes near
@@ -170,9 +144,7 @@ struct BlockStalker {
 	int16 direction = 0;   ///< where it comes from
 };
 
-/**
- * Rules for walking in the maze of Wizardry V
- */
+/** Rules for walking in the maze of Wizardry V */
 class BlockWalk {
 public:
 	enum {
@@ -188,16 +160,12 @@ public:
 	/** RUNNER 86: a wall of a square; rock all round where no block is */
 	static uint wall(const BlockMaze &level, int x, int y, int direction);
 
-	/** True where no block is */
 	static bool inRock(const BlockMaze &level, int x, int y);
 
 	/** SHOPS 36: the party at the stairs of level 1 */
 	static void enter(BlockMazeState &state, Party &party);
 
-	/**
-	 * RUNNER 83, 61: one step forward, the place before kept
-	 * @returns false if the party ends up in rock
-	 */
+	/** RUNNER 83, 61: false if the party ends up in rock */
 	static bool step(BlockMazeState &state, const BlockMaze &level);
 
 	/** RUNNER 88: quarter turns to the right */
@@ -209,20 +177,13 @@ public:
 	/** RUNNER 9: nothing gives light in a dark area */
 	static void darkness(BlockMazeState &state, const BlockMaze &level, const BlockAreas &areas);
 
-	/**
-	 * RUNNER 56, after a step: for each member, one time in eight, the
-	 * asleep or afraid may come round, poison hurts and healing works
-	 * @param died  Gets the members who died of it
-	 */
+	/** RUNNER 56, after a step: waking, poison and healing, one time in eight each */
 	static void upkeep(Party &party, Common::Array<uint> &died);
 
 	/** RUNNER 59: in rock, everyone is lost for good */
 	static void lostInRock(Party &party);
 
-	/**
-	 * RUNNER 63: after each command, a fight now and then; always in some
-	 * rooms, and now and then in others when the door was kicked in
-	 */
+	/** RUNNER 63: a random fight, more likely in rooms and behind kicked doors */
 	static bool encounterDue(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state,
 		bool kicked);
 
@@ -234,11 +195,7 @@ public:
 	/** RUNNER 51: a BlockBattle::RoomKind */
 	static int roomKind(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state);
 
-	/**
-	 * REWARDS 17, 18: the squares of the party's block reached through
-	 * open walls, a bit for each y in a byte for each x
-	 * @returns how many there are, a dot each on screen
-	 */
+	/** REWARDS 17, 18: the squares reached through open walls, bit y of byte x */
 	static uint search(const BlockMaze &level, const BlockMazeState &state, byte reached[BlockMaze::kBlockSize]);
 
 	/** REWARDS 13: who lies on the squares reached, by roster number */
@@ -248,10 +205,7 @@ public:
 	/** REWARDS 15: one found joins the party, where the last member is */
 	static bool pickUp(Party &party, uint rosterIndex);
 
-	/**
-	 * UTILITIE 13, 14: Q)UIT; everyone keeps the place and the maze's
-	 * state, and the party breaks up
-	 */
+	/** UTILITIE 13, 14: Q)UIT leaves the party where it is */
 	static void quit(Party &party, const BlockMaze &level, const BlockMazeState &state);
 
 	/** GAMEUTIL 23, 24 (1): those out in the maze who can restart, by roster number */
@@ -260,41 +214,20 @@ public:
 	/** GAMEUTIL 23, 24 (2): those not lost at the place of @p first, it too */
 	static Common::Array<uint> samePlace(const Party &party, uint first);
 
-	/**
-	 * GAMEUTIL 25 and REWARDS 82: a party restarted, @p first and then
-	 * @p others in order, where they quit and with the maze's state kept
-	 * @param level  The level they quit on
-	 */
+	/** GAMEUTIL 25 and REWARDS 82: a party restarted where it quit */
 	static void restart(Party &party, uint first, const Common::Array<uint> &others, const BlockMaze &level,
 		BlockMazeState &state);
 
-	/**
-	 * RUNNER 71, SPECIAL 39: a square of kind 7 sets the locks of the
-	 * square's sides, and perhaps its own flag
-	 * @returns true if b bit 5 asks for RUNNER 9: the light checked
-	 * against the dark areas, the view drawn anew
-	 */
+	/** RUNNER 71, SPECIAL 39: a square of kind 7 sets locks; true if b bit 5 asks for RUNNER 9 */
 	static bool exits(const BlockMaze &level, BlockLevels &levels, BlockMazeState &state, uint index);
 
-	/**
-	 * REWARDS 20: who of those in good health finds what is there, by a
-	 * chance from @p base, level, luck, race and thieving
-	 * @returns the member, or -1
-	 */
+	/** REWARDS 20: who finds what is there, or -1 */
 	static int searchRoll(const Party &party, int base);
 
-	/**
-	 * REWARDS 22: a square of kind 8 where the party is, which I)NSPECT's
-	 * hidden items finds
-	 * @returns its index, or -1
-	 */
+	/** REWARDS 22: the hidden item (kind 8) of the party's square, or -1 */
 	static int hiddenItem(const BlockMaze &level, const BlockMazeState &state);
 
-	/**
-	 * REWARDS 21: what finding square @p index does to the flags: c bits
-	 * 0-7 the flag set to c bit 10, c bits 8-9 the square off as with
-	 * RUNNER 71's b bits 6-7
-	 */
+	/** REWARDS 21: c bits 0-7 the flag, bit 10 its value, bits 8-9 the square off */
 	static void reveal(const BlockMaze &level, BlockLevels &levels, BlockMazeState &state, uint index);
 
 	/** REWARDS 25: a secret door ahead that can be found */
@@ -303,27 +236,17 @@ public:
 	/** REWARDS 26: the secret door ahead becomes a door */
 	static void openSecretDoor(BlockMaze &level, const BlockMazeState &state);
 
-	/**
-	 * REWARDS 30: the square of kind 7 whose side ahead is locked
-	 * @returns its index, or -1
-	 */
+	/** REWARDS 30: the square of kind 7 whose side ahead is locked, or -1 */
 	static int lockedSquare(const BlockMaze &level, const BlockMazeState &state);
 
 	/** REWARDS 31: the lock ahead taken off */
 	static void unlock(BlockMaze &level, BlockMazeState &state, int square);
 
-	/**
-	 * REWARDS 32, 33: the chance in 100 of picking the lock of square
-	 * @p square, or opening it with DESTO
-	 */
+	/** REWARDS 32, 33: the chance in 100 of picking a lock, or opening it with DESTO */
 	static int lockChance(const BlockMaze &level, const BlockMazeState &state, int square, const Character &c,
 		bool desto);
 
-	/**
-	 * RUNNER 73: the walls b of the square at place c, until the level is
-	 * loaded again
-	 * @returns true where the party stands on it
-	 */
+	/** RUNNER 73: true where the party stands on the square changed */
 	static bool setWalls(BlockMaze &level, const BlockMazeState &state, uint index);
 
 	/** RUNNER 75: a flag changed, if flags a and b both equal c bit 15 */
@@ -335,20 +258,10 @@ public:
 	/** RUNNER 69: timers from c; spells ended by the bits of a */
 	static void antiMagic(const BlockMaze &level, BlockMazeState &state, uint index);
 
-	/**
-	 * RUNNER 65, 66: a conveyor or spinner; c low byte times, a way of c
-	 * bits 8-11 at random is faced, and with b > 0 the party is carried
-	 * 1 to b squares that way (RUNNER 61, 62)
-	 * @returns true if the party was carried
-	 */
+	/** RUNNER 65, 66: spins c low byte times (ways c bits 8-11), carrying 1 to b squares */
 	static bool conveyor(const BlockMaze &level, BlockMazeState &state, uint index);
 
-	/**
-	 * CAMP 42: the square where the party stands that an item is used
-	 * at (kind 15, b = 4): item a clears flag c low byte and sets flag c
-	 * high byte (CAMP 37)
-	 * @returns its index, or -1
-	 */
+	/** CAMP 42: the square an item is used at (kind 15, b = 4), or -1 */
 	static int useSite(const BlockMaze &level, const BlockMazeState &state);
 
 	/** SPECIAL 25: a member carries item @p id */
@@ -357,48 +270,26 @@ public:
 	/** RUNNER 1 after a special: a step back, where a block is */
 	static void stepBack(BlockMazeState &state, const BlockMaze &level);
 
-	/**
-	 * SPECIAL 43: up to c bits 13-15 members, chosen at random, may fall:
-	 * damage of c bits 4-7 dice of 0 to c bits 0-3, poison b, status c
-	 * bits 8-11 on a saving throw
-	 */
+	/** SPECIAL 43: c bits 13-15 members, 4-7 dice of 0-3 sides, 8-11 status; b poison */
 	static void pit(Party &party, const BlockMaze &level, const BlockMazeState &state, uint index);
 
-	/**
-	 * SPECIAL 27: item @p id to a member chosen at random, unless the
-	 * party has it and @p always is not set; item 131 is forced on the
-	 * first member
-	 * @returns the member, or -1
-	 */
+	/** SPECIAL 27: to a random member, or -1; item 131 is forced on the first */
 	static int giveItem(Party &party, int16 id, bool always);
 
 	/**
-	 * RUNNER 77: a fight square; the monster b, or from table c bits
-	 * 14-15. Off for now or for good by c bits 12-13. With c bits 7-9
-	 * the steps away, it comes after the party (c bits 0-3 times four
-	 * commands, c bits 4-6 delay, c bits 10-11 from where)
-	 * @returns the monster to fight at once, or -1
+	 * RUNNER 77: monster b, or table c bits 14-15; off by 12-13; stalking by 0-11.
+	 * The monster to fight at once, or -1
 	 */
 	static int fightSquare(const BlockMaze &level, BlockLevels &levels, BlockMazeState &state, uint index,
 		Common::Array<BlockStalker> &stalkers);
 
-	/**
-	 * RUNNER 78, 79: each command the monsters coming after the party
-	 * draw nearer, or further where it walks away
-	 * @param stepped   The command was a step
-	 * @param messages  Gets what is said as they come near
-	 * @returns the monster that reaches the party, or -1
-	 */
+	/** RUNNER 78, 79: the monster that reaches the party, or -1 */
 	static int stalk(Common::Array<BlockStalker> &stalkers, const BlockMazeState &state, bool stepped,
 		Common::Array<int16> &messages);
 
 	/**
-	 * SPECIAL 28, 30-38: member @p member dives to @p depth in a pool
-	 * whose effects start at message @p script ('/' between depths, ','
-	 * between effects: + good, - bad or ? either, a kind, then $a.b for b
-	 * + 1 to a or #n)
-	 * @param lines    Gets what is said, a line at a time
-	 * @param monster  Set to the monster fought, or -1
+	 * SPECIAL 28, 30-38. Effects from message @p script: '/' splits depths, ',' effects;
+	 * + good, - bad, ? either, then a kind and $a.b or #n
 	 */
 	static void dive(Party &party, uint member, int16 script, uint depth, const MessageData &messages,
 		Common::Array<Common::String> &lines, int &monster);

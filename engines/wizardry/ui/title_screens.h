@@ -25,9 +25,7 @@
 
 namespace Wizardry {
 
-/**
- * The titles, and Wizardry IV before the maze
- */
+/** The titles, and Wizardry IV before the maze */
 class TitleScreens : public Screens {
 private:
 	const Common::String *_titleLines = nullptr;
@@ -42,10 +40,7 @@ public:
 		kTitlePictureRows = 5     ///< their height; they slide down out of these rows
 	};
 
-	/**
-	 * Column of the main window's inside where a creature of the title
-	 * stands, as the display driver places them: 1 to 4 side by side
-	 */
+	/** Placed as the display driver does: 1 to 4 side by side */
 	static int titlePictureColumn(int count, int index);
 
 	enum {
@@ -54,35 +49,20 @@ public:
 	};
 
 	/**
-	 * The title's lines as the release has them where they differ from the
-	 * messages in use: Japanese Wizardry I reads them from its ASCII text
-	 * before it asks for a language, and there they are in kana
-	 * @param lines  kTitleLines lines, or nullptr for the messages in use
-	 * @param kana   Show the kana; otherwise English stands in for it
+	 * Japanese Wizardry I: the title comes before the language question.
+	 * @p lines is nullptr for the messages in use
 	 */
 	void setTitleText(const Common::String *lines, bool kana) {
 		_titleLines = lines;
 		_kanaTitle = kana;
 	}
 
-	/** A line of the title, as setTitleText() says */
 	Common::String titleText(uint id) const;
 
-	/**
-	 * The title screen of IBM-PC Wizardry I to III: the main window with
-	 * the logo and a welcome, the creatures, and a window below with the
-	 * choices.
-	 * @param logo      The title picture, or nullptr
-	 * @param pictures  The creatures shown, none to four
-	 * @param slide     How many rows they have slid down, 0 to 5
-	 */
+	/** @p slide is how many rows the creatures have slid down, 0 to 5 */
 	void drawTitle(const TileImage *logo, const Common::Array<TileImage> &pictures, int slide);
 
-	/**
-	 * The title screen of IBM-PC Wizardry IV (KANJIREA 14): the credits
-	 * where the logo was, adventurers in place of the creatures, and the
-	 * choices a row higher
-	 */
+	/** KANJIREA 14 */
 	void drawWerdnaTitle(const Common::Array<TileImage> &pictures, int slide);
 
 	enum BlockTitlePage {
@@ -92,10 +72,7 @@ public:
 		kBlockTitlePages
 	};
 
-	/**
-	 * The title of Wizardry V (KANJIREA 11, the PC-98's 36): the name, one
-	 * page of text under it and the picture
-	 */
+	/** KANJIREA 11, the PC-98's 36 */
 	void drawBlockTitle(BlockTitlePage page, const TileImage &picture);
 
 	/** The creatures of a title, slid down so many rows */
@@ -104,21 +81,13 @@ public:
 	/** SHOPS 12: the welcome, and the menu in a window above it */
 	void drawWerdnaWelcome(Menu &menu);
 
-	/**
-	 * A question of SHOPS in a window across the screen: which save game
-	 * to play (row 2, 503/504), to save to (row 2, 505/506), to move
-	 * (row 10, 7 and 8)
-	 */
+	/** SHOPS: save game to play (row 2, 503/504), save to (2, 505/506), move (10, 7 and 8) */
 	void drawWerdnaQuestion(int row, uint firstMessage, uint lines);
 
 	/** SHOPS 19: the question to save comes over an empty main window */
 	void drawWerdnaBlank();
 
-	/**
-	 * SHOPS 2: lines from the top and up to the bottom, each run up to a
-	 * missing message (0: none), around pictures side by side in the
-	 * middle. The story of a new game, and the nightmares of a dead Werdna.
-	 */
+	/** SHOPS 2: each run of lines ends at a missing message */
 	void drawWerdnaStory(const Common::Array<TileImage> &pictures, uint top, uint bottom);
 
 	/** SHOPS 13: what shows while the level loads */

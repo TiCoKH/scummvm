@@ -65,8 +65,7 @@ void Globals::setup() {
 		format->load(_scenarioFile, _scenario);
 
 	if (hasScenario && g_engine->hasTown() && wizardry5) {
-		// The characters are in a file of their own, one record after
-		// another; the table of contents counts them
+		// The table of contents counts the characters, which are in a file of their own
 		const uint count = _scenarioFile.type(kRecordCharacter).count;
 		Common::Array<byte> data;
 		Common::File players;
@@ -85,8 +84,7 @@ void Globals::setup() {
 				!_rewards.load(_scenario))
 			error("%s does not have the expected character, item and monster records", profile.scenario);
 	} else if (hasScenario && (_rules.galleryRecords || wizardry5)) {
-		// Only for the gallery. A list whose records are of no layout
-		// known stays empty.
+		// Only for the gallery; unknown layouts stay empty
 		_items.load(_scenario);
 		_monsters.load(_scenario);
 		_rewards.load(_scenario);

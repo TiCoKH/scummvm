@@ -71,8 +71,7 @@ void InnView::choose(int result, uint16 ascii) {
 			close();
 			return;
 		}
-		// WIZARDRY 32 turns down a digit beyond the party; only someone
-		// in good health can take a room
+		// WIZARDRY 32 turns down a digit beyond the party
 		if (ascii < '1' || ascii > '0' + (int)party.size()) {
 			rejectKey();
 			return;

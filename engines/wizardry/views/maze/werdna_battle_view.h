@@ -30,10 +30,7 @@
 namespace Wizardry {
 namespace InMaze {
 
-/**
- * A fight of Wizardry IV: Werdna gives his order, then the round is told
- * line by line.
- */
+/** A fight of Wizardry IV */
 class WerdnaBattleView : public Town::TownView {
 private:
 	enum State {
@@ -76,12 +73,10 @@ private:
 
 	/** CINIT 19: the pictures of the able adventurers among the first four */
 	Common::Array<int> ablePictures() const;
-	/** Shows them, when they change */
 	void loadPictures();
 	/** After the party is named: the Inquisition, or straight on */
 	void partyNamed();
 	void announce();
-	/** Text lines that stay a while */
 	void showLines(State state, uint first, uint count, uint frames);
 	void showNightmares();
 	/** Poison and waking up, then the round begins */
@@ -108,27 +103,13 @@ protected:
 	void timeout() override;
 
 public:
-	/**
-	 * Starts a fight against a party of adventurers over the current view
-	 * @param firstAdventurer  The character record of the first of them
-	 * @param kind  A Werdna::PartyKind: below kPartyFixed the others
-	 *              are drawn from the tables of the level
-	 * @param wandering  Global 20: met by a patrol (RUNNER 58), not
-	 *                   waiting on a square
-	 * @returns false if there is nobody to fight
-	 */
+	/** @p kind below kPartyFixed: drawn from the tables of the level; false for nobody */
 	static bool start(int firstAdventurer, int kind, bool wandering);
 
-	/**
-	 * CUTIL 43: Werdna ran from a party whose fates are not kept (global
-	 * 31 = 3), so the patrol of his square lies in wait again. Asked once.
-	 */
+	/** CUTIL 43: the patrol of Werdna's square lies in wait again. Asked once */
 	static bool takeRearm();
 
-	/**
-	 * CUTIL 43: Werdna ran away, so SPECIALS 95 puts him back on the square
-	 * before. Asked once.
-	 */
+	/** CUTIL 43: SPECIALS 95 puts Werdna back on the square before. Asked once */
 	static bool takeRanAway();
 };
 

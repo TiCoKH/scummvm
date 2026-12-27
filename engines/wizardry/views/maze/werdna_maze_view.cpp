@@ -338,8 +338,7 @@ void WerdnaMazeView::startWerdnaEvent(uint index) {
 	} else if (kind == kWerdnaPool || kind == kWerdnaFountain) {
 		werdnaFountain(kind, level.aux(0, index), text);
 	} else if (kind == kWerdnaSearch) {
-		// SPECIALS 6 and 78: nothing at 0, nor once that one has fallen;
-		// aux 0 below 0 has no square in the data
+		// SPECIALS 6 and 78: nothing at 0 or once that one has fallen
 		const int who = level.aux(0, index);
 		if (who <= 0 || _G(adventurerFates).status(who) != kStatusOk)
 			return;
@@ -351,9 +350,7 @@ void WerdnaMazeView::startWerdnaEvent(uint index) {
 		if (!Werdna::hasItem(_G(party).member(0), level.aux(0, index), false, _G(werdnaGame)))
 			werdnaGoBack(text);
 	} else if (kind == kWerdnaLevelZero) {
-		// SPECIALS 6 counts aux 0 down and proc 3 shows the text. SPECIALS
-		// 84 then sets level 0 and reloads; UTILITIE 2 and 9 take level 0
-		// to the save question of Q)UIT (global 19 = 8)
+		// SPECIALS 6, then SPECIALS 84: level 0 is the save question of Q)UIT
 		_event = Specials::begin(level, index);
 		storeLevel();
 		_event.kind = Specials::kNothing;
@@ -430,8 +427,7 @@ void WerdnaMazeView::startWerdnaEvent(uint index) {
 }
 
 void WerdnaMazeView::werdnaGuards(int first, bool forgotten) {
-	// RUNNER 72: guards wait while their square is armed, and their
-	// patrol leaves as soon as the fight begins (RUNNER 53)
+	// RUNNER 72: the patrol leaves as soon as the fight begins (RUNNER 53)
 	const MazeState &state = _G(mazeState);
 	if (!_patrols.armed[state.x][state.y] || fumesKeepAway())
 		return;
@@ -446,8 +442,7 @@ void WerdnaMazeView::werdnaGuards(int first, bool forgotten) {
 }
 
 void WerdnaMazeView::werdnaFountain(int kind, int pool, int text) {
-	// SPECIALS 77: a fountain is open once item aux 1 % 100 has been
-	// worn there, and then shows text aux 1 / 100 first
+	// SPECIALS 77: open once item aux 1 % 100 has been worn there
 	WerdnaSaveGame &game = _G(werdnaGame);
 	_werdnaTexts.clear();
 	_werdnaPool = pool;
@@ -495,8 +490,7 @@ void WerdnaMazeView::werdnaStory(int kind, int aux0, int text) {
 				pictures.push_back(aux0 + i);
 		}
 	} else {
-		// aux 0 % 100 picks four, aux 0 / 100 the adventurer (SPECIALS 21:
-		// nothing at all once he has fallen)
+		// SPECIALS 21: aux 0 % 100 picks four, aux 0 / 100 the adventurer
 		const int a = ABS(aux0);
 		int first = 1 + 4 * (a % 100);
 		if (first == 1)
@@ -632,8 +626,7 @@ void WerdnaMazeView::werdnaQuestion(int text) {
 }
 
 void WerdnaMazeView::startWerdnaEncounter(uint index) {
-	// RUNNER 70: the adventurers of aux 2, or one of the aux 1 after it,
-	// wait while the square is armed, aux 0 times or for ever
+	// RUNNER 70: aux 2, or one of the aux 1 after it, aux 0 times or for ever
 	MazeLevel &level = _G(mazeLevel);
 	const MazeState &state = _G(mazeState);
 	const int times = level.aux(0, index);
@@ -680,16 +673,14 @@ void WerdnaMazeView::startSummon() {
 		kForgottenRoll = 57
 	};
 
-	// SPECIALS 27: on levels 2-4 one time in a hundred the forgotten party
-	// comes instead
+	// SPECIALS 27: one time in a hundred the forgotten party comes
 	const int level = _G(mazeState).level;
 	if (level >= 2 && level <= 4 && (int)roll(100) == kForgottenRoll) {
 		sceneFight(kForgottenFighter);
 		return;
 	}
 
-	// From 275 aux 1 in 100 a fight with aux 0 after the summoning, the
-	// kind kept; otherwise 75 less
+	// From 275: aux 1 in 100 a fight with aux 0, otherwise the kind is 75 less
 	int kind = _event.kind;
 	_pentagramFighter = -1;
 	if (kind >= kFightFrom) {
@@ -818,8 +809,7 @@ void WerdnaMazeView::werdnaGive(int id, int failText, int text) {
 }
 
 void WerdnaMazeView::showWerdnaText(uint firstMessage) {
-	// SPECIALS 11 reads on to the first message missing, past the 50 of
-	// a text
+	// SPECIALS 11 reads past the 50 lines of a text
 	_eventLines.clear();
 	for (uint msg = firstMessage; _G(messages).contains(msg) && _eventLines.size() < 200; ++msg)
 		_eventLines.push_back(_G(messages).get(msg));
@@ -904,8 +894,7 @@ void WerdnaMazeView::werdnaContinue() {
 		WerdnaStart::quitExpedition();
 		break;
 	case kNextCodes: {
-		// SPECIALS 63: experience, gold times 5 + n and experience over
-		// 3 + n, as WIZARDRY 8 and 9 work them out on 12 digits
+		// SPECIALS 63, on 12 digits (WIZARDRY 8 and 9)
 		const int64 kLimit = 1000000000000LL;
 		const Character &werdna = _G(party).member(0);
 		_codes[0] = werdna.experience % kLimit;
@@ -1029,8 +1018,7 @@ void WerdnaMazeView::chooseVoidDoor(uint16 ascii) {
 	Character &werdna = _G(party).member(0);
 	WerdnaSaveGame &game = _G(werdnaGame);
 
-	// SPECIALS 34: the second key goes back on the same level; the
-	// first needs the item worn, and lands at 1/14
+	// SPECIALS 34: the first key needs the item worn and lands at 1/14
 	const Common::String &keys = messages.get(kFirstSpecialText + kSpecialTextStep * (_event.text + 1));
 	if (keys.size() < 2)
 		return;
@@ -1407,8 +1395,7 @@ bool WerdnaMazeView::sceneShop(int step) {
 	Character &werdna = _G(party).member(0);
 	const int t = _event.text;
 
-	// Proc 3 shows the text first; line 41 holds the price as three
-	// words, units first
+	// Line 41 holds the price as three words, units first
 	if (step == 0) {
 		sceneText(t);
 		sceneAsk(kFirstSpecialText + kSpecialTextStep * t + 40);
@@ -1715,8 +1702,7 @@ void WerdnaMazeView::fleeFortune(const MazeState &from) {
 		for (int i = 0; i < 4; ++i) {
 			const int dx = kSteps[dir][0], dy = kSteps[dir][1];
 			if (Distance::to(_fortuneX + dx, _fortuneY + dy, from) > start) {
-				// Through an open side, or on the second pass through a
-				// door or hidden door three times in four
+				// Doors open only on the second pass, three times in four
 				const uint wall = level.wall(_fortuneX, _fortuneY, dir);
 				const bool through = (int)roll(100) < kThrough;
 				if (wall == 0 || (pass == 1 && wall != 1 && through)) {
@@ -1817,17 +1803,14 @@ void WerdnaMazeView::tellFortune() {
 
 void WerdnaMazeView::levelCopied() {
 	placeFortune();
-	// RUNNER 1: the wall the jeweled fruit blew open stays open, and the
-	// jail card takes Werdna out of a closed square
+	// RUNNER 1: the wall blown open stays open
 	if (_G(mazeState).level == 2 && _G(werdnaGame).wallBlown())
 		Werdna::blowWall(_G(mazeLevel));
 	Werdna::leaveJail(_G(mazeState), _G(mazeLevel), _G(werdnaGame));
 }
 
 void WerdnaMazeView::levelEntered() {
-	// UTILITIE 2: the ghost of Trebor starts afresh on each level, the
-	// adventurers slain come back (UTILITIE 8), and UTILITIE 4 lays out
-	// the patrols and traps
+	// UTILITIE 2, 4 and 8
 	Werdna::placeGhost(_ghost);
 	_G(adventurerFates).reset(_G(mazeState).level);
 	Werdna::layOutPatrols(_patrols, _G(mazeLevel));
@@ -1885,8 +1868,7 @@ void WerdnaMazeView::squareHarm(uint index, uint type) {
 }
 
 void WerdnaMazeView::squareSpecial(uint index) {
-	// RUNNER 71 leaves RUNNER for every special; RUNNER 1 on the way back
-	// places the fortune anew
+	// RUNNER 1 places the fortune anew after every special
 	placeFortune();
 	startWerdnaEvent(index);
 }
@@ -2119,8 +2101,7 @@ void WerdnaMazeView::choose(int result, uint16 ascii) {
 	if (_state == kCaught || _state == kGuardians || _state == kPatrols || _state == kTraps)
 		return;
 
-	// RUNNER 52: a key takes the ghost's call away, and one key in ten
-	// lets him move once the command is done
+	// RUNNER 52: one key in ten lets the ghost move
 	if (_state == kWalking || _state == kArrow) {
 		_idleFrames = 0;
 		if (roll(10) == 5)
@@ -2238,8 +2219,7 @@ void WerdnaMazeView::choose(int result, uint16 ascii) {
 void WerdnaMazeView::chooseWerdnaElevator(uint16 ascii) {
 	MazeState &state = _G(mazeState);
 
-	// RUNNER 73: the first button goes to aux 2, the second to aux 1;
-	// RETURN stays on this floor
+	// RUNNER 73: RETURN stays on this floor
 	if (ascii == kKeyReturn) {
 		_state = kWalking;
 		redraw();
@@ -2352,9 +2332,7 @@ bool WerdnaMazeView::msgFocus(const FocusMessage &msg) {
 	_grenadeAfterSaid = false;
 	_ghostSaid.clear();
 
-	// CUTIL 43: running away arms the square of a kind 3 party again;
-	// then SPECIALS 95 swaps the square with the one before, and the
-	// level is loaded again if that changes it
+	// CUTIL 43, then SPECIALS 95 swaps the square with the one before
 	if (WerdnaBattleView::takeRearm())
 		_patrols.armed[state.x][state.y] = true;
 	if (WerdnaBattleView::takeRanAway()) {
@@ -2409,8 +2387,7 @@ void WerdnaMazeView::enterWerdna(const MazeState &place, bool windows, bool part
 		return;
 	}
 
-	// SHOPS 7: on level 5 the saved state of the level goes back into the
-	// scenario (CXP 1,5); the other levels are as the scenario has them
+	// SHOPS 7: only level 5 has a saved state (CXP 1,5)
 	loadLevels();
 	if (place.level == WerdnaSaveGame::kLevelStateLevel && place.level <= (int)_G(mazeLevels).size())
 		_G(werdnaGame).readLevelState(_G(mazeLevels)[place.level - 1]);
@@ -2459,8 +2436,7 @@ Common::Array<byte> WerdnaMazeView::levelState() {
 	if (level != WerdnaSaveGame::kLevelStateLevel)
 		return Common::Array<byte>();
 
-	// The record's padding as the scenario has it, then the level as the
-	// specials wrote it back
+	// The scenario's padding, then the level as the specials wrote it back
 	return WerdnaSaveGame::makeLevelState(
 		level <= (int)_G(mazeLevels).size() ? &_G(mazeLevels)[level - 1] : nullptr,
 		_G(scenario).stateLevelRecord);

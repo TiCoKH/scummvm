@@ -27,10 +27,7 @@
 
 namespace Wizardry {
 
-/**
- * What a fight or a chest has to tell, as screens shown one after the
- * other. A screen has one or more lines.
- */
+/** What a fight or a chest has to tell, as screens of one or more lines */
 class MessageLines {
 public:
 	typedef Common::Array<Common::String> Screen;
@@ -42,10 +39,7 @@ public:
 	/** COMBAT 4: starts a new screen with this line */
 	void addLine(const Common::String &line);
 
-	/**
-	 * COMBAT 3: goes below the line addLine() put there. What already
-	 * stood below it is shown first, on a screen of its own.
-	 */
+	/** COMBAT 3: goes below the line addLine() put there */
 	void addNext(const Common::String &line);
 
 	/** One more line on the last screen, whatever is there */

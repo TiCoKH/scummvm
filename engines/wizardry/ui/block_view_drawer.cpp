@@ -119,10 +119,7 @@ const Depth kDepthParts[BlockViewDrawer::kDepths] = {
 
 #undef PART
 
-/**
- * RUNNER 14: the marks of the square ahead, the one left and the one
- * right. The left and right glyphs are followed by as many more codes.
- */
+/** RUNNER 14: the marks ahead, left and right */
 struct MarkStyle {
 	uint8 floor[3];
 	uint8 ceiling[3];

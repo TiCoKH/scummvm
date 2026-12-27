@@ -45,13 +45,7 @@ enum SquareType {
 	kSquareFizzle, kSquareSpecial, kSquareEncounter
 };
 
-/**
- * One level of the maze of Wizardry I to IV. A level is 20 x 20 squares
- * and wraps round at its edges. Each square has a wall value for each
- * side and a number from 0 to 15, which says what kind of square it is
- * and gives three numbers whose meaning depends on the kind.
- * PascalFormat reads and writes it as the original's record.
- */
+/** A level of Wizardry I to IV: 20 x 20 squares, wrapping round at the edges */
 class MazeLevel {
 public:
 	enum {
@@ -78,20 +72,12 @@ public:
 
 	bool load(const ScenarioData &scenario, int level);
 
-	/**
-	 * Saves or loads the level as it is now: encounters and events that
-	 * happen only so many times count down in it, as the original writes
-	 * them back into its scenario file
-	 */
+	/** The level changes as limited encounters and events count down */
 	void synchronize(Common::Serializer &s);
 
-	/**
-	 * The wall of a square on one side, as a Wall value
-	 */
 	uint wall(int x, int y, int side) const;
 	void setWall(int x, int y, int side, uint value);
 
-	/** True for a square of a room with guardians */
 	bool isFightSquare(int x, int y) const;
 	void setFightSquare(int x, int y, bool fight);
 
@@ -106,32 +92,19 @@ public:
 	/** The same, never those of setSquareAux */
 	int ownAux(uint which, uint index) const;
 
-	// A level changes while it is played: encounters and events that
-	// happen only so many times count down, and their squares turn plain
 	void setAux(uint which, uint index, int value);
 	void setSquareType(uint index, uint type);
 
-	/**
-	 * Wizardry IV, RUNNER 74: numbers that aux() gives for a kind of
-	 * square while Werdna stands on one square of it; setAux still
-	 * changes the kind's own. Not saved with the level.
-	 */
+	/** Wizardry IV, RUNNER 74: overrides aux() while Werdna stands on one square */
 	void setSquareAux(uint index, int aux0, int aux1, int aux2);
 	void clearSquareAux() { _squareAuxIndex = -1; }
 
-	/**
-	 * A number of one of the level's three tables of monsters: first
-	 * monster, step, most steps, range, chance in percent of each step
-	 */
+	/** Fields: first monster, step, most steps, range, chance in percent */
 	int encounterTable(uint table, uint field) const;
 	void setEncounterTable(uint table, uint field, int value);
 };
 
-/**
- * Which squares of a level still have their guardians. Every room is
- * guarded when the party comes to the level; the guardians of a room are
- * fought once, on stepping into it.
- */
+/** Which squares of a level still have their guardians */
 class RoomFights {
 private:
 	bool _pending[MazeLevel::kSize][MazeLevel::kSize];
@@ -142,11 +115,7 @@ private:
 public:
 	RoomFights();
 
-	/**
-	 * Coming to a level, it is decided afresh which rooms are guarded:
-	 * up to sixteen rooms picked at random, and the rooms of all fixed
-	 * encounters
-	 */
+	/** Up to sixteen random rooms, and the rooms of all fixed encounters */
 	void reset(const MazeLevel &level);
 
 	/** Guards every square within a distance of a place, but not the place itself */
@@ -154,19 +123,11 @@ public:
 
 	bool isPending(int x, int y) const { return _pending[x][y]; }
 
-	/**
-	 * Clears the room a square belongs to: every square reached from it
-	 * through open sides. Walls and doors end a room, and so do the
-	 * squares of fixed encounters.
-	 */
+	/** Walls, doors and fixed encounters end a room */
 	void clearRoom(const MazeLevel &level, int x, int y);
 };
 
-/**
- * The squares of each level the party has stood on, for the automap of
- * Llylgamyn Saga: one bit per square, square (x, y) at bit x + 20 * y.
- * Kept for the whole game, not for a party.
- */
+/** The squares stood on, for the automap: square (x, y) at bit x + 20 * y */
 class ExploredMap {
 public:
 	enum {
@@ -196,9 +157,7 @@ enum EncounterKind {
 	kEncounterGuardians = 2   ///< the guardians of a room, with their chest
 };
 
-/**
- * Where the party is, and what lasts while it is in the maze
- */
+/** Where the party is, and what lasts while it is in the maze */
 struct MazeState {
 	int16 x = 0, y = 0;
 	int16 level = 1;         ///< 1 is the first level below the castle
@@ -213,11 +172,7 @@ struct MazeState {
 	/** Wizardry IV, globals 42, 41, 40: the square the party came from */
 	int16 previousX = 0, previousY = 0, previousLevel = 1;
 
-	/**
-	 * The deepest level, where the last fight of the scenario is: no
-	 * friendly monsters there, and MALOR cannot go to it. It is the
-	 * number of levels of the scenario.
-	 */
+	/** No friendly monsters there, and MALOR cannot go to it */
 	int16 lastLevel = 10;
 
 	bool toTown = false;   ///< MALOR in camp came out at the castle: back to town
@@ -230,66 +185,33 @@ struct MazeState {
 		return rules.scenario == 3 ? first > second : first < second;
 	}
 
-	/**
-	 * Wizardry II: a bit for each piece of the Knight of Diamonds some
-	 * character has; the guardian of such a piece no longer comes. Below
-	 * zero in the other games.
-	 */
+	/** Wizardry II: a bit for each piece some character has, below zero in the other games */
 	int16 knightPieces = -1;
 
-	/**
-	 * Where the party is and what lasts, for a save made in the maze. The
-	 * rules, the last level and the knight's pieces are set on entering.
-	 */
+	/** The rules, the last level and the knight's pieces are set on entering */
 	void synchronize(Common::Serializer &s);
 };
 
-/**
- * Rules for walking in the maze
- */
 class Maze {
 public:
-	/**
-	 * Moves a position sideways and forward as seen from a facing; the
-	 * level wraps round
-	 */
 	static void offset(int &x, int &y, int facing, int right, int forward);
 	/** The same without wrapping round, for Wizardry V's levels of blocks */
 	static void shift(int &x, int &y, int facing, int right, int forward);
 
-	/**
-	 * One step forward. Only a plain wall stops the party: doors, hidden
-	 * ones too, are walked through.
-	 * @returns false if a wall is in the way
-	 */
+	/** Only a plain wall stops the party: doors are walked through */
 	static bool forward(MazeState &state, const MazeLevel &level);
 
-	/**
-	 * Turns by quarter turns to the right: 1 right, 2 about, 3 left
-	 */
+	/** Turns by quarter turns to the right: 1 right, 2 about, 3 left */
 	static void turn(MazeState &state, int by);
 
-	/**
-	 * RUNNER 51, after every step and on coming back to the maze: for
-	 * each member, one time in eight, poison hurts and items that heal
-	 * do so
-	 * @param everyStep  Always, not one time in eight
-	 * @param died       Receives the places of those who died of it
-	 */
+	/** RUNNER 51: poison and healing, one time in eight for each member */
 	static void poisonAndRegen(Party &party, bool everyStep,
 		Common::Array<uint> *died = nullptr);
 
-	/**
-	 * A pit or another square that hurts. Each member not dead is hit
-	 * unless nimble enough; deeper levels are harder to escape.
-	 * @param index  The number of the kind of the square
-	 */
+	/** Each member not dead is hit unless nimble enough */
 	static void squareDamage(Party &party, const MazeLevel &level, uint index, int mazeLevel);
 
-	/**
-	 * Leaving the party where it stands: every member is marked as lying
-	 * at that place, and the party is empty afterwards
-	 */
+	/** Leaves the party where it stands, and empty */
 	static void quitHere(Party &party, const MazeState &state);
 
 	/** True if anyone in the party can still walk, or sleeps or cowers where that counts */
@@ -297,45 +219,23 @@ public:
 
 	// ---- a party left in the maze
 
-	/**
-	 * The characters a party left in the maze can be restarted with:
-	 * those in good health who lie in the maze, at most 20
-	 */
+	/** At most 20 */
 	static Common::Array<uint> outCharacters(const Party &party);
 
-	/**
-	 * Puts together the party of a character left in the maze: everyone
-	 * in good health who lies at the same place joins, up to six, and the
-	 * party is there again, facing north.
-	 * @param party  An empty party
-	 */
+	/** Everyone in good health at the same place joins, up to six */
 	static void restartParty(Party &party, uint rosterIndex, MazeState &state);
 
-	/**
-	 * The characters lying in the room the party stands in: every square
-	 * reached through open sides counts. At most five.
-	 * @param passes  If given, how many passes over the level the search
-	 *                of the room took
-	 */
+	/** At most five, in the room the party stands in */
 	static Common::Array<uint> bodiesHere(const Party &party, const MazeLevel &level, const MazeState &state,
 		uint *passes = nullptr);
 
-	/**
-	 * A character found lying in the maze joins the party as it is
-	 * @returns false if the party is full
-	 */
 	static bool pickUp(Party &party, uint rosterIndex);
 
-	/**
-	 * KANDI: where the body of a character lies. The first line is "^ IS...".
-	 */
+	/** KANDI: the first line is "^ IS..." */
 	static Common::Array<Common::String> locateBody(const MessageData &messages, const Party &party,
 		const Common::String &name);
 
-	/**
-	 * DUMAPIC: which way the party faces, and where it is from the stairs
-	 * to the castle
-	 */
+	/** DUMAPIC */
 	static Common::Array<Common::String> position(const MessageData &messages, const MazeState &state);
 
 	enum MalorResult {
@@ -349,36 +249,15 @@ public:
 		kMalorForbidden     ///< Wizardry III: a level the party may not enter; home
 	};
 
-	/**
-	 * MALOR cast in camp: the party moves by the steps chosen. The
-	 * position and the party are changed as the result says.
-	 * @param lines  Receives what is told of it
-	 */
 	static MalorResult malor(const MessageData &messages, Party &party, MazeState &state,
 		int east, int north, int up, Common::Array<Common::String> &lines);
 
-	/**
-	 * A fixed encounter on the party's square, if it is still there: its
-	 * guardians are met as long as the room has not been cleared. Some
-	 * are there only so many times.
-	 * @returns the monster, or -1 for no fight
-	 */
+	/** The monster, or -1 for no fight */
 	static int fixedEncounter(MazeLevel &level, const MazeState &state, RoomFights &rooms);
 
-	/**
-	 * The party is wiped out: everyone is dead at least, loses half the
-	 * gold and, by luck, items; the bodies lie where they fell, unless
-	 * they are lost altogether, which is likelier the deeper it happened.
-	 * The party is empty afterwards.
-	 */
 	static void wipedOut(Party &party, const MazeState &state);
 
-	/**
-	 * The party comes back to the castle. Those who cannot walk leave the
-	 * party, to wait for the temple.
-	 * @returns true if the goal was brought back; the item is taken away,
-	 * and the party rewarded
-	 */
+	/** Returns true if the goal was brought back */
 	static bool returnToTown(Party &party, Goal goal);
 
 	/** Wizardry III: the orb is given up; a broken item is left in its place */
@@ -387,24 +266,13 @@ public:
 	/** Wizardry III: the Star of Llylgamyn, with a point of piety */
 	static void awardStar(Character &c);
 
-	/**
-	 * Wizardry III: whether the party may come to the level it is on.
-	 * Levels 2 and 4 are closed to evil, 3 and 5 to good; level 6 wants
-	 * someone not neutral and the orb or a crystal.
-	 */
+	/** Wizardry III: levels 2 and 4 are closed to evil, 3 and 5 to good */
 	static bool mayEnter(const Party &party, const MazeState &state);
 
-	/**
-	 * Picks the monster of an encounter from the level's tables: the
-	 * first table three times in four, tougher monsters now and then
-	 */
+	/** The first table comes three times in four */
 	static int pickMonster(const MazeLevel &level);
 
-	/**
-	 * Whether a step brings a fight, and of what kind: the guardians of a
-	 * room not yet cleared for certain; otherwise about one step in a
-	 * hundred anywhere, and one in eight in a room
-	 */
+	/** For certain in a guarded room, else one step in a hundred, or in eight in a room */
 	static EncounterKind encounter(const MazeLevel &level, const MazeState &state,
 		const RoomFights &rooms);
 };

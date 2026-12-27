@@ -55,12 +55,9 @@ bool MessageFormat::openOriginal(const char *name, const char *huffmanTable, Mes
 }
 
 /**
- * Header: block and byte count of the index, block and byte count of the
- * range table. A range is five words: first id, last id, index of the first
- * id, and two links the game uses for searching. An index entry is the
- * position of a string in words. A string is a length byte and then its
- * bytes, which are scrambled with the message number and the position in
- * the string.
+ * Header: block and byte count of the index, then of the range table.
+ * Range: first id, last id, index of the first id, two search links.
+ * An index entry is a position in words; strings are scrambled Pascal strings.
  */
 void PascalMessageFormat::load(const Common::Array<byte> &data, MessageData &messages) const {
 	if (data.size() < kHeaderSize)
@@ -105,14 +102,9 @@ void PascalMessageFormat::load(const Common::Array<byte> &data, MessageData &mes
 }
 
 /**
- * Header: block and byte count of the index, which has one word per data
- * block: the number of its first message. Messages are packed from the
- * start of each block, each starting on a byte boundary; the first decoded
- * byte is the length. A directory is read backwards from the last byte of
- * the block: the number of runs, then for each run the number of messages
- * and one byte length for each. Between two runs is the gap in message
- * numbers, in one byte, or in two when bit 7 of the first is set. The next
- * run starts at: first id of this run + count - 1 + gap.
+ * Header: block and byte count of the index, which has the first id of each block.
+ * A block's directory is read backwards from its end: the number of runs, then for
+ * each run its count, the byte lengths and the id gap (two bytes if bit 7 is set).
  */
 void HuffmanMessageFormat::load(const Common::Array<byte> &data, MessageData &messages) const {
 	if (data.size() < kHeaderSize || _table.size() < kHuffmanTableSize)

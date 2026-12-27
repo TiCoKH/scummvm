@@ -49,8 +49,7 @@ bool WideFont::drawChar(uint16 code, byte *dst, uint pitch, uint width, uint hei
 		return false;
 	_font->drawChar(glyph, ch, kSize, 1, 1, 0, kSize, kSize);
 
-	// Into the tile; a tile of half the height takes each pair of rows
-	// together, as the 640x200 screens have half the rows
+	// A tile of half the height takes each pair of rows together
 	const uint step = (height < kSize) ? kSize / height : 1;
 	for (uint y = 0; y < height; ++y) {
 		for (uint x = 0; x < width; ++x) {

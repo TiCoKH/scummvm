@@ -34,10 +34,7 @@
 
 namespace Wizardry {
 
-/**
- * Everything a scenario holds, whatever the release stores it in. A
- * ScenarioFormat fills it from the files; the game reads only this.
- */
+/** Everything a scenario holds, filled by a ScenarioFormat */
 struct ScenarioData {
 	enum {
 		kClasses = 8,
@@ -92,7 +89,6 @@ struct ScenarioData {
 
 	bool knowsLayout(RecordType type) const { return !(unknownLayouts & (1 << type)); }
 
-	/** The number of maze levels */
 	uint levelCount() const { return levels.empty() ? blockLevels.size() : levels.size(); }
 };
 

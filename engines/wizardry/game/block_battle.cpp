@@ -375,8 +375,7 @@ void BlockBattle::prepareRound() {
 }
 
 void BlockBattle::advanceGroups(MessageLines &lines) {
-	// The groups' strength: hit points of those fit to fight, less for
-	// the spells left to them
+	// Hit points of those fit to fight, less for the spells left to them
 	int strength[kGroups] = {};
 	for (uint g = 1; g < kGroups; ++g) {
 		const Group &group = _groups[g];
@@ -713,8 +712,7 @@ void BlockBattle::chooseBoon(uint index) {
 		}
 		break;
 	case 6: {
-		// The levels drained in this fight come back, but not the one
-		// MAHAMAN took
+		// The levels drained come back, but not the one MAHAMAN took
 		const uint caster = _cast.member;
 		Character &c = _party.member(caster);
 		if (_savedHpMax[caster] == 0)
@@ -1118,8 +1116,7 @@ void BlockBattle::monsterChoices() {
 }
 
 void BlockBattle::allyChoices() {
-	// CINIT 2: the summoned fight the monsters, a group further back now
-	// and then
+	// CINIT 2: the summoned fight the monsters, a group further back now and then
 	Group &allies = _groups[kAllies];
 	for (int m = 0; m < allies.alive; ++m) {
 		Fighter &f = allies.members[m];

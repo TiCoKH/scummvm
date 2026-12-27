@@ -29,13 +29,8 @@
 namespace Wizardry {
 
 /**
- * A rectangle of the tile screen to print into, like a window of the
- * original program. All positions are in tiles and count from the top left
- * of the inside of the window; what falls outside is not drawn.
- *
- * The frame uses glyphs 1 to 8 of the character set: top left corner, top
- * edge, top right corner, left edge, right edge, bottom left corner,
- * bottom edge, bottom right corner.
+ * A rectangle of the tile screen to print into; positions count from its inside.
+ * The frame uses glyphs 1 to 8, from top left to bottom right
  */
 class TextWindow {
 private:
@@ -50,9 +45,6 @@ public:
 	int width() const { return _inner.width(); }
 	int height() const { return _inner.height(); }
 
-	/**
-	 * Draws the frame, if the window has one, and blanks the inside
-	 */
 	void clear();
 	void drawFrame();
 
@@ -61,17 +53,10 @@ public:
 		_cursor.y = y;
 	}
 
-	/**
-	 * Prints a glyph of the character set at the cursor
-	 */
 	void PRINTCHR(uint16 glyph);
 
-	/** Prints a two-byte character of the kanji font at the cursor */
 	void printWide(uint16 code);
 
-	/**
-	 * Prints a string; each byte is a glyph number
-	 */
 	void PRINTSTR(const Common::String &str);
 	void PRINTSTR(int x, int y, const Common::String &str) {
 		MVCURSOR(x, y);
@@ -86,34 +71,19 @@ public:
 	int innerLeft() const { return _inner.left; }
 	int innerTop() const { return _inner.top; }
 
-	/**
-	 * Moves to the start of the next row; after the last row comes the first
-	 */
+	/** After the last row comes the first */
 	void newLine();
 
-	/**
-	 * Prints a string centred on the cursor's row and goes to the next row
-	 */
 	void printCenteredLine(const Common::String &str);
 
-	/**
-	 * Prints a number right-justified in a field. A number that does not
-	 * fit is shown as asterisks.
-	 */
+	/** A number that does not fit is shown as asterisks */
 	void printInt(int value, int fieldWidth);
 
-	/**
-	 * Bounds of a framed window centred on the screen whose inside holds
-	 * a text of the given width, as the original program places them
-	 */
+	/** A framed window centred on the screen, as the original places them */
 	static Common::Rect centeredBounds(int textWidth, int y, int height);
 
 	void CLRRECT(int x1, int y1, int x2, int y2);
 
-	/**
-	 * Shows an image with its top left tile at the given position
-	 * @param skipBlank  See TileScreen::addImage()
-	 */
 	void showImage(const TileImage &image, int x, int y, bool skipBlank = false);
 };
 

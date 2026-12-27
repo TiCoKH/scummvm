@@ -115,8 +115,7 @@ void Training::setClass(Character &c, int classType) {
 	}
 }
 
-// An attribute changed by so much, or by 0 to -by at random for a negative
-// amount, and kept within 6 to 15 (ROLLER proc 21 of Wizardry III)
+// ROLLER 21 of Wizardry III: a negative @p by is 0 to -by at random, kept within 6 to 15
 static void changeAttribute(Character &c, int attribute, int by) {
 	if (by < 0)
 		by = -(int)roll(-by + 1);
@@ -145,8 +144,7 @@ uint Training::legate(Character &c) {
 	for (int a = 0; a < kAttributeCount; ++a)
 		changeAttribute(c, a, -3);
 
-	// Every seven mage spells known are a point of IQ, every ten priest
-	// spells (rounded) one of piety; then all are forgotten
+	// Seven mage spells known are a point of IQ, ten priest spells one of piety
 	int mage = 0, priest = 0;
 	for (int spell = 1; spell <= kLastSpell; ++spell) {
 		if (c.knowsSpell(spell)) {
@@ -162,8 +160,6 @@ uint Training::legate(Character &c) {
 	for (int i = 0; i < 7; ++i)
 		c.mageSlots[i] = c.priestSlots[i] = 0;
 
-	// The class gives two points of one attribute, perhaps the first
-	// spells, and the alignments to choose from
 	uint choices = 0;
 	bool mageSpells = false, priestSpells = false;
 	switch (c.classType) {

@@ -169,8 +169,7 @@ Common::Array<WerdnaBattle::Adventurer> WerdnaBattle::randomParty(const Scenario
 	Common::Array<int> ids;
 	const int count = 2 * kind + 1 + (int)roll(2);
 
-	// The original keeps the tries in the variable it also puts the kind
-	// in, so a party of the first table is one adventurer
+	// The original reuses the variable, so a party of the first table is one adventurer
 	int tries = 3 * count;
 	for (int id = first; (int)party.size() < count; ) {
 		if (--tries < 0)
@@ -295,8 +294,7 @@ void WerdnaBattle::setUpAdventurer(uint place) {
 }
 
 void WerdnaBattle::loadMonsterGroups() {
-	// CINIT 31 and 32: the groups summoned, up to the first empty one,
-	// and Werdna after them
+	// CINIT 31 and 32
 	const Common::Array<SummonedGroup> &summoned = _party.summoned();
 	int g = 1;
 	for (; g < kGroupCount - 1; ++g) {
@@ -307,8 +305,7 @@ void WerdnaBattle::loadMonsterGroups() {
 		Group &group = _groups[g];
 		group.monsterId = summoned[g - 1].monster;
 		group.enemy = _monsters[group.monsterId];
-		// CINIT 31/32 leave word 0 as it was; the adventurers learn the
-		// names round by round (CUTIL 50)
+		// CINIT 31/32 leave word 0 as it was; names are learned later (CUTIL 50)
 		group.identified = false;
 		group.aliveCount = group.startCount = MIN<int>(summoned[g - 1].count, kMaxInGroup);
 		for (int i = 0; i < group.aliveCount; ++i) {
@@ -357,8 +354,7 @@ void WerdnaBattle::begin(const Common::Array<Adventurer> &adventurers, bool wand
 	_hawkwindTurn = (first == kCharHawkwind) ? 0 : -1;
 	_inquisition = first >= kCharInquisitionFirst && first <= kCharInquisitionLast;
 
-	// CINIT 30: one side may catch the other unawares, but not Hawkwind.
-	// The Inquisition is announced as a surprise, but that is rolled anew.
+	// CINIT 30: the Inquisition is announced as a surprise, but that is rolled anew
 	if (_hawkwindTurn >= 0)
 		_surprise = kNoSurprise;
 	else if ((int)roll(100) > 80)
@@ -492,8 +488,7 @@ void WerdnaBattle::orderUseItem(uint slot) {
 }
 
 int WerdnaBattle::werdnaStrength() const {
-	// CUTIL 49: Werdna's level three times and the levels of his monsters
-	// able to fight
+	// CUTIL 49
 	int strength = werdna().level * 3;
 	for (int g = 1; g < kGroupCount; ++g) {
 		for (int i = 0; i < _groups[g].aliveCount; ++i) {
@@ -552,8 +547,7 @@ void WerdnaBattle::adventurersChoose() {
 }
 
 void WerdnaBattle::adventurerChooses(int index) {
-	// CUTIL 29. A thief may steal; then a spell of the highest level, from
-	// pairs by level; a priest dispels the undead; the first three fight.
+	// CUTIL 29
 	static const uint8 kMage[7][2] = {
 		{ HALITO, KATINO }, { HALITO, KATINO }, { MAHALITO, MOLITO }, { DALTO, LAHALITO },
 		{ MAKANITO, MADALTO }, { LAKANITO, ZILWAN }, { TILTOWAIT, TILTOWAIT }
@@ -688,8 +682,7 @@ bool WerdnaBattle::trySpell(int index, int spell) {
 }
 
 int WerdnaBattle::spellPerson(int spell) {
-	// CUTIL 33, 34: healing for one badly hurt, KADORTO for one dead;
-	// the other spells for one person are never cast
+	// CUTIL 33, 34: the other spells for one person are never cast
 	const bool raise = spell == KADORTO;
 	if (spell != DIOS && spell != DIAL && !raise)
 		return kNoTarget;
@@ -796,8 +789,7 @@ int WerdnaBattle::monsterSpell(int group) {
 }
 
 int WerdnaBattle::pickMage(int group, int level) {
-	// CINIT 8: often a lower level; now and then the group loses its
-	// highest. Then the first of four that comes up.
+	// CINIT 8: the first of four that comes up
 	static const uint8 kLists[7][4] = {
 		{ KATINO, HALITO, HALITO, MOGREF },
 		{ DILTO, DILTO, SOPIC, SOPIC },
@@ -966,8 +958,7 @@ void WerdnaBattle::prepareRound() {
 }
 
 void WerdnaBattle::identifyGroups() {
-	// CUTIL 50: each adventurer not lost may tell one of groups 1 to 4,
-	// rand % 99 < IQ + piety + level
+	// CUTIL 50
 	for (uint i = 0; i < _adventurers.size(); ++i) {
 		if (_groups[0].members[i].status == kStatusLost)
 			continue;
@@ -980,8 +971,7 @@ void WerdnaBattle::identifyGroups() {
 void WerdnaBattle::runRound(MessageLines &lines) {
 	_lines = &lines;
 
-	// Werdna's spell is paid for now, cast or not; an item may change
-	// (CUTIL 47)
+	// Paid for now, cast or not; an item may change (CUTIL 47)
 	const Fighter &w = werdnaFighter();
 	if (w.action > 0 && w.initiative > 0 && _itemSlot < 0)
 		Spells::spend(werdna(), w.action);
@@ -1147,8 +1137,7 @@ void WerdnaBattle::adventurerAttacks(int index) {
 		damage *= 2;
 	if (!atWerdna && ((c.doubleDamageVs >> g.enemy.monsterClass) & 1))
 		damage *= 2;
-	// Global 70, from Werdna's items, cuts the blows at him by that much
-	// in a hundred; what comes to nothing reads as a miss
+	// Global 70 cuts the blows at Werdna by that much in a hundred
 	if (atWerdna)
 		damage = damage * (100 - _game.global(70)) / 100;
 
@@ -1317,8 +1306,7 @@ void WerdnaBattle::hitEffects(int gi, int target) {
 }
 
 void WerdnaBattle::touch(int gi, int target, int effect, int save, int resistBit, uint word) {
-	// SWINGASW 14: a saving throw, then a chance by level for the
-	// beheading, and what the adventurer withstands
+	// SWINGASW 14
 	const Character &c = _adventurers[target].c;
 	Fighter &victim = _groups[0].members[target];
 	if ((int)roll(20) > c.savingThrows[save])
@@ -1361,8 +1349,7 @@ void WerdnaBattle::drainLevels(int gi, int target) {
 }
 
 void WerdnaBattle::breathe(int gi, int index) {
-	// CASTASPE 35: half the breather's hit points at each adventurer,
-	// halved by a saving throw and again by withstanding the element
+	// CASTASPE 35
 	const Monster &m = _groups[gi].enemy;
 	const int hp = _groups[gi].members[index].hp;
 	_lines->addLine(format(kMsgBreathes, monsterName(gi, kMsgBreather)));
@@ -1449,8 +1436,7 @@ void WerdnaBattle::dispel(int index) {
 }
 
 void WerdnaBattle::steal(int index) {
-	// SWINGASW 24, 26: an item Werdna does not wear, and the thief is off.
-	// The original leaves item 0 in its place; here the place is freed.
+	// SWINGASW 24, 26: the original leaves item 0 in the place, here it is freed
 	Character &w = werdna();
 	Adventurer &thief = _adventurers[index];
 	if (w.itemCount > 0) {
@@ -1538,8 +1524,6 @@ void WerdnaBattle::castSpell(int gi, int index) {
 	}
 	_lines->addLine(about(kMsgCasts, kMsgYouCast, gi, index, kMsgCaster, what));
 
-	// An adventurer aims at a group, and at the monster of it opposite;
-	// Werdna and the monsters at an adventurer, or at all of them
 	_casterGroup = gi;
 	_casterIndex = index;
 	int targetGroup = 0, targetIndex = f.target;
@@ -1657,8 +1641,7 @@ void WerdnaBattle::castMage(int spell, int tg, int tm) {
 }
 
 void WerdnaBattle::castPriest(int spell, int tg, int tm) {
-	// CASTASPE 32. A spell for one person carries the adventurer in the
-	// place of the group.
+	// CASTASPE 32: a spell for one person has the adventurer in the place of the group
 	const int last = (int)_adventurers.size() - 1;
 	const bool byAdventurer = _casterGroup == 0 && _casterIndex != kWerdnaPlace;
 
@@ -1789,8 +1772,7 @@ void WerdnaBattle::castPriest(int spell, int tg, int tm) {
 }
 
 void WerdnaBattle::redirect(int &group, int &index, bool keep) const {
-	// CASTASPE 5: what an adventurer aims at Werdna's group, and what the
-	// monsters cast for their own side unless it is kept, goes to Werdna
+	// CASTASPE 5: aimed at Werdna's group, it goes to Werdna
 	if (_casterGroup == 0 && (_casterIndex == kWerdnaPlace ||
 			(group >= 0 && group < kGroupCount && (group == 0 || _groups[group].monsterId >= 0))))
 		return;
@@ -1824,8 +1806,7 @@ void WerdnaBattle::spellDamage(int group, int index, int damage) {
 	if (!validTarget(group, index) || spellMisses(group, index))
 		return;
 
-	// Werdna's items: global 69 cuts what hits him by that much in a
-	// hundred, 2036[19] adds to what he casts
+	// Global 69 cuts what hits Werdna, 2036[19] adds to what he casts
 	damage = MAX(damage, 0);
 	if (group == 0 && index == kWerdnaPlace && _game.global(69) > 0)
 		damage = damage * (100 - _game.global(69)) / 100;
@@ -1969,8 +1950,7 @@ void WerdnaBattle::deathSpell(bool lakanito, int targetGroup) {
 }
 
 void WerdnaBattle::deathSpellGroup(int group, bool lakanito) {
-	// CASTASPE 28-30: the living below level 8 (16 for LAKANITO) die,
-	// the others one time in twenty
+	// CASTASPE 28-30: from level 8 (16 for LAKANITO) only one time in twenty
 	for (int i = 0; i < aliveIn(group); ++i) {
 		int g = group, m = i;
 		redirect(g, m, true);
@@ -1986,8 +1966,7 @@ void WerdnaBattle::deathSpellGroup(int group, bool lakanito) {
 }
 
 void WerdnaBattle::banish() {
-	// CASTASPE 31: MALOR and LOKTOFEIT, whoever casts them, take all the
-	// adventurers away one time in four
+	// CASTASPE 31: MALOR and LOKTOFEIT take them all away one time in four
 	if ((int)roll(100) > 25)
 		return;
 	for (uint i = 0; i < _adventurers.size(); ++i)
@@ -2003,8 +1982,7 @@ void WerdnaBattle::castWish(int spell) {
 	}
 	--w.level;
 
-	// Three boons; HAMAN draws from the first four, though one already
-	// drawn moves on to the next free one, past them if need be
+	// HAMAN draws from the first four; one already drawn moves on to the next free one
 	bool drawn[kBoonCount] = {};
 	for (int n = 0; n < 3; ++n) {
 		int b = roll(spell == MAHAMAN ? 7 : 4);
@@ -2074,8 +2052,7 @@ void WerdnaBattle::updateGroups() {
 }
 
 void WerdnaBattle::sortAdventurers() {
-	// The healthiest go to the front; those of the same health keep their
-	// order. The ones not dead can be fought.
+	// The healthiest go to the front, keeping their order
 	Common::Array<uint> order;
 	for (int status = kStatusOk; status <= kStatusLost; ++status) {
 		for (uint i = 0; i < _adventurers.size(); ++i) {

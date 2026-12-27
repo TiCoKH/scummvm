@@ -28,15 +28,7 @@ namespace Wizardry {
 
 struct ScenarioData;
 
-/**
- * One level of the maze of Wizardry V; DragonFormat reads and writes it as
- * the original's records of type 1 (922 bytes) and type 8 (752 bytes)
- * with the same number. A level is up to 16 blocks of
- * 8 x 8 squares, each placed at its own corner; the squares between them
- * are solid rock. Coordinates go east (x) and north (y) from 0 to 255;
- * facing 0 is north, and turning right adds one.
- * The special squares are a list of their own, not a kind per square.
- */
+/** A level of Wizardry V: up to 16 blocks of 8 x 8 squares, solid rock between them */
 class BlockMaze {
 public:
 	enum {
@@ -56,27 +48,26 @@ public:
 	};
 
 	/**
-	 * The types of special square: RUNNER 64 acts on 1, 2, 4, 10, 11 and
-	 * parts of 7 and 15, SPECIAL 1 on the rest. A place is a word of
-	 * bit fields: x 0-2, y 3-5, block 6-9, level 10-13 (RUNNER 67).
+	 * Types of special square (RUNNER 64, SPECIAL 1).
+	 * A place is bit fields: x 0-2, y 3-5, block 6-9, level 10-13 (RUNNER 67)
 	 */
 	enum SpecialType {
 		kSpecialUnused,
-		kSpecialPassage,    ///< a: 0-3 stairs, ladder, rope, tunnel (b which, messages 730 + 4a + b), asked; 4-6 chute, shaft, trapdoor; 7 silent. c: the place
-		kSpecialConveyor,   ///< a message; c: bits 8-11 the ways it may push, 0-7 how often; b: up to so many squares
+		kSpecialPassage,    ///< a: 0-3 stairs, ladder, rope, tunnel; 4-6 chute, shaft, trapdoor; 7 silent. c: the place
+		kSpecialConveyor,   ///< a message; c: 8-11 ways, 0-7 how often; b: most squares
 		kSpecialFee,        ///< SPECIAL 40: a fee to pay or a place to search, texts from a
 		kSpecialFight,      ///< RUNNER 77: monster b, or from encounter table c bits 14-15
 		kSpecialNothing,    ///< acted on by neither
-		kSpecialNeedsItem,  ///< SPECIAL 41: text a, then a + c high byte if the party has item b, else a + c low byte
+		kSpecialNeedsItem,  ///< SPECIAL 41: text a, then a + c high byte with item b, else low byte
 		kSpecialExits,      ///< RUNNER 71, SPECIAL 39: the walls of the next step, two bits a side in c; text a
 		kSpecialMessage,    ///< SPECIAL 9: text a
 		kSpecialPit,        ///< SPECIAL 43: text a; c bit 12 levitation floats over
 		kSpecialSetWalls,   ///< RUNNER 73: the walls b of the square at place c
-		kSpecialSetFlag,    ///< RUNNER 75: flag c bits 0-7 of level bits 8-11, cleared, set or toggled (bits 12-13), if flags a and b allow
+		kSpecialSetFlag,    ///< RUNNER 75: flag c bits 0-7 of level 8-11, changed by 12-13
 		kSpecialChoice,     ///< SPECIAL 45: things to choose from, A to ^
 		kSpecialRiddle,     ///< SPECIAL 42: an answer to type
 		kSpecialPool,       ///< SPECIAL 28: wade or dive
-		kSpecialOther       ///< by b: 0 buttons (SPECIAL 49), 1 text a and flags, 2 the block's encounter tables, 3 globals 40 and 41
+		kSpecialOther       ///< b: 0 buttons (SPECIAL 49), 1 text and flags, 2 encounter tables, 3 globals 40, 41
 	};
 
 	/** A special square: RUNNER 5 and 15 */
@@ -116,11 +107,7 @@ public:
 	int blockY(uint block) const;
 	void setBlock(uint block, int x, int y);
 
-	/**
-	 * RUNNER 2: the first block holding a square, and the square's place
-	 * in it
-	 * @returns false where no block is
-	 */
+	/** RUNNER 2: the first block holding a square */
 	bool findBlock(int x, int y, uint &block, int &bx, int &by) const;
 
 	/** The wall of a square on one side (RUNNER 7, 8 and 18), rock outside the blocks */
@@ -137,11 +124,7 @@ public:
 	void setSquareC(uint index, int16 c);
 	void setSquare(uint index, const Square &square);
 
-	/**
-	 * REWARDS 83: the five squares of a block that each area of a set
-	 * spreads from (0 fights, 1 unknown, 2 darkness)
-	 * @returns false for an unused one
-	 */
+	/** REWARDS 83: the squares an area spreads from (0 fights, 1 unknown, 2 darkness) */
 	bool areaSeed(uint set, uint block, uint index, int &bx, int &by) const;
 	void setAreaSeed(uint set, uint block, uint index, int bx, int by);
 
@@ -155,17 +138,10 @@ public:
 	/** The fields of a place (RUNNER 67); level 0 for none */
 	static void decodePlace(int16 place, int &level, uint &block, int &x, int &y);
 
-	/**
-	 * RUNNER 5: the special squares at a place, at most @p max of them
-	 * @param flags  The level's flags: a square whose flag is set is off
-	 * @returns how many there are
-	 */
+	/** RUNNER 5: the special squares at a place whose flag is not set in @p flags */
 	uint squaresAt(int x, int y, uint *indices, uint max, const uint16 *flags = nullptr) const;
 
-	/**
-	 * RUNNER 58: the chances in 100 of the block's first two encounter
-	 * tables, and the tables for each of the four (four bits each)
-	 */
+	/** RUNNER 58 */
 	uint encounterChance(uint block, uint which) const;
 	void setEncounterChance(uint block, uint which, uint chance);
 	uint encounterTableOf(uint block, uint which) const;

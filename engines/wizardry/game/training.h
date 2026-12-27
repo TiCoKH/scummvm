@@ -36,56 +36,28 @@ enum {
 	kAlignNone = 0
 };
 
-/**
- * Rules of the training grounds of Wizardry I: making a character
- */
+/** Rules of the training grounds of Wizardry I */
 class Training {
 public:
-	/**
-	 * Attributes a race starts with
-	 */
 	static const int16 *raceBase(int race);
 
-	/**
-	 * A new character before anything is chosen: 500 weeks old, 100 to
-	 * 199 gold, 8 hit points, armour class 10
-	 */
 	static void newCharacter(Character &c);
 
-	/**
-	 * Points to share out over the attributes: 5 to 9, and twice a
-	 * chance of 1 in 20 of ten more
-	 */
+	/** 5 to 9, and twice a chance of 1 in 20 of ten more */
 	static int rollBonus();
 
-	/**
-	 * True if a class is open to someone of these attributes and alignment
-	 */
 	static bool isEligible(int classType, const int16 *attributes, int alignment);
 
-	/**
-	 * Makes the character a beginner of a class: the attributes of the
-	 * race, level 1, no experience, some five to six years older, the
-	 * first spells for a mage, bishop or priest, nothing equipped but
-	 * what is cursed. The original uses this for a change of class too.
-	 */
+	/** The original uses this for a change of class too */
 	static void setClass(Character &c, int classType);
 
-	/**
-	 * Ends the making of a character: the class, then the attributes
-	 * as they were shared out
-	 */
 	static void finish(Character &c, int classType, const int16 *attributes);
 
 	/** Wizardry V (CASTLE 28): 686 weeks old, no gold, no hit points */
 	static void newCharacterWizardry5(Character &c);
 	/** Wizardry V (CASTLE 30): 7 to 10, and twice a chance of ten more */
 	static int rollBonusWizardry5();
-	/**
-	 * Wizardry V (CASTLE 14), as setClass(): marks and deaths are cleared,
-	 * and a mage or bishop learns mage spells 1 and 2, a priest priest
-	 * spells 32 and 33, with two slots of the first level
-	 */
+	/** Wizardry V (CASTLE 14) */
 	static void setClassWizardry5(Character &c, int classType);
 	/** Wizardry V (CASTLE 32): the hit points and two items of the class */
 	static void finishWizardry5(Character &c, int classType, const int16 *attributes);
@@ -98,12 +70,7 @@ public:
 		kLegateEvil = 1 << 2
 	};
 
-	/**
-	 * Wizardry III, the Rite of Passage: the character becomes its own
-	 * descendant, of level 1 with what it learned turned into IQ and piety
-	 * @returns the alignments it may choose (kLegateGood...), or 0 where
-	 * the class decides
-	 */
+	/** Wizardry III, the Rite of Passage; the alignments to choose from, or 0 */
 	static uint legate(Character &c);
 };
 

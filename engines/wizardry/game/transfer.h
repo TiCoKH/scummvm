@@ -28,17 +28,8 @@
 namespace Wizardry {
 
 /**
- * Characters on their way from one scenario to another. The original
- * wrote them straight into the roster on the other scenario disk; here
- * they wait in one file in the save folder, which all Wizardry games
- * share, until the other game takes them in.
- *
- * The file: "WZMV", a version word, a count word, and for each character
- * the game it comes from (a byte), a byte left zero, and its record as in
- * the scenario file: 208 bytes, or Wizardry V's 246 from version 2 on.
- *
- * Wizardry V moved characters from and to the first three scenarios
- * itself (GAMEUTIL 16, 17): the conversions are here.
+ * Characters moving between scenarios, in a file all Wizardry games share.
+ * "WZMV", version, count, then for each: game (byte), zero (byte) and its record
  */
 class TransferFile {
 public:
@@ -55,29 +46,18 @@ public:
 
 	Common::Array<Entry> _entries;
 
-	/**
-	 * Reads the file. No file is an empty one.
-	 * @returns false if it is there but cannot be read
-	 */
+	/** No file is an empty one */
 	bool load();
 
-	/**
-	 * Writes the file, or removes it when nobody waits in it
-	 */
+	/** Removes the file when nobody waits in it */
 	bool save() const;
 
 	bool isFull() const { return _entries.size() >= kMaxEntries; }
 
-	/**
-	 * GAMEUTIL 19: a character of the first three scenarios as Wizardry V
-	 * takes it in, at level 1 with what its class starts with
-	 */
+	/** GAMEUTIL 19 */
 	static Character toWizardry5(const Character &c);
 
-	/**
-	 * GAMEUTIL 21: a Wizardry V character for the first three scenarios,
-	 * with its levels and experience but no spells, items or gold
-	 */
+	/** GAMEUTIL 21 */
 	static Character fromWizardry5(const Character &c);
 };
 

@@ -27,10 +27,6 @@
 namespace Wizardry {
 namespace Town {
 
-/**
- * Equipping a character: everything comes off, then one item of each kind
- * may be put on, and last the special powers of the items are offered.
- */
 class EquipView : public TownView {
 private:
 	enum State {
@@ -49,7 +45,6 @@ private:
 	bool _anyApplied = false;
 
 	Character &character();
-	/** Equip::applyItem() or V's */
 	void applyItem(uint slot);
 
 	/** Goes on to the next kind with something to choose, then to the powers */
@@ -68,9 +63,6 @@ protected:
 	void timeout() override;
 
 public:
-	/**
-	 * Equips a character of the roster, over the current view
-	 */
 	static void open(uint rosterIndex);
 };
 

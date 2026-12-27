@@ -35,11 +35,7 @@ class RewardList;
 struct ScenarioData;
 struct Monster;
 
-/**
- * Wizardry V: meeting a person (ROLLER 1). The person's record (type 6,
- * 256 words) holds the scripts that its reactions run; ROLLER 28 to 30
- * carry them out. What is said goes to a window of four lines.
- */
+/** Wizardry V: meeting a person (ROLLER 1), whose record holds scripts (ROLLER 28 to 30) */
 class BlockMeeting {
 public:
 	enum {
@@ -49,7 +45,6 @@ public:
 		kSteps = 8
 	};
 
-	/** The party's options (message 11050) */
 	enum Option {
 		kOptionFight,
 		kOptionSteal,
@@ -159,10 +154,7 @@ private:
 	void leave(bool silent);
 	/** ROLLER 23 */
 	void fight();
-	/**
-	 * ROLLER 22: the person takes the side of the party's evil ones
-	 * (@p withParty) or the other one
-	 */
+	/** ROLLER 22 */
 	void takeSide(bool withParty);
 	/** ROLLER 24: a theft; 1 done, -1 caught, 0 neither */
 	int contest(int thiefLevel, int victimLevel, bool mayWin);
@@ -223,10 +215,7 @@ public:
 	/** RUNNER 51: a monster that is a person may be met instead of fought */
 	static bool meets(const Monster &monster);
 
-	/**
-	 * ROLLER 1: the person's record, the name (one of a list for a gang),
-	 * a little more gold, and whether the party is of the other side
-	 */
+	/** ROLLER 1 */
 	bool begin(const ScenarioData &scenario, BlockLevels &levels, BlockMazeState &state, uint person);
 	/** ROLLER 4: the record written back */
 	void end();
@@ -246,10 +235,7 @@ public:
 	bool mayAct(uint member) const;
 	void choose(int option, uint member);
 
-	/**
-	 * What comes next, until the party is asked again
-	 * @returns false once there is nothing more to show
-	 */
+	/** False once there is nothing more to show */
 	bool next(Output &out);
 	Outcome outcome() const { return _outcome; }
 
@@ -259,7 +245,6 @@ public:
 	int member() const { return _member; }
 	/** ROLLER 32: "(name): " at the bottom for the line to be typed */
 	void promptTalk();
-	/** How long the typed line may be */
 	uint talkLength() const;
 	/** ROLLER 32, 34: what the member said; an empty line ends T)ALK */
 	void talk(const Common::String &typed);
@@ -267,14 +252,12 @@ public:
 	/** ROLLER 55: the gold typed; empty or 0 gives nothing */
 	void giveGold(const Common::String &typed);
 
-	/** A key for G)OLD or I)TEM, B)UYING or S)ELLING, and Y or N */
 	void key(uint16 ascii);
 	/** A number of the list shown, 0 for RETURN */
 	void pick(uint number);
 	/** Window 304: the lines of the list, from row 1 on */
 	Common::Array<Common::String> listLines() const;
 	uint listCount() const;
-	/** The question over the list */
 	Common::String listQuestion() const;
 };
 

@@ -22,27 +22,11 @@
 #include "wizardry/detection.h"
 
 /*
- * Detection works on the files of the game's UCSD Pascal volume, copied out
- * into a folder (SYSTEM.PASCAL, SCENARIO.DATA, 200.MONSTERS, ...).  Disk
- * images of these releases are not read by the engine.
+ * Detection works on the files of the game's UCSD Pascal volume, copied out into a folder.
+ * SCENARIO.DATA is no key: the game stores the characters in it.
  *
- * A release is identified by its messages and its monster pictures, which
- * the game never writes to.  The interpreter is no use as a key: the same
- * data came with several.  Nor is SCENARIO.DATA: it is the same file on
- * several machines and the game stores the characters in it.
- *
- * TODO: add an extractor to scummvm-tools.  What it has to do is known:
- *  - The directory is at volume block 2 (blocks are 512 bytes): 26-byte
- *    entries holding first block, end block, kind and name.
- *  - IBM-PC Wizardry II-V: 720 KB images in which the volume uses 8 of every
- *    9 sectors; volume block L is image sector L + L / 8.
- *  - FM-7, PC-88 and X1 Wizardry IV, and PC-88 Wizardry V: one volume spread
- *    over 3 or 4 disks.  SYSTEM.RELOC on disk 1 lists, for each disk, runs of
- *    (first volume block, first block on that disk, block count).  Volume
- *    block 0 is at byte 0x2200 (FM-7) or 0x2000 (PC-88, X1) of each disk.
- *
- * TODO: PC-88, FM-7, Sharp X1 and MSX2 releases.  They need platform values
- * that common/platform.h does not have yet.
+ * TODO: add an extractor to scummvm-tools
+ * TODO: PC-88, FM-7, Sharp X1 and MSX2 releases, once common/platform.h has them
  */
 
 namespace Wizardry {

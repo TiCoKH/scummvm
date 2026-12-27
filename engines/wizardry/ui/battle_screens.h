@@ -29,61 +29,32 @@
 
 namespace Wizardry {
 
-/**
- * Fights and the chests after them
- */
+/** Fights and the chests after them */
 class BattleScreens : public Screens {
 private:
-	/**
-	 * CUTIL 4 and 5: what a member is to do, over the status column of
-	 * the party's window; nothing if empty
-	 */
+	/** CUTIL 4 and 5 */
 	void drawOrder(TextWindow &window, uint index, const Common::String &order);
 
 public:
 	using Screens::Screens;
 	explicit BattleScreens(const Screens &screens) : Screens(screens) {}
 
-	/**
-	 * The fight: the list of monsters, the window for what is told and
-	 * asked, a picture of each group, and the party
-	 */
 	void drawBattle(const Battle &battle, const BattlePictures &pictures);
-	/**
-	 * COMBAT 1's windows as CINIT 17 finds them, over the maze: the list
-	 * of monsters still empty, the messages, and the party
-	 */
+	/** COMBAT 1's windows as CINIT 17 finds them */
 	void drawBattleWindows();
 	/** Wizardry V, COMBAT 1: the groups above, the messages below them */
 	void drawBlockBattle(const BlockBattle &battle, const TileImage *picture);
 
-	/**
-	 * A fight of Wizardry IV: Werdna's groups and Werdna himself above,
-	 * the pictures of up to four adventurers side by side, the adventurers
-	 * below (CUTIL 49, 50, CINIT 19)
-	 * @param ordersChosen  The adventurers' orders are shown; until then
-	 *                      those able to act show question marks (CUTIL 39)
-	 */
+	/** CUTIL 49, 50, CINIT 19; without @p ordersChosen question marks show (CUTIL 39) */
 	void drawWerdnaBattle(const WerdnaBattle &battle, const BattlePictures &pictures,
 		bool ordersChosen);
 
-	/**
-	 * The window in which the fight is told, as it is, to print into
-	 */
 	TextWindow battleWindow();
-	/** A screen of the fight's story */
 	static void printLines(TextWindow &window, const MessageLines::Screen &lines);
 
-	/**
-	 * COMBAT 6-8: a line, centred and broken at the last space that fits;
-	 * whole only if shorter than the window is wide
-	 */
+	/** COMBAT 6-8: broken at the last space that fits */
 	static void printWrapped(TextWindow &window, const Common::String &text);
 
-	/**
-	 * The items that can be used in a fight, numbered by their places in
-	 * the pack; nothing if there are none
-	 */
 	void drawUsableItems(const Character &c, const Common::Array<uint> &slots);
 
 	enum {
@@ -92,62 +63,35 @@ public:
 		kMsgSpellPickLeave = 1041
 	};
 
-	/**
-	 * The known spells a typed name fits, lettered from A, each with the
-	 * castings left of its level. A long list goes in two columns, a
-	 * page of kSpellPickPage at a time.
-	 */
+	/** kSpellPickPage spells at a time */
 	void drawSpellPick(const Character &c, const Common::Array<int> &spells,
 		uint title = kMsgSpellPickTitle, uint leave = kMsgSpellPickLeave, uint page = 0);
 
 	/** The boons the gods offer for HAMAN or MAHAMAN, numbered from 1 */
 	void drawBoons(const Common::Array<int> &boons);
 
-	/**
-	 * A member's choices, in the message window
-	 * @param options  The '/'-separated list built for this member
-	 */
+	/** @p options is the '/'-separated list built for this member */
 	void drawBattleOptions(const Character &c, const Common::String &options, Menu &menu);
 
-	/**
-	 * A picture where the monsters' picture goes, over what is drawn
-	 */
 	void drawPicture(const TileImage &picture);
 
-	/**
-	 * The window of the chest, as it is, to print into
-	 */
 	TextWindow chestWindow();
 	void drawChest(Menu &menu);
 
-	/**
-	 * "Who will open?" and the like
-	 * @param deed  Message with what is to be done
-	 */
+	/** @p deed is the message with what is to be done */
 	void drawChestWho(uint deed);
 
 	/** What came of a deed, under the chest's title (REWARDS 13-27) */
 	void drawChestSaid(const Common::String &line);
 
-	/**
-	 * A line of the treasure or the experience, in a window at the top
-	 * (REWARDS 5, 32, 42)
-	 */
+	/** REWARDS 5, 32, 42 */
 	void drawRewardLine(const Common::String &line);
 
-	/**
-	 * The "trap_picker" option: the trap names in two columns, each
-	 * with its letter, below the chest's question
-	 * @param marked  Names to mark with a star, or nullptr
-	 */
+	/** The "trap_picker" option; names in @p marked get a star */
 	void drawTrapPicker(const Common::Array<Common::String> &names,
 		const Common::Array<Common::String> *marked = nullptr);
 
-	/**
-	 * The "chest_notes" option: the trap name each member was told,
-	 * by party number, in two columns
-	 * @param notes  One per member, empty for none
-	 */
+	/** The "chest_notes" option */
 	void drawChestNotes(int top, const Common::Array<Common::String> &notes);
 };
 

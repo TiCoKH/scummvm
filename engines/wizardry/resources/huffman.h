@@ -27,19 +27,12 @@
 namespace Wizardry {
 
 /**
- * Decoder for the text and the scenario records of Wizardry IV and V, which
- * the original does in the native driver. The table is three arrays of 256
- * bytes: flags, the branch for a 1 bit and the branch for a 0 bit. Bits are
- * taken from the low end of each byte. Flag bit 0 (for a 1 bit) or bit 1
- * (for a 0 bit) says that the value reached is a decoded byte and not the
- * next node.
+ * Decoder for Wizardry IV and V.
+ * Table: 256 flags, 256 branches for a 1 bit, 256 for a 0 bit; bits come low end first.
+ * Flag bit 0 (1 bit) or 1 (0 bit): the branch is a decoded byte
  */
 class HuffmanReader {
 public:
-	/**
-	 * @param size  Where the data ends
-	 * @param pos   Where decoding starts
-	 */
 	HuffmanReader(const byte *table, const byte *data, uint size, uint pos) :
 		_table(table), _data(data), _size(size), _pos(pos) {}
 

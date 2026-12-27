@@ -401,8 +401,7 @@ void BlockBattleView::victory() {
 	_ending.push_back(messages.get(kMsgEachGetsExperience) +
 		Common::String::format("%lld", (long long)experience) + messages.get(kMsgExperience));
 
-	// REWARDS 34: the treasure once the experience is read, after the
-	// chest if there is one
+	// REWARDS 34
 	_reward = nullptr;
 	_chestFirst = false;
 	const int table = _battle->rewardTable(_goldFactor);

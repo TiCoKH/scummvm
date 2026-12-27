@@ -30,11 +30,7 @@ class FontSJIS;
 
 namespace Wizardry {
 
-/**
- * The font of the two-byte characters that the PC-98 takes from its kanji
- * ROM rather than from the game's character set: kanji and full-width
- * symbols. Each takes one tile.
- */
+/** Kanji and full-width symbols, which the PC-98 takes from its kanji ROM */
 class WideFont {
 private:
 	Graphics::FontSJIS *_font;
@@ -44,19 +40,10 @@ private:
 public:
 	~WideFont();
 
-	/**
-	 * Opens the font ScummVM can find for the PC-98: FONT.BMP, FONT.ROM
-	 * or its own SJIS.FNT
-	 * @returns nullptr if there is none. The caller deletes it.
-	 */
+	/** FONT.BMP, FONT.ROM or SJIS.FNT; nullptr if there is none */
 	static WideFont *create();
 
-	/**
-	 * Draws a character into a tile, one byte a pixel: 1 for the ink,
-	 * 0 for the rest
-	 * @param code  Shift-JIS, lead byte above
-	 * @returns false if the font has no such character
-	 */
+	/** @p code is Shift-JIS, lead byte above */
 	bool drawChar(uint16 code, byte *dst, uint pitch, uint width, uint height) const;
 };
 

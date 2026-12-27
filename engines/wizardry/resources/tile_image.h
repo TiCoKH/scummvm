@@ -27,15 +27,7 @@
 
 namespace Wizardry {
 
-/**
- * An image measured in screen tiles. Every release uses a screen of 40 x 25
- * tiles; what differs is the size of a tile in pixels (8x8 on CGA 320x200,
- * 16x8 on the 640x200 screens, 16x16 on the PC-98 at 640x400). Glyphs,
- * pictures and the title are all whole tiles, so code that places them works
- * in tiles and only the final copy to the screen works in pixels.
- *
- * Pixels are colour numbers, one byte each, row after row.
- */
+/** An image measured in screen tiles; pixels are colour numbers, one byte each */
 struct TileImage {
 	uint16 cols = 0, rows = 0;
 	uint8 tileW = 0, tileH = 0;
@@ -47,7 +39,6 @@ struct TileImage {
 	uint height() const { return rows * tileH; }
 	bool empty() const { return pixels.empty(); }
 
-	/** True if every pixel of a tile is 0 */
 	bool isTileBlank(uint col, uint row) const {
 		for (uint y = 0; y < tileH; ++y) {
 			const byte *p = getBasePtr(col * tileW, row * tileH + y);
@@ -63,23 +54,13 @@ struct TileImage {
 	const byte *getBasePtr(uint x, uint y) const { return &pixels[y * width() + x]; }
 };
 
-/**
- * Bytes one tile takes in a file: two bytes per row and plane
- */
 inline uint tileDataSize(uint8 tileH, uint8 planes) {
 	return 2 * tileH * planes;
 }
 
 /**
- * Decodes one tile.
- * @param src      Tile data. Each row is a big-endian word.
- * @param srcSize  Bytes available at src; what is missing reads as zero
- * @param dst      Top left pixel of the tile in the destination
- * @param pitch    Bytes per row in the destination
- * @param tileW    8: the word holds eight pixels of two bits (CGA four colours).
- *                 16: the word holds sixteen pixels of one bit per plane.
- * @param planes   1, or 3 for planes in the order blue, red, green; the
- *                 colour number is then blue + 2 * red + 4 * green
+ * Rows are big-endian words: two bits a pixel for @p tileW 8, one bit for 16.
+ * Planes come in the order blue, red, green
  */
 extern void decodeTile(const byte *src, uint srcSize, byte *dst, uint pitch,
 	uint8 tileW, uint8 tileH, uint8 planes);

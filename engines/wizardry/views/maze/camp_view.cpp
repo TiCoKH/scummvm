@@ -52,8 +52,7 @@ static uint rosterIndexOf(uint member) {
 bool CampView::msgFocus(const FocusMessage &msg) {
 	_state = kMenu;
 
-	// Coming back from equipping one member while equipping all: the
-	// next one, but not from in here, where the views are being changed
+	// Not from in here, where the views are being changed
 	if (!(msg._priorView && msg._priorView == &views()._townEquip))
 		_equipNext = -1;
 

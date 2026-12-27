@@ -27,11 +27,7 @@
 
 namespace Wizardry {
 
-/**
- * The layout of a game's records. A format reads the records a release
- * reader found and fills a ScenarioData, so code outside data/format does
- * not depend on how a release stores them.
- */
+/** The layout of a game's records */
 class ScenarioFormat {
 public:
 	virtual ~ScenarioFormat() {}
@@ -42,17 +38,10 @@ public:
 	/** What a game adds to the numbers of the items characters carry */
 	static int16 itemBase(GameType game);
 
-	/**
-	 * Fills @p data from the records. Records of a layout the format does
-	 * not know are left out and marked in ScenarioData::unknownLayouts.
-	 */
+	/** Unknown layouts are left out and marked in ScenarioData::unknownLayouts */
 	virtual void load(const ScenarioFile &file, ScenarioData &data) const = 0;
 
-	/**
-	 * Wizardry V: the characters, one record after another, which the
-	 * original keeps in PLAYER.DATA
-	 * @returns false if there are fewer than @p count
-	 */
+	/** Wizardry V: the characters of PLAYER.DATA */
 	virtual bool loadPlayers(const byte *src, uint size, uint count, ScenarioData &data) const { return false; }
 
 protected:
@@ -63,18 +52,11 @@ protected:
 	/** The same, the words signed */
 	static int64 readSignedLong(const byte *src);
 
-	/** The levels of 20 x 20 squares of Wizardry I to IV */
 	static void loadLevels(const ScenarioFile &file, ScenarioData &data);
-	/** The monsters of Wizardry I to III */
 	static void loadMonsters(const ScenarioFile &file, ScenarioData &data, bool keptExperience);
-	/** The rewards of Wizardry I to IV, with nine entries */
 	static void loadRewards(const ScenarioFile &file, ScenarioData &data);
-	/** The items of Wizardry I to IV */
 	static void loadItems(const ScenarioFile &file, ScenarioData &data);
-	/**
-	 * The characters of Wizardry I to IV
-	 * @param itemBase  What the records add to the id of each item carried
-	 */
+	/** The characters of Wizardry I to IV */
 	static void loadCharacters(const ScenarioFile &file, ScenarioData &data, int16 itemBase);
 	static void loadExperience(const ScenarioFile &file, ScenarioData &data);
 

@@ -29,12 +29,7 @@ namespace Wizardry {
 
 constexpr uint kFileBlockSize = 512;
 
-/**
- * Reads a whole file of the game into memory. The resource classes get
- * their data only through this function, so they can be run outside the
- * engine.
- * @returns false if there is no such file
- */
+/** The only way resource classes get their data */
 extern bool readFile(const char *name, Common::Array<byte> &data);
 
 } // End of namespace Wizardry

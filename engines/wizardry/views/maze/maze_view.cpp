@@ -119,8 +119,7 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 	view->_loadedLevel = -1;
 	view->_campFirst = inCamp;
 
-	// Everyone goes in with figures worked out afresh; from the castle
-	// also with all spells
+	// From the castle also with all spells
 	for (uint i = 0; i < party.size(); ++i) {
 		if (!start)
 			Inn::setSpellSlots(party.member(i));
@@ -178,8 +177,7 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 		delayFrames(kPauseFrames);
 	}
 
-	// CAMP 1's L)EAVE sets global 41 to 23, so RUNNER 53 lets only
-	// stairs and an elevator under the party act
+	// CAMP 1's L)EAVE sets global 41 to 23: only stairs and an elevator act (RUNNER 53)
 	if (_fromCamp) {
 		_fromCamp = false;
 		const int type = _G(mazeLevel).squareTypeAt(state.x, state.y);
@@ -187,13 +185,11 @@ bool MazeView::msgFocus(const FocusMessage &msg) {
 			enterSquare();
 	}
 
-	// RUNNER starts with the step flag set: coming back from a fight or
-	// the camp counts as a step for poison. The camp on the way in is first.
+	// Coming back from a fight or the camp counts as a step for poison
 	_poisonDue = !_campFirst;
 	_died.clear();
 
-	// The original went in by way of the camp menu; it opens once the
-	// view has its focus
+	// The original went in by way of the camp menu
 	if (_campFirst) {
 		if (_encounter < 0)
 			delayFrames(1);
@@ -261,8 +257,6 @@ bool MazeView::loadLevel() {
 
 	levelCopied();
 
-	// Coming to a level, it is decided afresh which rooms are guarded,
-	// and a field where spells fizzle is left behind
 	if (_loadedLevel != level) {
 		const bool arriving = _loadedLevel >= 0;
 		_loadedLevel = level;
@@ -418,9 +412,7 @@ enum {
 };
 
 void MazeView::showArrow(const MazeState &from, uint16 glyph, bool step) {
-	// The original drew the arrow over the view it was leaving, and it
-	// stayed until the next view was drawn: a sign of the move to see
-	// without sound
+	// The original's arrow stayed until the next view was drawn
 	_arrowFrom = from;
 	_arrow = glyph;
 	_arrowStep = step;
@@ -563,8 +555,7 @@ void MazeView::timeout() {
 		_encounter = -1;
 		_state = kWalking;
 
-		// Wizardry III: L'Kbreth, the last monster, lets a party with
-		// the neutral crystal or the orb pass
+		// Wizardry III: L'Kbreth lets the neutral crystal or the orb pass
 		if (_G(mazeState).rules.scenario == 3 && monster == (int)_G(monsters).size() - 1 &&
 				(Specials::anyoneCarries(_G(party), Specials::kNeutralCrystal) ||
 				 Specials::anyoneCarries(_G(party), Specials::kOrbOfEarithin))) {
@@ -992,8 +983,7 @@ void MazeView::enterSquare() {
 		break;
 
 	case kSquareRock:
-		// Wizardry III: on level 1 the rock is the lake. The ship in a
-		// bottle carries the party; without it, all drown.
+		// Wizardry III: without the ship in a bottle, all drown in the lake
 		if (state.rules.scenario == 3 && state.level == 1) {
 			if (Specials::anyoneCarries(party, Specials::kShipInBottle))
 				break;
@@ -1139,8 +1129,7 @@ void MazeView::choose(int result, uint16 ascii) {
 		return;
 
 	case kArrow:
-		// A key cuts the arrow short and is taken at once, as the
-		// original's keyboard buffer kept walking going
+		// A key cuts the arrow short, as the original's keyboard buffer did
 		cancelDelay();
 		arrowDone();
 		if (_state != kWalking || g_events->focusedView() != this)
@@ -1362,8 +1351,7 @@ void MazeView::chooseCommand(uint16 ascii) {
 		if ((byte)keys[i] == ascii)
 			command = i;
 	}
-	// The cursor keys need nothing more: they arrive as the codes the
-	// original's keyboard driver gives them, and those are in the string
+	// The cursor keys arrive as the codes in the string
 	if (command < 0) {
 		otherKey();
 		return;

@@ -35,15 +35,7 @@ class Inn;
 
 namespace Wizardry {
 
-/**
- * A fight, by the rules of Wizardry I.
- *
- * A round has ten steps. Everyone able to act has an initiative from 1 to
- * 10 and acts in that step, the party before the monsters. The party gives
- * its orders before the round; the monsters choose when it starts.
- *
- * An action above zero is the casting of the spell of that number.
- */
+/** A fight, by the rules of Wizardry I */
 class Battle {
 public:
 	enum {
@@ -109,7 +101,6 @@ public:
 		Monster enemy;
 	};
 
-	/** A line of the list of monsters, as drawn at the start of the round */
 	struct ShownGroup {
 		int group;
 		Common::String line;   ///< "3 SLIMES"
@@ -147,7 +138,6 @@ private:
 	void loadEnemyGroup(int monsterId, int group);
 	Common::String format(uint message, const Common::String &name, const Common::String &verb = Common::String(),
 		const Common::String &victim = Common::String(), int hits = 0, int damage = 0) const;
-	/** @param article  Message with the article, see MessageData::withArticle() */
 	Common::String monsterName(int group, uint article) const;
 	Common::String groupLine(int group, int &able) const;
 	void showGroups();
@@ -188,133 +178,69 @@ public:
 	Battle(Party &party, const MonsterList &monsters, const MessageData &messages,
 		MazeState &maze);
 
-	/**
-	 * Sets up the fight
-	 * @param canRun  False for the fixed encounters, which hold the party
-	 * @param kind    The EncounterKind
-	 */
 	void begin(int monsterId, bool canRun, int kind = kEncounterCorridor);
 
-	/**
-	 * Wizardry III: the last monster of the list, L'Kbreth, can be
-	 * neither hit nor touched by spells
-	 */
+	/** Wizardry III: L'Kbreth can be neither hit nor touched by spells */
 	bool isLastMonster(int group) const;
 
-	/**
-	 * CUTIL 32, first of a round: the fallen monsters are cleared away,
-	 * the others heal and some wake up. Wins the fight if none is left.
-	 */
+	/** CUTIL 32: clears the fallen away, heals and wakes monsters */
 	void clearFallen();
 
-	/**
-	 * What else happens before the orders: poison and healing work on the
-	 * party, some wake up. Decides the fight if the party is finished.
-	 */
+	/** Poison and healing work on the party, some wake up */
 	void prepareRound();
 
 	Outcome outcome() const { return _outcome; }
 
-	/**
-	 * True if the monsters turned out to be friendly: the party is asked
-	 * whether to fight or leave before anything else happens
-	 */
 	bool isFriendly() const { return _friendly; }
 
-	/**
-	 * The answer to friendly monsters. One time in twenty each member's
-	 * alignment shifts: the good who fight turn evil, the evil who leave
-	 * turn good. Leaving ends the fight.
-	 */
+	/** One time in twenty the members' alignments shift */
 	void answerFriendly(bool fight);
 	int surprise() const { return _surprise; }
 	const Group &group(int index) const { return _groups[index]; }
 
-	/** Number of groups of monsters with anyone left */
 	int enemyGroups() const;
 
 	/** CUTIL 32: the picture of each group with anyone left */
 	Common::Array<int> pictures() const;
 
-	/**
-	 * The list of monsters as it was at the start of the round. The
-	 * original draws it only then (CUTIL 47), so those who fall or wake
-	 * during a round still count until the next one.
-	 */
+	/** The monsters as at the start of the round, when the original draws them (CUTIL 47) */
 	const Common::Array<ShownGroup> &shownGroups() const { return _shown; }
 
 	// ---- the party's orders
 
-	/** True if a member gets to give an order this round */
 	bool canOrder(uint member) const;
 	/** Only the first three stand close enough to fight */
 	bool mayFight(uint member) const { return member < 3; }
 	/** Priests, bishops from level 4, lords from level 9 */
 	bool mayDispel(uint member) const;
 
-	/** Clears all orders and rolls everyone's initiative */
 	void startOrders();
 
-	/**
-	 * What the party list shows over a member's status from the first
-	 * order to the end of the round (CUTIL 4 and 6); else empty
-	 */
+	/** Shown over a member's status until the round ends (CUTIL 4 and 6) */
 	const Common::String &orderText(uint member) const { return _orderText[member]; }
 	void orderFight(uint member, int group);
 	void orderDispel(uint member, int group);
 	void orderParry(uint member);
 
-	/**
-	 * Orders a spell
-	 * @param target  A member or a group, as the spell needs; else ignored
-	 */
 	void orderCast(uint member, int spell, int target);
 
-	/**
-	 * Orders the spell of an item of the member's pack. Whether it breaks
-	 * is rolled now; it turns into its other item, not identified, when
-	 * the round starts.
-	 * @param target  A member or a group, as the spell needs; else ignored
-	 */
+	/** Whether the item breaks is rolled now */
 	void orderUseItem(uint member, uint slot, const Item &item, int target);
 
-	/**
-	 * Tries to run. If it works the fight is over; if not, nobody in the
-	 * party does anything this round.
-	 */
+	/** If it fails, nobody in the party acts this round */
 	bool tryRun();
 
-	/**
-	 * Plays the round
-	 * @param lines  Receives what is told of it, in order
-	 */
 	void runRound(MessageLines &lines);
 
-	/**
-	 * True while the round waits for the choice of a boon: HAMAN or
-	 * MAHAMAN was cast. The three offered are boons().
-	 */
+	/** HAMAN or MAHAMAN waits for one of boons() */
 	bool wishPending() const { return !_boons.empty(); }
 	const Common::Array<int> &boons() const { return _boons; }
 
-	/**
-	 * Grants one of the boons offered, and plays the rest of the round
-	 * @param which  0 to 2
-	 * @param lines  Receives what is told of the rest of the round
-	 */
 	void chooseBoon(uint which, MessageLines &lines);
 
-	/**
-	 * After a victory or an escape: those who lost levels in the fight get
-	 * the experience of their new level, and one point more
-	 * @param lines  Receives "^ WAS DRAINED!" for each of them
-	 */
+	/** Those who lost levels get the experience of their new level, plus one */
 	void fixDrained(const Inn &inn, Common::Array<Common::String> &lines);
 
-	/**
-	 * After a victory: shares the experience among those still standing
-	 * @returns what each of them got
-	 */
 	int64 awardExperience();
 };
 

@@ -193,8 +193,7 @@ void RoomFights::reset(const MazeLevel &level) {
 		floodRoom(level, _pending, found / MazeLevel::kSize, found % MazeLevel::kSize);
 	}
 
-	// The rooms of the fixed encounters are always guarded. A fixed
-	// encounter outside any room guards its own square.
+	// A fixed encounter outside any room guards its own square
 	for (int x = 0; x < MazeLevel::kSize; ++x) {
 		for (int y = 0; y < MazeLevel::kSize; ++y) {
 			if (level.squareTypeAt(x, y) != kSquareEncounter)
@@ -363,8 +362,7 @@ void Maze::squareDamage(Party &party, const MazeLevel &level, uint index, int ma
 			damage += roll(MAX(sides, 1)) + 1;
 
 		c.hp -= damage;
-		// Below zero, not at zero: the original leaves a member alive
-		// with no hit points
+		// Below zero, not at zero: the original leaves a member alive with no hit points
 		if (c.hp < 0) {
 			c.hp = 0;
 			c.status = kStatusDead;
@@ -415,8 +413,7 @@ void Maze::wipedOut(Party &party, const MazeState &state) {
 		c.hp = 0;
 		c.gold /= 2;
 
-		// Each item not cursed is lost unless luck holds; in Wizardry III
-		// the special objects always
+		// Kept only if luck holds; Wizardry III's special objects never are
 		for (int item = c.itemCount - 1; item >= 0; --item) {
 			const bool special = state.rules.scenario == 3 && c.items[item].id <= Specials::kShipInBottle;
 			if (!c.items[item].cursed && ((int)roll(21) > c.attributes[kLuck] || special))
@@ -456,13 +453,11 @@ Maze::MalorResult Maze::malor(const MessageData &messages, Party &party, MazeSta
 	}
 
 	const int x = state.x + east, y = state.y + north;
-	// Wizardry III: more than four levels over the top is the volcano,
-	// and below the ground is rock
+	// Wizardry III: far above is the volcano, below the ground is rock
 	const bool climbs = state.rules.scenario == 3;
 	const bool volcano = climbs && level > state.lastLevel + 4;
 
-	// Outside the maze. The original lets a place west of the edge
-	// through; here it is rock, like the other sides.
+	// The original lets a place west of the edge through
 	const bool outside = x < 0 || x >= MazeLevel::kSize || y < 0 || y >= MazeLevel::kSize || level > state.lastLevel;
 	if ((level > 0 && outside && !volcano) || (climbs && level < 0)) {
 		lines.push_back(messages.get(kMsgRock));
@@ -583,8 +578,7 @@ bool Maze::returnToTown(Party &party, Goal goal) {
 		c.lostLevel = 0;
 	}
 
-	// The staff counts only if one brought it back alone; that one gives
-	// up everything else as well
+	// The staff counts only if one brought it back alone
 	if (won && goal == kGoalStaff) {
 		won = party.size() == 1;
 		if (won) {

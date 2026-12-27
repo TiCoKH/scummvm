@@ -38,8 +38,7 @@ namespace Wizardry {
 	{ "400.CHARSET", "400.MONSTERS", TITLE, 16, 16, kPixelsPlanarBRG, 640, 400 }
 
 static const Profile kProfiles[] = {
-	// IBM-PC. Wizardry II and III have no picture file for the two-colour
-	// mode, and Wizardry IV has neither pictures nor a title for it.
+	// IBM-PC. nullptr: the release has no such file
 	{ kWizardry1, Common::kPlatformDOS, "SYSTEM.PASCAL", "SYSTEM.INTERP", "SCENARIO.DATA",
 	  "ASCII.KRN", nullptr, nullptr, nullptr,
 	  IBM_LOW("200.MONSTERS", "200.TITLE"), IBM_HIGH("400.MONSTERS", "400.TITLE"),
@@ -61,9 +60,7 @@ static const Profile kProfiles[] = {
 	  IBM_LOW("200.MONSTERS", nullptr), NO_SET,
 	  12, 14, kPicturesPlain },
 
-	// NEC PC-98. Wizardry IV and V have only the "400" set and no kana text.
-	// Wizardry V's disk has 200.TITLE and IS.TITLE, which only IV's code
-	// reads (KANJIREA 38); V's title (KANJIREA 36) never shows them.
+	// PC-98. Only Wizardry IV's code reads the 200.TITLE that is on V's disk (KANJIREA 38)
 	{ kWizardry1, Common::kPlatformPC98, "PC98.PASCAL", "SYSTEM.INTERP", "SCENARIO.DATA",
 	  "ASCII.KRN", "KANA.KRN", "KANJI.KRN", nullptr,
 	  PC98_LOW, PC98_HIGH("400.TITLE"),

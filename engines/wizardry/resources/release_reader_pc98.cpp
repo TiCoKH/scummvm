@@ -37,9 +37,7 @@ bool Pc98Reader::prefersHighSet() const {
 }
 
 void Pc98Reader::openText(MessageData &messages, TextSetup &setup) {
-	// The kana text where the release has it and the game option asks for
-	// it. Its two-byte characters are drawn from the character set, as the
-	// PC-98 driver does; the English text of the PC-98 has some too.
+	// Kana are drawn from the character set, as the PC-98 driver does
 	const int language = ConfMan.hasKey("text_language") ? ConfMan.getInt("text_language") : kTextEnglish;
 	bool kanji = _profile.kanjiText && language == kTextKanji;
 	const bool kana = _profile.kanaText && (language == kTextKana || language == kTextKanji);
@@ -62,8 +60,7 @@ void Pc98Reader::openText(MessageData &messages, TextSetup &setup) {
 	// The driver of every game reads two-byte characters
 	setup.twoByte = true;
 
-	// The title is shown before the original asks for a language, so its
-	// lines always come from the ASCII text
+	// The title comes before the language question, so its lines are the ASCII text's
 	MessageData ascii;
 	const MessageData *source = &messages;
 	if ((kana || kanji) && MessageFormat::openOriginal(_profile.asciiText, _profile.huffman, ascii))
@@ -73,9 +70,7 @@ void Pc98Reader::openText(MessageData &messages, TextSetup &setup) {
 }
 
 bool Pc98Reader::openTitle(const GfxSet &gfx, TileImage &image) const {
-	// Whole rows. The driver copies them into the red plane alone (segment
-	// B000h, driver offset 0x1930), so a set bit is colour 2: red. II and
-	// III have the same driver code, moved.
+	// The driver copies whole rows into the red plane (B000h, offset 0x1930)
 	const TitleFormat format = { 0, 80, 2 };
 	return loadTitleImage(gfx, format, image);
 }

@@ -30,12 +30,9 @@ namespace Wizardry {
 class MessageData;
 
 /**
- * Wizardry V: the texts of the special squares (SPECIAL 9, 14, 17), a run
- * of messages up to the first missing one, shown a window at a time. A
- * line may start with codes: % pauses, #x shows picture x, & takes the
- * picture away, \ clears the window, @ waits for RETURN and clears it;
- * then $ puts it at the left, ^ where the line before started, and
- * otherwise it is centred.
+ * Wizardry V: the texts of the special squares (SPECIAL 9, 14, 17).
+ * Codes at the start of a line: % pauses, #x shows picture x, & removes it, \ clears,
+ * @ waits for RETURN and clears, $ aligns left, ^ aligns with the line before
  */
 class BlockText {
 public:
@@ -58,9 +55,7 @@ public:
 		int picture = -1;       ///< 0 none, -1 whatever was shown before
 	};
 
-	/**
-	 * @param wait  RETURN ends each full window and the last; else a pause
-	 */
+	/** @p wait ends a full window with RETURN, else with a pause */
 	static Common::Array<Screen> build(const MessageData &messages, uint first, bool wait);
 
 	/** SPECIAL 17, 2: the lines of the window */

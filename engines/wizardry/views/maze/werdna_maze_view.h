@@ -28,10 +28,7 @@
 namespace Wizardry {
 namespace InMaze {
 
-/**
- * Werdna in the maze of Wizardry IV: the ghost of Trebor, the patrols
- * and adventurers, the jeweled fruit, and IV's special squares.
- */
+/** Werdna in the maze of Wizardry IV */
 class WerdnaMazeView : public MazeView {
 protected:
 	enum WerdnaState {
@@ -134,16 +131,8 @@ protected:
 	int64 _codes[3] = {};
 
 	void moveGhost();
-	/**
-	 * Adventurers may come after a command
-	 * @returns true if they do
-	 */
 	bool werdnaEncounter(bool stepped);
-	/**
-	 * RUNNER 77 after a command, once the test for adventurers brought
-	 * nobody: the jeweled fruit's count
-	 * @returns true if there is one to show
-	 */
+	/** RUNNER 77: true if the jeweled fruit's count is to be shown */
 	bool werdnaGrenade();
 	/** RUNNER 62: a pit (type 2) or a damage square (type 7) */
 	void werdnaHarm(uint index, uint type);
@@ -172,10 +161,7 @@ protected:
 	void werdnaGates();
 	/** SPECIALS 38: the altar on top of the ziggurat */
 	void werdnaAltar();
-	/**
-	 * SPECIALS 15: the item, with what is said about it queued
-	 * @param text  Special text shown first if he gets it, or -1
-	 */
+	/** SPECIALS 15: @p text shows first if he gets the item, or -1 */
 	void werdnaGive(int id, int failText, int text = -1);
 	void showWerdnaText(uint firstMessage);
 	/** The next queued text, or what follows them */
@@ -188,10 +174,7 @@ protected:
 	void chooseAltar(uint16 ascii);
 	void chooseAltarGold(uint16 ascii);
 	void chooseItemChoice(uint16 ascii);
-	/**
-	 * SPECIALS 60, 61, 62, 66 and 68: texts and questions of kind
-	 * _event.kind, step _sceneStep
-	 */
+	/** SPECIALS 60, 61, 62, 66 and 68 */
 	void werdnaScene();
 	/** One scene; true to show the texts queued and walk on */
 	bool scenePortal(int step);
@@ -253,10 +236,7 @@ protected:
 	void stepped(const MazeState &from) override;
 	uint pressBlinkFrames() const override { return kWerdnaPressFrames; }
 	void eventAfterText() override;
-	/**
-	 * RUNNER 61: 0 and -1 are levels 13 and 14, 15 is 1; level 5 comes
-	 * fresh from its copy, record 15
-	 */
+	/** RUNNER 61: 0 and -1 are levels 13 and 14, 15 is 1 */
 	void changeLevel(int target) override;
 	void backToTown() override;
 
@@ -270,24 +250,16 @@ public:
 	bool msgFocus(const FocusMessage &msg) override;
 	bool tick() override;
 
-	/**
-	 * Werdna back in the maze as saved, with the windows of O)FF and
-	 * S)TATUS. The special of his square acts at once (RUNNER 85). On
-	 * level 0 (SPECIALS 84) the save question comes again instead.
-	 */
+	/** The special of his square acts at once (RUNNER 85); level 0 is the save question */
 	static void enterWerdna(const MazeState &place, bool windows, bool party);
 
 	/** The same, with the level as it was left: Werdna just waits for a command */
 	static void enterWerdna(const MazeState &place, bool windows, bool party,
 		const Werdna::Visit &visit);
 
-	/** The level as it is, for a ScummVM save */
 	static Werdna::Visit visit();
 
-	/**
-	 * SHOPS 7: saving on level 5, that level's record as play left it
-	 * (CXP 1,4: 1024 bytes); elsewhere empty
-	 */
+	/** SHOPS 7: level 5's record (CXP 1,4), elsewhere empty */
 	static Common::Array<byte> levelState();
 };
 

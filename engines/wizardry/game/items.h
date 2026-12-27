@@ -30,9 +30,7 @@ namespace Wizardry {
 
 struct ScenarioData;
 
-/**
- * An item: what record type 4 of the scenario file holds
- */
+/** An item: record type 4 of the scenario file */
 struct Item {
 	enum {
 		kUnlimited = -1   ///< stock that never runs out
@@ -69,19 +67,12 @@ struct Item {
 		return (classUse >> c.classType) & 1;
 	}
 
-	/**
-	 * True if it can be used in a fight: it holds a spell, and it is
-	 * equipped unless it is a special item or another thing
-	 */
 	bool usableInFight(const ItemSlot &slot) const {
 		return spellPower > 0 && (kind > 4 || slot.equipped);
 	}
 };
 
-/**
- * The items of the scenario. The stock of the trading post changes as
- * things are bought and sold, so it belongs to the state of the game.
- */
+/** The items of the scenario; the stock changes during the game */
 class ItemList {
 private:
 	Common::Array<Item> _items;
@@ -90,21 +81,12 @@ public:
 	/** @returns false if the item records are of no layout known */
 	bool load(const ScenarioData &scenario);
 
-	/**
-	 * Saves or loads what changes during a game: the stock of the
-	 * trading post
-	 * @returns false if what was loaded is for another list of items
-	 */
 	bool synchronize(Common::Serializer &s);
 
 	uint size() const { return _items.size(); }
 	Item &operator[](uint id) { return _items[id]; }
 	const Item &operator[](uint id) const { return _items[id]; }
 
-	/**
-	 * Message number of an item's name: the true one, or the one shown
-	 * while the item is not identified
-	 */
 	static uint nameMessage(uint id, bool identified) {
 		return 14000 + id * 2 + (identified ? 1 : 0);
 	}

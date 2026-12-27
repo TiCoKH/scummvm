@@ -29,12 +29,7 @@
 
 namespace Wizardry {
 
-/**
- * A debug view, reached with M on the title: pages through the pictures
- * of the release, its character set and messages, and the data of the
- * scenario (items, monsters, rewards, spells and maze levels), all drawn through
- * the tile screen.
- */
+/** A debug view of the release's resources, reached with M on the title */
 class Gallery : public TileView {
 private:
 	enum Page {

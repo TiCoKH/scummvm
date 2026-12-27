@@ -52,8 +52,7 @@ Specials::Event Specials::begin(MazeLevel &level, uint index) {
 }
 
 Common::Array<Common::String> Specials::text(const MessageData &messages, int text) {
-	// The lines of a text are messages one after another; the next
-	// text starts fifty numbers on
+	// The next text starts fifty numbers on
 	Common::Array<Common::String> lines;
 	if (text < 0)
 		return lines;

@@ -28,10 +28,7 @@
 namespace Wizardry {
 namespace Town {
 
-/**
- * Boltac's Trading Post: buying from a catalogue of six lines, selling,
- * and having items uncursed or identified.
- */
+/** Boltac's Trading Post */
 class ShopView : public TownView {
 private:
 	enum State {
@@ -59,7 +56,6 @@ private:
 	void doService();
 	void openPack(Shop::Service service);
 
-	/** The keys of one state; true to redraw */
 	bool chooseMenu(int result);
 	bool chooseCatalog(int result);
 	bool chooseBuyWhich(uint16 ascii);

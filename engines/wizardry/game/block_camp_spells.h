@@ -33,26 +33,18 @@ namespace Wizardry {
 
 struct BlockMazeState;
 
-/**
- * Wizardry V's spells in camp (CAMP 12 to 21). The caster must know the
- * spell and have a casting of its level left; the target is asked for;
- * the casting is used up; and only then the spell may fizzle.
- */
+/** Wizardry V's spells in camp (CAMP 12 to 21) */
 class BlockCampSpells {
 public:
 	/** True if the spell does something in camp (CAMP 23) */
 	static bool isCampSpell(int spell);
 
-	/** True if it is cast on a member of the party (CAMP 16) */
 	static bool needsTarget(int spell);
 
 	/** CAMP 17 */
 	static bool canCast(const Character &c, const BlockSpells &spells, int spell);
 
-	/**
-	 * CAMP 23: casts a spell the caster is able to cast
-	 * @param fromItem  The spell of an item: no casting is used up
-	 */
+	/** CAMP 23; the spell of an item uses up no casting */
 	static CampSpells::Result cast(Party &party, uint caster, int spell, const BlockSpells &spells, uint target,
 		BlockMazeState &maze, bool fromItem = false);
 
@@ -63,11 +55,7 @@ public:
 	static Common::Array<Common::String> locateBody(const MessageData &messages, const Party &party,
 		const ScenarioData &scenario, const BlockMazeState &state, const Common::String &name);
 
-	/**
-	 * UTILITIE 2 and 3: MALOR cast in camp. The position and the party
-	 * are changed as the result says.
-	 * @param lines  Receives what is told of it
-	 */
+	/** UTILITIE 2 and 3: MALOR cast in camp */
 	static Maze::MalorResult malor(const MessageData &messages, Party &party, const ScenarioData &scenario,
 		BlockMazeState &state, int east, int north, int up, Common::Array<Common::String> &lines);
 

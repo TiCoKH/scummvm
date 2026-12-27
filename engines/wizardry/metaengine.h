@@ -32,11 +32,6 @@ public:
 	Common::Error createInstance(OSystem *syst, Engine **engine,
 		const Wizardry::WizardryGameDescription *desc) const override;
 
-	/**
-	 * Determine whether the engine supports the specified MetaEngine feature.
-	 *
-	 * Used by e.g. the launcher to determine whether to enable the Load button.
-	 */
 	bool hasFeature(MetaEngineFeature f) const override;
 
 	void registerDefaultSettings(const Common::String &target) const override;

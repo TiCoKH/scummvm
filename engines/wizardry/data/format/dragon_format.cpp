@@ -103,8 +103,7 @@ enum {
 	kOfsKilled = (1848 - 1759) * 2
 };
 
-// Offsets in the two level records, the second after the first. The walls
-// are [block][x] words of eight two-bit y fields.
+// Offsets in the two level records; walls are [block][x] words of eight two-bit y fields
 enum {
 	kOfsEastWalls = 0,
 	kOfsNorthWalls = 256,
@@ -189,8 +188,7 @@ void DragonFormat::loadMonstersWizardry4(const ScenarioFile &file, ScenarioData 
 			break;
 
 		Monster m;
-		// No picture: IV draws the adventurers (character word 28) and the
-		// pictures special squares name, never a monster's
+		// IV never shows a monster's own picture
 		m.pictureId = 0;
 		m.groupSize = readDice(src);
 		m.hitDice = readDice(src + 6);
@@ -370,8 +368,7 @@ void DragonFormat::loadPeople(const ScenarioFile &file, ScenarioData &data) {
 }
 
 void DragonFormat::loadLevelFlags(const ScenarioFile &file, ScenarioData &data) {
-	// Globals kept at the start of the file. The killed are a set of
-	// Pascal: word w bit b is element 16 w + b.
+	// Globals at the start of the file; the killed are a Pascal set
 	const byte *killed = file.bytes(kOfsKilled, 8);
 	if (killed) {
 		for (uint w = 0; w < 4; ++w)

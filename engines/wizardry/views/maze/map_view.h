@@ -29,10 +29,7 @@
 namespace Wizardry {
 namespace InMaze {
 
-/**
- * The automap of Llylgamyn Saga: the squares of the level the party has
- * stood on, with a legend. Any key goes back to the maze.
- */
+/** The automap: the squares of the level the party has stood on */
 class MapView : public TileView {
 protected:
 	void drawTiles(TextWindow &window) override;
@@ -43,18 +40,11 @@ public:
 	bool msgKeypress(const KeypressMessage &msg) override;
 	bool msgMouseDown(const MouseDownMessage &msg) override;
 
-	/**
-	 * The framed map with the position and the legend beside it: 22 rows
-	 * from frameRow, 37 columns
-	 * @param explored  nullptr: every square
-	 */
+	/** 22 rows from frameRow, 37 columns; @p explored nullptr: every square */
 	static void drawMap(TextWindow &window, const MazeLevel &level, int levelNumber,
 		const ExploredMap *explored, const MazeState &party, int frameRow);
 
-	/**
-	 * The same for a level of Wizardry V: the 20 x 20 squares round the
-	 * party, and beside them the block and the special squares it stands on
-	 */
+	/** Wizardry V: the 20 x 20 squares round the party */
 	static void drawBlockMap(TextWindow &window, const BlockMaze &level, int levelNumber,
 		const MazeState &party, int frameRow);
 };

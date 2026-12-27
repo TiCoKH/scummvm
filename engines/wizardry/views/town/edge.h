@@ -27,11 +27,7 @@
 namespace Wizardry {
 namespace Town {
 
-/**
- * The edge of town: the way to the training grounds, the maze and out
- * of the game. Going anywhere but back to the castle or into the maze
- * sends the party home.
- */
+/** The edge of town; going out of it sends the party home */
 class Edge : public TownView {
 private:
 	enum {

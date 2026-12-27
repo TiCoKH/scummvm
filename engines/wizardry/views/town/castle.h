@@ -27,9 +27,6 @@
 namespace Wizardry {
 namespace Town {
 
-/**
- * The castle: the menu of the places in town
- */
 class Castle : public TownView {
 protected:
 	void drawTown(Screens &screens) override;

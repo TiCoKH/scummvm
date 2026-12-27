@@ -28,8 +28,7 @@
 namespace Wizardry {
 
 bool IbmReader::prefersHighSet() const {
-	// The original picks the two-colour set when Alt is held at start-up.
-	// Only one release has pictures for it; the others stay in four colours.
+	// The original picks the two-colour set when Alt is held at start-up
 	const char *pictures = _profile.high.pictures;
 	return pictures && Common::File::exists(pictures) && ConfMan.hasKey("render_mode") &&
 		Common::parseRenderMode(ConfMan.get("render_mode")) == Common::kRenderCGA_BW;
@@ -40,8 +39,7 @@ void IbmReader::setColours(TileRenderer &renderer) const {
 }
 
 bool IbmReader::openTitle(const GfxSet &gfx, TileImage &image) const {
-	// 70 of the 80 bytes of a row are shown, starting at byte 4 of the
-	// file. What follows in the file is left-over disk data.
+	// 70 of the 80 bytes of a row are shown, starting at byte 4 of the file
 	const TitleFormat format = { 4, 70, 1 };
 	return loadTitleImage(gfx, format, image);
 }

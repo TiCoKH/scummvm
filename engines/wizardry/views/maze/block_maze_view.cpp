@@ -118,8 +118,7 @@ static bool castMageSpell(Character &c, uint spell, uint level) {
 	return true;
 }
 
-// SPECIAL 46: the text up to the next '/', going on into the next message
-// where none is left
+// SPECIAL 46: up to the next '/', which may be in the next message
 static Common::String nextToken(const MessageData &messages, uint &id, Common::String &rest) {
 	size_t slash = rest.findFirstOf('/');
 	if (slash == Common::String::npos) {
@@ -186,8 +185,7 @@ void BlockMazeView::saidDone() {
 		g_events->replaceView(&views()._townCastle, true);
 		break;
 	case kAfterFight: {
-		// RUNNER 51: a person may be met instead; one killed is
-		// replaced by its partner (monster word 45)
+		// RUNNER 51: one killed is replaced by its partner (monster word 45)
 		const Monster &m = _G(monsters)[_fightMonster];
 		if ((m.personFlags & 1) && m.person >= 0 && _G(blockLevels).killed(m.person))
 			_fightMonster = m.partnerId;
@@ -494,8 +492,7 @@ bool BlockMazeView::runSpecial(uint index) {
 		if (s.a <= 0)
 			return false;
 	} else if (s.type == BlockMaze::kSpecialOther && s.b == 1) {
-		// SPECIAL 44: c bit 8 pauses instead of waiting; then the square is
-		// off for now (c low byte 1) or for good too (2)
+		// SPECIAL 44: c bit 8 pauses; c low byte 1 or 2 turns the square off
 		const uint off = s.c & 0xff;
 		if (off > 0)
 			_G(blockLevels).setFlag(state, s.flag, off > 1);
@@ -1558,9 +1555,7 @@ bool BlockMazeView::msgFocus(const FocusMessage &msg) {
 	_G(blockLevels).enterLevel(state);
 	memset(state.locks, 0, sizeof(state.locks));
 
-	// The original went in by way of the camp; it opens once the view
-	// has its focus. Back from camp or a fight, REWARDS 82 lays out the
-	// rooms afresh and RUNNER 63 looks for a fight before the next command.
+	// The original went in by way of the camp; REWARDS 82 lays out the rooms afresh
 	if (_campFirst) {
 		delayFrames(1);
 	} else if (_G(party).size()) {

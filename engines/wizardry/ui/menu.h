@@ -28,20 +28,9 @@
 namespace Wizardry {
 
 /**
- * A menu as the original program builds it from one string. The options
- * are separated by '/', and an option is chosen by typing its first
- * character:
- *
- *   A)DD/R)EMOVE/#)INSPECT/D)IVVY GOLD/l)EAVE
- *
- * - An option that starts with a lower case letter is the one RETURN
- *   chooses. It is shown in upper case and the character after its first
- *   letter is shown as the RETURN symbol (glyph 126).
- * - An option that starts with '#' stands for the party members: it is
- *   chosen with the digits 1 to the size of the party and takes six places
- *   in the numbering of the results.
- * - Options go one below the other from the cursor. When the window is
- *   full, they go on in a new column to the right.
+ * A menu in one string: "A)DD/R)EMOVE/#)INSPECT/l)EAVE".
+ * A lower case letter marks the option RETURN chooses. '#' stands for the party
+ * members and takes six places in the numbering of the results
  */
 class Menu {
 public:
@@ -63,30 +52,16 @@ private:
 	int _defaultResult = -1;
 
 public:
-	/**
-	 * Width in tiles of the widest option
-	 */
 	static int textWidth(const Common::String &options);
 
-	/**
-	 * Prints the options at the cursor of the window and remembers where
-	 * they are
-	 */
 	void print(TextWindow &window, const Common::String &options);
 
 	bool empty() const { return _items.empty(); }
 
-	/**
-	 * Returns the result for a typed character, or -1 if it chooses nothing
-	 * @param ascii       The character; letters in upper case, RETURN as 13
-	 * @param partyCount  Number of party members the '#' option accepts
-	 */
+	/** -1 if the character chooses nothing; RETURN is 13 */
 	int choose(uint16 ascii, int partyCount) const;
 
-	/**
-	 * Returns the result for the option at a screen tile, or -1. The '#'
-	 * option cannot be chosen this way.
-	 */
+	/** -1 if there is none, or for the '#' option */
 	int chooseAt(int col, int row) const;
 };
 

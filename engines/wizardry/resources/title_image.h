@@ -34,17 +34,7 @@ struct TitleFormat {
 	byte ink;        ///< colour of a set bit in a two-colour picture
 };
 
-/**
- * Loads the title picture of a graphics set. It is not stored in tiles but
- * as plain screen rows of 80 bytes; its size is a whole number of tiles all
- * the same: 35 x 7 on the IBM-PC, 40 x 7 on the Japanese machines.
- *
- * The IBM-PC driver shows it at tile (2, 2). The PC-98 driver of I to III
- * copies its whole rows from tile row 2, so its place across is in the
- * data. The other Japanese drivers have not been read yet.
- *
- * @returns false if the set has no title
- */
+/** The title picture: plain screen rows of 80 bytes, not tiles */
 extern bool loadTitleImage(const GfxSet &gfx, const TitleFormat &format, TileImage &image);
 
 } // End of namespace Wizardry

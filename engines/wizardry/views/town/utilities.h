@@ -28,12 +28,7 @@
 namespace Wizardry {
 namespace Town {
 
-/**
- * The Wizardry utilities, from the edge of town: changing a name, moving
- * characters to another scenario (through the transfer file), and
- * restarting a party left in the maze.
- * The party is sent home on the way here.
- */
+/** The Wizardry utilities, from the edge of town */
 class Utilities : public TownView {
 private:
 	enum State {

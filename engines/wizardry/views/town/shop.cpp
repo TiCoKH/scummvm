@@ -135,8 +135,7 @@ void ShopView::timeout() {
 		return;
 	}
 
-	// The list stays on its page after an attempt to buy: SHOPS 20 clears
-	// SHOPS 16's page-turn flag
+	// The list stays on its page (SHOPS 20)
 	_state = _afterSaid;
 
 	// With nothing left in the pack there is nothing more to offer

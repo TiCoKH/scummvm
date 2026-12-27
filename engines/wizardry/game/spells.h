@@ -28,10 +28,7 @@
 
 namespace Wizardry {
 
-/**
- * The spells of Wizardry I, by the numbers the game gives them:
- * 1 to 21 are the mage's, 22 to 50 the priest's.
- */
+/** 1 to 21 are the mage's spells, 22 to 50 the priest's */
 enum Spell {
 	kSpellNone,
 	HALITO, MOGREF, KATINO, DUMAPIC, DILTO, SOPIC, MAHALITO, MOLITO,
@@ -54,31 +51,19 @@ public:
 
 	static bool isMage(int spell) { return spell >= HALITO && spell <= TILTOWAIT; }
 
-	/** Spell level, 1 to 7 */
 	static int level(int spell);
 	static Target target(int spell);
 
-	/** The name, without the mark that starts a spell level in the list */
 	static Common::String name(const MessageData &messages, int spell);
 
-	/** True if the character knows the spell and can still cast one of its level */
 	static bool canCast(const Character &c, int spell);
 
-	/** Uses up one casting of the spell's level */
 	static void spend(Character &c, int spell);
 
-	/**
-	 * Finds the spells a typed name can mean: the one with exactly that
-	 * name, or else all those the character knows that begin with it
-	 */
+	/** The exact name, or else all known spells that begin with it */
 	static Common::Array<int> find(const MessageData &messages, const Character &c, const Common::String &typed);
 
-	/**
-	 * Japanese Wizardry I's way: the spell with exactly that name, then
-	 * every spell, known or not, whose name is longer and begins with it,
-	 * in the order of their numbers. A fight takes the first; camp the
-	 * first that works in camp.
-	 */
+	/** Japanese Wizardry I: also spells not known; a fight takes the first */
 	static Common::Array<int> findJapanese(const MessageData &messages, const Common::String &typed);
 
 	/** The "spell_picker" option: every spell the character can cast now */

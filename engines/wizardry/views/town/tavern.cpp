@@ -176,8 +176,7 @@ void Tavern::join(uint letter) {
 }
 
 void Tavern::noticeDone() {
-	// The original goes back to the tavern menu after "bad alignment"
-	// and after a wrong password
+	// The original goes back to the menu here
 	_state = kMenu;
 }
 

@@ -28,10 +28,6 @@
 namespace Wizardry {
 namespace Town {
 
-/**
- * The character sheet, as opened from the tavern and from the training
- * grounds: statistics, spells and the pack, and what can be done with them.
- */
 class SheetView : public TownView {
 public:
 	enum Mode {
@@ -78,7 +74,6 @@ private:
 	uint _pickPage = 0;            ///< page of a long pick list
 	uint _firstPage = 0;   ///< kTextPages: the first line's message
 
-	/** Casts a spell named or picked, asking for the target if needed */
 	void chooseSpell(int spell);
 	bool _equipAfter = false; ///< a curse took hold: the equipping follows the notice
 	int _usedAt = -1;         ///< Wizardry V: the square an item was used at; the maze follows the notice
@@ -107,7 +102,6 @@ private:
 	/** CAMP 25: Wizardry V's U)SE */
 	void useBlockItem(ItemSlot &slot);
 
-	/** The keys of one state; true to redraw */
 	bool chooseMenu(int result);
 	bool chooseSpellName(uint16 ascii);
 	bool chooseKandiName(uint16 ascii);
@@ -128,9 +122,6 @@ protected:
 	void timeout() override;
 
 public:
-	/**
-	 * Opens the sheet of a character of the roster over the current view
-	 */
 	static void open(uint rosterIndex, Mode mode);
 
 	/** Wizardry IV's camp behind the sheet: the maze view and the heading */

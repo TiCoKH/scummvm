@@ -341,9 +341,7 @@ void BattleView::finish() {
 		return;
 
 	default: {
-		// Ran away, or carried off by MALOR: back to the maze, which
-		// loads the level again when it gets the focus. Who was drained
-		// is told first, with their experience set for their new level.
+		// The maze loads the level again when it gets the focus
 		Inn inn(_G(scenario), messages);
 		_battle->fixDrained(inn, _ending);
 		if (_ending.empty()) {
@@ -487,8 +485,7 @@ void BattleView::choose(int result, uint16 ascii) {
 void BattleView::chooseOptions(uint16 ascii) {
 	Party &party = _G(party);
 
-	// The lists differ from member to member, so go by the letter.
-	// RETURN is the option marked for it.
+	// The lists differ from member to member, so go by the letter
 	uint16 key = ascii;
 	if (ascii == kKeyReturn)
 		key = _battle->mayFight(_member) ? 'F' : 'P';
@@ -581,8 +578,7 @@ void BattleView::chooseSpellName(uint16 ascii) {
 		askMember(_member);
 		return;
 	} else {
-		// The name, or as much of it as tells it from the others known;
-		// when several known spells begin alike, a list to pick from
+		// When several known spells begin alike, a list to pick from
 		const Common::String typed = _typed;
 		_typed.clear();
 		if (_G(rules).spellByFirstFit) {

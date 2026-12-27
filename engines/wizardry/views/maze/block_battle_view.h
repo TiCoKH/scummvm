@@ -30,10 +30,7 @@
 namespace Wizardry {
 namespace InMaze {
 
-/**
- * A fight of Wizardry V (COMBAT 1): orders member by member, then the
- * round told line by line
- */
+/** A fight of Wizardry V (COMBAT 1) */
 class BlockBattleView : public Town::TownView {
 private:
 	enum State {
@@ -94,7 +91,6 @@ private:
 	void nextRound();
 	/** After the advance: the surprise, or the orders */
 	void beginOrders();
-	/** The front group's picture */
 	void loadPicture();
 	void askMember(uint member);
 	void fightOrder(bool ambush);
@@ -102,7 +98,6 @@ private:
 	/** CUTIL 19 to 24 */
 	void spellOrder();
 	void spellTarget();
-	/** The spell ordered, or the item's */
 	void orderCast(int target);
 	/** CUTIL 8 and 9: the broken items dropped, those with a spell listed */
 	Common::Array<uint> usableItems();

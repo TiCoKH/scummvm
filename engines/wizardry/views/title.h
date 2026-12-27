@@ -28,28 +28,7 @@
 
 namespace Wizardry {
 
-/**
- * The title screen.
- *
- * For IBM-PC Wizardry I to III it is the original's (KANJIREA procedures
- * 13 to 15): the logo, a welcome, and below it one to four creatures at
- * random. They stay about six and a half seconds, then slide down out of
- * sight and others come. A key cuts the wait short; after the slide,
- * S)TART GAME goes on and any other key brings new creatures. M, which
- * made a scenario disk in the original, opens the gallery instead, as a
- * hidden feature for debugging; Escape there comes back to the title.
- *
- * IBM-PC Wizardry IV's (KANJIREA 14) is built the same way, with the
- * credits instead of the logo and adventurers instead of creatures.
- *
- * Wizardry V's (KANJIREA 11, the PC-98's 36) names the game over picture
- * 82, which now and then flashes picture 83. Under the name the credits,
- * the copyright and the choices take turns. S)TART GAME goes on; M opens
- * the gallery.
- *
- * The other releases build their title in code that has not been read
- * yet; for them only the logo is shown, and any key goes on.
- */
+/** The title screen: KANJIREA 13 to 15 for I to III, 14 for IV, 11 (PC-98 36) for V */
 class Title : public TileView {
 private:
 	enum State {
@@ -87,10 +66,6 @@ protected:
 public:
 	Title() : TileView(false) {}
 
-	/**
-	 * Goes on to the game, or to the gallery for releases whose game
-	 * screens do not exist yet
-	 */
 	void leave();
 
 	bool msgFocus(const FocusMessage &msg) override;

@@ -29,11 +29,7 @@ namespace Wizardry {
 
 struct ScenarioData;
 
-/**
- * Wizardry V's spells: the table of the scenario's first record (globals
- * 1852 to 1937), and the numbers the game gives them, 1 to 31 the mage's,
- * 32 to 63 the priest's
- */
+/** Wizardry V's spells: 1 to 31 the mage's, 32 to 63 the priest's (globals 1852 to 1937) */
 class BlockSpells {
 public:
 	enum {
@@ -68,17 +64,12 @@ public:
 	Target target(int spell) const;
 	static bool isMage(int spell) { return spell > kNone && spell < kFirstPriest; }
 
-	/** The name, without the mark that starts a spell level in the list */
 	static Common::String name(const MessageData &messages, int spell);
 
 	/** CUTIL 25 */
 	static uint hash(const Common::String &typed);
 
-	/**
-	 * CUTIL 19: the spell of that name, or else the only one whose name
-	 * is longer and begins with it
-	 * @returns kNone for none
-	 */
+	/** CUTIL 19: the spell of that name, or the only one that begins with it */
 	int find(const MessageData &messages, const Common::String &typed) const;
 
 private:

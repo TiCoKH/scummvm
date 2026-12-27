@@ -27,10 +27,7 @@
 namespace Wizardry {
 namespace Town {
 
-/**
- * The Temple of Cant: the paralysed, the stoned and the dead are brought
- * back for a donation, if the ritual works.
- */
+/** The Temple of Cant */
 class TempleView : public TownView {
 private:
 	enum State {

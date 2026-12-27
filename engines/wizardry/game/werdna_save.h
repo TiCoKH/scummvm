@@ -29,10 +29,7 @@
 
 namespace Wizardry {
 
-/**
- * One save game of Wizardry IV: a block of WERDNA.DATA as SHOPS 7 writes
- * it. The words the engine does not model are carried through unchanged.
- */
+/** One save game of Wizardry IV: a block of WERDNA.DATA (SHOPS 7) */
 class WerdnaSaveGame {
 public:
 	enum {
@@ -52,10 +49,7 @@ public:
 	/** The record SHOPS 7 builds for a new game */
 	static WerdnaSaveGame newGame();
 
-	/**
-	 * As SHOPS 7 decides: no name, or Werdna not well, and the game
-	 * starts anew
-	 */
+	/** SHOPS 7: no name, or Werdna not well */
 	bool isNewGame() const;
 
 	Character werdna() const;
@@ -80,10 +74,7 @@ public:
 	/** Global 2036[17]: no adventurers come (item power 41) */
 	bool noPatrols() const;
 
-	/**
-	 * Global 2036[18]: how many more guard and encounter squares the
-	 * insect fumes keep empty on level 6 (item power 40)
-	 */
+	/** Global 2036[18]: guard and encounter squares left empty on level 6 (item power 40) */
 	int insectFumes() const;
 	void setInsectFumes(int count);
 
@@ -126,25 +117,15 @@ public:
 	const Common::Array<byte> &levelState() const { return _levelState; }
 	void setLevelState(const Common::Array<byte> &state) { _levelState = state; }
 
-	/**
-	 * SHOPS 7: the level-5 state (CXP 1,4: 1024 bytes), the scenario's
-	 * record for its padding with the level as play left it over it
-	 * @param level   The level, or nullptr to keep the record as it is
-	 * @param record  The scenario's record of the level, or empty
-	 */
+	/** SHOPS 7: the level-5 state (CXP 1,4), over the padding of the scenario's @p record */
 	static Common::Array<byte> makeLevelState(const MazeLevel *level, const Common::Array<byte> &record);
-	/**
-	 * SHOPS 7 loading: the level-5 state back into the level (CXP 1,5)
-	 * @returns false if the game holds none
-	 */
+	/** SHOPS 7 (CXP 1,5): false if the game holds none */
 	bool readLevelState(MazeLevel &level) const;
 };
 
 /**
- * WERDNA.DATA: save games 1 to 8 in blocks 0 to 7, the level-5 state of
- * save game n in blocks 6 + 2n and 7 + 2n. It is read from the game's
- * folder until the first save, which writes a copy to the save folder;
- * from then on the copy is used.
+ * WERDNA.DATA: save n in block n - 1, its level-5 state in blocks 6 + 2n and 7 + 2n.
+ * Copied to the save folder by the first save
  */
 class WerdnaSaveFile {
 public:

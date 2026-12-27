@@ -28,11 +28,7 @@
 namespace Wizardry {
 namespace InMaze {
 
-/**
- * Walking in the maze of Wizardry I-III: the view, moves, the squares,
- * special squares, fights and the endings. Wizardry IV's maze is
- * WerdnaMazeView, which builds on it.
- */
+/** Walking in the maze of Wizardry I to III; WerdnaMazeView builds on it */
 class MazeView : public Town::TownView {
 protected:
 	enum State {
@@ -65,10 +61,7 @@ protected:
 		kArrowFrames = 3,   ///< how long the arrow shows, unless a key comes first
 		/** A pass of SPECIALS 7 over the room: about an eighth of a second on a PC-98 */
 		kSearchDotFrames = kFrameRate / 8,
-		/**
-		 * SPECIALS 15: PRESS hides and shows after each timed wait of unit
-		 * 13 (operation 19) of 5, 10 timer ticks
-		 */
+		/** SPECIALS 15: waits of 5, 10 timer ticks */
 		kPressBlinkFrames = kFrameRate * 10 * 10 / 182
 	};
 
@@ -119,21 +112,15 @@ protected:
 	void partyWipedOut();
 
 	void say(const Common::String &text);
-	/** Fills the levels from the scenario, if not done yet */
 	static void loadLevels();
 	/** @returns false if the party is turned away, back to the castle */
 	bool loadLevel();
 	void enterSquare();
 	void transfer(uint index);
-	/** Stairs or a transfer to another level; 0 and below is the castle */
 	virtual void changeLevel(int target);
 	virtual void backToTown();
 	void nextKnight(uint from);
-	/**
-	 * Puts an ending text from @p first up to "!END!" in _mainText
-	 * @param withLast  Adds the line after "!END!" below a gap
-	 * @returns the line after "!END!"
-	 */
+	/** Puts the text up to "!END!" in _mainText and returns the line after it */
 	Common::String endingText(uint first, bool withLast);
 	bool inStarParty(uint rosterIndex) const;
 	void showArrow(const MazeState &from, uint16 glyph, bool step);
@@ -144,15 +131,10 @@ protected:
 	/** Poison and healing items, if due, and who died of it */
 	virtual void poisonStep();
 
-	/**
-	 * A command other than a move is done: what may come of it, else the
-	 * maze shows
-	 */
 	void commandDone();
 
 	/** The level was copied from the kept levels into the one played */
 	virtual void levelCopied() {}
-	/** A level other than the last one played is entered */
 	virtual void levelEntered() {}
 	/** @returns false if the square waits before it acts */
 	virtual bool squareNumbers(uint index) { return true; }
@@ -170,11 +152,9 @@ protected:
 	virtual bool afterSaid() { return false; }
 	/** The party shows with the windows off */
 	virtual bool partyWithoutWindows() const { return false; }
-	/** A key that is no command */
 	virtual void otherKey() {}
 	virtual void bumpedWall() {}
 	virtual void windowsToggled() {}
-	/** The delay of the lines of a fight was typed */
 	virtual void delaySet(int delay) {}
 	virtual void campOpening() {}
 	virtual void drawState(Screens &screens);
@@ -212,21 +192,12 @@ public:
 	/** The view of the maze of the game played: Wizardry IV's or the classic one */
 	static MazeView &current();
 
-	/** Whether the party is in the maze: its view, or Wizardry V's, is open */
 	static bool partyInMaze();
 
-	/**
-	 * Sends the party into the maze
-	 * @param start  Where it comes back in, for a party restarted where it
-	 *               was left; nullptr to go down the stairs from the castle,
-	 *               with all spells
-	 * @param inCamp  Start in camp, as from the castle or for a restarted
-	 *               party; not after MALOR
-	 */
+	/** @p start is nullptr to go down the stairs from the castle, with all spells */
 	static void enter(const MazeState *start = nullptr, bool inCamp = false);
 
 	bool windowsShown() const { return _windows; }
-	/** The party waits for a command, with nothing else on screen */
 	bool waitsForCommand() const { return _state == kWalking; }
 	bool partyShown() const { return _partyShown; }
 };

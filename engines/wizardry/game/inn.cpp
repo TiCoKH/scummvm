@@ -82,8 +82,7 @@ bool Inn::restOneWeek(Character &c, const Room &room, bool ages) {
 }
 
 int64 Inn::experienceForLevel(const ScenarioData &scenario, int classType, int level) {
-	// Numbers 1 to 12 are the experience for levels 2 to 13; number 0 is
-	// what each further level costs
+	// Number 0 is what each level past 13 costs
 	if (!scenario.hasExperience || classType < 0 || classType > kClassNinja || level <= 1)
 		return 0;
 	const int64 *table = scenario.experience[classType];
@@ -100,8 +99,7 @@ bool Inn::canGainLevel(const ScenarioData &scenario, const Character &c) {
 }
 
 void Inn::checkLevel(Character &c, bool birthday, Common::Array<Common::String> &lines) {
-	// Japanese Wizardry I has neither this line nor the one of the hit
-	// points gained, nor the messages for them
+	// Japanese Wizardry I has no such messages
 	if (birthday && _messages.contains(kMsgBirthday))
 		lines.push_back(_messages.get(kMsgBirthday));
 
@@ -215,9 +213,7 @@ int Inn::rollHitDie(const Character &c) {
 
 bool Inn::learnSpellLevel(Character &c, uint first, uint last, int attribute) {
 	if (_wizardry5) {
-		// CASTLE 67: a new level gives one of its spells at random; then
-		// each one not known on a roll under the attribute. Spell 30 is
-		// never learned so.
+		// CASTLE 67: spell 30 is never learned so
 		enum {
 			kNotLearned = 30
 		};
@@ -245,8 +241,7 @@ bool Inn::learnSpellLevel(Character &c, uint first, uint last, int attribute) {
 	for (uint spell = first; spell <= last; ++spell)
 		knowsOne |= c.knowsSpell(spell);
 
-	// Each spell not yet known is learned on a roll under the attribute;
-	// the first spell of a new level is learned in any case
+	// Rolled under the attribute; the first spell of a new level always comes
 	for (uint spell = first; spell <= last; ++spell) {
 		if (c.knowsSpell(spell))
 			continue;

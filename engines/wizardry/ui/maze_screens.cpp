@@ -519,8 +519,7 @@ uint MazeScreens::drawEventText(const Common::Array<Common::String> &lines, uint
 	if (picture)
 		_screen.addImage(*picture, 2 + 15, 2 + 9);
 
-	// The page ends before a line that starts with '@' or '#', or after
-	// 13 lines
+	// A line starting with '@' or '#' starts a new page
 	uint end = first;
 	while (end < lines.size() && end - first < 13 &&
 			!(end > first && (lines[end].hasPrefix("@") || lines[end].hasPrefix("#"))))

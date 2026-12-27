@@ -27,10 +27,6 @@
 namespace Wizardry {
 namespace InMaze {
 
-/**
- * The camp in the maze: looking at a member, putting the party in a new
- * order, and equipping everyone in turn
- */
 class CampView : public Town::TownView {
 private:
 	enum State {
@@ -42,10 +38,7 @@ private:
 	Common::Array<uint> _chosen;
 	int _equipNext = -1;     ///< member to equip next, while equipping everyone
 
-	/**
-	 * Wizardry IV has no camp menu: CAMP 73 is Werdna's sheet. 1: open it,
-	 * 2: it was left, so the camp ends.
-	 */
+	/** Wizardry IV (CAMP 73). 1: open Werdna's sheet, 2: it was left */
 	int _werdnaSheet = 0;
 
 	/** Breaking camp: everyone's figures are worked out afresh */

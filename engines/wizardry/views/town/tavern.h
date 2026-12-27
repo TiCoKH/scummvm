@@ -27,9 +27,7 @@
 namespace Wizardry {
 namespace Town {
 
-/**
- * Gilgamesh's Tavern: putting the party together
- */
+/** Gilgamesh's Tavern */
 class Tavern : public TownView {
 private:
 	enum State {

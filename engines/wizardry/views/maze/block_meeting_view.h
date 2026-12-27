@@ -30,10 +30,7 @@
 namespace Wizardry {
 namespace InMaze {
 
-/**
- * Wizardry V: a person met in the maze (ROLLER 1), over the maze view:
- * who it is, the party's options and what is said
- */
+/** Wizardry V: a person met in the maze (ROLLER 1) */
 class BlockMeetingView : public Town::TownView {
 private:
 	enum State {
@@ -75,10 +72,7 @@ protected:
 	void timeout() override;
 
 public:
-	/**
-	 * RUNNER 51: the person of record @p person is met
-	 * @returns false if there is no such person
-	 */
+	/** RUNNER 51: false if there is no such person */
 	static bool start(uint person);
 };
 

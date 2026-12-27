@@ -26,21 +26,7 @@
 
 namespace Wizardry {
 
-/**
- * Loads every resource of a release through the resource classes and
- * writes what they return to the folder "dumps", for comparing with
- * pcode_tools/wiz_extract.py:
- *
- *   charset_NNN.bin    all glyphs, one after another, a byte per pixel
- *   pictures_NNN.bin   all pictures, one after another, a byte per pixel
- *   title_NNN.bin      the title, a byte per pixel
- *   messages_*.txt     one line per message: number, tab, bytes in hex
- *   scenario.txt       title and table of contents
- *   scenario.bin       all records of types 1 to 7, one after another
- *   summary.txt        what was found
- *
- * NNN is "200" or "400". Both sets are written if the release has them.
- */
+/** Writes every resource of a release to the folder "dumps" */
 extern void dumpResources(const Profile &profile);
 
 } // End of namespace Wizardry

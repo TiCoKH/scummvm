@@ -240,8 +240,7 @@ void Utilities::choose(int result, uint16 ascii) {
 		break;
 
 	case kMoveCharacters:
-		// The original wrote characters straight onto another scenario
-		// disk. Here they wait in a file the other game reads
+		// The original wrote straight onto another scenario disk
 		_transferRead = _transfer.load();
 		_state = _G(rules).isBlockMaze() ? kMoveWarning : kMoveMenu;
 		break;
@@ -254,8 +253,7 @@ void Utilities::choose(int result, uint16 ascii) {
 
 	case kLeaveUtilities:
 		replaceView(&views()._townCastle);
-		// The transfer file is written at once, as the original wrote the
-		// disks; an autosave keeps the roster in step with it
+		// Written at once; an autosave keeps the roster in step with it
 		if (_moved) {
 			_moved = false;
 			g_engine->saveAutosaveIfEnabled();

@@ -37,9 +37,6 @@ enum {
 class Events;
 struct Views;
 
-/**
- * User interface element
- */
 class UIElement {
 	friend class Events;
 private:
@@ -47,80 +44,42 @@ private:
 protected:
 	bool _needsRedraw = true;
 
-	/** All views of the game, to switch to or to ask */
 	static Views &views();
 
-	/**
-	 * Set a delay countdown in seconds, after which timeout() is called
-	 */
 	void delaySeconds(uint seconds);
 
-	/**
-	 * Set a delay countdown in frames, after which timeout() is called
-	 */
 	void delayFrames(uint frames);
 
-	/**
-	 * Cancels any active delay
-	 */
 	void cancelDelay() {
 		_timeoutCtr = 0;
 	}
 
-	/**
-	 * Called when an active timeout countdown expired
-	 */
 	virtual void timeout();
 
 private:
-	/**
-	 * Draws the element if it needs to be redrawn
-	 */
 	void drawElements();
 
 public:
 	virtual ~UIElement() {}
 
-	/**
-	 * Sets that the element needs to be redrawn
-	 */
 	void redraw();
 
-	/**
-	 * Closes the current view. The view must have been added
-	 * via addView, so there's a remaining view afterwards
-	 */
+	/** Closes the current view */
 	virtual void close();
 
-	/*
-	 * Returns true if the view is focused
-	 */
 	bool isFocused() const;
 
-	/**
-	 * Sets the focus to a new view
-	 */
+	/** Sets the focus to a new view */
 	void replaceView(UIElement *ui, bool replaceAllViews = false);
 
-	/**
-	 * Adds a focused view to the view stack without replacing current one
-	 */
+	/** Adds a focused view to the view stack without replacing current one */
 	void addView(UIElement *ui);
 	void addView();
 
-	/**
-	 * Draws the element
-	 */
 	virtual void draw() = 0;
 
-	/**
-	 * Called for game frame ticks
-	 */
 	virtual bool tick();
 
-	/**
-	 * Handles events
-	 */
 	#define MESSAGE(NAME) \
 	protected: \
 		virtual bool msg##NAME(const NAME##Message &) { \
@@ -139,32 +98,18 @@ public:
 	#undef MESSAGE
 };
 
-/**
- * Main events and view manager. This is kept separate from the engine
- * class because the engine may add a lot of globals and bring in other
- * classes. So to save on compilation time, classes that only need to
- * access basic view management methods like addView or replaceView
- * only need to include events.h rather than the whole engine.
- */
+/** Main events and view manager */
 class Events : public UIElement {
 private:
 	Graphics::Screen *_screen = nullptr;
 	Common::Stack<UIElement *> _views;
 	Views *_allViews = nullptr;
 protected:
-	/**
-	 * Process an event
-	 */
 	void processEvent(Common::Event &ev);
 
-	/**
-	 * Returns true if the game should quit
-	 */
 	virtual bool shouldQuit() const = 0;
 
-	/**
-	 * Overrides events we want to only go to the focused view
-	 */
+	/** Overrides events we want to only go to the focused view */
 	#define MESSAGE(NAME) \
 		bool msg##NAME(const NAME##Message &e) override { \
 			return !_views.empty() ? focusedView()->msg##NAME(e) : false; \
@@ -179,78 +124,44 @@ public:
 	Events();
 	virtual ~Events();
 
-	/**
-	 * Main game loop
-	 */
 	void runGame();
 
-	/**
-	 * Sets the focus to a new view
-	 */
+	/** Sets the focus to a new view */
 	void replaceView(UIElement *ui, bool replaceAllViews = false);
 
-	/**
-	 * Adds a focused view to the view stack without replacing current one
-	 */
+	/** Adds a focused view to the view stack without replacing current one */
 	void addView(UIElement *ui);
 
-	/**
-	 * Clears the view list
-	 */
 	void clearViews();
 
-	/**
-	 * Pops a view from the view stack
-	 */
 	void popView();
 
-	/**
-	 * Returns the currently focused view, if any
-	 */
 	UIElement *focusedView() const {
 		return _views.empty() ? nullptr : _views.top();
 	}
 
-	/**
-	 * Returns true if a view is present at all in the visible view stack
-	 */
 	bool isPresent(const UIElement *ui) const;
 
-	/** All views of the game, while it runs */
 	Views &views() const {
 		return *_allViews;
 	}
 
-	/**
-	 * Returns the underlying screen
-	 */
 	Graphics::Screen *getScreen() const {
 		return _screen;
 	}
 
-	/**
-	 * Draws the focused view
-	 */
 	void drawElements() {
 		if (!_views.empty())
 			focusedView()->drawElements();
 	}
 
-	/**
-	 * Events manager doesn't have any intrinsic drawing
-	 */
 	void draw() override {}
 
-	/**
-	 * Called once every game frame
-	 */
 	bool tick() override {
 		return !_views.empty() ? focusedView()->tick() : false;
 	}
 
-	/**
-	 * Calling the close method for g_events closes the active view
-	 */
+	/** Closes the active view */
 	void close() override {
 		focusedView()->close();
 	}

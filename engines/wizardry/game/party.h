@@ -36,19 +36,13 @@ const char *const kPlayerFileWizardry5 = "PLAYER.DATA";
 /** In a fight, over the status of those who have no order yet */
 const char *const kNoOrderYet = "??????";
 
-/**
- * Wizardry IV: a group of monsters Werdna summoned
- */
 struct SummonedGroup {
 	int16 monster = 0;
 	int16 count = 0;   ///< none: the group is gone
 	Common::String name;
 };
 
-/**
- * The roster (all characters of the scenario, at most 20) and the party
- * (up to six of them, in marching order).
- */
+/** The roster of at most 20 characters, and the party of up to six in marching order */
 class Party {
 public:
 	enum {
@@ -62,22 +56,11 @@ private:
 	Common::Array<SummonedGroup> _summoned;
 
 public:
-	/**
-	 * Takes the roster the scenario starts with. The party starts empty.
-	 * @returns false if the character records are of no layout known
-	 */
 	bool loadRoster(const ScenarioData &scenario);
 
-	/** A roster of these characters only, and nobody in the party */
 	void setRoster(const Common::Array<Character> &roster);
 
-	/**
-	 * Saves or loads the roster and the party. The characters are kept
-	 * as the records of the scenario file, so a saved roster can be told
-	 * apart from the original's only by where it is stored.
-	 * @param wizardry5  The records are Wizardry V's, of PLAYER.DATA
-	 * @returns false if what was loaded cannot be a roster
-	 */
+	/** The characters are kept as records of the scenario file */
 	bool synchronize(Common::Serializer &s, bool wizardry5 = false);
 
 	uint rosterSize() const { return _roster.size(); }
@@ -93,75 +76,39 @@ public:
 	Character &member(uint index) { return _roster[_members[index]]; }
 	const Character &member(uint index) const { return _roster[_members[index]]; }
 
-	/**
-	 * Alignment of the party: neutral unless a member is good or evil;
-	 * the last such member decides
-	 */
+	/** Neutral unless a member is good or evil; the last such member decides */
 	int alignment() const;
 
-	/**
-	 * True if the tavern offers this character: not lost, not out with a
-	 * party, not lying in the maze, and of an alignment that goes with
-	 * the party's. The dead may join, to be carried to the temple.
-	 */
+	/** The dead may join, to be carried to the temple */
 	bool isAvailable(uint rosterIndex) const;
 
-	/**
-	 * The roster numbers the tavern offers, at most 20
-	 * @param legaciesOnly  Only those who passed the Rite of Passage, as
-	 *                      in Wizardry III
-	 */
+	/** @p legaciesOnly: those who passed the Rite of Passage, in Wizardry III */
 	Common::Array<uint> available(bool legaciesOnly = false) const;
 
-	/**
-	 * True if good and evil would meet
-	 */
 	bool alignmentClashes(uint rosterIndex) const;
 
 	void add(uint rosterIndex);
 	void remove(uint memberIndex);
 
-	/**
-	 * Shares the party's gold equally; the last member gets the remainder
-	 */
+	/** The last member gets the remainder */
 	void divvyGold();
 
-	/**
-	 * Gives all the party's gold to one member
-	 */
 	void poolGold(uint memberIndex);
 
-	/**
-	 * Sends everyone home: the party is empty afterwards
-	 */
 	void disband();
 
-	/** The roster places of all characters not lost, for the change of names */
 	Common::Array<uint> namedCharacters() const;
 
-	/**
-	 * Gives a character of the roster a new name
-	 * @returns false if another character not lost has it already
-	 */
+	/** False if another character not lost has the name */
 	bool rename(uint rosterIndex, const Common::String &name);
 
-	/**
-	 * Puts the members in a new order
-	 * @param order  For each new place, the old place of the member
-	 */
+	/** @p order gives the old place for each new one */
 	void reorder(const Common::Array<uint> &order);
 
-	/**
-	 * Returns a free place in the roster, or -1 if it is full
-	 */
 	int freeSlot() const;
 
 	bool nameInUse(const Common::String &name) const;
 
-	/**
-	 * True if a character can be moved to another scenario: not lost, not
-	 * out with a party and not lying in the maze
-	 */
 	static bool canMove(const Character &c);
 
 	enum ReceiveAnswer {
@@ -170,26 +117,13 @@ public:
 		kReceiveRosterFull
 	};
 
-	/**
-	 * Takes a character moved from another roster into a free place
-	 * @param otherScenario  True if it comes from another scenario: its
-	 *                       items stay behind, as in the original
-	 */
+	/** Items stay behind when it comes from another scenario, as in the original */
 	ReceiveAnswer receive(const Character &c, bool otherScenario);
 
-	/**
-	 * Returns the place of a roster entry in the party, or -1
-	 */
 	int memberIndexOf(uint rosterIndex) const;
 
-	/**
-	 * Removes a character from the roster: its place is free afterwards
-	 */
 	void deleteCharacter(uint rosterIndex);
 
-	/**
-	 * Why a trade cannot be made
-	 */
 	enum TradeAnswer {
 		kTradeDone,
 		kTradeBadAmount,   ///< not a number of at most twelve digits
@@ -199,20 +133,10 @@ public:
 		kTradeEquipped
 	};
 
-	/**
-	 * Gives gold from one character to another
-	 * @param amount  What was typed
-	 */
 	static TradeAnswer giveGold(Character &from, Character &to, const Common::String &amount);
 
-	/**
-	 * Gives an item from one character to another
-	 */
 	static TradeAnswer giveItem(Character &from, Character &to, uint item);
 
-	/**
-	 * Drops an item, unless it is cursed or equipped
-	 */
 	static TradeAnswer dropItem(Character &c, uint item);
 };
 

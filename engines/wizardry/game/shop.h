@@ -27,9 +27,7 @@
 
 namespace Wizardry {
 
-/**
- * Rules of Boltac's Trading Post of Wizardry I
- */
+/** Rules of Boltac's Trading Post of Wizardry I */
 class Shop {
 public:
 	enum {
@@ -65,40 +63,25 @@ private:
 	void unlockNextItem(int id);
 
 public:
-	/** The item records shown in the six catalogue lines */
 	int _lines[kCatalogLines];
 
 	Shop(ItemList &items, const Rules &rules);
 
 	bool isOnSale(int id) const;
 
-	/**
-	 * Fills the catalogue. Going forward the new page starts with the
-	 * last line of the old one; going back it ends with the first line
-	 * of the old one. This is how the original pages.
-	 */
+	/** Going back, the page ends with the first line of the old one */
 	void pageStart();
 	void pageForward();
 	void pageBack();
 
-	/**
-	 * Checks a purchase. kUnusable means everything else is in order
-	 * and the player has to confirm.
-	 */
+	/** kUnusable: everything else is in order, the player has to confirm */
 	Answer checkPurchase(const Character &c, int id) const;
 	void purchase(Character &c, int id);
 
-	/**
-	 * What a service costs, or what is paid for a sale: half the price.
-	 * Nothing is paid for an item that is not identified; uncursing or
-	 * identifying something without a price costs 150000.
-	 */
+	/** Half the price; without a price, uncursing or identifying costs 150000 */
 	int64 servicePrice(Service service, const ItemSlot &slot) const;
 
-	/**
-	 * Checks a service on an item of the pack. kEquipped means
-	 * everything else is in order and the player has to confirm.
-	 */
+	/** kEquipped: everything else is in order, the player has to confirm */
 	Answer checkService(Service service, const Character &c, uint slot) const;
 	void perform(Service service, Character &c, uint slot);
 };

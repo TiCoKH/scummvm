@@ -32,8 +32,7 @@ namespace Wizardry {
 namespace Town {
 
 enum {
-	// ROLLER 14: eleven ticks shown, eleven hidden (the PC-98 counts
-	// 1112 looks at the keyboard instead)
+	// ROLLER 14: eleven ticks shown, eleven hidden
 	kRosterBlinkFrames = kFrameRate * 11 * 10 / 182,
 
 	kMsgSureYouWant = 304,
@@ -129,8 +128,7 @@ bool TrainingView::nameFirst() const {
 Common::String TrainingView::text(uint id) const {
 	const MessageData &messages = _G(messages);
 
-	// Japanese Wizardry I has no texts of its own for the menu: these
-	// are those of the IBM-PC release
+	// Japanese Wizardry I: the menu texts of the IBM-PC release
 	if (_G(rules).japaneseScreens) {
 		switch (id) {
 		case kMsgTrainingMenu:
@@ -446,8 +444,6 @@ void TrainingView::typeInto(uint16 ascii, bool hidden) {
 void TrainingView::adjust(int by) {
 	const int value = _attributes[_cursor] + by;
 
-	// Not below what the race starts with, not above 18, and only
-	// with points that are there
 	if (value < Training::raceBase(_draft.race)[_cursor] || value > 18 || _bonus - by < 0)
 		return;
 
@@ -526,8 +522,7 @@ void TrainingView::choose(int result, uint16 ascii) {
 		break;
 
 	case kClass:
-		// The original takes the letters A to F here, so a lord or a
-		// ninja cannot be made even when the list offers one
+		// The original takes only A to F, so a lord or a ninja cannot be made
 		if (ascii < 'A' || ascii > 'F' || !Training::isEligible(ascii - 'A', _attributes, _draft.alignment)) {
 			rejectKey();
 			return;
@@ -651,8 +646,6 @@ bool TrainingView::chooseJapaneseName(uint16 ascii) {
 		return true;
 	}
 
-	// A character of that name not lost is looked after; else one is
-	// made in the first free place, if there is one
 	_japaneseName = _input;
 	_input.clear();
 	int found = -1;
@@ -836,7 +829,6 @@ bool TrainingView::chooseEditPassword(uint16 ascii) {
 }
 
 bool TrainingView::chooseEditMenu(int result) {
-	// Results of "I)NSPECT/D)ELETE/C)HANGE CLASS/A)LTER PASSWORD/l)EAVE";
 	// Wizardry III has L)EGATE in front
 	int choice = result;
 	if (_G(rules).legacies) {

@@ -27,12 +27,7 @@
 
 namespace Wizardry {
 
-/**
- * Draws the automap into a tile image, one tile for each square, in one
- * colour. The art is made for 8x8 tiles and doubled for the 16-pixel ones.
- * A square shows its walls on its own border, a dot at each corner, and
- * a 6x6 icon for its kind or for the party.
- */
+/** Draws the automap, one tile a square; the art is doubled for 16-pixel tiles */
 class AutomapDrawer {
 public:
 	enum Icon {
@@ -54,11 +49,7 @@ public:
 		kIconCount
 	};
 
-	/**
-	 * @param image  Tiles of the size of the release; they must already
-	 *               be created
-	 * @param ink    Colour of the lines
-	 */
+	/** The tiles of @p image must already be created */
 	AutomapDrawer(TileImage &image, byte ink) : _image(image), _ink(ink) {}
 
 	/** One square of the map at a tile; walls are Wall values N, E, S, W */
@@ -67,10 +58,7 @@ public:
 	/** A line through the middle of a tile, for the frame */
 	void drawFrameTile(int col, int row, bool up, bool down, bool left, bool right);
 
-	/**
-	 * The squares of a level the party knows, north at the top, from a tile
-	 * @param explored  nullptr: every square
-	 */
+	/** @p explored nullptr: every square */
 	void drawLevel(int col, int row, const MazeLevel &level, int levelNumber,
 		const ExploredMap *explored, const MazeState &party);
 

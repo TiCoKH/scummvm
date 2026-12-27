@@ -62,8 +62,7 @@ void Chest::pickTrap(const Reward &reward, int mazeLevel) {
 	if ((int)roll(15) > mazeLevel + 11)
 		return;
 
-	// Round the kinds allowed until the steps are used up. Leaving the
-	// mechanical kind costs three, so the kind after it comes up more.
+	// Leaving the mechanical kind costs three steps, so the kind after it comes up more
 	int steps = roll(100);
 	while (steps > 0) {
 		do {
@@ -95,9 +94,7 @@ void Chest::damage(Character &c, int amount, const MessageData &messages, Common
 }
 
 void Chest::classCurse(Party &party, int classType) {
-	// The class the trap is made for is paralysed, or turned to stone
-	// if the saving throw fails; a kindred class is paralysed if it
-	// fails. A state is only ever made worse.
+	// Paralysed, or stoned if the saving throw fails; never a better state
 	const int kindred = (classType == kClassMage) ? kClassSamurai : kClassBishop;
 
 	for (uint i = 0; i < party.size(); ++i) {
@@ -277,8 +274,7 @@ int64 Treasure::collect(Party &party, const Reward &reward, const ItemList &item
 			id += roll(v[3]);
 		id = MIN<int>(id, items.size() - 1);
 
-		// To the first healthy member with room, starting with one at
-		// random; lost if nobody has room
+		// Lost if nobody has room
 		const uint first = roll(party.size());
 		for (uint n = 0; n < party.size(); ++n) {
 			Character &c = party.member((first + n) % party.size());

@@ -34,10 +34,7 @@
 
 namespace Wizardry {
 
-/**
- * Wizardry IV: a new game, as SHOPS 6 of the original sets it up, and the
- * pentagrams where Werdna summons his monsters (SPECIALS 27 and 28)
- */
+/** Wizardry IV: the rules that are Werdna's own (SHOPS 6, SPECIALS, RUNNER, CAMP) */
 class Werdna {
 public:
 	enum {
@@ -58,22 +55,13 @@ public:
 	/** Where he wakes: level 11, square 10/9, facing west */
 	static MazeState startPosition();
 
-	/**
-	 * WIZARDRY 1: global 2063, set when the file LINES.24 is on the disk;
-	 * some windows then sit a row higher
-	 */
+	/** WIZARDRY 1: global 2063, set when the file LINES.24 is on the disk */
 	static bool linesOf24();
 
-	/**
-	 * SPECIALS 27, kind 200-299 after its fight roll (from 275 less 75
-	 * unless the fight comes)
-	 */
+	/** SPECIALS 27: kind 200-299 after its fight roll */
 	static Pentagram pentagram(int kind, uint monsterCount);
 
-	/**
-	 * At a pentagram Werdna gets back the power of the level he is on:
-	 * level 12 - maze level, his hit points and his mage spells
-	 */
+	/** The power of level 12 - maze level, with hit points and mage spells */
 	static void restore(Character &werdna, int mazeLevel);
 
 	/** The groups of the monsters chosen, in an order left to chance */
@@ -115,33 +103,18 @@ public:
 		void synchronize(Common::Serializer &s);
 	};
 
-	/**
-	 * UTILITIE 4: as a level loads, sixteen patrols, each around a fight
-	 * square picked at random, and traps around every encounter and guard
-	 * square, up to three squares out through open sides
-	 */
+	/** UTILITIE 4: sixteen random patrols, and traps around encounter and guard squares */
 	static void layOutPatrols(Patrols &patrols, const MazeLevel &level);
 
-	/**
-	 * RUNNER 53: the patrol a square is in leaves, as far as four squares
-	 * from it. Encounter and guard squares end it.
-	 * @param fromTrap  The square is the encounter or guard square whose
-	 *                  fight begins: it is no end (RUNNER 70, 72)
-	 */
+	/** RUNNER 53: clears up to four squares away; @p fromTrap starts at a trap (RUNNER 70, 72) */
 	static void clearPatrol(Patrols &patrols, const MazeLevel &level, int x, int y,
 		bool fromTrap = false);
 
-	/**
-	 * RUNNER 60: whether adventurers come after a command, now and then,
-	 * in a patrol, or stepping onto a fight square
-	 */
+	/** RUNNER 60 */
 	static bool encounterChance(const Patrols &patrols, const MazeLevel &level,
 		const MazeState &werdna, bool stepped);
 
-	/**
-	 * Globals 2071 and 2174: what became of the adventurers met since
-	 * Werdna came to the level, by character record
-	 */
+	/** Globals 2071 and 2174: what became of the adventurers met on this visit */
 	class Fates {
 	public:
 		enum {
@@ -158,10 +131,7 @@ public:
 		/** Global 2068: dead, ashes or lost, else OK */
 		int status(int record) const;
 
-		/**
-		 * CINIT 37: the status a member of a fixed party comes with; the
-		 * first keeps his whatever 2171 says
-		 */
+		/** CINIT 37: @p first keeps his status whatever global 2171 says */
 		int partyStatus(int record, bool first) const;
 
 		/** CINIT 27: the status after a fight; nothing kept when forget is set */
@@ -177,10 +147,7 @@ public:
 		bool _slain[kRecordCount];
 	};
 
-	/**
-	 * What the original forgets when a game is saved: the level as it is
-	 * on this visit, and the changes on all levels. For ScummVM saves.
-	 */
+	/** What the original forgets when a game is saved */
 	struct Visit {
 		bool known = false;   ///< false: the level is set up anew
 		Ghost ghost;
@@ -208,13 +175,7 @@ public:
 		int kind = kPartyRandomFew;
 	};
 
-	/**
-	 * RUNNER 58 and 59: the table of the level, from the kind of party
-	 * down, gives a character not slain on this visit, in four tries at
-	 * most. When none of them does, the patrol leaves.
-	 * @param stepped   Werdna came from (fromX, fromY)
-	 * @param noPatrols Global 2036[16]
-	 */
+	/** RUNNER 58 and 59: four tries for a character not slain, else the patrol leaves */
 	static Encounter meetAdventurers(Patrols &patrols, const MazeLevel &level,
 		const MazeState &werdna, bool stepped, int fromX, int fromY,
 		const Fates &fates, bool noPatrols);
@@ -222,16 +183,10 @@ public:
 	/** RUNNER 59, CINIT 39: a character drawn from a table of the level */
 	static int pickAdventurer(const MazeLevel &level, int table);
 
-	/**
-	 * UTILITIE 10: what Werdna's items did is undone when he equips; the
-	 * powers then work again only if invoked anew
-	 */
+	/** UTILITIE 10 */
 	static void resetItemPowers(WerdnaSaveGame &game);
 
-	/**
-	 * UTILITIE 11: after equipping, Werdna is asked about each item with a
-	 * power his class can use that is equipped, special (kind 5) or item 5
-	 */
+	/** UTILITIE 11 */
 	static bool hasItemPower(const Character &c, uint slot, const ItemList &items);
 
 	enum {
@@ -239,18 +194,11 @@ public:
 		kPowerScrying = -2   ///< the orb's lines, as in Wizardry III
 	};
 
-	/**
-	 * UTILITIE 12: an item already identified may fall apart instead;
-	 * otherwise it is identified and its power works
-	 * @returns the message to show, or kPowerNoText or kPowerScrying
-	 */
+	/** UTILITIE 12: returns the message, kPowerNoText or kPowerScrying */
 	static int invokeItem(Party &party, uint member, uint slot, const ItemList &items,
 		MazeState &state, WerdnaSaveGame &game);
 
-	/**
-	 * CAMP 71, after an item is dropped: the jeweled fruit with its pin
-	 * pulled lies there, live (2036[6] = 5, its place in 2036[10-12])
-	 */
+	/** CAMP 71: the jeweled fruit with its pin pulled lies there, live (2036[6] = 5) */
 	static void itemDropped(int id, const MazeState &state, WerdnaSaveGame &game);
 
 	/** RUNNER 77: what the jeweled fruit did after a command */
@@ -260,48 +208,29 @@ public:
 		bool werdnaKilled = false;  ///< he stood where it lay
 	};
 
-	/**
-	 * RUNNER 77: once dropped live, the fruit counts down a command at a
-	 * time, wherever Werdna is, and goes off at the fifth
-	 */
+	/** RUNNER 77: the live fruit goes off at the fifth command */
 	static Grenade tickGrenade(const MazeState &state, WerdnaSaveGame &game);
 
 	/** RUNNER 77 and 1: the wall between 15/15 and 15/16 of level 2 is gone */
 	static void blowWall(MazeLevel &level);
 
-	/**
-	 * RUNNER 1: with the jail card used (2036[8] = 1), the next time the
-	 * maze is entered the card is spent, and while walls close Werdna in
-	 * on all four sides he moves a square in a random direction
-	 */
+	/** RUNNER 1: the jail card (2036[8]) moves Werdna out of a closed square */
 	static void leaveJail(MazeState &state, const MazeLevel &level, WerdnaSaveGame &game);
 
-	/**
-	 * RUNNER 69: a pit or a damage square hurts Werdna alone, no saving
-	 * roll: aux 0 + aux 2 times 1d aux 1, or with aux 1 below 0 aux 2 +
-	 * a roll of aux 0. At 0 hit points he dies.
-	 */
+	/** RUNNER 69: aux 0 + aux 2 times 1d aux 1, or aux 2 + a roll of aux 0 if aux 1 < 0 */
 	static void squareDamage(Character &werdna, const MazeLevel &level, uint index);
 
 	enum {
 		kIndirectAux = -10000   ///< aux 2 below it points at the square's numbers
 	};
 
-	/**
-	 * RUNNER 74: from message -aux 2 on, ten bytes each: x, y, aux 2,
-	 * aux 1, aux 0; the first for the square gives its numbers
-	 * @param aux  aux 0 to 2, replaced if a message is for the square
-	 * @returns false if the messages end first ("IND ERR")
-	 */
+	/** RUNNER 74: messages from -aux 2 on, ten bytes each: x, y, aux 2, aux 1, aux 0 */
 	static bool indirectAux(const MessageData &messages, int x, int y, int aux[3]);
 
 	/** Global 2036[1]: the winged boots keep Werdna up, on levels 1 to 12 */
 	static bool levitates(const MazeState &state, const WerdnaSaveGame &game);
 
-	/**
-	 * RUNNER 61: the level a fall from a pit ends on; levels 13 and 14
-	 * count as 0 and -1, and below 14 is 1
-	 */
+	/** RUNNER 61: levels 13 and 14 count as 0 and -1 */
 	static int fallTarget(int level, int stories);
 
 	/** RUNNER 61: 0 and -1 stand for levels 13 and 14, and 15 for 1 */
@@ -317,12 +246,7 @@ public:
 		kMalorOblivion   ///< below level 12: CAMP 24 asks first
 	};
 
-	/**
-	 * CAMP 20: MALOR in Werdna's camp. Levels 13 and 14 count as 0 and -1.
-	 * Only some routes are open, more once the wall on level 2 is blown
-	 * (global 2059); between 11 and 12 only by the stairs' squares.
-	 * @param levelCount  Global 1148[1], the maze records of the scenario
-	 */
+	/** CAMP 20: MALOR; levels 13 and 14 count as 0 and -1 */
 	static int malor(MazeState &state, int east, int north, int up, bool wallBlown,
 		int levelCount);
 
@@ -333,17 +257,13 @@ public:
 		kUseBlackBox   ///< the black box opens
 	};
 
-	/** What U)SE does with an item */
 	struct ItemUse {
 		int kind = kUseMessage;
 		int message = 0;   ///< kUseMessage: the text; kUsePages: its first line
 		int spell = 0;     ///< kUseSpell
 	};
 
-	/**
-	 * CAMP 57: the black box, the items that only talk or show a text,
-	 * then as in I-III, but an item breaks with 40 x its chance in 4000
-	 */
+	/** CAMP 57: items break with 40 x their chance in 4000 */
 	static ItemUse useItem(Character &c, uint slot, const ItemList &items,
 		WerdnaSaveGame &game);
 
@@ -357,19 +277,13 @@ public:
 	/** CAMP 62: all eight places stay his, the empty ones as item 0 */
 	static void closeBlackBox(Character &werdna);
 
-	/**
-	 * CAMP 67: an item that is not equipped or cursed goes to the first
-	 * free place of the box
-	 */
+	/** CAMP 67 */
 	static bool putInBox(Character &werdna, uint slot, WerdnaSaveGame &game);
 
 	/** CAMP 68: an item of the box (place 1 to 19) to Werdna's first empty place */
 	static bool takeFromBox(Character &werdna, uint place, WerdnaSaveGame &game);
 
-	/**
-	 * SPECIALS 25: whether Werdna has the item, or wears it if @p equipped;
-	 * in the black box it counts as had but never as worn
-	 */
+	/** SPECIALS 25: an item in the black box counts as had, never as worn */
 	static bool hasItem(const Character &werdna, int id, bool equipped, const WerdnaSaveGame &game);
 
 	/** SPECIALS 18: item @p id is taken from Werdna, and from the black box he carries */
@@ -383,16 +297,10 @@ public:
 		int itemText = -1;      ///< shown with it
 	};
 
-	/**
-	 * SPECIALS 77: Werdna wades into a pool of kind @p pool (aux 0, 0 to 3);
-	 * alignment, hit points and items change here
-	 */
+	/** SPECIALS 77: a pool of kind @p pool (aux 0, 0 to 3) */
 	static Wading wade(Character &werdna, int pool, WerdnaSaveGame &game);
 
-	/**
-	 * SPECIALS 82: whether a gate lets Werdna by; @p bits has 1 for good,
-	 * 2 for neutral and 4 for evil
-	 */
+	/** SPECIALS 82: @p bits has 1 for good, 2 for neutral and 4 for evil */
 	static bool alignmentLetsBy(const Character &werdna, int bits);
 
 	enum GiveResult {
@@ -403,16 +311,10 @@ public:
 		kGiveNoRoom     ///< text 83
 	};
 
-	/**
-	 * SPECIALS 15 to 17: an item for Werdna, in an empty place of his or
-	 * his black box. Some items he may have only once.
-	 */
+	/** SPECIALS 15 to 17 */
 	static int giveItem(Character &werdna, int id, WerdnaSaveGame &game);
 
-	/**
-	 * SPECIALS 33: Werdna's items closed up over the empty places, then
-	 * the places to choose from, all or the unequipped
-	 */
+	/** SPECIALS 33 */
 	static Common::Array<uint> itemChoices(Character &werdna, bool all);
 
 	enum {
@@ -420,11 +322,7 @@ public:
 		kTextFruitPlucked = 68    ///< he comes back out of hell with the fruit
 	};
 
-	/**
-	 * SPECIALS 48: the chimes, the diary and the black candle, used in
-	 * that order (@p step 0 to 2), open the gates of hell
-	 * @returns the special text: 63, 64, kTextGatesOpen, or 76
-	 */
+	/** SPECIALS 48: chimes, diary and black candle in that order open the gates of hell */
 	static int useAtGates(int id, int &step);
 
 	/** SPECIALS 48: the special text of what happens in hell */
@@ -443,10 +341,7 @@ public:
 		kOfferFatal       ///< 215 to 217: lightning destroys Werdna
 	};
 
-	/**
-	 * SPECIALS 41: the item of the place is given up; a stone stays only
-	 * if its gem was used (2036[2] to 2036[4])
-	 */
+	/** SPECIALS 41: a stone stays only if its gem was used (2036[2] to 2036[4]) */
 	static int offerItem(Character &werdna, uint slot, WerdnaSaveGame &game);
 };
 

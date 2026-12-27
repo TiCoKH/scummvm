@@ -56,8 +56,7 @@ int64 Temple::donation(const Character &c) {
 		fee = 500;
 		break;
 	default:
-		// The original sets no fee for the afraid and the asleep, who do
-		// not come to town in that state
+		// The original sets no fee for the afraid and the asleep
 		fee = 0;
 		break;
 	}

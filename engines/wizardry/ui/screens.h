@@ -32,12 +32,7 @@ namespace Wizardry {
 
 struct ScenarioData;
 
-/**
- * Drawing of the original's screens, with its window positions and message
- * numbers. These classes only draw; they know nothing of the engine, keys or
- * views. Screens has what they share; each of the others draws one part of
- * the game and is made from it.
- */
+/** Draws the original's screens, knowing nothing of the engine, keys or views */
 class Screens {
 public:
 	enum {
@@ -78,7 +73,6 @@ protected:
 	/** The name, with + after it for "level_ready" when the inn would give a level */
 	void printName(TextWindow &window, const Character &c);
 
-	/** A window's top row, a row higher on 24 lines */
 	int row24(int row) const { return _rules.linesOf24 ? row - 1 : row; }
 
 	/** Wizardry V's equipping messages are 2000 further on */
@@ -92,44 +86,22 @@ public:
 	/** Marks those who can gain a level, by this table; nullptr for none */
 	void markLevelReady(const ScenarioData *scenario) { _levelTable = scenario; }
 
-	/**
-	 * What every place in town shows: the main window, the "CASTLE"
-	 * heading and the party
-	 */
 	void drawBackground(bool withParty = true);
 
-	/**
-	 * The same for the camp in the maze, with its own heading
-	 */
 	void drawCampBackground(bool withParty = true);
 
 	/** Wizardry IV: the camp's heading over the maze view, which stays */
 	void drawCampHeading();
-	/**
-	 * The party's window
-	 * @param sign  In the maze and in fights: after the hit points a minus
-	 *              if poison outweighs healing items, a plus the other way
-	 *              (RUNNER 46, CUTIL 43)
-	 */
+	/** @p sign: a minus if poison outweighs healing, else a plus (RUNNER 46, CUTIL 43) */
 	TextWindow drawParty(bool sign = false);
 
-	/**
-	 * A framed window with one line centred in it, as the original
-	 * opens them for short notices and for headings
-	 */
 	void drawPopup(const Common::String &text, int y);
 
-	/**
-	 * What is being typed, with the Japanese releases' cursor after it
-	 * (KANJIREA 53: glyph 95, an arrow in their font)
-	 */
+	/** KANJIREA 53: the Japanese releases have a cursor, glyph 95 */
 	Common::String withCursor(const Common::String &typed) const;
 
 	void drawTrainingBackground();
 
-	/**
-	 * A small window in the middle with one line, for things said in passing
-	 */
 	void drawNotice(const Common::String &text);
 };
 

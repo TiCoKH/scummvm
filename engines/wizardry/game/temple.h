@@ -26,9 +26,7 @@
 
 namespace Wizardry {
 
-/**
- * Rules of the Temple of Cant of Wizardry I
- */
+/** Rules of the Temple of Cant of Wizardry I */
 class Temple {
 public:
 	enum Outcome {
@@ -38,34 +36,16 @@ public:
 		kLives       ///< Wizardry V: raised from death or ashes
 	};
 
-	/**
-	 * True if the temple takes the character in: afflicted, not lost and
-	 * not lying in the maze
-	 */
 	static bool isPatient(const Character &c);
 
-	/**
-	 * The roster numbers the temple lists, at most 20
-	 */
+	/** At most 20 */
 	static Common::Array<uint> patients(const Party &party);
 
-	/**
-	 * The donation asked: by affliction, times the character's level
-	 */
 	static int64 donation(const Character &c);
 
-	/**
-	 * Takes the donation from a member; if that member has too little,
-	 * the whole party's gold is pooled first.
-	 * @returns false if even that is not enough; the gold stays pooled
-	 */
+	/** Pools the party's gold if the payer has too little */
 	static bool collect(Party &party, uint payer, int64 amount);
 
-	/**
-	 * The ritual. The dead rise if a roll of 0 to 99 is not above
-	 * 50 + 3 x vitality (from ashes: 40 + 3 x vitality). Whoever is
-	 * healed is up to a year older.
-	 */
 	static Outcome ritual(Character &c);
 
 	/** Wizardry V (SHOPS 10): as donation(), and 50 for the afraid */
@@ -73,11 +53,7 @@ public:
 	/** Wizardry V (SHOPS 10): a person killed counts as dead */
 	static int64 donationPerson(int level);
 
-	/**
-	 * Wizardry V (SHOPS 11, 12): the dead rise unless a roll of 0 to 99
-	 * is above 68 + 2 x vitality (ashes: 60 + 2 x vitality); only the
-	 * stoned, dead and ashes grow up to a year older
-	 */
+	/** Wizardry V (SHOPS 11, 12) */
 	static Outcome ritualWizardry5(Character &c);
 };
 

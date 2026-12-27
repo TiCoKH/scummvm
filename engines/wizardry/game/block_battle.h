@@ -36,10 +36,7 @@ namespace Wizardry {
 class BlockMaze;
 struct BlockMazeState;
 
-/**
- * A fight of Wizardry V (segments COMBAT, CINIT, CUTIL, SWINGASW and CASTASPE).
- * Group 0 is the party, groups 1 to 4 the monsters.
- */
+/** A fight of Wizardry V; group 0 is the party, groups 1 to 4 the monsters */
 class BlockBattle {
 public:
 	enum {
@@ -124,7 +121,6 @@ public:
 		Monster record;
 	};
 
-	/** A line of the list of monsters, as drawn at the start of the round */
 	struct ShownGroup {
 		uint group;
 		Common::String line;   ///< "count NAME"
@@ -133,10 +129,7 @@ public:
 
 	BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells, const MessageData &messages);
 
-	/**
-	 * CINIT 19, 16 and 23: the groups, who surprised whom and whether
-	 * the monsters are friendly
-	 */
+	/** CINIT 19, 16 and 23 */
 	void begin(int monsterId, int roomKind, BlockMazeState &maze);
 
 	bool isFriendly() const { return _friendly; }
@@ -151,7 +144,6 @@ public:
 	int picture(uint g) const;
 	int firstMonster() const { return _firstMonster; }
 
-	/** The groups of monsters still there */
 	int monsterGroups() const;
 
 	/** CUTIL 43: "N) count NAME", with how many can fight */
@@ -160,11 +152,7 @@ public:
 	/** CUTIL 47: "1) count NAME" of the summoned; empty without them */
 	Common::String alliesLine() const;
 
-	/**
-	 * The lists of CUTIL 43 and 47 as drawn at the start of the round.
-	 * The original leaves them alone until the next one, even after
-	 * CUTIL 48 has moved a group forward.
-	 */
+	/** CUTIL 43 and 47: the lists as at the start of the round */
 	const Common::Array<ShownGroup> &shownGroups() const { return _shown; }
 	const Common::String &shownAllies() const { return _shownAllies; }
 
@@ -177,10 +165,7 @@ public:
 	/** CUTIL 2: everyone's initiative, and the orders cleared */
 	void startOrders();
 
-	/**
-	 * CUTIL 16 and 18: what the party list shows over a member's status
-	 * from the first order to the end of the round; else empty
-	 */
+	/** CUTIL 16 and 18: shown over a member's status until the round ends */
 	const Common::String &orderText(uint member) const { return _orderText[member]; }
 
 	bool canOrder(uint member) const;
@@ -214,20 +199,12 @@ public:
 	/** CUTIL 2: after the orders, who parries or hides */
 	void endOrders();
 
-	/**
-	 * CUTIL 28
-	 * @returns true if the party got away
-	 */
+	/** CUTIL 28 */
 	bool tryRun();
 
-	/**
-	 * CINIT 2 and COMBAT 6: the monsters choose, then everyone acts by
-	 * initiative
-	 * @returns false when MAHAMAN waits for a boon to be chosen
-	 */
+	/** CINIT 2 and COMBAT 6; false while MAHAMAN waits for a boon */
 	bool runRound(MessageLines &lines);
 
-	/** The rest of the round, after the boon */
 	bool continueRound(MessageLines &lines);
 
 	bool boonPending() const { return _boonPending; }
@@ -241,23 +218,16 @@ public:
 	/** MALOR's square, within a block of the level */
 	void teleportPlace(uint &block, int &x, int &y) const;
 
-	/**
-	 * CINIT 15 and REWARDS 74 to 78: the experience shared by those
-	 * still standing
-	 * @returns what each one got
-	 */
+	/** CINIT 15 and REWARDS 74 to 78 */
 	int64 awardExperience();
 
 	/** REWARDS 76 and 78: the people (record type 6) among the groups beaten */
 	Common::Array<uint> peopleBeaten() const;
 
-	/** REWARDS 41: the reward table of the fight, and its gold factor (monster 128's by level 8's flags) */
+	/** REWARDS 41: monster 128 has its table by level 8's flags */
 	int rewardTable(int &goldFactor) const;
 
-	/**
-	 * SHOPS 33: a wiped out party. The bodies stay in the maze, now
-	 * and then somewhere else.
-	 */
+	/** SHOPS 33: a wiped out party */
 	static void wipeOut(Party &party, const BlockMaze &level, const BlockMazeState &maze, int deepestLevel);
 	/** SHOPS 34: the items a wiped out member keeps */
 	static void dropItems(Character &c);
@@ -312,10 +282,7 @@ private:
 	int rnd(int count);
 	int rollDice(const Dice3 &dice);
 	const Monster &monster(uint g) const;
-	/**
-	 * CINIT 19: a monster with word 57 bit 1 is one of the party, each
-	 * group a member none of the others took
-	 */
+	/** CINIT 19: monster word 57 bit 1 is a copy of a party member */
 	void copyMember(uint g, uint &taken);
 
 	void addGroup(uint g, int monsterId);

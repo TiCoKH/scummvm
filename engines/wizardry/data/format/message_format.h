@@ -27,10 +27,7 @@
 
 namespace Wizardry {
 
-/**
- * The layout of a message file. A format adds what it finds to a
- * MessageData; a file whose layout is not the expected one gives none.
- */
+/** The layout of a message file */
 class MessageFormat {
 protected:
 	virtual void load(const Common::Array<byte> &data, MessageData &messages) const = 0;
@@ -41,11 +38,7 @@ public:
 	/** @returns false if the file is missing or holds no messages */
 	bool open(const char *name, MessageData &messages) const;
 
-	/**
-	 * The text of Wizardry I to V
-	 * @param huffmanTable  File with the decoding table (Wizardry IV and V),
-	 *                      or nullptr for the layout of Wizardry I to III
-	 */
+	/** @p huffmanTable is nullptr for Wizardry I to III */
 	static bool openOriginal(const char *name, const char *huffmanTable, MessageData &messages);
 };
 

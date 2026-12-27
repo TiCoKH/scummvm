@@ -29,9 +29,7 @@ namespace Wizardry {
 
 struct ScenarioData;
 
-/**
- * A kind of monster: what record type 2 of the scenario file holds
- */
+/** A kind of monster: record type 2 of the scenario file */
 struct Monster {
 	enum {
 		kMaxAttacks = 7,     ///< in the records of I to IV
@@ -79,9 +77,6 @@ struct Monster {
 	int16 person = -1;   ///< a person of record type 6 (message 11000 + it), or -1
 	uint16 personFlags = 0;   ///< bit 0 a person, bit 2 a proper name, bit 3 named as a monster
 
-	/**
-	 * What defeating one of them is worth
-	 */
 	int64 experience() const;
 };
 
@@ -96,10 +91,7 @@ public:
 	uint size() const { return _monsters.size(); }
 	const Monster &operator[](uint id) const { return _monsters[id]; }
 
-	/**
-	 * Message number of a monster's name: there are four for each, for
-	 * one or several of them, recognised or not
-	 */
+	/** Four for each monster: one or several, recognised or not */
 	static uint nameMessage(uint id, bool identified, bool plural) {
 		return 13000 + id * 4 + (identified ? 2 : 0) + (plural ? 1 : 0);
 	}

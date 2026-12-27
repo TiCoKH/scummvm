@@ -448,8 +448,7 @@ Equip::PowerText Equip::applyPower(Party &party, uint member, int power) {
 		break;
 	case 28:
 	case 29: {
-		// Wizardry III: the crystal of good (28) or of evil (29). Either
-		// way, every crystal of good and evil in the party breaks.
+		// Wizardry III: every crystal of good (28) and evil (29) in the party breaks
 		bool good = false, evil = false;
 		for (uint i = 0; i < party.size(); ++i) {
 			Character &m = party.member(i);

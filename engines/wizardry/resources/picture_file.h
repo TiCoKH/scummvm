@@ -27,10 +27,7 @@
 
 namespace Wizardry {
 
-/**
- * The picture file of a graphics set (monsters, scenes, portraits).
- * A picture is 6 x 5 tiles, or 12 x 14 tiles in Wizardry V.
- */
+/** The picture file of a graphics set */
 class PictureFile {
 private:
 	struct Entry {
@@ -52,10 +49,7 @@ private:
 	bool readTable(const Common::Array<byte> &interp);
 	void walkPictures();
 
-	/**
-	 * Undoes the zero suppression of the Wizardry V picture files.
-	 * @returns the number of source bytes used
-	 */
+	/** Undoes the zero suppression; the number of source bytes used */
 	static uint unpack(const byte *src, uint srcSize, Common::Array<byte> &dst, uint groups);
 
 public:
@@ -63,10 +57,7 @@ public:
 
 	uint size() const { return _index.size(); }
 
-	/**
-	 * Loads a picture.
-	 * @param id  The number the game uses, starting at 1
-	 */
+	/** @p id starts at 1 */
 	bool load(uint id, TileImage &image) const;
 };
 

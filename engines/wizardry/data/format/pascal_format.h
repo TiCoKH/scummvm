@@ -26,33 +26,20 @@
 
 namespace Wizardry {
 
-/**
- * SCENARIO.DATA of Wizardry I to III: the records of the IBM-PC, or those
- * of the Apple II on the Japanese machines, which carry the names of
- * monsters and items in front
- */
+/** SCENARIO.DATA of Wizardry I to III, with IBM-PC or Apple II records */
 class PascalFormat : public ScenarioFormat {
 private:
 	bool _keptExperience;
 	int16 _itemBase;
 
 public:
-	/**
-	 * @param keptExperience  The monster records give what each is worth,
-	 *                        as in Wizardry II and III
-	 * @param itemBase        What the character records add to the id of
-	 *                        each item carried: 1000 in Wizardry III
-	 */
+	/** @p itemBase is what the character records add to item ids: 1000 in Wizardry III */
 	PascalFormat(bool keptExperience, int16 itemBase) :
 		_keptExperience(keptExperience), _itemBase(itemBase) {}
 
 	void load(const ScenarioFile &file, ScenarioData &data) const override;
 
-	/**
-	 * A maze level as the record of the original (MazeLevel::kRecordSize
-	 * bytes), which saves store. The bits the record does not use are
-	 * written as zero.
-	 */
+	/** A level as the original's record; unused bits are zero */
 	static void readLevel(const byte *src, MazeLevel &level);
 	static void writeLevel(const MazeLevel &level, byte *dst);
 };

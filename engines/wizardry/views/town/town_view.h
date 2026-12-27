@@ -28,11 +28,7 @@
 namespace Wizardry {
 namespace Town {
 
-/**
- * Base class for the places in town. It turns keys and mouse clicks into
- * menu choices and shows short notices; what is on screen is drawn by
- * Screens.
- */
+/** Base class of the places in town */
 class TownView : public TileView {
 private:
 	Common::String _notice;
@@ -40,25 +36,13 @@ private:
 protected:
 	Menu _menu;
 
-	/**
-	 * Draws what lies behind the place: the castle heading and the party
-	 */
 	virtual void drawBackground(Screens &screens);
 
-	/**
-	 * Draws the place over the background
-	 */
 	virtual void drawTown(Screens &screens) = 0;
 
-	/**
-	 * The party as its window shows it
-	 */
 	virtual const Party &shownParty() const;
 
-	/**
-	 * Codes of keys that are not characters, as the original gets them
-	 * from its keyboard driver
-	 */
+	/** Codes the original's keyboard driver gives keys that are not characters */
 	enum {
 		kKeyBackspace = 8,
 		kKeyLeft = 9,
@@ -69,36 +53,23 @@ protected:
 		kKeyEscape = 27
 	};
 
-	/**
-	 * Called with the result of the menu, or with -1 for a key that
-	 * chooses nothing. The character is in upper case; RETURN is 13.
-	 */
+	/** @p result is -1 for a key that chooses nothing; RETURN is 13 */
 	virtual void choose(int result, uint16 ascii) = 0;
 
-	/**
-	 * Shows a line in the middle of the screen for a moment. Keys are
-	 * ignored meanwhile.
-	 */
+	/** Keys are ignored while it shows */
 	void notice(const Common::String &text);
 	virtual void noticeDone() {}
 
-	/**
-	 * WIZARDRY 2: the beep for a key that is not taken
-	 */
+	/** WIZARDRY 2 */
 	static void rejectKey();
 
-	/** What may be typed into a text */
 	enum TypedKeys {
 		kAnyCharacter,
 		kLetters,
 		kDigits
 	};
 
-	/**
-	 * Types a key into a text: takes its last character away for
-	 * Backspace, else adds the key. RETURN and Escape are the caller's.
-	 * @returns false if the key is not taken
-	 */
+	/** False if the key is not taken; RETURN and Escape are the caller's */
 	static bool typeKey(Common::String &text, uint16 ascii, uint maxLength, TypedKeys keys = kAnyCharacter);
 
 	enum {
@@ -116,11 +87,7 @@ public:
 
 	bool msgKeypress(const KeypressMessage &msg) override;
 
-	/**
-	 * Turns a key into the character the original would get: letters in
-	 * upper case, and codes for RETURN, the cursor keys and so on.
-	 * @returns 0 for a key that means nothing
-	 */
+	/** The original's code for a key: letters in upper case, 0 for none */
 	static uint16 keyToAscii(const KeypressMessage &msg);
 	bool msgMouseDown(const MouseDownMessage &msg) override;
 };

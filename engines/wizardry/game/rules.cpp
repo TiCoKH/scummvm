@@ -56,8 +56,7 @@ Rules makeRules(const Profile &profile) {
 	rules.galleryRecords = !rules.isBlockMaze();
 	rules.linesOf24 = rules.isWerdna() && Werdna::linesOf24();
 
-	// The 1985 program, older than the IBM-PC re-release. Its scenario
-	// records are those of the Apple II.
+	// The 1985 program, older than the IBM-PC re-release, with Apple II records
 	const bool japanese = game == kWizardry1 && pc98;
 	rules.japaneseScreens = japanese;
 	rules.fewerPartnerGroups = japanese || game == kWizardry2;

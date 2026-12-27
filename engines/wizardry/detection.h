@@ -67,20 +67,14 @@ extern const WizardryGameDescription gameDescriptions[];
 #define GAMEOPTION_LEVEL_READY       GUIO_GAMEOPTIONS12
 #define GAMEOPTION_RESTORE_MAZE      GUIO_GAMEOPTIONS13
 
-/**
- * The CGA palettes the IBM-PC releases can be shown in, all at high
- * intensity. The number is the value of the game option "cga_palette".
- */
+/** CGA palettes at high intensity; the number is the value of "cga_palette" */
 enum CgaPalette {
 	kCgaPalette0 = 0,   ///< green, red, yellow
 	kCgaPalette1 = 1,   ///< cyan, magenta, white: the original with Ctrl held at start-up
 	kCgaPalette3 = 3    ///< cyan, red, white: mode 5, the original's own choice
 };
 
-/**
- * The text of the Japanese releases, which the original asks for at every
- * start. The number is the value of the game option "text_language".
- */
+/** The number is the value of the game option "text_language" */
 enum TextLanguage {
 	kTextEnglish = 0,
 	kTextKana = 1,      ///< hiragana and katakana, from the character set

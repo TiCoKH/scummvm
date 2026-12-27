@@ -40,10 +40,7 @@ enum PicturePacking {
 	kPicturesPackedSequential   ///< zero-suppressed; pictures follow each other on block boundaries
 };
 
-/**
- * One set of graphics files. The originals call them the "200" and the
- * "400" set; the number is part of the file name, not a line count.
- */
+/** One set of graphics files, the "200" or the "400" one; the number is no line count */
 struct GfxSet {
 	const char *charset;    ///< nullptr when the release has no such set
 	const char *pictures;   ///< nullptr when the set has no picture file
@@ -55,9 +52,7 @@ struct GfxSet {
 	bool isPresent() const { return charset != nullptr; }
 };
 
-/**
- * Everything that differs between releases and is not game logic.
- */
+/** Everything that differs between releases and is not game logic */
 struct Profile {
 	uint8 game;                ///< GameType
 	Common::Platform platform;
@@ -74,9 +69,6 @@ struct Profile {
 	uint8 picturePacking;      ///< PicturePacking
 };
 
-/**
- * Returns the profile of a release, or nullptr if there is none.
- */
 extern const Profile *findProfile(GameType game, Common::Platform platform);
 
 } // End of namespace Wizardry

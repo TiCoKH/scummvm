@@ -33,16 +33,8 @@ namespace Wizardry {
 class ReleaseReader;
 
 /**
- * Turns the tile screen into pixels. This is the only place that knows the
- * display of a release:
- *
- *   IBM-PC "200" set    tile  8x8    320x200, four colours
- *   IBM-PC "400" set    tile 16x8    640x200, two colours, shown as 640x400
- *   PC-98 "200" set     tile 16x8    640x200, eight colours, shown as 640x400
- *   PC-98 "400" set     tile 16x16   640x400, eight colours
- *
- * The 640x200 screens are drawn with every row doubled, so that all modes
- * come out at the proportions of a 4:3 monitor.
+ * Turns the tile screen into pixels, and alone knows the display of a release.
+ * The 640x200 screens are drawn with every row doubled
  */
 class TileRenderer {
 private:
@@ -56,9 +48,6 @@ private:
 	void drawTile(const TileScreen &screen, int col, int row, byte *dst, uint pitch) const;
 
 public:
-	/**
-	 * Loads the character set of the graphics set and takes its geometry
-	 */
 	bool open(const GfxSet &gfx, const ReleaseReader &reader);
 
 	/** Size of a tile in the output */
@@ -78,28 +67,16 @@ public:
 	/** The colour of text: the last colour of the CGA, colour 1 elsewhere */
 	byte inkColour() const;
 
-	/**
-	 * The font of kanji and full-width symbols, or nullptr: then they show
-	 * as '?'. The caller keeps it.
-	 */
+	/** nullptr shows '?'; the caller keeps the font */
 	void setWideFont(const WideFont *font) { _wideFont = font; }
 
-	/**
-	 * Chooses the colours of the four-colour CGA set: a CgaPalette.
-	 * The original's palettes are all at high intensity.
-	 */
+	/** @p which is a CgaPalette */
 	void setCgaPalette(int which);
 
-	/** Colours as red, green, blue bytes */
 	const byte *palette() const;
 	uint paletteSize() const;
 
-	/**
-	 * Draws the tiles that changed since the last call.
-	 * @param dst    Top left of a buffer of width() x height() bytes
-	 * @param area   Receives the part of the buffer that was drawn to
-	 * @returns false if nothing had changed
-	 */
+	/** False if nothing had changed; @p area receives the part drawn to */
 	bool render(TileScreen &screen, byte *dst, uint pitch, Common::Rect &area) const;
 };
 

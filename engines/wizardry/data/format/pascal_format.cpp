@@ -24,8 +24,7 @@
 
 namespace Wizardry {
 
-// Offsets in the level record. The walls are four arrays of 60 words with
-// two bits for each square, indexed [x][y].
+// Offsets in the level record; walls are 60 words [x][y] with two bits a square
 enum {
 	kOfsWallsWest = 0,
 	kOfsWallsSouth = 120,

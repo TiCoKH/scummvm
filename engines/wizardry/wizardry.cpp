@@ -50,14 +50,8 @@ WizardryEngine::~WizardryEngine() {
 }
 
 void WizardryEngine::speakerCue(int cue) {
-	// The IBM-PC driver's tone: timer divisor 533, about 2239 Hz. Its
-	// lengths are busy loops: 0x2000 and 0x400 rounds for the long and
-	// the short sound, 0x8000 between two short ones, here taken at the
-	// speed of a 4.77 MHz PC.
-	// The PC-98 driver (SYSTEM.INTERP 0x199C) turns the BIOS buzzer, a
-	// fixed 2 kHz, on and off around LOOP rounds: 3 x 0x400 for the long
-	// sound, 0x400 for the short one, 0x8000 between; 13 clocks a round
-	// on an 8 MHz V30.
+	// IBM-PC: timer divisor 533, the busy loops taken at 4.77 MHz.
+	// PC-98: the BIOS buzzer, 13 clocks a round at 8 MHz (SYSTEM.INTERP 0x199C)
 	enum {
 		kDivisor = 533,
 		kLongUs = 29000,
@@ -127,8 +121,6 @@ Common::Error WizardryEngine::run() {
 	_reader = createReleaseReader(*_profile);
 	_globals._rules = makeRules(*_profile);
 
-	// 320x200 for the four-colour CGA set. Everything else is 640 wide and
-	// is shown at 640x400; see TileRenderer.
 	const GfxSet &gfx = getGfxSet();
 	initGraphics(gfx.screenW, gfx.screenW == 320 ? 200 : 400);
 
@@ -150,8 +142,7 @@ Common::Error WizardryEngine::run() {
 }
 
 bool WizardryEngine::msgKeypress(const KeypressMessage &msg) {
-	// WIZARDRY 12 reads a character, turns lower case to upper, and takes
-	// only those below '[' or above DEL; Tab is the engine's map key
+	// WIZARDRY 12 takes only characters below '[' or above DEL
 	if (hasWerdna() && _globals._party.size() > 0 && msg.keycode != Common::KEYCODE_TAB &&
 			(!ConfMan.hasKey("key_experience") || ConfMan.getBool("key_experience"))) {
 		const uint16 ascii = Town::TownView::keyToAscii(msg);
@@ -199,13 +190,7 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 		return Common::kNoError;
 	}
 
-	// The game the save belongs to, then what the original writes back
-	// into its scenario file: the characters, who is in the party, the
-	// stock of the trading post and the maze levels as they are after what
-	// happened on them. Then the squares of each level the party has stood
-	// on, and Wizardry V's changed levels, flags and people. Version 2
-	// adds where the party is, for a save made in the maze, version 3 what
-	// Wizardry IV itself does not save of the maze.
+	// Version 2 adds the place in the maze, version 3 Wizardry IV's maze state
 	enum {
 		kSaveVersion = 3,
 		kMaxLevels = 64
@@ -249,8 +234,7 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 		return Common::kNoError;
 	}
 
-	// Loading: everything is read into copies first, so a save that is
-	// damaged or does not belong to this game changes nothing
+	// Read into copies first, so a damaged save changes nothing
 	Party party;
 	ItemList items = _globals._items;
 	if (!party.synchronize(s, getGameType() == kWizardry5) || !items.synchronize(s))

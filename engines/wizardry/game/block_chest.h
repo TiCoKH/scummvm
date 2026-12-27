@@ -32,10 +32,7 @@ namespace Wizardry {
 
 struct BlockMazeState;
 
-/**
- * Wizardry V: the chest after a fight (REWARDS 44 to 68), with its
- * sixteen traps (messages 850 to 865, 0 for none)
- */
+/** Wizardry V: the chest after a fight (REWARDS 44 to 68) */
 class BlockChest {
 public:
 	enum Deed {

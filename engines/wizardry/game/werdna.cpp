@@ -343,8 +343,7 @@ bool isGuardOrEncounter(const MazeLevel &level, int x, int y) {
 		(type == kSquareSpecial && level.aux(2, index) == Werdna::kGuardSquare);
 }
 
-// UTILITIE 6 and 7: out from a square through open sides onto fight
-// squares, never straight back
+// UTILITIE 6 and 7: spreads through open sides onto fight squares
 void floodPatrol(SquareMap &marked, const MazeLevel &level, int x, int y) {
 	struct Step {
 		int8 x, y, back, depth;
@@ -393,8 +392,7 @@ void Werdna::layOutPatrols(Patrols &patrols, const MazeLevel &level) {
 	memset(marked, 0, sizeof(marked));
 
 	for (int n = 0; n < kPatrolCount; ++n) {
-		// UTILITIE 5: a fight square not yet marked, scanning on from one
-		// at random
+		// UTILITIE 5: a fight square not yet marked
 		int x = roll(size);
 		int y = roll(size);
 		bool found = false;
@@ -612,8 +610,7 @@ int Werdna::invokeItem(Party &party, uint member, uint slot, const ItemList &ite
 
 	if (power == kPowerVanishes)
 		return kMsgVanishes;
-	// Above 200: the hundreds say which of 2036[19] and globals 69 and 70
-	// take the rest
+	// Above 200 the hundreds go to 2036[19] and globals 69 and 70
 	if (power > 400) {
 		const int base = (power > 700) ? 700 : ((power - 1) / 100) * 100;
 		const int rest = power - base;
@@ -858,8 +855,7 @@ int Werdna::malor(MazeState &state, int east, int north, int up, bool wallBlown,
 	if (!open)
 		return kMalorBounces;
 
-	// CAMP 20: the square before is the old one up to the top level,
-	// else the new one as it was before level 1 put it at 0/0
+	// CAMP 20
 	int x = state.x + east;
 	int y = state.y + north;
 	if (to == kTopLevel) {

@@ -580,8 +580,7 @@ void BlockWalk::restart(Party &party, uint first, const Common::Array<uint> &oth
 		state.levelFlags()[w] = c.mazeStateWizardry5(w);
 	state.flagsKept = true;
 
-	// REWARDS 82 then writes the place into everyone; it is cleared on
-	// the way back to town, as on going in
+	// REWARDS 82 writes the place into everyone
 	for (uint i = 0; i < party.size(); ++i) {
 		Character &m = party.member(i);
 		m.lostPosition = 0;

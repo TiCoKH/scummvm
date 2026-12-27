@@ -24,11 +24,7 @@
 
 namespace Wizardry {
 
-/**
- * Messages of the fights that have the same number in every game that has
- * them. Others, such as those of sleep and silence, differ in Wizardry V
- * and stand with the fight they belong to.
- */
+/** Fight messages with the same number in every game that has them */
 enum {
 	kMsgSlaughtered = 510,
 	kMsgLeaveCemetery = 511,

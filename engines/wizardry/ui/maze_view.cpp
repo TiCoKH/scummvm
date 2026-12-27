@@ -37,8 +37,7 @@ enum {
 	kHole = 0x62        // the hatching of a hole in floor or ceiling
 };
 
-// The marks of stairs, elevators and special squares, as the original
-// draws them on the left, on the right and straight ahead
+// On the left, on the right and straight ahead
 const MazeViewDrawer::FeatureShape kFeatureLeft = {
 	0x6b, 0x65, 0x6f, 0x63, 0x73, 0x6a, 1, 0, -2, 1
 };
@@ -59,8 +58,7 @@ MazeViewDrawer::MazeViewDrawer(TextWindow &window, const MazeLevel &level, const
 }
 
 void MazeViewDrawer::run(int x, int y, int dx, int dy, int count, uint16 glyph) {
-	// As the display driver does it: a tile is drawn if its column lies
-	// within the limits, and the run ends at the edge of the view
+	// As the display driver does it: the run ends at the edge of the view
 	for (; count > 0; --count) {
 		if (x >= _clipLeft && x <= _clipRight) {
 			_window.MVCURSOR(x, y);
@@ -98,8 +96,7 @@ void MazeViewDrawer::slantUp(int x, int y, int columns, int rows, int clipRight)
 }
 
 void MazeViewDrawer::fillDark() {
-	// Japanese Wizardry I: the rows that go with the columns still open,
-	// filled across them
+	// Japanese Wizardry I: fills the rows across the columns still open
 	for (int row = _clipLeft - 8; row <= _clipRight - 8; ++row) {
 		if (row >= 0 && row < kHeight)
 			run(_clipLeft, row, 1, 0, _clipRight - _clipLeft + 1, kJapaneseDarkness);
@@ -248,8 +245,7 @@ void MazeViewDrawer::featureAt(const FeatureShape &shape, int col, int row, int 
 }
 
 void MazeViewDrawer::drawFeatures(int col, int row, int spacing, int clipLeft, int clipRight) {
-	// Drawn within the limits the depth began with: the marks reach
-	// past the walls just drawn
+	// The marks reach past the walls just drawn
 	const int savedLeft = _clipLeft, savedRight = _clipRight;
 	_clipLeft = clipLeft;
 	_clipRight = clipRight;
@@ -623,8 +619,7 @@ void MazeViewDrawer::depth3() {
 void MazeViewDrawer::draw() {
 	_window.CLRRECT(0, 0, kWidth, kHeight);
 
-	// Standing in darkness there is nothing to see. Japanese Wizardry I
-	// finds that out on its first advance.
+	// Japanese Wizardry I finds the darkness out on its first advance
 	if (!_japanese && !squareVisible(0, 0)) {
 		dark(0, 0, kWidth, kHeight);
 		return;

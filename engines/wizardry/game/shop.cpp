@@ -37,8 +37,7 @@ bool Shop::isOnSale(int id) const {
 int Shop::step(int id, int direction) const {
 	const int count = _items.size();
 
-	// Item 0 is never listed. Give up after once round, which the
-	// original does not need to: its item list always has things on sale.
+	// Item 0 is never listed
 	for (int tries = 0; tries < count; ++tries) {
 		id += direction;
 		if (id >= count)
@@ -95,8 +94,7 @@ void Shop::purchase(Character &c, int id) {
 }
 
 void Shop::unlockNextItem(int id) {
-	// Going round the list from the item that sold out, the first one
-	// held back (stock below -1) goes on sale with that many pieces
+	// Goes on sale with that many pieces: the next item held back (stock below -1)
 	const int count = _items.size();
 
 	for (int next = (id + 1) % count; next != id; next = (next + 1) % count) {
@@ -110,8 +108,7 @@ void Shop::unlockNextItem(int id) {
 int64 Shop::servicePrice(Service service, const ItemSlot &slot) const {
 	int64 price = _items[slot.id].price / 2;
 
-	// Wizardry V (SHOPS 26, 27): an item priced only for one per party is
-	// not bought, and a fee may be nothing
+	// Wizardry V (SHOPS 26, 27): one per party is not bought, and a fee may be nothing
 	if (_rules.isBlockMaze()) {
 		if (service == kSell && (!slot.identified || _items[slot.id].onePerParty))
 			price = 0;

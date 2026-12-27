@@ -27,11 +27,7 @@
 
 namespace Wizardry {
 
-/**
- * The view of Wizardry V's maze (RUNNER 9 to 46): runs of line glyphs on
- * a grid of 36 by 20, two squares deep, or four with light. Each wall
- * drawn hides what lies further on its side.
- */
+/** The view of Wizardry V's maze (RUNNER 9 to 46), on a grid of 36 by 20 */
 class BlockViewDrawer {
 public:
 	enum {
@@ -65,21 +61,11 @@ private:
 	uint wallAhead(int right) const;
 	/** RUNNER 21 */
 	void findWalls();
-	/**
-	 * RUNNER 17: one square further
-	 * @returns false where the view ends, in the dark
-	 */
+	/** RUNNER 17: false where the view ends, in the dark */
 	bool stepForward();
-	/**
-	 * RUNNER 23, 29, 35, 41
-	 * @returns false where a wall ahead ends the view
-	 */
+	/** RUNNER 23, 29, 35, 41: false where a wall ahead ends the view */
 	bool drawDepth(int depth);
-	/**
-	 * RUNNER 16: a mark on the floor or the ceiling, its lines growing
-	 * away from the middle row
-	 * @param glyphs  The first left glyph, the fill and the first right glyph
-	 */
+	/** RUNNER 16: @p glyphs are the first left one, the fill and the first right one */
 	void drawMark(const uint8 *glyphs, int style, int col, int row, int lines);
 	/** RUNNER 15: the marks of the special squares at a place */
 	void drawSquareMarks(int x, int y, int style, int col, int row, int lines);

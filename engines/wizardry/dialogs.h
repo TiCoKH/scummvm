@@ -49,10 +49,7 @@ struct PopUpOptionsMap {
 #define POPUP_OPTIONS_TERMINATOR \
 	{ nullptr, nullptr, nullptr, nullptr, 0, { POPUP_OPTIONS_ITEMS_TERMINATOR } }
 
-/**
- * The game options: checkboxes, and lists to choose from. Each is shown
- * only for the releases whose detection entry has its flag.
- */
+/** The game options, each shown only where the detection entry has its flag */
 class OptionsWidget : public GUI::OptionsContainerWidget {
 public:
 	explicit OptionsWidget(GuiObject *boss, const Common::String &name, const Common::String &domain);

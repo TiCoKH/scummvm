@@ -30,14 +30,7 @@
 
 namespace Wizardry {
 
-/**
- * Wizardry IV after the title (SHOPS 12): the welcome with P)LAY GAME,
- * L)EAVE GAME and M)OVE SAVE GAMES. Playing asks which save game (SHOPS
- * 13); RETURN, or a save game without a living Werdna, starts a new one,
- * which tells Werdna's story (SHOPS 7) before he enters the maze. Quitting
- * the maze comes here to save (SHOPS 19), and Werdna's death to the
- * nightmares (SHOPS 4).
- */
+/** Wizardry IV after the title: the menu, save games, story and nightmares (SHOPS) */
 class WerdnaStart : public TileView {
 private:
 	enum State {
@@ -88,26 +81,16 @@ protected:
 public:
 	WerdnaStart() : TileView(false) {}
 
-	/**
-	 * Y to QUIT THIS EXPEDITION: asks which save game to save to, then
-	 * shows the menu; ESC goes back to the maze
-	 */
+	/** Asks which save game to save to */
 	static void quitExpedition();
 
-	/**
-	 * SHOPS 4: Werdna is dead. The nightmares, then the menu.
-	 * @param caught  The ghost of Trebor shows first
-	 */
+	/** SHOPS 4: @p caught shows the ghost of Trebor first */
 	static void nightmares(bool caught);
 
 	/** What SHOPS 7 saves of the game being played */
 	static WerdnaSaveGame currentGame();
 
-	/**
-	 * A ScummVM save game loaded: ENTERING, then Werdna in the maze as
-	 * saved. Before any view shows, it waits for the title.
-	 * @param visit  The level as it was left, if known
-	 */
+	/** Waits for the title before any view shows; @p visit may be nullptr */
 	static void resume(const WerdnaSaveGame &game, const Werdna::Visit &visit);
 
 	bool msgFocus(const FocusMessage &msg) override;

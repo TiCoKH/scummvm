@@ -31,10 +31,7 @@ int TitleScreens::titlePictureColumn(int count, int index) {
 }
 
 Common::String TitleScreens::titleText(uint id) const {
-	// Japanese Wizardry I has these four lines in kana only. With the
-	// English text the IBM-PC re-release's lines are shown instead, written
-	// here: its message file is not there when the PC-98 release is played.
-	// Line 2018 above them, the subtitle, is English in the original.
+	// The IBM-PC lines, for the English text: Japanese Wizardry I has them in kana only
 	static const char *const kEnglish[] = {
 		"YOU CANNOT PLAY WITHOUT MAKING A",
 		"SCENARIO DISK!",
@@ -65,15 +62,11 @@ void TitleScreens::drawTitle(const TileImage *logo, const Common::Array<TileImag
 
 	_screen.clear();
 
-	// The logo goes straight into video memory at the top left of the
-	// main window's inside; the driver never paints over it as long as
-	// the tiles below it stay blank
+	// The driver never paints over the logo while the tiles below stay blank
 	TextWindow main = openWindow(1, 1, 38, 22);
 	if (logo && !logo->empty()) {
 		if (logo->cols == TileScreen::kCols) {
-			// The PC-98 driver of I to III copies whole lines of the screen
-			// into the red plane from tile row 2: the logo's place across is
-			// in its data, and the frame, in another plane, shows through
+			// The PC-98 driver copies whole lines from tile row 2, so the frame shows through
 			TextWindow screen(_screen, Common::Rect(TileScreen::kCols, TileScreen::kRows), false);
 			screen.showImage(*logo, 0, 2, true);
 		} else {
@@ -81,8 +74,7 @@ void TitleScreens::drawTitle(const TileImage *logo, const Common::Array<TileImag
 		}
 	}
 
-	// The Japanese releases of III end it with a space that leaves it one
-	// wider than the window; the driver, which does not clip, never showed it
+	// III's Japanese releases end it with a space, one wider than the window
 	Common::String welcome = titleText(kMsgWelcome);
 	while (welcome.hasSuffix(" "))
 		welcome.deleteLastChar();
@@ -104,8 +96,6 @@ void TitleScreens::drawWerdnaTitle(const Common::Array<TileImage> &pictures, int
 		kMsgChoices = 2021
 	};
 
-	// The original also shows 200.TITLE or 400.TITLE when IS.TITLE is on
-	// the disk; the IBM-PC and PC-98 releases have neither
 	_screen.clear();
 	TextWindow main = openWindow(1, 1, 38, 22);
 	for (uint i = 0; i < 6; ++i)
@@ -155,8 +145,7 @@ void TitleScreens::drawBlockTitle(BlockTitlePage page, const TileImage &picture)
 }
 
 void TitleScreens::drawTitlePictures(TextWindow &main, const Common::Array<TileImage> &pictures, int slide) {
-	// The creatures slide down a row at a time; what passes the last of
-	// their rows is gone
+	// What passes the last of their rows is gone
 	const int count = MIN<int>(pictures.size(), 4);
 	for (int i = 0; i < count; ++i) {
 		const TileImage &image = pictures[i];
@@ -206,9 +195,7 @@ void TitleScreens::drawWerdnaStory(const Common::Array<TileImage> &pictures, uin
 	_screen.clear();
 	TextWindow main = openWindow(1, 1, 38, 22);
 
-	// SHOPS 3: the pictures stand where the title puts four, then each
-	// row is pushed together and centred. Only empty cells and spaces
-	// go; a picture's cells all stay, blank or not, so the four join.
+	// SHOPS 3: only empty cells and spaces go, so the four pictures join
 	const int count = MIN<int>(pictures.size(), 4);
 	for (int i = 0; i < count; ++i) {
 		if (!pictures[i].empty())

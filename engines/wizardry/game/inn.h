@@ -30,11 +30,7 @@ namespace Wizardry {
 
 struct ScenarioData;
 
-/**
- * Rules of the Adventurer's Inn of Wizardry I: resting, and what happens
- * to a character who has rested (a new level, new spells, attributes that
- * rise or fall with age).
- */
+/** Rules of the Adventurer's Inn of Wizardry I */
 class Inn {
 public:
 	enum {
@@ -67,56 +63,30 @@ public:
 	Inn(const ScenarioData &scenario, const MessageData &messages, bool wizardry5 = false) :
 		_scenario(scenario), _messages(messages), _wizardry5(wizardry5) {}
 
-	/**
-	 * True if another week in the room would be paid for and would help
-	 */
 	static bool canRest(const Character &c, const Room &room);
 
-	/**
-	 * One week: older, healthier, poorer.
-	 * @param ages  False for Japanese Wizardry I, where nobody grows older
-	 *              at the inn
-	 * @returns true if the character had a birthday
-	 */
+	/** One week; returns true on a birthday */
 	static bool restOneWeek(Character &c, const Room &room, bool ages = true);
 
-	/**
-	 * Experience a character of a class needs to be of a level
-	 */
 	int64 experienceForLevel(int classType, int level) const {
 		return experienceForLevel(_scenario, classType, level);
 	}
 	static int64 experienceForLevel(const ScenarioData &scenario, int classType, int level);
 
-	/** The inn would give the character the next level */
 	static bool canGainLevel(const ScenarioData &scenario, const Character &c);
 
-	/**
-	 * Experience needed for the level after the character's own
-	 */
 	int64 experienceForNextLevel(const Character &c) const {
 		return experienceForLevel(c.classType, c.level + 1);
 	}
 
-	/**
-	 * What follows a stay: a new level if there is experience enough (one
-	 * at most), or word of how much is missing.
-	 * @param lines  Receives what the innkeeper says
-	 */
+	/** One new level at most, or word of how much is missing */
 	void checkLevel(Character &c, bool birthday, Common::Array<Common::String> &lines);
 
-	/**
-	 * Works out how many spells of each level the character can cast:
-	 * as many as are known, or more by class and level; nine at most
-	 */
 	static void setSpellSlots(Character &c);
 	/** Wizardry V (CASTLE 58): the same, with its own spell levels */
 	static void setSpellSlotsWizardry5(Character &c);
 };
 
-/**
- * Puts a text in place of the first '^' of a message
- */
 extern Common::String substCaret(const Common::String &message, const Common::String &text);
 
 } // End of namespace Wizardry

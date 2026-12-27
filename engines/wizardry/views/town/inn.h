@@ -27,10 +27,6 @@
 namespace Wizardry {
 namespace Town {
 
-/**
- * The Adventurer's Inn: a member rests week by week until healed, out of
- * gold or a key is pressed, and then hears whether a new level was made.
- */
 class InnView : public TownView {
 private:
 	enum State {

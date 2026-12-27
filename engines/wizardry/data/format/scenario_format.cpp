@@ -108,8 +108,7 @@ void ScenarioFormat::loadLevels(const ScenarioFile &file, ScenarioData &data) {
 
 void ScenarioFormat::loadMonsters(const ScenarioFile &file, ScenarioData &data, bool keptExperience) {
 	const ScenarioFile::Type &type = file.type(kRecordMonster);
-	// Japanese Wizardry I keeps the four names in front, as on the Apple II;
-	// the game takes them from its messages all the same
+	// Japanese Wizardry I has the four names in front; the game does not use them
 	const uint names = (type.recordSize == kMonsterSize + kMonsterNameBytes) ? kMonsterNameBytes : 0;
 	if (type.recordSize != kMonsterSize + names) {
 		data.unknownLayouts |= 1 << kRecordMonster;
@@ -233,8 +232,7 @@ void ScenarioFormat::loadCharacters(const ScenarioFile &file, ScenarioData &data
 }
 
 void ScenarioFormat::loadExperience(const ScenarioFile &file, ScenarioData &data) {
-	// Thirteen numbers for each class: what each level past 13 costs, then
-	// the experience for levels 2 to 13
+	// For each class the cost of levels past 13, then of levels 2 to 13
 	const byte *src = file.record(kRecordExperience, 0);
 	if (!src)
 		return;

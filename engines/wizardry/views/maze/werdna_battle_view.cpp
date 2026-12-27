@@ -117,8 +117,7 @@ Common::Array<int> WerdnaBattleView::ablePictures() const {
 void WerdnaBattleView::loadPictures() {
 	const Common::Array<int> shown = ablePictures();
 
-	// CINIT 19: only a change is sent to the driver; with the first
-	// adventurer asleep or worse the pictures are cleared, not drawn
+	// CINIT 19: cleared while the first adventurer is asleep or worse
 	if (_picturesSent && shown == _shownPictures)
 		return;
 	_picturesSent = true;
@@ -303,8 +302,7 @@ void WerdnaBattleView::typeSpell(uint16 ascii) {
 		if (!typeKey(_typed, ascii, 12, kLetters))
 			rejectKey();
 	} else {
-		// CUTIL 12: no spell known by the name, back to the choices; when
-		// several begin alike, a list to pick from
+		// CUTIL 12: when several begin alike, a list to pick from
 		const Common::Array<int> found = _battle->findSpells(_typed);
 		_typed.clear();
 		if (found.empty()) {
@@ -354,8 +352,7 @@ uint WerdnaBattleView::lineFrames() const {
 }
 
 void WerdnaBattleView::finish() {
-	// CINIT 27: Werdna's hit points and what is left of his monsters, and
-	// who of the adventurers fell, kept while Werdna is on the level
+	// CINIT 27: kept while Werdna is on the level
 	_battle->writeBack();
 	for (uint i = 0; i < _battle->adventurerCount(); ++i) {
 		_G(adventurerFates).record(_battle->adventurer(i).number, _battle->adventurerFighter(i).status,

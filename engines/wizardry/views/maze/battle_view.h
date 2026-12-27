@@ -30,10 +30,7 @@
 namespace Wizardry {
 namespace InMaze {
 
-/**
- * A fight: orders are given member by member, then the round is told line
- * by line.
- */
+/** A fight: orders member by member, then the round line by line */
 class BattleView : public Town::TownView {
 private:
 	enum State {
@@ -64,10 +61,8 @@ private:
 	Common::Array<int> _matches;   ///< the spells of the pick list
 	uint _pickPage = 0;            ///< page of a long pick list
 
-	/** Orders a spell named or picked, asking for the target if needed */
 	void orderSpell(int spell);
 
-	/** The places in the member's pack of the items usable in a fight */
 	Common::Array<uint> usableItems() const;
 	/** Orders the item's spell, asking for the target first if needed */
 	void useItem();
@@ -80,7 +75,6 @@ private:
 	int _monsterId = 0;
 	int _kind = 0;                 ///< an EncounterKind
 
-	/** Clears the fallen away, then the round begins */
 	void nextRound();
 	/** The pictures of fallen groups sink first, under what was told last */
 	void sinkPictures();
@@ -110,10 +104,6 @@ protected:
 	void timeout() override;
 
 public:
-	/**
-	 * Starts a fight over the current view
-	 * @param canRun  False for fights the party cannot run from
-	 */
 	static void start(int monsterId, bool canRun, int kind = 0);
 };
 

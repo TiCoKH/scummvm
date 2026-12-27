@@ -69,18 +69,10 @@ struct Globals {
 
 	void setup();
 
-	/**
-	 * Sets the colours of the screen, with the CGA palette chosen in
-	 * the game options for the IBM-PC releases
-	 */
 	void applyPalette();
 
-	/** The text in the language the game options ask for */
 	void loadMessages();
 
-	/**
-	 * Copies the tiles that changed to the screen
-	 */
 	void present();
 };
 

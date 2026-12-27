@@ -59,18 +59,11 @@ protected:
 	// Engine APIs
 	Common::Error run() override;
 
-	/**
-	 * Returns true if the game should quit
-	 */
 	bool shouldQuit() const override {
 		return Engine::shouldQuit();
 	}
 
-	/**
-	 * Wizardry IV: WIZARDRY 12, the key reader, takes a point of
-	 * Werdna's experience for every key it reads while he has any,
-	 * unless the "key_experience" option is off
-	 */
+	/** Wizardry IV: each key costs a point of experience (WIZARDRY 12) */
 	bool msgKeypress(const KeypressMessage &msg) override;
 
 public:
@@ -83,40 +76,27 @@ public:
 		kCueWall = 2      ///< walking into a wall
 	};
 
-	/**
-	 * The sounds of the driver's speaker call. The game asks for others
-	 * too (3 to 7, for spells, deaths and the end), which the IBM-PC
-	 * driver leaves silent.
-	 */
+	/** The speaker sounds; the IBM-PC driver leaves cues 3 to 7 silent */
 	void speakerCue(int cue);
 
 	GameType getGameType() const;
 	Common::Platform getPlatform() const;
 
-	/**
-	 * File names and formats of this release
-	 */
 	const Profile *getProfile() const {
 		return _profile;
 	}
 
-	/** Reads the files of this release */
 	ReleaseReader *getReader() const {
 		return _reader;
 	}
 
-	/**
-	 * The graphics files to use: the "200" or the "400" set, as chosen
-	 * in the game options and as far as the release has them
-	 */
+	/** The "200" or the "400" set, as the game options choose */
 	const GfxSet &getGfxSet() const;
 
-	/** See Rules::town */
 	bool hasTown() const {
 		return _globals._rules.town;
 	}
 
-	/** Wizardry IV, which starts in the maze with Werdna and has no town */
 	bool hasWerdna() const {
 		return _globals._rules.isWerdna();
 	}
@@ -125,14 +105,8 @@ public:
 	int64 keyExperience() const { return _keyExperience; }
 	void clearKeyExperience() { _keyExperience = 0; }
 
-	/**
-	 * Returns the game Id
-	 */
 	Common::String getGameId() const;
 
-	/**
-	 * Gets a random number
-	 */
 	uint32 getRandomNumber(uint maxNum) {
 		return _randomSource.getRandomNumber(maxNum);
 	}
@@ -144,36 +118,18 @@ public:
 		    (f == kSupportsReturnToLauncher);
 	};
 
-	/**
-	 * After the options dialog: the CGA palette may have changed
-	 */
 	void applyGameSettings() override;
 
 	bool canLoadGameStateCurrently(Common::U32String *msg = nullptr) override {
 		return hasTown() || hasWerdna();
 	}
-	/**
-	 * In the castle, or in the maze where mazeSaveAllowed(); for
-	 * Wizardry IV while Werdna waits for a command in the maze
-	 */
 	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override;
 
-	/**
-	 * The "maze_save" option: a save while the party waits for a command
-	 * in the maze, which the original does not allow
-	 */
+	/** The "maze_save" option, which the original does not have */
 	bool mazeSaveAllowed() const;
 
-	/**
-	 * Uses a serializer to allow implementing savegame
-	 * loading and saving using a single method
-	 */
 	Common::Error syncGame(Common::Serializer &s);
-	/**
-	 * Wizardry IV: the save game SHOPS 7 writes, with the level-5 state,
-	 * then the squares stood on, the experience the keys took and the
-	 * level as it is. The "restore_maze" option brings that back on loading.
-	 */
+	/** The save game of SHOPS 7, then the maze as it is for "restore_maze" */
 	Common::Error syncWerdna(Common::Serializer &s);
 
 	Common::Error saveGameStream(Common::WriteStream *stream, bool isAutosave = false) override {

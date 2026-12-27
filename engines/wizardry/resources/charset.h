@@ -27,12 +27,7 @@
 
 namespace Wizardry {
 
-/**
- * The glyphs of a graphics set: text, window borders, the wall pieces of
- * the maze view and, on the Japanese machines, kana. Each glyph fills one
- * screen tile. ReleaseReader::openCharSet() fills it from the release's
- * files.
- */
+/** The glyphs of a graphics set, each one screen tile */
 class CharSet {
 private:
 	uint8 _tileW = 0, _tileH = 0;
@@ -46,15 +41,8 @@ public:
 	uint8 tileWidth() const { return _tileW; }
 	uint8 tileHeight() const { return _tileH; }
 
-	/**
-	 * Number of glyphs: 512, or 256 in IBM-PC Wizardry IV
-	 */
 	uint size() const { return _count; }
 
-	/**
-	 * Pixels of a glyph, tileWidth() bytes per row. The colour numbers are
-	 * 0-3 on CGA four colours and 0-1 elsewhere.
-	 */
 	const byte *glyph(uint index) const;
 
 	/** The pixels of a glyph to fill in; index below size() */

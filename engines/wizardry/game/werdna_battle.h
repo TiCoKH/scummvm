@@ -39,22 +39,9 @@ namespace Wizardry {
 struct ScenarioData;
 
 /**
- * A fight of Wizardry IV (COMBAT, CINIT, CUTIL, SWINGASW): Werdna and his
- * summoned monsters against a party of adventurers.
- *
- * As in the earlier games group 0 is a party of characters and groups 1
- * to 4 are monsters, but the sides are turned round: group 0 holds the
- * adventurers, run by the game, with Werdna in place 6; groups 1 to 4 hold
- * Werdna's monsters and, after the last of them, Werdna himself as a group
- * of one that the adventurers can reach. Only Werdna is given orders.
- *
- * Besides blows and spells, monsters breathe, call for help and run
- * away; adventurer priests dispel the undead and thieves steal from
- * Werdna, who may use the spells of his items.
- *
- * Some adventurers are special: Lord Hawkwind cannot be harmed but by a
- * dink and offers Werdna up after 25 rounds; the herald's dying call
- * brings another party; the Inquisition is announced.
+ * A fight of Wizardry IV (COMBAT, CINIT, CUTIL, SWINGASW).
+ * Group 0 holds the adventurers with Werdna in place 6, groups 1 to 4 his monsters,
+ * and Werdna himself follows as a group of one
  */
 class WerdnaBattle {
 public:
@@ -158,7 +145,6 @@ private:
 
 	Common::String format(uint message, const Common::String &name, const Common::String &verb = Common::String(),
 		const Common::String &victim = Common::String(), int hits = 0, int damage = 0) const;
-	/** @param article  Message with the article, see MessageData::withArticle() */
 	Common::String monsterName(int group, uint article) const;
 	int agilityBonus(const Character &c);
 	int initiative(const Character &c);
@@ -251,26 +237,15 @@ public:
 	WerdnaBattle(Party &party, const MonsterList &monsters, const ItemList &items,
 		const MessageData &messages, MazeState &maze, const WerdnaSaveGame &game);
 
-	/**
-	 * The party of adventurers starting with a character: each record names
-	 * the next one (word 62), six at most, until one comes again (CINIT 37).
-	 * Those slain on this visit to the level come dead.
-	 */
+	/** CINIT 37: each record names the next one (word 62) */
 	static Common::Array<Adventurer> adventurerParty(const ScenarioData &scenario, int first,
 		const Werdna::Fates &fates);
 
-	/**
-	 * CINIT 38 and 39: a party of characters drawn one by one from a table
-	 * of the level, the first given, leaving out the slain and the unset
-	 */
+	/** CINIT 38 and 39: drawn from a table of the level, without the slain */
 	static Common::Array<Adventurer> randomParty(const ScenarioData &scenario, const MazeLevel &level,
 		int kind, int first, const Werdna::Fates &fates);
 
-	/**
-	 * Sets up the fight (CINIT 30, 31, 35)
-	 * @param wandering  Global 20: a patrol met them (RUNNER 58), not a
-	 *                   square where they wait; running is then easier
-	 */
+	/** CINIT 30, 31, 35; @p wandering is global 20: a patrol met them (RUNNER 58) */
 	void begin(const Common::Array<Adventurer> &adventurers, bool wandering);
 
 	int surprise() const { return _surprise; }
@@ -281,22 +256,13 @@ public:
 	const Fighter &adventurerFighter(uint index) const { return _groups[0].members[index]; }
 	const Fighter &werdnaFighter() const { return _groups[0].members[kWerdnaPlace]; }
 
-	/**
-	 * The groups as CUTIL 49 and 50 drew them at the start of the round:
-	 * the original leaves the lists alone until the next one
-	 */
+	/** CUTIL 49 and 50: as at the start of the round */
 	const Group &shownGroup(int index) const { return _shown[index]; }
 
-	/**
-	 * The count and name of a group of monsters, and how many of them can
-	 * act, as at the start of the round
-	 */
+	/** As at the start of the round */
 	Common::String groupLine(int group, int &able) const;
 
-	/**
-	 * What the adventurers call themselves: the passwords of their records
-	 * run together, a backslash starting a new line (CINIT 37)
-	 */
+	/** CINIT 37: the passwords of their records run together */
 	Common::String adventurersName() const;
 
 	/** The word for what an adventurer is to do this round (CUTIL 4) */
@@ -311,48 +277,30 @@ public:
 	/** CINIT 19, first of a round: poison, Werdna's healing, waking up */
 	void updateFighters();
 
-	/**
-	 * What else happens before the orders (CINIT 25, CUTIL 50): silence
-	 * wearing off and the adventurers learning names
-	 */
+	/** CINIT 25, CUTIL 50 */
 	void prepareRound();
 
 	/** Clears the orders and rolls Werdna's initiative */
 	void startOrders();
-	/** @param target  An adventurer, from 0 */
 	void orderFight(int target);
 	void orderParry();
 
 	/** The spells Werdna knows that a name typed can mean */
 	Common::Array<int> findSpells(const Common::String &typed) const;
 
-	/**
-	 * Orders a spell (CUTIL 8). Spells for one person are for Werdna
-	 * himself; the others are aimed at the adventurers.
-	 * @returns 0, or the message telling why it cannot be cast
-	 */
+	/** CUTIL 8: 0, or the message telling why it cannot be cast */
 	uint orderSpell(int spell);
 
-	/**
-	 * Werdna's items that hold a spell he can use in a fight, as places in
-	 * his pack (CUTIL 22)
-	 */
+	/** CUTIL 22: places in Werdna's pack */
 	Common::Array<uint> usableItems() const;
 
 	/** Orders the spell of an item; it may break when used (CUTIL 19, 24) */
 	void orderUseItem(uint slot);
 
-	/**
-	 * Tries to run (CUTIL 43). If it fails Werdna and his monsters do
-	 * nothing this round. Adventurers that waited for him hold on to
-	 * him six times in nine first.
-	 */
+	/** CUTIL 43 */
 	bool tryRun();
 
-	/**
-	 * The adventurers and the monsters choose, and the round is played
-	 * (COMBAT 7). It stops when HAMAN or MAHAMAN offers boons.
-	 */
+	/** COMBAT 7: stops when HAMAN or MAHAMAN offers boons */
 	void runRound(MessageLines &lines);
 
 	bool boonPending() const { return !_boons.empty(); }

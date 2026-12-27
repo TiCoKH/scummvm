@@ -66,10 +66,8 @@ bool PictureFile::open(const Profile &profile, const GfxSet &gfx) {
 }
 
 bool PictureFile::readTable(const Common::Array<byte> &interp) {
-	// The interpreter holds one entry of four bytes per picture: first block
-	// (word), number of blocks (byte), zero. Its place differs between
-	// builds, so look for the longest run in which every picture starts
-	// where the one before it ends.
+	// Four bytes a picture: first block (word), blocks, zero. The table's place differs
+	// between builds: take the longest run in which the pictures follow each other
 	const uint fileBlocks = _data.size() / kFileBlockSize;
 	uint bestPos = 0, bestCount = 0;
 
@@ -114,8 +112,7 @@ static bool anyByteSet(const Common::Array<byte> &data, uint pos, uint count) {
 }
 
 void PictureFile::walkPictures() {
-	// No table: every picture starts on a block boundary, so take them one
-	// after another until only empty blocks follow
+	// Every picture starts on a block boundary; empty blocks end the file
 	const uint groups = pictureDataSize() / 64;
 	Common::Array<byte> scratch;
 
@@ -129,10 +126,8 @@ void PictureFile::walkPictures() {
 }
 
 uint PictureFile::unpack(const byte *src, uint srcSize, Common::Array<byte> &dst, uint groups) {
-	// The picture is cut into groups of 64 bytes. A zero byte stands for a
-	// group of zeros. Any other byte is a mask, highest bit first, over
-	// eight rows of eight bytes: a clear bit is a row of zeros, a set bit is
-	// followed by a second mask that says which bytes of the row are stored.
+	// Groups of 64 bytes: a mask of rows, then for each row a mask of bytes; zero bytes
+	// are not stored
 	uint pos = 0;
 	dst.clear();
 	dst.resize(groups * 64);
