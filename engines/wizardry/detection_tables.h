@@ -26,10 +26,10 @@
  * into a folder (SYSTEM.PASCAL, SCENARIO.DATA, 200.MONSTERS, ...).  Disk
  * images of these releases are not read by the engine.
  *
- * A release is identified by its p-code file, which the game never writes
- * to, together with the native interpreter that came with it.  SCENARIO.DATA
- * is no use as a key: it is the same file on several machines and the game
- * stores the characters in it.
+ * A release is identified by its messages and its monster pictures, which
+ * the game never writes to.  The interpreter is no use as a key: the same
+ * data came with several.  Nor is SCENARIO.DATA: it is the same file on
+ * several machines and the game stores the characters in it.
  *
  * TODO: add an extractor to scummvm-tools.  What it has to do is known:
  *  - The directory is at volume block 2 (blocks are 512 bytes): 26-byte
@@ -57,13 +57,13 @@ const PlainGameDescriptor wizardryGames[] = {
 };
 
 const WizardryGameDescription gameDescriptions[] = {
-	// IBM-PC
+	// IBM-PC. Only the releases with 400.MONSTERS offer the two-colour mode
 	{
 		{
 			"wizardry1",
 			nullptr,
-			AD_ENTRY2s("SYSTEM.PASCAL", "8cd18af2774dba85557f7225fdb69c49", 87040,
-			           "SYSTEM.INTERP", "2cd04f35e49fb8f67eba35ac46cd012b", 14336),
+			AD_ENTRY2s("ASCII.KRN", "75282a470526423bbd748ba80e37039a", 27648,
+			           "200.MONSTERS", "2056c8ca397f2018b5af9db9f9d69051", 15360),
 			Common::EN_ANY,
 			Common::kPlatformDOS,
 			ADGF_UNSTABLE,
@@ -75,16 +75,34 @@ const WizardryGameDescription gameDescriptions[] = {
 		kWizardry1
 	},
 
+	// The later program, with redrawn creatures and no 400.MONSTERS
+	{
+		{
+			"wizardry1",
+			"1987-09-05",
+			AD_ENTRY2s("ASCII.KRN", "ec5f7cb107a1d21253dddcc005f0787a", 27648,
+			           "200.MONSTERS", "a9209b54420a453251263279efbd4fe6", 16384),
+			Common::EN_ANY,
+			Common::kPlatformDOS,
+			ADGF_UNSTABLE,
+			GUIO8(GUIO_RENDERCGA, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP,
+				GAMEOPTION_MAZE_SAVE,
+				GAMEOPTION_TRAP_PICKER, GAMEOPTION_CHEST_NOTES, GAMEOPTION_SPELL_PICKER,
+				GAMEOPTION_LEVEL_READY)
+		},
+		kWizardry1
+	},
+
 	{
 		{
 			"wizardry2",
 			nullptr,
-			AD_ENTRY2s("SYSTEM.PASCAL", "f4e0b90b6a973e9f8f1dad6dd346a5c9", 87552,
-			           "SYSTEM.INTERP", "5cb65cb701488dc2e4c3f7fc3bab3579", 16384),
+			AD_ENTRY2s("ASCII.KRN", "941f88681c79eaa78f2d92ed89d1308f", 27648,
+			           "200.MONSTERS", "a2dcc63b732919ee964fb8dd4a3e738f", 21504),
 			Common::EN_ANY,
 			Common::kPlatformDOS,
 			ADGF_UNSTABLE,
-			GUIO9(GUIO_RENDERCGA, GUIO_RENDERCGABW, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP,
+			GUIO8(GUIO_RENDERCGA, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP,
 				GAMEOPTION_MAZE_SAVE,
 				GAMEOPTION_TRAP_PICKER, GAMEOPTION_CHEST_NOTES, GAMEOPTION_SPELL_PICKER,
 				GAMEOPTION_LEVEL_READY)
@@ -96,12 +114,12 @@ const WizardryGameDescription gameDescriptions[] = {
 		{
 			"wizardry3",
 			nullptr,
-			AD_ENTRY2s("SYSTEM.PASCAL", "18c8fb41ce72370c8d3fc7c89025bfaa", 91136,
-			           "SYSTEM.INTERP", "5cb65cb701488dc2e4c3f7fc3bab3579", 16384),
+			AD_ENTRY2s("ASCII.KRN", "f0619227e9121210dfbf50d771f623aa", 27136,
+			           "200.MONSTERS", "4eb8fc1c4921613aa9a7e833b5a44023", 21504),
 			Common::EN_ANY,
 			Common::kPlatformDOS,
 			ADGF_UNSTABLE,
-			GUIO9(GUIO_RENDERCGA, GUIO_RENDERCGABW, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP,
+			GUIO8(GUIO_RENDERCGA, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP,
 				GAMEOPTION_MAZE_SAVE,
 				GAMEOPTION_TRAP_PICKER, GAMEOPTION_CHEST_NOTES, GAMEOPTION_SPELL_PICKER,
 				GAMEOPTION_LEVEL_READY)
@@ -113,12 +131,12 @@ const WizardryGameDescription gameDescriptions[] = {
 		{
 			"wizardry4",
 			nullptr,
-			AD_ENTRY2s("SYSTEM.PASCAL", "cef69c12d79a7d64259005dcff050efd", 83456,
-			           "SYSTEM.INTERP", "321f7402bf73f8dcbaf44d6d8fc2e09d", 16384),
+			AD_ENTRY2s("ASCII.KRN", "93ddf0f197eef2bad8e42d0d9110b0e0", 58368,
+			           "200.MONSTERS", "148c7d4cb484da9cfa81dfe1668b2a0b", 61440),
 			Common::EN_ANY,
 			Common::kPlatformDOS,
 			ADGF_UNSTABLE,
-			GUIO6(GUIO_RENDERCGA, GUIO_RENDERCGABW, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP,
+			GUIO5(GUIO_RENDERCGA, GAMEOPTION_CGA_PALETTE, GAMEOPTION_AUTOMAP,
 				GAMEOPTION_KEY_EXPERIENCE, GAMEOPTION_RESTORE_MAZE)
 		},
 		kWizardry4
@@ -128,8 +146,8 @@ const WizardryGameDescription gameDescriptions[] = {
 		{
 			"wizardry5",
 			nullptr,
-			AD_ENTRY2s("SYSTEM.PASCAL", "b54c4f89942be01bf4e16642fbd8054b", 129024,
-			           "SYSTEM.INTERP", "423662f4e666a867a2455f44ae1d7a86", 16384),
+			AD_ENTRY2s("ASCII.KRN", "5b862bcd9491d2b5e0c05e0d72a51a36", 55296,
+			           "200.MONSTERS", "50767b706c55a96ba81c6133bcae4ad9", 254976),
 			Common::EN_ANY,
 			Common::kPlatformDOS,
 			ADGF_UNSTABLE,
@@ -144,8 +162,8 @@ const WizardryGameDescription gameDescriptions[] = {
 		{
 			"wizardry1",
 			nullptr,
-			AD_ENTRY2s("PC98.PASCAL", "d8d467b804cc7a0354680674230d8c65", 82432,
-			           "SYSTEM.INTERP", "34b7461bbf35fd8a0c934ed865ad2cce", 20480),
+			AD_ENTRY2s("KANJI.KRN", "e8e2b2ec30dfa96d7d26334cf4520c5a", 28672,
+			           "400.MONSTERS", "c3798505c2faa362807f95caf524fae7", 92160),
 			Common::JA_JPN,
 			Common::kPlatformPC98,
 			ADGF_UNSTABLE,
@@ -161,8 +179,8 @@ const WizardryGameDescription gameDescriptions[] = {
 		{
 			"wizardry2",
 			nullptr,
-			AD_ENTRY2s("SYSTEM.PASCAL", "109621fc24ab04a9aa22fc535063e045", 82944,
-			           "SYSTEM.INTERP", "a4acfa9c4cfda16dee0cbedf94e64956", 20480),
+			AD_ENTRY2s("KANJI.KRN", "677b6f4680ae308404e5aec78ec19434", 27136,
+			           "400.MONSTERS", "c3798505c2faa362807f95caf524fae7", 125952),
 			Common::JA_JPN,
 			Common::kPlatformPC98,
 			ADGF_UNSTABLE,
@@ -178,8 +196,8 @@ const WizardryGameDescription gameDescriptions[] = {
 		{
 			"wizardry3",
 			nullptr,
-			AD_ENTRY2s("SYSTEM.PASCAL", "b59e3ea633a19d8ee54bc51b0930a970", 90624,
-			           "SYSTEM.INTERP", "a4acfa9c4cfda16dee0cbedf94e64956", 20480),
+			AD_ENTRY2s("KANJI.KRN", "59d2625c828a3b63b413154eedb222f6", 27648,
+			           "400.MONSTERS", "c3798505c2faa362807f95caf524fae7", 125952),
 			Common::JA_JPN,
 			Common::kPlatformPC98,
 			ADGF_UNSTABLE,
@@ -195,8 +213,8 @@ const WizardryGameDescription gameDescriptions[] = {
 		{
 			"wizardry4",
 			nullptr,
-			AD_ENTRY2s("SYSTEM.PASCAL", "cad3a173794e06222a03856f0a4b9993", 85504,
-			           "SYSTEM.INTERP", "cf07b41f7d3d5b173926d65fdd368698", 20480),
+			AD_ENTRY2s("KANJI.KRN", "47c92fd59ebca0d7fefabbad285495ce", 67072,
+			           "400.MONSTERS", "f131c9294d83a1832243d679768d44c7", 368640),
 			Common::JA_JPN,
 			Common::kPlatformPC98,
 			ADGF_UNSTABLE,
@@ -210,8 +228,8 @@ const WizardryGameDescription gameDescriptions[] = {
 		{
 			"wizardry5",
 			nullptr,
-			AD_ENTRY2s("SYSTEM.PASCAL", "f5fb89aef9c1dc2201b18eb0e22aaa56", 131584,
-			           "SYSTEM.INTERP", "56e5051e5c96e4431429d9bf334d8892", 22528),
+			AD_ENTRY2s("KANJI.KRN", "c924dfec6314b2e2c7108a5531f23d86", 70144,
+			           "400.MONSTERS", "32ca79218f78d65b94b169fd8d434cb5", 506368),
 			Common::JA_JPN,
 			Common::kPlatformPC98,
 			ADGF_UNSTABLE,

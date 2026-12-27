@@ -19,6 +19,7 @@
  *
  */
 #include "common/config-manager.h"
+#include "common/file.h"
 #include "common/rendermode.h"
 #include "wizardry/resources/release_reader.h"
 #include "wizardry/gfx/tile_renderer.h"
@@ -27,8 +28,10 @@
 namespace Wizardry {
 
 bool IbmReader::prefersHighSet() const {
-	// The original picks the two-colour set when Alt is held at start-up
-	return ConfMan.hasKey("render_mode") &&
+	// The original picks the two-colour set when Alt is held at start-up.
+	// Only one release has pictures for it; the others stay in four colours.
+	const char *pictures = _profile.high.pictures;
+	return pictures && Common::File::exists(pictures) && ConfMan.hasKey("render_mode") &&
 		Common::parseRenderMode(ConfMan.get("render_mode")) == Common::kRenderCGA_BW;
 }
 

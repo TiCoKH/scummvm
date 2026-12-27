@@ -1,3 +1,3 @@
 begin_section("Wizardry");
-	add_person("Name 1", "Handle 1", "");
+	add_person("Jozsef, Tikviczki", "TiCoKH", "");
 end_section();

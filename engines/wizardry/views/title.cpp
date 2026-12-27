@@ -103,8 +103,8 @@ void Title::newPictures() {
 	_pictures.clear();
 	for (int i = 0; i < count; ++i) {
 		TileImage image;
-		// The two-colour set of Wizardry II and III has no pictures: then
-		// there is nothing to show, but the cycle runs all the same
+		// Without a picture file there is nothing to show, but the cycle
+		// runs all the same
 		if (isWerdnaTitle())
 			_G(pictures).load(kFirstAdventurer + g_engine->getRandomNumber(kAdventurerCount - 1), image);
 		else
