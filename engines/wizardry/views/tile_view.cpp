@@ -20,7 +20,7 @@
  */
 
 #include "wizardry/views/tile_view.h"
-#include "wizardry/data/globals.h"
+#include "wizardry/wizardry.h"
 
 namespace Wizardry {
 
@@ -31,7 +31,7 @@ TileView::TileView(bool framed) :
 void TileView::draw() {
 	TextWindow window(_G(tiles), _tiles, _framed);
 	drawTiles(window);
-	g_globals->present();
+	g_engine->globals().present();
 }
 
 } // End of namespace Wizardry

@@ -52,7 +52,7 @@ void BlockEndingView::askNext() {
 			return;
 		}
 	}
-	g_events->replaceView(&views()._townCastle, true);
+	g_engine->replaceView(&views()._townCastle, true);
 }
 
 void BlockEndingView::drawBackground(Screens &screens) {
@@ -84,7 +84,7 @@ void BlockEndingView::choose(int result, uint16 ascii) {
 		return;
 	if (ascii == (byte)keys[0]) {
 		_G(party).rosterEntry(_asked).learnSpellWizardry5(BlockSpells::kAbriel);
-		g_events->replaceView(&views()._townCastle, true);
+		g_engine->replaceView(&views()._townCastle, true);
 	} else if (ascii == (byte)keys[1]) {
 		askNext();
 	}
@@ -103,7 +103,7 @@ void BlockEndingView::backToTown() {
 	}
 
 	if (!Maze::returnToTown(party, kGoalSorn)) {
-		g_events->replaceView(&views()._townCastle, true);
+		g_engine->replaceView(&views()._townCastle, true);
 		return;
 	}
 
@@ -117,7 +117,7 @@ void BlockEndingView::backToTown() {
 	view->_members = members;
 	view->_next = 0;
 	view->_state = kText;
-	g_events->replaceView(view, true);
+	g_engine->replaceView(view, true);
 }
 
 } // End of namespace InMaze

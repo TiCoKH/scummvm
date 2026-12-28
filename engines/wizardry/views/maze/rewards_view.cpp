@@ -77,7 +77,7 @@ void RewardsView::start(int64 experience, int monsterId, int kind, const Common:
 		view->_chest.pickTrap(*view->_reward, maze.level);
 
 	view->_state = kTelling;
-	g_events->replaceView(view);
+	g_engine->replaceView(view);
 	view->delayFrames(kPauseFrames);
 }
 

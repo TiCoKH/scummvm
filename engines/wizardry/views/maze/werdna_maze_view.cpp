@@ -1907,7 +1907,7 @@ bool WerdnaMazeView::afterSaid() {
 		_squareAfterSaid = false;
 		_state = kWalking;
 		enterSquare();
-		if (_state == kWalking && g_events->focusedView() == this)
+		if (_state == kWalking && g_engine->focusedView() == this)
 			redraw();
 		return true;
 	}
@@ -2091,7 +2091,7 @@ void WerdnaMazeView::changeLevel(int target) {
 
 void WerdnaMazeView::backToTown() {
 	// Wizardry IV has no town: the game is over
-	g_events->replaceView(&views()._title, true);
+	g_engine->replaceView(&views()._title, true);
 }
 
 void WerdnaMazeView::choose(int result, uint16 ascii) {
@@ -2182,7 +2182,7 @@ void WerdnaMazeView::choose(int result, uint16 ascii) {
 	case kCodes:
 		// WIZARDRY 13; global 19 = 1 is SHOPS 19, the menu of the start
 		if (ascii == kKeyReturn)
-			g_events->replaceView(&views()._werdnaStart, true);
+			g_engine->replaceView(&views()._werdnaStart, true);
 		return;
 
 	case kAsk:
@@ -2269,7 +2269,7 @@ void WerdnaMazeView::chooseWerdnaIndError(uint16 ascii) {
 		afterStep();
 	} else {
 		enterSquare();
-		if (_state == kWalking && g_events->focusedView() == this)
+		if (_state == kWalking && g_engine->focusedView() == this)
 			redraw();
 	}
 }
@@ -2292,7 +2292,7 @@ void WerdnaMazeView::timeout() {
 		// The special of the square acts; on any other square the maze shows
 		if (_squareFirst)
 			timeout();
-		if (_state == kWalking && g_events->focusedView() == this)
+		if (_state == kWalking && g_engine->focusedView() == this)
 			redraw();
 		return;
 	}

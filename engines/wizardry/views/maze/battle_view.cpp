@@ -337,7 +337,7 @@ void BattleView::finish() {
 
 	case Battle::kRecalled:
 		// LOKTOFEIT: home
-		g_events->replaceView(&views()._townCastle, true);
+		g_engine->replaceView(&views()._townCastle, true);
 		return;
 
 	default: {
@@ -471,7 +471,7 @@ void BattleView::choose(int result, uint16 ascii) {
 			return;
 		if (_battle->outcome() == Battle::kDefeat) {
 			Maze::wipedOut(party, _G(mazeState));
-			g_events->replaceView(&views()._townCastle, true);
+			g_engine->replaceView(&views()._townCastle, true);
 		} else {
 			close();
 		}

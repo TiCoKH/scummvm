@@ -20,7 +20,7 @@
  */
 
 #include "wizardry/views/town/spell_books.h"
-#include "wizardry/data/globals.h"
+#include "wizardry/wizardry.h"
 #include "wizardry/ui/sheet_screens.h"
 #include "wizardry/views/maze/maze_view.h"
 #include "wizardry/views/views.h"

@@ -104,7 +104,7 @@ MazeView &MazeView::current() {
 }
 
 bool MazeView::partyInMaze() {
-	return g_events->isPresent(&current()) || g_events->isPresent(&views()._blockMaze);
+	return g_engine->isPresent(&current()) || g_engine->isPresent(&views()._blockMaze);
 }
 
 void MazeView::enter(const MazeState *start, bool inCamp) {
@@ -126,7 +126,7 @@ void MazeView::enter(const MazeState *start, bool inCamp) {
 		Equip::recalc(party.member(i), _G(items));
 	}
 
-	g_events->replaceView(&current(), true);
+	g_engine->replaceView(&current(), true);
 }
 
 bool MazeView::msgFocus(const FocusMessage &msg) {
@@ -434,7 +434,7 @@ void MazeView::arrowDone() {
 
 void MazeView::afterStep() {
 	enterSquare();
-	if (g_events->focusedView() != this)
+	if (g_engine->focusedView() != this)
 		return;
 	if (squareWaits())
 		return;
@@ -452,7 +452,7 @@ void MazeView::squareDone() {
 }
 
 void MazeView::poisonStep() {
-	if (_state != kWalking || _encounter >= 0 || g_events->focusedView() != this)
+	if (_state != kWalking || _encounter >= 0 || g_engine->focusedView() != this)
 		return;
 
 	Party &party = _G(party);
@@ -618,7 +618,7 @@ void MazeView::backToTown() {
 		return;
 	}
 
-	g_events->replaceView(&views()._townCastle, true);
+	g_engine->replaceView(&views()._townCastle, true);
 }
 
 Common::String MazeView::endingText(uint first, bool withLast) {
@@ -660,7 +660,7 @@ void MazeView::nextKnight(uint from) {
 		}
 	}
 
-	g_events->replaceView(&views()._townCastle, true);
+	g_engine->replaceView(&views()._townCastle, true);
 }
 
 void MazeView::showEventText(int text) {
@@ -825,7 +825,7 @@ void MazeView::chooseEvent(uint16 ascii) {
 			if (_fee.destination) {
 				// Taken where the numbers of that square say
 				transfer(_fee.destination);
-				if (g_events->focusedView() != this)
+				if (g_engine->focusedView() != this)
 					return;
 			}
 			say(messages.get(kMsgThankYou));
@@ -965,7 +965,7 @@ void MazeView::enterSquare() {
 
 	case kSquareChute:
 		transfer(index);
-		if (g_events->focusedView() == this && _state != kMainText && !_leaveAfterSaid)
+		if (g_engine->focusedView() == this && _state != kMainText && !_leaveAfterSaid)
 			say(messages.get(kMsgChute));
 		break;
 
@@ -1132,7 +1132,7 @@ void MazeView::choose(int result, uint16 ascii) {
 		// A key cuts the arrow short, as the original's keyboard buffer did
 		cancelDelay();
 		arrowDone();
-		if (_state != kWalking || g_events->focusedView() != this)
+		if (_state != kWalking || g_engine->focusedView() != this)
 			return;
 		break;
 
@@ -1154,7 +1154,7 @@ void MazeView::chooseStairs(uint16 ascii) {
 	if (ascii == (byte)messages.get(kMsgYes)[0]) {
 		_state = kWalking;
 		transfer(_G(mazeLevel).squareIndex(state.x, state.y));
-		if (g_events->focusedView() != this)
+		if (g_engine->focusedView() != this)
 			return;
 	} else if (ascii == (byte)messages.get(kMsgNo)[0]) {
 		_state = kWalking;
@@ -1216,7 +1216,7 @@ void MazeView::chooseMainText(uint16 ascii) {
 		nextKnight(0);
 		return;
 	}
-	g_events->replaceView(&views()._townCastle, true);
+	g_engine->replaceView(&views()._townCastle, true);
 }
 
 void MazeView::chooseOrbAsk(uint16 ascii) {
@@ -1224,7 +1224,7 @@ void MazeView::chooseOrbAsk(uint16 ascii) {
 		return;
 	// Kept: nothing more comes of it
 	if (ascii == (byte)_orbKeys[1]) {
-		g_events->replaceView(&views()._townCastle, true);
+		g_engine->replaceView(&views()._townCastle, true);
 		return;
 	}
 	Maze::surrenderOrb(_G(party));

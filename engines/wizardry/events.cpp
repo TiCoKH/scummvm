@@ -27,16 +27,6 @@
 
 namespace Wizardry {
 
-Events *g_events;
-
-Events::Events() {
-	g_events = this;
-}
-
-Events::~Events() {
-	g_events = nullptr;
-}
-
 void Events::runGame() {
 	uint currTime, nextFrameTime = 0;
 	_screen = new Graphics::Screen();
@@ -167,7 +157,7 @@ void Events::clearViews() {
 /*------------------------------------------------------------------------*/
 
 Views &UIElement::views() {
-	return g_events->views();
+	return g_engine->views();
 }
 
 void UIElement::redraw() {
@@ -182,12 +172,12 @@ void UIElement::drawElements() {
 }
 
 void UIElement::close() {
-	assert(g_events->focusedView() == this);
-	g_events->popView();
+	assert(g_engine->focusedView() == this);
+	g_engine->popView();
 }
 
 bool UIElement::isFocused() const {
-	return g_events->focusedView() == this;
+	return g_engine->focusedView() == this;
 }
 
 bool UIElement::tick() {
@@ -199,15 +189,15 @@ bool UIElement::tick() {
 }
 
 void UIElement::replaceView(UIElement *ui, bool replaceAllViews) {
-	g_events->replaceView(ui, replaceAllViews);
+	g_engine->replaceView(ui, replaceAllViews);
 }
 
 void UIElement::addView(UIElement *ui) {
-	g_events->addView(ui);
+	g_engine->addView(ui);
 }
 
 void UIElement::addView() {
-	g_events->addView(this);
+	g_engine->addView(this);
 }
 
 void UIElement::delaySeconds(uint seconds) {

@@ -64,9 +64,6 @@ struct Globals {
 	ExploredMap _explored;                    ///< squares stood on, for the automap
 	int _messageDelay = 20;   ///< how long a line of a fight stays, in the original's units of 20
 
-	Globals();
-	~Globals();
-
 	void setup();
 
 	void applyPalette();
@@ -75,9 +72,6 @@ struct Globals {
 
 	void present();
 };
-
-extern Globals *g_globals;
-#define _G(FIELD) (g_globals->_##FIELD)
 
 } // namespace Wizardry
 

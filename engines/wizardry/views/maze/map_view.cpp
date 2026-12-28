@@ -20,7 +20,7 @@
  */
 
 #include "wizardry/views/maze/map_view.h"
-#include "wizardry/data/globals.h"
+#include "wizardry/wizardry.h"
 #include "wizardry/ui/automap.h"
 
 namespace Wizardry {

@@ -20,7 +20,7 @@
  */
 
 #include "wizardry/views/werdna_start.h"
-#include "wizardry/data/globals.h"
+#include "wizardry/wizardry.h"
 #include "wizardry/ui/title_screens.h"
 #include "wizardry/views/maze/werdna_maze_view.h"
 #include "wizardry/views/town/town_view.h"
@@ -60,13 +60,13 @@ enum {
 void WerdnaStart::quitExpedition() {
 	WerdnaStart *view = &views()._werdnaStart;
 	view->_arrival = kArriveSaving;
-	g_events->replaceView(&views()._werdnaStart, true);
+	g_engine->replaceView(&views()._werdnaStart, true);
 }
 
 void WerdnaStart::nightmares(bool caught) {
 	WerdnaStart *view = &views()._werdnaStart;
 	view->_arrival = caught ? kArriveCaught : kArriveDead;
-	g_events->replaceView(&views()._werdnaStart, true);
+	g_engine->replaceView(&views()._werdnaStart, true);
 }
 
 WerdnaSaveGame WerdnaStart::currentGame() {
@@ -89,8 +89,8 @@ void WerdnaStart::resume(const WerdnaSaveGame &game, const Werdna::Visit &visit)
 	view->_visit = visit;
 	view->_keepExplored = true;
 	view->_arrival = kArriveResume;
-	if (g_events->focusedView())
-		g_events->replaceView(&views()._werdnaStart, true);
+	if (g_engine->focusedView())
+		g_engine->replaceView(&views()._werdnaStart, true);
 }
 
 bool WerdnaStart::msgFocus(const FocusMessage &msg) {

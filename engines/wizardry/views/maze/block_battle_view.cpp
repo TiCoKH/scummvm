@@ -887,7 +887,7 @@ void BlockBattleView::chooseOver(uint16 ascii) {
 		const BlockMazeState &state = _G(blockMazeState);
 		level.load(_G(scenario), state.level);
 		BlockBattle::wipeOut(_G(party), level, state, _G(scenario).levelCount());
-		g_events->replaceView(&views()._townCastle, true);
+		g_engine->replaceView(&views()._townCastle, true);
 	} else {
 		close();
 	}

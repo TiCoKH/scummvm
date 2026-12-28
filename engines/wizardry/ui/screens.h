@@ -35,7 +35,7 @@ struct ScenarioData;
 /** Draws the original's screens, knowing nothing of the engine, keys or views */
 class Screens {
 public:
-	enum {
+	enum : uint {
 		kNobody = 0xffffffff
 	};
 

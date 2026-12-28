@@ -121,9 +121,6 @@ protected:
 	MESSAGE(MouseUp);
 	#undef MESSAGE
 public:
-	Events();
-	virtual ~Events();
-
 	void runGame();
 
 	/** Sets the focus to a new view */
@@ -166,8 +163,6 @@ public:
 		focusedView()->close();
 	}
 };
-
-extern Events *g_events;
 
 } // namespace Wizardry
 

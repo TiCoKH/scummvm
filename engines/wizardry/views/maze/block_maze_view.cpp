@@ -182,7 +182,7 @@ void BlockMazeView::saidDone() {
 	case kAfterLost:
 		BlockWalk::lostInRock(_G(party));
 		_G(party).disband();
-		g_events->replaceView(&views()._townCastle, true);
+		g_engine->replaceView(&views()._townCastle, true);
 		break;
 	case kAfterFight: {
 		// RUNNER 51: one killed is replaced by its partner (monster word 45)
@@ -568,7 +568,7 @@ void BlockMazeView::pitDone() {
 	// SPECIAL 24, then SHOPS 33 as after a fight
 	const BlockMazeState &state = _G(blockMazeState);
 	BlockBattle::wipeOut(_G(party), _level, state, _G(scenario).levelCount());
-	g_events->replaceView(&views()._townCastle, true);
+	g_engine->replaceView(&views()._townCastle, true);
 }
 
 void BlockMazeView::showText(uint first, bool wait) {
@@ -1332,7 +1332,7 @@ void BlockMazeView::choose(int result, uint16 ascii) {
 		// UTILITIE 13
 		if (isKey(ascii, kMsgQuitYes)) {
 			BlockWalk::quit(party, _level, state);
-			g_events->replaceView(&views()._townCastle, true);
+			g_engine->replaceView(&views()._townCastle, true);
 		} else if (isKey(ascii, kMsgQuitNo)) {
 			// The party is written back where it stands, which a save does here
 			_state = kWalking;
@@ -1356,7 +1356,7 @@ void BlockMazeView::choose(int result, uint16 ascii) {
 		// A key cuts the arrow short and is taken at once
 		cancelDelay();
 		arrowDone();
-		if (_state != kWalking || g_events->focusedView() != this)
+		if (_state != kWalking || g_engine->focusedView() != this)
 			return;
 		break;
 
@@ -1517,7 +1517,7 @@ void BlockMazeView::enter() {
 	BlockMazeView *view = &views()._blockMaze;
 	view->_loadedLevel = -1;
 	view->_campFirst = true;
-	g_events->replaceView(&views()._blockMaze, true);
+	g_engine->replaceView(&views()._blockMaze, true);
 }
 
 void BlockMazeView::resume(int scanAfter) {
@@ -1529,7 +1529,7 @@ void BlockMazeView::resume(int scanAfter) {
 	view->_loadedLevel = -1;
 	view->_campFirst = false;
 	view->_scanAfter = scanAfter;
-	g_events->replaceView(&views()._blockMaze, true);
+	g_engine->replaceView(&views()._blockMaze, true);
 }
 
 void BlockMazeView::alarm() {

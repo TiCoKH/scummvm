@@ -41,7 +41,10 @@ enum TavernChoice {
 enum {
 	kMsgBadAlignment = 409,
 	kMsgIncorrectPassword = 411,
-	kMaxPassword = 15,
+	kMaxPassword = 15
+};
+
+enum : uint {
 	kTaken = Screens::kNobody
 };
 

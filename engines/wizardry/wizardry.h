@@ -76,6 +76,10 @@ public:
 		kCueWall = 2      ///< walking into a wall
 	};
 
+	Globals &globals() {
+		return _globals;
+	}
+
 	/** The speaker sounds; the IBM-PC driver leaves cues 3 to 7 silent */
 	void speakerCue(int cue);
 
@@ -143,6 +147,7 @@ public:
 };
 
 extern WizardryEngine *g_engine;
+#define _G(FIELD) (g_engine->globals()._##FIELD)
 
 } // End of namespace Wizardry
 

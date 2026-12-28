@@ -133,7 +133,7 @@ Common::Error WizardryEngine::run() {
 	}
 
 	// Setup globals
-	g_globals->setup();
+	_globals.setup();
 
 	// Play the game
 	runGame();
@@ -166,17 +166,17 @@ void WizardryEngine::applyGameSettings() {
 bool WizardryEngine::canSaveGameStateCurrently(Common::U32String *msg) {
 	// Not on the title screen, where there is nothing yet to save
 	if (hasTown())
-		return isPresent(&g_events->views()._townCastle) || mazeSaveAllowed();
+		return isPresent(&views()._townCastle) || mazeSaveAllowed();
 	if (!hasWerdna())
 		return false;
-	const InMaze::MazeView &maze = g_events->views()._werdnaMaze;
+	const InMaze::MazeView &maze = views()._werdnaMaze;
 	return focusedView() == &maze && maze.waitsForCommand();
 }
 
 bool WizardryEngine::mazeSaveAllowed() const {
 	if (!hasTown() || !ConfMan.getBool("maze_save"))
 		return false;
-	const Views &views = g_events->views();
+	const Views &views = Events::views();
 	if (getGameType() == kWizardry5)
 		return focusedView() == &views._blockMaze && views._blockMaze.waitsForCommand();
 	return focusedView() == &views._maze && views._maze.waitsForCommand();
@@ -280,7 +280,7 @@ Common::Error WizardryEngine::syncGame(Common::Serializer &s) {
 	} else if (inMaze) {
 		InMaze::MazeView::enter(&mazeState);
 	} else if (focusedView()) {
-		replaceView(&g_events->views()._townCastle, true);
+		replaceView(&views()._townCastle, true);
 	}
 
 	return Common::kNoError;

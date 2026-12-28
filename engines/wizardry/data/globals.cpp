@@ -29,16 +29,6 @@
 
 namespace Wizardry {
 
-Globals *g_globals;
-
-Globals::Globals() {
-	g_globals = this;
-}
-
-Globals::~Globals() {
-	g_globals = nullptr;
-}
-
 void Globals::setup() {
 	ReleaseReader &reader = *g_engine->getReader();
 	const Profile &profile = reader.profile();
@@ -109,7 +99,7 @@ void Globals::applyPalette() {
 }
 
 void Globals::present() {
-	Graphics::Screen *screen = g_events->getScreen();
+	Graphics::Screen *screen = g_engine->getScreen();
 	Common::Rect area;
 
 	if (screen && _renderer.render(_tiles, (byte *)screen->getPixels(), screen->pitch, area))

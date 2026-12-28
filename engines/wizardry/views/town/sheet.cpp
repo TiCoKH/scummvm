@@ -144,7 +144,7 @@ void SheetView::castSpell(uint target) {
 			break;
 		}
 		_G(mazeState).toTown = true;
-		g_events->replaceView(&InMaze::MazeView::current(), true);
+		g_engine->replaceView(&InMaze::MazeView::current(), true);
 		break;
 	case CampSpells::kLocateBody:
 		_input.clear();
@@ -368,7 +368,7 @@ void SheetView::malorDone() {
 			break;
 		case Maze::kMalorRock:
 			party.disband();
-			g_events->replaceView(&views()._townCastle, true);
+			g_engine->replaceView(&views()._townCastle, true);
 			break;
 		default:
 			InMaze::BlockEndingView::backToTown();
@@ -386,12 +386,12 @@ void SheetView::malorDone() {
 	case Maze::kMalorRock:
 		// Lost: the party is no more
 		party.disband();
-		g_events->replaceView(&views()._townCastle, true);
+		g_engine->replaceView(&views()._townCastle, true);
 		break;
 	default:
 		// Home, whoever is still alive
 		_G(mazeState).toTown = true;
-		g_events->replaceView(&InMaze::MazeView::current(), true);
+		g_engine->replaceView(&InMaze::MazeView::current(), true);
 		break;
 	}
 }
@@ -694,7 +694,7 @@ void SheetView::choose(int result, uint16 ascii) {
 	case kOblivion:
 		// To the P)LAY menu
 		_state = kMenu;
-		g_events->replaceView(&views()._werdnaStart, true);
+		g_engine->replaceView(&views()._werdnaStart, true);
 		return;
 
 	case kTradeWho:
