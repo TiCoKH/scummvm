@@ -69,7 +69,8 @@ Rules makeRules(const Profile &profile) {
 	rules.sellEquippedAsks = !japanese;
 
 	// PC-98 Wizardry II and III keep some of Wizardry I's ways
-	rules.spellsSkipDead = rules.scenario >= 2 && !pc98;
+	// The C64 has the later program in Wizardry I too
+	rules.spellsSkipDead = (rules.scenario >= 2 && !pc98) || profile.platform == Common::kPlatformC64;
 	rules.asleepStillStand = rules.scenario >= 2 && pc98;
 	rules.doorEdgeGlyph = rules.spellsSkipDead ? 0 : 0x80;
 

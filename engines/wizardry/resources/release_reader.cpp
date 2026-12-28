@@ -61,6 +61,8 @@ bool ReleaseReader::openScenario(ScenarioFile &scenario) const {
 
 ReleaseReader *createReleaseReader(const Profile &profile) {
 	switch (profile.platform) {
+	case Common::kPlatformC64:
+		return new C64Reader(profile);
 	case Common::kPlatformPC98:
 		return new Pc98Reader(profile);
 	default:

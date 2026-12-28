@@ -31,7 +31,8 @@ enum PixelLayout {
 	kPixelsNone,
 	kPixelsCGA2bpp,    ///< 2 bits per pixel, 8 pixels per tile row
 	kPixelsMono,       ///< 1 bit per pixel, 16 pixels per tile row
-	kPixelsPlanarBRG   ///< glyphs 1 bit; picture tiles are three planes: blue, red, green
+	kPixelsPlanarBRG,  ///< glyphs 1 bit; picture tiles are three planes: blue, red, green
+	kPixelsC64         ///< glyphs 1 bit; picture tiles 1 or 2 bits, with a colour for each tile
 };
 
 enum PicturePacking {

@@ -73,13 +73,13 @@ struct Rules {
 	/** Added to the level for the dice of the crossbow bolt and the exploding box */
 	int16 trapDice = 0;
 
-	/** DOS Wizardry II and III: spells pass over the dead without a word */
+	/** DOS Wizardry II and III, and the C64: spells pass over the dead without a word */
 	bool spellsSkipDead = false;
 
 	/** PC-98 Wizardry II and III: the afraid and the asleep keep a party going */
 	bool asleepStillStand = false;
 
-	/** Door edge at depth 2 on the right: Wizardry I's stray 0x80, 0 in DOS II and III */
+	/** Door edge at depth 2 on the right: Wizardry I's stray 0x80, 0 where spellsSkipDead */
 	uint16 doorEdgeGlyph = 0x80;
 
 	/** Japanese Wizardry I: a typed name takes the first spell it fits, known or not */

@@ -25,6 +25,11 @@
 
 namespace Wizardry {
 
+enum {
+	kC64RecordSize = 256,
+	kC64TileSize = 8
+};
+
 bool PictureFile::open(const Profile &profile, const GfxSet &gfx) {
 	_index.clear();
 	_data.clear();
@@ -37,6 +42,7 @@ bool PictureFile::open(const Profile &profile, const GfxSet &gfx) {
 	_tileW = gfx.tileW;
 	_tileH = gfx.tileH;
 	_planes = (gfx.layout == kPixelsPlanarBRG) ? 3 : 1;
+	_layout = gfx.layout;
 	_packed = profile.picturePacking != kPicturesPlain;
 
 	switch (profile.picturePacking) {
@@ -52,10 +58,9 @@ bool PictureFile::open(const Profile &profile, const GfxSet &gfx) {
 		break;
 
 	default: {
-		// Records are a whole number of blocks
-		const uint recordSize = (pictureDataSize() + kFileBlockSize - 1) / kFileBlockSize * kFileBlockSize;
-		for (uint offset = 0; offset + recordSize <= _data.size(); offset += recordSize) {
-			Entry e = { offset, recordSize };
+		const uint size = recordSize();
+		for (uint offset = 0; offset + size <= _data.size(); offset += size) {
+			Entry e = { offset, size };
 			_index.push_back(e);
 		}
 		break;
@@ -63,6 +68,14 @@ bool PictureFile::open(const Profile &profile, const GfxSet &gfx) {
 	}
 
 	return !_index.empty();
+}
+
+uint PictureFile::recordSize() const {
+	if (_layout == kPixelsC64)
+		return kC64RecordSize;
+
+	// A whole number of blocks
+	return (pictureDataSize() + kFileBlockSize - 1) / kFileBlockSize * kFileBlockSize;
 }
 
 bool PictureFile::readTable(const Common::Array<byte> &interp) {
@@ -156,6 +169,18 @@ uint PictureFile::unpack(const byte *src, uint srcSize, Common::Array<byte> &dst
 	return pos;
 }
 
+void PictureFile::loadC64(const byte *record, TileImage &image) const {
+	// The tiles, then four bits of colour for each, high half first
+	const uint count = _cols * _rows;
+	const byte *colours = record + count * kC64TileSize;
+
+	for (uint tile = 0; tile < count; ++tile) {
+		const byte pair = colours[tile / 2];
+		decodeTileC64(record + tile * kC64TileSize, (tile & 1) ? pair & 15 : pair >> 4,
+			image.getBasePtr((tile % _cols) * _tileW, (tile / _cols) * _tileH), image.width());
+	}
+}
+
 bool PictureFile::load(uint id, TileImage &image) const {
 	if (id < 1 || id > _index.size())
 		return false;
@@ -172,6 +197,11 @@ bool PictureFile::load(uint id, TileImage &image) const {
 	}
 
 	image.create(_cols, _rows, _tileW, _tileH);
+	if (_layout == kPixelsC64) {
+		loadC64(src, image);
+		return true;
+	}
+
 	const uint tileBytes = tileDataSize(_tileH, _planes);
 
 	for (uint tile = 0; tile < (uint)_cols * _rows; ++tile) {

@@ -50,6 +50,7 @@ MODULE_OBJS = \
 	resources/files.o \
 	resources/picture_file.o \
 	resources/release_reader.o \
+	resources/release_reader_c64.o \
 	resources/release_reader_ibm.o \
 	resources/release_reader_pc98.o \
 	resources/scenario_file.o \

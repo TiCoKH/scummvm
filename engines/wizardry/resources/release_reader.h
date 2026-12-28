@@ -86,6 +86,18 @@ public:
 	bool openTitle(const GfxSet &gfx, TileImage &image) const override;
 };
 
+/** The Commodore 64 releases of Wizardry I to III */
+class C64Reader : public ReleaseReader {
+public:
+	explicit C64Reader(const Profile &profile) : ReleaseReader(profile) {}
+
+	bool openCharSet(const GfxSet &gfx, CharSet &charset) const override;
+	bool prefersHighSet() const override { return false; }
+	/** TODO: the original's sounds are not known yet */
+	bool hasSpeaker() const override { return false; }
+	bool openTitle(const GfxSet &gfx, TileImage &image) const override;
+};
+
 /** The NEC PC-98 releases: kana and kanji text, Shift-JIS */
 class Pc98Reader : public ReleaseReader {
 private:

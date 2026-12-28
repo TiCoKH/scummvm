@@ -40,17 +40,23 @@ private:
 	uint8 _cols = 0, _rows = 0;
 	uint8 _tileW = 0, _tileH = 0;
 	uint8 _planes = 1;
+	uint8 _layout = kPixelsNone;
 	bool _packed = false;
 
 	uint pictureDataSize() const {
 		return _cols * _rows * tileDataSize(_tileH, _planes);
 	}
 
+	/** Size of a plain record */
+	uint recordSize() const;
+
 	bool readTable(const Common::Array<byte> &interp);
 	void walkPictures();
 
 	/** Undoes the zero suppression; the number of source bytes used */
 	static uint unpack(const byte *src, uint srcSize, Common::Array<byte> &dst, uint groups);
+
+	void loadC64(const byte *record, TileImage &image) const;
 
 public:
 	bool open(const Profile &profile, const GfxSet &gfx);

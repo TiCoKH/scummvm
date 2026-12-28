@@ -141,6 +141,58 @@ const WizardryGameDescription gameDescriptions[] = {
 		kWizardry5
 	},
 
+	// Commodore 64
+	{
+		{
+			"wizardry1",
+			nullptr,
+			AD_ENTRY2s("ASCII.KRN", "ec5f7cb107a1d21253dddcc005f0787a", 27648,
+			           "200.MONSTERS", "81a115cb831531cf67c9a818becad48b", 8192),
+			Common::EN_ANY,
+			Common::kPlatformC64,
+			ADGF_UNSTABLE,
+			GUIO7(GUIO_RENDERC64, GAMEOPTION_AUTOMAP,
+				GAMEOPTION_MAZE_SAVE,
+				GAMEOPTION_TRAP_PICKER, GAMEOPTION_CHEST_NOTES, GAMEOPTION_SPELL_PICKER,
+				GAMEOPTION_LEVEL_READY)
+		},
+		kWizardry1
+	},
+
+	{
+		{
+			"wizardry2",
+			nullptr,
+			AD_ENTRY2s("ASCII.KRN", "59f1f82570fd2a473ef248e1744f53ee", 27136,
+			           "200.MONSTERS", "c82f4272c3bd1e9e376359b466d29d5b", 10752),
+			Common::EN_ANY,
+			Common::kPlatformC64,
+			ADGF_UNSTABLE,
+			GUIO7(GUIO_RENDERC64, GAMEOPTION_AUTOMAP,
+				GAMEOPTION_MAZE_SAVE,
+				GAMEOPTION_TRAP_PICKER, GAMEOPTION_CHEST_NOTES, GAMEOPTION_SPELL_PICKER,
+				GAMEOPTION_LEVEL_READY)
+		},
+		kWizardry2
+	},
+
+	{
+		{
+			"wizardry3",
+			nullptr,
+			AD_ENTRY2s("ASCII.KRN", "41f6bef19d442a0024c47a3cb9650068", 26624,
+			           "200.MONSTERS", "3750f141e6b23526584933aef635bea4", 10752),
+			Common::EN_ANY,
+			Common::kPlatformC64,
+			ADGF_UNSTABLE,
+			GUIO7(GUIO_RENDERC64, GAMEOPTION_AUTOMAP,
+				GAMEOPTION_MAZE_SAVE,
+				GAMEOPTION_TRAP_PICKER, GAMEOPTION_CHEST_NOTES, GAMEOPTION_SPELL_PICKER,
+				GAMEOPTION_LEVEL_READY)
+		},
+		kWizardry3
+	},
+
 	// NEC PC-98
 	{
 		{
