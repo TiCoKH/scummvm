@@ -46,6 +46,7 @@ private:
 	const BlockMaze &_level;
 	const BlockAreas &_areas;
 	const BlockMazeState &_state;
+	const uint16 _doorEdgeGlyph;
 	uint16 _grid[kRows][kCols];
 	int _clipLeft = 0, _clipRight = kCols - 1;
 	int _x = 0, _y = 0;        ///< the square looked at
@@ -73,7 +74,8 @@ private:
 	void drawMarks(int depth, int clipLeft, int clipRight);
 
 public:
-	BlockViewDrawer(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state);
+	BlockViewDrawer(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state,
+		uint16 doorEdgeGlyph);
 
 	void draw(TextWindow &window);
 };

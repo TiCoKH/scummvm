@@ -484,7 +484,6 @@ void MazeViewDrawer::depth2() {
 		if (_right == kDoor) {
 			tile(21, 7, 0x1e);
 			tile(20, 7, 0x1f);
-			// Wizardry I has a stray glyph here, which DOS II and III put right
 			run(20, 8, 0, 1, 4, _state.rules.doorEdgeGlyph);
 			run(21, 8, 0, 1, 5, 0x13);
 			tile(20, 12, 0x1d);

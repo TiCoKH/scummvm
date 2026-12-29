@@ -79,7 +79,7 @@ struct Rules {
 	/** PC-98 Wizardry II and III: the afraid and the asleep keep a party going */
 	bool asleepStillStand = false;
 
-	/** Door edge at depth 2 on the right: Wizardry I's stray 0x80, 0 where spellsSkipDead */
+	/** The far edge of a door on the right, two or three squares ahead; 0 where it does not show */
 	uint16 doorEdgeGlyph = 0x80;
 
 	/** Japanese Wizardry I: a typed name takes the first spell it fits, known or not */

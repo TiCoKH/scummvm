@@ -127,7 +127,7 @@ void MazeScreens::drawBlockMaze(const BlockMaze &level, const BlockAreas &areas,
 	_screen.clear();
 
 	TextWindow view = openWindow(1, 1, 38, 22);
-	BlockViewDrawer drawer(level, areas, state);
+	BlockViewDrawer drawer(level, areas, state, _rules.doorEdgeGlyph);
 	drawer.draw(view);
 
 	// RUNNER 85: two by two glyphs in the middle, over the view left

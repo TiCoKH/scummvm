@@ -73,7 +73,11 @@ Rules makeRules(const Profile &profile) {
 	// The C64 has the later program in Wizardry I too
 	rules.spellsSkipDead = (rules.scenario >= 2 && !pc98) || c64;
 	rules.asleepStillStand = rules.scenario >= 2 && pc98;
-	rules.doorEdgeGlyph = rules.spellsSkipDead ? 0 : 0x80;
+
+	// DOS II and III ask for glyph 0, which their driver leaves out; the C64 driver draws it.
+	// The C64 driver draws Wizardry V's glyph 0x80 in black
+	const bool noDoorEdge = rules.isBlockMaze() ? c64 : (rules.scenario >= 2 && !pc98 && !c64);
+	rules.doorEdgeGlyph = noDoorEdge ? 0 : 0x80;
 
 	rules.moreFightAreas = rules.isBlockMaze() && (pc98 || c64);
 	rules.sornGroupsGrow = rules.isBlockMaze() && (pc98 || c64);

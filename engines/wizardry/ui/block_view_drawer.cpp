@@ -30,7 +30,8 @@ namespace {
 typedef BlockViewDrawer::Run Run;
 
 enum {
-	kGlyphDark = 96
+	kGlyphDark = 96,
+	kGlyphDoorEdge = 128
 };
 
 // Depth 1: RUNNER 24 to 28
@@ -67,7 +68,7 @@ const Run kLeftOpen3[] = { { 12, 7, 1, 0, 4, 9 }, { 12, 12, 1, 0, 4, 10 }, { 11,
 const Run kLeftOpenDoor3[] = { { 13, 8, 1, 0, 2, 9 }, { 12, 9, 0, 1, 3, 12 }, { 14, 9, 0, 1, 3, 12 } };
 const Run kRightWall3[] = { { 22, 6, 0, 1, 8, 11 }, { 21, 6, -1, 1, 2, 13 }, { 20, 8, 0, 1, 4, 11 }, { 21, 13, -1, -1, 2, 14 } };
 const Run kRightWallDoor3[] = {
-	{ 21, 7, 0, 0, 1, 30 }, { 20, 7, 0, 0, 1, 31 }, { 20, 8, 0, 1, 4, 128 }, { 21, 8, 0, 1, 5, 19 },
+	{ 21, 7, 0, 0, 1, 30 }, { 20, 7, 0, 0, 1, 31 }, { 20, 8, 0, 1, 4, kGlyphDoorEdge }, { 21, 8, 0, 1, 5, 19 },
 	{ 20, 12, 0, 0, 1, 29 }, { 21, 13, 0, 0, 1, 29 }
 };
 const Run kRightOpen3[] = { { 20, 7, 1, 0, 4, 9 }, { 20, 12, 1, 0, 4, 10 }, { 20, 8, 0, 1, 4, 11 }, { 24, 8, 0, 1, 4, 11 } };
@@ -150,8 +151,8 @@ const int8 kDarkRows[5][2] = { { 0, 19 }, { 2, 17 }, { 6, 13 }, { 8, 11 }, { 9, 
 
 } // End of anonymous namespace
 
-BlockViewDrawer::BlockViewDrawer(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state) :
-		_level(level), _areas(areas), _state(state) {
+BlockViewDrawer::BlockViewDrawer(const BlockMaze &level, const BlockAreas &areas, const BlockMazeState &state,
+		uint16 doorEdgeGlyph) : _level(level), _areas(areas), _state(state), _doorEdgeGlyph(doorEdgeGlyph) {
 	for (int row = 0; row < kRows; ++row) {
 		for (int col = 0; col < kCols; ++col)
 			_grid[row][col] = ' ';
@@ -423,9 +424,10 @@ void BlockViewDrawer::draw(TextWindow &window) {
 
 	for (int row = 0; row < kRows; ++row) {
 		for (int col = 0; col < kCols; ++col) {
-			if (_grid[row][col] != ' ') {
+			const uint16 glyph = _grid[row][col];
+			if (glyph != ' ') {
 				window.MVCURSOR(col, row);
-				window.PRINTCHR(_grid[row][col]);
+				window.PRINTCHR(glyph == kGlyphDoorEdge ? _doorEdgeGlyph : glyph);
 			}
 		}
 	}
