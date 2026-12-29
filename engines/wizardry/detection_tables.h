@@ -193,6 +193,21 @@ const WizardryGameDescription gameDescriptions[] = {
 		kWizardry3
 	},
 
+	{
+		{
+			"wizardry5",
+			nullptr,
+			AD_ENTRY2s("ASCII.KRN", "5b862bcd9491d2b5e0c05e0d72a51a36", 55296,
+			           "200.MONSTERS", "a695e4908161ec0694a7b3fae417d661", 104448),
+			Common::EN_ANY,
+			Common::kPlatformC64,
+			ADGF_UNSTABLE,
+			GUIO5(GUIO_RENDERC64, GAMEOPTION_MAZE_SAVE,
+				GAMEOPTION_TRAP_PICKER, GAMEOPTION_CHEST_NOTES, GAMEOPTION_LEVEL_READY)
+		},
+		kWizardry5
+	},
+
 	// NEC PC-98
 	{
 		{

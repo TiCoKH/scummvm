@@ -43,6 +43,7 @@ Rules makeRules(const Profile &profile) {
 	Rules rules;
 	const GameType game = (GameType)profile.game;
 	const bool pc98 = profile.platform == Common::kPlatformPC98;
+	const bool c64 = profile.platform == Common::kPlatformC64;
 
 	rules.scenario = game - kWizardry1 + 1;
 	rules.program = game == kWizardry4 ? Rules::kProgramWerdna :
@@ -70,12 +71,13 @@ Rules makeRules(const Profile &profile) {
 
 	// PC-98 Wizardry II and III keep some of Wizardry I's ways
 	// The C64 has the later program in Wizardry I too
-	rules.spellsSkipDead = (rules.scenario >= 2 && !pc98) || profile.platform == Common::kPlatformC64;
+	rules.spellsSkipDead = (rules.scenario >= 2 && !pc98) || c64;
 	rules.asleepStillStand = rules.scenario >= 2 && pc98;
 	rules.doorEdgeGlyph = rules.spellsSkipDead ? 0 : 0x80;
 
-	rules.moreFightAreas = rules.isBlockMaze() && pc98;
-	rules.sornGroupsGrow = rules.isBlockMaze() && pc98;
+	rules.moreFightAreas = rules.isBlockMaze() && (pc98 || c64);
+	rules.sornGroupsGrow = rules.isBlockMaze() && (pc98 || c64);
+	rules.fightPictures = c64 ? 1 : 2;
 
 	return rules;
 }

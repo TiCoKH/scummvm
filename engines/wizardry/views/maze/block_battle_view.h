@@ -91,7 +91,7 @@ private:
 	void nextRound();
 	/** After the advance: the surprise, or the orders */
 	void beginOrders();
-	/** CUTIL 37: the first two groups with someone alive */
+	/** CUTIL 37: the first groups with someone alive */
 	void loadPictures();
 	/** REWARDS 38: the chest or the treasure */
 	void loadPicture(int id);

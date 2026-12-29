@@ -125,7 +125,7 @@ void BlockBattleView::beginOrders() {
 void BlockBattleView::loadPictures() {
 	// A group copying a member has that member's class picture
 	Common::Array<int> ids;
-	for (uint g = 1; g < BlockBattle::kGroups && ids.size() < 2; ++g) {
+	for (uint g = 1; g < BlockBattle::kGroups && ids.size() < _G(rules).fightPictures; ++g) {
 		if (_battle->group(g).alive > 0)
 			ids.push_back(_battle->picture(g));
 	}

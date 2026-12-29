@@ -65,6 +65,9 @@ inline uint tileDataSize(uint8 tileH, uint8 planes) {
 extern void decodeTile(const byte *src, uint srcSize, byte *dst, uint pitch,
 	uint8 tileW, uint8 tileH, uint8 planes);
 
+/** Decodes 8 bytes of two bits per pixel, each pixel twice as wide */
+extern void decodeTileWide(const byte *src, const byte *colours, byte *dst, uint pitch);
+
 /** Decodes a C64 picture tile of 8 bytes; @p colour is 0 to 7, plus 8 for two bits per pixel */
 extern void decodeTileC64(const byte *src, uint8 colour, byte *dst, uint pitch);
 

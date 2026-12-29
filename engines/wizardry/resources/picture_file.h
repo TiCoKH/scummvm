@@ -41,7 +41,7 @@ private:
 	uint8 _tileW = 0, _tileH = 0;
 	uint8 _planes = 1;
 	uint8 _layout = kPixelsNone;
-	bool _packed = false;
+	uint8 _packing = kPicturesPlain;
 
 	uint pictureDataSize() const {
 		return _cols * _rows * tileDataSize(_tileH, _planes);
@@ -52,11 +52,16 @@ private:
 
 	bool readTable(const Common::Array<byte> &interp);
 	void walkPictures();
+	void readFileTable();
 
 	/** Undoes the zero suppression; the number of source bytes used */
 	static uint unpack(const byte *src, uint srcSize, Common::Array<byte> &dst, uint groups);
 
+	/** Undoes the run lengths of one part of a picture; false if it is damaged */
+	static bool unpackRuns(const byte *src, uint srcSize, Common::Array<byte> &dst);
+
 	void loadC64(const byte *record, TileImage &image) const;
+	bool loadRuns(const byte *src, uint srcSize, TileImage &image) const;
 
 public:
 	bool open(const Profile &profile, const GfxSet &gfx);

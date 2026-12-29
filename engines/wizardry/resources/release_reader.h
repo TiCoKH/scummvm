@@ -86,7 +86,7 @@ public:
 	bool openTitle(const GfxSet &gfx, TileImage &image) const override;
 };
 
-/** The Commodore 64 releases of Wizardry I to III */
+/** The Commodore 64 releases of Wizardry I to III and V */
 class C64Reader : public ReleaseReader {
 public:
 	explicit C64Reader(const Profile &profile) : ReleaseReader(profile) {}

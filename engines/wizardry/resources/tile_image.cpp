@@ -57,17 +57,24 @@ void decodeTile(const byte *src, uint srcSize, byte *dst, uint pitch,
 	}
 }
 
+void decodeTileWide(const byte *src, const byte *colours, byte *dst, uint pitch) {
+	for (uint y = 0; y < 8; ++y, dst += pitch) {
+		for (uint x = 0; x < 8; ++x)
+			dst[x] = colours[(src[y] >> (6 - x / 2 * 2)) & 3];
+	}
+}
+
 void decodeTileC64(const byte *src, uint8 colour, byte *dst, uint pitch) {
-	// White and light red are shared by the whole screen
-	const byte colours[4] = { 0, 1, 10, (byte)(colour & 7) };
+	if (colour & 8) {
+		// White and light red are shared by the whole screen
+		const byte colours[4] = { 0, 1, 10, (byte)(colour & 7) };
+		decodeTileWide(src, colours, dst, pitch);
+		return;
+	}
 
 	for (uint y = 0; y < 8; ++y, dst += pitch) {
-		for (uint x = 0; x < 8; ++x) {
-			if (colour & 8)
-				dst[x] = colours[(src[y] >> (6 - x / 2 * 2)) & 3];
-			else
-				dst[x] = ((src[y] >> (7 - x)) & 1) ? colour : 0;
-		}
+		for (uint x = 0; x < 8; ++x)
+			dst[x] = ((src[y] >> (7 - x)) & 1) ? colour : 0;
 	}
 }
 

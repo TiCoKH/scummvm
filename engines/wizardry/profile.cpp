@@ -32,8 +32,8 @@ namespace Wizardry {
 	{ "400.CHARSET", PICTURES, TITLE, 16, 8, kPixelsMono, 640, 200 }
 
 // Commodore 64: 320x200, sixteen colours
-#define C64_LOW \
-	{ "200.CHARSET", "200.MONSTERS", "200.TITLE", 8, 8, kPixelsC64, 320, 200 }
+#define C64_LOW(TITLE) \
+	{ "200.CHARSET", "200.MONSTERS", TITLE, 8, 8, kPixelsC64, 320, 200 }
 
 // PC-98: 640x200 or 640x400, eight colours
 #define PC98_LOW \
@@ -67,16 +67,20 @@ static const Profile kProfiles[] = {
 	// Commodore 64
 	{ kWizardry1, Common::kPlatformC64, "SYSTEM.PASCAL", nullptr, "SCENARIO.DATA",
 	  "ASCII.KRN", nullptr, nullptr, nullptr,
-	  C64_LOW, NO_SET,
+	  C64_LOW("200.TITLE"), NO_SET,
 	  6, 5, kPicturesPlain },
 	{ kWizardry2, Common::kPlatformC64, "SYSTEM.KOD", nullptr, "SCENARIO.DATA",
 	  "ASCII.KRN", nullptr, nullptr, nullptr,
-	  C64_LOW, NO_SET,
+	  C64_LOW("200.TITLE"), NO_SET,
 	  6, 5, kPicturesPlain },
 	{ kWizardry3, Common::kPlatformC64, "SYSTEM.LOL", nullptr, "SCENARIO.DATA",
 	  "ASCII.KRN", nullptr, nullptr, nullptr,
-	  C64_LOW, NO_SET,
+	  C64_LOW("200.TITLE"), NO_SET,
 	  6, 5, kPicturesPlain },
+	{ kWizardry5, Common::kPlatformC64, "SYSTEM.PASCAL", nullptr, "DRAGON.DATA",
+	  "ASCII.KRN", nullptr, nullptr, "ASCII.HUFF",
+	  C64_LOW(nullptr), NO_SET,
+	  12, 14, kPicturesPackedRuns },
 
 	// PC-98. Only Wizardry IV's code reads the 200.TITLE that is on V's disk (KANJIREA 38)
 	{ kWizardry1, Common::kPlatformPC98, "PC98.PASCAL", "SYSTEM.INTERP", "SCENARIO.DATA",

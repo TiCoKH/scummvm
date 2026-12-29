@@ -38,7 +38,8 @@ enum PixelLayout {
 enum PicturePacking {
 	kPicturesPlain,             ///< fixed-size records, record = picture id - 1
 	kPicturesPackedIndexed,     ///< zero-suppressed; block table inside the interpreter file
-	kPicturesPackedSequential   ///< zero-suppressed; pictures follow each other on block boundaries
+	kPicturesPackedSequential,  ///< zero-suppressed; pictures follow each other on block boundaries
+	kPicturesPackedRuns         ///< run lengths; block table at the start of the file, C64 Wizardry V
 };
 
 /** One set of graphics files, the "200" or the "400" one; the number is no line count */
