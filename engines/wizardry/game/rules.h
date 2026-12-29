@@ -97,6 +97,12 @@ struct Rules {
 	/** The tavern's character sheet offers I)DENTIFY; not in Japanese Wizardry I */
 	bool tavernIdentifies = true;
 
+	/** PC-98 Wizardry V: 35 to 69 of 100 fight areas have fights more often, not 33 or 50 */
+	bool moreFightAreas = false;
+
+	/** PC-98 Wizardry V: each group behind the Sorn always has one more, not half the time */
+	bool sornGroupsGrow = false;
+
 	/** The shop asks before it buys an equipped item; Japanese Wizardry I does not */
 	bool sellEquippedAsks = true;
 };

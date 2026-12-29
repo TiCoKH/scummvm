@@ -64,7 +64,6 @@ protected:
 	/** The "level_ready" option: the experience table to check names by */
 	const ScenarioData *_levelTable = nullptr;
 
-	TextWindow openWindow(int x, int y, int width, int height);
 	void printLong(TextWindow &window, int64 value);
 	void drawLettered(const Common::Array<uint> &rosterNumbers);
 	/** Two columns of ten, lettered from A; an empty name is skipped */
@@ -86,6 +85,7 @@ public:
 	/** Marks those who can gain a level, by this table; nullptr for none */
 	void markLevelReady(const ScenarioData *scenario) { _levelTable = scenario; }
 
+	TextWindow openWindow(int x, int y, int width, int height);
 	void drawBackground(bool withParty = true);
 
 	void drawCampBackground(bool withParty = true);
@@ -96,6 +96,9 @@ public:
 	TextWindow drawParty(bool sign = false);
 
 	void drawPopup(const Common::String &text, int y);
+
+	/** Wizardry V: one picture in the middle, or two side by side */
+	void drawBlockPictures(const Common::Array<TileImage> &pictures);
 
 	/** KANJIREA 53: the Japanese releases have a cursor, glyph 95 */
 	Common::String withCursor(const Common::String &typed) const;

@@ -44,6 +44,8 @@ enum {
 	kMsgOptHide = 1038,
 	kMsgOptAmbush = 1040,
 	kMsgAmbushWhich = 1042,
+	kMsgOptionsOf = 1027,
+	kMsgWhichLeave = 1010,
 	kMsgChestWho = 800,        // '#' the party's size, '^' the deed
 	kMsgChestLeave = 801,
 	kMsgChestInspect = 816,
@@ -56,7 +58,7 @@ enum {
 };
 
 enum {
-	kEndingRows = 4,   // the lines of the message window
+	kTreasurePicture = 1,
 	kChestPicture = 2,
 	kTrapNameLength = 80
 };
@@ -72,10 +74,11 @@ void BlockBattleView::start(int monsterId, int roomKind) {
 	view->_battle.reset();
 	view->_spells.load(_G(scenario));
 	view->_battle.reset(new BlockBattle(_G(party), _G(monsters), view->_spells, _G(messages)));
-	view->_battle->begin(monsterId, roomKind, _G(blockMazeState));
+	view->_battle->begin(monsterId, roomKind, _G(blockMazeState), _G(rules));
 
-	view->_pictureMonster = -1;
-	view->loadPicture();
+	view->_pictureIds.clear();
+	view->_pictures.clear();
+	view->loadPictures();
 
 	view->addView();
 	if (view->_battle->isFriendly()) {
@@ -96,7 +99,7 @@ void BlockBattleView::nextRound() {
 	// CUTIL 1 and 48
 	_lines.clear();
 	_battle->advanceGroups(_lines);
-	loadPicture();
+	loadPictures();
 	if (!_lines.empty()) {
 		_line = 0;
 		_state = kAdvance;
@@ -119,19 +122,28 @@ void BlockBattleView::beginOrders() {
 	askMember(0);
 }
 
-void BlockBattleView::loadPicture() {
+void BlockBattleView::loadPictures() {
 	// A group copying a member has that member's class picture
-	int picture = -1;
-	if (_battle->group(1).alive > 0)
-		picture = _battle->picture(1);
-	else if (_battle->firstMonster() >= 0 && _battle->firstMonster() < (int)_G(monsters).size())
-		picture = _G(monsters)[_battle->firstMonster()].pictureId;
-	if (picture == _pictureMonster)
+	Common::Array<int> ids;
+	for (uint g = 1; g < BlockBattle::kGroups && ids.size() < 2; ++g) {
+		if (_battle->group(g).alive > 0)
+			ids.push_back(_battle->picture(g));
+	}
+	if (ids.empty() || ids == _pictureIds)
 		return;
-	_pictureMonster = picture;
-	_picture = TileImage();
-	if (picture >= 0)
-		_G(pictures).load(picture & 0xff, _picture);
+
+	_pictureIds = ids;
+	_pictures.clear();
+	_pictures.resize(ids.size());
+	for (uint i = 0; i < ids.size(); ++i)
+		_G(pictures).load(ids[i] & 0xff, _pictures[i]);
+}
+
+void BlockBattleView::loadPicture(int id) {
+	_pictureIds.clear();
+	_pictures.clear();
+	_pictures.resize(1);
+	_G(pictures).load(id, _pictures[0]);
 }
 
 void BlockBattleView::askMember(uint member) {
@@ -281,7 +293,6 @@ Common::Array<uint> BlockBattleView::usableItems() {
 
 void BlockBattleView::playRound() {
 	_battle->endOrders();
-	_partyBefore = _G(party);
 	_lines.clear();
 	_battle->runRound(_lines);
 	_line = 0;
@@ -318,7 +329,6 @@ void BlockBattleView::finish() {
 	_page = 0;
 	_reward = nullptr;
 	_chestFirst = false;
-	_chestShown = false;
 
 	switch (_battle->outcome()) {
 	case BlockBattle::kVictory:
@@ -393,6 +403,10 @@ void BlockBattleView::victory() {
 		_ending.push_back(messages.get(kMsgLeaveCemetery));
 		return;
 	}
+
+	// CUTIL 37: nobody left to show
+	_pictureIds.clear();
+	_pictures.clear();
 
 	const int64 experience = _battle->awardExperience();
 	const Common::Array<uint> people = _battle->peopleBeaten();
@@ -493,6 +507,7 @@ void BlockBattleView::handOut() {
 	}
 
 	if (_reward) {
+		loadPicture(kTreasurePicture);
 		MazeState unused;
 		Common::Array<Common::String> found;
 		const int64 gold = Treasure::collect(party, *_reward, _G(items), _goldFactor, unused,
@@ -509,39 +524,27 @@ void BlockBattleView::handOut() {
 		redraw();
 }
 
-void BlockBattleView::drawBackground(Screens &screens) {
-	// Everything is drawn in drawTown()
-}
-
-void BlockBattleView::drawTown(Screens &screens) {
-	BattleScreens battleScreens(screens);
-
+void BlockBattleView::drawOrders(BattleScreens &screens) {
 	const MessageData &messages = _G(messages);
 
-	const TileImage &picture = _chestShown ? _chestPicture : _picture;
-	battleScreens.drawBlockBattle(*_battle, picture.empty() ? nullptr : &picture);
-	TextWindow window = battleScreens.battleWindow();
+	screens.drawBlockGroups(*_battle);
+	TextWindow window = screens.openBlockMessages(*_battle);
+
+	if (_state == kConfirm) {
+		// CUTIL 2: the party is hidden while this is asked
+		window.newLine();
+		window.printCenteredLine(messages.get(kMsgPressToFight));
+		window.printCenteredLine(messages.get(kMsgTakeBackOrders));
+		return;
+	}
+
+	screens.drawBlockParty(*_battle);
+	window.printCenteredLine(_G(party).member(_member).name + messages.get(kMsgOptionsOf));
+	window.newLine();
 
 	switch (_state) {
-	case kFriendly:
-		window.printCenteredLine(messages.get(kMsgFriendly));
-		window.printCenteredLine(messages.get(MonsterList::nameMessage(_battle->group(1).monsterId, true, true)));
-		window.newLine();
-		window.printCenteredLine(messages.get(kMsgFightOrLeave));
-		break;
-
-	case kAnnounce:
-		window.printCenteredLine(messages.get(_battle->surprise() == BlockBattle::kPartySurprises ?
-			kMsgPartySurprises : kMsgMonstersSurprise));
-		break;
-
-	case kAdvance:
-		if (_line < _lines.size())
-			window.printCenteredLine(_lines[_line][0]);
-		break;
-
 	case kOptions:
-		battleScreens.drawBattleOptions(_G(party).member(_member), _options, _menu);
+		_menu.print(window, _options);
 		break;
 
 	case kWhichGroup: {
@@ -550,7 +553,8 @@ void BlockBattleView::drawTown(Screens &screens) {
 			message = _fromItem ? kMsgItemOnGroup : kMsgCastOnGroup;
 		else if (_dispelTarget)
 			message = kMsgDispelWhich;
-		window.PRINTSTR(fillIn(messages.get(message), '$', Common::String::format("%d", _reachable)));
+		window.printCenteredLine(fillIn(messages.get(message), '$', Common::String::format("%d", _reachable)));
+		window.printCenteredLine(messages.get(kMsgWhichLeave));
 		break;
 	}
 
@@ -563,51 +567,43 @@ void BlockBattleView::drawTown(Screens &screens) {
 		break;
 
 	case kSpellPerson:
-		window.PRINTSTR(fillIn(messages.get(_fromItem ? kMsgItemOnPerson : kMsgCastOnPerson), '#',
+		window.printCenteredLine(fillIn(messages.get(_fromItem ? kMsgItemOnPerson : kMsgCastOnPerson), '#',
 			Common::String::format("%d", _G(party).size())));
 		break;
 
 	case kUseWhich:
 		window.printCenteredLine(messages.get(kMsgUseWhich));
 		window.printCenteredLine(messages.get(kMsgUseLeave));
-		battleScreens.drawUsableItems(_G(party).member(_member), usableItems());
+		screens.drawUsableItems(_G(party).member(_member), usableItems());
 		break;
 
-	case kConfirm:
-		window.printCenteredLine(messages.get(kMsgPressToFight));
-		window.printCenteredLine(messages.get(kMsgTakeBackOrders));
+	default:
 		break;
+	}
+}
 
-	case kTelling:
-		if (_line < _lines.size())
-			BattleScreens::printLines(window, _lines[_line]);
-		break;
+void BlockBattleView::drawChest(BattleScreens &screens) {
+	const MessageData &messages = _G(messages);
 
-	case kBoon:
-		battleScreens.drawBoons(_battle->boons());
-		break;
+	// REWARDS 44
+	TextWindow window = screens.openWindow(0, 0, 40, 6);
+	window.printCenteredLine(messages.get(kMsgChest));
+	window.newLine();
 
-	case kOver:
-		for (uint i = _page * kEndingRows; i < _ending.size() && i < (_page + 1) * kEndingRows; ++i)
-			window.printCenteredLine(_ending[i]);
-		break;
-
+	switch (_state) {
 	case kChest:
-		window.printCenteredLine(messages.get(kMsgChest));
-		window.newLine();
-		window.PRINTSTR(messages.get(kMsgChestOptions));
-		if (_notesShown && ConfMan.getBool("chest_notes"))
-			battleScreens.drawChestNotes(11, _notes);
+		_menu.print(window, messages.get(kMsgChestOptions));
 		break;
 
 	case kChestWho: {
+		// REWARDS 36: the party shows only while this is asked
 		static const uint kDeeds[4] = { kMsgChestOpen, kMsgChestInspect, kMsgChestCalfo, kMsgChestDisarm };
 		const Common::String who = fillIn(messages.get(kMsgChestWho), '#',
 			Common::String::format("%d", _G(party).size()));
-		window.MVCURSOR(0, 2);
 		window.printCenteredLine(fillIn(who, '^', messages.get(kDeeds[_deed])));
 		window.printCenteredLine(messages.get(kMsgChestLeave));
-		break;
+		screens.drawParty(true);
+		return;
 	}
 
 	case kTrapName:
@@ -616,24 +612,97 @@ void BlockBattleView::drawTown(Screens &screens) {
 			Common::Array<Common::String> names;
 			for (int trap = 0; trap < BlockChest::kTrapCount; ++trap)
 				names.push_back(_chest->trapName(trap));
-			battleScreens.drawTrapPicker(names,
-				ConfMan.getBool("chest_notes") ? &_notes : nullptr);
-		} else if (_notesShown && ConfMan.getBool("chest_notes")) {
-			battleScreens.drawChestNotes(11, _notes);
+			screens.drawTrapPicker(names, ConfMan.getBool("chest_notes") ? &_notes : nullptr);
+			return;
 		}
 		break;
 
-	case kChestTell:
-		if (_line < _lines.size()) {
-			window.MVCURSOR(0, 2);
+	default:
+		if (_line < _lines.size())
 			window.printCenteredLine(_lines[_line][0]);
-		}
-		break;
+		// REWARDS 50: what the trap did to them
+		if (_chest->sprung() && _line + 1 >= _lines.size())
+			screens.drawParty(true);
+		return;
 	}
+
+	if (_notesShown && ConfMan.getBool("chest_notes"))
+		screens.drawChestNotes(11, _notes);
 }
 
-const Party &BlockBattleView::shownParty() const {
-	return (_state == kTelling || _state == kBoon) ? _partyBefore : _G(party);
+void BlockBattleView::drawBackground(Screens &screens) {
+	// Everything is drawn in drawTown()
+}
+
+void BlockBattleView::drawTown(Screens &screens) {
+	BattleScreens battleScreens(screens);
+	const MessageData &messages = _G(messages);
+
+	views()._blockMaze.drawMazeView(screens);
+	screens.drawBlockPictures(_pictures);
+
+	switch (_state) {
+	case kFriendly: {
+		// CINIT 23: in place of the monsters' list
+		TextWindow window = screens.openWindow(0, 0, 40, 6);
+		window.printCenteredLine(messages.get(kMsgFriendly));
+		window.printCenteredLine(messages.get(MonsterList::nameMessage(_battle->group(1).monsterId, true, true)));
+		window.newLine();
+		window.printCenteredLine(messages.get(kMsgFightOrLeave));
+		break;
+	}
+
+	case kAnnounce: {
+		// CUTIL 15
+		battleScreens.drawBlockGroups(*_battle);
+		TextWindow window = battleScreens.openBlockMessages(*_battle);
+		window.newLine();
+		window.printCenteredLine("** " + messages.get(_battle->surprise() == BlockBattle::kPartySurprises ?
+			kMsgPartySurprises : kMsgMonstersSurprise) + " **");
+		break;
+	}
+
+	case kAdvance: {
+		// CUTIL 48
+		battleScreens.drawBlockGroups(*_battle);
+		TextWindow window = screens.openWindow(3, 16, 34, 5);
+		window.newLine();
+		if (_line < _lines.size())
+			window.printCenteredLine(_lines[_line][0]);
+		break;
+	}
+
+	case kTelling:
+	case kBoon: {
+		// COMBAT 3: in place of the monsters' list
+		TextWindow window = screens.openWindow(0, 0, 40, 6);
+		if (!_lines.empty())
+			BattleScreens::printLines(window, _lines[MIN<uint>(_line, _lines.size() - 1)]);
+		if (_state == kBoon)
+			battleScreens.drawBoons(_battle->boons());
+		break;
+	}
+
+	case kOver: {
+		// REWARDS 42, 73 and 74: a line at a time; the party's end at once
+		const uint rows = _wiped ? _ending.size() : 1;
+		TextWindow window = screens.openWindow(0, 0, 40, rows + 2);
+		for (uint i = _page; i < _page + rows && i < _ending.size(); ++i)
+			window.printCenteredLine(_ending[i]);
+		break;
+	}
+
+	case kChest:
+	case kChestWho:
+	case kTrapName:
+	case kChestTell:
+		drawChest(battleScreens);
+		break;
+
+	default:
+		drawOrders(battleScreens);
+		break;
+	}
 }
 
 void BlockBattleView::choose(int result, uint16 ascii) {
@@ -862,17 +931,15 @@ void BlockBattleView::chooseSpellName(uint16 ascii) {
 void BlockBattleView::chooseOver(uint16 ascii) {
 	if (ascii != kKeyReturn)
 		return;
-	if ((_page + 1) * kEndingRows < _ending.size()) {
+	if (!_wiped && _page + 1 < _ending.size()) {
 		++_page;
 		redraw();
 		return;
 	}
 	if (!_wiped && _chestFirst) {
-		// REWARDS 44: picture 2 until the next screen
+		// REWARDS 44
 		_chestFirst = false;
-		if (_chestPicture.empty())
-			_G(pictures).load(kChestPicture, _chestPicture);
-		_chestShown = true;
+		loadPicture(kChestPicture);
 		_state = kChest;
 		redraw();
 		return;

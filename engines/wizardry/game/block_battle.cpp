@@ -24,6 +24,7 @@
 #include "wizardry/game/battle_messages.h"
 #include "wizardry/game/block_walk.h"
 #include "wizardry/game/random.h"
+#include "wizardry/game/rules.h"
 
 namespace Wizardry {
 
@@ -183,7 +184,7 @@ BlockBattle::BlockBattle(Party &party, const MonsterList &monsters, const BlockS
 		_place[i] = i;
 }
 
-void BlockBattle::begin(int monsterId, int roomKind, BlockMazeState &maze) {
+void BlockBattle::begin(int monsterId, int roomKind, BlockMazeState &maze, const Rules &rules) {
 	_maze = &maze;
 	_roomKind = roomKind;
 	_mazeLevel = maze.level;
@@ -216,7 +217,7 @@ void BlockBattle::begin(int monsterId, int roomKind, BlockMazeState &maze) {
 		const Monster &m = monster(g);
 		int count = rollDice(m.groupSize);
 		if (_sorn && g > 1)
-			count += rnd(2);
+			count += rules.sornGroupsGrow ? 1 : rnd(2);
 		count = CLIP<int>(MIN<int>(count, 4 + _mazeLevel), 1, kMaxMembers);
 
 		group.alive = group.start = count;
@@ -403,6 +404,7 @@ void BlockBattle::advanceGroups(MessageLines &lines) {
 		SWAP(_groups[g], _groups[g - 1]);
 		SWAP(strength[g], strength[g - 1]);
 	}
+	showGroups();
 }
 
 void BlockBattle::clearOrderTexts() {

@@ -139,7 +139,6 @@ void TitleScreens::drawBlockTitle(BlockTitlePage page, const TileImage &picture)
 	for (uint i = 0; i < count; ++i)
 		main.printCenteredLine(_messages.get(first + i));
 
-	// Three columns left and three rows up of where the fights show theirs
 	if (!picture.empty())
 		_screen.addImage(picture, kTitleHeartX, kTitleHeartY);
 }

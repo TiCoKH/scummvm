@@ -27,6 +27,7 @@
 #include "wizardry/game/party.h"
 #include "wizardry/data/message_data.h"
 #include "wizardry/game/random.h"
+#include "wizardry/game/rules.h"
 
 namespace Wizardry {
 
@@ -283,11 +284,11 @@ void BlockAreas::fill(const BlockMaze &level, uint block, int bx, int by, uint a
 		fill(level, block, bx - 1, by, area, often);
 }
 
-void BlockAreas::build(const BlockMaze &level) {
+void BlockAreas::build(const BlockMaze &level, const Rules &rules) {
 	memset(_bits, 0, sizeof(_bits));
 
-	// Between 2 and 3 in 6 of the fight areas have fights more often
-	const int spread = 12 + roll(9);
+	// How many of 100 fight areas have fights more often
+	const int chance = rules.moreFightAreas ? 35 + roll(35) : 100 / (40 / (12 + roll(9)));
 	static const uint kSets[] = { kAreaFight, kAreaUnknown, kAreaDark };
 	for (uint block = 0; block < BlockMaze::kBlocks; ++block) {
 		for (uint i = 0; i < 5; ++i) {
@@ -295,7 +296,7 @@ void BlockAreas::build(const BlockMaze &level) {
 				int bx, by;
 				if (!level.areaSeed(set, block, i, bx, by))
 					continue;
-				const bool often = set == 0 && (int)roll(100) < 100 / (40 / spread);
+				const bool often = set == 0 && (int)roll(100) < chance;
 				fill(level, block, bx, by, kSets[set], often);
 			}
 		}

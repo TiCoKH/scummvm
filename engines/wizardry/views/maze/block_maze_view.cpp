@@ -145,7 +145,7 @@ void BlockMazeView::loadLevel() {
 		error("There is no level %d in the maze", level);
 	_G(blockLevels).apply(_level, level);
 
-	_areas.build(_level);
+	_areas.build(_level, _G(rules));
 	_stalkers.clear();
 	_loadedLevel = level;
 }
@@ -1544,6 +1544,12 @@ void BlockMazeView::drawMaze(Screens &screens) {
 	mazeScreens.drawBlockMaze(_level, _areas, state, state.partyShown, 0);
 }
 
+void BlockMazeView::drawMazeView(Screens &screens) {
+	BlockMazeState state = _G(blockMazeState);
+	state.windowsOff = true;
+	MazeScreens(screens).drawBlockMaze(_level, _areas, state, false, 0);
+}
+
 bool BlockMazeView::msgFocus(const FocusMessage &msg) {
 	_state = kWalking;
 	_said.clear();
@@ -1559,7 +1565,7 @@ bool BlockMazeView::msgFocus(const FocusMessage &msg) {
 	if (_campFirst) {
 		delayFrames(1);
 	} else if (_G(party).size()) {
-		_areas.build(_level);
+		_areas.build(_level, _G(rules));
 		_stalkers.clear();
 		_focusCheck = true;
 		delayFrames(1);

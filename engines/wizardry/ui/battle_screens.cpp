@@ -192,13 +192,7 @@ void BattleScreens::drawBattleWindows() {
 	drawParty(true);
 }
 
-void BattleScreens::drawBlockBattle(const BlockBattle &battle, const TileImage *picture) {
-	_screen.clear();
-	openWindow(1, 1, 38, 22);
-	if (picture && !picture->empty())
-		_screen.addImage(*picture, 2 + 15, 2 + 9);
-
-	// CUTIL 43
+void BattleScreens::drawBlockGroups(const BlockBattle &battle) {
 	TextWindow groups = openWindow(0, 0, 40, 6);
 	const Common::Array<BlockBattle::ShownGroup> &shown = battle.shownGroups();
 	for (uint i = 0; i < shown.size(); ++i) {
@@ -211,15 +205,19 @@ void BattleScreens::drawBlockBattle(const BlockBattle &battle, const TileImage *
 		groups.PRINTCHR(')');
 		groups.newLine();
 	}
+}
 
-	// CUTIL 47: the summoned, in a window of their own
+TextWindow BattleScreens::openBlockMessages(const BlockBattle &battle) {
+	return openWindow(0, 1 + battle.shownGroups().size(), 40, 6);
+}
+
+void BattleScreens::drawBlockParty(const BlockBattle &battle) {
 	const Common::String &allies = battle.shownAllies();
 	if (!allies.empty()) {
-		TextWindow window = openWindow(9, 14, 22, 3);
+		TextWindow window = openWindow(9, row24(15), 22, 3);
 		window.PRINTSTR(allies);
 	}
 
-	battleWindow().clear();
 	TextWindow party = drawParty(true);
 	for (uint i = 0; i < _party.size(); ++i)
 		drawOrder(party, i, battle.orderText(i));

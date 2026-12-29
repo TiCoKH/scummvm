@@ -212,7 +212,9 @@ void MazeScreens::drawBlockText(int rows, const Common::Array<BlockText::Line> &
 }
 
 void MazeScreens::drawBlockPicture(const TileImage &picture, bool party) {
-	_screen.addImage(picture, 2 + 15, 2 + 9);
+	Common::Array<TileImage> pictures;
+	pictures.push_back(picture);
+	drawBlockPictures(pictures);
 	if (party)
 		drawParty(true);
 }

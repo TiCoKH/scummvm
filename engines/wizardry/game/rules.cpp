@@ -74,6 +74,9 @@ Rules makeRules(const Profile &profile) {
 	rules.asleepStillStand = rules.scenario >= 2 && pc98;
 	rules.doorEdgeGlyph = rules.spellsSkipDead ? 0 : 0x80;
 
+	rules.moreFightAreas = rules.isBlockMaze() && pc98;
+	rules.sornGroupsGrow = rules.isBlockMaze() && pc98;
+
 	return rules;
 }
 

@@ -31,6 +31,7 @@ namespace Wizardry {
 class MessageData;
 class Party;
 struct Character;
+struct Rules;
 
 /** Where the party is in Wizardry V's maze, and what lasts while it is there */
 struct BlockMazeState {
@@ -129,7 +130,7 @@ private:
 public:
 	BlockAreas();
 
-	void build(const BlockMaze &level);
+	void build(const BlockMaze &level, const Rules &rules);
 	bool has(uint area, const BlockMaze &level, int x, int y) const;
 	void set(uint area, const BlockMaze &level, int x, int y, bool on);
 };

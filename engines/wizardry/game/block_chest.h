@@ -76,6 +76,8 @@ public:
 
 	/** SIRENS: a fight comes at once (global 45) */
 	bool alarm() const { return _alarm; }
+	/** The trap went off */
+	bool sprung() const { return _sprung; }
 	/** TELEPORTER: where in which block the party ends up */
 	bool teleported(uint &block, int &x, int &y) const;
 
@@ -86,6 +88,7 @@ private:
 	int _trap = kTrapless;
 	bool _inspected[Party::kMaxMembers];
 	bool _alarm = false;
+	bool _sprung = false;
 	bool _teleport = false;
 	uint _block = 0;
 	int _x = 0, _y = 0;

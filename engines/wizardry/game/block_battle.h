@@ -35,6 +35,7 @@ namespace Wizardry {
 
 class BlockMaze;
 struct BlockMazeState;
+struct Rules;
 
 /** A fight of Wizardry V; group 0 is the party, groups 1 to 4 the monsters */
 class BlockBattle {
@@ -130,7 +131,7 @@ public:
 	BlockBattle(Party &party, const MonsterList &monsters, const BlockSpells &spells, const MessageData &messages);
 
 	/** CINIT 19, 16 and 23 */
-	void begin(int monsterId, int roomKind, BlockMazeState &maze);
+	void begin(int monsterId, int roomKind, BlockMazeState &maze, const Rules &rules);
 
 	bool isFriendly() const { return _friendly; }
 
@@ -142,7 +143,6 @@ public:
 	const Group &group(uint g) const { return _groups[g]; }
 	/** The picture of group @p g's monster, or of a member it copies */
 	int picture(uint g) const;
-	int firstMonster() const { return _firstMonster; }
 
 	int monsterGroups() const;
 

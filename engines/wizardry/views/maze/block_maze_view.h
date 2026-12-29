@@ -251,6 +251,8 @@ public:
 
 	/** The view, the commands and the party, under a meeting */
 	void drawMaze(Screens &screens);
+	/** The view alone, without the windows over it */
+	void drawMazeView(Screens &screens);
 
 	bool msgFocus(const FocusMessage &msg) override;
 };

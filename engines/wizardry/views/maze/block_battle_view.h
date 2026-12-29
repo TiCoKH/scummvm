@@ -28,6 +28,9 @@
 #include "wizardry/views/town/town_view.h"
 
 namespace Wizardry {
+
+class BattleScreens;
+
 namespace InMaze {
 
 /** A fight of Wizardry V (COMBAT 1) */
@@ -55,8 +58,8 @@ private:
 
 	BlockSpells _spells;
 	Common::ScopedPtr<BlockBattle> _battle;
-	TileImage _picture;
-	int _pictureMonster = -1;   ///< the picture loaded
+	Common::Array<TileImage> _pictures;   ///< of the first two groups
+	Common::Array<int> _pictureIds;       ///< the pictures loaded
 	State _state = kAnnounce;
 	uint _member = 0;
 	bool _ambush = false;
@@ -71,11 +74,10 @@ private:
 	int _reachable = 1;
 	Common::String _options;
 	MessageLines _lines;
-	Party _partyBefore;            ///< as it was when the round began, shown until it is told
 	uint _line = 0;
 	Common::Array<Common::String> _ending;
 	bool _wiped = false;   ///< nobody is left standing
-	uint _page = 0;        ///< of the lines of the ending, a window full at a time
+	uint _page = 0;        ///< the line of the ending shown
 	Common::ScopedPtr<BlockChest> _chest;
 	const Reward *_reward = nullptr;   ///< handed out after the experience, or the chest
 	int _goldFactor = 1;
@@ -85,13 +87,14 @@ private:
 	Common::Array<Common::String> _notes;   ///< "chest_notes": the name each member was told
 	bool _notesShown = false;               ///< SPACE shows and hides them
 	BlockChest::Result _chestResult = BlockChest::kAgain;
-	TileImage _chestPicture;
-	bool _chestShown = false;   ///< REWARDS 38: the chest in place of the monsters
 
 	void nextRound();
 	/** After the advance: the surprise, or the orders */
 	void beginOrders();
-	void loadPicture();
+	/** CUTIL 37: the first two groups with someone alive */
+	void loadPictures();
+	/** REWARDS 38: the chest or the treasure */
+	void loadPicture(int id);
 	void askMember(uint member);
 	void fightOrder(bool ambush);
 	void dispelOrder();
@@ -129,10 +132,13 @@ private:
 	void chooseChest(uint16 ascii);
 	void chooseChestWho(uint16 ascii);
 
+	/** The states of the orders, in the window under the monsters */
+	void drawOrders(BattleScreens &screens);
+	void drawChest(BattleScreens &screens);
+
 protected:
 	void drawBackground(Screens &screens) override;
 	void drawTown(Screens &screens) override;
-	const Party &shownParty() const override;
 	void choose(int result, uint16 ascii) override;
 	void timeout() override;
 

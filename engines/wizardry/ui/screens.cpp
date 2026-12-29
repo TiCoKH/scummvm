@@ -168,6 +168,18 @@ void Screens::drawPopup(const Common::String &text, int y) {
 	window.printCenteredLine(text);
 }
 
+void Screens::drawBlockPictures(const Common::Array<TileImage> &pictures) {
+	// The driver's columns and row, inside the main window
+	static const int kColumns[] = { 4, 20 };
+	const int kMiddle = 12, kRow = 6;
+
+	for (uint i = 0; i < MIN<uint>(pictures.size(), ARRAYSIZE(kColumns)); ++i) {
+		const int col = (pictures.size() == 1) ? kMiddle : kColumns[i];
+		if (!pictures[i].empty())
+			_screen.addImage(pictures[i], 2 + col, 2 + kRow);
+	}
+}
+
 Common::String Screens::withCursor(const Common::String &typed) const {
 	return _rules.japaneseScreens ? typed + '_' : typed;
 }

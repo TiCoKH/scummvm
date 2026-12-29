@@ -42,8 +42,12 @@ public:
 	void drawBattle(const Battle &battle, const BattlePictures &pictures);
 	/** COMBAT 1's windows as CINIT 17 finds them */
 	void drawBattleWindows();
-	/** Wizardry V, COMBAT 1: the groups above, the messages below them */
-	void drawBlockBattle(const BlockBattle &battle, const TileImage *picture);
+	/** Wizardry V, CUTIL 43: the monsters, on top of the maze */
+	void drawBlockGroups(const BlockBattle &battle);
+	/** CUTIL 2: right under the last group */
+	TextWindow openBlockMessages(const BlockBattle &battle);
+	/** The party with its orders, and the summoned (CUTIL 47) */
+	void drawBlockParty(const BlockBattle &battle);
 
 	/** CUTIL 49, 50, CINIT 19; without @p ordersChosen question marks show (CUTIL 39) */
 	void drawWerdnaBattle(const WerdnaBattle &battle, const BattlePictures &pictures,

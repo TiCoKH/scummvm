@@ -63,6 +63,7 @@ void BlockChest::begin(uint16 traps, BlockMazeState &maze) {
 	_trap = kTrapless;
 	memset(_inspected, 0, sizeof(_inspected));
 	_alarm = false;
+	_sprung = false;
 	_teleport = false;
 	_ashes = false;
 
@@ -169,6 +170,7 @@ BlockChest::Result BlockChest::setOff(uint member, MessageLines &lines) {
 	const int level = _maze->level;
 
 	if (_trap != kTrapless) {
+		_sprung = true;
 		lines.addLine(_messages.get(kMsgOops));
 		lines.addLine(trapName(_trap));
 	} else {
