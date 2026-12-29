@@ -8,6 +8,7 @@ MODULE_OBJS = \
 	messages.o \
 	metaengine.o \
 	profile.o \
+	sid_sound.o \
 	data/globals.o \
 	data/message_data.o \
 	data/format/dragon_format.o \

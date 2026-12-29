@@ -93,7 +93,7 @@ public:
 
 	bool openCharSet(const GfxSet &gfx, CharSet &charset) const override;
 	bool prefersHighSet() const override { return false; }
-	/** TODO: the original's sounds are not known yet */
+	/** SidSound plays the sounds */
 	bool hasSpeaker() const override { return false; }
 	bool openTitle(const GfxSet &gfx, TileImage &image) const override;
 };

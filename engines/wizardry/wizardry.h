@@ -38,6 +38,7 @@
 #include "wizardry/detection.h"
 #include "wizardry/events.h"
 #include "wizardry/profile.h"
+#include "wizardry/sid_sound.h"
 #include "wizardry/data/globals.h"
 #include "wizardry/resources/release_reader.h"
 
@@ -53,6 +54,7 @@ private:
 	const Profile *_profile = nullptr;
 	ReleaseReader *_reader = nullptr;
 	Audio::PCSpeaker *_speaker = nullptr;
+	SidSound *_sidSound = nullptr;   ///< the C64 has this for a speaker
 	int64 _keyExperience = 0;   ///< Wizardry IV: the experience keys took
 
 protected:

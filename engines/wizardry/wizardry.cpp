@@ -46,6 +46,7 @@ WizardryEngine::WizardryEngine(OSystem *syst, const WizardryGameDescription *gam
 
 WizardryEngine::~WizardryEngine() {
 	delete _speaker;
+	delete _sidSound;
 	delete _reader;
 }
 
@@ -63,6 +64,8 @@ void WizardryEngine::speakerCue(int cue) {
 		kPc98GapUs = 0x8000 * 13 / 8
 	};
 
+	if (_sidSound)
+		_sidSound->play(cue);
 	if (!_speaker)
 		return;
 
@@ -130,6 +133,11 @@ Common::Error WizardryEngine::run() {
 	if (_reader->hasSpeaker()) {
 		_speaker = new Audio::PCSpeaker();
 		_speaker->init();
+	}
+	if (getPlatform() == Common::kPlatformC64) {
+		_sidSound = new SidSound();
+		if (!_sidSound->init())
+			warning("No SID emulator in this build, the game has no sound");
 	}
 
 	// Setup globals
